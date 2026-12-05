@@ -25,21 +25,21 @@ listener on port 10006), so it runs on Railway, not on Vercel functions.
    jobs (`POST /api/jobs/export`) answer 503.
 4. On the API service, **Variables**:
 
-   | Variable                                                            | Value                                                                                                                  |
-   | ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-   | `DATABASE_URL`                                                      | `${{Postgres.DATABASE_URL}}` (reference to the Postgres service)                                                       |
-   | `SESSION_SECRET`                                                    | long random string (required; the server refuses to start without it)                                                  |
-   | `WS_TOKEN_SECRET`                                                   | a different long random string (required; the server refuses to start without it; signs WebSocket tokens)              |
-   | `HOTEK_BRIDGE_SECRETS`                                              | `propertyId:secret` pairs, comma-separated; without it Hotek bridge connections are refused                            |
-   | `NODE_ENV`                                                          | `production`                                                                                                           |
-   | `COOKIE_SECURE`                                                     | `true`                                                                                                                 |
-   | `ALLOWED_ORIGINS`                                                   | the Vercel URLs, comma-separated, e.g. `https://housing-housing.vercel.app,https://housing-employee-portal.vercel.app` |
-   | `PORTAL_URL`                                                        | the portal's Vercel URL (used in emails / links)                                                                       |
-   | `REDIS_URL`                                                         | `${{Redis.REDIS_URL}}` (only if Redis was added)                                                                       |
-   | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | mail server (password recovery, notifications)                                                                         |
-   | `FIREBASE_SERVICE_ACCOUNT_JSON`                                     | push notifications (portal app)                                                                                        |
-   | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_EMAIL`              | web push                                                                                                               |
-   | `GATE_SECRET`                                                       | long random string (required; the server refuses to start without it; signs gate-pass QR codes)                        |
+   | Variable                                                            | Value                                                                                                                                                                                                 |
+   | ------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | `DATABASE_URL`                                                      | `${{Postgres.DATABASE_URL}}` (reference to the Postgres service)                                                                                                                                      |
+   | `SESSION_SECRET`                                                    | long random string (required; the server refuses to start without it)                                                                                                                                 |
+   | `WS_TOKEN_SECRET`                                                   | a different long random string (required; the server refuses to start without it; signs WebSocket tokens)                                                                                             |
+   | `HOTEK_BRIDGE_SECRETS`                                              | `propertyId:secret` pairs, comma-separated; without it Hotek bridge connections are refused                                                                                                           |
+   | `NODE_ENV`                                                          | `production`                                                                                                                                                                                          |
+   | `COOKIE_SECURE`                                                     | `true`                                                                                                                                                                                                |
+   | `FRONTEND_ORIGINS`                                                  | exact frontend origins, comma-separated, e.g. `https://my-admin.vercel.app,https://my-portal.vercel.app`. No wildcard; unlisted origins are refused. (`ALLOWED_ORIGINS` still works as an older name) |
+   | `PORTAL_URL`                                                        | the portal's Vercel URL (used in emails / links)                                                                                                                                                      |
+   | `REDIS_URL`                                                         | `${{Redis.REDIS_URL}}` (only if Redis was added)                                                                                                                                                      |
+   | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM` | mail server (password recovery, notifications)                                                                                                                                                        |
+   | `FIREBASE_SERVICE_ACCOUNT_JSON`                                     | push notifications (portal app)                                                                                                                                                                       |
+   | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_EMAIL`              | web push                                                                                                                                                                                              |
+   | `GATE_SECRET`                                                       | long random string (required; the server refuses to start without it; signs gate-pass QR codes)                                                                                                       |
 
    `PORT` is set by Railway; the server listens on it.
 
