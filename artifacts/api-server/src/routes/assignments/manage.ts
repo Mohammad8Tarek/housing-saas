@@ -12,36 +12,16 @@ import {
   requireAnyPermission,
 } from "../../middlewares/permissions.js";
 import { broadcastToProperty } from "../../lib/websocket.js";
-import { getTenantId, su } from "../../lib/request-utils.js";
+import {
+  getTenantId,
+  su,
+  assertPropertyAccess,
+} from "../../lib/request-utils.js";
 import { fmtAssignment, findPropertyByAssignmentId } from "./shared.js";
 import { validate } from "../../middlewares/validate.js";
 import { IdParams, BulkIdsBody } from "../../validation/schemas.js";
 
 const router: Router = Router();
-
-/**
- * Block a non-system-admin from acting on an assignment that lives in a hotel
- * they are not a member of. getTenantId falls back to the caller's own property,
- * but these handlers also auto-resolve the owning property from the assignment
- * id — which would otherwise let a user reach across hotels. Mirrors the guard
- * in checkout.ts / transfer.ts. Returns false (and sends 403) when denied.
- */
-function assertPropertyAccess(req: any, res: any, propertyId: number): boolean {
-  const authUser = req.authUser;
-  if (
-    authUser &&
-    !authUser.isSystemAdmin &&
-    Array.isArray(authUser.propertyIds) &&
-    authUser.propertyIds.length > 0 &&
-    !authUser.propertyIds.includes(propertyId)
-  ) {
-    res.status(403).json({
-      error: "Access denied to the hotel where this resident is housed",
-    });
-    return false;
-  }
-  return true;
-}
 
 // ─── PATCH /assignments/:id ───────────────────────────────────────────────
 router.patch(

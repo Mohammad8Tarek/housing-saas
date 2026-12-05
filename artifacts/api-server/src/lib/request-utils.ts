@@ -23,9 +23,11 @@ export function su(req: any) {
  * before reading or writing it — otherwise `requirePermission` only checks the
  * caller's OWN property and cross-tenant access slips through.
  *
+ * Fails closed: a non-system user whose propertyIds list is empty (or a
+ * request with no authenticated user) has no property scope and is denied.
+ * Only system admins may reach any property.
+ *
  * Returns false (and sends HTTP 403) when access is denied; true otherwise.
- * System admins and sessions with no explicit propertyIds are allowed through,
- * matching the existing reservations/assignments guards.
  */
 export function assertPropertyAccess(
   req: any,
@@ -33,13 +35,11 @@ export function assertPropertyAccess(
   propertyId: number,
 ): boolean {
   const authUser = req?.authUser;
-  if (
-    authUser &&
-    !authUser.isSystemAdmin &&
-    Array.isArray(authUser.propertyIds) &&
-    authUser.propertyIds.length > 0 &&
-    !authUser.propertyIds.includes(Number(propertyId))
-  ) {
+  if (authUser?.isSystemAdmin) return true;
+  const allowed: number[] = Array.isArray(authUser?.propertyIds)
+    ? authUser.propertyIds.map(Number)
+    : [];
+  if (!allowed.includes(Number(propertyId))) {
     res.status(403).json({ error: "Access denied to this hotel's data" });
     return false;
   }
