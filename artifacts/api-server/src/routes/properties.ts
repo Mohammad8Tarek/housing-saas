@@ -20,12 +20,12 @@ import {
 } from "@workspace/api-zod";
 import { logActivity } from "../lib/activity-logger.js";
 import { logger } from "../lib/logger.js";
+import { requirePermission, requireAuth } from "../middlewares/permissions.js";
 import {
-  requirePermission,
-  requireAuth,
-  hasPermission,
-} from "../middlewares/permissions.js";
-import { su, assertPropertyAccess } from "../lib/request-utils.js";
+  su,
+  assertPropertyAccess,
+  canListAllProperties,
+} from "../lib/request-utils.js";
 import { provisionTenantSchema } from "../lib/migrations/index.js";
 import { validate } from "../middlewares/validate.js";
 import { IdParams } from "../validation/schemas.js";
@@ -139,14 +139,9 @@ router.get("/properties", requireAuth, async (req, res): Promise<void> => {
     .select()
     .from(propertiesTable)
     .orderBy(propertiesTable.id);
-  const canSeeAll =
-    Boolean(authUser?.isSystemAdmin) ||
-    Boolean(
-      authUser?.roles?.some((r: string) =>
-        ["super_admin", "system_admin"].includes(String(r).toLowerCase()),
-      ),
-    ) ||
-    hasPermission(authUser, "properties", "view");
+  const canSeeAll = canListAllProperties(authUser);
+  // properties.view lets a user open the Properties page for their own
+  // properties; it must not reveal other properties in the switcher.
   const allowed = canSeeAll
     ? properties
     : properties.filter((p) => (authUser?.propertyIds ?? []).includes(p.id));

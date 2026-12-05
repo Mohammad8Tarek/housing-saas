@@ -29,6 +29,32 @@ export function su(req: any) {
  *
  * Returns false (and sends HTTP 403) when access is denied; true otherwise.
  */
+/** True when the user may act inside this property. Fails closed: a user with
+ * no properties can reach none. */
+export function userCanAccessProperty(
+  authUser: any,
+  propertyId: number,
+): boolean {
+  if (authUser?.isSystemAdmin) return true;
+  const allowed: number[] = Array.isArray(authUser?.propertyIds)
+    ? authUser.propertyIds.map(Number)
+    : [];
+  return allowed.includes(Number(propertyId));
+}
+
+/** Who sees every property in the switcher list: only super/system admins. A
+ * module permission such as properties.view never widens the list. */
+export function canListAllProperties(authUser: any): boolean {
+  return (
+    Boolean(authUser?.isSystemAdmin) ||
+    Boolean(
+      authUser?.roles?.some((r: string) =>
+        ["super_admin", "system_admin"].includes(String(r).toLowerCase()),
+      ),
+    )
+  );
+}
+
 export function assertPropertyAccess(
   req: any,
   res: any,

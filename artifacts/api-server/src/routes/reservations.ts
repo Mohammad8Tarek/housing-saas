@@ -27,7 +27,11 @@ import {
 } from "@workspace/api-zod";
 import { logActivity } from "../lib/activity-logger.js";
 import { logger } from "../lib/logger.js";
-import { getTenantId, su } from "../lib/request-utils.js";
+import {
+  getTenantId,
+  su,
+  userCanAccessProperty,
+} from "../lib/request-utils.js";
 import { roomStatusAfterCheckIn } from "../lib/room-status.js";
 import {
   requirePermission,
@@ -64,13 +68,7 @@ function assertResvPropertyAccess(
   propertyId: number,
 ): boolean {
   const authUser = req.authUser;
-  if (
-    authUser &&
-    !authUser.isSystemAdmin &&
-    Array.isArray(authUser.propertyIds) &&
-    authUser.propertyIds.length > 0 &&
-    !authUser.propertyIds.includes(propertyId)
-  ) {
+  if (!userCanAccessProperty(authUser, propertyId)) {
     res
       .status(403)
       .json({ error: "Access denied to this reservation's hotel" });
