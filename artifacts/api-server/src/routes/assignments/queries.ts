@@ -13,7 +13,7 @@ import {
   ListAssignmentsResponse,
 } from "@workspace/api-zod";
 import { requirePermission } from "../../middlewares/permissions.js";
-import { getTenantId } from "../../lib/request-utils.js";
+import { getTenantId, propertyScopeOf } from "../../lib/request-utils.js";
 import { findProfileAcrossAllProperties } from "../../lib/cross-property-service.js";
 import { buildAssignmentSearchConditions } from "../../lib/search-helper.js";
 import { fmtAssignment } from "./shared.js";
@@ -196,7 +196,7 @@ router.get(
     const lookupProfileCached = (id: number) => {
       let hit = profileLookupCache.get(id);
       if (!hit) {
-        hit = findProfileAcrossAllProperties(id);
+        hit = findProfileAcrossAllProperties(id, propertyScopeOf(req));
         profileLookupCache.set(id, hit);
       }
       return hit;
@@ -379,7 +379,7 @@ router.get(
     const lookupProfileCached = (id: number) => {
       let hit = profileLookupCache.get(id);
       if (!hit) {
-        hit = findProfileAcrossAllProperties(id);
+        hit = findProfileAcrossAllProperties(id, propertyScopeOf(req));
         profileLookupCache.set(id, hit);
       }
       return hit;

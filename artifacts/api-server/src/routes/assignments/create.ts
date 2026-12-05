@@ -21,6 +21,7 @@ import {
   getTenantId,
   su,
   assertPropertyAccess,
+  propertyScopeOf,
 } from "../../lib/request-utils.js";
 import { roomStatusAfterCheckIn } from "../../lib/room-status.js";
 import {
@@ -104,6 +105,7 @@ router.post(
     if (!localProfile && !effectiveSourcePropId) {
       const foundSource = await findProfileAcrossAllProperties(
         parsed.data.profileId,
+        propertyScopeOf(req),
       );
       if (foundSource && foundSource.propertyId !== propertyId) {
         effectiveSourcePropId = foundSource.propertyId;

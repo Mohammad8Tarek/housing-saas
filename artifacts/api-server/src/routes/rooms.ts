@@ -21,7 +21,12 @@ import {
 } from "@workspace/api-zod";
 import { logActivity } from "../lib/activity-logger.js";
 import { logger } from "../lib/logger.js";
-import { getTenantId, su, assertPropertyAccess } from "../lib/request-utils.js";
+import {
+  getTenantId,
+  su,
+  assertPropertyAccess,
+  propertyScopeOf,
+} from "../lib/request-utils.js";
 import {
   requirePermission,
   requireAnyPermission,
@@ -514,7 +519,10 @@ router.get(
       for (const item of history) {
         if (!item.profileName && item.profileId) {
           try {
-            const found = await findProfileAcrossAllProperties(item.profileId);
+            const found = await findProfileAcrossAllProperties(
+              item.profileId,
+              propertyScopeOf(req),
+            );
             if (found?.profile) {
               item.profileName =
                 `${found.profile.firstName ?? ""} ${found.profile.lastName ?? ""}`.trim();

@@ -139,6 +139,7 @@ async function runAudit() {
     const resolvedProfile = await resolveProfileTenant(
       testProfile.id,
       testProp2.id,
+      "all",
     );
     record(
       "Cross-Property",

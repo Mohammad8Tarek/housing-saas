@@ -45,3 +45,18 @@ export function assertPropertyAccess(
   }
   return true;
 }
+
+/**
+ * The properties a request may look into: "all" for a system admin, otherwise
+ * the caller's own propertyIds (empty means none). Use it to bound any search
+ * that walks several property schemas.
+ */
+export type PropertyScope = number[] | "all";
+
+export function propertyScopeOf(req: any): PropertyScope {
+  const authUser = req?.authUser;
+  if (authUser?.isSystemAdmin) return "all";
+  return Array.isArray(authUser?.propertyIds)
+    ? authUser.propertyIds.map(Number).filter((id: number) => id > 0)
+    : [];
+}

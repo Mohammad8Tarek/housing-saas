@@ -11,7 +11,10 @@ import { logActivity } from "../../lib/activity-logger.js";
 import { requirePermission } from "../../middlewares/permissions.js";
 import { getTenantId, su } from "../../lib/request-utils.js";
 import { resolveProfileTenant } from "./shared.js";
-import { assertPropertyAccess } from "../../lib/request-utils.js";
+import {
+  assertPropertyAccess,
+  propertyScopeOf,
+} from "../../lib/request-utils.js";
 import { validate } from "../../middlewares/validate.js";
 import {
   IdParams,
@@ -40,7 +43,11 @@ router.post(
       return;
     }
 
-    const resolved = await resolveProfileTenant(id, propertyId);
+    const resolved = await resolveProfileTenant(
+      id,
+      propertyId,
+      propertyScopeOf(req),
+    );
     if (!resolved) {
       res.status(404).json({ error: "الموظف غير موجود" });
       return;
@@ -162,7 +169,11 @@ router.post(
       return;
     }
 
-    const resolved = await resolveProfileTenant(id, propertyId);
+    const resolved = await resolveProfileTenant(
+      id,
+      propertyId,
+      propertyScopeOf(req),
+    );
     if (!resolved) {
       res.status(404).json({ error: "الموظف غير موجود" });
       return;
