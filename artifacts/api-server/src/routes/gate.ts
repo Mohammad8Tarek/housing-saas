@@ -1020,23 +1020,31 @@ router.post(
         });
 
         const p = resolved?.profile;
+        const logRow = {
+          propertyId,
+          profileId: p?.id ?? null,
+          employeeId: p?.profileId ?? ev.userRef,
+          fullName: p?.fullName ?? p?.name ?? ev.userRef,
+          department: p?.department ?? null,
+          jobTitle: p?.jobTitle ?? null,
+          roomNumber: resolved?.room?.roomNumber ?? null,
+          buildingName: resolved?.building?.name ?? null,
+          direction: dir,
+          status: decision.status,
+          reason: decision.reason,
+          scannedBy: device.name,
+          scanMethod: ev.method,
+        };
         await withTenant(propertyId, (tdb) =>
-          tdb.insert(gateLogsTable).values({
-            propertyId,
-            profileId: p?.id ?? null,
-            employeeId: p?.profileId ?? ev.userRef,
-            fullName: p?.fullName ?? p?.name ?? ev.userRef,
-            department: p?.department ?? null,
-            jobTitle: p?.jobTitle ?? null,
-            roomNumber: resolved?.room?.roomNumber ?? null,
-            buildingName: resolved?.building?.name ?? null,
-            direction: dir,
-            status: decision.status,
-            reason: decision.reason,
-            scannedBy: device.name,
-            scanMethod: ev.method,
-          }),
+          tdb.insert(gateLogsTable).values(logRow),
         );
+        // The log screen reads public.gate_logs, as manual entries write there
+        // too. Without this copy, device punches and denials never showed up.
+        try {
+          await db.insert(gateLogsTable).values(logRow);
+        } catch (err) {
+          logger.warn({ err }, "[Gate] public gate log copy failed");
+        }
 
         results.push({
           userRef: ev.userRef,
