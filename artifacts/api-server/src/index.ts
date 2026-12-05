@@ -61,6 +61,18 @@ function requireEnv(name: string): string {
 const PORT = 4000;
 const DATABASE_URL = requireEnv("DATABASE_URL"); //
 const SESSION_SECRET = requireEnv("SESSION_SECRET"); //
+// Dedicated secret for WebSocket tokens. No fallback to SESSION_SECRET.
+const WS_TOKEN_SECRET = requireEnv("WS_TOKEN_SECRET");
+if (WS_TOKEN_SECRET === SESSION_SECRET) {
+  console.warn(
+    "⚠️ WS_TOKEN_SECRET equals SESSION_SECRET. Use a different random value.",
+  );
+}
+if (!process.env["HOTEK_BRIDGE_SECRET"]) {
+  console.warn(
+    "⚠️ HOTEK_BRIDGE_SECRET is not set: Hotek bridge connections are refused.",
+  );
+}
 
 // Hotek Encoder (optional - loaded on demand)
 const HOTEK_ENCODER_HOST = process.env.HOTEK_ENCODER_HOST || "127.0.0.1";
