@@ -22,7 +22,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import {
-  Building2,
+  Home,
   Clock,
   Globe,
   KeyRound,
@@ -251,300 +251,398 @@ export default function Login() {
 
   return (
     <div
-      className="min-h-[100dvh] flex bg-background selection:bg-primary/20"
+      className="min-h-[100dvh] flex bg-[#F6F3ED] selection:bg-primary/20"
       dir={dir}
     >
-      <div className="hidden lg:flex flex-col w-[45%] text-white relative overflow-hidden shadow-2xl z-10">
-        <img
-          src={`${import.meta.env.BASE_URL}resort-bg.jpg`}
-          alt="Sunrise Resort"
-          className="absolute inset-0 w-full h-full object-cover object-center"
+      {/* ---------- brand panel ---------- */}
+      <div
+        className="relative hidden w-[46%] flex-col overflow-hidden text-white lg:flex"
+        style={{
+          backgroundImage:
+            "radial-gradient(120% 78% at 6% 108%, rgba(224,192,112,0.22) 0%, rgba(224,192,112,0) 58%), radial-gradient(90% 70% at 94% -12%, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0) 62%), linear-gradient(158deg, #14385A 0%, #0F2A44 44%, #071829 100%)",
+        }}
+      >
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            backgroundImage:
+              "linear-gradient(90deg, rgba(255,255,255,0.055) 1px, transparent 1px)",
+            backgroundSize: "78px 100%",
+            opacity: 0.75,
+          }}
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/30 to-black/70" />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-0 top-0 w-px"
+          style={{
+            insetInlineEnd: 0,
+            backgroundImage:
+              "linear-gradient(180deg, rgba(224,192,112,0) 0%, rgba(224,192,112,0.55) 28%, rgba(224,192,112,0.14) 72%, rgba(224,192,112,0) 100%)",
+          }}
+        />
 
-        <div className="relative z-10 p-10 animate-in fade-in slide-in-from-top-4 duration-700">
-          <div className="flex items-center gap-4">
-            <div className="h-12 w-12 rounded-2xl bg-primary flex items-center justify-center shadow-lg shadow-black/30">
-              <Building2 className="h-6 w-6 text-primary-foreground" />
-            </div>
-            <span className="text-2xl font-black tracking-tight drop-shadow-md">
-              SUNRISE Resident
-            </span>
-          </div>
-        </div>
-
-        <div className="relative z-10 flex-1 flex items-end p-10 pb-16 animate-in fade-in slide-in-from-left-8 duration-700 delay-150">
+        <div className="relative z-10 flex h-full flex-col justify-between px-[54px] pb-10 pt-[52px]">
           <div>
-            <h2 className="text-4xl font-extrabold leading-tight mb-3 drop-shadow-lg">
-              {isAr ? "نظام إدارة السكن" : "Resident Management System"}
-            </h2>
-            <p className="text-white/75 text-lg leading-relaxed max-w-md drop-shadow">
-              {isAr
-                ? "المنصة الموحدة لإدارة التسكين، الحجوزات، والصيانة عبر جميع فروع ومنشآت صن رايز."
-                : "The unified platform for managing accommodations, reservations, and maintenance across all Sunrise properties."}
+            <div className="flex items-center gap-[18px]">
+              <span
+                className="grid h-[54px] w-[54px] place-items-center rounded-[15px] border border-[#E0C070]/45 bg-white/[0.045]"
+                style={{ boxShadow: "inset 0 1px 0 rgba(255,255,255,0.08)" }}
+              >
+                <Home
+                  className="h-[26px] w-[26px] text-[#E0C070]"
+                  strokeWidth={1.3}
+                />
+              </span>
+              <span
+                className="font-bold leading-none"
+                style={{
+                  fontFamily:
+                    "'Iowan Old Style','Palatino Linotype',Palatino,Georgia,'Times New Roman',serif",
+                  fontSize: "clamp(38px, 4vw, 58px)",
+                  letterSpacing: "-0.035em",
+                }}
+              >
+                Bed<span className="text-[#E0C070]">Ops</span>
+              </span>
+            </div>
+
+            <span
+              className="mb-[15px] mt-6 block h-px w-16"
+              style={{
+                background:
+                  "linear-gradient(90deg, #d4b060 0%, rgba(212,176,96,0) 100%)",
+              }}
+            />
+
+            <p
+              className="font-semibold uppercase text-[#E0C070]/90"
+              style={{
+                fontSize: isAr ? 13 : 11,
+                letterSpacing: isAr ? 0 : "0.26em",
+              }}
+            >
+              {isAr ? "إدارة الإقامة" : "Accommodation Management"}
             </p>
           </div>
-        </div>
 
-        <div className="relative z-10 p-10 pt-0 space-y-1 animate-in fade-in duration-700 delay-300">
-          <p className="text-sm text-white/75 font-medium">
-            Copyright &copy; {new Date().getFullYear()} SUNRISE Resorts &amp;
-            Cruises
+          <p className="max-w-[34ch] text-[15.5px] leading-[1.75] text-white/[0.66]">
+            {isAr
+              ? "مكان واحد لإدارة الإقامة: التسكين، الإشغال، الصيانة، والتقارير في كل العقارات."
+              : "One place for accommodation: assignments, occupancy, maintenance, and reporting across every property."}
+          </p>
+
+          <p className="text-[12.5px] text-white/[0.42]">
+            &copy; {new Date().getFullYear()} BedOps
           </p>
         </div>
       </div>
 
-      <div className="flex-1 flex items-center justify-center p-6 md:p-10 relative">
-        <div className="w-full max-w-[400px] space-y-8">
-          <div className="lg:hidden flex flex-col items-center gap-4 text-center mb-8">
-            <div className="h-14 w-14 rounded-2xl bg-primary flex items-center justify-center shadow-lg shadow-primary/20">
-              <Building2 className="h-7 w-7 text-primary-foreground" />
-            </div>
+      {/* ---------- form side ---------- */}
+      <div
+        className="relative flex flex-1 items-center justify-center p-5 sm:p-8 lg:p-12"
+        style={{
+          background:
+            "radial-gradient(85% 55% at 50% 0%, #FFFFFF 0%, #F6F3ED 72%)",
+        }}
+      >
+        <div className="w-full max-w-[404px]">
+          <div className="mb-3 flex justify-end">
+            <button
+              type="button"
+              onClick={() => setLanguage(isAr ? "en" : "ar")}
+              aria-label={isAr ? "Switch to English" : "التبديل إلى العربية"}
+              className="inline-flex h-[34px] items-center gap-2 rounded-full border border-[#E5DFD3] bg-white/75 px-3.5 text-[12.5px] font-semibold text-[#3C4A5A] transition-colors hover:border-[#C9BFAA] hover:bg-white"
+            >
+              <Globe className="h-4 w-4 text-[#A98E4F]" />
+              {isAr ? "English" : "العربية"}
+            </button>
+          </div>
+
+          <div className="mb-5 flex items-center gap-3 lg:hidden">
+            <span className="grid h-[42px] w-[42px] place-items-center rounded-xl border border-[#0F2A44]/15 bg-white">
+              <Home
+                className="h-[22px] w-[22px] text-[#0F2A44]"
+                strokeWidth={1.3}
+              />
+            </span>
             <div>
-              <h1 className="text-2xl font-bold tracking-tight">
-                SUNRISE Resident
-              </h1>
-              <p className="text-sm text-muted-foreground mt-1">
-                {isAr ? "نظام إدارة السكن" : "Resident Management System"}
+              <p
+                className="font-bold leading-none text-[#0F2A44]"
+                style={{
+                  fontFamily:
+                    "'Iowan Old Style','Palatino Linotype',Palatino,Georgia,'Times New Roman',serif",
+                  fontSize: 27,
+                  letterSpacing: "-0.03em",
+                }}
+              >
+                Bed<span className="text-[#A98E4F]">Ops</span>
+              </p>
+              <p
+                className="mt-1 font-semibold uppercase text-[#6C7887]"
+                style={{
+                  fontSize: isAr ? 11 : 9.5,
+                  letterSpacing: isAr ? 0 : "0.2em",
+                }}
+              >
+                {isAr ? "إدارة الإقامة" : "Accommodation Management"}
               </p>
             </div>
           </div>
 
-          {logoutMsg && (
-            <Alert variant="destructive" className="flex gap-2 items-start">
-              <Clock className="h-4 w-4 shrink-0 mt-0.5" />
-              <AlertDescription>{logoutMsg}</AlertDescription>
-            </Alert>
-          )}
+          <div
+            className="animate-in fade-in rounded-[18px] border border-[#EDE8DE] bg-white px-6 pb-6 pt-7 duration-500 sm:px-8 sm:pb-7 sm:pt-[34px]"
+            style={{
+              boxShadow:
+                "0 28px 64px -34px rgba(15,42,68,0.42), 0 2px 6px -3px rgba(15,42,68,0.08)",
+            }}
+          >
+            {logoutMsg && (
+              <Alert
+                variant="destructive"
+                className="mb-4 flex items-start gap-2 rounded-[10px]"
+              >
+                <Clock className="mt-0.5 h-4 w-4 shrink-0" />
+                <AlertDescription>{logoutMsg}</AlertDescription>
+              </Alert>
+            )}
 
-          {lockoutMsg && (
-            <Alert
-              variant="destructive"
-              className="border-red-400 bg-red-50 dark:bg-red-950/30"
+            {lockoutMsg && (
+              <Alert
+                variant="destructive"
+                className="mb-4 rounded-[10px] border-red-300 bg-red-50"
+              >
+                <AlertDescription className="text-sm font-medium">
+                  {lockoutMsg.message}
+                </AlertDescription>
+              </Alert>
+            )}
+
+            {remainingAttempts && (
+              <Alert className="mb-4 rounded-[10px] border-amber-300 bg-amber-50 text-amber-800">
+                <AlertDescription className="text-sm font-medium">
+                  {isAr
+                    ? `متبقي ${remainingAttempts.count} من أصل ${remainingAttempts.max} محاولات قبل قفل الحساب`
+                    : `${remainingAttempts.count} of ${remainingAttempts.max} attempts remaining before account lockout`}
+                </AlertDescription>
+              </Alert>
+            )}
+
+            <h3
+              className="text-[#0F2A44]"
+              style={{
+                fontFamily: isAr
+                  ? "inherit"
+                  : "'Iowan Old Style','Palatino Linotype',Palatino,Georgia,'Times New Roman',serif",
+                fontSize: isAr ? 25 : 29,
+                fontWeight: isAr ? 700 : 500,
+                letterSpacing: isAr ? 0 : "-0.012em",
+                lineHeight: 1.2,
+              }}
             >
-              <AlertDescription className="text-sm font-medium">
-                {lockoutMsg.message}
-              </AlertDescription>
-            </Alert>
-          )}
-
-          {remainingAttempts && (
-            <Alert className="border-amber-400 bg-amber-50 dark:bg-amber-950/30 text-amber-800 dark:text-amber-200">
-              <AlertDescription className="text-sm font-medium">
-                {isAr
-                  ? `متبقي ${remainingAttempts.count} من أصل ${remainingAttempts.max} محاولات قبل قفل الحساب`
-                  : `${remainingAttempts.count} of ${remainingAttempts.max} attempts remaining before account lockout`}
-              </AlertDescription>
-            </Alert>
-          )}
-
-          <div className="space-y-2">
-            <h3 className="text-3xl font-bold tracking-tight text-foreground">
               {isAr ? "مرحباً بعودتك" : "Welcome back"}
             </h3>
-            <p className="text-muted-foreground">
+            <p className="mb-[26px] mt-[7px] text-[14.5px] leading-[1.55] text-[#6C7887]">
               {isAr
                 ? "يرجى إدخال بيانات الدخول للمتابعة"
                 : "Please enter your details to sign in"}
             </p>
-          </div>
 
-          {mfaStep ? (
-            <div className="space-y-5">
-              <div className="flex items-start gap-3 rounded-xl border bg-muted/30 p-4">
-                <ShieldCheck className="w-6 h-6 text-primary shrink-0" />
-                <div className="text-sm">
-                  <div className="font-bold">
-                    {isAr ? "التحقق بخطوتين" : "Two-step verification"}
-                  </div>
-                  <div className="text-muted-foreground">
-                    {isAr
-                      ? "اكتب الكود المكوّن من 6 أرقام من تطبيق المصادقة على موبايلك. لو الموبايل مش معاك اكتب كود من أكواد الاسترجاع."
-                      : "Enter the 6-digit code from the authenticator app on your phone. Without your phone, enter one of your recovery codes."}
+            {mfaStep ? (
+              <div className="space-y-5">
+                <div className="flex items-start gap-3 rounded-[10px] border border-[#E5DFD3] bg-[#F8F5EF] p-4">
+                  <ShieldCheck className="h-6 w-6 shrink-0 text-[#0F2A44]" />
+                  <div className="text-sm">
+                    <div className="font-bold text-[#0F2A44]">
+                      {isAr ? "التحقق بخطوتين" : "Two-step verification"}
+                    </div>
+                    <div className="mt-1 leading-[1.7] text-[#6C7887]">
+                      {isAr
+                        ? "اكتب الكود المكوّن من 6 أرقام من تطبيق المصادقة على موبايلك. لو الموبايل مش معاك اكتب كود من أكواد الاسترجاع."
+                        : "Enter the 6-digit code from the authenticator app on your phone. Without your phone, enter one of your recovery codes."}
+                    </div>
                   </div>
                 </div>
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    verifyMfa();
+                  }}
+                  className="space-y-4"
+                >
+                  <Input
+                    autoFocus
+                    dir="ltr"
+                    inputMode="text"
+                    autoComplete="one-time-code"
+                    maxLength={20}
+                    placeholder="123456"
+                    value={mfaCode}
+                    onChange={(e) => setMfaCode(e.target.value)}
+                    className="h-12 rounded-[10px] border-[#E5DFD3] bg-white text-center font-mono text-xl tracking-[0.4em] focus-visible:border-[#0F2A44] focus-visible:ring-[#d4b060]/30"
+                    aria-label={isAr ? "كود التحقق" : "Verification code"}
+                  />
+                  <Button
+                    type="submit"
+                    className="h-[50px] w-full rounded-[10px] bg-[#0F2A44] text-[15.5px] font-semibold text-white hover:bg-[#0B2137]"
+                    disabled={mfaBusy || mfaCode.trim().length < 6}
+                  >
+                    {mfaBusy ? <Loader /> : isAr ? "تأكيد" : "Verify"}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    className="w-full text-[#3C4A5A] hover:bg-[#F4F1EA] hover:text-[#0F2A44]"
+                    onClick={() => setMfaStep(null)}
+                  >
+                    {isAr ? "رجوع" : "Back"}
+                  </Button>
+                </form>
               </div>
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  verifyMfa();
-                }}
-                className="space-y-4"
-              >
-                <Input
-                  autoFocus
-                  dir="ltr"
-                  inputMode="text"
-                  autoComplete="one-time-code"
-                  maxLength={20}
-                  placeholder="123456"
-                  value={mfaCode}
-                  onChange={(e) => setMfaCode(e.target.value)}
-                  className="h-12 text-center text-xl tracking-[0.4em] font-mono"
-                  aria-label={isAr ? "كود التحقق" : "Verification code"}
-                />
-                <Button
-                  type="submit"
-                  className="w-full h-11 text-base font-bold"
-                  disabled={mfaBusy || mfaCode.trim().length < 6}
+            ) : (
+              <Form {...form}>
+                <form
+                  method="post"
+                  autoComplete="on"
+                  onSubmit={form.handleSubmit(onSubmit)}
+                  className="space-y-4"
                 >
-                  {mfaBusy ? <Loader /> : isAr ? "تأكيد" : "Verify"}
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  className="w-full"
-                  onClick={() => setMfaStep(null)}
-                >
-                  {isAr ? "رجوع" : "Back"}
-                </Button>
-              </form>
-            </div>
-          ) : (
-            <Form {...form}>
-              <form
-                method="post"
-                autoComplete="on"
-                onSubmit={form.handleSubmit(onSubmit)}
-                className="space-y-5"
-              >
-                <FormField
-                  control={form.control}
-                  name="username"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="font-semibold">
-                        {isAr ? "اسم المستخدم" : "Username"}
-                      </FormLabel>
-                      <FormControl>
-                        <Input
-                          {...field}
-                          id="username"
-                          name="username"
-                          type="text"
-                          placeholder={
-                            isAr ? "أدخل اسم المستخدم" : "Enter your username"
-                          }
-                          autoComplete="username"
-                          autoFocus
-                          spellCheck={false}
-                          autoCapitalize="none"
-                          autoCorrect="off"
-                          className="h-11 transition-all focus-visible:ring-primary/50"
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="password"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="font-semibold">
-                        {isAr ? "كلمة المرور" : "Password"}
-                      </FormLabel>
-                      <FormControl>
-                        <div className="relative">
-                          <KeyRound
-                            className={`absolute ${isAr ? "right-3" : "left-3"} top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground`}
-                          />
+                  <FormField
+                    control={form.control}
+                    name="username"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="mb-2 text-[13px] font-semibold text-[#3C4A5A]">
+                          {isAr ? "اسم المستخدم" : "Username"}
+                        </FormLabel>
+                        <FormControl>
                           <Input
                             {...field}
-                            id="password"
-                            name="password"
-                            type={showPassword ? "text" : "password"}
-                            placeholder="••••••••"
-                            autoComplete="current-password"
-                            className="h-11 transition-all focus-visible:ring-primary/50 pl-10 pr-10"
+                            id="username"
+                            name="username"
+                            type="text"
+                            placeholder={
+                              isAr ? "أدخل اسم المستخدم" : "Enter your username"
+                            }
+                            autoComplete="username"
+                            autoFocus
+                            spellCheck={false}
+                            autoCapitalize="none"
+                            autoCorrect="off"
+                            className="h-[50px] rounded-[10px] border-[#E5DFD3] bg-white px-3.5 text-[15.5px] placeholder:text-[#A7B1BC] focus-visible:border-[#0F2A44] focus-visible:ring-[#d4b060]/25"
                           />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="password"
+                    render={({ field }) => (
+                      <FormItem>
+                        <div className="mb-2 flex items-baseline justify-between gap-3">
+                          <FormLabel className="text-[13px] font-semibold text-[#3C4A5A]">
+                            {isAr ? "كلمة المرور" : "Password"}
+                          </FormLabel>
                           <button
                             type="button"
-                            onClick={() => setShowPassword((v) => !v)}
-                            className={`absolute ${isAr ? "left-3" : "right-3"} top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors p-1 rounded-md hover:bg-muted`}
-                            tabIndex={-1}
-                            aria-label={
-                              showPassword
-                                ? isAr
-                                  ? "إخفاء كلمة المرور"
-                                  : "Hide password"
-                                : isAr
-                                  ? "إظهار كلمة المرور"
-                                  : "Show password"
-                            }
+                            onClick={() => setForgotPasswordOpen(true)}
+                            className="border-b border-[#A98E4F]/45 pb-px text-[12.5px] font-semibold text-[#0F2A44] transition-colors hover:border-[#A98E4F] hover:text-[#A98E4F]"
                           >
-                            {showPassword ? (
-                              <EyeOff className="h-4 w-4" />
-                            ) : (
-                              <Eye className="h-4 w-4" />
-                            )}
+                            {isAr ? "نسيت كلمة المرور؟" : "Forgot password?"}
                           </button>
                         </div>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                        <FormControl>
+                          <div className="relative">
+                            <KeyRound
+                              className={`absolute ${isAr ? "right-3" : "left-3"} top-1/2 h-4 w-4 -translate-y-1/2 text-[#97A3B0]`}
+                            />
+                            <Input
+                              {...field}
+                              id="password"
+                              name="password"
+                              type={showPassword ? "text" : "password"}
+                              placeholder="••••••••"
+                              autoComplete="current-password"
+                              className="h-[50px] rounded-[10px] border-[#E5DFD3] bg-white px-10 text-[15.5px] placeholder:text-[#A7B1BC] focus-visible:border-[#0F2A44] focus-visible:ring-[#d4b060]/25"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => setShowPassword((v) => !v)}
+                              className={`absolute ${isAr ? "left-3" : "right-3"} top-1/2 -translate-y-1/2 rounded-md p-1 text-[#7A8794] transition-colors hover:bg-[#F4F1EA] hover:text-[#0F2A44]`}
+                              tabIndex={-1}
+                              aria-label={
+                                showPassword
+                                  ? isAr
+                                    ? "إخفاء كلمة المرور"
+                                    : "Hide password"
+                                  : isAr
+                                    ? "إظهار كلمة المرور"
+                                    : "Show password"
+                              }
+                            >
+                              {showPassword ? (
+                                <EyeOff className="h-4 w-4" />
+                              ) : (
+                                <Eye className="h-4 w-4" />
+                              )}
+                            </button>
+                          </div>
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
-                <div className="flex items-center justify-between pt-1">
                   <label
                     htmlFor="keep-logged"
-                    className="flex items-center gap-2 cursor-pointer group"
+                    className="group flex cursor-pointer items-center gap-2.5 pb-1"
                   >
                     <Checkbox
                       checked={keepLoggedIn}
                       onCheckedChange={(v) => setKeepLoggedIn(!!v)}
                       id="keep-logged"
-                      className="data-[state=checked]:bg-primary"
+                      className="h-[17px] w-[17px] rounded-[5px] border-[#C9C1B1] data-[state=checked]:border-[#0F2A44] data-[state=checked]:bg-[#0F2A44]"
                     />
-                    <span className="text-sm font-medium text-muted-foreground group-hover:text-foreground transition-colors select-none">
+                    <span className="select-none text-[13.5px] font-medium text-[#55636F] transition-colors group-hover:text-[#0F2A44]">
                       {isAr ? "تذكرني" : "Remember me"}
                     </span>
                   </label>
-                  <button
-                    type="button"
-                    onClick={() => setForgotPasswordOpen(true)}
-                    className="text-sm font-semibold text-primary hover:text-primary/80 transition-colors"
+
+                  <Button
+                    type="submit"
+                    className="h-[50px] w-full rounded-[10px] bg-[#0F2A44] text-[15.5px] font-semibold text-white shadow-[0_12px_26px_-14px_rgba(15,42,68,0.65)] transition-colors hover:bg-[#0B2137]"
+                    disabled={loginMutation.isPending}
                   >
-                    {isAr ? "نسيت كلمة المرور؟" : "Forgot password?"}
-                  </button>
-                </div>
+                    {loginMutation.isPending ? (
+                      <span className="flex items-center">
+                        <Loader
+                          className={isAr ? "ml-2 h-4 w-4" : "mr-2 h-4 w-4"}
+                        />
+                        {isAr ? "جاري الدخول..." : "Signing in..."}
+                      </span>
+                    ) : isAr ? (
+                      "تسجيل الدخول"
+                    ) : (
+                      "Sign In"
+                    )}
+                  </Button>
+                </form>
+              </Form>
+            )}
 
-                <Button
-                  type="submit"
-                  className="w-full h-11 text-base font-bold shadow-md hover:shadow-lg transition-all"
-                  disabled={loginMutation.isPending}
-                >
-                  {loginMutation.isPending ? (
-                    <span className="flex items-center">
-                      <Loader
-                        className={isAr ? "ml-2 h-4 w-4" : "mr-2 h-4 w-4"}
-                      />
-                      {isAr ? "جاري الدخول..." : "Signing in..."}
-                    </span>
-                  ) : isAr ? (
-                    "تسجيل الدخول"
-                  ) : (
-                    "Sign In"
-                  )}
-                </Button>
-              </form>
-            </Form>
-          )}
-
-          <div className="pt-6 flex justify-center border-t border-border/50">
-            <Button
-              variant="outline"
-              size="sm"
-              className="rounded-full px-4 h-9 border-border/50 hover:bg-muted/50 gap-2 font-medium"
-              onClick={() => setLanguage(isAr ? "en" : "ar")}
-            >
-              <Globe className="w-4 h-4 text-primary" />
-              {isAr ? "Switch to English" : "التصفح بالعربية"}
-            </Button>
+            <p className="mt-[26px] border-t border-[#EFEAE0] pt-5 text-center text-[12.5px] leading-[1.6] text-[#8B96A1]">
+              {isAr
+                ? "محتاج حساب؟ كلّم مسؤول السكن."
+                : "Need an account? Contact your housing administrator."}
+            </p>
           </div>
+
+          <p className="mt-[22px] text-center text-[11.5px] text-[#A6AFB8] lg:hidden">
+            &copy; {new Date().getFullYear()} BedOps
+          </p>
         </div>
       </div>
 
