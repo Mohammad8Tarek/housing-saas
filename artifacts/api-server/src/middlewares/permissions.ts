@@ -549,12 +549,17 @@ export function hasPermission(
   return permissionKeys(module, action).some((key) => permissions.has(key));
 }
 
-// Every property id the request names. Both the query and the body are
-// checked: handlers read either (getTenantId falls back from one to the
-// other), so checking only the first one present let `?propertyId=0` with a
-// body propertyId of another hotel through.
+// Every property id the request names. The query, the body and a
+// `:propertyId` URL path param are all checked: handlers read any of them
+// (getTenantId falls back from one to the other), so checking only the first
+// one present let `?propertyId=0` with a body propertyId of another hotel
+// through. (`/properties/:id` names its property as `:id`; those handlers
+// call assertPropertyAccess themselves.)
 function requestedPropertyIds(req: Request): number[] {
-  const candidates: unknown[] = [req.query?.propertyId];
+  const candidates: unknown[] = [
+    req.query?.propertyId,
+    (req.params as Record<string, unknown> | undefined)?.propertyId,
+  ];
   if (req.body && typeof req.body === "object") {
     candidates.push((req.body as any).propertyId);
   }

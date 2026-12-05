@@ -25,7 +25,7 @@ import {
   requireAuth,
   hasPermission,
 } from "../middlewares/permissions.js";
-import { su } from "../lib/request-utils.js";
+import { su, assertPropertyAccess } from "../lib/request-utils.js";
 import { provisionTenantSchema } from "../lib/migrations/index.js";
 import { validate } from "../middlewares/validate.js";
 import { IdParams } from "../validation/schemas.js";
@@ -429,6 +429,7 @@ router.patch(
       res.status(400).json({ error: params.error.message });
       return;
     }
+    if (!assertPropertyAccess(req, res, params.data.id)) return;
 
     const parsed = UpdatePropertyBody.safeParse(req.body);
     if (!parsed.success) {
@@ -640,6 +641,7 @@ router.delete(
       res.status(400).json({ error: params.error.message });
       return;
     }
+    if (!assertPropertyAccess(req, res, params.data.id)) return;
 
     const [existingProp] = await db
       .select()
