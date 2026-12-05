@@ -37,7 +37,7 @@ describe("TOTP", () => {
     const s = newSecret();
     expect(base32Encode(base32Decode(s))).toBe(s);
     expect(otpauthUrl(s, "admin")).toMatch(
-      /^otpauth:\/\/totp\/Sunrise%20Housing%3Aadmin\?secret=[A-Z2-7]+&issuer=Sunrise\+Housing/,
+      /^otpauth:\/\/totp\/BedOps%3Aadmin\?secret=[A-Z2-7]+&issuer=BedOps/,
     );
   });
 });
