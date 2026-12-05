@@ -9,9 +9,10 @@ export type WsAuthTokenPayload = {
 };
 
 function getSecret(): string {
-  const secret =
-    process.env["WS_TOKEN_SECRET"] || process.env["SESSION_SECRET"];
-  if (!secret) throw new Error("WS token secret is not configured");
+  // Dedicated secret only. Falling back to SESSION_SECRET would let anyone
+  // who holds another component's env mint WebSocket tokens.
+  const secret = process.env["WS_TOKEN_SECRET"];
+  if (!secret) throw new Error("WS_TOKEN_SECRET is not configured");
   return secret;
 }
 

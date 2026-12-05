@@ -10,6 +10,7 @@
  * 6. Auth validation on connect (rejects missing params)
  */
 
+import { createHash, timingSafeEqual } from "node:crypto";
 import { WebSocketServer, WebSocket } from "ws";
 import type { Server } from "http";
 import { pool } from "@workspace/db";
@@ -210,6 +211,21 @@ const SESSION_TABLE_SQL = /^[A-Za-z_][A-Za-z0-9_]*$/.test(SESSION_TABLE)
   : '"user_sessions"';
 const HOTEK_BRIDGE_SECRET = process.env["HOTEK_BRIDGE_SECRET"] ?? "";
 
+/**
+ * Constant-time check of the bridge secret. An empty expected secret never
+ * matches, so a missing HOTEK_BRIDGE_SECRET turns the bridge off instead of
+ * opening it. There is no fallback to SESSION_SECRET.
+ */
+export function bridgeSecretMatches(
+  provided: string | undefined,
+  expected: string,
+): boolean {
+  if (!expected || typeof provided !== "string") return false;
+  const a = createHash("sha256").update(provided).digest();
+  const b = createHash("sha256").update(expected).digest();
+  return timingSafeEqual(a, b);
+}
+
 class HotekBridgeSocket {
   destroyed = false;
   remoteAddress = "hotek-bridge";
@@ -406,12 +422,7 @@ export function initWebSocket(server: Server): WebSocketServer {
         : undefined;
 
     if (isHotekBridge) {
-      const expectedBridgeSecret =
-        HOTEK_BRIDGE_SECRET || process.env["SESSION_SECRET"] || "";
-      if (
-        !expectedBridgeSecret ||
-        providedBridgeSecret !== expectedBridgeSecret
-      ) {
+      if (!bridgeSecretMatches(providedBridgeSecret, HOTEK_BRIDGE_SECRET)) {
         ws.close(1008, "Hotek bridge auth required.");
         return;
       }

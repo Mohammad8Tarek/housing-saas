@@ -15,7 +15,11 @@ const WebSocket = require("ws");
 // --- CONFIGURATION ---
 const LOCAL_PORT = Number(process.env.HOTEK_LOCAL_PORT || 10003);
 const PROPERTY_ID = Number(process.env.HOTEK_PROPERTY_ID || 1);
-const BRIDGE_SECRET = process.env.HOTEK_BRIDGE_SECRET || process.env.SESSION_SECRET || "";
+const BRIDGE_SECRET = process.env.HOTEK_BRIDGE_SECRET || "";
+if (!BRIDGE_SECRET) {
+  console.error("HOTEK_BRIDGE_SECRET is required (set it in this PC's environment).");
+  process.exit(1);
+}
 const CLOUD_API_URL = process.env.CLOUD_API_URL || process.env.VITE_API_URL || "http://localhost:4000";
 const cloudUrl = new URL("/ws", CLOUD_API_URL);
 cloudUrl.protocol = cloudUrl.protocol === "https:" ? "wss:" : "ws:";

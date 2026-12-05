@@ -29,6 +29,8 @@ listener on port 10006), so it runs on Railway, not on Vercel functions.
    | ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
    | `DATABASE_URL`                                                      | `${{Postgres.DATABASE_URL}}` (reference to the Postgres service)                                                       |
    | `SESSION_SECRET`                                                    | long random string (required; the server refuses to start without it)                                                  |
+   | `WS_TOKEN_SECRET`                                                   | a different long random string (required; the server refuses to start without it; signs WebSocket tokens)              |
+   | `HOTEK_BRIDGE_SECRET`                                               | a third long random string; without it Hotek bridge connections are refused                                            |
    | `NODE_ENV`                                                          | `production`                                                                                                           |
    | `COOKIE_SECURE`                                                     | `true`                                                                                                                 |
    | `ALLOWED_ORIGINS`                                                   | the Vercel URLs, comma-separated, e.g. `https://housing-housing.vercel.app,https://housing-employee-portal.vercel.app` |
