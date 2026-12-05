@@ -18,6 +18,7 @@ import { setWsSessionStore } from "./lib/websocket.js";
 import pinoHttp from "pino-http";
 import router from "./routes/index.js";
 import { logger } from "./lib/logger.js";
+import { parseAllowedOrigins, isOriginAllowed } from "./lib/cors-origins.js";
 import { apiRateLimit } from "./middlewares/rate-limit.js";
 import { auditLogMiddleware } from "./middlewares/audit-log.js";
 import { sanitizeDates } from "./middlewares/sanitize-date.js";
@@ -77,38 +78,18 @@ app.use(
 );
 
 // 3. إعداد الـ CORS
-const defaultAllowedOrigins = [
-  "https://housing-housing-rho.vercel.app",
-  "https://housing-profile-portal.vercel.app",
-];
-const rawOrigins = (process.env["ALLOWED_ORIGINS"] ?? "").trim();
-const allowList = [
-  ...defaultAllowedOrigins,
-  ...(rawOrigins
-    ? rawOrigins
-        .split(",")
-        .map((s) => s.trim())
-        .filter(Boolean)
-    : []),
-];
+const allowList = parseAllowedOrigins(process.env);
+if (allowList.length === 0 && process.env["NODE_ENV"] === "production") {
+  logger.warn(
+    "FRONTEND_ORIGINS is empty: browser requests from other origins will be refused.",
+  );
+}
 
 app.use(
   cors({
     origin(origin, cb) {
-      if (!origin) return cb(null, true);
-      if (allowList.length === 0) return cb(null, true);
-      if (allowList.includes(origin)) return cb(null, true);
-      try {
-        const { hostname } = new URL(origin);
-        if (
-          hostname === "localhost" ||
-          hostname === "127.0.0.1" ||
-          hostname.endsWith(".vercel.app")
-        ) {
-          return cb(null, true);
-        }
-      } catch {
-        // Fall through to explicit CORS rejection.
+      if (isOriginAllowed(origin, allowList, process.env)) {
+        return cb(null, true);
       }
       cb(new Error(`CORS: origin "${origin}" is not allowed.`));
     },
