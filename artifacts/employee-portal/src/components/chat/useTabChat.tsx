@@ -693,8 +693,8 @@ export function useTabChat({
           const lat = "27.915820";
           const lng = "34.329950";
           const label = isRtl
-            ? "سكن موظفي منتجع صن رايز"
-            : "Sunrise Staff Housing Resort";
+            ? "إدارة الإقامة"
+            : "Accommodation location";
           sendMessageWithContent(`[LOCATION]:${lat},${lng}|${label}`, "text");
           toast.success(
             isRtl ? "تمت مشاركة موقع سكن الموظفين" : "Resort location shared",
@@ -706,8 +706,8 @@ export function useTabChat({
       const lat = "27.915820";
       const lng = "34.329950";
       const label = isRtl
-        ? "سكن موظفي منتجع صن رايز"
-        : "Sunrise Staff Housing Resort";
+        ? "إدارة الإقامة"
+        : "Accommodation location";
       sendMessageWithContent(`[LOCATION]:${lat},${lng}|${label}`, "text");
       toast.success(
         isRtl ? "تمت مشاركة موقع سكن الموظفين" : "Resort location shared",
@@ -930,7 +930,7 @@ export function useTabChat({
       return;
     }
     const title = getConvTitle(activeConv);
-    let text = `--- Sunrise Housing WhatsApp Chat: ${title} ---\n`;
+    let text = `--- BedOps WhatsApp Chat: ${title} ---\n`;
     text += `Export Date: ${new Date().toLocaleString()}\n\n`;
     messages.forEach((m) => {
       const sender = getParticipantName(m.senderId, activeConv);
@@ -978,7 +978,7 @@ export function useTabChat({
         firstName: getConvTitle(conv),
         lastName: "",
         department: isRtl ? "قطاع التشغيل والخدمات" : "Operations",
-        jobTitle: isRtl ? "موظف في سكن صن رايز" : "Housing Staff",
+        jobTitle: isRtl ? "موظف في إدارة الإقامة" : "Housing Staff",
         photoUrl: getConvPhoto(conv),
       };
     setSelectedContactInfo(contact);

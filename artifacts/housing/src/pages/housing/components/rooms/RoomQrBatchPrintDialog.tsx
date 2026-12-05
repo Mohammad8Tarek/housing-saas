@@ -40,7 +40,7 @@ export function RoomQrBatchPrintDialog({
   buildings,
   floors,
   propertyId,
-  propertyName = "Sunrise Staff Housing",
+  propertyName = "BedOps Accommodation Management",
   selectedRoomIds,
 }: RoomQrBatchPrintDialogProps) {
   const { language } = useLanguage();
@@ -159,7 +159,7 @@ export function RoomQrBatchPrintDialog({
           <div class="placard-card">
             <div class="card-brand">
               <span class="prop-title">${escapeHtml(propertyName)}</span>
-              <span class="sub-title">STAFF HOUSING SERVICE</span>
+              <span class="sub-title">ACCOMMODATION SERVICE</span>
             </div>
 
             <div class="room-hero">
@@ -463,7 +463,7 @@ export function RoomQrBatchPrintDialog({
                   >
                     <div className="flex items-baseline justify-between border-b pb-1">
                       <span className="text-[9px] font-bold text-amber-600 truncate max-w-[80px]">
-                        {b?.name || "Sunrise"}
+                        {b?.name || "BedOps"}
                       </span>
                       <span className="text-[9px] text-muted-foreground font-semibold">
                         {ar

@@ -587,8 +587,8 @@ export function useWhatsAppSettingsSectionState({
           employee_id: "10575",
           property_name:
             activeTemplateTab === "ar"
-              ? "سكن منتجع صن رايز"
-              : "Sunrise Resort Housing",
+              ? "عقار بيد أوبس التجريبي"
+              : "BedOps Demo Property",
           building_name:
             activeTemplateTab === "ar" ? "المبنى ب (Building B)" : "Building B",
           floor_name: activeTemplateTab === "ar" ? "الدور الثاني" : "2nd Floor",
@@ -610,8 +610,8 @@ export function useWhatsAppSettingsSectionState({
               : "Mahmoud Abdelaziz",
           property_name:
             activeTemplateTab === "ar"
-              ? "سكن منتجع صن رايز"
-              : "Sunrise Resort Housing",
+              ? "عقار بيد أوبس التجريبي"
+              : "BedOps Demo Property",
           reservation_id: "8421",
           room_info:
             activeTemplateTab === "ar"

@@ -208,8 +208,8 @@ export function DashboardLiveAllProperty({
             </div>
             <h2 className="text-xl font-bold tracking-tight text-foreground">
               {ar
-                ? "نظرة شمولية موحدة على سكن العاملين بكافة الفروع"
-                : "Unified Staff Housing Overview Across All Properties"}
+                ? "نظرة شمولية موحدة على إدارة الإقامة بكافة الفروع"
+                : "Unified Accommodation Management Overview Across All Properties"}
             </h2>
             <p className="text-xs text-muted-foreground">
               {ar

@@ -375,7 +375,7 @@ export const generateHousingLetterPdf = async (opts: {
   doc.setTextColor(130);
   doc.text(`Print Date: ${today}`, ml, ph - ml);
   doc.text(
-    "Sunrise Staff Housing Management — Confidential",
+    "BedOps Accommodation Management — Confidential",
     pw - ml,
     ph - ml,
     { align: "right" },
@@ -806,7 +806,7 @@ async function generateArabicHousingLetterPdf(
 
     <div class="foot">
       <span>تاريخ الطباعة: ${escapeHtml(today)}</span>
-      <span>Sunrise Staff Housing Management — Confidential</span>
+      <span>BedOps Accommodation Management — Confidential</span>
     </div>
   </div>
 
@@ -876,7 +876,7 @@ export const drawPdfFooter = (doc: any, pageW: number, y?: number): void => {
   doc.setFont("helvetica", "normal");
   doc.setTextColor(150, 150, 150);
   doc.text(
-    "Sunrise Staff Housing Management  ·  Confidential",
+    "BedOps Accommodation Management  ·  Confidential",
     pageW / 2,
     footY,
     { align: "center" },

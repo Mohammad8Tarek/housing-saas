@@ -71,7 +71,7 @@ function Shell({
       <div className="max-w-xl mx-auto">
         <div className="flex items-center justify-between mb-4">
           <div className="text-[#2AA8AB] font-extrabold text-xl tracking-wide">
-            SUNRISE
+            BedOps
           </div>
           <button
             onClick={onToggleLang}

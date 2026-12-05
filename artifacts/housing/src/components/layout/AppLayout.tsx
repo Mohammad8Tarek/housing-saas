@@ -212,7 +212,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     sysSettings.systemName !== "Sunrise" &&
     sysSettings.systemName !== "Sunrise Housing"
       ? sysSettings.systemName
-      : "SUNRISE Resident";
+      : "BedOps";
   const systemLogo = sysSettings?.systemLogo ?? null;
 
   useEffect(() => {
@@ -1224,8 +1224,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             <footer className="py-3 border-t bg-card/30 backdrop-blur-sm mt-auto">
               <div className="container mx-auto flex flex-col items-center justify-center text-center px-4">
                 <p className="text-xs md:text-sm font-semibold text-[#d4b060] flex items-center justify-center">
-                  Copyright &copy; {new Date().getFullYear()} SUNRISE Resorts
-                  &amp; Cruises
+                  Copyright &copy; {new Date().getFullYear()} BedOps
                 </p>
               </div>
             </footer>

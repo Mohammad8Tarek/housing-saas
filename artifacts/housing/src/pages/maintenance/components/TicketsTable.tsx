@@ -389,7 +389,7 @@ export function TicketsTable({
                       req.propertyName ||
                       properties.find((p: any) => p.id === req.propertyId)
                         ?.displayName ||
-                      (ar ? "سكن العاملين" : "Staff Housing")
+                      (ar ? "إدارة الإقامة" : "Accommodation Management")
                     }
                   >
                     <Building2 className="w-3.5 h-3.5 text-primary shrink-0" />
@@ -399,7 +399,7 @@ export function TicketsTable({
                           ?.displayName ||
                         properties.find((p: any) => p.id === req.propertyId)
                           ?.name ||
-                        (ar ? "سكن العاملين" : "Staff Housing")}
+                        (ar ? "إدارة الإقامة" : "Accommodation Management")}
                     </span>
                   </div>
                 </TableCell>

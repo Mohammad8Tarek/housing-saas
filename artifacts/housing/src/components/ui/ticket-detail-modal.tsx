@@ -308,7 +308,7 @@ export default function TicketDetailModal({
     (ticket.category === "housekeeping" ? "نظافة الغرفة" : "خدمة صيانة");
 
   const residentName =
-    ticket.propertyName || (ar ? "سكن العاملين" : "Staff Housing");
+    ticket.propertyName || (ar ? "إدارة الإقامة" : "Accommodation Management");
 
   const cleanReportedBy = ticket.reportedBy
     ? ticket.reportedBy

@@ -136,7 +136,7 @@ export const buildRoomRosterHtml = async (
 <html lang="${isAr ? "ar" : "en"}" dir="${isAr ? "rtl" : "ltr"}">
 <head>
   <meta charset="UTF-8" />
-  <title>${isAr ? "كشف سكان الغرف" : "Room Occupancy Roster"} - ${escapeHtml(propertyName || (isAr ? "سكن العاملين" : "Staff Housing"))}</title>
+  <title>${isAr ? "كشف سكان الغرف" : "Room Occupancy Roster"} - ${escapeHtml(propertyName || (isAr ? "إدارة الإقامة" : "Accommodation Management"))}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
@@ -208,7 +208,7 @@ export const buildRoomRosterHtml = async (
 
   <div class="sheet">
     <div class="header">
-      ${sysLogo ? `<img src="${escapeHtml(sysLogo.dataUrl)}" alt="Logo" />` : `<div style="font-weight:800; color:#0f2a44; font-size:11pt;">Sunrise Resorts &amp; Cruises</div>`}
+      ${sysLogo ? `<img src="${escapeHtml(sysLogo.dataUrl)}" alt="Logo" />` : `<div style="font-weight:800; color:#0f2a44; font-size:11pt;">BedOps</div>`}
       <div style="display:flex; align-items:center; gap:10px;">
         <div style="text-align:${isAr ? "left" : "right"}; font-size:7pt; color:#64748b;">
           ${isAr ? "تاريخ الإصدار" : "Issued"}: ${escapeHtml(today)}
@@ -219,7 +219,7 @@ export const buildRoomRosterHtml = async (
     <hr class="gold-line" />
     <h1 class="rep-title">${isAr ? "كشف سكان الغرف" : "Room Occupancy Roster"}</h1>
     <div class="rep-sub">
-      ${isAr ? "الفرع" : "Property"}: <strong>${escapeHtml(propertyName || (isAr ? "سكن العاملين" : "Staff Housing"))}</strong>${propAddress ? ` (${escapeHtml(propAddress)})` : ""}
+      ${isAr ? "الفرع" : "Property"}: <strong>${escapeHtml(propertyName || (isAr ? "إدارة الإقامة" : "Accommodation Management"))}</strong>${propAddress ? ` (${escapeHtml(propAddress)})` : ""}
       · ${isAr ? "إجمالي الأسِرّة" : "Total beds"}: ${totalBeds} · ${isAr ? "المقيمون" : "Residents"}: ${totalResidents}
     </div>
 
@@ -242,7 +242,7 @@ export const buildRoomRosterHtml = async (
 
     <div class="foot">
       <span>${isAr ? "تاريخ الطباعة" : "Printed"}: ${escapeHtml(today)}</span>
-      <span>Sunrise Staff Housing Management System</span>
+      <span>BedOps Accommodation Management</span>
     </div>
   </div>
   ${

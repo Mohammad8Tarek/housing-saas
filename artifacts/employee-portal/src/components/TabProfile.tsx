@@ -187,7 +187,7 @@ export default function TabProfile({
   const handleShare = async () => {
     const shareData = {
       title: employee?.fullName || "Employee",
-      text: `${employee?.fullName || "Employee"} — ${employee?.jobTitle || ""} at Sunrise Resorts`,
+      text: `${employee?.fullName || "Employee"} — ${employee?.jobTitle || ""}`,
     };
     if (navigator.share) {
       try {

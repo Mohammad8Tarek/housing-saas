@@ -188,7 +188,7 @@ export function EmailSettingsSection({
       setSmtpPort(587);
       setSmtpSecure(false);
       if (!smtpFrom && smtpUser) {
-        setSmtpFrom(`"Sunrise Staff Housing" <${smtpUser}>`);
+        setSmtpFrom(`"BedOps" <${smtpUser}>`);
       }
       toast.info(
         ar
@@ -200,7 +200,7 @@ export function EmailSettingsSection({
       setSmtpPort(587);
       setSmtpSecure(false);
       if (!smtpFrom && smtpUser) {
-        setSmtpFrom(`"Sunrise Staff Housing" <${smtpUser}>`);
+        setSmtpFrom(`"BedOps" <${smtpUser}>`);
       }
       toast.info(
         ar
@@ -436,7 +436,7 @@ export function EmailSettingsSection({
               </Label>
               <Input
                 type="text"
-                placeholder='"Sunrise Staff Housing" <noreply@sunrise-resorts.com>'
+                placeholder='"BedOps" <noreply@sunrise-resorts.com>'
                 value={smtpFrom}
                 onChange={(e) => setSmtpFrom(e.target.value)}
                 className="text-xs"

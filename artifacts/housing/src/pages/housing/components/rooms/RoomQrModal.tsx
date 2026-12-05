@@ -42,7 +42,7 @@ export function RoomQrModal({
   onOpenChange,
   room,
   propertyId,
-  propertyName = "Sunrise Staff Housing",
+  propertyName = "BedOps Accommodation Management",
   buildingName,
   floorNumber,
 }: RoomQrModalProps) {
@@ -253,7 +253,7 @@ export function RoomQrModal({
           <div class="placard">
             <div class="brand-header">
               <div class="brand-name">${escapeHtml(propertyName)}</div>
-              <div class="brand-sub">SUNRISE STAFF HOUSING MANAGEMENT</div>
+              <div class="brand-sub">BEDOPS ACCOMMODATION MANAGEMENT</div>
             </div>
 
             <div class="room-number-wrap">

@@ -53,7 +53,7 @@ export function renderConversationListScreen(chat: TabChatState) {
       >
         <div className="flex items-center gap-2">
           <h1 className="text-xl font-bold tracking-wide m-0">
-            {isRtl ? "محادثات السكن" : "Sunrise Housing"}
+            {isRtl ? "محادثات السكن" : "BedOps"}
           </h1>
           {totalUnread > 0 && (
             <span className="bg-[#25d366] text-white text-[11px] font-bold px-2 py-0.5 rounded-full shadow-xs">

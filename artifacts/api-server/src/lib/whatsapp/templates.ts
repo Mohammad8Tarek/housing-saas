@@ -23,13 +23,13 @@ export const DEFAULT_WELCOME_AR = `{مرحباً بك|أهلاً وسهلاً ب
 {نتمنى لك إقامة هانئة ومريحة! ✨|إقامة سعيدة وموفقة بإذن الله تعالى! 🌴|نسعد دائماً بوجودك ونتمنى لك وقتاً ممتعاً ومريحاً! ✨}
 
 ━━━━━━━━━━━━━━━━━━━━
-🏨 إدارة سكن العاملين — مجموعة فنادق صن رايز
-💡 تنبيه هام: برجاء حفظ هذا الرقم باسم "سكن العاملين" في جهات اتصالك لتفعيل خدمات البوابة واستقبال التنبيهات دائماً.
+🏨 إدارة الإقامة — بيد أوبس
+💡 تنبيه هام: برجاء حفظ هذا الرقم باسم "إدارة الإقامة" في جهات اتصالك لتفعيل خدمات البوابة واستقبال التنبيهات دائماً.
 📌 للرد أو الاستفسار يمكنك إرسال رسالة مباشرة، أو للإلغاء أرسل 0.`;
 
 export const DEFAULT_WELCOME_EN = `{Welcome|Greetings|Warm welcome} Mr/Ms {employee_name} to {property_name}! 🌴✨
 
-{Your accommodation has been successfully confirmed|We are pleased to confirm your room assignment details|Your staff housing placement is now officially ready}:
+{Your accommodation has been successfully confirmed|We are pleased to confirm your room assignment details|Your accommodation placement is now officially ready}:
 🏢 Building: {building_name} ({floor_name})
 🚪 Room: {room_number}
 🛏️ Bed: {bed_label}
@@ -52,7 +52,7 @@ export const DEFAULT_WELCOME_EN = `{Welcome|Greetings|Warm welcome} Mr/Ms {emplo
 {We wish you a pleasant and comfortable stay! ✨|Wishing you a safe and joyful stay! 🌴|We are glad to have you with us! ✨}
 
 ━━━━━━━━━━━━━━━━━━━━
-🏨 Staff Housing Management — SUNRISE Resorts
+🏨 Accommodation Management — BedOps
 📌 Official automated service notification. For inquiries or support, please reply to this message or visit the housing office.`;
 
 export const DEFAULT_RESERVATION_AR = `{مرحباً بك|أهلاً وسهلاً بك|تحياتنا الطيبة لك} أ/ {guest_name} في {property_name} 🌴✨
@@ -72,7 +72,7 @@ export const DEFAULT_RESERVATION_AR = `{مرحباً بك|أهلاً وسهلا�
 {نتمنى لك رحلة موفقة وإقامة سعيدة! ✨|نسعد باستقبالك ونتمنى لك إقامة ممتعة! 🌴|مع خالص تمنياتنا لك بإقامة طيبة ومريحة! ✨}
 
 ━━━━━━━━━━━━━━━━━━━━
-🏨 إدارة سكن العاملين — مجموعة فنادق صن رايز
+🏨 إدارة الإقامة — بيد أوبس
 📌 رسالة آلية رسمية لتأكيد حجز السكن. للتواصل أو الاستفسار يرجى الرد هنا أو مراجعة مكتب الإسكان.`;
 
 export const DEFAULT_RESERVATION_EN = `{Welcome|Greetings|Warm welcome} Mr/Ms {guest_name} to {property_name}! 🌴✨
@@ -92,7 +92,7 @@ export const DEFAULT_RESERVATION_EN = `{Welcome|Greetings|Warm welcome} Mr/Ms {g
 {We wish you a safe trip and a pleasant stay! ✨|Looking forward to welcoming you! 🌴|Wishing you a safe journey and great stay! ✨}
 
 ━━━━━━━━━━━━━━━━━━━━
-🏨 Staff Housing Management — SUNRISE Resorts
+🏨 Accommodation Management — BedOps
 📌 Official automated reservation notice. For assistance, please reply to this message or contact the housing office.`;
 
 /**

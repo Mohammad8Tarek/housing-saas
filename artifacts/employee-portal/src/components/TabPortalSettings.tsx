@@ -177,7 +177,7 @@ export default function TabPortalSettings() {
           return;
         }
       }
-      const title = isRtl ? "صن رايز لإدارة السكن" : "Sunrise Staff Housing";
+      const title = isRtl ? "بيد أوبس · إدارة الإقامة" : "BedOps Accommodation Management";
       const options = {
         body: isRtl
           ? "تم تأكيد وصول الإشعارات بنجاح إلى هاتفك!"
@@ -619,8 +619,8 @@ export default function TabPortalSettings() {
             <div className="flex-1 min-w-0">
               <div className="text-[13px] font-bold text-foreground">
                 {isRtl
-                  ? "تطبيق صن رايز لإدارة السكن"
-                  : "Sunrise Staff Housing Portal"}
+                  ? "تطبيق بيد أوبس · إدارة الإقامة"
+                  : "BedOps Accommodation Management Portal"}
               </div>
               <p className="text-[11px] text-muted2 mt-0.5 leading-relaxed">
                 {isRtl

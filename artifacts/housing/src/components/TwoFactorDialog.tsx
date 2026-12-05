@@ -52,11 +52,11 @@ function RecoveryCodes({ codes, ar }: { codes: string[]; ar: boolean }) {
   const download = () => {
     const a = document.createElement("a");
     a.href = URL.createObjectURL(
-      new Blob([`Sunrise Housing — recovery codes\n\n${text}\n`], {
+      new Blob([`BedOps — recovery codes\n\n${text}\n`], {
         type: "text/plain",
       }),
     );
-    a.download = "sunrise-recovery-codes.txt";
+    a.download = "bedops-recovery-codes.txt";
     a.click();
     URL.revokeObjectURL(a.href);
   };

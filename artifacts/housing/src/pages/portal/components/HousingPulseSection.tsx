@@ -311,7 +311,7 @@ export function HousingPulseSection() {
         : "Housing Quality Pulse Report (Anonymous)",
       subtitle: ar
         ? `نتائج قياس رضا الموظفين الدوري عن جودة السكن والخدمات - ${currentPropName}`
-        : `Periodic staff housing satisfaction metrics & anonymous feedback - ${currentPropName}`,
+        : `Periodic accommodation satisfaction metrics & anonymous feedback - ${currentPropName}`,
       language: ar ? "ar" : "en",
       properties,
       activePropertyId,

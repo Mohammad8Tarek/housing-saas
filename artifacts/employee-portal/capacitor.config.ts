@@ -2,7 +2,7 @@ import type { CapacitorConfig } from "@capacitor/cli";
 
 const config: CapacitorConfig = {
   appId: "com.sunrisehousing.portal",
-  appName: "SUNRISE Resident Portal",
+  appName: "BedOps Resident Portal",
   webDir: "dist",
   server: {
     androidScheme: "https",

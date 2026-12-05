@@ -513,15 +513,15 @@ router.post(
         // Use template with mock data
         const isEn = language === "en";
         const template = isEn
-          ? row?.welcome_template_en || "Test message from Sunrise Housing"
+          ? row?.welcome_template_en || "Test message from BedOps"
           : row?.welcome_template_ar ||
-            "رسالة تجريبية من نظام إدارة سكن صن رايز";
+            "رسالة تجريبية من نظام بيد أوبس لإدارة الإقامة";
 
         const mockVars = {
           employee_name: isEn ? "Mohamed Tarek" : "محمد طارق",
           profile_id: "10575",
           employee_id: "10575",
-          property_name: isEn ? "Sunrise Resort Housing" : "منتجع سكن صن رايز",
+          property_name: isEn ? "BedOps Demo Property" : "عقار بيد أوبس التجريبي",
           building_name: isEn ? "Building 3" : "المبنى رقم 3",
           floor_name: isEn ? "Second Floor" : "الدور الثاني",
           room_number: "204",

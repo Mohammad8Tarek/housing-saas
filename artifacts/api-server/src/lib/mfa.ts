@@ -17,7 +17,7 @@ import QRCode from "qrcode";
 const STEP_SECONDS = 30;
 const DIGITS = 6;
 const WINDOW = 1; // accept the previous and next step (clock drift)
-const ISSUER = "Sunrise Housing";
+const ISSUER = "BedOps";
 
 // ── Base32 (RFC 4648, no padding) ────────────────────────────────────────────
 const ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";

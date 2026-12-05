@@ -775,7 +775,7 @@ export function LookupSection({
       );
 
       const filename = getExportFileName(
-        ar ? "كافة_قوائم_وإعدادات_السكن" : "Sunrise_Housing_Lookups_Complete",
+        ar ? "كافة_قوائم_وإعدادات_السكن" : "BedOps_Lookups_Complete",
         "xlsx",
       );
       XLSX.writeFile(wb, filename);

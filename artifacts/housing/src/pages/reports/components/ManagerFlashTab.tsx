@@ -87,13 +87,13 @@ export function ManagerFlashTab({
   // Active Property Name and details
   const currentProperty = useMemo(() => {
     if (!selectedPropertyFilter || selectedPropertyFilter === "all") {
-      return properties[0] || { name: "سكن منتجعات صن رايز", code: "SUNRISE" };
+      return properties[0] || { name: "سكن بيد أوبس", code: "SUNRISE" };
     }
     return (
       properties.find(
         (p: any) => String(p.id) === String(selectedPropertyFilter),
       ) || {
-        name: "سكن منتجعات صن رايز",
+        name: "سكن بيد أوبس",
         code: "SUNRISE",
       }
     );
@@ -277,8 +277,8 @@ export function ManagerFlashTab({
                 <span className="text-xs text-slate-400">•</span>
                 <span className="text-xs text-slate-300 font-medium">
                   {ar
-                    ? "سكن العاملين والموظفين"
-                    : "Staff Housing Accommodation"}
+                    ? "إدارة الإقامة"
+                    : "Accommodation Management"}
                 </span>
               </div>
               <h2 className="text-xl font-bold tracking-tight text-white mt-0.5">

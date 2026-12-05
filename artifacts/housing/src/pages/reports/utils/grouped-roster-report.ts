@@ -114,7 +114,7 @@ export const buildGroupedRosterHtml = async (
 <html lang="${isAr ? "ar" : "en"}" dir="${isAr ? "rtl" : "ltr"}">
 <head>
   <meta charset="UTF-8" />
-  <title>${escapeHtml(title)} - ${escapeHtml(propertyName || (isAr ? "سكن العاملين" : "Staff Housing"))}</title>
+  <title>${escapeHtml(title)} - ${escapeHtml(propertyName || (isAr ? "إدارة الإقامة" : "Accommodation Management"))}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
@@ -158,7 +158,7 @@ export const buildGroupedRosterHtml = async (
   }
   <div class="sheet">
     <div class="header">
-      ${sysLogo ? `<img src="${escapeHtml(sysLogo.dataUrl)}" alt="Logo" />` : `<div style="font-weight:800;color:#0f2a44;font-size:11pt;">Sunrise Resorts &amp; Cruises</div>`}
+      ${sysLogo ? `<img src="${escapeHtml(sysLogo.dataUrl)}" alt="Logo" />` : `<div style="font-weight:800;color:#0f2a44;font-size:11pt;">BedOps</div>`}
       <div style="display:flex;align-items:center;gap:10px;">
         <div style="text-align:${isAr ? "left" : "right"};font-size:7pt;color:#64748b;">${isAr ? "تاريخ الإصدار" : "Issued"}: ${escapeHtml(today)}</div>
         ${propLogo ? `<img src="${escapeHtml(propLogo.dataUrl)}" alt="Property Logo" />` : ""}
@@ -166,14 +166,14 @@ export const buildGroupedRosterHtml = async (
     </div>
     <hr class="gold-line" />
     <h1 class="rep-title">${escapeHtml(title)}</h1>
-    <div class="rep-sub">${isAr ? "الفرع" : "Property"}: <strong>${escapeHtml(propertyName || (isAr ? "سكن العاملين" : "Staff Housing"))}</strong>${subtitle ? ` · ${escapeHtml(subtitle)}` : ""} · ${isAr ? "الإجمالي" : "Total"}: ${totalRows}</div>
+    <div class="rep-sub">${isAr ? "الفرع" : "Property"}: <strong>${escapeHtml(propertyName || (isAr ? "إدارة الإقامة" : "Accommodation Management"))}</strong>${subtitle ? ` · ${escapeHtml(subtitle)}` : ""} · ${isAr ? "الإجمالي" : "Total"}: ${totalRows}</div>
     <table>
       <thead><tr>${headCells}</tr></thead>
       <tbody>${bodyRows}</tbody>
     </table>
     <div class="foot">
       <span>${isAr ? "تاريخ الطباعة" : "Printed"}: ${escapeHtml(today)}</span>
-      <span>${isAr ? "نظام إدارة سكن العاملين – Sunrise" : "Sunrise Staff Housing Management System"}</span>
+      <span>${isAr ? "BedOps · إدارة الإقامة" : "BedOps Accommodation Management"}</span>
     </div>
   </div>
   ${embed ? "" : `<script>document.fonts.ready.then(function(){ setTimeout(function(){ window.print(); }, 400); });</script>`}

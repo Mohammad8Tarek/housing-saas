@@ -87,8 +87,8 @@ export function useNativePush({ enabled, onOpen }: Options) {
         if (Capacitor.getPlatform() === "android") {
           await PushNotifications.createChannel({
             id: CHANNEL_ID,
-            name: "Sunrise Housing",
-            description: "إشعارات سكن صن رايز / Sunrise Housing notifications",
+            name: "BedOps",
+            description: "إشعارات بيد أوبس / BedOps notifications",
             importance: 5,
             visibility: 1,
             vibration: true,

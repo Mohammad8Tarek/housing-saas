@@ -363,7 +363,7 @@ export default function RoomServiceLandingPage() {
             </div>
             <div>
               <h1 className="text-xs font-bold leading-tight">
-                {ar ? "سكن موظفي صن رايز" : "Sunrise Staff Housing"}
+                {ar ? "بيد أوبس · إدارة الإقامة" : "BedOps Accommodation Management"}
               </h1>
               <p className="text-[10px] text-muted-foreground">
                 {ar

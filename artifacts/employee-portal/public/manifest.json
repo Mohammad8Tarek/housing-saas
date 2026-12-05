@@ -1,7 +1,7 @@
 {
   "id": "/",
-  "name": "SUNRISE Resident Portal",
-  "short_name": "Sunrise Portal",
+  "name": "BedOps Resident Portal",
+  "short_name": "BedOps Portal",
   "description": "Manage your housing assignments, maintenance requests, documents, and evaluations",
   "start_url": "/login",
   "scope": "/",

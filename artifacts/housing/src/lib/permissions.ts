@@ -551,8 +551,8 @@ export const MODULE_DESCRIPTIONS: Record<Module, { en: string; ar: string }> = {
     ar: "أرشيف السياسات والنماذج والأدلة والمستندات العامة للسكن.",
   },
   evaluations: {
-    en: "Staff housing satisfaction evaluations, surveys, polls, and response ratings.",
-    ar: "استبيانات الرأي، تقييمات جودة سكن الموظفين، ومؤشرات الرضا.",
+    en: "Accommodation satisfaction evaluations, surveys, polls, and response ratings.",
+    ar: "استبيانات الرأي، تقييمات جودة الإقامة، ومؤشرات الرضا.",
   },
   activities: {
     en: "Recreational activities, sports events, tournaments, and portal publishing.",

@@ -138,10 +138,10 @@ export function GatePassModal({
                     </div>
                     <div>
                       <div className="text-[10px] font-black uppercase tracking-[0.2em] text-[#E0C070]">
-                        SUNRISE RESIDENTS
+                        BEDOPS
                       </div>
                       <div className="text-[11px] font-semibold text-white/90">
-                        {gatePass.property?.name || "Staff Housing"}
+                        {gatePass.property?.name || "Accommodation Management"}
                       </div>
                     </div>
                   </div>

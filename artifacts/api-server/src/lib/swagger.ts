@@ -24,8 +24,8 @@ export function setupSwagger(app: Express) {
     openapi: "3.0.0",
     info: {
       version: "1.0.0",
-      title: "Sunrise Housing API",
-      description: "API for Sunrise Housing Management System",
+      title: "BedOps API",
+      description: "API for BedOps Accommodation Management System",
     },
     servers: [{ url: "/" }],
   });

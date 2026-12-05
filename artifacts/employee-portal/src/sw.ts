@@ -26,7 +26,7 @@ registerRoute(
         return (
           fallback ||
           new Response(
-            "<!doctype html><html><head><meta charset='UTF-8'><title>Offline</title></head><body style='background:#0d0f14;color:#fff;display:flex;align-items:center;justify-content:center;height:100vh;font-family:sans-serif;'><h2>Sunrise Portal Offline</h2></body></html>",
+            "<!doctype html><html><head><meta charset='UTF-8'><title>Offline</title></head><body style='background:#0d0f14;color:#fff;display:flex;align-items:center;justify-content:center;height:100vh;font-family:sans-serif;'><h2>BedOps Portal Offline</h2></body></html>",
             {
               status: 200,
               headers: { "Content-Type": "text/html; charset=utf-8" },
@@ -83,10 +83,10 @@ self.addEventListener("push", (event) => {
   try {
     data = event.data.json();
   } catch {
-    data = { title: "Sunrise Housing", body: event.data.text() };
+    data = { title: "BedOps", body: event.data.text() };
   }
 
-  const title = data.title || "Sunrise Housing";
+  const title = data.title || "BedOps";
   const options = {
     body: data.body || "",
     icon: data.icon || "/pwa-192x192.png",

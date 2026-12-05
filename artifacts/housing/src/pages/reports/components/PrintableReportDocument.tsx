@@ -268,7 +268,7 @@ export const PrintableReportDocument = forwardRef<
           >
             <img
               src={logoSrc}
-              alt="SUNRISE Resorts & Cruises"
+              alt="BedOps"
               style={{
                 width: logoWidth,
                 height: "auto",
@@ -625,8 +625,8 @@ export const PrintableReportDocument = forwardRef<
               >
                 <span>
                   {isAr
-                    ? "SUNRISE Resorts & Cruises · نظام إدارة سكن العاملين · وثيقة داخلية سرية"
-                    : "SUNRISE Resorts & Cruises · Staff Housing Management · Internal & Confidential"}
+                    ? "BedOps · إدارة الإقامة · وثيقة داخلية سرية"
+                    : "BedOps · Accommodation Management · Internal & Confidential"}
                 </span>
                 <span
                   style={{

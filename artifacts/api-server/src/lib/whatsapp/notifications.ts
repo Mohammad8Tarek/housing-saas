@@ -50,7 +50,7 @@ export async function sendCheckInWhatsAppNotification(params: {
     );
     const prop = propRes.rows[0] || {};
     const schemaName = safeSchemaName(prop.schema_name);
-    const propertyName = prop.display_name || prop.name || "Sunrise Housing";
+    const propertyName = prop.display_name || prop.name || "BedOps";
 
     // 2. Fetch profile info from tenant schema (fallback to public if not found)
     let profileRes = await pool
@@ -307,7 +307,7 @@ export async function sendReservationConfirmationWhatsApp(params: {
     const prop = propRes.rows[0] || {};
     const schemaName = safeSchemaName(prop.schema_name);
     const propertyName =
-      prop.display_name || prop.name || "Sunrise Staff Housing";
+      prop.display_name || prop.name || "BedOps";
 
     // 2. Fetch reservation details
     let resQuery = await pool
@@ -553,7 +553,7 @@ export async function sendWhatsAppBroadcast(params: {
   );
   const prop = propRes.rows[0] || {};
   const propertyName =
-    prop.display_name || prop.name || "Sunrise Staff Housing";
+    prop.display_name || prop.name || "BedOps";
   const portalUrl =
     process.env.PORTAL_URL || "https://resident.sunrise-resorts.com/portal/";
 

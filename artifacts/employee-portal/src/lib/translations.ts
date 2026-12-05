@@ -1,9 +1,9 @@
 const t = {
   // General
-  "app.title": { ar: "صن رايز هاوسينج", en: "Sunrise Housing" },
+  "app.title": { ar: "بيد أوبس", en: "BedOps" },
   "app.subtitle": { ar: "بوابة المقيمين", en: "Resident Portal" },
   "app.tagline": {
-    ar: "إدارة السكن والطلبات والمستندات في مكان واحد",
+    ar: "إدارة الإقامة والطلبات والمستندات في مكان واحد",
     en: "Manage your housing, requests, and documents all in one place",
   },
 
@@ -285,8 +285,8 @@ const t = {
   },
   "settings.privacy": { ar: "الخصوصية والبيانات", en: "Privacy & Data" },
   "settings.privacyDesc": {
-    ar: "تحكم في كيفية مشاركة معلوماتك داخل شبكة صن رايز. بياناتك محمية بتشفير احترافي.",
-    en: "Control how your information is shared within the Sunrise network. Your data is protected by industry-standard encryption.",
+    ar: "تحكم في كيفية مشاركة معلوماتك داخل شبكة بيد أوبس. بياناتك محمية بتشفير احترافي.",
+    en: "Control how your information is shared within the BedOps network. Your data is protected by industry-standard encryption.",
   },
   "settings.loginActivity": { ar: "نشاط تسجيل الدخول", en: "Login Activity" },
   "settings.exportData": { ar: "تصدير البيانات", en: "Export Data" },

@@ -342,8 +342,8 @@ const HSG_T = {
   approved: { ar: "معتمد", en: "Approved" },
   notApprovedVal: { ar: "بدون اعتماد", en: "Not approved" },
   footer: {
-    ar: "المخالفات غير المعتمدة بالأحمر — تحتاج اعتماد استثناء أو تصحيح. Sunrise Staff Housing.",
-    en: "Not-approved violations are shown in red — they need an approved exception or a fix. Sunrise Staff Housing.",
+    ar: "المخالفات غير المعتمدة بالأحمر — تحتاج اعتماد استثناء أو تصحيح. BedOps.",
+    en: "Not-approved violations are shown in red — they need an approved exception or a fix. BedOps.",
   },
 } as const;
 
@@ -566,7 +566,7 @@ export async function sendHousingDailyReport(
         from:
           smtp.smtpFrom ||
           process.env.SMTP_FROM ||
-          `"SUNRISE Housing" <${smtp.smtpUser || process.env.SMTP_USER || "noreply@sunrise-resorts.com"}>`,
+          `"BedOps" <${smtp.smtpUser || process.env.SMTP_USER || "noreply@sunrise-resorts.com"}>`,
         to: recipients.join(", "),
         subject:
           lang === "ar"

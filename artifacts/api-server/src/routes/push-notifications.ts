@@ -119,8 +119,8 @@ router.post(
       return;
     }
     await sendPushToProfiles(propertyId, [profileId], {
-      title: req.body.title || "Sunrise Housing",
-      titleAr: req.body.title || "سكن صن رايز",
+      title: req.body.title || "BedOps",
+      titleAr: req.body.title || "بيد أوبس",
       body: req.body.body || "This is a test notification ✅",
       bodyAr: req.body.body || "ده إشعار تجريبي للتأكد إن الإشعارات شغّالة ✅",
       url: "/dashboard",

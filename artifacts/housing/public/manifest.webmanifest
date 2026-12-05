@@ -1,7 +1,7 @@
 {
-  "name": "SUNRISE Resident",
-  "short_name": "SUNRISE Resident",
-  "description": "SUNRISE Resident System",
+  "name": "BedOps",
+  "short_name": "BedOps",
+  "description": "BedOps",
   "id": "/",
   "start_url": "/",
   "scope": "/",

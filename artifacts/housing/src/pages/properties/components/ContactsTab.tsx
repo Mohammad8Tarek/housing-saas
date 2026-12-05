@@ -81,7 +81,7 @@ export function renderContactsTab(s: PropertiesState) {
                 onChange={(e) =>
                   setForm((f) => ({ ...f, hrContact1Email: e.target.value }))
                 }
-                placeholder="hr.manager@sunrise-resorts.com"
+                placeholder="hr.manager@example.com"
                 className="h-8 text-xs"
               />
             </div>
@@ -144,7 +144,7 @@ export function renderContactsTab(s: PropertiesState) {
                 onChange={(e) =>
                   setForm((f) => ({ ...f, hrContact2Email: e.target.value }))
                 }
-                placeholder="asst.hr@sunrise-resorts.com"
+                placeholder="asst.hr@example.com"
                 className="h-8 text-xs"
               />
             </div>
@@ -225,7 +225,7 @@ export function renderContactsTab(s: PropertiesState) {
                     housingManager1Email: e.target.value,
                   }))
                 }
-                placeholder="housing.manager@sunrise-resorts.com"
+                placeholder="housing.manager@example.com"
                 className="h-8 text-xs"
               />
             </div>
@@ -298,7 +298,7 @@ export function renderContactsTab(s: PropertiesState) {
                     housingManager2Email: e.target.value,
                   }))
                 }
-                placeholder="asst.housing@sunrise-resorts.com"
+                placeholder="asst.housing@example.com"
                 className="h-8 text-xs"
               />
             </div>

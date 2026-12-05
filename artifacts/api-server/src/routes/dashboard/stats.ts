@@ -946,7 +946,7 @@ router.get(
         const housingSummary = {
           propertyId,
           propertyName:
-            propertyRow?.displayName || propertyRow?.name || "Sunrise Housing",
+            propertyRow?.displayName || propertyRow?.name || "BedOps",
           propertyCode: propertyRow?.code || "",
           totalBuildings: buildings.length,
           totalFloors: floors.length,

@@ -14,8 +14,8 @@ export default defineConfig({
       filename: "sw.ts",
       strategies: "injectManifest",
       manifest: {
-        name: "SUNRISE Resident Portal",
-        short_name: "Sunrise Portal",
+        name: "BedOps Resident Portal",
+        short_name: "BedOps Portal",
         description: "Manage your housing, requests, and documents",
         id: "/",
         theme_color: "#2AA8AB",

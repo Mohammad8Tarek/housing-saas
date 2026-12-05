@@ -181,8 +181,8 @@ ${
 }
 <p style="font-size:11px;color:#888;margin-top:16px">${
     ar
-      ? `تقرير مجدول أنشأه ${html(opts.scheduledBy)} — نظام سكن الموظفين Sunrise. لإيقافه: التقارير ← التقارير المجدولة.`
-      : `Scheduled by ${html(opts.scheduledBy)} — Sunrise Staff Housing. To stop it: Reports → Scheduled reports.`
+      ? `تقرير مجدول أنشأه ${html(opts.scheduledBy)} — نظام إدارة الإقامة بيد أوبس. لإيقافه: التقارير ← التقارير المجدولة.`
+      : `Scheduled by ${html(opts.scheduledBy)} — BedOps Accommodation Management. To stop it: Reports → Scheduled reports.`
   }</p>
 </body></html>`;
 }
@@ -322,7 +322,7 @@ export async function runSchedule(
       from:
         smtp.smtpFrom ||
         process.env.SMTP_FROM ||
-        `"SUNRISE Housing" <${smtp.smtpUser || process.env.SMTP_USER || "noreply@sunrise-resorts.com"}>`,
+        `"BedOps" <${smtp.smtpUser || process.env.SMTP_USER || "noreply@sunrise-resorts.com"}>`,
       to: recipients.join(", "),
       subject: `${title} — ${propertyName} — ${d}/${m}/${y}`,
       html: renderEmailHtml({

@@ -267,7 +267,7 @@ export function ExcelImportDialog({
         "Ali",
         "Hassan",
         "INTERNAL",
-        "Sunrise Head Office",
+        "Head Office",
         "IT",
         "Software Engineer",
         "1",

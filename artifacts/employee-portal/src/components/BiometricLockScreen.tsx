@@ -90,7 +90,7 @@ export default function BiometricLockScreen({
           </svg>
         </div>
         <p className="text-white/90 text-xl font-bold tracking-widest uppercase">
-          SUNRISE
+          BedOps
         </p>
         <p className="text-white/50 text-xs tracking-wider">
           {ar ? "بوابة المقيمين" : "Resident Portal"}

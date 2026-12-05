@@ -415,8 +415,8 @@ export function ForgotPasswordModal({
                   }}
                   placeholder={
                     ar
-                      ? "مثال: admin أو admin@sunrise-resorts.com"
-                      : "e.g. admin or user@sunrise.com"
+                      ? "مثال: admin أو admin@example.com"
+                      : "e.g. admin or user@example.com"
                   }
                   className="h-11 transition-all focus-visible:ring-primary/50 text-base"
                 />

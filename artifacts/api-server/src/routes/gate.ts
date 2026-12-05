@@ -353,7 +353,7 @@ router.get(
             name:
               property?.displayName ||
               property?.name ||
-              "Sunrise Staff Housing",
+              "BedOps",
           },
           qrPayload,
           qrDataUrl,
@@ -564,7 +564,7 @@ router.post(
           activeAssignment?.startDate ||
           null,
         propertyName:
-          prop?.displayName || prop?.name || "Sunrise Staff Housing",
+          prop?.displayName || prop?.name || "BedOps",
         propertyId: propertyIdUsed,
       };
 

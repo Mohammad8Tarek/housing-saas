@@ -200,7 +200,7 @@ export function CreateUserDialog({ properties }: CreateUserDialogProps) {
   };
 
   const handleCopyCredentials = () => {
-    const text = `Sunrise Staff Housing Account:\nUsername: ${form.username || "-"}\nPassword: ${form.password}\nRole: ${form.role}`;
+    const text = `BedOps Account:\nUsername: ${form.username || "-"}\nPassword: ${form.password}\nRole: ${form.role}`;
     navigator.clipboard.writeText(text);
     toast.success(
       ar
@@ -419,7 +419,7 @@ export function CreateUserDialog({ properties }: CreateUserDialogProps) {
                 <div className="flex items-center gap-2">
                   <span>{ar ? "إضافة مستخدم جديد" : "Add New User"}</span>
                   <span className="text-xs px-2.5 py-0.5 rounded-full bg-[#C9A24D]/20 text-[#C9A24D] border border-[#C9A24D]/40 font-medium">
-                    {ar ? "نظام الإسكان" : "Staff Housing"}
+                    {ar ? "إدارة الإقامة" : "Accommodation Management"}
                   </span>
                 </div>
                 <span className="block text-xs font-normal text-slate-300 mt-1">
@@ -504,7 +504,7 @@ export function CreateUserDialog({ properties }: CreateUserDialogProps) {
                       errors.email &&
                         "border-destructive focus-visible:ring-destructive/20",
                     )}
-                    placeholder="name@sunrise.com"
+                    placeholder="name@example.com"
                     value={form.email}
                     onChange={(e) => {
                       setForm((f) => ({ ...f, email: e.target.value }));

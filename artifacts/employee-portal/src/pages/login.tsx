@@ -271,7 +271,7 @@ export default function Login() {
     }
     const email = "hr-support@sunrise-resorts.com";
     const subject = isRtl
-      ? "طلب تفعيل دخول لبوابة سكن الموظفين"
+      ? "طلب تفعيل دخول لبوابة إدارة الإقامة"
       : "Housing Portal Access Request";
     const body = isRtl
       ? `أرغب في الحصول على صلاحيات الدخول للبوابة.\nمعرف الموظف: ${employeeId || "—"}`
@@ -329,7 +329,7 @@ export default function Login() {
           </div>
           <div className="space-y-1">
             <h3 className="font-bold text-white text-lg tracking-wider">
-              SUNRISE
+              BedOps
             </h3>
             <p className="text-xs text-white/50">
               {isRtl ? "جاري التحقق من الجلسة..." : "Checking session..."}
@@ -370,7 +370,7 @@ export default function Login() {
           </div>
           <div>
             <span className="text-xl sm:text-2xl font-black tracking-[0.18em] text-white block leading-none font-serif">
-              SUNRISE
+              BedOps
             </span>
             <span className="text-[10px] text-[#2AA8AB] font-semibold tracking-wider uppercase block mt-1">
               {isRtl ? "بوابة المقيمين" : "Resident Portal"}
@@ -414,7 +414,7 @@ export default function Login() {
               <span>
                 {isRtl
                   ? "المنظومة السكنية الذكية الموحدة"
-                  : "Unified Smart Staff Housing Portal"}
+                  : "Unified Smart Accommodation Management Portal"}
               </span>
             </div>
 
@@ -423,14 +423,14 @@ export default function Login() {
                 <>
                   مرحباً بك في مجتمع <br />
                   <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#7FD0C4] via-[#59B7A8] to-[#2AA8AB]">
-                    صن رايز للمنتجعات
+                    بيد أوبس
                   </span>
                 </>
               ) : (
                 <>
                   Welcome to <br />
                   <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#7FD0C4] via-[#59B7A8] to-[#2AA8AB]">
-                    SUNRISE Resorts
+                    BedOps
                   </span>{" "}
                   Living
                 </>
@@ -814,16 +814,16 @@ export default function Login() {
               <ShieldCheck className="w-3.5 h-3.5 text-[#2AA8AB]" />
               <span>
                 {isRtl
-                  ? "بوابة سكن الموظفين المشفرة والآمنة"
-                  : "Encrypted SUNRISE Resident Portal"}
+                  ? "بوابة إدارة الإقامة المشفرة والآمنة"
+                  : "Encrypted BedOps Resident Portal"}
               </span>
             </div>
 
             <p className="text-[11px] text-white/40">
               &copy; {new Date().getFullYear()}{" "}
               {isRtl
-                ? "مجموعة صن رايز للمنتجعات والفنادق. جميع الحقوق محفوظة."
-                : "SUNRISE Resorts & Cruises. All rights reserved."}
+                ? "بيد أوبس. جميع الحقوق محفوظة."
+                : "BedOps. All rights reserved."}
             </p>
           </footer>
         </section>

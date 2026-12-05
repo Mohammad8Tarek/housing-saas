@@ -515,7 +515,7 @@ export default function TabOverview({
             </div>
             <div>
               <span className="text-[10px] uppercase font-bold tracking-[0.15em] text-[#59B7A8]">
-                SUNRISE RESIDENT PASS
+                BEDOPS RESIDENT PASS
               </span>
               <div className="text-[11px] font-mono text-white/60">
                 ID: {staffCode}

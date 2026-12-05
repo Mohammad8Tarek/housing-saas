@@ -442,7 +442,7 @@ export const buildAnalyticsReportHtml = async (
 <html lang="${isAr ? "ar" : "en"}" dir="${isAr ? "rtl" : "ltr"}">
 <head>
   <meta charset="UTF-8" />
-  <title>${isAr ? "تقرير التحليلات والإحصائيات الشاملة" : "Housing Analytics Report"} - ${escapeHtml(propName || (isAr ? "سكن العاملين" : "Staff Housing"))}</title>
+  <title>${isAr ? "تقرير التحليلات والإحصائيات الشاملة" : "Housing Analytics Report"} - ${escapeHtml(propName || (isAr ? "إدارة الإقامة" : "Accommodation Management"))}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -667,7 +667,7 @@ export const buildAnalyticsReportHtml = async (
       ? ""
       : `<div class="print-actions-bar">
     <div style="font-weight:800; font-size:9.5pt;">
-      ${isAr ? "تقرير التحليلات والإحصائيات الشاملة لسكن العاملين" : "Executive Housing Analytics Report"} · ${escapeHtml(propName || (isAr ? "سكن العاملين" : "Staff Housing"))}
+      ${isAr ? "تقرير التحليلات والإحصائيات الشاملة لإدارة الإقامة" : "Executive Housing Analytics Report"} · ${escapeHtml(propName || (isAr ? "سكن العاملين" : "Staff Housing"))}
     </div>
     <div style="display:flex; gap:8px;">
       <button class="btn btn-primary" onclick="window.print()">${isAr ? "طباعة / حفظ كـ PDF (تقرير تنفيذي شامل)" : "Print / Save PDF (Executive Report)"}</button>
@@ -683,10 +683,10 @@ export const buildAnalyticsReportHtml = async (
     <div>
       <div class="header">
         ${propLogo ? `<img src="${escapeHtml(propLogo.dataUrl)}" alt="Logo" />` : "<div></div>"}
-        ${sysLogo ? `<img src="${escapeHtml(sysLogo.dataUrl)}" alt="Sunrise Logo" />` : `<div style="font-weight:800; color:#0f2a44; font-size:10pt;">Sunrise Resorts & Cruises</div>`}
+        ${sysLogo ? `<img src="${escapeHtml(sysLogo.dataUrl)}" alt="BedOps Logo" />` : `<div style="font-weight:800; color:#0f2a44; font-size:10pt;">BedOps</div>`}
       </div>
       <hr class="gold-line" />
-      <h1 class="rep-title">${isAr ? "تقرير التحليلات والإحصائيات الشاملة لسكن العاملين" : "Executive Housing Analytics & Performance Insights"}</h1>
+      <h1 class="rep-title">${isAr ? "تقرير التحليلات والإحصائيات الشاملة لإدارة الإقامة" : "Executive Housing Analytics & Performance Insights"}</h1>
       <div class="rep-sub">
         ${isAr ? "الفرع:" : "Property:"} <strong>${escapeHtml(propName || (isAr ? "كافة الفروع" : "All Properties"))}</strong> ${propAddress ? `(${propAddress})` : ""} · ${isAr ? "تاريخ الإصدار:" : "Date:"} ${escapeHtml(today)} · ${isAr ? "صفحة 1 من 2" : "Page 1 of 2"}
       </div>
@@ -868,7 +868,7 @@ export const buildAnalyticsReportHtml = async (
     <div class="foot">
       <span>${isAr ? "تاريخ الطباعة:" : "Print Date:"} ${escapeHtml(today)}</span>
       <span>${isAr ? "صفحة 1 من 2 · البنية الإنشائية والمباني والأدوار وحركة الإشغال" : "Page 1 of 2 · Infrastructure, Buildings, Floors & Operations"}</span>
-      <span>Sunrise Staff Housing Management System</span>
+      <span>BedOps Accommodation Management</span>
     </div>
   </div>
 
@@ -882,7 +882,7 @@ export const buildAnalyticsReportHtml = async (
           ${isAr ? "تقرير التحليلات الشاملة · حصص الأقسام، القوى العاملة، الصيانة والاعتماد الرسمي" : "Comprehensive Analytics · Department Quotas, Demographics, Maintenance & Approvals"}
         </div>
         <div style="font-size:6.8pt; color:#64748b;">
-          ${escapeHtml(propName || (isAr ? "سكن العاملين" : "Staff Housing"))} · ${isAr ? "صفحة 2 من 2" : "Page 2 of 2"}
+          ${escapeHtml(propName || (isAr ? "إدارة الإقامة" : "Accommodation Management"))} · ${isAr ? "صفحة 2 من 2" : "Page 2 of 2"}
         </div>
       </div>
       <hr class="gold-line" />
@@ -1082,7 +1082,7 @@ export const buildAnalyticsReportHtml = async (
     <div class="foot">
       <span>${isAr ? "تاريخ الطباعة:" : "Print Date:"} ${escapeHtml(today)}</span>
       <span>${isAr ? "صفحة 2 من 2 · حصص الأقسام، القوى العاملة، الصيانة والاعتماد الرسمي" : "Page 2 of 2 · Department Quotas, Demographics, Maintenance & Approvals"}</span>
-      <span>Sunrise Staff Housing Management System</span>
+      <span>BedOps Accommodation Management</span>
     </div>
   </div>
 

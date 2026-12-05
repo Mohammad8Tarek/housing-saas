@@ -188,7 +188,7 @@ export default function TabMyRoom({ onRequestTab, onRoommatesTab }: Props) {
           <div className="min-w-0">
             <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#59B7A8]">
               {room.property?.name ||
-                (isRtl ? "سكن الموظفين" : "Staff Housing")}
+                (isRtl ? "إدارة الإقامة" : "Accommodation Management")}
             </div>
             <div className="mt-1 text-3xl font-black font-mono tracking-tight">
               <span className="text-white/60 text-base font-bold me-2">

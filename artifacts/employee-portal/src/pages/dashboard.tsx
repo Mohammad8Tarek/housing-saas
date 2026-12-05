@@ -578,7 +578,7 @@ export default function Dashboard() {
                 letterSpacing: "0.03em",
               }}
             >
-              {isRtl ? "صن رايز للموارد البشرية" : "Sunrise HR"}
+              {isRtl ? "بيد أوبس للموارد البشرية" : "BedOps HR"}
             </div>
             <div
               style={{

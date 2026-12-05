@@ -421,7 +421,7 @@ export function renderDailyReportHtml(
           <th style="padding:6px 8px;text-align:${align}">${t("end")}</th><th style="padding:6px 8px">${t("duration")}</th></tr>
         ${rows || `<tr><td colspan="10" style="padding:10px;color:#6b7280">${t("noTicketsDay")}</td></tr>`}
       </table>
-      <p style="font-size:11px;color:#9ca3af;margin-top:16px">${t("overTargetNote")} · Sunrise Staff Housing</p>
+      <p style="font-size:11px;color:#9ca3af;margin-top:16px">${t("overTargetNote")} · BedOps Accommodation Management</p>
     </div>
   </div></body></html>`;
 }
@@ -536,7 +536,7 @@ export async function sendDailyReport(
         from:
           smtp.smtpFrom ||
           process.env.SMTP_FROM ||
-          `"SUNRISE Housing" <${smtp.smtpUser || process.env.SMTP_USER || "noreply@sunrise-resorts.com"}>`,
+          `"BedOps" <${smtp.smtpUser || process.env.SMTP_USER || "noreply@sunrise-resorts.com"}>`,
         to: recipients.join(", "),
         subject:
           lang === "ar"

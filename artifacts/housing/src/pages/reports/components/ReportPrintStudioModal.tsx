@@ -210,7 +210,7 @@ export function ReportPrintStudioModal({
                   <span>
                     {isAr
                       ? "استوديو الطباعة والتقارير الفندقية"
-                      : "Sunrise Report Print Studio"}
+                      : "BedOps Report Print Studio"}
                   </span>
                   <Badge
                     variant="outline"

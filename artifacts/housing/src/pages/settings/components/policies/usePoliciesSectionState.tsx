@@ -753,7 +753,7 @@ export function usePoliciesSectionState({
         propertyName ||
         resolvedPropObj?.displayName ||
         resolvedPropObj?.name ||
-        (ar ? "سكن موظفي صن رايز" : "Sunrise Staff Housing");
+        (ar ? "إدارة الإقامة" : "Accommodation Management");
 
       const policyContentHtml = `
       <div style="flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; font-family: inherit; line-height: 1.4; color: #1e293b; padding: 0;">

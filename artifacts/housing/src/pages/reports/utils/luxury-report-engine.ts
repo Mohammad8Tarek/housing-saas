@@ -166,8 +166,8 @@ export async function printLuxuryReport(
   // Resolve Title & Opera Code
   const defaultTabInfo = activeTab ? REPORT_TAB_TITLES[activeTab] : undefined;
   const reportTitle = isArabic
-    ? opts.titleAr || opts.title || defaultTabInfo?.ar || "تقرير إدارة السكن"
-    : opts.title || defaultTabInfo?.en || "Staff Housing Operations Report";
+    ? opts.titleAr || opts.title || defaultTabInfo?.ar || "تقرير إدارة الإقامة"
+    : opts.title || defaultTabInfo?.en || "Accommodation Management Report";
   const operaCode =
     REPORT_OPERA_CODES[activeTab || ""] ||
     (activeTab
@@ -737,7 +737,7 @@ export async function printLuxuryReport(
               sysLogo
                 ? `<img src="${escapeHtml(sysLogo.dataUrl)}" alt="شعار النظام" class="opera-logo opera-syslogo" />`
                 : `<div class="opera-fallback-brand">
-                  <span style="font-weight: 900; font-size: 9.5pt; letter-spacing: 0.5px; color: #0F2A44;">SUNRISE</span>
+                  <span style="font-weight: 900; font-size: 9.5pt; letter-spacing: 0.5px; color: #0F2A44;">BedOps</span>
                  </div>`
             }
           </div>
@@ -897,7 +897,7 @@ export async function printLuxuryReport(
           </span>
         </div>
         <div class="opera-footer-right" style="direction: ${dir}; font-weight: 600;">
-          <span>Sunrise Staff Housing Management System</span>
+          <span>BedOps Accommodation Management</span>
         </div>
       </div>
     `;

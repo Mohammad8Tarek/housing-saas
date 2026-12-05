@@ -818,7 +818,7 @@ export function HousingRatingsTab({
         subtitle={
           ar
             ? "نتائج قياس رضا الموظفين الدوري عن جودة السكن والخدمات"
-            : "Periodic staff housing satisfaction metrics & anonymous feedback"
+            : "Periodic accommodation satisfaction metrics & anonymous feedback"
         }
         propertyName={
           queryPropertyId !== "all"

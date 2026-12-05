@@ -27,7 +27,7 @@ export const DEFAULT_TEMPLATE_AR = `مرحباً بك أ/ {employee_name} في {
 • التقديم على تصاريح استضافة الأقارب والزيارات
 • المحادثة المباشرة مع مشرفي إدارة السكن
 
-تنبيه هام: برجاء حفظ هذا الرقم باسم "سكن العاملين" في جهات اتصالك لتفعيل خدمات البوابة واستقبال التنبيهات دائماً.
+تنبيه هام: برجاء حفظ هذا الرقم باسم "إدارة الإقامة" في جهات اتصالك لتفعيل خدمات البوابة واستقبال التنبيهات دائماً.
 
 نتمنى لك إقامة هانئة ومريحة!`;
 
@@ -53,7 +53,7 @@ Through the portal you can:
 • Apply for guest and visitor hosting permits
 • Chat directly with Housing Supervisors
 
-Important: Please save this contact as "Staff Housing" to receive notifications and updates smoothly.
+Important: Please save this contact as "Accommodation Management" to receive notifications and updates smoothly.
 
 We wish you a pleasant and comfortable stay!`;
 
@@ -71,7 +71,7 @@ export const DEFAULT_RES_TEMPLATE_AR = `مرحباً بك أ/ {guest_name} في 
 
 تنويه: يُرجى التوجه لمكتب الإسكان فور وصولك لاستلام المفتاح وإتمام إجراءات التسكين.
 
-تنبيه هام: برجاء حفظ هذا الرقم باسم "سكن العاملين" في جهات اتصالك لتفعيل خدمات البوابة واستقبال التنبيهات دائماً.
+تنبيه هام: برجاء حفظ هذا الرقم باسم "إدارة الإقامة" في جهات اتصالك لتفعيل خدمات البوابة واستقبال التنبيهات دائماً.
 
 نتمنى لك رحلة موفقة وإقامة سعيدة!`;
 
@@ -89,7 +89,7 @@ Resident Portal Link:
 
 Note: Please visit the Housing Office upon your arrival to complete check-in and collect your keys.
 
-Important: Please save this contact as "Staff Housing" to receive notifications and updates smoothly.
+Important: Please save this contact as "Accommodation Management" to receive notifications and updates smoothly.
 
 We wish you a safe trip and a pleasant stay!`;
 

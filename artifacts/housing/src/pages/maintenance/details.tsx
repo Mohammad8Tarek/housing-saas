@@ -413,7 +413,7 @@ export default function MaintenanceDetails() {
                     <Building2 className="w-4 h-4 text-primary shrink-0" />
                     <span>
                       {ticket.propertyName ||
-                        (ar ? "سكن العاملين" : "Staff Housing")}
+                        (ar ? "إدارة الإقامة" : "Accommodation Management")}
                     </span>
                   </p>
                 </div>
