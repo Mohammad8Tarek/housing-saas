@@ -62,6 +62,8 @@ const PORT = 4000;
 const DATABASE_URL = requireEnv("DATABASE_URL"); //
 const SESSION_SECRET = requireEnv("SESSION_SECRET"); //
 // Dedicated secret for WebSocket tokens. No fallback to SESSION_SECRET.
+// Signs gate pass QR codes. No built-in default.
+requireEnv("GATE_SECRET");
 const WS_TOKEN_SECRET = requireEnv("WS_TOKEN_SECRET");
 if (WS_TOKEN_SECRET === SESSION_SECRET) {
   console.warn(

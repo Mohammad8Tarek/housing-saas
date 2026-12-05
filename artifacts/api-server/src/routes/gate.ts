@@ -1,6 +1,5 @@
 import { reportPropertyCondition } from "../lib/report-property-scope.js";
 import { Router } from "express";
-import crypto from "crypto";
 import QRCode from "qrcode";
 import {
   db,
@@ -41,6 +40,10 @@ import {
 import { portalSession } from "./portal-auth/shared.js";
 import { logActivity } from "../lib/activity-logger.js";
 import { logger } from "../lib/logger.js";
+import {
+  buildGatePassPayload,
+  verifyGatePassPayload,
+} from "../lib/gate-pass.js";
 import { generateDeviceKey, verifyDeviceKey } from "../lib/gate-devices.js";
 import { broadcastToProperty } from "../lib/websocket.js";
 import {
@@ -53,20 +56,6 @@ import {
 } from "../lib/gate-access.js";
 
 const router: Router = Router();
-const GATE_SECRET =
-  process.env.GATE_SECRET || "sunrise_gate_pass_super_secret_key_2026";
-
-function generateSignature(
-  profileId: number,
-  employeeId: string,
-  propertyId: number,
-  roomNumber: string,
-): string {
-  const hmac = crypto.createHmac("sha256", GATE_SECRET);
-  hmac.update(`${profileId}:${employeeId}:${propertyId}:${roomNumber}`);
-  return hmac.digest("hex").slice(0, 16);
-}
-
 // Allow admin session or employee portal session
 const allowAdminOrPortalAuth = async (req: any, res: any, next: any) => {
   // 1. Employee portal session
@@ -288,16 +277,17 @@ router.get(
         activeAssignment && activeAssignment.status === "ACTIVE",
       );
 
-      // Generate security HMAC token
-      const signature = generateSignature(
-        profile.id,
-        employeeId,
+      // Signed, expiring payload for standard gate scanners
+      const {
+        payload: qrPayload,
+        signature,
+        exp: passExpiresAt,
+      } = buildGatePassPayload({
         propertyId,
+        employeeId,
+        profileId: profile.id,
         roomNumber,
-      );
-
-      // Payload formatted for standard gate scanners
-      const qrPayload = `SUNRISE:GATE:P${propertyId}:E${employeeId}:PID${profile.id}:R${roomNumber}:SIG${signature}`;
+      });
 
       // Generate high-resolution scannable QR Code PNG Data URL
       const qrDataUrl = await QRCode.toDataURL(qrPayload, {
@@ -351,6 +341,7 @@ router.get(
           qrPayload,
           qrDataUrl,
           signature,
+          expiresAt: new Date(passExpiresAt * 1000).toISOString(),
           issuedAt: new Date().toISOString(),
         },
       });
@@ -391,6 +382,22 @@ router.post(
           const parts = trimmedPayload.split(":");
           targetEmployeeId = parts[1] || "";
         } else {
+          // A signed gate pass must carry a valid signature and not be past
+          // its expiry. Anything else is refused before any lookup.
+          const check = trimmedPayload.startsWith("SUNRISE:GATE:")
+            ? verifyGatePassPayload(trimmedPayload)
+            : null;
+          if (check && !check.ok) {
+            res.status(400).json({
+              success: false,
+              verdict: "DENIED",
+              reason:
+                check.reason === "expired"
+                  ? "انتهت صلاحية رمز الـ QR، افتح تصريح الدخول من جديد / QR code expired, open the gate pass again"
+                  : "رمز QR غير صالح / Invalid QR code",
+            });
+            return;
+          }
           const parts = trimmedPayload.split(":");
           for (const part of parts) {
             if (part.startsWith("E") && !part.startsWith("EXP"))
