@@ -276,9 +276,7 @@ export function ManagerFlashTab({
                 </span>
                 <span className="text-xs text-slate-400">•</span>
                 <span className="text-xs text-slate-300 font-medium">
-                  {ar
-                    ? "إدارة الإقامة"
-                    : "Accommodation Management"}
+                  {ar ? "إدارة الإقامة" : "Accommodation Management"}
                 </span>
               </div>
               <h2 className="text-xl font-bold tracking-tight text-white mt-0.5">

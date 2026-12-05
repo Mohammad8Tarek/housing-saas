@@ -1250,7 +1250,9 @@ export function renderConversationScreen(
                   {isRtl ? "السكن الحالي" : "Housing"}
                 </span>
                 <span className="font-semibold">
-                  {isRtl ? "بيد أوبس · إدارة الإقامة" : "BedOps Accommodation Management"}
+                  {isRtl
+                    ? "بيد أوبس · إدارة الإقامة"
+                    : "BedOps Accommodation Management"}
                 </span>
               </div>
             </div>

@@ -131,11 +131,15 @@ export default function ReportConfigurationPage() {
         }
         subtitle={
           customNotes ||
-          (ar ? "تقرير مخصص من إدارة السكن" : "Accommodation Management Configured Report")
+          (ar
+            ? "تقرير مخصص من إدارة السكن"
+            : "Accommodation Management Configured Report")
         }
         subtitleAr={
           customNotes ||
-          (ar ? "تقرير مخصص من إدارة السكن" : "Accommodation Management Configured Report")
+          (ar
+            ? "تقرير مخصص من إدارة السكن"
+            : "Accommodation Management Configured Report")
         }
         propertyName={
           activePropObj?.displayName || activePropObj?.name || undefined

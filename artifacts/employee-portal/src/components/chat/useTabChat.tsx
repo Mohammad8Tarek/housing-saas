@@ -692,9 +692,7 @@ export function useTabChat({
           // Graceful fallback to Sunrise Resort Sharm El Sheikh / Hurghada
           const lat = "27.915820";
           const lng = "34.329950";
-          const label = isRtl
-            ? "إدارة الإقامة"
-            : "Accommodation location";
+          const label = isRtl ? "إدارة الإقامة" : "Accommodation location";
           sendMessageWithContent(`[LOCATION]:${lat},${lng}|${label}`, "text");
           toast.success(
             isRtl ? "تمت مشاركة موقع سكن الموظفين" : "Resort location shared",
@@ -705,9 +703,7 @@ export function useTabChat({
     } else {
       const lat = "27.915820";
       const lng = "34.329950";
-      const label = isRtl
-        ? "إدارة الإقامة"
-        : "Accommodation location";
+      const label = isRtl ? "إدارة الإقامة" : "Accommodation location";
       sendMessageWithContent(`[LOCATION]:${lat},${lng}|${label}`, "text");
       toast.success(
         isRtl ? "تمت مشاركة موقع سكن الموظفين" : "Resort location shared",

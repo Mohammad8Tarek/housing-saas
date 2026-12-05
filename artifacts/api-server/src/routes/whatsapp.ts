@@ -521,7 +521,9 @@ router.post(
           employee_name: isEn ? "Mohamed Tarek" : "محمد طارق",
           profile_id: "10575",
           employee_id: "10575",
-          property_name: isEn ? "BedOps Demo Property" : "عقار بيد أوبس التجريبي",
+          property_name: isEn
+            ? "BedOps Demo Property"
+            : "عقار بيد أوبس التجريبي",
           building_name: isEn ? "Building 3" : "المبنى رقم 3",
           floor_name: isEn ? "Second Floor" : "الدور الثاني",
           room_number: "204",

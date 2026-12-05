@@ -374,12 +374,9 @@ export const generateHousingLetterPdf = async (opts: {
   doc.setFontSize(6.5);
   doc.setTextColor(130);
   doc.text(`Print Date: ${today}`, ml, ph - ml);
-  doc.text(
-    "BedOps Accommodation Management — Confidential",
-    pw - ml,
-    ph - ml,
-    { align: "right" },
-  );
+  doc.text("BedOps Accommodation Management — Confidential", pw - ml, ph - ml, {
+    align: "right",
+  });
 
   outputPdfBlob(doc, `housing-letter-${emp.profileId || emp.id}_${today}.pdf`);
 };

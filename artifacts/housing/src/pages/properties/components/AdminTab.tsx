@@ -355,9 +355,7 @@ export function renderAdminTab(s: PropertiesState) {
                 <span className="text-red-500 ml-1">*</span>
               </Label>
               <Input
-                placeholder={
-                  ar ? "مثال: manager.demo" : "e.g. manager.demo"
-                }
+                placeholder={ar ? "مثال: manager.demo" : "e.g. manager.demo"}
                 value={form.adminUsername}
                 onChange={(e) =>
                   setForm((f) => ({

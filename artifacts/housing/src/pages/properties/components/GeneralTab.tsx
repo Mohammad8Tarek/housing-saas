@@ -21,9 +21,7 @@ export function renderGeneralTab(s: PropertiesState) {
           <span className="text-red-500">*</span>
         </Label>
         <Input
-          placeholder={
-            ar ? "مثال: كريستال باي" : "e.g. Crystal Bay"
-          }
+          placeholder={ar ? "مثال: كريستال باي" : "e.g. Crystal Bay"}
           value={form.name}
           onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
         />

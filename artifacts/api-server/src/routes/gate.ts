@@ -350,10 +350,7 @@ router.get(
           },
           property: {
             id: propertyId,
-            name:
-              property?.displayName ||
-              property?.name ||
-              "BedOps",
+            name: property?.displayName || property?.name || "BedOps",
           },
           qrPayload,
           qrDataUrl,
@@ -563,8 +560,7 @@ router.post(
           activeAssignment?.actualCheckinDate ||
           activeAssignment?.startDate ||
           null,
-        propertyName:
-          prop?.displayName || prop?.name || "BedOps",
+        propertyName: prop?.displayName || prop?.name || "BedOps",
         propertyId: propertyIdUsed,
       };
 

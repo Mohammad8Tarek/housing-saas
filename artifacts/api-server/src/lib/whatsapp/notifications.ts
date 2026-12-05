@@ -306,8 +306,7 @@ export async function sendReservationConfirmationWhatsApp(params: {
     );
     const prop = propRes.rows[0] || {};
     const schemaName = safeSchemaName(prop.schema_name);
-    const propertyName =
-      prop.display_name || prop.name || "BedOps";
+    const propertyName = prop.display_name || prop.name || "BedOps";
 
     // 2. Fetch reservation details
     let resQuery = await pool
@@ -552,8 +551,7 @@ export async function sendWhatsAppBroadcast(params: {
     [propertyId],
   );
   const prop = propRes.rows[0] || {};
-  const propertyName =
-    prop.display_name || prop.name || "BedOps";
+  const propertyName = prop.display_name || prop.name || "BedOps";
   const portalUrl =
     process.env.PORTAL_URL || "https://resident.sunrise-resorts.com/portal/";
 

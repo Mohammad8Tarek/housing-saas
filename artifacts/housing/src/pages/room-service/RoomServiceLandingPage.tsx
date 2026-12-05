@@ -363,7 +363,9 @@ export default function RoomServiceLandingPage() {
             </div>
             <div>
               <h1 className="text-xs font-bold leading-tight">
-                {ar ? "بيد أوبس · إدارة الإقامة" : "BedOps Accommodation Management"}
+                {ar
+                  ? "بيد أوبس · إدارة الإقامة"
+                  : "BedOps Accommodation Management"}
               </h1>
               <p className="text-[10px] text-muted-foreground">
                 {ar

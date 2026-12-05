@@ -177,7 +177,9 @@ export default function TabPortalSettings() {
           return;
         }
       }
-      const title = isRtl ? "بيد أوبس · إدارة الإقامة" : "BedOps Accommodation Management";
+      const title = isRtl
+        ? "بيد أوبس · إدارة الإقامة"
+        : "BedOps Accommodation Management";
       const options = {
         body: isRtl
           ? "تم تأكيد وصول الإشعارات بنجاح إلى هاتفك!"
