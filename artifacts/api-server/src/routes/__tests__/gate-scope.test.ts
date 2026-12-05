@@ -18,4 +18,7 @@ describe("gate pass and verify stay inside the operator's property", () => {
     const uses = src.match(/userCanAccessProperty\(/g) ?? [];
     expect(uses.length).toBeGreaterThanOrEqual(2);
   });
+  it("writes device punches to the table the log screen reads", () => {
+    expect(src).toMatch(/db\.insert\(gateLogsTable\)\.values\(logRow\)/);
+  });
 });
