@@ -14,7 +14,11 @@ const WebSocket = require("ws");
 
 // --- CONFIGURATION ---
 const LOCAL_PORT = Number(process.env.HOTEK_LOCAL_PORT || 10003);
-const PROPERTY_ID = Number(process.env.HOTEK_PROPERTY_ID || 1);
+const PROPERTY_ID = Number(process.env.HOTEK_PROPERTY_ID || 0);
+if (!PROPERTY_ID) {
+  console.error("HOTEK_PROPERTY_ID is required (the id of the property this PC serves).");
+  process.exit(1);
+}
 const BRIDGE_SECRET = process.env.HOTEK_BRIDGE_SECRET || "";
 if (!BRIDGE_SECRET) {
   console.error("HOTEK_BRIDGE_SECRET is required (set it in this PC's environment).");
