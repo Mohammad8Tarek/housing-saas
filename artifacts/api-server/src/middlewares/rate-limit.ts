@@ -172,6 +172,38 @@ export const apiRateLimit = createRateLimiter({
   },
 });
 
+// Public door-QR endpoints (no login). Residents of one building often share a
+// NAT address, so the per-IP budget is generous; the per-room budget is what
+// stops a flood of tickets for a single room.
+function roomKey(req: Request): string {
+  const q = (req.query ?? {}) as Record<string, unknown>;
+  const b = (req.body ?? {}) as Record<string, unknown>;
+  const p = Number(b.propertyId ?? q.propertyId ?? q.p) || 0;
+  const r = Number(b.roomId ?? q.roomId ?? q.r) || 0;
+  return `${p}:${r}`;
+}
+
+export const publicRoomInfoRateLimit = createRateLimiter({
+  windowMs: 60 * 1000,
+  max: 60,
+  message: "Too many requests. Please try again shortly.",
+  keyFn: (req) => `room_info:ip:${getIp(req)}`,
+});
+
+export const publicRoomRequestIpRateLimit = createRateLimiter({
+  windowMs: 10 * 60 * 1000,
+  max: 30,
+  message: "Too many service requests from this network. Try again later.",
+  keyFn: (req) => `room_req:ip:${getIp(req)}`,
+});
+
+export const publicRoomRequestRoomRateLimit = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 5,
+  message: "Too many requests for this room. Try again later.",
+  keyFn: (req) => `room_req:room:${roomKey(req)}`,
+});
+
 export const changePasswordRateLimit = createRateLimiter({
   windowMs: 60 * 1000,
   max: 5,

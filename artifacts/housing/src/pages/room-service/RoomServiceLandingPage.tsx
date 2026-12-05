@@ -35,14 +35,7 @@ import { FormSkeleton } from "@/components/ui/page-states";
 import { toast } from "sonner";
 
 interface RoomInfo {
-  id: number;
   roomNumber: string;
-  roomType: string;
-  classification?: string | null;
-  capacity: number;
-  currentOccupancy: number;
-  status: string;
-  cleanlinessStatus: string;
   buildingName: string;
   floorNumber: number;
 }
@@ -189,6 +182,7 @@ export default function RoomServiceLandingPage() {
   const query = new URLSearchParams(window.location.search);
   const propertyId = Number(query.get("p") || query.get("propertyId"));
   const roomId = Number(query.get("r") || query.get("roomId"));
+  const roomToken = query.get("t") || "";
 
   // Load stored reporter info from localStorage
   useEffect(() => {
@@ -213,7 +207,9 @@ export default function RoomServiceLandingPage() {
     }
 
     setLoading(true);
-    fetch(`/api/public/room-info?propertyId=${propertyId}&roomId=${roomId}`)
+    fetch(
+      `/api/public/room-info?propertyId=${propertyId}&roomId=${roomId}${roomToken ? `&t=${encodeURIComponent(roomToken)}` : ""}`,
+    )
       .then(async (res) => {
         if (!res.ok) {
           const errData = await res.json().catch(() => ({}));
@@ -235,7 +231,7 @@ export default function RoomServiceLandingPage() {
         );
         setLoading(false);
       });
-  }, [propertyId, roomId, ar]);
+  }, [propertyId, roomId, roomToken, ar]);
 
   // Set default selected type on tab change
   useEffect(() => {
@@ -294,6 +290,7 @@ export default function RoomServiceLandingPage() {
       const payload = {
         propertyId,
         roomId,
+        token: roomToken || undefined,
         category: activeTab,
         problemType: selectedType,
         description: description.trim(),
