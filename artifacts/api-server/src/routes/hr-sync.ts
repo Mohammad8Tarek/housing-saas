@@ -1,4 +1,3 @@
-import { timingSafeEqual } from "crypto";
 import { Router } from "express";
 import {
   pool,
@@ -18,6 +17,7 @@ import {
   hasPermission,
 } from "../middlewares/permissions.js";
 import { getTenantId, su } from "../lib/request-utils.js";
+import { resolveHrWebhookProperty } from "../lib/hr-sync-keys.js";
 import {
   getEsignConfig,
   getEsignConfigs,
@@ -72,11 +72,20 @@ const HrSyncConfigSchema = z.object({
   esignConfig: z.record(z.string(), z.any()).optional().nullable(),
 });
 
-// Constant-time comparison so the API key cannot be guessed by timing.
-function safeEqual(a: unknown, b: unknown): boolean {
-  const x = Buffer.from(String(Array.isArray(a) ? a[0] : (a ?? "")));
-  const y = Buffer.from(String(Array.isArray(b) ? b[0] : (b ?? "")));
-  return x.length === y.length && timingSafeEqual(x, y);
+// Key-authenticated webhook: the key decides the property. Returns the
+// property id, or null after sending the error response.
+function authHrWebhook(req: any, res: any, requested: number): number | null {
+  const r = resolveHrWebhookProperty({
+    providedKey: req.headers["x-api-key"],
+    requestedPropertyId: requested,
+    env: process.env,
+  });
+  if (!r.ok) {
+    logger.warn(`[HR_SYNC_AUTH_FAIL] ${r.status}`);
+    res.status(r.status).json({ success: false, error: r.error });
+    return null;
+  }
+  return r.propertyId;
 }
 const router: Router = Router();
 import { syncEmployeeAccommodationLifecycle } from "../lib/hr-sync/lifecycle.js";
@@ -381,8 +390,6 @@ router.post(
   validate({ query: CommonListQuery }),
   validate({ body: HrReceiveBody }),
   async (req, res): Promise<void> => {
-    const expectedKey = (process.env["HR_SYNC_API_KEY"] || "").trim();
-    const providedKey = String(req.headers["x-api-key"] || "").trim();
     const isAdmin = Boolean((req as any).session?.userId);
     if (isAdmin) {
       const authUser = await loadAuthUser(req, res);
@@ -398,24 +405,16 @@ router.post(
         });
         return;
       }
-    } else {
-      if (expectedKey) {
-        if (!safeEqual(providedKey, expectedKey)) {
-          logger.warn("[HR_SYNC_AUTH_FAIL] invalid x-api-key");
-          res.status(401).json({ success: false, error: "Unauthorized" });
-          return;
-        }
-      } else if (process.env.NODE_ENV === "production") {
-        res.status(403).json({
-          error:
-            "HR_SYNC_API_KEY not configured — webhook access denied in production",
-        });
-        return;
-      }
     }
 
-    const propertyId =
+    const requestedPropertyId =
       Number(req.body?.propertyId) || Number(req.query?.propertyId);
+    let propertyId = requestedPropertyId;
+    if (!isAdmin) {
+      const keyed = authHrWebhook(req, res, requestedPropertyId);
+      if (keyed === null) return;
+      propertyId = keyed;
+    }
     if (!propertyId) {
       res.status(400).json({ error: "propertyId required" });
       return;
@@ -817,26 +816,12 @@ router.post(
   validate({ query: CommonListQuery }),
   validate({ body: HrNotifyVacationBody }),
   async (req, res): Promise<void> => {
-    const expectedKey = (process.env["HR_SYNC_API_KEY"] || "").trim();
-    const providedKey = String(req.headers["x-api-key"] || "").trim();
-    if (expectedKey) {
-      if (!safeEqual(providedKey, expectedKey)) {
-        // Never log the keys themselves — that would leak HR_SYNC_API_KEY into
-        // the server logs. Match the generic message used by the other hooks.
-        logger.warn("[HR_SYNC_AUTH_FAIL_VACATION] invalid x-api-key");
-        res.status(401).json({ success: false, error: "Unauthorized" });
-        return;
-      }
-    } else if (process.env.NODE_ENV === "production") {
-      res.status(403).json({
-        error:
-          "HR_SYNC_API_KEY not configured — webhook access denied in production",
-      });
-      return;
-    }
-
-    const propertyId =
-      Number(req.body?.propertyId) || Number(req.query?.propertyId);
+    const propertyId = authHrWebhook(
+      req,
+      res,
+      Number(req.body?.propertyId) || Number(req.query?.propertyId),
+    );
+    if (propertyId === null) return;
     if (!propertyId) {
       res.status(400).json({ error: "propertyId required" });
       return;
@@ -966,24 +951,12 @@ router.post(
   validate({ body: HrNotifyDepartureBody }),
   async (req, res): Promise<void> => {
     try {
-      const expectedKey = (process.env["HR_SYNC_API_KEY"] || "").trim();
-      const providedKey = String(req.headers["x-api-key"] || "").trim();
-      if (expectedKey) {
-        if (!safeEqual(providedKey, expectedKey)) {
-          logger.warn("[HR_SYNC_AUTH_FAIL_DEP] invalid x-api-key");
-          res.status(401).json({ success: false, error: "Unauthorized" });
-          return;
-        }
-      } else if (process.env.NODE_ENV === "production") {
-        res.status(403).json({
-          error:
-            "HR_SYNC_API_KEY not configured — webhook access denied in production",
-        });
-        return;
-      }
-
-      const propertyId =
-        Number(req.body?.propertyId) || Number(req.query?.propertyId);
+      const propertyId = authHrWebhook(
+        req,
+        res,
+        Number(req.body?.propertyId) || Number(req.query?.propertyId),
+      );
+      if (propertyId === null) return;
       if (!propertyId) {
         res.status(400).json({ error: "propertyId required" });
         return;
@@ -1118,8 +1091,6 @@ router.get(
   "/profiles/:profileId",
   validate({ params: ProfileCodeParams }),
   async (req, res): Promise<void> => {
-    const expectedKey = process.env["HR_SYNC_API_KEY"];
-    const providedKey = req.headers["x-api-key"];
     const isAdmin = Boolean((req as any).session?.userId);
     if (isAdmin) {
       const authUser = await loadAuthUser(req, res);
@@ -1135,21 +1106,14 @@ router.get(
         });
         return;
       }
-    } else {
-      if (expectedKey) {
-        if (!safeEqual(providedKey, expectedKey)) {
-          res.status(401).json({ success: false, error: "Unauthorized" });
-          return;
-        }
-      } else if (process.env.NODE_ENV === "production") {
-        res.status(403).json({
-          error: "HR_SYNC_API_KEY not configured — access denied in production",
-        });
-        return;
-      }
     }
 
-    const propertyId = getTenantId(req);
+    let propertyId = getTenantId(req);
+    if (!isAdmin) {
+      const keyed = authHrWebhook(req, res, propertyId);
+      if (keyed === null) return;
+      propertyId = keyed;
+    }
     if (!propertyId) {
       res.status(400).json({ error: "propertyId required" });
       return;
