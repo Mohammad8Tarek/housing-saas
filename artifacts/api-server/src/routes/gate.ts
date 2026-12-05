@@ -14,7 +14,11 @@ import {
   gateDevicesTable,
 } from "@workspace/db";
 import { eq, and, desc, sql, or, ilike } from "drizzle-orm";
-import { getTenantId, su } from "../lib/request-utils.js";
+import {
+  getTenantId,
+  su,
+  userCanAccessProperty,
+} from "../lib/request-utils.js";
 import {
   loadAuthUser,
   requirePermission,
@@ -169,7 +173,22 @@ router.get(
       let activeAssignment: any = null;
       let roomInfo: any = null;
       let buildingInfo: any = null;
-      let propertyId = rawPropertyId || pSess?.propertyId || 1;
+      let propertyId =
+        rawPropertyId ||
+        pSess?.propertyId ||
+        Number((req.session as any)?.propertyId) ||
+        1;
+
+      // An admin may only issue passes for a property they belong to. The
+      // answer is the same 404 as a missing profile, so it reveals nothing.
+      if (
+        !pSess &&
+        (req.session as any)?.userId &&
+        !userCanAccessProperty((req as any).authUser, propertyId)
+      ) {
+        res.status(404).json({ error: "Resident profile not found" });
+        return;
+      }
 
       // Helper to query within a tenant
       const loadProfileData = async (tenantDb: any, propId: number) => {
@@ -241,29 +260,6 @@ router.get(
             buildingInfo = data.building;
           }
         } catch (_) {}
-      }
-
-      // Fallback: query public or all properties if not found
-      if (!profile) {
-        const { rows: allProps } = await db.execute(
-          sql`SELECT id FROM public.properties WHERE is_active = true`,
-        );
-        for (const pr of allProps) {
-          try {
-            const prId = Number((pr as any).id);
-            const data: any = await withTenant(prId, (tdb) =>
-              loadProfileData(tdb, prId),
-            );
-            if (data) {
-              profile = data.profile;
-              activeAssignment = data.assignment;
-              roomInfo = data.room;
-              buildingInfo = data.building;
-              propertyId = prId;
-              break;
-            }
-          } catch (_) {}
-        }
       }
 
       if (!profile) {
@@ -423,6 +419,13 @@ router.post(
       let buildingInfo: any = null;
       let propertyIdUsed = targetPropertyId;
 
+      // The gate only looks inside properties the operator belongs to, even
+      // when the QR names another one. Same answer as an unknown resident.
+      const outOfScope = !userCanAccessProperty(
+        (req as any).authUser,
+        propertyIdUsed,
+      );
+
       const findResidentInTenant = async (tenantDb: any, pId: number) => {
         let query = tenantDb.select().from(profilesTable);
         if (targetProfileId) {
@@ -482,9 +485,11 @@ router.post(
 
       // 1. Try target property
       try {
-        const data = await withTenant(propertyIdUsed, (tdb) =>
-          findResidentInTenant(tdb, propertyIdUsed),
-        );
+        const data = outOfScope
+          ? null
+          : await withTenant(propertyIdUsed, (tdb) =>
+              findResidentInTenant(tdb, propertyIdUsed),
+            );
         if (data) {
           foundProfile = data.profile;
           activeAssignment = data.assignment;
@@ -492,30 +497,6 @@ router.post(
           buildingInfo = data.building;
         }
       } catch (_) {}
-
-      // 2. If not found, search other active properties
-      if (!foundProfile) {
-        const { rows: allProps } = await db.execute(
-          sql`SELECT id FROM public.properties WHERE is_active = true`,
-        );
-        for (const pr of allProps) {
-          const prId = Number((pr as any).id);
-          if (prId === propertyIdUsed) continue;
-          try {
-            const data: any = await withTenant(prId, (tdb) =>
-              findResidentInTenant(tdb, prId),
-            );
-            if (data) {
-              foundProfile = data.profile;
-              activeAssignment = data.assignment;
-              roomInfo = data.room;
-              buildingInfo = data.building;
-              propertyIdUsed = prId;
-              break;
-            }
-          } catch (_) {}
-        }
-      }
 
       // Resident not found in database
       if (!foundProfile) {
