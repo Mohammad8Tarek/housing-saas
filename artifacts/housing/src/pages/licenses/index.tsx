@@ -295,7 +295,7 @@ export default function LicensesPage() {
                 <th className="text-start px-3 py-3">
                   {ar ? "الأسرّة" : "Beds"}
                 </th>
-                <th className="text-end px-4 py-3">
+                <th className="text-end px-4 py-3 w-[280px]">
                   {ar ? "إجراءات" : "Actions"}
                 </th>
               </tr>
@@ -374,7 +374,7 @@ export default function LicensesPage() {
                     )}
                   </td>
                   <td className="px-4 py-3">
-                    <div className="flex items-center justify-end gap-1.5 flex-wrap">
+                    <div className="flex items-center justify-end gap-1.5 whitespace-nowrap">
                       <Button
                         size="sm"
                         variant="outline"

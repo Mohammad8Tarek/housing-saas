@@ -93,6 +93,45 @@ function fallbackApiUrl(path: string): string | null {
   return `${fallbackBaseUrl}${path}`;
 }
 
+// ─── Property suspension (licensing) ───────────────────────────────────────
+// A suspended property answers every portal request with 403 +
+// code PROPERTY_SUSPENDED. apiFetch broadcasts that once so the app can show a
+// clear suspended screen instead of a generic request error — including for a
+// resident who was already signed in when the property was suspended.
+export const PORTAL_SUSPENDED_EVENT = "portal:suspended";
+
+export interface PortalSuspendedDetail {
+  message: string;
+  messageEn: string;
+}
+
+export function notifyPortalSuspended(detail: PortalSuspendedDetail) {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(
+    new CustomEvent<PortalSuspendedDetail>(PORTAL_SUSPENDED_EVENT, {
+      detail,
+    }),
+  );
+}
+
+/** True when a response is the licensing suspension refusal. */
+async function isSuspensionResponse(
+  res: Response,
+): Promise<PortalSuspendedDetail | null> {
+  if (res.status !== 403) return null;
+  try {
+    const text = await res.clone().text();
+    const json = text ? JSON.parse(text) : null;
+    if (json?.code !== "PROPERTY_SUSPENDED") return null;
+    return {
+      message: String(json.message ?? ""),
+      messageEn: String(json.messageEn ?? ""),
+    };
+  } catch {
+    return null;
+  }
+}
+
 export async function apiFetch(
   path: string,
   init?: RequestInit,
@@ -135,6 +174,9 @@ export async function apiFetch(
       });
     }
   }
+
+  const suspended = await isSuspensionResponse(res);
+  if (suspended) notifyPortalSuspended(suspended);
 
   return res;
 }
