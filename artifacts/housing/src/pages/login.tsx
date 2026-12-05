@@ -21,15 +21,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import {
-  Home,
-  Clock,
-  Globe,
-  KeyRound,
-  Eye,
-  EyeOff,
-  ShieldCheck,
-} from "lucide-react";
+import { Clock, Globe, KeyRound, Eye, EyeOff, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { Loader } from "@/components/ui/loader";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -285,15 +277,12 @@ export default function Login() {
         <div className="relative z-10 flex h-full flex-col justify-between px-[54px] pb-10 pt-[52px]">
           <div>
             <div className="flex items-center gap-[18px]">
-              <span
-                className="grid h-[54px] w-[54px] place-items-center rounded-[15px] border border-[#E0C070]/45 bg-white/[0.045]"
-                style={{ boxShadow: "inset 0 1px 0 rgba(255,255,255,0.08)" }}
-              >
-                <Home
-                  className="h-[26px] w-[26px] text-[#E0C070]"
-                  strokeWidth={1.3}
-                />
-              </span>
+              <img
+                src="/brand/bedops-mark-ivory.svg"
+                alt=""
+                aria-hidden="true"
+                className="h-[56px] w-[56px] shrink-0"
+              />
               <span
                 className="font-bold leading-none"
                 style={{
@@ -360,12 +349,12 @@ export default function Login() {
           </div>
 
           <div className="mb-5 flex items-center gap-3 lg:hidden">
-            <span className="grid h-[42px] w-[42px] place-items-center rounded-xl border border-[#0F2A44]/15 bg-white">
-              <Home
-                className="h-[22px] w-[22px] text-[#0F2A44]"
-                strokeWidth={1.3}
-              />
-            </span>
+            <img
+              src="/brand/bedops-mark-navy.svg"
+              alt=""
+              aria-hidden="true"
+              className="h-[42px] w-[42px] shrink-0"
+            />
             <div>
               <p
                 className="font-bold leading-none text-[#0F2A44]"
