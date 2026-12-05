@@ -5,11 +5,11 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://sunrise-api-production-386a84ca.up.railway.app/api/:path*"
+      "destination": "https://housing-saas-production.up.railway.app/api/:path*"
     },
     {
       "source": "/ws",
-      "destination": "wss://sunrise-api-production-386a84ca.up.railway.app/ws"
+      "destination": "wss://housing-saas-production.up.railway.app/ws"
     },
     {
       "source": "/(.*)",
