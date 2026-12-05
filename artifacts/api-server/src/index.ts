@@ -337,7 +337,8 @@ async function start(): Promise<void> {
       // seeder just created, get a legacy license (valid to 2099) so an
       // install is never locked out by its own migration.
       try {
-        const { ensureLegacyLicenses } = await import("./lib/licensing.js");
+        const { ensureLegacyLicenses, verifyLicensingSchema } =
+          await import("./lib/licensing.js");
         const backfilled = await ensureLegacyLicenses();
         if (backfilled.created > 0) {
           logger.info(
@@ -345,6 +346,7 @@ async function start(): Promise<void> {
             "[licensing] legacy licenses issued for existing properties",
           );
         }
+        await verifyLicensingSchema();
       } catch (err) {
         logger.error({ err }, "[licensing] legacy license backfill failed");
       }

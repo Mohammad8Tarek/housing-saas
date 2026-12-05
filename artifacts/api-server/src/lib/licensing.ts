@@ -685,6 +685,43 @@ export async function ensureLegacyLicenses(
   return { created };
 }
 
+/**
+ * Boot-time self-check, run right after the migrations and the legacy backfill.
+ * It makes a licensing failure loud and specific in the deploy logs instead of
+ * surfacing later as silent 403s: the app still boots (migrations never block
+ * boot), but the operator immediately sees what is wrong and what it costs.
+ */
+export async function verifyLicensingSchema(
+  db: Queryable = pool as unknown as Queryable,
+): Promise<{ ok: boolean; licensed: number; properties: number }> {
+  try {
+    const res = await db.query(
+      `SELECT (SELECT count(*)::int FROM public.properties) AS properties,
+              (SELECT count(*)::int FROM public.property_licenses) AS licensed`,
+    );
+    const properties = Number(res.rows?.[0]?.properties ?? 0);
+    const licensed = Number(res.rows?.[0]?.licensed ?? 0);
+    if (licensed < properties) {
+      logger.error(
+        { properties, licensed },
+        "[licensing] SOME PROPERTIES HAVE NO LICENSE — writes on them will be refused until a license is issued",
+      );
+    } else {
+      logger.info(
+        { properties, licensed },
+        "[licensing] schema ready — every property has a license",
+      );
+    }
+    return { ok: true, licensed, properties };
+  } catch (err: any) {
+    logger.error(
+      { err },
+      "[licensing] SCHEMA MISSING — the licensing tables did not migrate. The app boots, but every non-super-admin write will be refused with LICENSE_MISSING. Set LICENSE_ENFORCEMENT=off to bypass until fixed.",
+    );
+    return { ok: false, licensed: 0, properties: 0 };
+  }
+}
+
 // ─── Express gates ─────────────────────────────────────────────────────────
 
 const WRITE_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
