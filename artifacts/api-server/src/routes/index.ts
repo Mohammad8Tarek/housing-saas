@@ -42,6 +42,8 @@ import roomInventoryRouter from "./room-inventory.js";
 import whatsappRouter from "./whatsapp.js";
 import workersRouter from "./workers.js";
 import gateRouter from "./gate.js";
+import licensingRouter from "./licensing.js";
+import { licenseGuard } from "../lib/licensing.js";
 
 // ✅ Portal Imports
 import portalAuthRouter from "./portal-auth/index.js";
@@ -111,6 +113,13 @@ router.use((req, res, next) => {
   if (req.session?.userId) next();
   else res.status(401).json({ success: false, message: "Unauthorized" });
 });
+
+// Licensing gate: a suspended property is fully locked, and an expired (or
+// missing) license makes the property read-only. Super admins bypass it, and
+// it reads only the property's license row, so it costs one indexed lookup.
+router.use(licenseGuard());
+
+router.use(licensingRouter);
 
 // Property and settings GET routes are needed for app context/chrome. Writes
 // are protected inside each router with exact create/edit/delete permissions.

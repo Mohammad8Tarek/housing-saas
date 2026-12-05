@@ -1119,3 +1119,33 @@ export const GateDeviceEventBody = z
   .refine((b) => Boolean(b.userRef) || Boolean(b.data), {
     message: "userRef or ATTLOG data is required",
   });
+
+// ─── licensing.ts ───────────────────────────────────────────────────────────
+/** Property id in the licensing paths (/licensing/properties/:propertyId/...). */
+export const LicensePropertyParams = z
+  .object({ propertyId: z.coerce.number().int().positive() })
+  .passthrough();
+
+/**
+ * Issue or extend a license. `months` is used for monthly/annual plans and for
+ * a custom duration; `endsAt` sets an exact end date instead (custom only).
+ * `bedCap` omitted on an extension keeps the current cap.
+ */
+export const LicenseIssueBody = z
+  .object({
+    plan: z.enum(["monthly", "annual", "custom"]).optional(),
+    months: optInt(1, 120),
+    endsAt: zOptionalDateString,
+    bedCap: optInt(0, 1000000),
+    note: optText(500),
+  })
+  .passthrough();
+
+export const LicenseSuspendBody = z
+  .object({ reason: optText(500) })
+  .passthrough();
+
+/** Optional ?propertyId= override for the status banner. */
+export const LicenseStatusQuery = z
+  .object({ propertyId: zOptionalId })
+  .passthrough();

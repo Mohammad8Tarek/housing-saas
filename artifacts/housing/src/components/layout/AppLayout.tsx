@@ -4,6 +4,7 @@ import { Link, useLocation } from "wouter";
 import { useAuth } from "@/context/AuthContext";
 import { useProperty } from "@/context/PropertyContext";
 import { QuickSearch } from "./QuickSearch";
+import { LicenseBanner } from "./LicenseBanner";
 import { useLanguage } from "@/context/LanguageContext";
 import { usePermission } from "@/hooks/use-permission";
 import { useTheme } from "next-themes";
@@ -34,6 +35,7 @@ import {
   AlertTriangle,
   Clock,
   CalendarCheck,
+  KeyRound,
   UserPlus,
   FileText,
   Trophy,
@@ -452,6 +454,14 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       label: ar ? "العقارات" : "Properties",
       icon: Building2,
       permissionModule: "properties",
+    },
+    {
+      // Licensing is the platform owner's screen: super admin only, and no
+      // module permission can grant it to anyone else.
+      href: "/licenses",
+      label: ar ? "التراخيص" : "Licenses",
+      icon: KeyRound,
+      superAdminOnly: true,
     },
     {
       href: "/portal",
@@ -1204,6 +1214,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           </header>
           <main className="flex-1 min-h-0 overflow-auto bg-background flex flex-col">
             <div className="flex-1 flex flex-col p-4 sm:p-6">
+              <LicenseBanner />
               {activePropertyId === "all" &&
                 !location.includes("dashboard") &&
                 location !== "/" &&
