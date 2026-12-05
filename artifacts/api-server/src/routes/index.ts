@@ -1,4 +1,5 @@
 import { Router, type IRouter } from "express";
+import { sessionGate } from "../middlewares/session-gate.js";
 import { loginRateLimit, portalRateLimit } from "../middlewares/rate-limit.js";
 
 import healthRouter from "./health";
@@ -91,26 +92,7 @@ router.use("/portal-food", portalRateLimit, portalFoodTransportRouter);
 router.use("/portal-chat", portalRateLimit, portalChatRouter);
 router.use(gateRouter);
 
-router.use((req, res, next) => {
-  // Allow public room service endpoints
-  if (req.path.startsWith("/public/")) {
-    return next();
-  }
-  // Allow HR sync webhook endpoints that authenticate via x-api-key, and mock feed for testing
-  if (
-    req.path.startsWith("/hr-sync") &&
-    (req.headers["x-api-key"] || req.path.startsWith("/hr-sync/mock-feed"))
-  ) {
-    return next();
-  }
-  // Allow gate routes which handle their own dual auth (admin session / portal session)
-  if (req.path.startsWith("/gate")) {
-    return next();
-  }
-  // @ts-ignore
-  if (req.session?.userId) next();
-  else res.status(401).json({ success: false, message: "Unauthorized" });
-});
+router.use(sessionGate);
 
 // Property and settings GET routes are needed for app context/chrome. Writes
 // are protected inside each router with exact create/edit/delete permissions.
