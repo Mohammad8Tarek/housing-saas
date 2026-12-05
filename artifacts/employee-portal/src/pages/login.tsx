@@ -50,6 +50,8 @@ export default function Login() {
   const [isLoading, setIsLoading] = useState(false);
   const [showSignature, setShowSignature] = useState(false);
   const [error, setError] = useState("");
+  // Licensing: a suspended property must show a clear notice, not a raw 403.
+  const [suspended, setSuspended] = useState<string>("");
   const [checkingSession, setCheckingSession] = useState(true);
   const [rememberMe, setRememberMe] = useState(true);
   const [useFingerprint, setUseFingerprint] = useState(true);
@@ -153,7 +155,12 @@ export default function Login() {
       });
       await saveSessionId(res);
       const data = await res.json();
-      if (!res.ok) throw new Error(data.message || t("login.failed"));
+      if (!res.ok) {
+        const failure: any = new Error(data.message || t("login.failed"));
+        failure.code = data.code;
+        failure.messageEn = data.messageEn;
+        throw failure;
+      }
       const empObj = data.employee ||
         data.profile || { profileId: empId.trim() };
       // A different resident may use this device: never show the previous user's cached data.
@@ -257,6 +264,17 @@ export default function Login() {
       }
     } catch (err: unknown) {
       await hapticFeedback("heavy");
+      const code = (err as any)?.code;
+      if (code === "PROPERTY_SUSPENDED") {
+        setSuspended(
+          isRtl
+            ? (err as any)?.message ||
+                "تم إيقاف تشغيل هذا العقار. تواصل مع إدارة السكن."
+            : (err as any)?.messageEn ||
+                "This property's operation has been suspended. Contact your housing administrator.",
+        );
+        return;
+      }
       const msg = err instanceof Error ? err.message : String(err);
       setError(msg);
     } finally {
@@ -335,6 +353,36 @@ export default function Login() {
               {isRtl ? "جاري التحقق من الجلسة..." : "Checking session..."}
             </p>
           </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (suspended) {
+    return (
+      <div className="min-h-dvh bg-[#0A0B10] text-white flex items-center justify-center p-6">
+        <div className="max-w-md w-full rounded-3xl border border-rose-500/30 bg-rose-500/10 p-7 text-center space-y-4">
+          <div className="mx-auto w-14 h-14 rounded-2xl bg-rose-500/20 flex items-center justify-center">
+            <Lock className="w-7 h-7 text-rose-300" />
+          </div>
+          <h1 className="text-lg font-bold">
+            {isRtl ? "تشغيل العقار موقوف" : "Property suspended"}
+          </h1>
+          <p className="text-sm text-rose-100/80 leading-relaxed">
+            {suspended}
+          </p>
+          <p className="text-xs text-white/40">
+            {isRtl
+              ? "البوابة غير متاحة مؤقتاً. تواصل مع إدارة السكن."
+              : "The resident portal is temporarily unavailable. Contact your housing administrator."}
+          </p>
+          <button
+            type="button"
+            onClick={() => setSuspended("")}
+            className="mt-2 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sm font-semibold"
+          >
+            {isRtl ? "رجوع" : "Back"}
+          </button>
         </div>
       </div>
     );

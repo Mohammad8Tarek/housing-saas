@@ -754,6 +754,51 @@ export function licenseGuard(): RequestHandler {
   };
 }
 
+/** True when the property's operation is suspended (manual full lock). */
+export async function isPropertySuspended(
+  propertyId: number,
+  db: Queryable = pool as unknown as Queryable,
+): Promise<boolean> {
+  if (!enforcementEnabled()) return false;
+  try {
+    const row = await getLicenseRow(propertyId, db);
+    return Boolean(row?.suspendedAt);
+  } catch (err) {
+    logger.error({ err, propertyId }, "[licensing] suspension lookup failed");
+    // Fail closed: an unreadable license is no proof the property is live.
+    return true;
+  }
+}
+
+/**
+ * Resident-portal gate: portal routes are mounted before the admin auth gate,
+ * so a suspended property needs its own middleware there. It reads the portal
+ * session's property and refuses every portal request with a clear message.
+ */
+export function portalLicenseGuard(): RequestHandler {
+  return async (req, res, next) => {
+    try {
+      if (!enforcementEnabled()) return next();
+      const propertyId = Number(
+        (req.session as any)?.portal?.propertyId ??
+          (req.session as any)?.propertyId ??
+          0,
+      );
+      if (!propertyId) return next();
+      if (!(await isPropertySuspended(propertyId))) return next();
+      res.status(403).json({
+        success: false,
+        code: "PROPERTY_SUSPENDED",
+        message: "تم إيقاف تشغيل هذا العقار. تواصل مع إدارة السكن.",
+        messageEn:
+          "This property's operation has been suspended. Contact your housing administrator.",
+      });
+    } catch (err) {
+      next(err);
+    }
+  };
+}
+
 /**
  * Sign-in gate: a user whose every property is suspended cannot sign in.
  * A user who also belongs to a live property still can, and is blocked
