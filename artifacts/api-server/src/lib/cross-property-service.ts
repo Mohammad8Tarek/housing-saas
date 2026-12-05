@@ -13,7 +13,7 @@ import {
 import { eq, and, or, sql, not, count } from "drizzle-orm";
 import { broadcastToProperty } from "./websocket.js";
 import { logActivity } from "./activity-logger.js";
-import { su } from "./request-utils.js";
+import { su, type PropertyScope } from "./request-utils.js";
 import { hasPermission } from "../middlewares/permissions.js";
 import {
   roomStatusAfterDeparture,
@@ -900,14 +900,21 @@ export async function executeCrossPropertyTransfer(
 }
 
 /**
- * Locate a profile by primary key ID across any property tenant schema.
+ * Locate a profile by primary key ID across property tenant schemas.
+ *
+ * `scope` is required so a caller cannot search every property by accident:
+ * pass `propertyScopeOf(req)` for a request, or "all" only for background
+ * jobs that run as the system. Properties outside the scope are never opened.
  */
 export async function findProfileAcrossAllProperties(
   sourceProfileId: number,
+  scope: PropertyScope,
 ): Promise<{ propertyId: number; profile: any } | null> {
-  const allProperties = await db
-    .select({ id: propertiesTable.id, name: propertiesTable.name })
-    .from(propertiesTable);
+  const allProperties = (
+    await db
+      .select({ id: propertiesTable.id, name: propertiesTable.name })
+      .from(propertiesTable)
+  ).filter((p) => scope === "all" || scope.includes(Number(p.id)));
 
   for (const prop of allProperties) {
     try {
@@ -1117,8 +1124,10 @@ export async function healOrphanAssignments(): Promise<number> {
           `[auto-heal] Found orphan assignment #${orphan.id} in property ${prop.id} referencing missing profile ID ${orphan.profileId}`,
         );
 
+        // Background auto-heal runs as the system, not for a request.
         const foundSource = await findProfileAcrossAllProperties(
           orphan.profileId,
+          "all",
         );
         if (foundSource && foundSource.propertyId !== prop.id) {
           logger.info(

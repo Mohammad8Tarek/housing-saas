@@ -3,6 +3,7 @@ import { withTenant, profilesTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
 import { hasPermission } from "../../middlewares/permissions.js";
 import { findProfileAcrossAllProperties } from "../../lib/cross-property-service.js";
+import type { PropertyScope } from "../../lib/request-utils.js";
 
 export const MAX_PROFILE_LIST_ROWS = Number(
   process.env["API_MAX_PROFILE_LIST_ROWS"] ?? 2000,
@@ -10,9 +11,14 @@ export const MAX_PROFILE_LIST_ROWS = Number(
 
 export async function resolveProfileTenant(
   profileId: number,
-  preferredPropertyId?: number,
+  preferredPropertyId: number | undefined,
+  scope: PropertyScope,
 ): Promise<{ propertyId: number; profile: any } | null> {
-  if (preferredPropertyId && preferredPropertyId > 0) {
+  if (
+    preferredPropertyId &&
+    preferredPropertyId > 0 &&
+    (scope === "all" || scope.includes(preferredPropertyId))
+  ) {
     try {
       const [found] = await withTenant(
         preferredPropertyId,
@@ -27,7 +33,7 @@ export async function resolveProfileTenant(
       if (found) return { propertyId: preferredPropertyId, profile: found };
     } catch {}
   }
-  return await findProfileAcrossAllProperties(profileId);
+  return await findProfileAcrossAllProperties(profileId, scope);
 }
 
 // Fields considered personally identifiable / sensitive

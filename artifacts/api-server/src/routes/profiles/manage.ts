@@ -24,6 +24,7 @@ import {
   getTenantId,
   su,
   assertPropertyAccess,
+  propertyScopeOf,
 } from "../../lib/request-utils.js";
 import { broadcastToProperty } from "../../lib/websocket.js";
 import { roomStatusAfterDeparture } from "../../lib/room-status.js";
@@ -429,7 +430,11 @@ router.delete(
       return;
     }
 
-    const resolved = await resolveProfileTenant(params.data.id, propertyId);
+    const resolved = await resolveProfileTenant(
+      params.data.id,
+      propertyId,
+      propertyScopeOf(req),
+    );
     if (!resolved) {
       res.status(404).json({ error: "Profile not found" });
       return;
@@ -651,7 +656,11 @@ router.patch(
       return;
     }
 
-    const resolved = await resolveProfileTenant(id, propertyId);
+    const resolved = await resolveProfileTenant(
+      id,
+      propertyId,
+      propertyScopeOf(req),
+    );
     if (!resolved) {
       res.status(404).json({ error: "Profile not found" });
       return;

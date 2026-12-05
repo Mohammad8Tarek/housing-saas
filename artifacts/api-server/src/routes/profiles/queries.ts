@@ -20,7 +20,11 @@ import {
   requirePermission,
   hasPermission,
 } from "../../middlewares/permissions.js";
-import { getTenantId, assertPropertyAccess } from "../../lib/request-utils.js";
+import {
+  getTenantId,
+  assertPropertyAccess,
+  propertyScopeOf,
+} from "../../lib/request-utils.js";
 import {
   buildProfileSearchConditions,
   buildAssignmentSearchConditions,
@@ -615,7 +619,11 @@ router.get(
       return;
     }
 
-    const resolved = await resolveProfileTenant(id, propertyId);
+    const resolved = await resolveProfileTenant(
+      id,
+      propertyId,
+      propertyScopeOf(req),
+    );
     if (!resolved) {
       res.status(404).json({ error: "Profile not found" });
       return;
