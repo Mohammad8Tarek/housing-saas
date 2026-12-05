@@ -68,9 +68,12 @@ if (WS_TOKEN_SECRET === SESSION_SECRET) {
     "⚠️ WS_TOKEN_SECRET equals SESSION_SECRET. Use a different random value.",
   );
 }
-if (!process.env["HOTEK_BRIDGE_SECRET"]) {
+if (
+  !process.env["HOTEK_BRIDGE_SECRETS"] &&
+  !process.env["HOTEK_BRIDGE_SECRET"]
+) {
   console.warn(
-    "⚠️ HOTEK_BRIDGE_SECRET is not set: Hotek bridge connections are refused.",
+    "⚠️ No Hotek bridge secrets are set: Hotek bridge connections are refused.",
   );
 }
 

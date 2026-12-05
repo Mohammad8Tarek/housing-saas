@@ -10,13 +10,13 @@
  * 6. Auth validation on connect (rejects missing params)
  */
 
-import { createHash, timingSafeEqual } from "node:crypto";
 import { WebSocketServer, WebSocket } from "ws";
 import type { Server } from "http";
 import { pool } from "@workspace/db";
 import { unsign } from "cookie-signature";
 import { logger } from "./logger.js";
 import { registerHotekBridge } from "./pms-server.js";
+import { authenticateBridge } from "./bridge-keys.js";
 import { verifyWsAuthToken } from "./ws-auth-token.js";
 
 // ─── Types ─────────────────────────────────────────────────────────────────
@@ -209,22 +209,6 @@ const SESSION_TABLE = process.env["SESSION_TABLE"] ?? "user_sessions";
 const SESSION_TABLE_SQL = /^[A-Za-z_][A-Za-z0-9_]*$/.test(SESSION_TABLE)
   ? `"${SESSION_TABLE}"`
   : '"user_sessions"';
-const HOTEK_BRIDGE_SECRET = process.env["HOTEK_BRIDGE_SECRET"] ?? "";
-
-/**
- * Constant-time check of the bridge secret. An empty expected secret never
- * matches, so a missing HOTEK_BRIDGE_SECRET turns the bridge off instead of
- * opening it. There is no fallback to SESSION_SECRET.
- */
-export function bridgeSecretMatches(
-  provided: string | undefined,
-  expected: string,
-): boolean {
-  if (!expected || typeof provided !== "string") return false;
-  const a = createHash("sha256").update(provided).digest();
-  const b = createHash("sha256").update(expected).digest();
-  return timingSafeEqual(a, b);
-}
 
 class HotekBridgeSocket {
   destroyed = false;
@@ -422,12 +406,19 @@ export function initWebSocket(server: Server): WebSocketServer {
         : undefined;
 
     if (isHotekBridge) {
-      if (!bridgeSecretMatches(providedBridgeSecret, HOTEK_BRIDGE_SECRET)) {
+      // The secret is bound to a property, and the bridge must name it. No
+      // default property: a bridge that does not say which one it serves is
+      // refused.
+      const propertyId = authenticateBridge({
+        providedSecret: providedBridgeSecret,
+        requestedPropertyId,
+        env: process.env,
+      });
+      if (!propertyId) {
         ws.close(1008, "Hotek bridge auth required.");
         return;
       }
 
-      const propertyId = requestedPropertyId || 1;
       const bridgeSocket = new HotekBridgeSocket(ws);
       registerHotekBridge(propertyId, bridgeSocket as any);
 
