@@ -14,7 +14,11 @@ import {
 import { logActivity } from "../../lib/activity-logger.js";
 import { requireAnyPermission } from "../../middlewares/permissions.js";
 import { broadcastToProperty } from "../../lib/websocket.js";
-import { getTenantId, su } from "../../lib/request-utils.js";
+import {
+  getTenantId,
+  su,
+  userCanAccessProperty,
+} from "../../lib/request-utils.js";
 import { findAssignmentAcrossAllProperties } from "../../lib/cross-property-service.js";
 import { roomStatusAfterDeparture } from "../../lib/room-status.js";
 import { fmtAssignment } from "./shared.js";
@@ -85,13 +89,7 @@ router.post(
     }
 
     const authUser = (req as any).authUser;
-    if (
-      authUser &&
-      !authUser.isSystemAdmin &&
-      Array.isArray(authUser.propertyIds) &&
-      authUser.propertyIds.length > 0 &&
-      !authUser.propertyIds.includes(propertyId)
-    ) {
+    if (!userCanAccessProperty(authUser, propertyId)) {
       res.status(403).json({
         error: "Access denied to the hotel where this resident is housed",
       });

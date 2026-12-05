@@ -29,6 +29,7 @@ import {
   getTenantId,
   su,
   assertPropertyAccess,
+  userCanAccessProperty,
 } from "../../lib/request-utils.js";
 import {
   roomStatusAfterDeparture,
@@ -96,13 +97,7 @@ router.post(
     }
 
     const authUser = (req as any).authUser;
-    if (
-      authUser &&
-      !authUser.isSystemAdmin &&
-      Array.isArray(authUser.propertyIds) &&
-      authUser.propertyIds.length > 0 &&
-      !authUser.propertyIds.includes(propertyId)
-    ) {
+    if (!userCanAccessProperty(authUser, propertyId)) {
       res.status(403).json({
         error: "Access denied to the hotel where this resident is housed",
       });
