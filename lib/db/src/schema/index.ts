@@ -24,6 +24,7 @@ export * from "./survey_items";
 export * from "./room_locks";
 export * from "./hotek";
 export * from "./bridge-credentials";
+export * from "./front-office";
 export * from "./password_history";
 export * from "./user_mfa";
 export * from "./portal_food_transport";

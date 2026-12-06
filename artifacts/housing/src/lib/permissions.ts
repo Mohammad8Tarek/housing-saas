@@ -24,6 +24,7 @@ export const MODULES = [
   "hr_sync",
   "portal_notifications",
   "gate",
+  "front_office",
 ] as const;
 
 export type Module = (typeof MODULES)[number];
@@ -55,7 +56,8 @@ export type Action =
   | "manage_security"
   | "manage_email"
   | "config"
-  | "assign";
+  | "assign"
+  | "close_day";
 
 export const ACTIONS: Action[] = [
   "view",
@@ -89,6 +91,7 @@ export const ACTIONS: Action[] = [
 
 export const MODULE_ACTIONS: Record<Module, Action[]> = {
   dashboard: ["view"],
+  front_office: ["view", "create", "edit", "delete", "close_day"],
   housing: ["view", "create", "edit", "delete", "export"],
   housekeeping: ["view", "create", "edit", "assign", "delete", "export"],
   profiles: [
@@ -291,6 +294,8 @@ export const ROLE_DEFAULT_PERMISSIONS: Record<string, string[]> = {
     ...allModulePerms("hosting_requests"),
     // Guest Hosting
     ...allModulePerms("guest_hosting"),
+    // Front Office (rates, folios, end of day)
+    ...allModulePerms("front_office"),
     // Maintenance
     ...allModulePerms("maintenance"),
     // Reports
@@ -330,6 +335,10 @@ export const ROLE_DEFAULT_PERMISSIONS: Record<string, string[]> = {
   ],
   receptionist: [
     "dashboard.view",
+    "front_office.view",
+    "front_office.create",
+    "front_office.edit",
+    "front_office.close_day",
     "housing.view",
     "housing.export",
     "housekeeping.view",
@@ -455,6 +464,10 @@ export const MODULE_LABELS: Record<Module, { en: string; ar: string }> = {
   portal_content: { en: "Resident Portal", ar: "محتوى وتغذية بوابة المقيمين" },
   settings: { en: "System Settings", ar: "إعدادات النظام والقوائم" },
   activity_log: { en: "Activity Audit Log", ar: "سجل النشاط والرقابة الأمنية" },
+  front_office: {
+    en: "Front Office, Rates & Folios",
+    ar: "المكتب الأمامي والأسعار والحسابات",
+  },
   documents: { en: "Document Archive", ar: "أرشيف المستندات والسياسات" },
   evaluations: {
     en: "Evaluations & Surveys",
@@ -586,6 +599,10 @@ export const MODULE_DESCRIPTIONS: Record<Module, { en: string; ar: string }> = {
     en: "Resident digital QR pass scanner, gate entry/exit logging, and security statistics.",
     ar: "مسح تصاريح الدخول الرقمية QR، تسجيل حركة الدخول والخروج، وإحصائيات البوابة.",
   },
+  front_office: {
+    en: "Rate plans, guest folios with postings and payments, and the end-of-day close.",
+    ar: "خطط الأسعار، حسابات المقيمين والحركات والمدفوعات، وإغلاق يوم العمل.",
+  },
 };
 
 export const ACTION_LABELS: Record<Action, { en: string; ar: string }> = {
@@ -667,6 +684,7 @@ export const ACTION_LABELS: Record<Action, { en: string; ar: string }> = {
     en: "Assign to Technician / Staff",
     ar: "تعيين الطلب لفني أو موظف",
   },
+  close_day: { en: "Close the business day", ar: "إغلاق يوم العمل" },
 };
 
 export const PERMISSION_GROUPS: Array<{
