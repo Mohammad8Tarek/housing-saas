@@ -44,6 +44,7 @@ import whatsappRouter from "./whatsapp.js";
 import workersRouter from "./workers.js";
 import gateRouter from "./gate.js";
 import licensingRouter from "./licensing.js";
+import bridgeCredentialsRouter from "./bridge-credentials.js";
 import { licenseGuard, portalLicenseGuard } from "../lib/licensing.js";
 
 // ✅ Portal Imports
@@ -147,6 +148,7 @@ router.use(sessionGate);
 router.use(licenseGuard());
 
 router.use(licensingRouter);
+router.use(bridgeCredentialsRouter);
 
 // Property and settings GET routes are needed for app context/chrome. Writes
 // are protected inside each router with exact create/edit/delete permissions.

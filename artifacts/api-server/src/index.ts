@@ -90,6 +90,7 @@ import { createServer } from "node:http";
 import app from "./app.js";
 import { logger } from "./lib/logger.js";
 import { initWebSocket, closeWebSocket } from "./lib/websocket.js";
+import { assertBridgeEnvSafe } from "./lib/bridge-credentials.js";
 import {
   runSchemaMigrations,
   runPostMigrationTasks,
@@ -120,6 +121,17 @@ server.keepAliveTimeout = Number(
 server.maxHeadersCount = Number(process.env["SERVER_MAX_HEADERS_COUNT"] ?? 100);
 
 try {
+  // Refuse to open the Hotek tunnel with the old shared-secret shape (a secret
+  // that is the session secret, or one that does not name its property).
+  try {
+    assertBridgeEnvSafe(process.env);
+  } catch (err: any) {
+    logger.error(
+      { err },
+      "[bridge] unsafe bridge configuration — refusing to start the tunnel",
+    );
+    throw err;
+  }
   initWebSocket(server);
 } catch (err) {
   logger.error({ err }, "WebSocket initialization failed");
