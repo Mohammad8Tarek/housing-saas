@@ -519,7 +519,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     <div className="flex h-full flex-col bg-sidebar backdrop-blur-xl text-sidebar-foreground w-64 border-r border-white/10 shadow-[4px_0_24px_-10px_rgba(0,0,0,0.1)] dark:shadow-[4px_0_24px_-10px_rgba(0,0,0,0.5)]">
       <div className="px-6 py-5 flex flex-col items-center gap-3 border-b border-white/5 relative overflow-hidden">
         {/* Subtle decorative glow */}
-        <div className="absolute top-0 right-0 w-32 h-32 bg-violet-500/10 rounded-full blur-3xl pointer-events-none -translate-y-1/2 translate-x-1/4" />
+        <div className="absolute top-0 right-0 w-32 h-32 bg-primary/10 rounded-full blur-3xl pointer-events-none -translate-y-1/2 translate-x-1/4" />
 
         {systemLogo ? (
           <img
@@ -529,9 +529,12 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             fetchPriority="high"
           />
         ) : (
-          <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-violet-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-violet-500/20 z-10 relative">
-            <Building2 className="w-6 h-6 text-white" />
-          </div>
+          <img
+            src="/brand/bedops-mark-ivory.svg"
+            alt=""
+            aria-hidden="true"
+            className="h-12 w-12 shrink-0 z-10 relative"
+          />
         )}
         <div className="text-center z-10 relative">
           <span className="text-base font-extrabold tracking-tight leading-none block text-sidebar-foreground">
@@ -765,22 +768,22 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                         <DropdownMenuItem
                           data-testid="property-item-all"
                           onClick={() => handleSwitchProperty("all")}
-                          className="flex items-center gap-2 cursor-pointer border-b border-border/50 mb-1.5 bg-violet-500/5 hover:bg-violet-500/10 transition-colors"
+                          className="flex items-center gap-2 cursor-pointer border-b border-border/50 mb-1.5 bg-primary/5 hover:bg-primary/10 transition-colors"
                         >
                           <Check
-                            className={`w-3.5 h-3.5 ${activePropertyId === "all" ? "opacity-100 text-violet-600" : "opacity-0"}`}
+                            className={`w-3.5 h-3.5 ${activePropertyId === "all" ? "opacity-100 text-primary" : "opacity-0"}`}
                           />
-                          <div className="w-6 h-6 rounded-md bg-violet-500/15 flex items-center justify-center text-violet-600 flex-shrink-0">
+                          <div className="w-6 h-6 rounded-md bg-primary/15 flex items-center justify-center text-primary flex-shrink-0">
                             <LayoutGrid className="w-3.5 h-3.5" />
                           </div>
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-1.5">
-                              <p className="font-bold text-xs truncate text-violet-700 dark:text-violet-300">
+                              <p className="font-bold text-xs truncate text-primary dark:text-primary">
                                 {ar ? "جميع الفروع" : "All Properties"}
                               </p>
                               <Badge
                                 variant="outline"
-                                className="text-[9px] px-1 py-0 bg-violet-500/15 text-violet-600 dark:text-violet-400 border-violet-500/30"
+                                className="text-[9px] px-1 py-0 bg-primary/15 text-primary dark:text-primary border-primary/30"
                               >
                                 {ar ? "سوبر أدمن" : "Super Admin"}
                               </Badge>
@@ -1157,9 +1160,9 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                     <>
                       <DropdownMenuItem
                         onClick={() => setLocation(buildNavHref("/properties"))}
-                        className="cursor-pointer font-medium text-violet-700 dark:text-violet-300 gap-2"
+                        className="cursor-pointer font-medium text-primary dark:text-primary gap-2"
                       >
-                        <Building2 className="w-4 h-4 text-violet-600" />
+                        <Building2 className="w-4 h-4 text-primary" />
                         <span>
                           {ar
                             ? "إدارة الفنادق والسكيمات"
@@ -1208,9 +1211,9 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                 !location.includes("dashboard") &&
                 location !== "/" &&
                 !location.includes("reports") && (
-                  <div className="mb-4 rounded-lg border border-violet-200 dark:border-violet-800 bg-violet-50/80 dark:bg-violet-950/40 px-4 py-3 flex items-center gap-3 text-sm shadow-sm">
-                    <LayoutGrid className="w-5 h-5 text-violet-600 flex-shrink-0" />
-                    <p className="text-violet-700 dark:text-violet-300 flex-1">
+                  <div className="mb-4 rounded-lg border border-primary/30 dark:border-primary/40 bg-primary/10 dark:bg-primary/15 px-4 py-3 flex items-center gap-3 text-sm shadow-sm">
+                    <LayoutGrid className="w-5 h-5 text-primary flex-shrink-0" />
+                    <p className="text-primary dark:text-primary flex-1">
                       {ar
                         ? "أنت تتصفح جميع الفروع حالياً. يرجى اختيار فرع محدد من قائمة الفروع للوصول إلى هذه الصفحة."
                         : "You are currently viewing all properties. Please select a specific property from the dropdown to access this page."}
