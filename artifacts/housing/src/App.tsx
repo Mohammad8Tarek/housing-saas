@@ -26,6 +26,7 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 
 const Properties = lazy(() => import("@/pages/properties"));
 const Licenses = lazy(() => import("@/pages/licenses"));
+const FrontOffice = lazy(() => import("@/pages/front-office"));
 const Housing = lazy(() => import("@/pages/housing"));
 const Profiles = lazy(() => import("@/pages/profiles/index"));
 const ProfileDetail = lazy(() => import("@/pages/profiles/detail"));
@@ -242,6 +243,7 @@ const APP_ROUTES: AppRouteDef[] = [
     action: "config",
     component: ReportConfiguration,
   },
+  { path: "/front-office", module: "front_office", component: FrontOffice },
   { path: "/reports", module: "reports", component: Reports },
   { path: "/users/:id", module: "users", component: UserDetail },
   { path: "/users", module: "users", component: Users },

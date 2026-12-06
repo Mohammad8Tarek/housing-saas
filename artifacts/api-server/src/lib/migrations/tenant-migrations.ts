@@ -1494,4 +1494,132 @@ We wish you a safe trip and a pleasant stay! ✨';`,
     name: "role_templates.public_only",
     q: `SELECT 1`,
   },
+  // === Front office core: rates, folios, business date (Opera-shaped) ===
+  {
+    name: "tenant.rate_plans",
+    q: `CREATE TABLE IF NOT EXISTS rate_plans (
+        id SERIAL PRIMARY KEY,
+        code TEXT NOT NULL,
+        name_en TEXT NOT NULL,
+        name_ar TEXT NOT NULL DEFAULT '',
+        currency TEXT NOT NULL DEFAULT 'EGP',
+        pricing_mode TEXT NOT NULL DEFAULT 'nightly',
+        base_amount NUMERIC(12,2) NOT NULL DEFAULT 0,
+        tax_percent NUMERIC(6,3) NOT NULL DEFAULT 0,
+        included_adults INTEGER NOT NULL DEFAULT 1,
+        extra_adult_amount NUMERIC(12,2) NOT NULL DEFAULT 0,
+        valid_from TEXT NOT NULL DEFAULT '',
+        valid_to TEXT NOT NULL DEFAULT '',
+        is_active BOOLEAN NOT NULL DEFAULT true,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE UNIQUE INDEX IF NOT EXISTS uq_rate_plans_code ON rate_plans (code);
+      CREATE INDEX IF NOT EXISTS idx_rate_plans_active ON rate_plans (is_active);`,
+  },
+  {
+    name: "tenant.rate_plan_prices",
+    q: `CREATE TABLE IF NOT EXISTS rate_plan_prices (
+        id SERIAL PRIMARY KEY,
+        rate_plan_id INTEGER NOT NULL REFERENCES rate_plans(id) ON DELETE CASCADE,
+        room_type TEXT NOT NULL,
+        amount NUMERIC(12,2) NOT NULL DEFAULT 0,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE UNIQUE INDEX IF NOT EXISTS uq_rate_plan_prices_type ON rate_plan_prices (rate_plan_id, room_type);`,
+  },
+  {
+    name: "tenant.rate_seasons",
+    q: `CREATE TABLE IF NOT EXISTS rate_seasons (
+        id SERIAL PRIMARY KEY,
+        rate_plan_id INTEGER NOT NULL REFERENCES rate_plans(id) ON DELETE CASCADE,
+        name TEXT NOT NULL,
+        start_date TEXT NOT NULL,
+        end_date TEXT NOT NULL,
+        multiplier NUMERIC(6,3) NOT NULL DEFAULT 1,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE INDEX IF NOT EXISTS idx_rate_seasons_plan ON rate_seasons (rate_plan_id);`,
+  },
+  {
+    name: "tenant.folios",
+    q: `CREATE TABLE IF NOT EXISTS folios (
+        id SERIAL PRIMARY KEY,
+        stay_type TEXT NOT NULL DEFAULT 'in_house',
+        profile_id INTEGER,
+        reservation_id INTEGER,
+        room_id INTEGER,
+        room_type TEXT NOT NULL DEFAULT '',
+        guest_name TEXT NOT NULL,
+        rate_plan_id INTEGER REFERENCES rate_plans(id) ON DELETE SET NULL,
+        check_in_date TEXT NOT NULL,
+        check_out_date TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'open',
+        currency TEXT NOT NULL DEFAULT 'EGP',
+        opened_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        opened_by TEXT,
+        closed_at TIMESTAMPTZ,
+        closed_by TEXT,
+        notes TEXT NOT NULL DEFAULT '',
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE INDEX IF NOT EXISTS idx_folios_status ON folios (status);
+      CREATE INDEX IF NOT EXISTS idx_folios_room ON folios (room_id);
+      CREATE INDEX IF NOT EXISTS idx_folios_checkout ON folios (check_out_date);`,
+  },
+  {
+    name: "tenant.folio_postings",
+    q: `CREATE TABLE IF NOT EXISTS folio_postings (
+        id SERIAL PRIMARY KEY,
+        folio_id INTEGER NOT NULL REFERENCES folios(id) ON DELETE CASCADE,
+        business_date TEXT NOT NULL,
+        kind TEXT NOT NULL,
+        code TEXT NOT NULL DEFAULT '',
+        description TEXT NOT NULL DEFAULT '',
+        quantity NUMERIC(10,2) NOT NULL DEFAULT 1,
+        unit_amount NUMERIC(12,2) NOT NULL DEFAULT 0,
+        amount NUMERIC(12,2) NOT NULL,
+        method TEXT,
+        reference TEXT,
+        source TEXT NOT NULL DEFAULT 'manual',
+        voided_at TIMESTAMPTZ,
+        voided_by TEXT,
+        created_by TEXT,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE INDEX IF NOT EXISTS idx_folio_postings_folio ON folio_postings (folio_id);
+      CREATE INDEX IF NOT EXISTS idx_folio_postings_date ON folio_postings (business_date);
+      CREATE UNIQUE INDEX IF NOT EXISTS uq_folio_postings_night
+        ON folio_postings (folio_id, business_date, code)
+        WHERE source IN ('rate','tax') AND voided_at IS NULL;`,
+  },
+  {
+    name: "tenant.business_dates",
+    q: `CREATE TABLE IF NOT EXISTS business_dates (
+        id SERIAL PRIMARY KEY,
+        business_date TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'open',
+        opened_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        last_closed_at TIMESTAMPTZ,
+        last_closed_by TEXT,
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE INDEX IF NOT EXISTS idx_business_dates_current ON business_dates (business_date);`,
+  },
+  {
+    name: "tenant.end_of_day_runs",
+    q: `CREATE TABLE IF NOT EXISTS end_of_day_runs (
+        id SERIAL PRIMARY KEY,
+        business_date TEXT NOT NULL,
+        closed_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        closed_by TEXT,
+        revenue NUMERIC(12,2) NOT NULL DEFAULT 0,
+        tax NUMERIC(12,2) NOT NULL DEFAULT 0,
+        payments NUMERIC(12,2) NOT NULL DEFAULT 0,
+        adjustments NUMERIC(12,2) NOT NULL DEFAULT 0,
+        totals JSONB NOT NULL DEFAULT '{}'::jsonb,
+        exceptions JSONB NOT NULL DEFAULT '[]'::jsonb,
+        status TEXT NOT NULL DEFAULT 'closed'
+      );
+      CREATE UNIQUE INDEX IF NOT EXISTS uq_end_of_day_runs_date ON end_of_day_runs (business_date);`,
+  },
 ];

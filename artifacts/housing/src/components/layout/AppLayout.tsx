@@ -25,6 +25,7 @@ import {
   MonitorSmartphone,
   ShieldCheck,
   BedDouble,
+  Receipt,
   UserCheck,
   ChevronDown,
   ChevronRight,
@@ -372,6 +373,12 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       label: ar ? "الحجوزات" : "Reservations",
       icon: CalendarCheck,
       permissionModule: "reservations",
+    },
+    {
+      href: "/front-office",
+      label: ar ? "المكتب الأمامي" : "Front Office",
+      icon: Receipt,
+      permissionModule: "front_office",
     },
     {
       href: "/accommodation/in-house",
