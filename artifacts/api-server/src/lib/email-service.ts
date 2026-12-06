@@ -316,7 +316,7 @@ export async function sendOtpEmail({
   toEmail,
   recipientName,
   otpCode,
-  expiresInSeconds = 180,
+  expiresInSeconds = 600,
   config,
 }: SendOtpEmailParams): Promise<SendEmailResult> {
   const isConfigured = isSmtpConfigured(config);
