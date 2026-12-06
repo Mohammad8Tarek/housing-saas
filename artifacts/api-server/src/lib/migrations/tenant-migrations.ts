@@ -1622,4 +1622,33 @@ We wish you a safe trip and a pleasant stay! ✨';`,
       );
       CREATE UNIQUE INDEX IF NOT EXISTS uq_end_of_day_runs_date ON end_of_day_runs (business_date);`,
   },
+  {
+    name: "reservations.audit_created_by",
+    q: "ALTER TABLE reservations ADD COLUMN IF NOT EXISTS created_by TEXT",
+  },
+  {
+    name: "reservations.audit_cancelled_at",
+    q: "ALTER TABLE reservations ADD COLUMN IF NOT EXISTS cancelled_at TIMESTAMPTZ",
+  },
+  {
+    name: "reservations.audit_cancelled_by",
+    q: "ALTER TABLE reservations ADD COLUMN IF NOT EXISTS cancelled_by TEXT",
+  },
+  {
+    name: "tenant.end_of_day_reports",
+    q: `CREATE TABLE IF NOT EXISTS end_of_day_reports (
+        id SERIAL PRIMARY KEY,
+        business_date TEXT NOT NULL,
+        kind TEXT NOT NULL,
+        name TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'not_processed',
+        data JSONB NOT NULL DEFAULT '{}'::jsonb,
+        generated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        generated_by TEXT,
+        filed_at TIMESTAMPTZ,
+        filed_by TEXT,
+        sent_at TIMESTAMPTZ
+      );
+      CREATE UNIQUE INDEX IF NOT EXISTS uq_eod_reports_date_kind ON end_of_day_reports (business_date, kind);`,
+  },
 ];

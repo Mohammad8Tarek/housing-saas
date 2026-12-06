@@ -28,6 +28,37 @@ const Properties = lazy(() => import("@/pages/properties"));
 const Licenses = lazy(() => import("@/pages/licenses"));
 const FrontOffice = lazy(() => import("@/pages/front-office"));
 const FrontOfficeBilling = lazy(() => import("@/pages/front-office/billing"));
+const DeskPages = {
+  Arrivals: lazy(() =>
+    import("@/pages/front-office/desk-pages").then((m) => ({
+      default: m.Arrivals,
+    })),
+  ),
+  Departures: lazy(() =>
+    import("@/pages/front-office/desk-pages").then((m) => ({
+      default: m.Departures,
+    })),
+  ),
+  InHouse: lazy(() =>
+    import("@/pages/front-office/desk-pages").then((m) => ({
+      default: m.InHouse,
+    })),
+  ),
+  RoomAssignment: lazy(() =>
+    import("@/pages/front-office/desk-pages").then((m) => ({
+      default: m.RoomAssignment,
+    })),
+  ),
+  ManageReservation: lazy(() =>
+    import("@/pages/front-office/desk-pages").then((m) => ({
+      default: m.ManageReservation,
+    })),
+  ),
+};
+const ManageEndOfDay = lazy(() => import("@/pages/front-office/end-of-day"));
+const EndOfDayReports = lazy(
+  () => import("@/pages/front-office/end-of-day-reports"),
+);
 const FrontOfficeRates = lazy(() => import("@/pages/front-office/rates"));
 const FrontOfficeBusinessDate = lazy(
   () => import("@/pages/front-office/business-date"),
@@ -262,6 +293,41 @@ const APP_ROUTES: AppRouteDef[] = [
     path: "/front-office/business-date",
     module: "front_office",
     component: FrontOfficeBusinessDate,
+  },
+  {
+    path: "/front-desk/arrivals",
+    module: "front_office",
+    component: DeskPages.Arrivals,
+  },
+  {
+    path: "/front-desk/departures",
+    module: "front_office",
+    component: DeskPages.Departures,
+  },
+  {
+    path: "/front-desk/in-house",
+    module: "front_office",
+    component: DeskPages.InHouse,
+  },
+  {
+    path: "/front-desk/room-assignment",
+    module: "front_office",
+    component: DeskPages.RoomAssignment,
+  },
+  {
+    path: "/front-desk/manage-reservation",
+    module: "front_office",
+    component: DeskPages.ManageReservation,
+  },
+  {
+    path: "/front-office/end-of-day",
+    module: "front_office",
+    component: ManageEndOfDay,
+  },
+  {
+    path: "/front-office/end-of-day-reports",
+    module: "front_office",
+    component: EndOfDayReports,
   },
   { path: "/front-office", module: "front_office", component: FrontOffice },
   { path: "/reports", module: "reports", component: Reports },

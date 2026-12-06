@@ -1043,6 +1043,25 @@ router.post(
         }
         const runId = Number((run.rows[0] as Row).id);
 
+        // The close leaves two snapshot reports behind, as Opera's End of Day
+        // does. They are not regenerated: they describe the day as it closed.
+        await tenantDb.execute(
+          sql`INSERT INTO end_of_day_reports
+                (business_date, kind, name, data, generated_by)
+              VALUES
+                (${businessDate}, 'trial_balance', 'Trial Balance',
+                 ${JSON.stringify({ totals: state.totals })}::jsonb, ${actor.username}),
+                (${businessDate}, 'guest_balance_snapshot', 'Guest Balance Snapshot',
+                 ${JSON.stringify({
+                   folios: state.openFolios.map((f) => ({
+                     id: f.id,
+                     guestName: f.guestName,
+                     balance: f.balance,
+                   })),
+                 })}::jsonb, ${actor.username})
+              ON CONFLICT (business_date, kind) DO NOTHING`,
+        );
+
         const next = nextBusinessDate(businessDate);
         await tenantDb.execute(
           sql`UPDATE business_dates

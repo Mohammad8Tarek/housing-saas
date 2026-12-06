@@ -77,12 +77,57 @@ working.
 7. Every money figure is right-aligned and tabular; every label is bilingual
    (AR/EN) and the layout flips with `dir`.
 
+
+## Front Desk and End of Day (built from the Opera screens)
+
+Five desk lists share one shell (`pages/front-office/desk-list.tsx`) and differ
+only in configuration (`pages/front-office/desk-pages.tsx`). Every screen keeps
+the five parts of the Opera template: breadcrumb, title bar with Help and
+I Want To, a collapsible three-column search panel with Reset and Search, the
+result grid with Sort By / Columns / Show, and a per-row action.
+
+| Route | Screen | List | Per-row action |
+| --- | --- | --- | --- |
+| `/front-desk/arrivals` | Arrivals | guests due today, optional Checked In | Assign Room / Change Room |
+| `/front-desk/departures` | Departures | due out today, optional Checked Out | none |
+| `/front-desk/in-house` | In House | everyone checked in | none |
+| `/front-desk/room-assignment` | Room Assignment | arrivals with no room | Assign Room |
+| `/front-desk/manage-reservation` | Manage Reservation | any reservation, Advanced Search | none |
+
+Deliberately fewer fields than Opera: five or six per screen instead of
+fifteen. After a search the panel collapses to chips with a Modify Search
+Criteria link.
+
+Desk states. BedOps stores four reservation statuses (UPCOMING, CHECKED_IN,
+COMPLETED, CANCELLED). The eight Opera states are derived from the stored
+status plus the business date in `lib/desk-state.ts`, which is a pure function
+with unit tests: ARRIVAL, DEPARTURE, IN_HOUSE, CHECKED_IN, CHECKED_OUT,
+CANCELLED, NO_SHOW (never arrived, arrival date before the business date) and
+WAITLIST.
+
+Manage End Of Day (`/front-office/end-of-day`) shows the property, the date
+with a live clock, and one card with Arrivals / Departures / Open Folios. Those
+three counters are the close preconditions; Manage opens Business Date & EOD.
+There are no cashier sessions in BedOps yet, so the third counter is open
+folios rather than Opera's Open Cashiers.
+
+End of Day Reports (`/front-office/end-of-day-reports`) lists the reports each
+close files, with the Not Processed / Filed / Sent lifecycle and a File action.
+Trial Balance and Guest Balance Snapshot describe the day as it closed, so the
+banner says they cannot be regenerated. Deposit Ledger does not exist yet.
+
+New API: `routes/front-desk.ts` (`/front-office/desk/reservations`,
+`PATCH .../reservations/:id/room`, `/front-office/end-of-day/overview`,
+`/front-office/end-of-day/reports`). Tenant migration adds
+`reservations.created_by`, `cancelled_at`, `cancelled_by` and the
+`end_of_day_reports` table.
+
 ## Next, in order
 
 1. Posting Journal — the day's postings across all folios, filtered by business
    date, code and cashier; the natural companion to Billing.
-2. Arrivals / Departures — built against the live Opera screens from the audit
-   spec, not guessed.
+2. Check-in and check-out themselves: the lists exist, but the arrival and
+   departure transactions behind them are not built yet.
 3. Packages — package headers with allowance/breakage rules attached to rate
    plans.
 4. Rate Seasons as their own screen once a plan can own more than one season.

@@ -46,6 +46,7 @@ import gateRouter from "./gate.js";
 import licensingRouter from "./licensing.js";
 import bridgeCredentialsRouter from "./bridge-credentials.js";
 import frontOfficeRouter from "./front-office.js";
+import frontDeskRouter from "./front-desk.js";
 import { licenseGuard, portalLicenseGuard } from "../lib/licensing.js";
 
 // ✅ Portal Imports
@@ -151,6 +152,7 @@ router.use(licenseGuard());
 router.use(licensingRouter);
 router.use(bridgeCredentialsRouter);
 router.use(frontOfficeRouter);
+router.use(frontDeskRouter);
 
 // Property and settings GET routes are needed for app context/chrome. Writes
 // are protected inside each router with exact create/edit/delete permissions.

@@ -490,6 +490,21 @@ router.post(
         return;
       }
 
+      // Audit: who created it. Best effort and outside the insert so a tenant
+      // schema that has not run the audit migration yet cannot break booking.
+      if (!("error" in result && result.error) && (result as any).id) {
+        try {
+          await withTenant(propertyId, async (tenantDb) => {
+            await tenantDb.execute(
+              sql`UPDATE reservations SET created_by = ${su(req).username ?? null}
+                   WHERE id = ${Number((result as any).id)}`,
+            );
+          });
+        } catch {
+          /* audit columns not migrated yet */
+        }
+      }
+
       if ("error" in result && result.error) {
         res
           .status(result.status || 400)
@@ -1462,6 +1477,18 @@ const handleCancelReservation = async (req: any, res: any): Promise<void> => {
     if (!updated) {
       res.status(404).json({ error: "Reservation not found" });
       return;
+    }
+
+    try {
+      await withTenant(propertyId, async (tenantDb) => {
+        await tenantDb.execute(
+          sql`UPDATE reservations
+                 SET cancelled_at = NOW(), cancelled_by = ${su(req).username ?? null}
+               WHERE id = ${id}`,
+        );
+      });
+    } catch {
+      /* audit columns not migrated yet */
     }
 
     const s = su(req);
