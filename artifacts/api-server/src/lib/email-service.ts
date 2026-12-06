@@ -355,6 +355,15 @@ export async function sendMailWithRetry(
       // A permanent failure (e.g. Mailjet 4xx) is not worth another attempt;
       // rethrow now so the caller can show the provider's real message.
       if (err?.retryable === false) throw err;
+      // SMTP permanent failures (5xx replies such as 550, or bad credentials)
+      // cannot be fixed by retrying. Transient 4xx and network errors still
+      // retry. Surface the provider's real message right away.
+      const rc = Number(err?.responseCode);
+      if (
+        err?.retryable !== true &&
+        ((rc >= 500 && rc < 600) || err?.code === "EAUTH")
+      )
+        throw err;
       if (attempt < attempts) {
         const delay = baseDelayMs * Math.pow(2, attempt - 1);
         logger.warn(
