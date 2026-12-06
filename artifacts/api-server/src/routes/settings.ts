@@ -1,8 +1,7 @@
 import { Router } from "express";
 import { withTenant, settingsTable } from "@workspace/db";
-import { eq } from "drizzle-orm";
 import { logActivity } from "../lib/activity-logger.js";
-import { getTenantId, su } from "../lib/request-utils.js";
+import { getTenantId, su, assertPropertyAccess } from "../lib/request-utils.js";
 import {
   requireAuth,
   requireAnyPermission,
@@ -10,6 +9,7 @@ import {
 import { validate } from "../middlewares/validate.js";
 import { TestEmailBody, UpdateSettingsBody } from "../validation/schemas.js";
 import { sendTestEmail } from "../lib/email-service.js";
+import { saveSettingsRow } from "../lib/settings-save.js";
 import { logger } from "../lib/logger.js";
 
 const router: Router = Router();
@@ -73,6 +73,10 @@ router.patch(
         res.status(400).json({ error: "propertyId required" });
         return;
       }
+
+      // A PATCH may now CREATE the settings row, so the property has to be one
+      // the caller actually has. Fail closed before touching any schema.
+      if (!assertPropertyAccess(req, res, propertyId)) return;
 
       const allowedFields = [
         "systemName",
@@ -193,18 +197,13 @@ router.patch(
         return;
       }
 
-      const [updated] = await withTenant(propertyId, async (tenantDb) => {
-        const [s] = await tenantDb.select().from(settingsTable).limit(1);
-        if (!s) return [];
-        return await tenantDb
-          .update(settingsTable)
-          .set(updateData)
-          .where(eq(settingsTable.id, s.id))
-          .returning();
-      });
+      // Update the existing row, or create it for a property that has none yet.
+      const updated = await withTenant(propertyId, async (tenantDb) =>
+        saveSettingsRow(tenantDb, updateData),
+      );
 
       if (!updated) {
-        res.status(404).json({ error: "Settings not found" });
+        res.status(500).json({ error: "Failed to save settings" });
         return;
       }
 

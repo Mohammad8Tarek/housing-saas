@@ -1,5 +1,5 @@
 ﻿import { useState, useEffect } from "react";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation } from "@tanstack/react-query";
 import {
   Card,
   CardContent,
@@ -43,7 +43,6 @@ export function EmailSettingsSection({
   language,
 }: EmailSettingsSectionProps) {
   const ar = language === "ar";
-  const queryClient = useQueryClient();
 
   const [smtpHost, setSmtpHost] = useState("");
   const [smtpPort, setSmtpPort] = useState(587);
@@ -54,6 +53,16 @@ export function EmailSettingsSection({
   const [hasExistingPass, setHasExistingPass] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
+  // Load state is tracked explicitly instead of through the query cache: a
+  // failed load used to leave this panel on the loading skeleton forever, which
+  // is what rendered as a blank panel when a property had no settings row.
+  const [settings, setSettings] = useState<any>(null);
+  const [loadState, setLoadState] = useState<
+    "loading" | "ready" | "missing" | "error"
+  >("loading");
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadToken, setReloadToken] = useState(0);
+
   // Test Email States
   const [testRecipient, setTestRecipient] = useState("");
   const [testResult, setTestResult] = useState<{
@@ -63,30 +72,45 @@ export function EmailSettingsSection({
   } | null>(null);
 
   // Fetch current settings
-  const {
-    data: settings,
-    isLoading,
-    isError,
-    error,
-    refetch,
-    isFetching,
-  } = useQuery({
-    queryKey: ["/api/settings", propertyId],
-    queryFn: async () => {
-      if (!propertyId) return null;
-      const res = await fetch(`/api/settings?propertyId=${propertyId}`);
-      if (!res.ok) {
-        const err = new Error(
-          `Failed to load settings (${res.status})`,
-        ) as Error & { status?: number };
-        err.status = res.status;
-        throw err;
+  useEffect(() => {
+    if (!propertyId) {
+      setLoadState("ready");
+      return;
+    }
+
+    let cancelled = false;
+    setLoadState("loading");
+    setLoadError(null);
+
+    (async () => {
+      try {
+        const res = await fetch(`/api/settings?propertyId=${propertyId}`);
+        if (cancelled) return;
+        if (res.status === 404) {
+          setSettings(null);
+          setLoadState("missing");
+          return;
+        }
+        if (!res.ok) {
+          setLoadState("error");
+          setLoadError(`Failed to load settings (${res.status})`);
+          return;
+        }
+        const data = await res.json();
+        if (cancelled) return;
+        setSettings(data);
+        setLoadState("ready");
+      } catch (err: any) {
+        if (cancelled) return;
+        setLoadState("error");
+        setLoadError(err?.message || "Failed to load settings");
       }
-      return res.json();
-    },
-    enabled: !!propertyId,
-    retry: false,
-  });
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [propertyId, reloadToken]);
 
   useEffect(() => {
     if (settings) {
@@ -124,9 +148,10 @@ export function EmailSettingsSection({
       return res.json();
     },
     onSuccess: (data) => {
-      queryClient.invalidateQueries({
-        queryKey: ["/api/settings", propertyId],
-      });
+      // The panel now holds the row itself, so a save that created it for the
+      // first time turns the "not configured yet" notice off right away.
+      setSettings((prev: any) => ({ ...(prev || {}), ...data }));
+      setLoadState("ready");
       setHasExistingPass(Boolean(data.hasSmtpPass));
       setSmtpPass(data.smtpPass || "");
       toast.success(
@@ -229,60 +254,42 @@ export function EmailSettingsSection({
     }
   };
 
-  if (isLoading) {
+  if (loadState === "loading") {
     return <FormSkeleton fields={6} />;
   }
 
-  // No settings row yet (404) or the request failed: never fall through to the
-  // form, otherwise an empty form invites a save that wipes the stored config.
-  if (isError) {
-    const status = (error as { status?: number } | null)?.status;
-    const notConfigured = status === 404;
+  // 404 means the property has no settings row yet: fall through to the form
+  // with a notice, because saving now creates the row. Any other failure keeps
+  // the form off the screen so an empty form cannot blank out stored config.
+  const notConfigured = loadState === "missing";
+
+  if (loadState === "error") {
     return (
       <Card
         className="border-slate-200 dark:border-slate-800 shadow-sm"
         dir={ar ? "rtl" : "ltr"}
       >
         <CardContent className="flex flex-col items-center justify-center gap-4 py-16 text-center">
-          <div
-            className={cn(
-              "w-12 h-12 rounded-xl flex items-center justify-center",
-              notConfigured
-                ? "bg-muted text-muted-foreground"
-                : "bg-destructive/10 text-destructive",
-            )}
-          >
-            {notConfigured ? (
-              <Mail className="w-6 h-6" />
-            ) : (
-              <AlertTriangle className="w-6 h-6" />
-            )}
+          <div className="w-12 h-12 rounded-xl flex items-center justify-center bg-destructive/10 text-destructive">
+            <AlertTriangle className="w-6 h-6" />
           </div>
           <div className="space-y-1.5">
             <h3 className="text-base font-semibold">
-              {notConfigured
-                ? ar
-                  ? "البريد الإلكتروني غير مكوَّن لهذه الوحدة بعد"
-                  : "Email is not configured for this property yet"
-                : ar
-                  ? "تعذر تحميل إعدادات البريد الإلكتروني"
-                  : "Couldn't load email settings"}
+              {ar
+                ? "تعذر تحميل إعدادات البريد الإلكتروني"
+                : "Couldn't load email settings"}
             </h3>
             <p className="text-sm text-muted-foreground max-w-md">
-              {notConfigured
-                ? ar
-                  ? "لا توجد إعدادات SMTP محفوظة لهذه الوحدة، لذلك لا يمكن إرسال رموز التحقق أو إشعارات البريد حتى يتم تكوينها."
-                  : "This property has no SMTP settings saved yet, so verification codes and email notifications can't be sent until it is set up."
-                : ar
-                  ? "حدث خطأ أثناء جلب الإعدادات. يمكنك المحاولة مرة أخرى، وإذا استمرت المشكلة راجع مسؤول النظام."
-                  : "Something went wrong while loading the settings. Try again, and if it keeps happening, contact your system administrator."}
+              {ar
+                ? "حدث خطأ أثناء جلب الإعدادات. يمكنك المحاولة مرة أخرى، وإذا استمرت المشكلة راجع مسؤول النظام."
+                : "Something went wrong while loading the settings. Try again, and if it keeps happening, contact your system administrator."}
             </p>
-            {!notConfigured && error instanceof Error && error.message && (
+            {loadError && (
               <p
                 className="text-[11px] text-muted-foreground/70 font-mono"
                 dir="ltr"
               >
-                {error.message}
+                {loadError}
               </p>
             )}
           </div>
@@ -290,13 +297,10 @@ export function EmailSettingsSection({
             type="button"
             variant="outline"
             size="sm"
-            onClick={() => refetch()}
-            disabled={isFetching}
+            onClick={() => setReloadToken((n) => n + 1)}
             className="gap-2"
           >
-            <RefreshCw
-              className={cn("w-4 h-4", isFetching && "animate-spin")}
-            />
+            <RefreshCw className="w-4 h-4" />
             {ar ? "إعادة المحاولة" : "Retry"}
           </Button>
         </CardContent>
@@ -306,6 +310,26 @@ export function EmailSettingsSection({
 
   return (
     <div className="space-y-6">
+      {notConfigured && (
+        <div
+          className="flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200"
+          dir={ar ? "rtl" : "ltr"}
+        >
+          <Info className="w-4 h-4 mt-0.5 shrink-0 text-amber-600" />
+          <div className="space-y-1">
+            <p className="text-xs font-semibold">
+              {ar
+                ? "لم يتم تكوين البريد الإلكتروني لهذه الوحدة بعد"
+                : "Email is not configured for this property yet"}
+            </p>
+            <p className="text-xs opacity-90">
+              {ar
+                ? "املأ بيانات سيرفر الـ SMTP بالأسفل واضغط حفظ، وسيتم إنشاء الإعدادات لهذه الوحدة."
+                : "Fill in the SMTP details below and save, and the settings will be created for this property."}
+            </p>
+          </div>
+        </div>
+      )}
       {/* Top Description & Presets Card */}
       <Card className="border-slate-200 dark:border-slate-800 shadow-sm">
         <CardHeader className="pb-4">
