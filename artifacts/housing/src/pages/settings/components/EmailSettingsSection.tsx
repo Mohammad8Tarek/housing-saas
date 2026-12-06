@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { PermissionGate } from "@/components/ui/permission-gate";
+import { cn } from "@/lib/utils";
 import { MaintenanceReportCard } from "./MaintenanceReportCard";
 import { MaintenanceEscalationCard } from "./MaintenanceEscalationCard";
 import { HousingReportCard } from "./HousingReportCard";
@@ -62,15 +63,29 @@ export function EmailSettingsSection({
   } | null>(null);
 
   // Fetch current settings
-  const { data: settings, isLoading } = useQuery({
+  const {
+    data: settings,
+    isLoading,
+    isError,
+    error,
+    refetch,
+    isFetching,
+  } = useQuery({
     queryKey: ["/api/settings", propertyId],
     queryFn: async () => {
       if (!propertyId) return null;
       const res = await fetch(`/api/settings?propertyId=${propertyId}`);
-      if (!res.ok) throw new Error("Failed to load settings");
+      if (!res.ok) {
+        const err = new Error(
+          `Failed to load settings (${res.status})`,
+        ) as Error & { status?: number };
+        err.status = res.status;
+        throw err;
+      }
       return res.json();
     },
     enabled: !!propertyId,
+    retry: false,
   });
 
   useEffect(() => {
@@ -216,6 +231,77 @@ export function EmailSettingsSection({
 
   if (isLoading) {
     return <FormSkeleton fields={6} />;
+  }
+
+  // No settings row yet (404) or the request failed: never fall through to the
+  // form, otherwise an empty form invites a save that wipes the stored config.
+  if (isError) {
+    const status = (error as { status?: number } | null)?.status;
+    const notConfigured = status === 404;
+    return (
+      <Card
+        className="border-slate-200 dark:border-slate-800 shadow-sm"
+        dir={ar ? "rtl" : "ltr"}
+      >
+        <CardContent className="flex flex-col items-center justify-center gap-4 py-16 text-center">
+          <div
+            className={cn(
+              "w-12 h-12 rounded-xl flex items-center justify-center",
+              notConfigured
+                ? "bg-muted text-muted-foreground"
+                : "bg-destructive/10 text-destructive",
+            )}
+          >
+            {notConfigured ? (
+              <Mail className="w-6 h-6" />
+            ) : (
+              <AlertTriangle className="w-6 h-6" />
+            )}
+          </div>
+          <div className="space-y-1.5">
+            <h3 className="text-base font-semibold">
+              {notConfigured
+                ? ar
+                  ? "البريد الإلكتروني غير مكوَّن لهذه الوحدة بعد"
+                  : "Email is not configured for this property yet"
+                : ar
+                  ? "تعذر تحميل إعدادات البريد الإلكتروني"
+                  : "Couldn't load email settings"}
+            </h3>
+            <p className="text-sm text-muted-foreground max-w-md">
+              {notConfigured
+                ? ar
+                  ? "لا توجد إعدادات SMTP محفوظة لهذه الوحدة، لذلك لا يمكن إرسال رموز التحقق أو إشعارات البريد حتى يتم تكوينها."
+                  : "This property has no SMTP settings saved yet, so verification codes and email notifications can't be sent until it is set up."
+                : ar
+                  ? "حدث خطأ أثناء جلب الإعدادات. يمكنك المحاولة مرة أخرى، وإذا استمرت المشكلة راجع مسؤول النظام."
+                  : "Something went wrong while loading the settings. Try again, and if it keeps happening, contact your system administrator."}
+            </p>
+            {!notConfigured && error instanceof Error && error.message && (
+              <p
+                className="text-[11px] text-muted-foreground/70 font-mono"
+                dir="ltr"
+              >
+                {error.message}
+              </p>
+            )}
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => refetch()}
+            disabled={isFetching}
+            className="gap-2"
+          >
+            <RefreshCw
+              className={cn("w-4 h-4", isFetching && "animate-spin")}
+            />
+            {ar ? "إعادة المحاولة" : "Retry"}
+          </Button>
+        </CardContent>
+      </Card>
+    );
   }
 
   return (
