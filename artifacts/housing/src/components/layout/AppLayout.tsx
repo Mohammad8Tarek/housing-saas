@@ -576,12 +576,12 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                   }
                   className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all duration-300 ${
                     isGroupActive
-                      ? "bg-[#2AA8AB]/15 text-[#2AA8AB] font-semibold"
+                      ? "bg-sidebar-primary/15 text-sidebar-primary font-semibold"
                       : "text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
                   }`}
                 >
                   <div
-                    className={`p-1.5 rounded-lg transition-colors ${isGroupActive ? "bg-[#2AA8AB]/20 text-[#2AA8AB]" : "text-sidebar-foreground/70"}`}
+                    className={`p-1.5 rounded-lg transition-colors ${isGroupActive ? "bg-[#D4B060]/20 text-[#D4B060]" : "text-sidebar-foreground/70"}`}
                   >
                     <item.icon className="h-4 w-4 flex-shrink-0" />
                   </div>
@@ -613,7 +613,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                           <span
                             className={`block px-3 py-2 text-sm rounded-lg transition-all duration-200 ${
                               active
-                                ? "bg-[#2AA8AB] text-white font-semibold shadow-md shadow-[#2AA8AB]/20 translate-x-1"
+                                ? "bg-[#D4B060] text-white font-semibold shadow-md shadow-[#D4B060]/20 translate-x-1"
                                 : "text-sidebar-foreground/60 hover:text-sidebar-foreground hover:bg-sidebar-accent/50 hover:translate-x-1"
                             }`}
                           >
@@ -638,7 +638,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               <span
                 className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all duration-300 ${
                   active
-                    ? "bg-[#2AA8AB] text-white font-semibold shadow-lg shadow-[#2AA8AB]/25 scale-[1.02]"
+                    ? "bg-sidebar-primary text-[#0F2A44] font-semibold shadow-lg shadow-sidebar-primary/25 scale-[1.02]"
                     : "text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground hover:scale-[1.01]"
                 }`}
               >
