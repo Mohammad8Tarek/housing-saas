@@ -527,7 +527,7 @@ export default function TabOverview({
             type="button"
             onClick={() => setShowQrModal(true)}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-white backdrop-blur-md transition-all cursor-pointer shadow-xs active:scale-95"
-            title={isRtl ? "إظهار رمز QR السكني" : "Show Resident QR"}
+            title={isRtl ? "إظهار رمز QR للمقيم" : "Show Resident QR"}
           >
             <QrCode className="w-3.5 h-3.5 text-[#59B7A8]" />
             <span>{isRtl ? "رمز الدخول" : "Gate QR"}</span>
@@ -899,7 +899,7 @@ export default function TabOverview({
 
             <div>
               <div className="text-[10px] font-bold uppercase tracking-widest text-primary mb-1">
-                {isRtl ? "تصريح السكن المعتمد" : "OFFICIAL RESIDENT PASS"}
+                {isRtl ? "تصريح المقيم المعتمد" : "OFFICIAL RESIDENT PASS"}
               </div>
               <h3 className="text-base font-bold text-foreground">
                 {gatePass?.fullName || employee?.fullName || firstName}
