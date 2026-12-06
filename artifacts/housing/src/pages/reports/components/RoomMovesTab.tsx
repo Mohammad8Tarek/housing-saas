@@ -605,13 +605,13 @@ export function RoomMovesTab({
               <span>
                 {ar
                   ? "كشف سجل حركات نقل الغرف (Room Moves Log)"
-                  : "Room Moves & Transfers PMS Manifest"}
+                  : "Room Moves & Transfers Hotek Manifest"}
               </span>
             </h3>
             <p className="text-xs text-muted-foreground mt-0.5">
               {ar
                 ? "كشف تشغيلي يوثق بدقة كافة الانتقالات وتغييرات الغرف والأسرة وأسبابها والمشرف المنفذ."
-                : "Official PMS operational log documenting room & bed transfers with reason codes and audit trail."}
+                : "Official Hotek operational log documenting room & bed transfers with reason codes and audit trail."}
             </p>
           </div>
           <span className="text-xs font-mono font-medium text-muted-foreground">
@@ -808,7 +808,7 @@ export function RoomMovesTab({
         subtitle={
           ar
             ? "سجل تدقيق وإدارة انتقالات الموظفين بين الغرف والأسرة"
-            : "PMS Room & Bed Movement Audit Trail"
+            : "Hotek Room & Bed Movement Audit Trail"
         }
         propertyName={
           queryPropertyId !== "all"
