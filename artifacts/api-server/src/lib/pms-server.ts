@@ -182,7 +182,9 @@ export function issueCardViaHotek(
   return new Promise((resolve, reject) => {
     const port = propertyPorts.get(propertyId);
     if (!port) {
-      reject(new Error(`No Hotek server configured for property ${propertyId}.`));
+      reject(
+        new Error(`No Hotek server configured for property ${propertyId}.`),
+      );
       return;
     }
 
@@ -234,7 +236,9 @@ export function checkoutViaHotek(
   return new Promise((resolve, reject) => {
     const port = propertyPorts.get(propertyId);
     if (!port) {
-      reject(new Error(`No Hotek server configured for property ${propertyId}.`));
+      reject(
+        new Error(`No Hotek server configured for property ${propertyId}.`),
+      );
       return;
     }
 
