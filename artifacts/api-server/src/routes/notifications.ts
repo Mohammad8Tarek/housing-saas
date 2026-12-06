@@ -496,7 +496,7 @@ router.get(
             title: `${noDateArr.length} Assignment(s) Missing Checkout Date`,
             titleAr: `${noDateArr.length} تسكين بدون تاريخ مغادرة`,
             description: `${noDateArr.length} active resident(s) have no checkout date set.`,
-            descriptionAr: `يوجد ${noDateArr.length} ساكن نشط بدون تحديد تاريخ مغادرة متوقع.`,
+            descriptionAr: `يوجد ${noDateArr.length} مقيم نشط بدون تحديد تاريخ مغادرة متوقع.`,
             entityId: noDateArr[0].id,
             entityType: "assignment",
             targetUrl: "/accommodation/in-house",

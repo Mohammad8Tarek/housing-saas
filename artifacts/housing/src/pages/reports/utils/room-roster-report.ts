@@ -7,7 +7,7 @@ import {
 import { loadImgDataUrl } from "./export";
 
 /**
- * Builder for the "Room Occupancy Roster" (كشف سكان الغرف): residents grouped
+ * Builder for the "Room Occupancy Roster" (كشف المقيمين في الغرف): residents grouped
  * by building → floor → room, one shaded band per room, one row per bed
  * (optionally including blank rows for vacant beds so it prints as a sign-in
  * sheet). Columns: bed, name, job title, department, address, national id,
@@ -130,13 +130,13 @@ export const buildRoomRosterHtml = async (
 
   const bodyRows =
     sections.join("") ||
-    `<tr><td colspan="${COLS}" style="text-align:center; padding:12px; color:#94a3b8;">${isAr ? "لا توجد غرف أو سكان لعرضهم" : "No rooms or residents to display"}</td></tr>`;
+    `<tr><td colspan="${COLS}" style="text-align:center; padding:12px; color:#94a3b8;">${isAr ? "لا توجد غرف أو مقيمين لعرضهم" : "No rooms or residents to display"}</td></tr>`;
 
   const html = `<!DOCTYPE html>
 <html lang="${isAr ? "ar" : "en"}" dir="${isAr ? "rtl" : "ltr"}">
 <head>
   <meta charset="UTF-8" />
-  <title>${isAr ? "كشف سكان الغرف" : "Room Occupancy Roster"} - ${escapeHtml(propertyName || (isAr ? "إدارة الإقامة" : "Accommodation Management"))}</title>
+  <title>${isAr ? "كشف المقيمين في الغرف" : "Room Occupancy Roster"} - ${escapeHtml(propertyName || (isAr ? "إدارة الإقامة" : "Accommodation Management"))}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
@@ -198,7 +198,7 @@ export const buildRoomRosterHtml = async (
     embed
       ? ""
       : `<div class="print-actions-bar">
-    <div style="font-weight:800; font-size:9.5pt;">${isAr ? "كشف سكان الغرف" : "Room Occupancy Roster"} · ${escapeHtml(propertyName || "")}</div>
+    <div style="font-weight:800; font-size:9.5pt;">${isAr ? "كشف المقيمين في الغرف" : "Room Occupancy Roster"} · ${escapeHtml(propertyName || "")}</div>
     <div style="display:flex; gap:8px;">
       <button class="btn btn-primary" onclick="window.print()">${isAr ? "طباعة / حفظ PDF" : "Print / Save PDF"}</button>
       <button class="btn btn-outline" onclick="window.close()">${isAr ? "إغلاق" : "Close"}</button>
@@ -217,7 +217,7 @@ export const buildRoomRosterHtml = async (
       </div>
     </div>
     <hr class="gold-line" />
-    <h1 class="rep-title">${isAr ? "كشف سكان الغرف" : "Room Occupancy Roster"}</h1>
+    <h1 class="rep-title">${isAr ? "كشف المقيمين في الغرف" : "Room Occupancy Roster"}</h1>
     <div class="rep-sub">
       ${isAr ? "الفرع" : "Property"}: <strong>${escapeHtml(propertyName || (isAr ? "إدارة الإقامة" : "Accommodation Management"))}</strong>${propAddress ? ` (${escapeHtml(propAddress)})` : ""}
       · ${isAr ? "إجمالي الأسِرّة" : "Total beds"}: ${totalBeds} · ${isAr ? "المقيمون" : "Residents"}: ${totalResidents}

@@ -173,7 +173,7 @@ export const TABS: TabConfig[] = [
   {
     id: "room_roster",
     label: "Room Occupancy Roster",
-    labelAr: "كشف سكان الغرف",
+    labelAr: "كشف المقيمين في الغرف",
     icon: <BedDouble className="w-4 h-4 text-teal-600" />,
   },
   {

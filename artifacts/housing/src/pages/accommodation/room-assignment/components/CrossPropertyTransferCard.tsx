@@ -56,7 +56,7 @@ export function CrossPropertyTransferCard({
           <div className="text-xs space-y-0.5">
             <p className="font-bold">
               {ar
-                ? `تنبيه: الموظف ساكن حالياً في ${selectedProfile.propertyName} - غرفة رقم ${(selectedProfile as any).accommodationRoom}${(selectedProfile as any).accommodationBed ? ` (سرير ${(selectedProfile as any).accommodationBed})` : ""}!`
+                ? `تنبيه: الموظف مقيم حالياً في ${selectedProfile.propertyName} - غرفة رقم ${(selectedProfile as any).accommodationRoom}${(selectedProfile as any).accommodationBed ? ` (سرير ${(selectedProfile as any).accommodationBed})` : ""}!`
                 : `Notice: Resident is currently housed in ${selectedProfile.propertyName} - Room ${(selectedProfile as any).accommodationRoom}${(selectedProfile as any).accommodationBed ? ` (Bed ${(selectedProfile as any).accommodationBed})` : ""}!`}
             </p>
             <p className="text-muted-foreground dark:text-amber-200/90 leading-relaxed">

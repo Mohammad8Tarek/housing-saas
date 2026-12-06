@@ -165,7 +165,7 @@ export function renderLivePreview(s: ReportConfigurationPageState) {
                                   variant="outline"
                                   className="text-[10px] text-muted-foreground/70 bg-muted/20 font-normal"
                                 >
-                                  {ar ? "شاغرة (بدون ساكن)" : "Vacant"}
+                                  {ar ? "شاغرة (بدون مقيم)" : "Vacant"}
                                 </Badge>
                               )
                             ) : col.type === "badge" ? (

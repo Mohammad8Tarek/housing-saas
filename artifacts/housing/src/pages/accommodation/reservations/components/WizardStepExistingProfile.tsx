@@ -273,14 +273,14 @@ export function WizardStepExistingProfile({
                 </div>
               </div>
 
-              {/* تنبيه إذا كان ساكناً في الفندق القديم */}
+              {/* تنبيه إذا كان مقيماً في الفندق القديم */}
               {selectedProfile.accommodationRoom && (
                 <div className="p-2.5 rounded-lg border border-amber-500/50 bg-amber-100/80 dark:bg-amber-900/50 text-amber-950 dark:text-amber-100 text-xs flex items-start gap-2">
                   <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
                   <div>
                     <p className="font-bold text-[11px]">
                       {ar
-                        ? `تنبيه: الموظف ساكن حالياً في ${selectedProfile.propertyName} - غرفة رقم ${selectedProfile.accommodationRoom}!`
+                        ? `تنبيه: الموظف مقيم حالياً في ${selectedProfile.propertyName} - غرفة رقم ${selectedProfile.accommodationRoom}!`
                         : `Notice: Resident is housed in ${selectedProfile.propertyName} - Room ${selectedProfile.accommodationRoom}!`}
                     </p>
                     <p className="text-[10.5px] text-muted-foreground dark:text-amber-200/90 leading-relaxed mt-0.5">
