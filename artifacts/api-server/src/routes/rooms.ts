@@ -21,6 +21,7 @@ import {
 } from "@workspace/api-zod";
 import { logActivity } from "../lib/activity-logger.js";
 import { logger } from "../lib/logger.js";
+import { checkBedGrowth, licensingErrorBody } from "../lib/licensing.js";
 import {
   getTenantId,
   su,
@@ -575,6 +576,20 @@ router.post(
         return;
       }
 
+      // ── Licensing: every bed is capped per property. This room's beds must
+      // fit inside the license before anything is written.
+      const requestedBeds = Math.max(
+        1,
+        Number((parsed.data as any).capacity ?? 1) || 1,
+      );
+      const licenseCheck = await checkBedGrowth(propertyId, requestedBeds);
+      if (!licenseCheck.ok) {
+        res
+          .status(403)
+          .json(licensingErrorBody(licenseCheck.state, licenseCheck.decision));
+        return;
+      }
+
       const existingRoom = await withTenant(propertyId, async (tenantDb) => {
         const conditions = [
           ilike(roomsTable.roomNumber, parsed.data.roomNumber.trim()),
@@ -872,6 +887,20 @@ router.patch(
               code: "CAPACITY_BELOW_OCCUPANCY",
             });
             return;
+          }
+
+          // ── Licensing: raising a room's capacity adds beds to the property.
+          const bedsAdded = newCap - Number(currentRoom.capacity);
+          if (bedsAdded > 0) {
+            const licenseCheck = await checkBedGrowth(propertyId, bedsAdded);
+            if (!licenseCheck.ok) {
+              res
+                .status(403)
+                .json(
+                  licensingErrorBody(licenseCheck.state, licenseCheck.decision),
+                );
+              return;
+            }
           }
         }
         const newGender = normalizeGender(bodyToParse.gender);

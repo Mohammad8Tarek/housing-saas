@@ -23,8 +23,14 @@ import {
   lazy,
   Suspense,
 } from "react";
-import { Loader2 } from "lucide-react";
-import { apiFetch, clearSessionCache, setCachedSessionId } from "./lib/api";
+import { Loader2, Lock } from "lucide-react";
+import {
+  apiFetch,
+  clearSessionCache,
+  setCachedSessionId,
+  PORTAL_SUSPENDED_EVENT,
+  type PortalSuspendedDetail,
+} from "./lib/api";
 import { Capacitor } from "@capacitor/core";
 import { Preferences } from "@capacitor/preferences";
 
@@ -395,6 +401,69 @@ function AnimatedRoutes() {
 }
 
 // ─── Root App ─────────────────────────────────────────────────────────────────
+// ─── Property suspension (licensing) ────────────────────────────────────────
+// A suspended property is fully stopped. apiFetch broadcasts the refusal, so a
+// resident who is already signed in gets the same clear screen as at sign-in,
+// on their next action, instead of a generic request error.
+function SuspendedGate({ children }: { children: React.ReactNode }) {
+  const [detail, setDetail] = useState<PortalSuspendedDetail | null>(null);
+
+  useEffect(() => {
+    const handler = (event: Event) => {
+      const custom = event as CustomEvent<PortalSuspendedDetail>;
+      setDetail(
+        custom.detail ?? {
+          message: "تم إيقاف تشغيل هذا العقار. تواصل مع إدارة السكن.",
+          messageEn:
+            "This property's operation has been suspended. Contact your housing administrator.",
+        },
+      );
+    };
+    window.addEventListener(PORTAL_SUSPENDED_EVENT, handler);
+    return () => window.removeEventListener(PORTAL_SUSPENDED_EVENT, handler);
+  }, []);
+
+  if (!detail) return <>{children}</>;
+
+  return (
+    <div className="min-h-dvh bg-[#0A0B10] text-white flex items-center justify-center p-6">
+      <div className="max-w-md w-full rounded-3xl border border-rose-500/30 bg-rose-500/10 p-7 text-center space-y-4">
+        <div className="mx-auto w-14 h-14 rounded-2xl bg-rose-500/20 flex items-center justify-center">
+          <Lock className="w-7 h-7 text-rose-300" />
+        </div>
+        <h1 className="text-lg font-bold">Property suspended</h1>
+        <p className="text-sm text-rose-100/80 leading-relaxed">
+          {detail.messageEn || detail.message}
+        </p>
+        {detail.message && detail.messageEn && (
+          <p dir="rtl" className="text-sm text-rose-100/70 leading-relaxed">
+            {detail.message}
+          </p>
+        )}
+        <p className="text-xs text-white/40">
+          The resident portal is temporarily unavailable. Contact your housing
+          administrator.
+        </p>
+        <button
+          type="button"
+          onClick={async () => {
+            try {
+              await apiFetch("/api/portal-auth/logout", { method: "POST" });
+            } catch {
+              /* the session may already be gone */
+            }
+            clearSessionCache();
+            window.location.assign("/login");
+          }}
+          className="mt-2 px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-sm font-semibold"
+        >
+          Sign out
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function App() {
   return (
     <ErrorBoundary>
@@ -408,7 +477,9 @@ function App() {
       >
         <PWAProvider>
           <ThemeProvider translations={translations}>
-            <AnimatedRoutes />
+            <SuspendedGate>
+              <AnimatedRoutes />
+            </SuspendedGate>
             <AppToaster />
           </ThemeProvider>
         </PWAProvider>

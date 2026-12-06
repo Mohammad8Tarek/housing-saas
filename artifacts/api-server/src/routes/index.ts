@@ -1,4 +1,5 @@
 import { Router, type IRouter } from "express";
+import { sessionGate } from "../middlewares/session-gate.js";
 import { loginRateLimit, portalRateLimit } from "../middlewares/rate-limit.js";
 
 import healthRouter from "./health";
@@ -42,6 +43,8 @@ import roomInventoryRouter from "./room-inventory.js";
 import whatsappRouter from "./whatsapp.js";
 import workersRouter from "./workers.js";
 import gateRouter from "./gate.js";
+import licensingRouter from "./licensing.js";
+import { licenseGuard, portalLicenseGuard } from "../lib/licensing.js";
 
 // ✅ Portal Imports
 import portalAuthRouter from "./portal-auth/index.js";
@@ -77,40 +80,73 @@ router.use("/public", publicSurveysRouter);
 // Profile portal routes use their own portal session. Admin-only portal
 // maintenance actions add permission checks inside portal-auth/.
 router.use("/portal-auth", portalAuthRouter);
-router.use("/portal-data", portalRateLimit, portalDataRouter);
+router.use(
+  "/portal-data",
+  portalRateLimit,
+  portalLicenseGuard(),
+  portalDataRouter,
+);
 
 // Portal management routes (use their own portal session)
-router.use("/portal-analytics", portalRateLimit, portalAnalyticsRouter);
-router.use("/portal-notifications", portalRateLimit, portalNotificationsRouter);
-router.use("/portal-categories", portalRateLimit, portalCategoriesRouter);
-router.use("/portal-feedback", portalRateLimit, portalFeedbackRouter);
-router.use("/portal-reports", portalRateLimit, portalReportsRouter);
-router.use("/portal-schedule", portalRateLimit, portalScheduleRouter);
+router.use(
+  "/portal-analytics",
+  portalRateLimit,
+  portalLicenseGuard(),
+  portalAnalyticsRouter,
+);
+router.use(
+  "/portal-notifications",
+  portalRateLimit,
+  portalLicenseGuard(),
+  portalNotificationsRouter,
+);
+router.use(
+  "/portal-categories",
+  portalRateLimit,
+  portalLicenseGuard(),
+  portalCategoriesRouter,
+);
+router.use(
+  "/portal-feedback",
+  portalRateLimit,
+  portalLicenseGuard(),
+  portalFeedbackRouter,
+);
+router.use(
+  "/portal-reports",
+  portalRateLimit,
+  portalLicenseGuard(),
+  portalReportsRouter,
+);
+router.use(
+  "/portal-schedule",
+  portalRateLimit,
+  portalLicenseGuard(),
+  portalScheduleRouter,
+);
 router.use("/push", portalRateLimit, pushNotificationsRouter);
-router.use("/portal-food", portalRateLimit, portalFoodTransportRouter);
-router.use("/portal-chat", portalRateLimit, portalChatRouter);
+router.use(
+  "/portal-food",
+  portalRateLimit,
+  portalLicenseGuard(),
+  portalFoodTransportRouter,
+);
+router.use(
+  "/portal-chat",
+  portalRateLimit,
+  portalLicenseGuard(),
+  portalChatRouter,
+);
 router.use(gateRouter);
 
-router.use((req, res, next) => {
-  // Allow public room service endpoints
-  if (req.path.startsWith("/public/")) {
-    return next();
-  }
-  // Allow HR sync webhook endpoints that authenticate via x-api-key, and mock feed for testing
-  if (
-    req.path.startsWith("/hr-sync") &&
-    (req.headers["x-api-key"] || req.path.startsWith("/hr-sync/mock-feed"))
-  ) {
-    return next();
-  }
-  // Allow gate routes which handle their own dual auth (admin session / portal session)
-  if (req.path.startsWith("/gate")) {
-    return next();
-  }
-  // @ts-ignore
-  if (req.session?.userId) next();
-  else res.status(401).json({ success: false, message: "Unauthorized" });
-});
+router.use(sessionGate);
+
+// Licensing gate: a suspended property is fully locked, and an expired (or
+// missing) license makes the property read-only. Super admins bypass it, and
+// it reads only the property's license row, so it costs one indexed lookup.
+router.use(licenseGuard());
+
+router.use(licensingRouter);
 
 // Property and settings GET routes are needed for app context/chrome. Writes
 // are protected inside each router with exact create/edit/delete permissions.

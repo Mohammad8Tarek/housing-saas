@@ -17,12 +17,39 @@ import { logActivity } from "../lib/activity-logger.js";
 import { validate } from "../middlewares/validate.js";
 import { CommonListQuery } from "../validation/schemas.js";
 import { logger } from "../lib/logger.js";
+import {
+  checkRoomLink,
+  signRoomToken,
+  legacyRoomLinksAllowed,
+} from "../lib/room-token.js";
+import {
+  publicRoomInfoRateLimit,
+  publicRoomRequestIpRateLimit,
+  publicRoomRequestRoomRateLimit,
+} from "../middlewares/rate-limit.js";
+import { requireAnyPermission } from "../middlewares/permissions.js";
+import { assertPropertyAccess } from "../lib/request-utils.js";
+
+// One answer for "bad link", "unknown property" and "unknown room", so the
+// public endpoints cannot be used to find which ids exist.
+const INVALID_LINK = "رابط الغرفة غير صالح / This room link is not valid";
+
+function denyInvalidLink(res: any): void {
+  res.status(404).json({ success: false, message: INVALID_LINK });
+}
+
+const ROOM_QR_PERMISSION = requireAnyPermission(
+  ["housing", "view"],
+  ["accommodation", "view"],
+  ["housekeeping", "view"],
+);
 
 const router: Router = Router();
 
 // ─── 1. Get Room Info (Public) ──────────────────────────────────
 router.get(
   "/public/room-info",
+  publicRoomInfoRateLimit,
   validate({ query: CommonListQuery }),
   async (req, res): Promise<void> => {
     try {
@@ -37,22 +64,32 @@ router.get(
         return;
       }
 
+      const link = checkRoomLink(propertyId, roomId, req.query.t);
+      if (link === "denied") {
+        denyInvalidLink(res);
+        return;
+      }
+      if (link === "legacy") {
+        logger.info(
+          { propertyId, roomId },
+          "[Room Service Public] unsigned legacy room link used (room-info)",
+        );
+      }
+
       // 1. Fetch Property Info from public
       const [property] = await db
         .select({
-          id: propertiesTable.id,
           name: propertiesTable.name,
           displayName: propertiesTable.displayName,
           logo: propertiesTable.logo,
           primaryColor: propertiesTable.primaryColor,
-          status: propertiesTable.status,
         })
         .from(propertiesTable)
         .where(eq(propertiesTable.id, propertyId))
         .limit(1);
 
       if (!property) {
-        res.status(404).json({ success: false, message: "Property not found" });
+        denyInvalidLink(res);
         return;
       }
 
@@ -84,31 +121,22 @@ router.get(
             .then((r) => r[0] ?? null),
         ]);
 
+        // Only what the request page shows. No occupancy, status or ids.
         return {
-          id: room.id,
           roomNumber: room.roomNumber,
-          roomType: room.roomType,
-          classification: (room as any).classification ?? null,
-          capacity: room.capacity,
-          currentOccupancy: room.currentOccupancy,
-          status: room.status,
-          cleanlinessStatus: (room as any).cleanlinessStatus ?? "clean",
           buildingName: building?.name || `Building #${room.buildingId}`,
           floorNumber: floor?.floorNumber ?? 0,
         };
       });
 
       if (!roomData) {
-        res
-          .status(404)
-          .json({ success: false, message: "Room not found in property" });
+        denyInvalidLink(res);
         return;
       }
 
       res.json({
         success: true,
         property: {
-          id: property.id,
           name: property.name,
           displayName: property.displayName || property.name,
           logo: property.logo,
@@ -120,7 +148,7 @@ router.get(
       logger.error({ err }, "[Room Service Public] Error fetching room info");
       res.status(500).json({
         success: false,
-        message: err.message || "Failed to load room details",
+        message: "Failed to load room details",
       });
     }
   },
@@ -130,151 +158,180 @@ router.get(
 const RoomRequestSchema = z.object({
   propertyId: z.coerce.number().int().positive(),
   roomId: z.coerce.number().int().positive(),
+  token: z.string().max(64).optional(),
   category: z.enum(["maintenance", "housekeeping"]).default("maintenance"),
-  problemType: z.string().min(1, "نوع الخدمة أو العطل مطلوب"),
-  description: z.string().min(3, "يرجى كتابة تفاصيل الطلب (3 أحرف على الأقل)"),
+  problemType: z.string().min(1, "نوع الخدمة أو العطل مطلوب").max(200),
+  description: z
+    .string()
+    .min(3, "يرجى كتابة تفاصيل الطلب (3 أحرف على الأقل)")
+    .max(2000),
   priority: z.enum(["low", "medium", "high", "urgent"]).default("medium"),
-  reporterName: z.string().optional().default(""),
-  reporterPhone: z.string().optional().default(""),
-  photoUrl: z.string().optional().nullable(),
-  preferredTime: z.string().optional().nullable(),
+  reporterName: z.string().max(100).optional().default(""),
+  reporterPhone: z.string().max(30).optional().default(""),
+  photoUrl: z.string().max(5_000_000).optional().nullable(),
+  preferredTime: z.string().max(100).optional().nullable(),
 });
 
-router.post("/public/room-request", async (req, res): Promise<void> => {
-  try {
-    const parsed = RoomRequestSchema.safeParse(req.body);
-    if (!parsed.success) {
-      res.status(400).json({
-        success: false,
-        message: parsed.error.issues[0]?.message || "Invalid input data",
-      });
-      return;
-    }
-
-    const {
-      propertyId,
-      roomId,
-      category,
-      problemType,
-      description,
-      priority,
-      reporterName,
-      reporterPhone,
-      photoUrl,
-      preferredTime,
-    } = parsed.data;
-
-    const result = await withTenant(propertyId, async (tenantDb) => {
-      // Verify room exists
-      const [room] = await tenantDb
-        .select({ id: roomsTable.id, roomNumber: roomsTable.roomNumber })
-        .from(roomsTable)
-        .where(eq(roomsTable.id, roomId))
-        .limit(1);
-
-      if (!room) {
-        return { error: "الغرفة غير مسجلة في هذا الفندق" };
+router.post(
+  "/public/room-request",
+  publicRoomRequestIpRateLimit,
+  publicRoomRequestRoomRateLimit,
+  async (req, res): Promise<void> => {
+    try {
+      const parsed = RoomRequestSchema.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({
+          success: false,
+          message: parsed.error.issues[0]?.message || "Invalid input data",
+        });
+        return;
       }
 
-      const reporterLabel = reporterName
-        ? `${reporterName}${reporterPhone ? ` (${reporterPhone})` : ""} - [مسح QR الباب]`
-        : `نزيل الغرفة ${room.roomNumber} - [مسح QR الباب]`;
-
-      const extraNotes = [
-        "[طلب فوري عبر مسح QR كود الغرفة]",
-        reporterPhone ? `هاتف المتصل: ${reporterPhone}` : "",
-        preferredTime ? `الوقت المفضل: ${preferredTime}` : "",
-      ]
-        .filter(Boolean)
-        .join(" | ");
-
-      const [newTicket] = await tenantDb
-        .insert(maintenanceTable)
-        .values({
-          roomId: room.id,
-          category,
-          problemType,
-          description: description.trim(),
-          priority,
-          status: "open",
-          reportedBy: reporterLabel,
-          photoUrl: photoUrl || null,
-          notes: extraNotes,
-          source: "qr",
-        } as any)
-        .returning();
-
-      await recordTicketEvents(
-        tenantDb,
-        newTicket.id,
-        { name: reporterLabel },
-        [{ type: "created", toValue: "open" }],
+      const link = checkRoomLink(
+        parsed.data.propertyId,
+        parsed.data.roomId,
+        parsed.data.token,
       );
+      if (link === "denied") {
+        denyInvalidLink(res);
+        return;
+      }
+      if (link === "legacy") {
+        logger.info(
+          { propertyId: parsed.data.propertyId, roomId: parsed.data.roomId },
+          "[Room Service Public] unsigned legacy room link used (room-request)",
+        );
+      }
 
-      return { ticket: newTicket, roomNumber: room.roomNumber };
-    });
-
-    if (result.error) {
-      res.status(400).json({ success: false, message: result.error });
-      return;
-    }
-
-    const ticket = result.ticket as any;
-
-    // Broadcast real-time WebSocket notifications to the admin dashboard
-    broadcastToProperty(propertyId, {
-      module: category === "housekeeping" ? "housekeeping" : "maintenance",
-      action: "created",
-      entityId: ticket.id,
-      data: {
-        source: "room_qr_scan",
-        roomNumber: result.roomNumber,
+      const {
+        propertyId,
+        roomId,
         category,
         problemType,
+        description,
         priority,
-      },
-    });
-    broadcastToProperty(propertyId, { module: "dashboard", action: "sync" });
+        reporterName,
+        reporterPhone,
+        photoUrl,
+        preferredTime,
+      } = parsed.data;
 
-    // Activity Log
-    await logActivity({
-      req,
-      propertyId,
-      username: reporterName
-        ? `${reporterName} (QR Scan)`
-        : `غرفة ${result.roomNumber} (QR Scan)`,
-      userRole: "resident",
-      action: `طلب ${category === "housekeeping" ? "نظافة" : "صيانة"} عبر QR الغرفة ${result.roomNumber} (${problemType})`,
-      actionType: "CREATE",
-      module: category === "housekeeping" ? "housekeeping" : "maintenance",
-      entityType: "maintenance",
-      entityId: ticket.id,
-      details: `الغرفة: ${result.roomNumber} | الطلب: ${description} | الأولوية: ${priority} | المتصل: ${reporterName || "غير محدد"} - ${reporterPhone || "بدون هاتف"}`,
-    });
+      const result = await withTenant(propertyId, async (tenantDb) => {
+        // Verify room exists
+        const [room] = await tenantDb
+          .select({ id: roomsTable.id, roomNumber: roomsTable.roomNumber })
+          .from(roomsTable)
+          .where(eq(roomsTable.id, roomId))
+          .limit(1);
 
-    res.status(201).json({
-      success: true,
-      message:
-        category === "housekeeping"
-          ? "تم إرسال طلب النظافة بنجاح وسيتوجه فريق الهاوس كيبنج للغرفة"
-          : "تم تسجيل بلاغ الصيانة بنجاح وسيتم إرسال الفني المختص",
-      ticketId: ticket.id,
-      roomNumber: result.roomNumber,
-      category,
-      reportedAt: ticket.reportedAt,
-    });
-  } catch (err: any) {
-    logger.error({ err }, "[Room Service Public] Error submitting request");
-    res.status(500).json({
-      success: false,
-      message: err.message || "Failed to submit service request",
-    });
-  }
-});
+        if (!room) {
+          return { error: INVALID_LINK, notFound: true };
+        }
 
-// ─── 3. Generate QR Code Image / Data URL (Public or Admin) ────
+        const reporterLabel = reporterName
+          ? `${reporterName}${reporterPhone ? ` (${reporterPhone})` : ""} - [مسح QR الباب]`
+          : `نزيل الغرفة ${room.roomNumber} - [مسح QR الباب]`;
+
+        const extraNotes = [
+          "[طلب فوري عبر مسح QR كود الغرفة]",
+          reporterPhone ? `هاتف المتصل: ${reporterPhone}` : "",
+          preferredTime ? `الوقت المفضل: ${preferredTime}` : "",
+        ]
+          .filter(Boolean)
+          .join(" | ");
+
+        const [newTicket] = await tenantDb
+          .insert(maintenanceTable)
+          .values({
+            roomId: room.id,
+            category,
+            problemType,
+            description: description.trim(),
+            priority,
+            status: "open",
+            reportedBy: reporterLabel,
+            photoUrl: photoUrl || null,
+            notes: extraNotes,
+            source: "qr",
+          } as any)
+          .returning();
+
+        await recordTicketEvents(
+          tenantDb,
+          newTicket.id,
+          { name: reporterLabel },
+          [{ type: "created", toValue: "open" }],
+        );
+
+        return { ticket: newTicket, roomNumber: room.roomNumber };
+      });
+
+      if (result.error) {
+        denyInvalidLink(res);
+        return;
+      }
+
+      const ticket = result.ticket as any;
+
+      // Broadcast real-time WebSocket notifications to the admin dashboard
+      broadcastToProperty(propertyId, {
+        module: category === "housekeeping" ? "housekeeping" : "maintenance",
+        action: "created",
+        entityId: ticket.id,
+        data: {
+          source: "room_qr_scan",
+          roomNumber: result.roomNumber,
+          category,
+          problemType,
+          priority,
+        },
+      });
+      broadcastToProperty(propertyId, { module: "dashboard", action: "sync" });
+
+      // Activity Log
+      await logActivity({
+        req,
+        propertyId,
+        username: reporterName
+          ? `${reporterName} (QR Scan)`
+          : `غرفة ${result.roomNumber} (QR Scan)`,
+        userRole: "resident",
+        action: `طلب ${category === "housekeeping" ? "نظافة" : "صيانة"} عبر QR الغرفة ${result.roomNumber} (${problemType})`,
+        actionType: "CREATE",
+        module: category === "housekeeping" ? "housekeeping" : "maintenance",
+        entityType: "maintenance",
+        entityId: ticket.id,
+        details: `الغرفة: ${result.roomNumber} | الطلب: ${description} | الأولوية: ${priority} | المتصل: ${reporterName || "غير محدد"} - ${reporterPhone || "بدون هاتف"}`,
+      });
+
+      res.status(201).json({
+        success: true,
+        message:
+          category === "housekeeping"
+            ? "تم إرسال طلب النظافة بنجاح وسيتوجه فريق الهاوس كيبنج للغرفة"
+            : "تم تسجيل بلاغ الصيانة بنجاح وسيتم إرسال الفني المختص",
+        ticketId: ticket.id,
+        roomNumber: result.roomNumber,
+        category,
+        reportedAt: ticket.reportedAt,
+      });
+    } catch (err: any) {
+      logger.error({ err }, "[Room Service Public] Error submitting request");
+      res.status(500).json({
+        success: false,
+        message: "Failed to submit service request",
+      });
+    }
+  },
+);
+
+// ─── 3. Generate QR Code Image / Data URL (staff only) ──────────
+// Issues signed room links, so it needs a logged-in user with access to the
+// property. The target URL is always built here; a caller-supplied targetUrl is
+// ignored (it would turn this into a QR generator for any link).
 router.get(
   "/public/room-qr",
+  ROOM_QR_PERMISSION,
   validate({ query: CommonListQuery }),
   async (req, res): Promise<void> => {
     try {
@@ -286,17 +343,15 @@ router.get(
         res.status(400).json({ error: "propertyId and roomId are required" });
         return;
       }
+      if (!assertPropertyAccess(req, res, propertyId)) return;
 
-      // Determine target URL for the QR code
-      let targetUrl = String(req.query.targetUrl || "");
-      if (!targetUrl) {
-        const host = req.get("host") || "localhost:5000";
-        const protocol =
-          req.protocol === "https" || req.get("x-forwarded-proto") === "https"
-            ? "https"
-            : "http";
-        targetUrl = `${protocol}://${host}/room-service?p=${propertyId}&r=${roomId}`;
-      }
+      const host = req.get("host") || "localhost:5000";
+      const protocol =
+        req.protocol === "https" || req.get("x-forwarded-proto") === "https"
+          ? "https"
+          : "http";
+      const token = signRoomToken(propertyId, roomId);
+      const targetUrl = `${protocol}://${host}/room-service?p=${propertyId}&r=${roomId}&t=${token}`;
 
       if (format === "svg") {
         const svgString = await QRCode.toString(targetUrl, {
@@ -343,10 +398,40 @@ router.get(
       });
     } catch (err: any) {
       logger.error({ err }, "[Room QR Generator] Error");
-      res
-        .status(500)
-        .json({ error: err.message || "Failed to generate QR code" });
+      res.status(500).json({ error: "Failed to generate QR code" });
     }
+  },
+);
+
+// ─── 4. Signed tokens for many rooms (staff only) ──────────────
+// The admin app builds the QR image in the browser, so it asks here for the
+// token to put in each link. Not under /public, so the auth gate applies.
+const RoomTokensBody = z.object({
+  propertyId: z.coerce.number().int().positive(),
+  roomIds: z.array(z.coerce.number().int().positive()).min(1).max(2000),
+});
+
+router.post(
+  "/room-qr/tokens",
+  ROOM_QR_PERMISSION,
+  async (req, res): Promise<void> => {
+    const parsed = RoomTokensBody.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: "propertyId and roomIds are required" });
+      return;
+    }
+    const { propertyId, roomIds } = parsed.data;
+    if (!assertPropertyAccess(req, res, propertyId)) return;
+
+    const tokens: Record<string, string> = {};
+    for (const id of new Set(roomIds)) {
+      tokens[String(id)] = signRoomToken(propertyId, id);
+    }
+    res.json({
+      propertyId,
+      tokens,
+      legacyLinksAllowed: legacyRoomLinksAllowed(),
+    });
   },
 );
 

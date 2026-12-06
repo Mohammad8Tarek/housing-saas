@@ -52,7 +52,7 @@ export function RoomQrModal({
   const [qrDataUrl, setQrDataUrl] = useState<string>("");
   const [isLoadingQr, setIsLoadingQr] = useState(true);
 
-  const targetUrl = room ? getRoomServiceUrl(propertyId, room.id) : "";
+  const [targetUrl, setTargetUrl] = useState("");
   const bName = room
     ? buildingName || room.buildingName || `Building #${room.buildingId}`
     : "";
@@ -63,6 +63,13 @@ export function RoomQrModal({
     if (!room || !open) return;
 
     setIsLoadingQr(true);
+    getRoomServiceUrl(propertyId, room.id)
+      .then((url) => {
+        if (active) setTargetUrl(url);
+      })
+      .catch(() => {
+        if (active) setTargetUrl("");
+      });
     generateRoomQrDataUrl(propertyId, room.id, { width: 500 })
       .then((url) => {
         if (active) {
