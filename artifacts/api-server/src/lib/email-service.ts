@@ -58,6 +58,139 @@ async function resolveIpv4(host: string): Promise<string> {
   }
 }
 
+/** Host value that switches sending to Mailjet's HTTPS API instead of SMTP. */
+export const MAILJET_API_HOST = "api.mailjet.com";
+
+function isMailjetApiHost(host?: string | null): boolean {
+  const h = String(host ?? "").trim().toLowerCase();
+  return (
+    h.replace(/^https?:\/\//, "").replace(/\/.*$/, "") === MAILJET_API_HOST
+  );
+}
+
+interface ParsedAddress {
+  email: string;
+  name?: string;
+}
+
+function parseAddress(value: unknown): ParsedAddress {
+  const raw = String(value ?? "").trim();
+  const m = raw.match(/^"?([^"<]*)"?\s*<([^>]+)>\s*$/);
+  if (m) {
+    const name = m[1].trim();
+    return { email: m[2].trim(), name: name || undefined };
+  }
+  return { email: raw };
+}
+
+function parseAddressList(value: unknown): ParsedAddress[] {
+  const raw = Array.isArray(value) ? value.join(", ") : String(value ?? "");
+  return raw
+    .split(",")
+    .map((p) => p.trim())
+    .filter(Boolean)
+    .map(parseAddress)
+    .filter((a) => a.email.length > 0);
+}
+
+function toMailjetAttachments(attachments: unknown) {
+  if (!Array.isArray(attachments) || attachments.length === 0) return undefined;
+  return attachments.map((a: any) => ({
+    ContentType: a?.contentType || a?.content_type || "application/octet-stream",
+    Filename: a?.filename || "attachment",
+    Base64Content:
+      typeof a?.content === "string"
+        ? Buffer.from(a.content, "utf8").toString("base64")
+        : Buffer.from(a?.content ?? "").toString("base64"),
+  }));
+}
+
+/**
+ * Send one message through Mailjet's HTTPS API.
+ *
+ * Some hosts (Railway) block every outbound SMTP port, but 443 is open, so an
+ * HTTPS email API is the only way a report leaves the container. This path
+ * reuses the smtp user/pass fields as the Mailjet API key and secret key, and
+ * is selected purely by the stored smtp host being api.mailjet.com; any other
+ * host keeps using the SMTP transporter below.
+ */
+async function sendViaMailjetApi(
+  apiKey: string,
+  secretKey: string,
+  message: any,
+): Promise<{
+  messageId: string;
+  response: string;
+  accepted: string[];
+  rejected: string[];
+}> {
+  const from = parseAddress(message?.from);
+  const to = parseAddressList(message?.to);
+  const cc = parseAddressList(message?.cc);
+  const bcc = parseAddressList(message?.bcc);
+  if (!from.email) throw new Error("Mailjet send: missing From address");
+  if (to.length + cc.length + bcc.length === 0) {
+    throw new Error("Mailjet send: no recipients");
+  }
+
+  const shaped = (a: ParsedAddress) =>
+    a.name ? { Email: a.email, Name: a.name } : { Email: a.email };
+
+  const payload: Record<string, unknown> = {
+    From: shaped(from),
+    To: to.map(shaped),
+    Subject: String(message?.subject ?? ""),
+  };
+  if (message?.html) payload.HTMLPart = String(message.html);
+  if (message?.text) payload.TextPart = String(message.text);
+  if (cc.length) payload.Cc = cc.map(shaped);
+  if (bcc.length) payload.Bcc = bcc.map(shaped);
+  if (message?.replyTo) {
+    const reply = parseAddress(message.replyTo);
+    if (reply.email) payload.ReplyTo = shaped(reply);
+  }
+  const attachments = toMailjetAttachments(message?.attachments);
+  if (attachments) payload.Attachments = attachments;
+
+  const auth = Buffer.from(`${apiKey}:${secretKey}`).toString("base64");
+  const res = await fetch("https://api.mailjet.com/v3.1/send", {
+    method: "POST",
+    headers: {
+      Authorization: `Basic ${auth}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ Messages: [payload] }),
+    signal: AbortSignal.timeout(15000),
+  });
+  const text = await res.text();
+  if (!res.ok) {
+    throw new Error(`Mailjet API ${res.status}: ${text.slice(0, 300)}`);
+  }
+
+  let parsed: any = null;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    parsed = null;
+  }
+  const first = parsed?.Messages?.[0];
+  const status = String(first?.Status ?? "");
+  if (status && status.toLowerCase() !== "success") {
+    throw new Error(
+      `Mailjet rejected the message: ${JSON.stringify(first?.Errors ?? first).slice(0, 300)}`,
+    );
+  }
+  const accepted: string[] = (first?.To ?? [])
+    .map((t: any) => String(t?.Email ?? ""))
+    .filter(Boolean);
+  return {
+    messageId: String(first?.To?.[0]?.MessageID ?? ""),
+    response: text.slice(0, 300),
+    accepted,
+    rejected: [],
+  };
+}
+
 /**
  * Creates a Nodemailer transporter from config or environment variables,
  * forcing an IPv4 connection. Async because it may resolve DNS.
@@ -73,6 +206,32 @@ export async function createTransporter(config?: SmtpConfig) {
     config?.smtpUser || process.env.SMTP_USER || process.env.SMTP_USERNAME;
   const pass =
     config?.smtpPass || process.env.SMTP_PASS || process.env.SMTP_PASSWORD;
+
+  // A Mailjet API host means "never open an SMTP connection": send over HTTPS
+  // on 443 instead. Credentials are the same stored user/pass fields.
+  if (isMailjetApiHost(host)) {
+    const apiKey = user || process.env.MAILJET_API_KEY || "";
+    const secretKey = pass || process.env.MAILJET_SECRET_KEY || "";
+    if (!apiKey || !secretKey) {
+      throw new Error(
+        "Mailjet API host is configured but the API key or secret key is missing",
+      );
+    }
+    return {
+      sendMail: (msg: any) => sendViaMailjetApi(apiKey, secretKey, msg),
+      verify: async () => {
+        const auth = Buffer.from(`${apiKey}:${secretKey}`).toString("base64");
+        const res = await fetch("https://api.mailjet.com/v3/REST/apikey", {
+          headers: { Authorization: `Basic ${auth}` },
+          signal: AbortSignal.timeout(10000),
+        });
+        if (!res.ok) {
+          throw new Error(`Mailjet API authentication failed (${res.status})`);
+        }
+        return true;
+      },
+    } as any;
+  }
 
   // Connect over IPv4. If the host is already an IP literal, use it as-is;
   // otherwise resolve it to an IPv4 address and verify the cert against the
