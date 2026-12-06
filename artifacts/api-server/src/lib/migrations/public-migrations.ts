@@ -1738,4 +1738,20 @@ We wish you a safe trip and a pleasant stay! ✨';`,
         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       );`,
   },
+  {
+    name: "public.bridge_credentials",
+    q: `CREATE TABLE IF NOT EXISTS public.bridge_credentials (
+        id SERIAL PRIMARY KEY,
+        property_id INTEGER NOT NULL REFERENCES public.properties(id) ON DELETE CASCADE,
+        label TEXT NOT NULL DEFAULT 'default',
+        secret_hash TEXT NOT NULL,
+        secret_prefix TEXT NOT NULL DEFAULT '',
+        created_by TEXT,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        last_used_at TIMESTAMPTZ,
+        revoked_at TIMESTAMPTZ
+      );
+      CREATE INDEX IF NOT EXISTS idx_bridge_credentials_property ON public.bridge_credentials (property_id);
+      CREATE INDEX IF NOT EXISTS idx_bridge_credentials_live ON public.bridge_credentials (property_id, revoked_at);`,
+  },
 ];

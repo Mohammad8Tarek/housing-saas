@@ -17,6 +17,7 @@ import { unsign } from "cookie-signature";
 import { logger } from "./logger.js";
 import { registerHotekBridge } from "./pms-server.js";
 import { authenticateBridge } from "./bridge-keys.js";
+import { authenticateBridgeInDb } from "./bridge-credentials.js";
 import { verifyWsAuthToken } from "./ws-auth-token.js";
 
 // ─── Types ─────────────────────────────────────────────────────────────────
@@ -409,11 +410,28 @@ export function initWebSocket(server: Server): WebSocketServer {
       // The secret is bound to a property, and the bridge must name it. No
       // default property: a bridge that does not say which one it serves is
       // refused.
-      const propertyId = authenticateBridge({
+      // Two explicit, property-bound sources, checked in order:
+      //   1. a credential issued for this property (public.bridge_credentials,
+      //      hashed, revocable), and
+      //   2. HOTEK_BRIDGE_SECRETS, the property-bound bootstrap the demo uses.
+      // Neither falls back to SESSION_SECRET or to a default property.
+      const envPropertyId = authenticateBridge({
         providedSecret: providedBridgeSecret,
         requestedPropertyId,
         env: process.env,
       });
+      let propertyId = envPropertyId;
+      if (
+        !propertyId &&
+        requestedPropertyId > 0 &&
+        typeof providedBridgeSecret === "string"
+      ) {
+        const issued = await authenticateBridgeInDb({
+          propertyId: requestedPropertyId,
+          providedSecret: providedBridgeSecret,
+        });
+        if (issued) propertyId = requestedPropertyId;
+      }
       if (!propertyId) {
         ws.close(1008, "Hotek bridge auth required.");
         return;
