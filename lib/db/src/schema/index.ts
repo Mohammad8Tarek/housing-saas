@@ -41,3 +41,4 @@ export * from "./property_housing_pulse_config";
 export * from "./room_moves";
 
 export * from "./app-config";
+export * from "./licenses";

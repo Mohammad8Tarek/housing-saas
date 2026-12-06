@@ -185,6 +185,22 @@ router.post("/login", portalLoginRateLimit, async (req, res): Promise<void> => {
       return;
     }
 
+    // ─── Licensing: a suspended property stops the resident portal too ──
+    // Checked after the password, like every other sign-in refusal here.
+    {
+      const { isPropertySuspended } = await import("../../lib/licensing.js");
+      if (await isPropertySuspended(targetPropertyId!)) {
+        res.status(403).json({
+          success: false,
+          code: "PROPERTY_SUSPENDED",
+          message: "تم إيقاف تشغيل هذا العقار. تواصل مع إدارة السكن.",
+          messageEn:
+            "This property's operation has been suspended. Contact your housing administrator.",
+        });
+        return;
+      }
+    }
+
     await withTenant(targetPropertyId!, async (tenantDb) => {
       await tenantDb
         .update(profilePortalAccountsTable)

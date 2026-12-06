@@ -1639,6 +1639,91 @@ We wish you a safe trip and a pleasant stay! ✨';`,
           AND NOT ('accommodation.override_vacation' = ANY(permissions));`,
   },
   {
+    // Property licensing / activation. Public schema: a license is issued by
+    // the platform owner for a hotel, and it must be readable before the
+    // tenant schema is touched. One row per property = the CURRENT license;
+    // status is derived from ends_at / suspended_at, never stored.
+    name: "public.property_licenses",
+    q: `CREATE TABLE IF NOT EXISTS public.property_licenses (
+        id SERIAL PRIMARY KEY,
+        property_id INTEGER NOT NULL REFERENCES public.properties(id) ON DELETE CASCADE,
+        plan TEXT NOT NULL DEFAULT 'custom',
+        starts_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+        ends_at TIMESTAMPTZ NOT NULL,
+        bed_cap INTEGER NOT NULL,
+        issued_by_user_id INTEGER,
+        issued_by_username TEXT,
+        suspended_at TIMESTAMPTZ,
+        suspended_by_user_id INTEGER,
+        suspended_by_username TEXT,
+        suspend_reason TEXT,
+        note TEXT,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+      );
+      CREATE UNIQUE INDEX IF NOT EXISTS uq_property_licenses_property ON public.property_licenses (property_id);
+      CREATE INDEX IF NOT EXISTS idx_property_licenses_ends_at ON public.property_licenses (ends_at);
+      CREATE INDEX IF NOT EXISTS idx_property_licenses_suspended ON public.property_licenses (suspended_at);`,
+  },
+  {
+    // Append-only audit of every issue / extend / suspend / resume, so the
+    // owner can always see who gave a property how many beds and when.
+    name: "public.property_license_events",
+    q: `CREATE TABLE IF NOT EXISTS public.property_license_events (
+        id SERIAL PRIMARY KEY,
+        property_id INTEGER NOT NULL,
+        license_id INTEGER,
+        action TEXT NOT NULL,
+        plan TEXT,
+        starts_at TIMESTAMPTZ,
+        ends_at TIMESTAMPTZ,
+        bed_cap INTEGER,
+        previous_ends_at TIMESTAMPTZ,
+        previous_bed_cap INTEGER,
+        actor_user_id INTEGER,
+        actor_username TEXT,
+        note TEXT,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+      );
+      CREATE INDEX IF NOT EXISTS idx_property_license_events_property ON public.property_license_events (property_id, created_at DESC);`,
+  },
+  {
+    // Grandfather every property that predates licensing (and every property
+    // the seeder created) with a license valid until 2099 and a bed cap of its
+    // current beds + 25% headroom, so no install is ever locked out by the
+    // feature that protects it. Idempotent: skips properties that have a row.
+    name: "public.property_licenses_backfill_legacy",
+    q: `DO $$
+      DECLARE p RECORD; beds INTEGER; cap INTEGER;
+      BEGIN
+        FOR p IN
+          SELECT pr.id, pr.schema_name
+            FROM public.properties pr
+            LEFT JOIN public.property_licenses l ON l.property_id = pr.id
+           WHERE l.id IS NULL
+        LOOP
+          beds := 0;
+          IF p.schema_name IS NOT NULL AND p.schema_name <> '' THEN
+            BEGIN
+              EXECUTE format('SELECT COALESCE(SUM(capacity), 0)::int FROM %I.rooms WHERE is_active = true', p.schema_name) INTO beds;
+            EXCEPTION WHEN undefined_table OR invalid_schema_name THEN beds := 0;
+            END;
+          END IF;
+          cap := GREATEST(1, CEIL(beds * 1.25)::int);
+          INSERT INTO public.property_licenses
+            (property_id, plan, starts_at, ends_at, bed_cap, issued_by_username, note)
+          VALUES (p.id, 'legacy', now(), '2099-12-31T23:59:59Z', cap, 'system',
+                  'Auto-issued for a property that predates licensing')
+          ON CONFLICT (property_id) DO NOTHING;
+          INSERT INTO public.property_license_events
+            (property_id, license_id, action, plan, starts_at, ends_at, bed_cap, actor_username, note)
+          SELECT p.id, l.id, 'backfilled', 'legacy', l.starts_at, l.ends_at, l.bed_cap,
+                 'system', 'Auto-issued for a property that predates licensing'
+            FROM public.property_licenses l WHERE l.property_id = p.id;
+        END LOOP;
+      END $$;`,
+  },
+  {
     // Two-step verification (TOTP) per user; secrets encrypted, recovery
     // codes hashed. Separate table so user rows never carry them.
     name: "public.user_mfa",

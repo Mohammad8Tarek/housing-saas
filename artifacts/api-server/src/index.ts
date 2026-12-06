@@ -350,6 +350,23 @@ async function start(): Promise<void> {
           setTimeout(() => reject(new Error("Seeder timeout")), 60000),
         ),
       ]);
+      // Licensing: properties that predate licensing, and any property the
+      // seeder just created, get a legacy license (valid to 2099) so an
+      // install is never locked out by its own migration.
+      try {
+        const { ensureLegacyLicenses, verifyLicensingSchema } =
+          await import("./lib/licensing.js");
+        const backfilled = await ensureLegacyLicenses();
+        if (backfilled.created > 0) {
+          logger.info(
+            { count: backfilled.created },
+            "[licensing] legacy licenses issued for existing properties",
+          );
+        }
+        await verifyLicensingSchema();
+      } catch (err) {
+        logger.error({ err }, "[licensing] legacy license backfill failed");
+      }
     }
   } catch (err) {
     logger.error(

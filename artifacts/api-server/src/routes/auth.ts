@@ -32,6 +32,7 @@ import {
 import { BCRYPT_ROUNDS } from "../lib/security-constants.js";
 import { formatZodError } from "../utils/error-response.js";
 import { createWsAuthToken } from "../lib/ws-auth-token.js";
+import { isSignInBlockedByLicense } from "../lib/licensing.js";
 import { validate } from "../middlewares/validate.js";
 import {
   CommonListQuery,
@@ -220,6 +221,48 @@ router.post("/auth/login", async (req, res): Promise<void> => {
       code: "ACCOUNT_DISABLED",
     });
     return;
+  }
+
+  // ─── Licensing: a suspended property is fully locked ────────────────
+  // Checked after the password, like the disabled-account answer above, so a
+  // stranger cannot learn a hotel is suspended by trying usernames. A user who
+  // also belongs to a live property can still sign in; the per-property gate
+  // blocks the suspended one.
+  {
+    const rolesNorm = (user.roles ?? []).map(normalizeRole);
+    const isSuper =
+      rolesNorm.includes("super_admin") || rolesNorm.includes("system_admin");
+    const scopeIds = [
+      ...(Array.isArray(user.propertyIds) ? user.propertyIds.map(Number) : []),
+      Number(user.propertyId ?? 0),
+    ].filter((id) => id > 0);
+    const suspension = await isSignInBlockedByLicense(
+      [...new Set(scopeIds)],
+      isSuper,
+    );
+    if (suspension.blocked) {
+      await logActivity({
+        req,
+        propertyId,
+        username,
+        userId: user.id,
+        userRole: user.roles?.[0],
+        action: "LOGIN_BLOCKED_PROPERTY_SUSPENDED",
+        actionType: "SECURITY",
+        module: "auth",
+        severity: "warning",
+        details: `Login blocked: the property's operation is suspended${suspension.reason ? ` (${suspension.reason})` : ""}`,
+        ipAddress: ip,
+      });
+      res.status(403).json({
+        error:
+          "تم إيقاف تشغيل هذا العقار. تواصل مع مالك النظام لإعادة التفعيل.",
+        errorEn:
+          "This property's operation has been suspended. Contact the system owner to reactivate it.",
+        code: "PROPERTY_SUSPENDED",
+      });
+      return;
+    }
   }
 
   // ─── Two-step verification ──────────────────────────────────────────

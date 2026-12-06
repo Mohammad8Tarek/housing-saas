@@ -19,6 +19,26 @@ import {
 } from "../validation/schemas.js";
 import { syncRoomFeaturesToInventory } from "./room-inventory.js";
 import { logger } from "../lib/logger.js";
+import {
+  evaluateBedGrowth,
+  getLicenseState,
+  licensingErrorBody,
+} from "../lib/licensing.js";
+
+/**
+ * Thrown when the import would push the property past its licensed bed cap.
+ * It escapes the per-row try/catch on purpose: a licensing block aborts the
+ * whole transaction so nothing is half-written.
+ */
+class BedCapExceededError extends Error {
+  constructor(
+    public licenseState: Awaited<ReturnType<typeof getLicenseState>>,
+    public decision: ReturnType<typeof evaluateBedGrowth>,
+  ) {
+    super(decision.code || "LICENSE_BED_CAP_EXCEEDED");
+    this.name = "BedCapExceededError";
+  }
+}
 
 const router = Router();
 
@@ -110,6 +130,11 @@ router.post(
           }
           return null;
         };
+
+        // Licensing: the license state is read once, and every bed this import
+        // adds is counted against it before the row is written.
+        const licenseState = await getLicenseState(propertyId);
+        let bedsAddedByImport = 0;
 
         // 2. Resolve Existing Floors
         const allFloors = await tenantDb.select().from(floorsTable);
@@ -243,6 +268,22 @@ router.post(
                 continue;
               }
 
+              // ── Licensing: raising an existing room's capacity adds beds.
+              const bedsDelta = Math.max(
+                0,
+                capacity - Number(existingRoom.capacity ?? 0),
+              );
+              if (bedsDelta > 0) {
+                bedsAddedByImport += bedsDelta;
+                const decision = evaluateBedGrowth(
+                  licenseState,
+                  bedsAddedByImport,
+                );
+                if (!decision.allowed) {
+                  throw new BedCapExceededError(licenseState, decision);
+                }
+              }
+
               // Update existing room specifications
               await tenantDb
                 .update(roomsTable)
@@ -323,6 +364,18 @@ router.post(
                 continue;
               }
 
+              // ── Licensing: a brand-new room is new beds.
+              bedsAddedByImport += capacity;
+              {
+                const decision = evaluateBedGrowth(
+                  licenseState,
+                  bedsAddedByImport,
+                );
+                if (!decision.allowed) {
+                  throw new BedCapExceededError(licenseState, decision);
+                }
+              }
+
               const [newRoom] = await tenantDb
                 .insert(roomsTable)
                 .values({
@@ -375,6 +428,7 @@ router.post(
               }
             }
           } catch (rowErr: any) {
+            if (rowErr instanceof BedCapExceededError) throw rowErr;
             failedRows++;
             errors.push({
               rowNumber: rowNum,
@@ -449,6 +503,14 @@ router.post(
 
       res.json(result);
     } catch (err: any) {
+      if (err instanceof BedCapExceededError) {
+        // Over the licensed bed cap: the transaction rolled back, nothing was
+        // written, and the caller gets the numbers needed to buy more beds.
+        res
+          .status(403)
+          .json(licensingErrorBody(err.licenseState, err.decision));
+        return;
+      }
       logger.error({ err }, "[Room Import] Error during execution");
       res
         .status(500)

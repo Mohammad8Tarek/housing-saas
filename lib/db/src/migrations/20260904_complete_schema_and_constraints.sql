@@ -2974,5 +2974,45 @@ We wish you a safe trip and a pleasant stay! ✨',
       ADD COLUMN IF NOT EXISTS meta_waba_id TEXT;
   END IF;
 
+  -- ─── Property licensing / activation (public schema) ───────────────────
+  CREATE TABLE IF NOT EXISTS public.property_licenses (
+    id SERIAL PRIMARY KEY,
+    property_id INTEGER NOT NULL REFERENCES public.properties(id) ON DELETE CASCADE,
+    plan TEXT NOT NULL DEFAULT 'custom',
+    starts_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    ends_at TIMESTAMPTZ NOT NULL,
+    bed_cap INTEGER NOT NULL,
+    issued_by_user_id INTEGER,
+    issued_by_username TEXT,
+    suspended_at TIMESTAMPTZ,
+    suspended_by_user_id INTEGER,
+    suspended_by_username TEXT,
+    suspend_reason TEXT,
+    note TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  );
+  CREATE UNIQUE INDEX IF NOT EXISTS uq_property_licenses_property ON public.property_licenses (property_id);
+  CREATE INDEX IF NOT EXISTS idx_property_licenses_ends_at ON public.property_licenses (ends_at);
+  CREATE INDEX IF NOT EXISTS idx_property_licenses_suspended ON public.property_licenses (suspended_at);
+
+  CREATE TABLE IF NOT EXISTS public.property_license_events (
+    id SERIAL PRIMARY KEY,
+    property_id INTEGER NOT NULL,
+    license_id INTEGER,
+    action TEXT NOT NULL,
+    plan TEXT,
+    starts_at TIMESTAMPTZ,
+    ends_at TIMESTAMPTZ,
+    bed_cap INTEGER,
+    previous_ends_at TIMESTAMPTZ,
+    previous_bed_cap INTEGER,
+    actor_user_id INTEGER,
+    actor_username TEXT,
+    note TEXT,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+  );
+  CREATE INDEX IF NOT EXISTS idx_property_license_events_property ON public.property_license_events (property_id, created_at DESC);
+
   RAISE NOTICE '>>> All schemas, tables, and constraints migrated successfully!';
 END $$;
