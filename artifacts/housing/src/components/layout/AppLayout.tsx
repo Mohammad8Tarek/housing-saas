@@ -375,10 +375,23 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       permissionModule: "reservations",
     },
     {
-      href: "/front-office",
       label: ar ? "المكتب الأمامي" : "Front Office",
       icon: Receipt,
       permissionModule: "front_office",
+      subItems: [
+        {
+          href: "/front-office/billing",
+          label: ar ? "الحسابات والتحصيل" : "Billing",
+        },
+        {
+          href: "/front-office/rates",
+          label: ar ? "الأسعار والحزم" : "Rates & Packages",
+        },
+        {
+          href: "/front-office/business-date",
+          label: ar ? "يوم العمل والإغلاق" : "Business Date & EOD",
+        },
+      ],
     },
     {
       href: "/accommodation/in-house",

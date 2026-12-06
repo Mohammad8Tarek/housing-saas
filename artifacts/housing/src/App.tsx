@@ -27,6 +27,11 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 const Properties = lazy(() => import("@/pages/properties"));
 const Licenses = lazy(() => import("@/pages/licenses"));
 const FrontOffice = lazy(() => import("@/pages/front-office"));
+const FrontOfficeBilling = lazy(() => import("@/pages/front-office/billing"));
+const FrontOfficeRates = lazy(() => import("@/pages/front-office/rates"));
+const FrontOfficeBusinessDate = lazy(
+  () => import("@/pages/front-office/business-date"),
+);
 const Housing = lazy(() => import("@/pages/housing"));
 const Profiles = lazy(() => import("@/pages/profiles/index"));
 const ProfileDetail = lazy(() => import("@/pages/profiles/detail"));
@@ -243,6 +248,21 @@ const APP_ROUTES: AppRouteDef[] = [
     action: "config",
     component: ReportConfiguration,
   },
+  {
+    path: "/front-office/billing",
+    module: "front_office",
+    component: FrontOfficeBilling,
+  },
+  {
+    path: "/front-office/rates",
+    module: "front_office",
+    component: FrontOfficeRates,
+  },
+  {
+    path: "/front-office/business-date",
+    module: "front_office",
+    component: FrontOfficeBusinessDate,
+  },
   { path: "/front-office", module: "front_office", component: FrontOffice },
   { path: "/reports", module: "reports", component: Reports },
   { path: "/users/:id", module: "users", component: UserDetail },
@@ -300,6 +320,7 @@ function RootRedirect() {
     { module: "housing", href: "/housing" },
     { module: "profiles", href: "/profiles" },
     { module: "reservations", href: "/accommodation/reservations" },
+    { module: "front_office", href: "/front-office/billing" },
     { module: "accommodation", href: "/accommodation/in-house" },
     { module: "guest_hosting", href: "/accommodation/guest-hosting" },
     { module: "hosting_requests", href: "/hosting-requests" },
