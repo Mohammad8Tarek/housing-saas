@@ -266,7 +266,7 @@ router.post(
         ok: status.connected,
         message: status.connected
           ? `Hotek connected from ${status.remoteAddress ?? "remote endpoint"}`
-          : "PMS Bridge is online and waiting for Hotek PMSServer",
+          : "Hotek bridge is online and waiting for Hotek server",
       };
       await pool.query(
         `UPDATE public.property_hotek_servers

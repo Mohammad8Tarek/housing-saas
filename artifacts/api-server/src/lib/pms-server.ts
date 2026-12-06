@@ -182,19 +182,19 @@ export function issueCardViaHotek(
   return new Promise((resolve, reject) => {
     const port = propertyPorts.get(propertyId);
     if (!port) {
-      reject(new Error(`No PMS Server configured for property ${propertyId}.`));
+      reject(new Error(`No Hotek server configured for property ${propertyId}.`));
       return;
     }
 
     const pms = portServers.get(port);
     if (!pms || !pms.socket || pms.socket.destroyed) {
-      reject(new Error(`Hotek PMSServer on port ${port} is not connected.`));
+      reject(new Error(`Hotek server on port ${port} is not connected.`));
       return;
     }
     if (pms.pendingCmd) {
       reject(
         new Error(
-          "Another card operation is already in progress on this PMS Server.",
+          "Another card operation is already in progress on this Hotek server.",
         ),
       );
       return;
@@ -234,19 +234,19 @@ export function checkoutViaHotek(
   return new Promise((resolve, reject) => {
     const port = propertyPorts.get(propertyId);
     if (!port) {
-      reject(new Error(`No PMS Server configured for property ${propertyId}.`));
+      reject(new Error(`No Hotek server configured for property ${propertyId}.`));
       return;
     }
 
     const pms = portServers.get(port);
     if (!pms || !pms.socket || pms.socket.destroyed) {
-      reject(new Error(`Hotek PMSServer on port ${port} is not connected.`));
+      reject(new Error(`Hotek server on port ${port} is not connected.`));
       return;
     }
     if (pms.pendingCmd) {
       reject(
         new Error(
-          "Another card operation is already in progress on this PMS Server.",
+          "Another card operation is already in progress on this Hotek server.",
         ),
       );
       return;
@@ -309,7 +309,7 @@ async function syncStatusToDb(
       } else {
         await pool.query(
           `UPDATE public.property_hotek_servers
-           SET last_seen_at = NOW(), last_error = 'PMS Bridge is online and waiting for Hotek PMSServer', updated_at = NOW()
+           SET last_seen_at = NOW(), last_error = 'Hotek bridge is online and waiting for Hotek server', updated_at = NOW()
            WHERE property_id = $1 AND is_active = true`,
           [propertyId],
         );

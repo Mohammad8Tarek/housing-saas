@@ -737,7 +737,7 @@ export const PERMISSION_GROUPS: Array<{
     labelEn: "Management & Analytics",
     labelAr: "الإدارة والتحليلات",
     description: {
-      en: "Comprehensive reports, PMS audits, system settings, properties, and HR auto-synchronization.",
+      en: "Comprehensive reports, Hotek audits, system settings, properties, and HR auto-synchronization.",
       ar: "التقارير الشاملة، تدقيق Opera Cloud، إعدادات النظام، الفروع، ومزامنة HR.",
     },
     modules: ["reports", "settings", "properties", "hr_sync"],

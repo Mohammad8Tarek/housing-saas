@@ -105,7 +105,7 @@ router.post(
       if (!status.connected) {
         res
           .status(503)
-          .json({ error: "Hotek PMSServer not connected.", type: "smart" });
+          .json({ error: "Hotek server not connected.", type: "smart" });
         return;
       }
       res.json({
@@ -133,7 +133,7 @@ router.post(
       res.json({
         success: true,
         type: "smart",
-        note: "Disconnected Hotek PMSServer connection",
+        note: "Disconnected Hotek server connection",
       });
     } catch (err: any) {
       res
