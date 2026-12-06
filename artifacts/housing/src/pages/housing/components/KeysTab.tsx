@@ -106,7 +106,7 @@ export function KeysTab({
             <div className="max-w-lg space-y-2">
               {activeAssignment && assignedProfile && (
                 <div className="flex items-center gap-2 rounded-lg border bg-amber-50 px-3 py-2 text-xs text-amber-800">
-                  <span className="font-semibold">الساكن الحالي:</span>
+                  <span className="font-semibold">المقيم الحالي:</span>
                   <span>
                     {assignedProfile.firstName} {assignedProfile.lastName}
                   </span>

@@ -564,7 +564,7 @@ export const MODULE_DESCRIPTIONS: Record<Module, { en: string; ar: string }> = {
   },
   whatsapp: {
     en: "Direct WhatsApp engine, QR device pairing, automated alerts, and broadcasts.",
-    ar: "ربط هاتف الواتساب، إرسال رسائل الحجز التلقائية، وإطلاق البث الجماعي للسكان.",
+    ar: "ربط هاتف الواتساب، إرسال رسائل الحجز التلقائية، وإطلاق البث الجماعي للمقيمين.",
   },
   inventory: {
     en: "Room amenities, equipment conditions, asset barcode tracking, and sync.",

@@ -1553,7 +1553,7 @@ export const SMART_REPORT_TABS: Record<
   room_roster: {
     columns: [],
     title: "Room Occupancy Roster",
-    titleAr: "كشف سكان الغرف",
+    titleAr: "كشف المقيمين في الغرف",
   },
   company_roster: {
     columns: [],

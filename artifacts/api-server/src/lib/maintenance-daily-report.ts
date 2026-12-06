@@ -322,7 +322,7 @@ const MNT_T = {
   },
   byDepartment: { ar: "حسب القسم", en: "By department" },
   department: { ar: "القسم", en: "Department" },
-  resident: { ar: "طلبات السكان", en: "Resident" },
+  resident: { ar: "طلبات المقيمين", en: "Resident" },
   internal: { ar: "داخلي", en: "Internal" },
   tickets: { ar: "تفاصيل البلاغات", en: "Tickets" },
   ticket: { ar: "رقم التذكرة", en: "Ticket" },
@@ -343,7 +343,7 @@ const MNT_T = {
     ar: "⚠ = تجاوز الوقت المستهدف للخدمة",
     en: "⚠ = exceeded the service's target time",
   },
-  residentVal: { ar: "ساكن", en: "Resident" },
+  residentVal: { ar: "مقيم", en: "Resident" },
   internalVal: { ar: "داخلي", en: "Internal" },
 } as const;
 

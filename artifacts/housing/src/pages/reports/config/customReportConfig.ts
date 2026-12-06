@@ -598,7 +598,7 @@ export const SOURCE_COLUMNS: Record<DataSourceType, CustomColumnDef[]> = {
     {
       key: "occupantNames",
       label: "Occupants Names",
-      labelAr: "أسماء الساكنين",
+      labelAr: "أسماء المقيمين",
       category: "Resident Info (Mix)",
       categoryAr: "خلطة بيانات المقيمين",
       type: "text",
@@ -625,7 +625,7 @@ export const SOURCE_COLUMNS: Record<DataSourceType, CustomColumnDef[]> = {
     {
       key: "occupantEmployeeIds",
       label: "Occupant Employee IDs",
-      labelAr: "الرقم الوظيفي للساكنين",
+      labelAr: "الرقم الوظيفي للمقيمين",
       category: "Resident Info (Mix)",
       categoryAr: "خلطة بيانات المقيمين",
       type: "text",

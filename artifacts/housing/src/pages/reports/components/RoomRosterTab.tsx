@@ -189,11 +189,11 @@ export function RoomRosterTab({
           </div>
           <div>
             <h2 className="text-base font-bold text-foreground">
-              {ar ? "كشف سكان الغرف" : "Room Occupancy Roster"}
+              {ar ? "كشف المقيمين في الغرف" : "Room Occupancy Roster"}
             </h2>
             <p className="text-xs text-muted-foreground mt-0.5">
               {ar
-                ? "كشف مجمّع بالغرف يعرض الساكنين (الاسم، الوظيفة، القسم، العنوان، رقم البطاقة، الشركة) مع أسِرّة خالية للتوقيع"
+                ? "كشف مجمّع بالغرف يعرض المقيمين (الاسم، الوظيفة، القسم، العنوان، رقم البطاقة، الشركة) مع أسِرّة خالية للتوقيع"
                 : "Per-room roster of residents (name, job, department, address, national ID, company) with blank beds for sign-in"}
             </p>
           </div>

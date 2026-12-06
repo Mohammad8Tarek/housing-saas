@@ -81,14 +81,14 @@ export function CrossPropertyConfirmDialog({
               </Badge>
             </div>
 
-            {/* تنبيه إذا كان ساكناً في الفندق القديم */}
+            {/* تنبيه إذا كان مقيماً في الفندق القديم */}
             {(selectedProfile as any).accommodationRoom && (
               <div className="p-3 rounded-lg border-2 border-amber-500/60 bg-amber-100/90 dark:bg-amber-900/60 text-amber-950 dark:text-amber-100 flex items-start gap-2.5 shadow-2xs">
                 <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
                 <div className="text-xs space-y-0.5">
                   <p className="font-bold">
                     {ar
-                      ? `تنبيه: الموظف ساكن حالياً في ${selectedProfile.propertyName} - غرفة رقم ${(selectedProfile as any).accommodationRoom}${(selectedProfile as any).accommodationBed ? ` (سرير ${(selectedProfile as any).accommodationBed})` : ""}!`
+                      ? `تنبيه: الموظف مقيم حالياً في ${selectedProfile.propertyName} - غرفة رقم ${(selectedProfile as any).accommodationRoom}${(selectedProfile as any).accommodationBed ? ` (سرير ${(selectedProfile as any).accommodationBed})` : ""}!`
                       : `Notice: Resident is currently housed in ${selectedProfile.propertyName} - Room ${(selectedProfile as any).accommodationRoom}${(selectedProfile as any).accommodationBed ? ` (Bed ${(selectedProfile as any).accommodationBed})` : ""}!`}
                   </p>
                   <p className="text-muted-foreground dark:text-amber-200/90 leading-relaxed">
