@@ -514,6 +514,11 @@ export default function DeskListScreen({
               : optLabel(f, v),
       });
     }
+    if (out.length === 0)
+      out.push({
+        label: ar ? "\u0627\u0644\u0642\u0627\u0626\u0645\u0629" : "List",
+        value: ar ? config.title.ar : config.title.en,
+      });
     return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [applied, data, ar, config]);
