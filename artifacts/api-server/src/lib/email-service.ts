@@ -164,7 +164,12 @@ async function sendViaMailjetApi(
   });
   const text = await res.text();
   if (!res.ok) {
-    throw new Error(`Mailjet API ${res.status}: ${text.slice(0, 300)}`);
+    const err: any = new Error(`Mailjet API ${res.status}: ${text.slice(0, 300)}`);
+    // 4xx means Mailjet understood us and said no (bad key, unverified sender,
+    // rejected recipient). Retrying cannot fix that, and the retry budget would
+    // outlive the UI's abort, so surface the real message immediately.
+    err.retryable = res.status === 429 || res.status >= 500;
+    throw err;
   }
 
   let parsed: any = null;
@@ -176,9 +181,11 @@ async function sendViaMailjetApi(
   const first = parsed?.Messages?.[0];
   const status = String(first?.Status ?? "");
   if (status && status.toLowerCase() !== "success") {
-    throw new Error(
+    const err: any = new Error(
       `Mailjet rejected the message: ${JSON.stringify(first?.Errors ?? first).slice(0, 300)}`,
     );
+    err.retryable = false;
+    throw err;
   }
   const accepted: string[] = (first?.To ?? [])
     .map((t: any) => String(t?.Email ?? ""))
@@ -218,6 +225,9 @@ export async function createTransporter(config?: SmtpConfig) {
       );
     }
     return {
+      // Marks the HTTPS path so the retry layer uses a budget that fits inside
+      // the web client's 30s abort.
+      httpApi: true,
       sendMail: (msg: any) => sendViaMailjetApi(apiKey, secretKey, msg),
       verify: async () => {
         const auth = Buffer.from(`${apiKey}:${secretKey}`).toString("base64");
@@ -326,9 +336,13 @@ export async function sendMailWithRetry(
     label?: string;
   } = {},
 ): Promise<any> {
-  const attempts = Math.max(1, options.attempts ?? 3);
-  const baseDelayMs = options.baseDelayMs ?? 15_000;
-  const timeoutMs = options.timeoutMs ?? 15_000;
+  // The HTTPS API path answers (or fails) in about a second, so it gets a
+  // budget that fits inside the web client's 30s abort: 2 x 12s + 2s backoff.
+  // SMTP keeps its original, more patient numbers.
+  const isHttpApi = Boolean((transporter as any)?.httpApi);
+  const attempts = Math.max(1, options.attempts ?? (isHttpApi ? 2 : 3));
+  const baseDelayMs = options.baseDelayMs ?? (isHttpApi ? 2_000 : 15_000);
+  const timeoutMs = options.timeoutMs ?? (isHttpApi ? 12_000 : 15_000);
   const label = options.label ?? "email";
   let lastErr: unknown;
   for (let attempt = 1; attempt <= attempts; attempt++) {
@@ -338,6 +352,9 @@ export async function sendMailWithRetry(
       return await sendMailWithTimeout(transporter, message, timeoutMs);
     } catch (err: any) {
       lastErr = err;
+      // A permanent failure (e.g. Mailjet 4xx) is not worth another attempt;
+      // rethrow now so the caller can show the provider's real message.
+      if (err?.retryable === false) throw err;
       if (attempt < attempts) {
         const delay = baseDelayMs * Math.pow(2, attempt - 1);
         logger.warn(
