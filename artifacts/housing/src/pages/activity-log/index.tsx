@@ -1223,7 +1223,14 @@ export default function ActivityLog() {
                                 )}
                               </div>
                               <span className="text-xs text-muted-foreground font-mono">
-                                {formatDateTime(selectedLog.timestamp, "-")}
+                                {(() => {
+                                  const t = (selectedLog as any).timestamp
+                                    ? new Date((selectedLog as any).timestamp)
+                                    : null;
+                                  return t && !isNaN(t.getTime())
+                                    ? format(t, "dd/MM/yyyy HH:mm:ss")
+                                    : "-";
+                                })()}
                               </span>
                             </div>
                             <DialogTitle className="text-lg font-bold mt-2">
