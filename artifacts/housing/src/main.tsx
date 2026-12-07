@@ -39,5 +39,8 @@ window.addEventListener("vite:preloadError", (event) => {
   }
 });
 
+import { inject as injectAnalytics } from "@vercel/analytics";
+injectAnalytics();
+
 createRoot(document.getElementById("root")!).render(<App />);
 registerServiceWorker();

@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLocation } from "wouter";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -21,7 +21,17 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Clock, Globe, KeyRound, Eye, EyeOff, ShieldCheck } from "lucide-react";
+import {
+  AlertCircle,
+  Check,
+  Clock,
+  Globe,
+  KeyRound,
+  Eye,
+  EyeOff,
+  Lock,
+  ShieldCheck,
+} from "lucide-react";
 import { toast } from "sonner";
 import { Loader } from "@/components/ui/loader";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -45,6 +55,7 @@ export default function Login() {
     count: number;
     max: number;
   } | null>(null);
+  const [loginError, setLoginError] = useState<string | null>(null);
   const [forgotPasswordOpen, setForgotPasswordOpen] = useState(false);
   // Second login step (two-step verification): the password was right and
   // the server is waiting for the authenticator code.
@@ -186,21 +197,20 @@ export default function Login() {
       // anyone whether a username exists.
       setLockoutMsg(null);
       setRemainingAttempts(null);
-      toast.error(isAr ? "فشل تسجيل الدخول" : "Login Failed", {
-        description: isAr
-          ? "اسم المستخدم أو كلمة المرور غير صحيحة. الحساب يُقفل مؤقتاً بعد عدة محاولات خاطئة."
+      setLoginError(
+        isAr
+          ? "اسم المستخدم أو كلمة المرور غير صحيحة. يُقفل الحساب مؤقتاً بعد عدة محاولات خاطئة."
           : "Wrong username or password. The account is locked for a while after several failed attempts.",
-      });
+      );
     } else {
       setLockoutMsg(null);
       setRemainingAttempts(null);
-      toast.error(isAr ? "فشل تسجيل الدخول" : "Login Failed", {
-        description:
-          errMsg ||
+      setLoginError(
+        errMsg ||
           (isAr
             ? "بيانات الاعتماد غير صحيحة، يرجى المحاولة مرة أخرى."
             : "Invalid credentials, please try again."),
-      });
+      );
     }
   }
 
@@ -238,20 +248,40 @@ export default function Login() {
   };
 
   const onSubmit = (values: z.infer<typeof loginSchema>) => {
+    setLoginError(null);
     loginMutation.mutate({ data: values });
   };
 
+  const serif =
+    "'Iowan Old Style','Palatino Linotype',Palatino,Georgia,'Times New Roman',serif";
+  const supportEmail = "bedopss.app@gmail.com";
+
+  const highlights = isAr
+    ? [
+        "التسكين والإشغال لحظة بلحظة",
+        "الصيانة والنظافة من طلب واحد إلى إغلاقه",
+        "تقارير موحدة لكل العقارات",
+      ]
+    : [
+        "Assignments and occupancy, live",
+        "Maintenance and housekeeping, request to close",
+        "One set of reports across every property",
+      ];
+
+  const fieldClass =
+    "h-[50px] rounded-[10px] border-[#DDD6C8] bg-white text-[15.5px] placeholder:text-[#9AA5B1] focus-visible:border-[#0F2A44] focus-visible:ring-[#d4b060]/30";
+
   return (
     <div
-      className="min-h-[100dvh] flex bg-[#F6F3ED] selection:bg-primary/20"
+      className="flex min-h-[100dvh] flex-col bg-[#F6F3ED] selection:bg-primary/20 lg:flex-row"
       dir={dir}
     >
-      {/* ---------- brand panel ---------- */}
-      <div
-        className="relative hidden w-[46%] flex-col overflow-hidden text-white lg:flex"
+      {/* ---------- brand panel (desktop) ---------- */}
+      <aside
+        className="relative hidden w-[46%] max-w-[760px] flex-col overflow-hidden text-white lg:flex"
         style={{
           backgroundImage:
-            "radial-gradient(120% 78% at 6% 108%, rgba(224,192,112,0.22) 0%, rgba(224,192,112,0) 58%), radial-gradient(90% 70% at 94% -12%, rgba(255,255,255,0.10) 0%, rgba(255,255,255,0) 62%), linear-gradient(158deg, #14385A 0%, #0F2A44 44%, #071829 100%)",
+            "radial-gradient(120% 78% at 6% 108%, rgba(224,192,112,0.20) 0%, rgba(224,192,112,0) 58%), radial-gradient(90% 70% at 94% -12%, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0) 62%), linear-gradient(158deg, #14385A 0%, #0F2A44 44%, #071829 100%)",
         }}
       >
         <div
@@ -259,9 +289,8 @@ export default function Login() {
           className="pointer-events-none absolute inset-0"
           style={{
             backgroundImage:
-              "linear-gradient(90deg, rgba(255,255,255,0.055) 1px, transparent 1px)",
+              "linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px)",
             backgroundSize: "78px 100%",
-            opacity: 0.75,
           }}
         />
         <div
@@ -270,370 +299,434 @@ export default function Login() {
           style={{
             insetInlineEnd: 0,
             backgroundImage:
-              "linear-gradient(180deg, rgba(224,192,112,0) 0%, rgba(224,192,112,0.55) 28%, rgba(224,192,112,0.14) 72%, rgba(224,192,112,0) 100%)",
+              "linear-gradient(180deg, rgba(224,192,112,0) 0%, rgba(224,192,112,0.5) 28%, rgba(224,192,112,0.12) 72%, rgba(224,192,112,0) 100%)",
           }}
         />
 
-        <div className="relative z-10 flex h-full flex-col justify-between px-[54px] pb-10 pt-[52px]">
-          <div>
-            <div className="flex items-center gap-[18px]">
-              <img
-                src="/brand/bedops-mark-ivory.svg"
-                alt=""
-                aria-hidden="true"
-                className="h-[56px] w-[56px] shrink-0"
-              />
+        <div className="relative z-10 flex h-full flex-col justify-between px-14 pb-10 pt-14 xl:px-16">
+          <div className="flex items-center gap-4">
+            <img
+              src="/brand/bedops-mark-ivory.svg"
+              alt=""
+              aria-hidden="true"
+              className="h-[52px] w-[52px] shrink-0"
+            />
+            <div>
               <span
-                className="font-bold leading-none"
+                className="block font-bold leading-none"
                 style={{
-                  fontFamily:
-                    "'Iowan Old Style','Palatino Linotype',Palatino,Georgia,'Times New Roman',serif",
-                  fontSize: "clamp(38px, 4vw, 58px)",
-                  letterSpacing: "-0.035em",
+                  fontFamily: serif,
+                  fontSize: 40,
+                  letterSpacing: "-0.03em",
                 }}
+                dir="ltr"
               >
                 Bed<span className="text-[#E0C070]">Ops</span>
               </span>
+              <span
+                className="mt-2 block font-semibold uppercase text-[#E0C070]/90"
+                style={{
+                  fontSize: isAr ? 13 : 10.5,
+                  letterSpacing: isAr ? 0 : "0.24em",
+                }}
+              >
+                {isAr ? "إدارة الإقامة" : "Accommodation Management"}
+              </span>
             </div>
+          </div>
 
-            <span
-              className="mb-[15px] mt-6 block h-px w-16"
+          <div>
+            <h1
+              className="max-w-[16ch] text-white"
               style={{
-                background:
-                  "linear-gradient(90deg, #d4b060 0%, rgba(212,176,96,0) 100%)",
+                fontFamily: isAr ? "inherit" : serif,
+                fontSize: isAr ? 42 : 46,
+                fontWeight: isAr ? 700 : 500,
+                lineHeight: isAr ? 1.35 : 1.12,
+                letterSpacing: isAr ? 0 : "-0.02em",
               }}
-            />
+            >
+              {isAr
+                ? "كل عقاراتك، في شاشة واحدة."
+                : "Every property, one calm screen."}
+            </h1>
+            <p className="mt-5 max-w-[40ch] text-[16px] leading-[1.75] text-white/70">
+              {isAr
+                ? "منصة لإدارة السكن: التسكين والإشغال والصيانة والتقارير، بدون جداول متفرقة."
+                : "Run assignments, occupancy, maintenance and reporting from one place, without the scattered spreadsheets."}
+            </p>
+            <ul className="mt-8 space-y-3.5">
+              {highlights.map((item) => (
+                <li
+                  key={item}
+                  className="flex items-center gap-3 text-[14.5px] text-white/85"
+                >
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-[#E0C070]/50 bg-[#E0C070]/10">
+                    <Check className="h-3.5 w-3.5 text-[#E0C070]" />
+                  </span>
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
 
+          <p className="text-[12.5px] text-white/45">
+            &copy; {new Date().getFullYear()} BedOps
+          </p>
+        </div>
+      </aside>
+
+      {/* ---------- mobile header ---------- */}
+      <header className="flex items-center justify-between gap-3 px-5 pb-1 pt-5 sm:px-8 lg:hidden">
+        <div className="flex items-center gap-3">
+          <img
+            src="/brand/bedops-mark-navy.svg"
+            alt=""
+            aria-hidden="true"
+            className="h-10 w-10 shrink-0"
+          />
+          <div>
             <p
-              className="font-semibold uppercase text-[#E0C070]/90"
+              className="font-bold leading-none text-[#0F2A44]"
+              style={{ fontFamily: serif, fontSize: 26, letterSpacing: "-0.03em" }}
+              dir="ltr"
+            >
+              Bed<span className="text-[#A98E4F]">Ops</span>
+            </p>
+            <p
+              className="mt-1 font-semibold uppercase text-[#6C7887]"
               style={{
-                fontSize: isAr ? 13 : 11,
-                letterSpacing: isAr ? 0 : "0.26em",
+                fontSize: isAr ? 11 : 9.5,
+                letterSpacing: isAr ? 0 : "0.2em",
               }}
             >
               {isAr ? "إدارة الإقامة" : "Accommodation Management"}
             </p>
           </div>
-
-          <p className="max-w-[34ch] text-[15.5px] leading-[1.75] text-white/[0.66]">
-            {isAr
-              ? "مكان واحد لإدارة الإقامة: التسكين، الإشغال، الصيانة، والتقارير في كل العقارات."
-              : "One place for accommodation: assignments, occupancy, maintenance, and reporting across every property."}
-          </p>
-
-          <p className="text-[12.5px] text-white/[0.42]">
-            &copy; {new Date().getFullYear()} BedOps
-          </p>
         </div>
-      </div>
+        <button
+          type="button"
+          onClick={() => setLanguage(isAr ? "en" : "ar")}
+          aria-label={isAr ? "Switch to English" : "التبديل إلى العربية"}
+          className="inline-flex h-10 items-center gap-2 rounded-full border border-[#DDD6C8] bg-white px-4 text-[13px] font-semibold text-[#3C4A5A]"
+        >
+          <Globe className="h-4 w-4 text-[#A98E4F]" />
+          {isAr ? "English" : "العربية"}
+        </button>
+      </header>
 
       {/* ---------- form side ---------- */}
-      <div
-        className="relative flex flex-1 items-center justify-center p-5 sm:p-8 lg:p-12"
+      <main
+        className="relative flex flex-1 flex-col"
         style={{
           background:
             "radial-gradient(85% 55% at 50% 0%, #FFFFFF 0%, #F6F3ED 72%)",
         }}
       >
-        <div className="w-full max-w-[404px]">
-          <div className="mb-3 flex justify-end">
-            <button
-              type="button"
-              onClick={() => setLanguage(isAr ? "en" : "ar")}
-              aria-label={isAr ? "Switch to English" : "التبديل إلى العربية"}
-              className="inline-flex h-[34px] items-center gap-2 rounded-full border border-[#E5DFD3] bg-white/75 px-3.5 text-[12.5px] font-semibold text-[#3C4A5A] transition-colors hover:border-[#C9BFAA] hover:bg-white"
-            >
-              <Globe className="h-4 w-4 text-[#A98E4F]" />
-              {isAr ? "English" : "العربية"}
-            </button>
-          </div>
+        <div className="hidden justify-end px-10 pt-8 lg:flex">
+          <button
+            type="button"
+            onClick={() => setLanguage(isAr ? "en" : "ar")}
+            aria-label={isAr ? "Switch to English" : "التبديل إلى العربية"}
+            className="inline-flex h-[38px] items-center gap-2 rounded-full border border-[#E5DFD3] bg-white/80 px-4 text-[13px] font-semibold text-[#3C4A5A] transition-colors hover:border-[#C9BFAA] hover:bg-white"
+          >
+            <Globe className="h-4 w-4 text-[#A98E4F]" />
+            {isAr ? "English" : "العربية"}
+          </button>
+        </div>
 
-          <div className="mb-5 flex items-center gap-3 lg:hidden">
-            <img
-              src="/brand/bedops-mark-navy.svg"
-              alt=""
-              aria-hidden="true"
-              className="h-[42px] w-[42px] shrink-0"
-            />
-            <div>
-              <p
-                className="font-bold leading-none text-[#0F2A44]"
+        <div className="flex flex-1 items-center justify-center px-5 py-6 sm:px-8 lg:px-12">
+          <div className="w-full max-w-[420px]">
+            <p
+              className="mb-5 px-1 text-[15px] leading-[1.7] text-[#55636F] lg:hidden"
+            >
+              {isAr
+                ? "كل عقاراتك، في شاشة واحدة: التسكين والصيانة والتقارير."
+                : "Every property, one calm screen: assignments, maintenance and reports."}
+            </p>
+
+            <div
+              className="animate-in fade-in rounded-[18px] border border-[#EAE4D8] bg-white px-6 pb-6 pt-7 duration-500 sm:px-8 sm:pb-8 sm:pt-9"
+              style={{
+                boxShadow:
+                  "0 28px 64px -34px rgba(15,42,68,0.40), 0 2px 6px -3px rgba(15,42,68,0.08)",
+              }}
+            >
+              <h2
+                className="text-[#0F2A44]"
                 style={{
-                  fontFamily:
-                    "'Iowan Old Style','Palatino Linotype',Palatino,Georgia,'Times New Roman',serif",
-                  fontSize: 27,
-                  letterSpacing: "-0.03em",
+                  fontFamily: isAr ? "inherit" : serif,
+                  fontSize: isAr ? 26 : 30,
+                  fontWeight: isAr ? 700 : 500,
+                  letterSpacing: isAr ? 0 : "-0.012em",
+                  lineHeight: 1.25,
                 }}
               >
-                Bed<span className="text-[#A98E4F]">Ops</span>
+                {isAr ? "تسجيل الدخول" : "Sign in"}
+              </h2>
+              <p className="mb-6 mt-2 text-[14.5px] leading-[1.6] text-[#6C7887]">
+                {isAr
+                  ? "ادخل بحسابك للوصول إلى لوحة التحكم."
+                  : "Use your account to open your dashboard."}
               </p>
-              <p
-                className="mt-1 font-semibold uppercase text-[#6C7887]"
-                style={{
-                  fontSize: isAr ? 11 : 9.5,
-                  letterSpacing: isAr ? 0 : "0.2em",
-                }}
-              >
-                {isAr ? "إدارة الإقامة" : "Accommodation Management"}
+
+              <div aria-live="polite">
+                {logoutMsg && (
+                  <Alert
+                    variant="destructive"
+                    className="mb-4 flex items-start gap-2 rounded-[10px]"
+                  >
+                    <Clock className="mt-0.5 h-4 w-4 shrink-0" />
+                    <AlertDescription>{logoutMsg}</AlertDescription>
+                  </Alert>
+                )}
+
+                {lockoutMsg && (
+                  <Alert
+                    variant="destructive"
+                    className="mb-4 rounded-[10px] border-red-300 bg-red-50"
+                  >
+                    <AlertDescription className="text-sm font-medium">
+                      {lockoutMsg.message}
+                    </AlertDescription>
+                  </Alert>
+                )}
+
+                {loginError && !lockoutMsg && (
+                  <div
+                    role="alert"
+                    className="mb-4 flex items-start gap-2.5 rounded-[10px] border border-red-200 bg-red-50 px-3.5 py-3 text-[13.5px] leading-[1.6] text-red-800"
+                  >
+                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
+                    <span>{loginError}</span>
+                  </div>
+                )}
+
+                {remainingAttempts && (
+                  <Alert className="mb-4 rounded-[10px] border-amber-300 bg-amber-50 text-amber-800">
+                    <AlertDescription className="text-sm font-medium">
+                      {isAr
+                        ? `متبقي ${remainingAttempts.count} من أصل ${remainingAttempts.max} محاولات قبل قفل الحساب`
+                        : `${remainingAttempts.count} of ${remainingAttempts.max} attempts remaining before account lockout`}
+                    </AlertDescription>
+                  </Alert>
+                )}
+              </div>
+
+              {mfaStep ? (
+                <div className="space-y-5">
+                  <div className="flex items-start gap-3 rounded-[10px] border border-[#E5DFD3] bg-[#F8F5EF] p-4">
+                    <ShieldCheck className="h-6 w-6 shrink-0 text-[#0F2A44]" />
+                    <div className="text-sm">
+                      <div className="font-bold text-[#0F2A44]">
+                        {isAr ? "التحقق بخطوتين" : "Two-step verification"}
+                      </div>
+                      <div className="mt-1 leading-[1.7] text-[#6C7887]">
+                        {isAr
+                          ? "اكتب الكود المكوّن من 6 أرقام من تطبيق المصادقة على موبايلك. لو الموبايل مش معاك اكتب كود من أكواد الاسترجاع."
+                          : "Enter the 6-digit code from the authenticator app on your phone. Without your phone, enter one of your recovery codes."}
+                      </div>
+                    </div>
+                  </div>
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      verifyMfa();
+                    }}
+                    className="space-y-4"
+                  >
+                    <Input
+                      autoFocus
+                      dir="ltr"
+                      inputMode="text"
+                      autoComplete="one-time-code"
+                      maxLength={20}
+                      placeholder="123456"
+                      value={mfaCode}
+                      onChange={(e) => setMfaCode(e.target.value)}
+                      className="h-12 rounded-[10px] border-[#E5DFD3] bg-white text-center font-mono text-xl tracking-[0.4em] focus-visible:border-[#0F2A44] focus-visible:ring-[#d4b060]/30"
+                      aria-label={isAr ? "كود التحقق" : "Verification code"}
+                    />
+                    <Button
+                      type="submit"
+                      className="h-[50px] w-full rounded-[10px] bg-[#0F2A44] text-[15.5px] font-semibold text-white hover:bg-[#0B2137]"
+                      disabled={mfaBusy || mfaCode.trim().length < 6}
+                    >
+                      {mfaBusy ? <Loader /> : isAr ? "تأكيد" : "Verify"}
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      className="w-full text-[#3C4A5A] hover:bg-[#F4F1EA] hover:text-[#0F2A44]"
+                      onClick={() => setMfaStep(null)}
+                    >
+                      {isAr ? "رجوع" : "Back"}
+                    </Button>
+                  </form>
+                </div>
+              ) : (
+                <Form {...form}>
+                  <form
+                    method="post"
+                    autoComplete="on"
+                    onSubmit={form.handleSubmit(onSubmit)}
+                    className="space-y-4"
+                    noValidate
+                  >
+                    <FormField
+                      control={form.control}
+                      name="username"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="mb-2 text-[13.5px] font-semibold text-[#2F3E4E]">
+                            {isAr ? "اسم المستخدم" : "Username"}
+                          </FormLabel>
+                          <FormControl>
+                            <Input
+                              {...field}
+                              id="username"
+                              name="username"
+                              type="text"
+                              placeholder={
+                                isAr
+                                  ? "أدخل اسم المستخدم"
+                                  : "Enter your username"
+                              }
+                              autoComplete="username"
+                              autoFocus
+                              spellCheck={false}
+                              autoCapitalize="none"
+                              autoCorrect="off"
+                              disabled={loginMutation.isPending}
+                              className={`${fieldClass} px-3.5`}
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="password"
+                      render={({ field }) => (
+                        <FormItem>
+                          <div className="mb-2 flex items-baseline justify-between gap-3">
+                            <FormLabel className="text-[13.5px] font-semibold text-[#2F3E4E]">
+                              {isAr ? "كلمة المرور" : "Password"}
+                            </FormLabel>
+                            <button
+                              type="button"
+                              onClick={() => setForgotPasswordOpen(true)}
+                              className="text-[13px] font-semibold text-[#0F2A44] underline decoration-[#A98E4F]/50 underline-offset-4 transition-colors hover:text-[#8A7138]"
+                            >
+                              {isAr ? "نسيت كلمة المرور؟" : "Forgot password?"}
+                            </button>
+                          </div>
+                          <FormControl>
+                            <div className="relative">
+                              <KeyRound className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#97A3B0]" />
+                              <Input
+                                {...field}
+                                id="password"
+                                name="password"
+                                type={showPassword ? "text" : "password"}
+                                placeholder="••••••••"
+                                autoComplete="current-password"
+                                disabled={loginMutation.isPending}
+                                className={`${fieldClass} ps-10 pe-11`}
+                              />
+                              <button
+                                type="button"
+                                onClick={() => setShowPassword((v) => !v)}
+                                className="absolute end-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-[#7A8794] transition-colors hover:bg-[#F4F1EA] hover:text-[#0F2A44]"
+                                tabIndex={-1}
+                                aria-label={
+                                  showPassword
+                                    ? isAr
+                                      ? "إخفاء كلمة المرور"
+                                      : "Hide password"
+                                    : isAr
+                                      ? "إظهار كلمة المرور"
+                                      : "Show password"
+                                }
+                              >
+                                {showPassword ? (
+                                  <EyeOff className="h-4 w-4" />
+                                ) : (
+                                  <Eye className="h-4 w-4" />
+                                )}
+                              </button>
+                            </div>
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <label
+                      htmlFor="keep-logged"
+                      className="group flex cursor-pointer items-center gap-2.5 py-1"
+                    >
+                      <Checkbox
+                        checked={keepLoggedIn}
+                        onCheckedChange={(v) => setKeepLoggedIn(!!v)}
+                        id="keep-logged"
+                        className="h-[18px] w-[18px] rounded-[5px] border-[#C9C1B1] data-[state=checked]:border-[#0F2A44] data-[state=checked]:bg-[#0F2A44]"
+                      />
+                      <span className="select-none text-[14px] font-medium text-[#55636F] transition-colors group-hover:text-[#0F2A44]">
+                        {isAr ? "تذكرني على هذا الجهاز" : "Remember me on this device"}
+                      </span>
+                    </label>
+
+                    <Button
+                      type="submit"
+                      className="h-[52px] w-full rounded-[10px] bg-[#0F2A44] text-[16px] font-semibold text-white shadow-[0_12px_26px_-14px_rgba(15,42,68,0.65)] transition-colors hover:bg-[#0B2137] disabled:opacity-80"
+                      disabled={loginMutation.isPending}
+                    >
+                      {loginMutation.isPending ? (
+                        <span className="flex items-center gap-2">
+                          <Loader className="h-4 w-4" />
+                          {isAr ? "جاري الدخول..." : "Signing in..."}
+                        </span>
+                      ) : isAr ? (
+                        "تسجيل الدخول"
+                      ) : (
+                        "Sign in"
+                      )}
+                    </Button>
+                  </form>
+                </Form>
+              )}
+
+              <p className="mt-6 border-t border-[#EFEAE0] pt-5 text-center text-[13px] leading-[1.7] text-[#7B8793]">
+                {isAr
+                  ? "محتاج حساب؟ كلّم مسؤول BedOps."
+                  : "Need an account? Contact your BedOps administrator."}
               </p>
             </div>
           </div>
+        </div>
 
-          <div
-            className="animate-in fade-in rounded-[18px] border border-[#EDE8DE] bg-white px-6 pb-6 pt-7 duration-500 sm:px-8 sm:pb-7 sm:pt-[34px]"
-            style={{
-              boxShadow:
-                "0 28px 64px -34px rgba(15,42,68,0.42), 0 2px 6px -3px rgba(15,42,68,0.08)",
-            }}
-          >
-            {logoutMsg && (
-              <Alert
-                variant="destructive"
-                className="mb-4 flex items-start gap-2 rounded-[10px]"
-              >
-                <Clock className="mt-0.5 h-4 w-4 shrink-0" />
-                <AlertDescription>{logoutMsg}</AlertDescription>
-              </Alert>
-            )}
-
-            {lockoutMsg && (
-              <Alert
-                variant="destructive"
-                className="mb-4 rounded-[10px] border-red-300 bg-red-50"
-              >
-                <AlertDescription className="text-sm font-medium">
-                  {lockoutMsg.message}
-                </AlertDescription>
-              </Alert>
-            )}
-
-            {remainingAttempts && (
-              <Alert className="mb-4 rounded-[10px] border-amber-300 bg-amber-50 text-amber-800">
-                <AlertDescription className="text-sm font-medium">
-                  {isAr
-                    ? `متبقي ${remainingAttempts.count} من أصل ${remainingAttempts.max} محاولات قبل قفل الحساب`
-                    : `${remainingAttempts.count} of ${remainingAttempts.max} attempts remaining before account lockout`}
-                </AlertDescription>
-              </Alert>
-            )}
-
-            <h3
-              className="text-[#0F2A44]"
-              style={{
-                fontFamily: isAr
-                  ? "inherit"
-                  : "'Iowan Old Style','Palatino Linotype',Palatino,Georgia,'Times New Roman',serif",
-                fontSize: isAr ? 25 : 29,
-                fontWeight: isAr ? 700 : 500,
-                letterSpacing: isAr ? 0 : "-0.012em",
-                lineHeight: 1.2,
-              }}
+        <footer className="px-5 pb-6 pt-2 text-center text-[12.5px] leading-[1.8] text-[#7B8793] sm:px-8">
+          <p>
+            {isAr ? "تحتاج مساعدة؟ راسل الدعم: " : "Need help? Email support: "}
+            <a
+              href={`mailto:${supportEmail}`}
+              dir="ltr"
+              className="font-semibold text-[#0F2A44] underline decoration-[#A98E4F]/50 underline-offset-4 hover:text-[#8A7138]"
             >
-              {isAr ? "مرحباً بعودتك" : "Welcome back"}
-            </h3>
-            <p className="mb-[26px] mt-[7px] text-[14.5px] leading-[1.55] text-[#6C7887]">
-              {isAr
-                ? "يرجى إدخال بيانات الدخول للمتابعة"
-                : "Please enter your details to sign in"}
-            </p>
-
-            {mfaStep ? (
-              <div className="space-y-5">
-                <div className="flex items-start gap-3 rounded-[10px] border border-[#E5DFD3] bg-[#F8F5EF] p-4">
-                  <ShieldCheck className="h-6 w-6 shrink-0 text-[#0F2A44]" />
-                  <div className="text-sm">
-                    <div className="font-bold text-[#0F2A44]">
-                      {isAr ? "التحقق بخطوتين" : "Two-step verification"}
-                    </div>
-                    <div className="mt-1 leading-[1.7] text-[#6C7887]">
-                      {isAr
-                        ? "اكتب الكود المكوّن من 6 أرقام من تطبيق المصادقة على موبايلك. لو الموبايل مش معاك اكتب كود من أكواد الاسترجاع."
-                        : "Enter the 6-digit code from the authenticator app on your phone. Without your phone, enter one of your recovery codes."}
-                    </div>
-                  </div>
-                </div>
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    verifyMfa();
-                  }}
-                  className="space-y-4"
-                >
-                  <Input
-                    autoFocus
-                    dir="ltr"
-                    inputMode="text"
-                    autoComplete="one-time-code"
-                    maxLength={20}
-                    placeholder="123456"
-                    value={mfaCode}
-                    onChange={(e) => setMfaCode(e.target.value)}
-                    className="h-12 rounded-[10px] border-[#E5DFD3] bg-white text-center font-mono text-xl tracking-[0.4em] focus-visible:border-[#0F2A44] focus-visible:ring-[#d4b060]/30"
-                    aria-label={isAr ? "كود التحقق" : "Verification code"}
-                  />
-                  <Button
-                    type="submit"
-                    className="h-[50px] w-full rounded-[10px] bg-[#0F2A44] text-[15.5px] font-semibold text-white hover:bg-[#0B2137]"
-                    disabled={mfaBusy || mfaCode.trim().length < 6}
-                  >
-                    {mfaBusy ? <Loader /> : isAr ? "تأكيد" : "Verify"}
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    className="w-full text-[#3C4A5A] hover:bg-[#F4F1EA] hover:text-[#0F2A44]"
-                    onClick={() => setMfaStep(null)}
-                  >
-                    {isAr ? "رجوع" : "Back"}
-                  </Button>
-                </form>
-              </div>
-            ) : (
-              <Form {...form}>
-                <form
-                  method="post"
-                  autoComplete="on"
-                  onSubmit={form.handleSubmit(onSubmit)}
-                  className="space-y-4"
-                >
-                  <FormField
-                    control={form.control}
-                    name="username"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="mb-2 text-[13px] font-semibold text-[#3C4A5A]">
-                          {isAr ? "اسم المستخدم" : "Username"}
-                        </FormLabel>
-                        <FormControl>
-                          <Input
-                            {...field}
-                            id="username"
-                            name="username"
-                            type="text"
-                            placeholder={
-                              isAr ? "أدخل اسم المستخدم" : "Enter your username"
-                            }
-                            autoComplete="username"
-                            autoFocus
-                            spellCheck={false}
-                            autoCapitalize="none"
-                            autoCorrect="off"
-                            className="h-[50px] rounded-[10px] border-[#E5DFD3] bg-white px-3.5 text-[15.5px] placeholder:text-[#A7B1BC] focus-visible:border-[#0F2A44] focus-visible:ring-[#d4b060]/25"
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="password"
-                    render={({ field }) => (
-                      <FormItem>
-                        <div className="mb-2 flex items-baseline justify-between gap-3">
-                          <FormLabel className="text-[13px] font-semibold text-[#3C4A5A]">
-                            {isAr ? "كلمة المرور" : "Password"}
-                          </FormLabel>
-                          <button
-                            type="button"
-                            onClick={() => setForgotPasswordOpen(true)}
-                            className="border-b border-[#A98E4F]/45 pb-px text-[12.5px] font-semibold text-[#0F2A44] transition-colors hover:border-[#A98E4F] hover:text-[#A98E4F]"
-                          >
-                            {isAr ? "نسيت كلمة المرور؟" : "Forgot password?"}
-                          </button>
-                        </div>
-                        <FormControl>
-                          <div className="relative">
-                            <KeyRound
-                              className={`absolute ${isAr ? "right-3" : "left-3"} top-1/2 h-4 w-4 -translate-y-1/2 text-[#97A3B0]`}
-                            />
-                            <Input
-                              {...field}
-                              id="password"
-                              name="password"
-                              type={showPassword ? "text" : "password"}
-                              placeholder="••••••••"
-                              autoComplete="current-password"
-                              className="h-[50px] rounded-[10px] border-[#E5DFD3] bg-white px-10 text-[15.5px] placeholder:text-[#A7B1BC] focus-visible:border-[#0F2A44] focus-visible:ring-[#d4b060]/25"
-                            />
-                            <button
-                              type="button"
-                              onClick={() => setShowPassword((v) => !v)}
-                              className={`absolute ${isAr ? "left-3" : "right-3"} top-1/2 -translate-y-1/2 rounded-md p-1 text-[#7A8794] transition-colors hover:bg-[#F4F1EA] hover:text-[#0F2A44]`}
-                              tabIndex={-1}
-                              aria-label={
-                                showPassword
-                                  ? isAr
-                                    ? "إخفاء كلمة المرور"
-                                    : "Hide password"
-                                  : isAr
-                                    ? "إظهار كلمة المرور"
-                                    : "Show password"
-                              }
-                            >
-                              {showPassword ? (
-                                <EyeOff className="h-4 w-4" />
-                              ) : (
-                                <Eye className="h-4 w-4" />
-                              )}
-                            </button>
-                          </div>
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <label
-                    htmlFor="keep-logged"
-                    className="group flex cursor-pointer items-center gap-2.5 pb-1"
-                  >
-                    <Checkbox
-                      checked={keepLoggedIn}
-                      onCheckedChange={(v) => setKeepLoggedIn(!!v)}
-                      id="keep-logged"
-                      className="h-[17px] w-[17px] rounded-[5px] border-[#C9C1B1] data-[state=checked]:border-[#0F2A44] data-[state=checked]:bg-[#0F2A44]"
-                    />
-                    <span className="select-none text-[13.5px] font-medium text-[#55636F] transition-colors group-hover:text-[#0F2A44]">
-                      {isAr ? "تذكرني" : "Remember me"}
-                    </span>
-                  </label>
-
-                  <Button
-                    type="submit"
-                    className="h-[50px] w-full rounded-[10px] bg-[#0F2A44] text-[15.5px] font-semibold text-white shadow-[0_12px_26px_-14px_rgba(15,42,68,0.65)] transition-colors hover:bg-[#0B2137]"
-                    disabled={loginMutation.isPending}
-                  >
-                    {loginMutation.isPending ? (
-                      <span className="flex items-center">
-                        <Loader
-                          className={isAr ? "ml-2 h-4 w-4" : "mr-2 h-4 w-4"}
-                        />
-                        {isAr ? "جاري الدخول..." : "Signing in..."}
-                      </span>
-                    ) : isAr ? (
-                      "تسجيل الدخول"
-                    ) : (
-                      "Sign In"
-                    )}
-                  </Button>
-                </form>
-              </Form>
-            )}
-
-            <p className="mt-[26px] border-t border-[#EFEAE0] pt-5 text-center text-[12.5px] leading-[1.6] text-[#8B96A1]">
-              {isAr
-                ? "محتاج حساب؟ كلّم مسؤول السكن."
-                : "Need an account? Contact your housing administrator."}
-            </p>
-          </div>
-
-          <p className="mt-[22px] text-center text-[11.5px] text-[#A6AFB8] lg:hidden">
+              {supportEmail}
+            </a>
+          </p>
+          <p className="mt-1 flex items-center justify-center gap-1.5 text-[#97A3B0]">
+            <Lock className="h-3 w-3" />
+            {isAr ? "اتصال مشفّر" : "Encrypted connection"}
+            <span aria-hidden="true">·</span>
             &copy; {new Date().getFullYear()} BedOps
           </p>
-        </div>
-      </div>
+        </footer>
+      </main>
 
       <ForgotPasswordModal
         open={forgotPasswordOpen}
