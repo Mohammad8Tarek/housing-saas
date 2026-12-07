@@ -12,6 +12,40 @@ export function getClientIp(req: Request): string {
   return req.ip ?? req.socket?.remoteAddress ?? "unknown";
 }
 
+/**
+ * Best-effort record id for the row this request acted on.
+ * Route handlers that do not pass entityId explicitly still get a usable id,
+ * so the audit log can be filtered by record.
+ */
+function deriveEntityIdFromRequest(req?: Request): number | undefined {
+  if (!req) return undefined;
+  const params = (req.params ?? {}) as Record<string, unknown>;
+  const ordered = [
+    "id",
+    "profileId",
+    "reservationId",
+    "assignmentId",
+    "roomId",
+    "userId",
+    "buildingId",
+    "floorId",
+    "keyId",
+    "documentId",
+  ];
+  for (const key of ordered) {
+    const value = Number(params[key]);
+    if (Number.isFinite(value) && value > 0) return value;
+  }
+  const path = (req.originalUrl || req.path || "").split("?")[0];
+  const segments = path.split("/").filter(Boolean).reverse();
+  for (const segment of segments) {
+    if (!/^\d{1,10}$/.test(segment)) continue;
+    const value = Number(segment);
+    if (value > 0) return value;
+  }
+  return undefined;
+}
+
 export interface ActivityLogOptions {
   req?: Request;
   propertyId?: number | null;
@@ -86,6 +120,20 @@ async function writeLogToDb(
  * Extracts and prepares raw log record synchronously from express request context
  * so that request termination doesn't discard IP, headers, or body.
  */
+function resolveEntityId(
+  explicit: number | null | undefined,
+  req?: Request,
+): number | undefined {
+  const candidate = explicit != null ? Number(explicit) : undefined;
+  const resolved =
+    candidate != null && Number.isFinite(candidate) && candidate > 0
+      ? candidate
+      : deriveEntityIdFromRequest(req);
+  if (resolved == null) return undefined;
+  if (resolved > 2147483647 || resolved < -2147483648) return undefined;
+  return resolved;
+}
+
 function prepareLogRecord(opts: ActivityLogOptions): {
   logRecord: PreparedLogRecord;
   targetPropertyId: number | null;
@@ -128,12 +176,7 @@ function prepareLogRecord(opts: ActivityLogOptions): {
     module: opts.module ?? "system",
     severity: opts.severity ?? "info",
     entityType: opts.entityType ?? undefined,
-    entityId:
-      opts.entityId != null &&
-      opts.entityId <= 2147483647 &&
-      opts.entityId >= -2147483648
-        ? Number(opts.entityId)
-        : undefined,
+    entityId: resolveEntityId(opts.entityId, opts.req),
     ipAddress: ip,
     userAgent: ua ?? undefined,
     details: detailsValue ?? undefined,

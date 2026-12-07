@@ -98,6 +98,61 @@ function inferModule(path: string): string {
   return "system";
 }
 
+const RESOURCE_LABELS: Array<[RegExp, string]> = [
+  [/assignments|in-house/, "assignment"],
+  [/hosting-requests/, "hosting request"],
+  [/reservations/, "reservation"],
+  [/profiles|employees/, "profile"],
+  [/room-keys|smart-locks|\/keys/, "room key"],
+  [/rooms/, "room"],
+  [/buildings/, "building"],
+  [/floors/, "floor"],
+  [/housekeeping/, "housekeeping task"],
+  [/maintenance/, "maintenance request"],
+  [/workers/, "worker"],
+  [/users/, "user"],
+  [/lookup-values/, "lookup value"],
+  [/properties/, "property"],
+  [/documents/, "document"],
+  [/evaluations/, "evaluation"],
+  [/surveys/, "survey"],
+  [/inventory/, "inventory item"],
+  [/whatsapp/, "WhatsApp message"],
+  [/activities/, "activity"],
+  [/portal-notifications|push-notifications/, "notification"],
+  [/auth\/login/, "session"],
+];
+
+function describeResource(path: string): string {
+  const p = path.split("?")[0].toLowerCase();
+  for (const [pattern, label] of RESOURCE_LABELS) {
+    if (pattern.test(p)) return label;
+  }
+  return "record";
+}
+
+function readableFields(body: any): string[] {
+  if (!body || typeof body !== "object") return [];
+  return Object.keys(body)
+    .filter(
+      (key) =>
+        !["id", "createdAt", "updatedAt", "propertyId"].includes(key) &&
+        body[key] !== undefined &&
+        body[key] !== null,
+    )
+    .slice(0, 6);
+}
+
+function recordLabel(body: any): string {
+  if (!body || typeof body !== "object") return "";
+  const fullName = `${body.firstName ?? ""} ${body.lastName ?? ""}`.trim();
+  const label =
+    fullName || body.username || body.name || body.title || body.roomNumber;
+  if (!label || typeof label !== "string") return "";
+  const trimmed = label.trim().slice(0, 60);
+  return trimmed ? ` "${trimmed}"` : "";
+}
+
 function analyzeMutation(
   method: string,
   path: string,
@@ -177,8 +232,10 @@ function analyzeMutation(
       action = `حذف ${roomDisplay}`;
       summary = `تم حذف ${roomDisplay} نهائياً`;
     } else {
-      action = `حذف عنصر من ${module} #${entityId || ""}`;
-      summary = `تم حذف السجل #${entityId || ""} من موديول ${module}`;
+      const resource = describeResource(path);
+      const label = recordLabel(reqBody) || recordLabel(resBody);
+      action = `Deleted ${resource}${label}${entityId ? ` #${entityId}` : ""}`;
+      summary = `Deleted ${resource}${label}${entityId ? ` (record #${entityId})` : ""}`;
     }
   } else if (method === "POST") {
     actionType = "CREATE";
@@ -207,8 +264,11 @@ function analyzeMutation(
       action = `إضافة مستخدم جديد: ${reqBody?.username || ""}`;
       summary = `تم إنشاء حساب مستخدم جديد ${reqBody?.username || ""} بأدوار: ${Array.isArray(reqBody?.roles) ? reqBody.roles.join(", ") : ""}`;
     } else {
-      action = `إضافة عنصر جديد في ${module}`;
-      summary = `تم إنشاء سجل جديد في موديول ${module}`;
+      const resource = describeResource(path);
+      const fields = readableFields(reqBody);
+      const label = recordLabel(reqBody) || recordLabel(resBody);
+      action = `Created ${resource}${label}${entityId ? ` #${entityId}` : ""}${fields.length ? ` (${fields.join(", ")})` : ""}`;
+      summary = `Created a new ${resource}${label}${entityId ? ` (record #${entityId})` : ""}${fields.length ? ` with fields: [${fields.join(", ")}]` : ""}`;
     }
   } else if (method === "PATCH" || method === "PUT") {
     actionType = "UPDATE";
@@ -235,11 +295,11 @@ function analyzeMutation(
       action = `تحديث بلاغ صيانة ${roomDisplay} إلى: ${reqBody?.status || "محدث"}`;
       summary = `تم تحديث بلاغ صيانة ${roomDisplay} إلى ${reqBody?.status || "محدث"}`;
     } else {
-      action = `تعديل في ${module} #${entityId || ""}`;
-      const changedKeys = Object.keys(reqBody || {}).filter(
-        (k) => !["id", "createdAt", "updatedAt"].includes(k),
-      );
-      summary = `تم تعديل الحقول: [${changedKeys.join(", ")}] في السجل #${entityId || ""}`;
+      const resource = describeResource(path);
+      const changedKeys = readableFields(reqBody);
+      const label = recordLabel(reqBody) || recordLabel(resBody);
+      action = `Updated ${resource}${label}${entityId ? ` #${entityId}` : ""}${changedKeys.length ? ` (${changedKeys.join(", ")})` : ""}`;
+      summary = `Updated ${resource}${label}${entityId ? ` #${entityId}` : ""}${changedKeys.length ? `, changed fields: [${changedKeys.join(", ")}]` : ""}`;
     }
   }
 
