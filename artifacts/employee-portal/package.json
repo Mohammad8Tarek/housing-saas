@@ -30,6 +30,7 @@
     "@tanstack/react-query": "catalog:",
     "@tanstack/react-query-persist-client": "^5.100.8",
     "@types/qrcode": "^1.5.6",
+    "@vercel/analytics": "^2.0.1",
     "@workspace/api-client-react": "workspace:*",
     "@workspace/dates": "workspace:*",
     "clsx": "^2.1.1",

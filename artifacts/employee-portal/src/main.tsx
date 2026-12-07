@@ -91,6 +91,9 @@ if (typeof document !== "undefined") {
   document.body.classList.add(`platform-${platform}`);
 }
 
+import { inject as injectAnalytics } from "@vercel/analytics";
+injectAnalytics();
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <ErrorBoundary>

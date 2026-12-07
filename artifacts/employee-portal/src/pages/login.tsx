@@ -2,24 +2,19 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { useLocation } from "wouter";
 import {
   Loader2,
-  Moon,
-  Sun,
   Languages,
   Fingerprint,
   AlertCircle,
   Check,
-  ArrowRight,
   Eye,
   EyeOff,
   User,
   Lock,
   ShieldCheck,
-  Sparkles,
   HelpCircle,
   X,
   Wrench,
   Home,
-  MessageSquare,
 } from "lucide-react";
 import { useTheme } from "../lib/theme";
 import {
@@ -42,7 +37,7 @@ const isNative = Capacitor.isNativePlatform();
 
 export default function Login() {
   const [, setLocation] = useLocation();
-  const { t, lang, toggleLang, toggleTheme, theme } = useTheme();
+  const { t, lang, toggleLang } = useTheme();
   const isRtl = lang === "ar";
   const [employeeId, setEmployeeId] = useState("");
   const [password, setPassword] = useState("");
@@ -391,318 +386,449 @@ export default function Login() {
     );
   }
 
+  const serif =
+    "'Iowan Old Style','Palatino Linotype',Palatino,Georgia,'Times New Roman',serif";
+  const supportEmail = "hr-support@sunrise-resorts.com";
+  const fieldClass =
+    "w-full rounded-[10px] border border-[#DDD6C8] bg-white py-3.5 text-[15.5px] text-[#0F2A44] outline-none transition-all placeholder:text-[#9AA5B1] hover:border-[#C9BFAA] focus:border-[#0F2A44] focus:ring-2 focus:ring-[#D4B060]/30 disabled:cursor-not-allowed disabled:bg-[#F4F1EA] disabled:text-[#7A8794]";
+
+  const highlights = isRtl
+    ? [
+        { icon: Wrench, text: "اطلب الصيانة والنظافة وتابعها خطوة بخطوة" },
+        { icon: Home, text: "غرفتك وتصاريح الاستضافة في مكان واحد" },
+        { icon: ShieldCheck, text: "دخول آمن وبياناتك محفوظة بخصوصية" },
+      ]
+    : [
+        { icon: Wrench, text: "Request maintenance and housekeeping, and track each step" },
+        { icon: Home, text: "Your room and guest passes in one place" },
+        { icon: ShieldCheck, text: "Secure sign-in, with your data kept private" },
+      ];
+
   return (
-    <div className="min-h-dvh flex relative overflow-x-hidden bg-[#08131F] text-foreground selection:bg-[#D4B060]/30">
-      {/* Background Resort Image with Luxury Dark Gradient Overlay */}
-      <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden">
+    <div
+      className="flex min-h-dvh flex-col bg-[#F6F3ED] text-[#0F2A44] selection:bg-[#D4B060]/30 lg:flex-row"
+      dir={isRtl ? "rtl" : "ltr"}
+    >
+      {/* ---------- brand panel (desktop) ---------- */}
+      <aside
+        className="relative hidden w-[46%] max-w-[760px] flex-col overflow-hidden text-white lg:flex"
+        style={{
+          backgroundImage:
+            "radial-gradient(120% 78% at 6% 108%, rgba(224,192,112,0.20) 0%, rgba(224,192,112,0) 58%), radial-gradient(90% 70% at 94% -12%, rgba(255,255,255,0.09) 0%, rgba(255,255,255,0) 62%), linear-gradient(158deg, #14385A 0%, #0F2A44 44%, #071829 100%)",
+        }}
+      >
         <div
-          className="absolute inset-0 bg-cover bg-center transition-transform duration-[12s] ease-out scale-105"
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
           style={{
-            backgroundImage: "url('/resort-bg.jpg')",
+            backgroundImage:
+              "linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px)",
+            backgroundSize: "78px 100%",
           }}
         />
-        {/* Multilayered Atmospheric Gradients for Perfect Contrast */}
-        <div className="absolute inset-0 bg-gradient-to-r from-black/95 via-black/80 to-black/90 dark:from-[#060E18]/95 dark:via-[#060E18]/85 dark:to-[#060E18]/95" />
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,rgba(212,176,96,0.15),transparent_60%)]" />
-      </div>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-0 top-0 w-px"
+          style={{
+            insetInlineEnd: 0,
+            backgroundImage:
+              "linear-gradient(180deg, rgba(224,192,112,0) 0%, rgba(224,192,112,0.5) 28%, rgba(224,192,112,0.12) 72%, rgba(224,192,112,0) 100%)",
+          }}
+        />
+        <div className="relative z-10 flex h-full flex-col justify-between px-14 pb-10 pt-14 xl:px-16">
+          <div className="flex items-center gap-4">
+            <img
+              src="/brand/bedops-mark-ivory.svg"
+              alt=""
+              aria-hidden="true"
+              className="h-[52px] w-[52px] shrink-0"
+            />
+            <div>
+              <span
+                className="block font-bold leading-none"
+                style={{ fontFamily: serif, fontSize: 40, letterSpacing: "-0.03em" }}
+                dir="ltr"
+              >
+                Bed<span className="text-[#E0C070]">Ops</span>
+              </span>
+              <span
+                className="mt-2 block font-semibold uppercase text-[#E0C070]/90"
+                style={{
+                  fontSize: isRtl ? 13 : 10.5,
+                  letterSpacing: isRtl ? 0 : "0.24em",
+                }}
+              >
+                {isRtl ? "بوابة المقيمين" : "Resident Portal"}
+              </span>
+            </div>
+          </div>
 
-      {/* Top Header Navigation */}
+          <div>
+            <h1
+              className="max-w-[16ch] text-white"
+              style={{
+                fontFamily: isRtl ? "inherit" : serif,
+                fontSize: isRtl ? 42 : 46,
+                fontWeight: isRtl ? 700 : 500,
+                lineHeight: isRtl ? 1.35 : 1.12,
+                letterSpacing: isRtl ? 0 : "-0.02em",
+              }}
+            >
+              {isRtl ? "سكنك، بين يديك." : "Your stay, in your hands."}
+            </h1>
+            <p className="mt-5 max-w-[40ch] text-[16px] leading-[1.75] text-white/70">
+              {isRtl
+                ? "بوابة المقيمين لطلبات الصيانة والنظافة، وتصاريح الضيوف، ومتابعة كل ما يخص سكنك."
+                : "The resident portal for maintenance and housekeeping requests, guest passes and everything about your accommodation."}
+            </p>
+            <ul className="mt-8 space-y-3.5">
+              {highlights.map(({ icon: Icon, text }) => (
+                <li
+                  key={text}
+                  className="flex items-center gap-3 text-[14.5px] text-white/85"
+                >
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#E0C070]/45 bg-[#E0C070]/10">
+                    <Icon className="h-4 w-4 text-[#E0C070]" />
+                  </span>
+                  {text}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <p className="text-[12.5px] text-white/45">
+            &copy; {new Date().getFullYear()} BedOps
+          </p>
+        </div>
+      </aside>
+
+      {/* ---------- mobile header ---------- */}
       <header
-        className="absolute top-0 inset-x-0 z-50 flex items-center justify-between px-5 sm:px-10 py-4"
-        style={{ paddingTop: "max(16px, env(safe-area-inset-top, 16px))" }}
+        className="flex items-center justify-between gap-3 px-5 pb-1 pt-5 sm:px-8 lg:hidden"
+        style={{ paddingTop: "max(20px, env(safe-area-inset-top, 20px))" }}
       >
         <div className="flex items-center gap-3">
           <img
-            src="/brand/bedops-mark-ivory.svg"
+            src="/brand/bedops-mark-navy.svg"
             alt=""
             aria-hidden="true"
-            className="h-11 w-11 shrink-0"
+            className="h-10 w-10 shrink-0"
           />
           <div>
-            <span className="text-xl sm:text-2xl font-bold tracking-[-0.01em] text-white block leading-none font-serif">
-              Bed<span className="text-[#D9B65F]">Ops</span>
-            </span>
-            <span className="text-[10px] text-[#D9B65F] font-semibold tracking-[0.16em] uppercase block mt-1">
+            <p
+              className="font-bold leading-none text-[#0F2A44]"
+              style={{ fontFamily: serif, fontSize: 26, letterSpacing: "-0.03em" }}
+              dir="ltr"
+            >
+              Bed<span className="text-[#A98E4F]">Ops</span>
+            </p>
+            <p
+              className="mt-1 font-semibold uppercase text-[#6C7887]"
+              style={{
+                fontSize: isRtl ? 11.5 : 9.5,
+                letterSpacing: isRtl ? 0 : "0.2em",
+              }}
+            >
               {isRtl ? "بوابة المقيمين" : "Resident Portal"}
-            </span>
+            </p>
           </div>
         </div>
-
-        {/* Language & Theme Controls */}
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={toggleLang}
-            className="h-9 px-3 rounded-xl bg-white/10 hover:bg-white/15 active:bg-white/20 border border-white/15 text-white flex items-center gap-1.5 transition-all backdrop-blur-md text-xs font-bold shadow-xs cursor-pointer"
             title={t("theme.language")}
+            className="inline-flex h-10 items-center gap-2 rounded-full border border-[#DDD6C8] bg-white px-4 text-[13px] font-semibold text-[#3C4A5A]"
           >
-            <Languages className="w-4 h-4 text-[#D4B060]" />
-            <span>{lang === "ar" ? "EN" : "عربي"}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={toggleTheme}
-            className="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/15 active:bg-white/20 border border-white/15 text-white flex items-center justify-center transition-all backdrop-blur-md shadow-xs cursor-pointer"
-            title={t("theme.theme")}
-          >
-            {theme === "dark" ? (
-              <Sun className="w-4 h-4 text-amber-300" />
-            ) : (
-              <Moon className="w-4 h-4 text-slate-200" />
-            )}
+            <Languages className="h-4 w-4 text-[#A98E4F]" />
+            {lang === "ar" ? "English" : "العربية"}
           </button>
         </div>
       </header>
 
-      {/* Main Responsive Grid Layout */}
-      <main className="relative z-10 flex-1 grid grid-cols-1 lg:grid-cols-12 min-h-dvh pt-24 pb-10 px-4 sm:px-8 max-w-7xl mx-auto w-full items-center">
-        {/* Left Side: Brand Welcome Hero (Visible on Desktop / Tablets) */}
-        <section className="hidden lg:flex lg:col-span-7 flex-col justify-center pe-12 space-y-8 animate-[fadeIn_0.8s_ease]">
-          <div className="space-y-4">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-semibold text-[#D9B65F] backdrop-blur-md">
-              <span>
-                {isRtl
-                  ? "المنظومة السكنية الذكية الموحدة"
-                  : "Unified Smart Accommodation Management Portal"}
-              </span>
-            </div>
+      {/* ---------- form side ---------- */}
+      <main
+        className="relative flex flex-1 flex-col"
+        style={{
+          background:
+            "radial-gradient(85% 55% at 50% 0%, #FFFFFF 0%, #F6F3ED 72%)",
+        }}
+      >
+        <div className="hidden justify-end px-10 pt-8 lg:flex">
+          <button
+            type="button"
+            onClick={toggleLang}
+            title={t("theme.language")}
+            className="inline-flex h-[38px] cursor-pointer items-center gap-2 rounded-full border border-[#E5DFD3] bg-white/80 px-4 text-[13px] font-semibold text-[#3C4A5A] transition-colors hover:border-[#C9BFAA] hover:bg-white"
+          >
+            <Languages className="h-4 w-4 text-[#A98E4F]" />
+            {lang === "ar" ? "English" : "العربية"}
+          </button>
+        </div>
 
-            <h1 className="text-4xl xl:text-5xl font-extrabold text-white leading-[1.2] tracking-tight">
-              {isRtl ? (
-                <>
-                  مرحباً بك في مجتمع <br />
-                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#E8CE8E] via-[#DCC183] to-[#D4B060]">
-                    بيد أوبس
-                  </span>
-                </>
-              ) : (
-                <>
-                  Welcome to <br />
-                  <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#E8CE8E] via-[#DCC183] to-[#D4B060]">
-                    BedOps
-                  </span>{" "}
-                  Living
-                </>
-              )}
-            </h1>
-
-            <p className="text-base text-white/70 max-w-lg leading-relaxed font-normal">
+        <div className="flex flex-1 items-center justify-center px-5 py-6 sm:px-8 lg:px-12">
+          <div className="w-full max-w-[420px]">
+            <p className="mb-5 px-1 text-[15px] leading-[1.7] text-[#55636F] lg:hidden">
               {isRtl
-                ? "بوابتك الرقمية الشاملة لمتابعة السكن، إرسال طلبات الصيانة والنظافة، تقييم جودة الخدمات، وإدارة الاستضافات بكل سهولة وسرعة."
-                : "Your comprehensive digital workspace to manage housing accommodation, maintenance & housekeeping requests, service ratings, and guest passes."}
+                ? "بوابتك لطلبات الصيانة والنظافة وتصاريح الضيوف."
+                : "Your portal for maintenance, housekeeping and guest passes."}
             </p>
-          </div>
 
-          {/* Feature Highlights Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
-            <div className="p-4 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md space-y-2">
-              <div className="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-[#D4B060]">
-                <Wrench className="w-5 h-5" />
-              </div>
-              <h4 className="font-bold text-sm text-white">
-                {isRtl ? "صيانة ونظافة فورية" : "Fast Service"}
-              </h4>
-              <p className="text-xs text-white/60 leading-normal">
-                {isRtl
-                  ? "متابعة مسار طلباتك لحظة بلحظة مع التقييم"
-                  : "Instant order tracking and live feedback"}
-              </p>
-            </div>
-
-            <div className="p-4 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md space-y-2">
-              <div className="w-9 h-9 rounded-xl bg-[#D4B060]/15 border border-[#D4B060]/30 flex items-center justify-center text-[#D4B060]">
-                <Home className="w-5 h-5" />
-              </div>
-              <h4 className="font-bold text-sm text-white">
-                {isRtl ? "سكن واستضافات" : "Housing & Guests"}
-              </h4>
-              <p className="text-xs text-white/60 leading-normal">
-                {isRtl
-                  ? "تصاريح الاستضافة وعهدة الغرف والنزلاء"
-                  : "Room inventory and guest pass permits"}
-              </p>
-            </div>
-
-            <div className="p-4 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-md space-y-2">
-              <div className="w-9 h-9 rounded-xl bg-[#D4B060]/15 border border-[#D4B060]/30 flex items-center justify-center text-[#D4B060]">
-                <ShieldCheck className="w-5 h-5" />
-              </div>
-              <h4 className="font-bold text-sm text-white">
-                {isRtl ? "أمان وخصوصية" : "Secure Access"}
-              </h4>
-              <p className="text-xs text-white/60 leading-normal">
-                {isRtl
-                  ? "دخول بيومتري مشفر وحفظ آمن للبيانات"
-                  : "Encrypted biometric login & personal info"}
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* Right Side: Glassmorphic Login Card */}
-        <section className="lg:col-span-5 flex flex-col justify-center items-center w-full max-w-[430px] mx-auto">
-          <div className="w-full bg-[#0E1B2A]/85 dark:bg-[#0A1520]/90 backdrop-blur-2xl border border-white/15 dark:border-white/10 rounded-[28px] p-6 sm:p-8 shadow-[0_16px_50px_rgba(0,0,0,0.6)] relative overflow-hidden">
-            {/* Top Golden Light Accent */}
-            <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-transparent via-[#D4B060] to-transparent opacity-80" />
-
-            {/* Title Section */}
-            <div className="mb-6 text-center sm:text-start">
-              <h2 className="text-2xl sm:text-3xl font-bold text-white tracking-tight">
-                {isRtl ? "تسجيل الدخول" : "Sign In to Portal"}
-              </h2>
-              <p className="text-xs sm:text-sm text-white/65 mt-1">
-                {isRtl
-                  ? "أدخل كود الموظف أو رقم البروفايل وكلمة المرور"
-                  : "Enter your Employee ID and password to continue"}
-              </p>
-            </div>
-
-            {/* Error Message */}
-            {error && (
-              <div className="mb-5 p-3.5 bg-rose-500/15 border border-rose-500/30 text-rose-200 text-xs rounded-2xl flex gap-2.5 items-start animate-[shake_0.4s_ease]">
-                <AlertCircle className="w-4 h-4 mt-0.5 shrink-0 text-rose-400" />
-                <span className="leading-relaxed font-medium">{error}</span>
-              </div>
-            )}
-
-            <form
-              method="post"
-              autoComplete="on"
-              onSubmit={handleLogin}
-              className="space-y-4"
+            <div
+              className="rounded-[18px] border border-[#EAE4D8] bg-white px-6 pb-6 pt-7 sm:px-8 sm:pb-8 sm:pt-9"
+              style={{
+                boxShadow:
+                  "0 28px 64px -34px rgba(15,42,68,0.40), 0 2px 6px -3px rgba(15,42,68,0.08)",
+              }}
             >
-              {/* Employee ID Field */}
-              <div className="space-y-1.5">
-                <label
-                  htmlFor="employeeId"
-                  className="text-xs font-semibold text-white/85 flex items-center justify-between"
-                >
-                  <span className="flex items-center gap-1.5">
-                    <User className="w-3.5 h-3.5 text-[#D4B060]" />
-                    <span>
-                      {isRtl
-                        ? "كود الموظف / رقم البروفايل"
-                        : "Employee ID / Profile ID"}
-                    </span>
-                  </span>
-                  <span className="text-[10px] text-white/40">Required</span>
-                </label>
+              <h2
+                className="text-[#0F2A44]"
+                style={{
+                  fontFamily: isRtl ? "inherit" : serif,
+                  fontSize: isRtl ? 26 : 30,
+                  fontWeight: isRtl ? 700 : 500,
+                  letterSpacing: isRtl ? 0 : "-0.012em",
+                  lineHeight: 1.25,
+                }}
+              >
+                {isRtl ? "تسجيل الدخول" : "Sign in"}
+              </h2>
+              <p className="mb-6 mt-2 text-[14.5px] leading-[1.6] text-[#6C7887]">
+                {isRtl
+                  ? "أدخل كود الموظف أو رقم البروفايل وكلمة المرور."
+                  : "Enter your employee ID and password to continue."}
+              </p>
 
-                <div className="relative flex items-center">
-                  <input
-                    ref={inputRef}
-                    id="employeeId"
-                    name="username"
-                    type="text"
-                    autoComplete="username"
-                    autoCapitalize="none"
-                    autoCorrect="off"
-                    spellCheck={false}
-                    value={employeeId}
-                    onChange={(e) => setEmployeeId(e.target.value)}
-                    placeholder={
-                      isRtl ? "مثال: EMP-001 أو 1024" : "e.g. EMP-001 or 1024"
-                    }
-                    className="w-full bg-black/40 hover:bg-black/50 focus:bg-black/60 border border-white/15 focus:border-[#D4B060] text-white rounded-2xl py-3.5 ps-3.5 pe-10 focus:ring-2 focus:ring-[#D4B060]/25 outline-none transition-all text-sm placeholder:text-white/30"
-                    required
-                    disabled={isLoading}
-                  />
-                  {employeeId && (
+              <div aria-live="polite">
+                {error && (
+                  <div
+                    role="alert"
+                    className="mb-4 flex items-start gap-2.5 rounded-[10px] border border-red-200 bg-red-50 px-3.5 py-3 text-[13.5px] leading-[1.6] text-red-800"
+                  >
+                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
+                    <span>{error}</span>
+                  </div>
+                )}
+              </div>
+
+              <form
+                method="post"
+                autoComplete="on"
+                onSubmit={handleLogin}
+                className="space-y-4"
+              >
+                <div>
+                  <label
+                    htmlFor="employeeId"
+                    className="mb-2 block text-[13.5px] font-semibold text-[#2F3E4E]"
+                  >
+                    {isRtl ? "كود الموظف / رقم البروفايل" : "Employee ID / Profile ID"}
+                  </label>
+                  <div className="relative flex items-center">
+                    <User className="pointer-events-none absolute start-3.5 h-4 w-4 text-[#97A3B0]" />
+                    <input
+                      ref={inputRef}
+                      id="employeeId"
+                      name="username"
+                      type="text"
+                      autoComplete="username"
+                      autoCapitalize="none"
+                      autoCorrect="off"
+                      spellCheck={false}
+                      value={employeeId}
+                      onChange={(e) => setEmployeeId(e.target.value)}
+                      placeholder={
+                        isRtl ? "مثال: EMP-001 أو 1024" : "e.g. EMP-001 or 1024"
+                      }
+                      className={fieldClass}
+                      style={{ paddingInlineStart: 40, paddingInlineEnd: 40, borderRadius: 10 }}
+                      required
+                      disabled={isLoading}
+                    />
+                    {employeeId && !isLoading && (
+                      <button
+                        type="button"
+                        onClick={() => setEmployeeId("")}
+                        className="absolute end-2 flex h-8 w-8 items-center justify-center rounded-md text-[#7A8794] transition-colors hover:bg-[#F4F1EA] hover:text-[#0F2A44]"
+                        title={isRtl ? "مسح" : "Clear"}
+                        aria-label={isRtl ? "مسح" : "Clear"}
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                <div>
+                  <div className="mb-2 flex items-baseline justify-between gap-3">
+                    <label
+                      htmlFor="password"
+                      className="text-[13.5px] font-semibold text-[#2F3E4E]"
+                    >
+                      {isRtl ? "كلمة المرور" : "Password"}
+                    </label>
                     <button
                       type="button"
-                      onClick={() => setEmployeeId("")}
-                      className="absolute end-3 text-white/40 hover:text-white transition-colors p-1"
-                      title={isRtl ? "مسح" : "Clear"}
+                      onClick={() => handleSupportAction("password")}
+                      className="cursor-pointer text-[13px] font-semibold text-[#0F2A44] underline decoration-[#A98E4F]/50 underline-offset-4 transition-colors hover:text-[#8A7138]"
                     >
-                      <X className="w-4 h-4" />
+                      {isRtl ? "نسيت كلمة المرور؟" : "Forgot password?"}
                     </button>
+                  </div>
+                  <div className="relative flex items-center">
+                    <Lock className="pointer-events-none absolute start-3.5 h-4 w-4 text-[#97A3B0]" />
+                    <input
+                      id="password"
+                      name="password"
+                      autoComplete="current-password"
+                      type={showPassword ? "text" : "password"}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder={isRtl ? "أدخل كلمة المرور" : "Enter your password"}
+                      className={fieldClass}
+                      style={{ paddingInlineStart: 40, paddingInlineEnd: 44, borderRadius: 10 }}
+                      required
+                      disabled={isLoading}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute end-2 flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[#7A8794] transition-colors hover:bg-[#F4F1EA] hover:text-[#0F2A44]"
+                      title={
+                        showPassword
+                          ? isRtl ? "إخفاء" : "Hide"
+                          : isRtl ? "إظهار" : "Show"
+                      }
+                      aria-label={
+                        showPassword
+                          ? isRtl ? "إخفاء كلمة المرور" : "Hide password"
+                          : isRtl ? "إظهار كلمة المرور" : "Show password"
+                      }
+                    >
+                      {showPassword ? (
+                        <EyeOff className="h-4 w-4" />
+                      ) : (
+                        <Eye className="h-4 w-4" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="space-y-3 pt-1">
+                  <label className="group flex w-max cursor-pointer select-none items-center gap-2.5">
+                    <input
+                      type="checkbox"
+                      checked={rememberMe}
+                      onChange={(e) => setRememberMe(e.target.checked)}
+                      className="peer sr-only"
+                    />
+                    <span
+                      className={`flex h-[18px] w-[18px] items-center justify-center rounded-[5px] border transition-all peer-focus-visible:ring-2 peer-focus-visible:ring-[#D4B060]/50 ${
+                        rememberMe
+                          ? "border-[#0F2A44] bg-[#0F2A44]"
+                          : "border-[#C9C1B1] bg-white group-hover:border-[#0F2A44]"
+                      }`}
+                    >
+                      {rememberMe && <Check className="h-3 w-3 stroke-[3] text-white" />}
+                    </span>
+                    <span className="text-[14px] font-medium text-[#55636F] transition-colors group-hover:text-[#0F2A44]">
+                      {isRtl ? "تذكرني على هذا الجهاز" : "Remember me on this device"}
+                    </span>
+                  </label>
+
+                  {isNative && (
+                    <label className="group flex w-max cursor-pointer select-none items-center gap-2.5">
+                      <input
+                        type="checkbox"
+                        checked={useFingerprint}
+                        onChange={(e) => setUseFingerprint(e.target.checked)}
+                        className="peer sr-only"
+                      />
+                      <span
+                        className={`flex h-[18px] w-[18px] items-center justify-center rounded-[5px] border transition-all peer-focus-visible:ring-2 peer-focus-visible:ring-[#D4B060]/50 ${
+                          useFingerprint
+                            ? "border-[#0F2A44] bg-[#0F2A44]"
+                            : "border-[#C9C1B1] bg-white group-hover:border-[#0F2A44]"
+                        }`}
+                      >
+                        {useFingerprint && (
+                          <Check className="h-3 w-3 stroke-[3] text-white" />
+                        )}
+                      </span>
+                      <span className="flex items-center gap-1.5 text-[14px] font-medium text-[#55636F] group-hover:text-[#0F2A44]">
+                        <Fingerprint className="h-4 w-4 text-[#A98E4F]" />
+                        {isRtl ? "تفعيل الدخول بالبصمة / Face ID" : "Enable Biometric / Face ID login"}
+                      </span>
+                    </label>
                   )}
                 </div>
-              </div>
 
-              {/* Password Field */}
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between mb-1">
-                  <label
-                    htmlFor="password"
-                    className="text-xs font-semibold text-white/85 flex items-center gap-1.5"
-                  >
-                    <Lock className="w-3.5 h-3.5 text-[#D4B060]" />
-                    <span>{isRtl ? "كلمة المرور" : "Password"}</span>
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() => handleSupportAction("password")}
-                    className="text-xs text-[#D4B060] hover:text-[#E8CE8E] font-medium transition-colors hover:underline cursor-pointer"
-                  >
-                    {isRtl ? "نسيت كلمة المرور؟" : "Forgot Password?"}
-                  </button>
-                </div>
+                <MotionButton
+                  type="submit"
+                  withTap
+                  disabled={isLoading}
+                  className="mt-1 flex h-[52px] w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] bg-[#0F2A44] text-[16px] font-semibold text-white shadow-[0_12px_26px_-14px_rgba(15,42,68,0.65)] transition-colors hover:bg-[#0B2137] disabled:cursor-not-allowed disabled:opacity-80"
+                >
+                  {isLoading ? (
+                    <>
+                      <Loader2 className="h-5 w-5 animate-spin" />
+                      <span>{isRtl ? "جارٍ تسجيل الدخول..." : "Signing in..."}</span>
+                    </>
+                  ) : (
+                    <span>{isRtl ? "تسجيل الدخول" : "Sign in"}</span>
+                  )}
+                </MotionButton>
+              </form>
 
-                <div className="relative flex items-center">
-                  <input
-                    id="password"
-                    name="password"
-                    autoComplete="current-password"
-                    type={showPassword ? "text" : "password"}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder={
-                      isRtl
-                        ? "أدخل كلمة المرور الخاصة بك"
-                        : "Enter your password"
-                    }
-                    className="w-full bg-black/40 hover:bg-black/50 focus:bg-black/60 border border-white/15 focus:border-[#D4B060] text-white rounded-2xl py-3.5 ps-3.5 pe-11 focus:ring-2 focus:ring-[#D4B060]/25 outline-none transition-all text-sm placeholder:text-white/30 font-mono tracking-wider"
-                    required
-                    disabled={isLoading}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute end-3 text-white/50 hover:text-white transition-colors p-1.5 flex items-center justify-center rounded-lg cursor-pointer"
-                    title={
-                      showPassword
-                        ? isRtl
-                          ? "إخفاء"
-                          : "Hide"
-                        : isRtl
-                          ? "إظهار"
-                          : "Show"
-                    }
-                  >
-                    {showPassword ? (
-                      <EyeOff className="w-4 h-4 text-[#D4B060]" />
-                    ) : (
-                      <Eye className="w-4 h-4 text-white/60" />
-                    )}
-                  </button>
-                </div>
-              </div>
+              {isNative &&
+                useFingerprint &&
+                biometric.isAvailable &&
+                showBiometricBtn && (
+                  <div className="mt-5">
+                    <div className="relative mb-4 flex items-center">
+                      <div className="w-full border-t border-[#EFEAE0]" />
+                      <span className="absolute inset-x-0 mx-auto w-max bg-white px-3 text-[12px] text-[#8B96A1]">
+                        {isRtl ? "أو" : "or"}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleBiometricLogin}
+                      disabled={isLoading}
+                      className="flex h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-[10px] border border-[#DDD6C8] bg-white text-[14.5px] font-semibold text-[#0F2A44] transition-colors hover:bg-[#F8F5EF] disabled:opacity-60"
+                    >
+                      {isLoading ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <Fingerprint className="h-4 w-4 text-[#A98E4F]" />
+                      )}
+                      <span>
+                        {isRtl ? "الدخول بالبصمة / Face ID" : "Sign in with biometrics"}
+                      </span>
+                    </button>
+                  </div>
+                )}
 
-              {/* First-time Default Password Hint Toggle */}
-              <div className="pt-0.5">
+              <div className="mt-6 border-t border-[#EFEAE0] pt-4">
                 <button
                   type="button"
                   onClick={() => setShowDefaultPwHint(!showDefaultPwHint)}
-                  className="text-[11px] text-white/60 hover:text-white/90 flex items-center gap-1.5 transition-colors cursor-pointer"
+                  aria-expanded={showDefaultPwHint}
+                  className="flex cursor-pointer items-center gap-1.5 text-[13px] font-medium text-[#55636F] transition-colors hover:text-[#0F2A44]"
                 >
-                  <HelpCircle className="w-3.5 h-3.5 text-[#D4B060]" />
+                  <HelpCircle className="h-4 w-4 text-[#A98E4F]" />
                   <span>
-                    {isRtl
-                      ? "أول مرة تسجل دخول للبوابة؟"
-                      : "First time logging in to the portal?"}
+                    {isRtl ? "أول مرة تسجل دخول للبوابة؟" : "First time signing in?"}
                   </span>
                 </button>
-
                 {showDefaultPwHint && (
-                  <div className="mt-2 p-3 rounded-xl bg-amber-500/10 border border-amber-500/25 text-amber-200 text-xs space-y-1">
+                  <div className="mt-3 space-y-1 rounded-[10px] border border-[#EADFC2] bg-[#FBF6E8] p-3.5 text-[13px] leading-[1.7] text-[#6B5A22]">
                     <p className="font-semibold">
                       {isRtl
                         ? "كلمة المرور الافتراضية لأول مرة هي: 1234"
                         : "Default initial password is: 1234"}
                     </p>
-                    <p className="text-[11px] text-amber-300/80">
+                    <p className="text-[12.5px] text-[#8A7638]">
                       {isRtl
                         ? "سيطلب منك النظام تلقائياً تعيين كلمة مرور شخصية جديدة فور تسجيل الدخول بنجاح."
                         : "You will be prompted to choose a new secure password immediately upon first sign-in."}
@@ -710,173 +836,35 @@ export default function Login() {
                   </div>
                 )}
               </div>
+            </div>
 
-              {/* Options: Remember Me & Biometric Toggle */}
-              <div className="pt-2 space-y-2.5">
-                {/* Remember Me Checkbox — Works on BOTH Web and Native */}
-                <label className="flex items-center gap-2.5 cursor-pointer select-none group w-max">
-                  <div className="relative flex items-center justify-center">
-                    <input
-                      type="checkbox"
-                      checked={rememberMe}
-                      onChange={(e) => setRememberMe(e.target.checked)}
-                      className="sr-only"
-                    />
-                    <div
-                      className={`w-5 h-5 rounded-lg border transition-all flex items-center justify-center ${
-                        rememberMe
-                          ? "border-[#D4B060] bg-[#D4B060] text-black shadow-[0_0_10px_rgba(212,176,96,0.4)]"
-                          : "border-white/30 bg-black/30 group-hover:border-white/50"
-                      }`}
-                    >
-                      {rememberMe && (
-                        <Check className="w-3.5 h-3.5 text-black stroke-[3]" />
-                      )}
-                    </div>
-                  </div>
-                  <span className="text-xs text-white/75 group-hover:text-white transition-colors font-medium">
-                    {isRtl
-                      ? "تذكر تسجيل الدخول على هذا الجهاز"
-                      : "Remember login on this device"}
-                  </span>
-                </label>
-
-                {/* Native Fingerprint Enable Toggle */}
-                {isNative && (
-                  <label className="flex items-center gap-2.5 cursor-pointer select-none group w-max">
-                    <div className="relative flex items-center justify-center">
-                      <input
-                        type="checkbox"
-                        checked={useFingerprint}
-                        onChange={(e) => setUseFingerprint(e.target.checked)}
-                        className="sr-only"
-                      />
-                      <div
-                        className={`w-5 h-5 rounded-lg border transition-all flex items-center justify-center ${
-                          useFingerprint
-                            ? "border-teal-500 bg-teal-500 text-black shadow-[0_0_10px_rgba(212,176,96,0.4)]"
-                            : "border-white/30 bg-black/30 group-hover:border-white/50"
-                        }`}
-                      >
-                        {useFingerprint && (
-                          <Check className="w-3.5 h-3.5 text-black stroke-[3]" />
-                        )}
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-1.5 text-xs text-white/75 group-hover:text-white transition-colors">
-                      <Fingerprint className="w-3.5 h-3.5 text-teal-400" />
-                      <span>
-                        {isRtl
-                          ? "تفعيل الدخول بالبصمة / Face ID"
-                          : "Enable Biometric / Face ID Login"}
-                      </span>
-                    </div>
-                  </label>
-                )}
+            {!isNative && (
+              <div className="mt-4 w-full">
+                <PWAInstallBanner />
               </div>
-
-              {/* Sign In Submit Button */}
-              <MotionButton
-                type="submit"
-                withTap
-                disabled={isLoading}
-                className="w-full mt-3 bg-gradient-to-r from-[#D4B060] via-[#DCC183] to-[#D4B060] text-[#0F2A44] font-bold py-3.5 rounded-2xl hover:brightness-105 active:scale-[0.99] transition-all disabled:opacity-50 flex items-center justify-center gap-2 shadow-[0_6px_25px_rgba(212,176,96,0.35)] cursor-pointer text-sm"
-              >
-                {isLoading ? (
-                  <>
-                    <Loader2 className="w-5 h-5 animate-spin" />
-                    <span>
-                      {isRtl ? "جارٍ التحقق والدخول..." : "Authenticating..."}
-                    </span>
-                  </>
-                ) : (
-                  <>
-                    <span>{isRtl ? "تسجيل الدخول" : "Sign In"}</span>
-                    <ArrowRight
-                      className={`w-4 h-4 ${isRtl ? "rotate-180" : ""}`}
-                    />
-                  </>
-                )}
-              </MotionButton>
-            </form>
-
-            {/* Quick Biometric Shortcut Button (if saved credentials exist on Native) */}
-            {isNative &&
-              useFingerprint &&
-              biometric.isAvailable &&
-              showBiometricBtn && (
-                <div className="mt-5">
-                  <div className="relative mb-4">
-                    <div className="absolute inset-0 flex items-center">
-                      <div className="w-full border-t border-white/10" />
-                    </div>
-                    <div className="relative flex justify-center">
-                      <span className="bg-[#0E1B2A] px-3 text-[11px] text-white/40 uppercase tracking-wider rounded-full border border-white/5">
-                        {isRtl ? "أو الدخول السريع" : "Or Quick Biometric"}
-                      </span>
-                    </div>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={handleBiometricLogin}
-                    disabled={isLoading}
-                    className="w-full bg-white/5 border border-white/15 text-white font-semibold py-3 rounded-2xl hover:bg-white/10 active:bg-white/5 transition-all disabled:opacity-50 flex items-center justify-center gap-2 text-xs cursor-pointer"
-                  >
-                    {isLoading ? (
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                    ) : (
-                      <Fingerprint className="w-4 h-4 text-[#D4B060]" />
-                    )}
-                    <span>
-                      {isRtl
-                        ? "تسجيل الدخول بالبصمة / Face ID"
-                        : "Sign In with Biometric"}
-                    </span>
-                  </button>
-                </div>
-              )}
-
-            {/* Help / Contact Support Link */}
-            <div className="mt-5 pt-4 border-t border-white/10 text-center">
-              <button
-                type="button"
-                onClick={() => handleSupportAction("access")}
-                className="text-xs text-white/50 hover:text-white/80 transition-colors cursor-pointer"
-              >
-                {isRtl
-                  ? "تواجه مشكلة في حسابك؟ تواصل مع إدارة السكن"
-                  : "Having trouble? Contact Housing Administration"}
-              </button>
-            </div>
+            )}
           </div>
+        </div>
 
-          {/* PWA Install Banner (Visible on Web Mobile & Desktop) */}
-          {!isNative && (
-            <div className="w-full">
-              <PWAInstallBanner />
-            </div>
-          )}
-
-          {/* Secure Portal & Copyright Footer */}
-          <footer className="mt-6 text-center space-y-2">
-            <div className="inline-flex items-center justify-center gap-1.5 py-1 px-3 rounded-full bg-black/40 border border-white/10 backdrop-blur-md text-[11px] text-white/60">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#D4B060]" />
-              <span>
-                {isRtl
-                  ? "بوابة إدارة الإقامة المشفرة والآمنة"
-                  : "Encrypted BedOps Resident Portal"}
-              </span>
-            </div>
-
-            <p className="text-[11px] text-white/40">
-              &copy; {new Date().getFullYear()}{" "}
-              {isRtl
-                ? "بيد أوبس. جميع الحقوق محفوظة."
-                : "BedOps. All rights reserved."}
-            </p>
-          </footer>
-        </section>
+        <footer className="px-5 pb-6 pt-2 text-center text-[12.5px] leading-[1.8] text-[#7B8793] sm:px-8">
+          <p>
+            {isRtl ? "تواجه مشكلة؟ راسل الدعم: " : "Having trouble? Email support: "}
+            <button
+              type="button"
+              onClick={() => handleSupportAction("access")}
+              dir="ltr"
+              className="cursor-pointer font-semibold text-[#0F2A44] underline decoration-[#A98E4F]/50 underline-offset-4 hover:text-[#8A7138]"
+            >
+              {supportEmail}
+            </button>
+          </p>
+          <p className="mt-1 flex items-center justify-center gap-1.5 text-[#97A3B0]">
+            <Lock className="h-3 w-3" />
+            {isRtl ? "اتصال مشفّر" : "Encrypted connection"}
+            <span aria-hidden="true">·</span>
+            &copy; {new Date().getFullYear()} BedOps
+          </p>
+        </footer>
       </main>
 
       {/* Signature Transition to Dashboard */}
