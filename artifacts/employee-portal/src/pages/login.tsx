@@ -27,7 +27,6 @@ import { clearPortalQueryCache } from "../lib/query-client";
 import { useBiometric } from "../hooks/useBiometric";
 import { Preferences } from "@capacitor/preferences";
 import { Capacitor } from "@capacitor/core";
-import PWAInstallBanner from "../components/PWAInstallBanner";
 import { MotionButton } from "../components/motion-primitives";
 import { LoginSignatureTransition } from "../components/PageTransition";
 import { hapticFeedback } from "../lib/haptics";
@@ -838,11 +837,6 @@ export default function Login() {
               </div>
             </div>
 
-            {!isNative && (
-              <div className="mt-4 w-full">
-                <PWAInstallBanner />
-              </div>
-            )}
           </div>
         </div>
 

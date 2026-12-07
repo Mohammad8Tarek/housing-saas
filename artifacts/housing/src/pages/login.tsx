@@ -701,8 +701,8 @@ export default function Login() {
 
               <p className="mt-6 border-t border-[#EFEAE0] pt-5 text-center text-[13px] leading-[1.7] text-[#7B8793]">
                 {isAr
-                  ? "محتاج حساب؟ كلّم مسؤول السكن."
-                  : "Need an account? Contact your housing administrator."}
+                  ? "محتاج حساب؟ كلّم مسؤول BedOps."
+                  : "Need an account? Contact your BedOps administrator."}
               </p>
             </div>
           </div>
