@@ -1,0 +1,948 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { PermissionGate } from "@/components/ui/permission-gate";
+import { TableSkeleton } from "@/components/ui/page-states";
+import { usePermission } from "@/hooks/use-permission";
+import { toast } from "sonner";
+import {
+  CreditCard,
+  Plus,
+  Receipt,
+  RefreshCw,
+  Search,
+  XCircle,
+} from "lucide-react";
+import {
+  NoPropertyCard,
+  ScreenHeader,
+  isoInDays,
+  money,
+  todayIso,
+  useFrontOffice,
+} from "./shared";
+import type { Folio, FolioListItem, FolioPosting, RatePlan } from "./shared";
+
+/**
+ * Cashiering › Billing — the Opera folio screen.
+ *
+ * A search panel and a result grid on top (one row per folio), the folio window
+ * underneath with its Charges / Payments / History tabs, and dialogs for the
+ * two things a cashier does repeatedly: open a folio and post to it.
+ */
+
+function PostingTable({
+  postings,
+  ar,
+  currency,
+  canVoid,
+  busy,
+  onVoid,
+}: {
+  postings: FolioPosting[];
+  ar: boolean;
+  currency: string;
+  canVoid: boolean;
+  busy: boolean;
+  onVoid: (id: number) => void;
+}) {
+  return (
+    <Table>
+      <TableHeader>
+        <TableRow>
+          <TableHead className="w-14">#</TableHead>
+          <TableHead>{ar ? "يوم العمل" : "Business date"}</TableHead>
+          <TableHead>{ar ? "النوع" : "Kind"}</TableHead>
+          <TableHead>{ar ? "الكود" : "Code"}</TableHead>
+          <TableHead>{ar ? "البيان" : "Description"}</TableHead>
+          <TableHead className="text-end">{ar ? "المبلغ" : "Amount"}</TableHead>
+          <TableHead className="text-end">
+            {ar ? "الرصيد" : "Balance"}
+          </TableHead>
+          <TableHead className="w-16" />
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {postings.length === 0 ? (
+          <TableRow>
+            <TableCell
+              colSpan={8}
+              className="py-8 text-center text-sm text-muted-foreground"
+            >
+              {ar ? "لا توجد حركات" : "No postings"}
+            </TableCell>
+          </TableRow>
+        ) : (
+          postings.map((p) => (
+            <TableRow
+              key={p.id}
+              className={p.voided ? "opacity-40 line-through" : ""}
+            >
+              <TableCell className="font-mono text-[10px]">{p.id}</TableCell>
+              <TableCell className="tabular-nums whitespace-nowrap">
+                {p.businessDate}
+              </TableCell>
+              <TableCell>
+                <Badge variant="outline" className="text-[10px]">
+                  {p.kind}
+                </Badge>
+              </TableCell>
+              <TableCell className="font-mono text-[10px]">{p.code}</TableCell>
+              <TableCell>
+                {p.description || p.code}
+                {p.method ? ` · ${p.method}` : ""}
+              </TableCell>
+              <TableCell className="text-end tabular-nums">
+                {money(p.amount, currency)}
+              </TableCell>
+              <TableCell className="text-end tabular-nums">
+                {money(p.runningBalance, currency)}
+              </TableCell>
+              <TableCell className="text-end">
+                {canVoid && !p.voided && (
+                  <button
+                    type="button"
+                    className="text-[10px] text-destructive underline disabled:opacity-50"
+                    onClick={() => onVoid(p.id)}
+                    disabled={busy}
+                  >
+                    {ar ? "إلغاء" : "void"}
+                  </button>
+                )}
+              </TableCell>
+            </TableRow>
+          ))
+        )}
+      </TableBody>
+    </Table>
+  );
+}
+
+export default function Billing() {
+  const { ar, propertyId, api } = useFrontOffice();
+  const { can } = usePermission();
+  const canEdit = can("front_office", "edit");
+
+  const [folios, setFolios] = useState<FolioListItem[]>([]);
+  const [foliosLoading, setFoliosLoading] = useState(true);
+  const [statusFilter, setStatusFilter] = useState<"open" | "closed">("open");
+  const [query, setQuery] = useState("");
+
+  const [folio, setFolio] = useState<Folio | null>(null);
+  const [folioLoading, setFolioLoading] = useState(false);
+
+  const [plans, setPlans] = useState<RatePlan[]>([]);
+  const [busy, setBusy] = useState(false);
+
+  const [newOpen, setNewOpen] = useState(false);
+  const [newFolio, setNewFolio] = useState({
+    guestName: "",
+    roomType: "",
+    ratePlanId: "",
+    checkInDate: todayIso(),
+    checkOutDate: isoInDays(1),
+  });
+
+  const [postOpen, setPostOpen] = useState(false);
+  const [posting, setPosting] = useState({
+    kind: "charge",
+    code: "",
+    description: "",
+    amount: "",
+    method: "cash",
+    reference: "",
+  });
+
+  const loadFolios = useCallback(async () => {
+    if (!propertyId) return;
+    setFoliosLoading(true);
+    try {
+      const res = await api(`/api/front-office/folios?status=${statusFilter}`);
+      if (!res.ok) throw new Error("Failed to load folios");
+      const data = await res.json();
+      setFolios(data.folios ?? []);
+    } catch {
+      setFolios([]);
+    } finally {
+      setFoliosLoading(false);
+    }
+  }, [api, propertyId, statusFilter]);
+
+  useEffect(() => {
+    void loadFolios();
+  }, [loadFolios]);
+
+  const loadPlans = useCallback(async () => {
+    if (!propertyId) return;
+    try {
+      const res = await api("/api/front-office/rate-plans");
+      if (!res.ok) throw new Error("Failed to load rate plans");
+      const data = await res.json();
+      setPlans((data.ratePlans ?? []).filter((p: RatePlan) => p.isActive));
+    } catch {
+      setPlans([]);
+    }
+  }, [api, propertyId]);
+
+  useEffect(() => {
+    void loadPlans();
+  }, [loadPlans]);
+
+  const openFolio = async (id: number) => {
+    setFolioLoading(true);
+    try {
+      const res = await api(`/api/front-office/folios/${id}`);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error || "Failed to load the folio");
+      setFolio(data);
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to load the folio");
+    } finally {
+      setFolioLoading(false);
+    }
+  };
+
+  const createFolio = async () => {
+    setBusy(true);
+    try {
+      const res = await api("/api/front-office/folios", {
+        method: "POST",
+        body: JSON.stringify({
+          guestName: newFolio.guestName.trim(),
+          roomType: newFolio.roomType.trim(),
+          ratePlanId: newFolio.ratePlanId
+            ? Number(newFolio.ratePlanId)
+            : undefined,
+          checkInDate: newFolio.checkInDate,
+          checkOutDate: newFolio.checkOutDate,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(
+          data?.details?.[0]?.message ||
+            data?.error ||
+            "Failed to open the folio",
+        );
+      }
+      toast.success(
+        ar
+          ? `تم فتح الحساب — تم ترحيل ${data.postedNights} حركة سعر`
+          : `Folio opened — ${data.postedNights} rate night(s) posted`,
+      );
+      setFolio(data.folio);
+      setNewOpen(false);
+      setNewFolio((f) => ({
+        ...f,
+        guestName: "",
+        roomType: "",
+        ratePlanId: "",
+        checkInDate: todayIso(),
+        checkOutDate: isoInDays(1),
+      }));
+      await loadFolios();
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to open the folio");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const openPost = (kind: "charge" | "payment" | "adjustment") => {
+    setPosting({
+      kind,
+      code: "",
+      description: "",
+      amount: "",
+      method: "cash",
+      reference: "",
+    });
+    setPostOpen(true);
+  };
+
+  const postToFolio = async () => {
+    if (!folio) return;
+    setBusy(true);
+    try {
+      const path =
+        posting.kind === "payment"
+          ? `/api/front-office/folios/${folio.id}/payments`
+          : `/api/front-office/folios/${folio.id}/postings`;
+      const body: any = {
+        kind: posting.kind,
+        code: posting.code.trim() || undefined,
+        description: posting.description.trim() || undefined,
+        amount: Number(posting.amount) || 0,
+      };
+      if (posting.kind === "payment") {
+        body.method = posting.method;
+        body.reference = posting.reference.trim() || undefined;
+      }
+      const res = await api(path, {
+        method: "POST",
+        body: JSON.stringify(body),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(
+          data?.details?.[0]?.message ||
+            data?.error ||
+            "Failed to post to the folio",
+        );
+      }
+      setFolio(data.folio);
+      setPostOpen(false);
+      toast.success(ar ? "تم الترحيل على الحساب" : "Posted to the folio");
+      await loadFolios();
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to post to the folio");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const voidPosting = async (postingId: number) => {
+    if (!folio) return;
+    setBusy(true);
+    try {
+      const res = await api(
+        `/api/front-office/folios/${folio.id}/postings/${postingId}/void`,
+        { method: "POST", body: "{}" },
+      );
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error || "Failed to void the posting");
+      setFolio(data.folio);
+      await loadFolios();
+      toast.success(ar ? "تم إلغاء الحركة" : "Posting voided");
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to void the posting");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const closeFolio = async () => {
+    if (!folio) return;
+    setBusy(true);
+    try {
+      const res = await api(`/api/front-office/folios/${folio.id}/close`, {
+        method: "POST",
+        body: "{}",
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error || "Failed to close the folio");
+      toast.success(ar ? "تم إغلاق الحساب" : "Folio closed");
+      setFolio(null);
+      await loadFolios();
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to close the folio");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const visible = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    if (!needle) return folios;
+    return folios.filter(
+      (f) =>
+        f.guestName?.toLowerCase().includes(needle) ||
+        String(f.id) === needle ||
+        (f.roomType || "").toLowerCase().includes(needle),
+    );
+  }, [folios, query]);
+
+  if (!propertyId) return <NoPropertyCard ar={ar} />;
+
+  const currency = folio?.currency || "EGP";
+  const charges = folio
+    ? folio.postings.filter((p) => p.kind === "charge")
+    : [];
+  const payments = folio
+    ? folio.postings.filter((p) => p.kind === "payment")
+    : [];
+
+  return (
+    <div className="p-4 md:p-6 space-y-4" dir={ar ? "rtl" : "ltr"}>
+      <ScreenHeader
+        icon={<Receipt className="w-6 h-6 text-primary" />}
+        eyebrow={ar ? "المكتب الأمامي › التحصيل" : "Front Office › Cashiering"}
+        title={ar ? "الحسابات" : "Billing"}
+        description={
+          ar
+            ? "ابحث عن حساب، راجع حركاته ومدفوعاته، ورحّل أو أغلق."
+            : "Find a folio, review its charges and payments, post to it or close it."
+        }
+        actions={
+          <>
+            <Button
+              variant="outline"
+              size="sm"
+              className="gap-2"
+              onClick={() => void loadFolios()}
+              disabled={foliosLoading}
+            >
+              <RefreshCw
+                className={`w-4 h-4 ${foliosLoading ? "animate-spin" : ""}`}
+              />
+              {ar ? "تحديث" : "Refresh"}
+            </Button>
+            <PermissionGate anyPermission={[["front_office", "edit"]]}>
+              <Button
+                size="sm"
+                className="gap-2"
+                onClick={() => setNewOpen(true)}
+                disabled={!canEdit}
+              >
+                <Plus className="w-4 h-4" />
+                {ar ? "حساب جديد" : "New folio"}
+              </Button>
+            </PermissionGate>
+          </>
+        }
+      />
+
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle className="text-base">
+            {ar ? "بحث الحسابات" : "Folio search"}
+          </CardTitle>
+          <CardDescription className="text-xs">
+            {ar
+              ? "بالاسم أو رقم الحساب أو نوع الغرفة"
+              : "By guest name, folio number or room type"}
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="flex flex-wrap items-end gap-2">
+            <div className="flex-1 min-w-[220px]">
+              <Label className="text-[11px]">{ar ? "بحث" : "Search"}</Label>
+              <div className="relative mt-1">
+                <Search className="w-3.5 h-3.5 absolute top-2.5 start-2 text-muted-foreground" />
+                <Input
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder={
+                    ar ? "اسم المقيم أو #الحساب" : "Guest or folio #"
+                  }
+                  className="h-8 text-xs ps-7"
+                />
+              </div>
+            </div>
+            <div>
+              <Label className="text-[11px]">{ar ? "الحالة" : "Status"}</Label>
+              <select
+                value={statusFilter}
+                onChange={(e) =>
+                  setStatusFilter(e.target.value as "open" | "closed")
+                }
+                className="h-8 mt-1 w-full rounded-md border bg-background px-2 text-xs"
+              >
+                <option value="open">{ar ? "مفتوح" : "Open"}</option>
+                <option value="closed">{ar ? "مغلق" : "Closed"}</option>
+              </select>
+            </div>
+            <Badge variant="secondary" className="mb-1.5 text-[11px]">
+              {visible.length} {ar ? "حساب" : "folio(s)"}
+            </Badge>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader className="pb-2">
+          <CardTitle className="text-base">
+            {ar ? "الحسابات" : "Folios"}
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          {foliosLoading ? (
+            <TableSkeleton rows={5} columns={6} />
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="w-16">#</TableHead>
+                  <TableHead>{ar ? "المقيم" : "Guest"}</TableHead>
+                  <TableHead>{ar ? "نوع الغرفة" : "Room type"}</TableHead>
+                  <TableHead>{ar ? "الوصول" : "Arrival"}</TableHead>
+                  <TableHead>{ar ? "المغادرة" : "Departure"}</TableHead>
+                  <TableHead>{ar ? "الحالة" : "Status"}</TableHead>
+                  <TableHead className="text-end">
+                    {ar ? "الرصيد" : "Balance"}
+                  </TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {visible.length === 0 ? (
+                  <TableRow>
+                    <TableCell
+                      colSpan={7}
+                      className="py-8 text-center text-sm text-muted-foreground"
+                    >
+                      {ar ? "لا توجد حسابات مطابقة" : "No matching folios"}
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  visible.map((f) => (
+                    <TableRow
+                      key={f.id}
+                      onClick={() => void openFolio(f.id)}
+                      className={`cursor-pointer ${
+                        folio?.id === f.id ? "bg-primary/5" : ""
+                      }`}
+                    >
+                      <TableCell className="font-mono text-[11px]">
+                        {f.id}
+                      </TableCell>
+                      <TableCell className="font-medium">
+                        {f.guestName}
+                      </TableCell>
+                      <TableCell>{f.roomType || "—"}</TableCell>
+                      <TableCell className="tabular-nums">
+                        {f.checkInDate}
+                      </TableCell>
+                      <TableCell className="tabular-nums">
+                        {f.checkOutDate}
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant="outline" className="text-[10px]">
+                          {f.status}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="text-end tabular-nums">
+                        {money(f.balance)}
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader className="pb-3 flex flex-row items-start justify-between gap-3">
+          <div>
+            <CardTitle className="text-base">
+              {folio
+                ? `${ar ? "حساب" : "Folio"} #${folio.id} · ${folio.guestName}`
+                : ar
+                  ? "نافذة الحساب"
+                  : "Folio window"}
+            </CardTitle>
+            <CardDescription className="text-xs">
+              {folio
+                ? `${folio.roomType || "—"} · ${folio.checkInDate} → ${folio.checkOutDate}`
+                : ar
+                  ? "اختر حساباً من الشبكة أعلاه."
+                  : "Pick a folio in the grid above."}
+            </CardDescription>
+          </div>
+          {folio && (
+            <div className="flex flex-wrap gap-2">
+              <PermissionGate anyPermission={[["front_office", "edit"]]}>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="gap-1.5"
+                  onClick={() => openPost("charge")}
+                  disabled={busy || !canEdit || folio.status !== "open"}
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  {ar ? "مصروف" : "Charge"}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="gap-1.5"
+                  onClick={() => openPost("payment")}
+                  disabled={busy || !canEdit || folio.status !== "open"}
+                >
+                  <CreditCard className="w-3.5 h-3.5" />
+                  {ar ? "دفعة" : "Payment"}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="gap-1.5"
+                  onClick={() => void closeFolio()}
+                  disabled={
+                    busy ||
+                    !canEdit ||
+                    folio.status !== "open" ||
+                    folio.summary.balance !== 0
+                  }
+                >
+                  <XCircle className="w-3.5 h-3.5" />
+                  {ar ? "إغلاق الحساب" : "Close folio"}
+                </Button>
+              </PermissionGate>
+            </div>
+          )}
+        </CardHeader>
+        <CardContent>
+          {folioLoading ? (
+            <TableSkeleton rows={4} columns={5} />
+          ) : !folio ? (
+            <p className="text-sm text-muted-foreground py-10 text-center">
+              {ar
+                ? "اختر حساباً من القائمة لعرض حركاته ورصيده."
+                : "Pick a folio above to see its ledger and balance."}
+            </p>
+          ) : (
+            <div className="space-y-4">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
+                {[
+                  {
+                    l: ar ? "مدين" : "Charges",
+                    v: folio.summary.charges,
+                  },
+                  {
+                    l: ar ? "مدفوع" : "Payments",
+                    v: folio.summary.payments,
+                  },
+                  {
+                    l: ar ? "تسويات" : "Adjustments",
+                    v: folio.summary.adjustments,
+                  },
+                  {
+                    l: ar ? "الرصيد" : "Balance",
+                    v: folio.summary.balance,
+                  },
+                ].map((s) => (
+                  <div
+                    key={s.l}
+                    className={`rounded-lg border p-2.5 ${
+                      s.l === (ar ? "الرصيد" : "Balance")
+                        ? "border-primary/40 bg-primary/5 font-semibold"
+                        : ""
+                    }`}
+                  >
+                    <div className="text-[10px] text-muted-foreground">
+                      {s.l}
+                    </div>
+                    <div className="tabular-nums mt-0.5">
+                      {money(s.v, currency)}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <Tabs defaultValue="charges" className="w-full">
+                <TabsList>
+                  <TabsTrigger value="charges">
+                    {ar ? "المصاريف" : "Charges"} ({charges.length})
+                  </TabsTrigger>
+                  <TabsTrigger value="payments">
+                    {ar ? "المدفوعات" : "Payments"} ({payments.length})
+                  </TabsTrigger>
+                  <TabsTrigger value="history">
+                    {ar ? "السجل" : "History"} ({folio.postings.length})
+                  </TabsTrigger>
+                </TabsList>
+                <TabsContent value="charges">
+                  <PostingTable
+                    postings={charges}
+                    ar={ar}
+                    currency={currency}
+                    canVoid={canEdit && folio.status === "open"}
+                    busy={busy}
+                    onVoid={(id) => void voidPosting(id)}
+                  />
+                </TabsContent>
+                <TabsContent value="payments">
+                  <PostingTable
+                    postings={payments}
+                    ar={ar}
+                    currency={currency}
+                    canVoid={canEdit && folio.status === "open"}
+                    busy={busy}
+                    onVoid={(id) => void voidPosting(id)}
+                  />
+                </TabsContent>
+                <TabsContent value="history">
+                  <PostingTable
+                    postings={folio.postings}
+                    ar={ar}
+                    currency={currency}
+                    canVoid={canEdit && folio.status === "open"}
+                    busy={busy}
+                    onVoid={(id) => void voidPosting(id)}
+                  />
+                </TabsContent>
+              </Tabs>
+
+              {folio.summary.balance !== 0 && (
+                <p className="text-[11px] text-muted-foreground">
+                  {ar
+                    ? "لا يمكن إغلاق الحساب إلا برصيد صفر — سجّل الدفعة أو التسوية أولاً."
+                    : "A folio can only be closed at a zero balance — post the payment or adjustment first."}
+                </p>
+              )}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      <Dialog open={newOpen} onOpenChange={setNewOpen}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>{ar ? "فتح حساب جديد" : "New folio"}</DialogTitle>
+            <DialogDescription>
+              {ar
+                ? "الحساب يرحّل ليالي السعر من خطة السعر المختارة."
+                : "The folio posts the rate nights for the selected rate plan."}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="col-span-2">
+              <Label className="text-[11px]">
+                {ar ? "اسم المقيم" : "Guest name"}
+              </Label>
+              <Input
+                value={newFolio.guestName}
+                onChange={(e) =>
+                  setNewFolio((f) => ({ ...f, guestName: e.target.value }))
+                }
+                className="h-8 text-xs mt-1"
+              />
+            </div>
+            <div>
+              <Label className="text-[11px]">
+                {ar ? "نوع الغرفة" : "Room type"}
+              </Label>
+              <Input
+                value={newFolio.roomType}
+                onChange={(e) =>
+                  setNewFolio((f) => ({ ...f, roomType: e.target.value }))
+                }
+                className="h-8 text-xs mt-1"
+              />
+            </div>
+            <div>
+              <Label className="text-[11px]">
+                {ar ? "خطة السعر" : "Rate plan"}
+              </Label>
+              <select
+                value={newFolio.ratePlanId}
+                onChange={(e) =>
+                  setNewFolio((f) => ({ ...f, ratePlanId: e.target.value }))
+                }
+                className="h-8 mt-1 w-full rounded-md border bg-background px-2 text-xs"
+              >
+                <option value="">{ar ? "بدون سعر" : "No rate plan"}</option>
+                {plans.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.code} · {money(p.baseAmount, p.currency)}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <Label className="text-[11px]">{ar ? "الوصول" : "Arrival"}</Label>
+              <Input
+                type="date"
+                value={newFolio.checkInDate}
+                onChange={(e) =>
+                  setNewFolio((f) => ({ ...f, checkInDate: e.target.value }))
+                }
+                className="h-8 text-xs mt-1"
+              />
+            </div>
+            <div>
+              <Label className="text-[11px]">
+                {ar ? "المغادرة" : "Departure"}
+              </Label>
+              <Input
+                type="date"
+                value={newFolio.checkOutDate}
+                onChange={(e) =>
+                  setNewFolio((f) => ({ ...f, checkOutDate: e.target.value }))
+                }
+                className="h-8 text-xs mt-1"
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setNewOpen(false)}
+            >
+              {ar ? "إلغاء" : "Cancel"}
+            </Button>
+            <PermissionGate anyPermission={[["front_office", "edit"]]}>
+              <Button
+                size="sm"
+                className="gap-2"
+                onClick={() => void createFolio()}
+                disabled={busy || !canEdit || !newFolio.guestName.trim()}
+              >
+                <Plus className="w-4 h-4" />
+                {ar ? "فتح الحساب وترحيل السعر" : "Open folio & post rate"}
+              </Button>
+            </PermissionGate>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={postOpen} onOpenChange={setPostOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>
+              {posting.kind === "payment"
+                ? ar
+                  ? "تسجيل دفعة"
+                  : "Post a payment"
+                : posting.kind === "adjustment"
+                  ? ar
+                    ? "تسوية"
+                    : "Post an adjustment"
+                  : ar
+                    ? "ترحيل مصروف"
+                    : "Post a charge"}
+            </DialogTitle>
+            <DialogDescription>
+              {folio
+                ? `${ar ? "حساب" : "Folio"} #${folio.id} · ${folio.guestName}`
+                : ""}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <Label className="text-[11px]">{ar ? "النوع" : "Kind"}</Label>
+              <select
+                value={posting.kind}
+                onChange={(e) =>
+                  setPosting((p) => ({ ...p, kind: e.target.value }))
+                }
+                className="h-8 mt-1 w-full rounded-md border bg-background px-2 text-xs"
+              >
+                <option value="charge">{ar ? "مصروف" : "Charge"}</option>
+                <option value="payment">{ar ? "دفعة" : "Payment"}</option>
+                <option value="adjustment">
+                  {ar ? "تسوية" : "Adjustment"}
+                </option>
+              </select>
+            </div>
+            <div>
+              <Label className="text-[11px]">{ar ? "المبلغ" : "Amount"}</Label>
+              <Input
+                type="number"
+                value={posting.amount}
+                onChange={(e) =>
+                  setPosting((p) => ({ ...p, amount: e.target.value }))
+                }
+                className="h-8 text-xs mt-1"
+              />
+            </div>
+            <div>
+              <Label className="text-[11px]">{ar ? "الكود" : "Code"}</Label>
+              <Input
+                value={posting.code}
+                onChange={(e) =>
+                  setPosting((p) => ({ ...p, code: e.target.value }))
+                }
+                className="h-8 text-xs mt-1 font-mono"
+              />
+            </div>
+            {posting.kind === "payment" ? (
+              <div>
+                <Label className="text-[11px]">
+                  {ar ? "طريقة الدفع" : "Method"}
+                </Label>
+                <select
+                  value={posting.method}
+                  onChange={(e) =>
+                    setPosting((p) => ({ ...p, method: e.target.value }))
+                  }
+                  className="h-8 mt-1 w-full rounded-md border bg-background px-2 text-xs"
+                >
+                  <option value="cash">{ar ? "نقدي" : "Cash"}</option>
+                  <option value="card">{ar ? "بطاقة" : "Card"}</option>
+                  <option value="transfer">{ar ? "تحويل" : "Transfer"}</option>
+                  <option value="ota">OTA</option>
+                </select>
+              </div>
+            ) : (
+              <div>
+                <Label className="text-[11px]">
+                  {ar ? "البيان" : "Description"}
+                </Label>
+                <Input
+                  value={posting.description}
+                  onChange={(e) =>
+                    setPosting((p) => ({ ...p, description: e.target.value }))
+                  }
+                  className="h-8 text-xs mt-1"
+                />
+              </div>
+            )}
+            {posting.kind === "payment" && (
+              <div className="col-span-2">
+                <Label className="text-[11px]">
+                  {ar ? "المرجع" : "Reference"}
+                </Label>
+                <Input
+                  value={posting.reference}
+                  onChange={(e) =>
+                    setPosting((p) => ({ ...p, reference: e.target.value }))
+                  }
+                  className="h-8 text-xs mt-1"
+                />
+              </div>
+            )}
+          </div>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setPostOpen(false)}
+            >
+              {ar ? "إلغاء" : "Cancel"}
+            </Button>
+            <PermissionGate anyPermission={[["front_office", "edit"]]}>
+              <Button
+                size="sm"
+                className="gap-2"
+                onClick={() => void postToFolio()}
+                disabled={busy || !canEdit || !posting.amount}
+              >
+                <Plus className="w-4 h-4" />
+                {ar ? "ترحيل" : "Post"}
+              </Button>
+            </PermissionGate>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}

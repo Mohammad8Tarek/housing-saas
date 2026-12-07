@@ -375,10 +375,72 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       permissionModule: "reservations",
     },
     {
-      href: "/front-office",
-      label: ar ? "المكتب الأمامي" : "Front Office",
+      label: ar ? "الاستقبال" : "Front Desk",
       icon: Receipt,
       permissionModule: "front_office",
+      subItems: [
+        {
+          href: "/front-desk/arrivals",
+          label: ar ? "الوصول" : "Arrivals",
+        },
+        {
+          href: "/front-desk/departures",
+          label: ar ? "المغادرة" : "Departures",
+        },
+        {
+          href: "/front-desk/in-house",
+          label: ar ? "المقيمون حالياً" : "In House",
+        },
+        {
+          href: "/front-desk/room-assignment",
+          label: ar ? "تعيين الغرف" : "Room Assignment",
+        },
+      ],
+    },
+    {
+      label: ar ? "إدارة الحجوزات" : "Reservation Desk",
+      icon: Receipt,
+      permissionModule: "front_office",
+      subItems: [
+        {
+          href: "/front-desk/manage-reservation",
+          label: ar ? "إدارة الحجوزات" : "Manage Reservation",
+        },
+      ],
+    },
+    {
+      label: ar ? "الكاشير" : "Cashiering",
+      icon: Receipt,
+      permissionModule: "front_office",
+      subItems: [
+        {
+          href: "/front-office/billing",
+          label: ar ? "الحسابات والتحصيل" : "Billing",
+        },
+        {
+          href: "/front-office/rates",
+          label: ar ? "الأسعار والحزم" : "Rates & Packages",
+        },
+      ],
+    },
+    {
+      label: ar ? "نهاية اليوم" : "End of Day",
+      icon: Receipt,
+      permissionModule: "front_office",
+      subItems: [
+        {
+          href: "/front-office/end-of-day",
+          label: ar ? "إدارة نهاية اليوم" : "Manage End Of Day",
+        },
+        {
+          href: "/front-office/business-date",
+          label: ar ? "يوم العمل والإغلاق" : "Business Date & EOD",
+        },
+        {
+          href: "/front-office/end-of-day-reports",
+          label: ar ? "تقارير نهاية اليوم" : "End of Day Reports",
+        },
+      ],
     },
     {
       href: "/accommodation/in-house",

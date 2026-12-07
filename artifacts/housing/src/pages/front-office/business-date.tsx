@@ -1,0 +1,564 @@
+import { useCallback, useEffect, useState } from "react";
+import { Link } from "wouter";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { PermissionGate } from "@/components/ui/permission-gate";
+import { FormSkeleton, TableSkeleton } from "@/components/ui/page-states";
+import { useProperty } from "@/context/PropertyContext";
+import { usePermission } from "@/hooks/use-permission";
+import { toast } from "sonner";
+import {
+  AlertTriangle,
+  CalendarClock,
+  CheckCircle2,
+  RefreshCw,
+  SunMedium,
+} from "lucide-react";
+import { NoPropertyCard, ScreenHeader, money, useFrontOffice } from "./shared";
+import type { BusinessDateState, CloseException, EndOfDayRun } from "./shared";
+
+/**
+ * Business Date & End of Day — the Opera night audit screen.
+ *
+ * The current business date and today's totals, the exceptions the desk has to
+ * clear, the close itself behind a confirmation dialog, and the run history
+ * underneath so a closed day can be audited later.
+ */
+
+export default function BusinessDateScreen() {
+  const { ar, propertyId, api } = useFrontOffice();
+  const { propertySlug } = useProperty();
+  const { can } = usePermission();
+  const canCloseDay = can("front_office", "close_day");
+
+  const [day, setDay] = useState<BusinessDateState | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const [runs, setRuns] = useState<EndOfDayRun[]>([]);
+  const [runsLoading, setRunsLoading] = useState(true);
+
+  const [closing, setClosing] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [lastClose, setLastClose] = useState<{
+    closedDate: string;
+    businessDate: string;
+    exceptions: CloseException[];
+    nightsPosted: number;
+  } | null>(null);
+
+  const loadDay = useCallback(async () => {
+    if (!propertyId) return;
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await api("/api/front-office/business-date");
+      if (!res.ok)
+        throw new Error(`Failed to load the business date (${res.status})`);
+      setDay(await res.json());
+    } catch (err: any) {
+      setError(err?.message || "Failed to load the business date");
+    } finally {
+      setLoading(false);
+    }
+  }, [api, propertyId]);
+
+  const loadRuns = useCallback(async () => {
+    if (!propertyId) return;
+    setRunsLoading(true);
+    try {
+      const res = await api("/api/front-office/end-of-day/runs");
+      if (!res.ok) throw new Error("Failed to load the end-of-day history");
+      const data = await res.json();
+      setRuns(data.runs ?? []);
+    } catch {
+      setRuns([]);
+    } finally {
+      setRunsLoading(false);
+    }
+  }, [api, propertyId]);
+
+  useEffect(() => {
+    void loadDay();
+  }, [loadDay]);
+
+  useEffect(() => {
+    void loadRuns();
+  }, [loadRuns]);
+
+  const closeDay = async () => {
+    setClosing(true);
+    try {
+      const res = await api("/api/front-office/end-of-day/close", {
+        method: "POST",
+        body: "{}",
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error || "Failed to close the day");
+      setLastClose({
+        closedDate: data.closedDate,
+        businessDate: data.businessDate,
+        exceptions: data.exceptions ?? [],
+        nightsPosted: data.nightsPosted ?? 0,
+      });
+      toast.success(
+        ar
+          ? `تم إغلاق ${data.closedDate} — يوم العمل الآن ${data.businessDate}`
+          : `Closed ${data.closedDate} — business date is now ${data.businessDate}`,
+      );
+      setConfirmOpen(false);
+      await Promise.all([loadDay(), loadRuns()]);
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to close the day");
+    } finally {
+      setClosing(false);
+    }
+  };
+
+  if (!propertyId) return <NoPropertyCard ar={ar} />;
+
+  const errorCount = day?.exceptions.filter(
+    (e) => e.severity === "error",
+  ).length;
+  const warningCount = day?.exceptions.filter(
+    (e) => e.severity === "warning",
+  ).length;
+
+  return (
+    <div className="p-4 md:p-6 space-y-4" dir={ar ? "rtl" : "ltr"}>
+      <ScreenHeader
+        icon={<CalendarClock className="w-6 h-6 text-primary" />}
+        eyebrow={
+          ar ? "المكتب الأمامي › يوم العمل" : "Front Office › End of Day"
+        }
+        title={ar ? "يوم العمل والإغلاق" : "Business Date & End of Day"}
+        description={
+          ar
+            ? "يوم العمل الحالي، إجماليات اليوم، استثناءات الإغلاق، وتاريخ الإغلاقات."
+            : "The current business date, today's totals, close exceptions, and the close history."
+        }
+        actions={
+          <>
+            <Button
+              variant="outline"
+              size="sm"
+              className="gap-2"
+              onClick={() => {
+                void loadDay();
+                void loadRuns();
+              }}
+              disabled={loading}
+            >
+              <RefreshCw
+                className={`w-4 h-4 ${loading ? "animate-spin" : ""}`}
+              />
+              {ar ? "تحديث" : "Refresh"}
+            </Button>
+            <PermissionGate anyPermission={[["front_office", "close_day"]]}>
+              <Button
+                size="sm"
+                className="gap-2"
+                onClick={() => setConfirmOpen(true)}
+                disabled={!canCloseDay || !day || closing}
+              >
+                <CalendarClock className="w-4 h-4" />
+                {ar ? "إغلاق اليوم" : "Close the day"}
+              </Button>
+            </PermissionGate>
+          </>
+        }
+      />
+
+      {loading ? (
+        <FormSkeleton fields={4} />
+      ) : error ? (
+        <Card>
+          <CardContent className="py-10 text-center space-y-3">
+            <AlertTriangle className="w-8 h-8 text-destructive mx-auto" />
+            <p className="text-sm">{error}</p>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => void loadDay()}
+              className="gap-2"
+            >
+              <RefreshCw className="w-4 h-4" />
+              {ar ? "إعادة المحاولة" : "Retry"}
+            </Button>
+          </CardContent>
+        </Card>
+      ) : day ? (
+        <>
+          <div className="grid gap-4 md:grid-cols-3">
+            <Card className="border-primary/30 bg-primary/5">
+              <CardHeader className="pb-2">
+                <CardDescription className="text-xs uppercase tracking-wide">
+                  {ar ? "يوم العمل الحالي" : "Current business date"}
+                </CardDescription>
+                <CardTitle className="text-3xl font-bold tabular-nums">
+                  {day.businessDate}
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-2 text-xs text-muted-foreground">
+                <Badge variant="outline" className="text-[11px]">
+                  {day.status === "open" ? (ar ? "مفتوح" : "Open") : day.status}
+                </Badge>
+                <p>
+                  {day.lastClosedAt
+                    ? `${ar ? "آخر إغلاق" : "Last closed"}: ${String(
+                        day.lastClosedAt,
+                      ).slice(
+                        0,
+                        10,
+                      )} ${day.lastClosedBy ? `· ${day.lastClosedBy}` : ""}`
+                    : ar
+                      ? "لم يتم إغلاق يوم بعد"
+                      : "No day closed yet"}
+                </p>
+                <p>
+                  {ar
+                    ? `${day.openFolios.length} حساب مفتوح`
+                    : `${day.openFolios.length} open folio(s)`}
+                </p>
+              </CardContent>
+            </Card>
+
+            <Card className="md:col-span-2">
+              <CardHeader className="pb-2">
+                <CardTitle className="text-base flex items-center gap-2">
+                  <SunMedium className="w-4 h-4 text-primary" />
+                  {ar ? "إجماليات اليوم" : "Today's totals"}
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
+                  {[
+                    {
+                      label: ar ? "الإيراد" : "Revenue",
+                      value: day.totals.revenue,
+                    },
+                    { label: ar ? "الضريبة" : "Tax", value: day.totals.tax },
+                    {
+                      label: ar ? "المدفوعات" : "Payments",
+                      value: day.totals.payments,
+                    },
+                    {
+                      label: ar ? "التسويات" : "Adjustments",
+                      value: day.totals.adjustments,
+                    },
+                  ].map((t) => (
+                    <div key={t.label} className="rounded-lg border p-3">
+                      <div className="text-[11px] text-muted-foreground">
+                        {t.label}
+                      </div>
+                      <div className="font-semibold tabular-nums mt-1">
+                        {money(t.value)}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="flex flex-wrap gap-2 mt-3 text-[11px] text-muted-foreground">
+                  {Object.entries(day.totals.byMethod ?? {}).map(([m, v]) => (
+                    <Badge key={m} variant="secondary" className="text-[11px]">
+                      {m}: {money(Number(v))}
+                    </Badge>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          {lastClose && (
+            <Card className="border-emerald-200 bg-emerald-50/60 dark:border-emerald-900/50 dark:bg-emerald-950/20">
+              <CardContent className="py-3 text-xs space-y-1">
+                <p className="font-semibold text-emerald-800 dark:text-emerald-200">
+                  {ar
+                    ? `تم إغلاق ${lastClose.closedDate} — يوم العمل الآن ${lastClose.businessDate}`
+                    : `Closed ${lastClose.closedDate} — business date is now ${lastClose.businessDate}`}
+                </p>
+                <p className="text-muted-foreground">
+                  {ar
+                    ? `تم ترحيل ${lastClose.nightsPosted} حركة ليلة · ${lastClose.exceptions.length} استثناء مسجّل`
+                    : `${lastClose.nightsPosted} night charge(s) posted · ${lastClose.exceptions.length} exception(s) recorded`}
+                </p>
+              </CardContent>
+            </Card>
+          )}
+
+          <div className="grid gap-4 lg:grid-cols-2">
+            <Card>
+              <CardHeader className="pb-2 flex flex-row items-center justify-between">
+                <div>
+                  <CardTitle className="text-base">
+                    {ar ? "استثناءات الإغلاق" : "Close exceptions"}
+                  </CardTitle>
+                  <CardDescription className="text-xs">
+                    {ar
+                      ? "ما يجب أن يراه المكتب قبل ترحيل اليوم"
+                      : "What the desk must see before rolling the day"}
+                  </CardDescription>
+                </div>
+                <Badge
+                  variant={day.exceptions.length ? "destructive" : "outline"}
+                >
+                  {day.exceptions.length}
+                </Badge>
+              </CardHeader>
+              <CardContent className="space-y-2">
+                {day.exceptions.length === 0 ? (
+                  <div className="flex items-center gap-2 text-sm text-emerald-700 dark:text-emerald-400">
+                    <CheckCircle2 className="w-4 h-4" />
+                    {ar
+                      ? "لا توجد استثناءات — اليوم نظيف"
+                      : "No exceptions — the day is clean"}
+                  </div>
+                ) : (
+                  day.exceptions.map((e, i) => (
+                    <div
+                      key={`${e.code}-${i}`}
+                      className={`flex items-start gap-2 rounded-lg border p-2.5 text-xs ${
+                        e.severity === "error"
+                          ? "border-red-200 bg-red-50 text-red-800 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-200"
+                          : "border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200"
+                      }`}
+                    >
+                      <AlertTriangle className="w-3.5 h-3.5 mt-0.5 shrink-0" />
+                      <span>
+                        <span className="font-mono text-[10px] opacity-70 me-1.5">
+                          {e.code}
+                        </span>
+                        {e.message}
+                      </span>
+                    </div>
+                  ))
+                )}
+                <p className="text-[11px] text-muted-foreground pt-2 border-t">
+                  {ar
+                    ? "الإغلاق يرحّل ليلة جديدة لكل حساب مفتوح ويزيد يوم العمل يوماً واحداً."
+                    : "Closing posts the next night to every open folio and moves the business date one day forward."}
+                </p>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="pb-2 flex flex-row items-center justify-between">
+                <div>
+                  <CardTitle className="text-base">
+                    {ar ? "الحسابات المفتوحة" : "Open folios"}
+                  </CardTitle>
+                  <CardDescription className="text-xs">
+                    {ar
+                      ? "الحسابات التي سيُرحّل لها الإغلاق ليلة"
+                      : "Folios the close will post a night to"}
+                  </CardDescription>
+                </div>
+                <Link
+                  href={`/${propertySlug || "all"}/front-office/billing`}
+                  className="text-[11px] text-primary underline"
+                >
+                  {ar ? "فتح الحسابات" : "Open Billing"}
+                </Link>
+              </CardHeader>
+              <CardContent>
+                {day.openFolios.length === 0 ? (
+                  <p className="text-sm text-muted-foreground py-6 text-center">
+                    {ar ? "لا حسابات مفتوحة" : "No open folios"}
+                  </p>
+                ) : (
+                  <div className="space-y-1.5 max-h-64 overflow-y-auto">
+                    {day.openFolios.map((f) => (
+                      <div
+                        key={f.id}
+                        className="flex items-center justify-between rounded-lg border p-2 text-xs"
+                      >
+                        <span>
+                          <span className="font-mono text-[10px] text-muted-foreground me-1.5">
+                            #{f.id}
+                          </span>
+                          {f.guestName}
+                        </span>
+                        <span className="tabular-nums">{money(f.balance)}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </div>
+
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-base">
+                {ar ? "تاريخ إغلاق الأيام" : "End of day history"}
+              </CardTitle>
+              <CardDescription className="text-xs">
+                {ar ? "آخر 30 عملية إغلاق" : "The last 30 end-of-day runs"}
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {runsLoading ? (
+                <TableSkeleton rows={4} columns={7} />
+              ) : (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>
+                        {ar ? "يوم العمل" : "Business date"}
+                      </TableHead>
+                      <TableHead>{ar ? "أُغلق في" : "Closed at"}</TableHead>
+                      <TableHead>{ar ? "بواسطة" : "By"}</TableHead>
+                      <TableHead className="text-end">
+                        {ar ? "الإيراد" : "Revenue"}
+                      </TableHead>
+                      <TableHead className="text-end">
+                        {ar ? "الضريبة" : "Tax"}
+                      </TableHead>
+                      <TableHead className="text-end">
+                        {ar ? "المدفوعات" : "Payments"}
+                      </TableHead>
+                      <TableHead className="text-center">
+                        {ar ? "استثناءات" : "Exceptions"}
+                      </TableHead>
+                      <TableHead>{ar ? "الحالة" : "Status"}</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {runs.length === 0 ? (
+                      <TableRow>
+                        <TableCell
+                          colSpan={8}
+                          className="py-8 text-center text-sm text-muted-foreground"
+                        >
+                          {ar ? "لم يُغلق يوم بعد" : "No day closed yet"}
+                        </TableCell>
+                      </TableRow>
+                    ) : (
+                      runs.map((r) => (
+                        <TableRow key={r.id}>
+                          <TableCell className="tabular-nums">
+                            {r.businessDate}
+                          </TableCell>
+                          <TableCell className="tabular-nums whitespace-nowrap">
+                            {String(r.closedAt).slice(0, 16).replace("T", " ")}
+                          </TableCell>
+                          <TableCell>{r.closedBy || "—"}</TableCell>
+                          <TableCell className="text-end tabular-nums">
+                            {money(r.revenue)}
+                          </TableCell>
+                          <TableCell className="text-end tabular-nums">
+                            {money(r.tax)}
+                          </TableCell>
+                          <TableCell className="text-end tabular-nums">
+                            {money(r.payments)}
+                          </TableCell>
+                          <TableCell className="text-center tabular-nums">
+                            {r.exceptionCount}
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant="outline" className="text-[10px]">
+                              {r.status}
+                            </Badge>
+                          </TableCell>
+                        </TableRow>
+                      ))
+                    )}
+                  </TableBody>
+                </Table>
+              )}
+            </CardContent>
+          </Card>
+        </>
+      ) : null}
+
+      <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>
+              {ar ? "إغلاق اليوم" : "Close the business day"}
+            </DialogTitle>
+            <DialogDescription>
+              {ar
+                ? `سيتم إغلاق ${day?.businessDate ?? ""} وترحيل ليلة جديدة لكل حساب مفتوح.`
+                : `${day?.businessDate ?? ""} will be closed and the next night posted to every open folio.`}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="mt-2 space-y-1.5 rounded-lg border p-3 text-xs">
+            <div className="flex justify-between">
+              <span className="text-muted-foreground">
+                {ar ? "الحسابات المفتوحة" : "Open folios"}
+              </span>
+              <span className="tabular-nums">
+                {day?.openFolios.length ?? 0}
+              </span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-muted-foreground">
+                {ar ? "أخطاء" : "Errors"}
+              </span>
+              <span className="tabular-nums">{errorCount ?? 0}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-muted-foreground">
+                {ar ? "تحذيرات" : "Warnings"}
+              </span>
+              <span className="tabular-nums">{warningCount ?? 0}</span>
+            </div>
+            {!!errorCount && (
+              <p className="rounded-lg border border-red-200 bg-red-50 p-2 text-red-800 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-200">
+                {ar
+                  ? "توجد أخطاء مفتوحة — الإغلاق سيسجّلها مع اليوم المغلق."
+                  : "Open errors exist — the close records them against the closed day."}
+              </p>
+            )}
+          </div>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setConfirmOpen(false)}
+              disabled={closing}
+            >
+              {ar ? "إلغاء" : "Cancel"}
+            </Button>
+            <Button
+              size="sm"
+              className="gap-2"
+              onClick={() => void closeDay()}
+              disabled={closing || !canCloseDay}
+            >
+              {closing ? (
+                <RefreshCw className="w-4 h-4 animate-spin" />
+              ) : (
+                <CalendarClock className="w-4 h-4" />
+              )}
+              {ar ? "تأكيد الإغلاق" : "Close the day"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
