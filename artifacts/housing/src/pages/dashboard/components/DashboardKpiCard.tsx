@@ -73,7 +73,7 @@ export function DashboardKpiCard({
       />
 
       <CardHeader className="flex flex-row items-center justify-between pb-2 relative z-10">
-        <CardTitle className="text-xs sm:text-sm font-semibold text-muted-foreground group-hover:text-foreground transition-colors line-clamp-1">
+        <CardTitle className="text-xs sm:text-sm font-semibold text-muted-foreground group-hover:text-foreground transition-colors line-clamp-2 leading-snug pr-1">
           {title}
         </CardTitle>
         <div
@@ -121,7 +121,7 @@ export function DashboardKpiCard({
 
               {sub && (
                 <span
-                  className="text-[11px] text-muted-foreground truncate"
+                  className="text-[11px] text-muted-foreground line-clamp-2 leading-snug"
                   title={sub}
                 >
                   {sub}
