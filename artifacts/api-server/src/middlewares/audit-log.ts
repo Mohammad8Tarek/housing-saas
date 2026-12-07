@@ -116,9 +116,7 @@ function analyzeMutation(
   const p = path.toLowerCase();
   const idFromUrl =
     Number(params?.id || p.match(/\/(\d+)(?:\/|$)/)?.[1]) || undefined;
-  const entityId =
-    Number(resBody?.id ?? resBody?.data?.id ?? idFromUrl ?? reqBody?.id) ||
-    undefined;
+  const entityId = resBody?.id ? Number(resBody.id) : idFromUrl;
 
   let actionType = "UPDATE";
   let action = `${method} ${module}`;
@@ -209,10 +207,8 @@ function analyzeMutation(
       action = `إضافة مستخدم جديد: ${reqBody?.username || ""}`;
       summary = `تم إنشاء حساب مستخدم جديد ${reqBody?.username || ""} بأدوار: ${Array.isArray(reqBody?.roles) ? reqBody.roles.join(", ") : ""}`;
     } else {
-      const newName =
-        reqBody?.name || reqBody?.title || reqBody?.username || reqBody?.code;
-      action = `إضافة سجل جديد في ${module}${entityId ? ` #${entityId}` : ""}`;
-      summary = `تم إنشاء سجل جديد${newName ? ` (${newName})` : ""} في ${module}${entityId ? ` رقم ${entityId}` : ""}`;
+      action = `إضافة عنصر جديد في ${module}`;
+      summary = `تم إنشاء سجل جديد في موديول ${module}`;
     }
   } else if (method === "PATCH" || method === "PUT") {
     actionType = "UPDATE";
@@ -239,11 +235,11 @@ function analyzeMutation(
       action = `تحديث بلاغ صيانة ${roomDisplay} إلى: ${reqBody?.status || "محدث"}`;
       summary = `تم تحديث بلاغ صيانة ${roomDisplay} إلى ${reqBody?.status || "محدث"}`;
     } else {
+      action = `تعديل في ${module} #${entityId || ""}`;
       const changedKeys = Object.keys(reqBody || {}).filter(
         (k) => !["id", "createdAt", "updatedAt"].includes(k),
       );
-      action = `تعديل في ${module}${entityId ? ` #${entityId}` : ""}${changedKeys.length ? `: ${changedKeys.slice(0, 4).join(", ")}` : ""}`;
-      summary = `تم تعديل الحقول: [${changedKeys.join(", ")}] في السجل ${entityId ? `#${entityId}` : ""} داخل ${module}`;
+      summary = `تم تعديل الحقول: [${changedKeys.join(", ")}] في السجل #${entityId || ""}`;
     }
   }
 
