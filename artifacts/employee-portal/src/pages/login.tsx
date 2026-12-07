@@ -282,7 +282,7 @@ export default function Login() {
       setLocation("/forgot-password");
       return;
     }
-    const email = "hr-support@sunrise-resorts.com";
+    const email = "bedopss.app@gmail.com";
     const subject = isRtl
       ? "طلب تفعيل دخول لبوابة إدارة الإقامة"
       : "Housing Portal Access Request";
@@ -388,7 +388,7 @@ export default function Login() {
 
   const serif =
     "'Iowan Old Style','Palatino Linotype',Palatino,Georgia,'Times New Roman',serif";
-  const supportEmail = "hr-support@sunrise-resorts.com";
+  const supportEmail = "bedopss.app@gmail.com";
   const fieldClass =
     "w-full rounded-[10px] border border-[#DDD6C8] bg-white py-3.5 text-[15.5px] text-[#0F2A44] outline-none transition-all placeholder:text-[#9AA5B1] hover:border-[#C9BFAA] focus:border-[#0F2A44] focus:ring-2 focus:ring-[#D4B060]/30 disabled:cursor-not-allowed disabled:bg-[#F4F1EA] disabled:text-[#7A8794]";
 

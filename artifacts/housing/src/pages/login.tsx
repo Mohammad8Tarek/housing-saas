@@ -254,7 +254,7 @@ export default function Login() {
 
   const serif =
     "'Iowan Old Style','Palatino Linotype',Palatino,Georgia,'Times New Roman',serif";
-  const supportEmail = "hr-support@sunrise-resorts.com";
+  const supportEmail = "bedopss.app@gmail.com";
 
   const highlights = isAr
     ? [
