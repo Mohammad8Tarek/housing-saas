@@ -116,7 +116,9 @@ function analyzeMutation(
   const p = path.toLowerCase();
   const idFromUrl =
     Number(params?.id || p.match(/\/(\d+)(?:\/|$)/)?.[1]) || undefined;
-  const entityId = resBody?.id ? Number(resBody.id) : idFromUrl;
+  const entityId =
+    Number(resBody?.id ?? resBody?.data?.id ?? idFromUrl ?? reqBody?.id) ||
+    undefined;
 
   let actionType = "UPDATE";
   let action = `${method} ${module}`;
@@ -207,8 +209,10 @@ function analyzeMutation(
       action = `إضافة مستخدم جديد: ${reqBody?.username || ""}`;
       summary = `تم إنشاء حساب مستخدم جديد ${reqBody?.username || ""} بأدوار: ${Array.isArray(reqBody?.roles) ? reqBody.roles.join(", ") : ""}`;
     } else {
-      action = `إضافة عنصر جديد في ${module}`;
-      summary = `تم إنشاء سجل جديد في موديول ${module}`;
+      const newName =
+        reqBody?.name || reqBody?.title || reqBody?.username || reqBody?.code;
+      action = `إضافة سجل جديد في ${module}${entityId ? ` #${entityId}` : ""}`;
+      summary = `تم إنشاء سجل جديد${newName ? ` (${newName})` : ""} في ${module}${entityId ? ` رقم ${entityId}` : ""}`;
     }
   } else if (method === "PATCH" || method === "PUT") {
     actionType = "UPDATE";
@@ -235,11 +239,11 @@ function analyzeMutation(
       action = `تحديث بلاغ صيانة ${roomDisplay} إلى: ${reqBody?.status || "محدث"}`;
       summary = `تم تحديث بلاغ صيانة ${roomDisplay} إلى ${reqBody?.status || "محدث"}`;
     } else {
-      action = `تعديل في ${module} #${entityId || ""}`;
       const changedKeys = Object.keys(reqBody || {}).filter(
         (k) => !["id", "createdAt", "updatedAt"].includes(k),
       );
-      summary = `تم تعديل الحقول: [${changedKeys.join(", ")}] في السجل #${entityId || ""}`;
+      action = `تعديل في ${module}${entityId ? ` #${entityId}` : ""}${changedKeys.length ? `: ${changedKeys.slice(0, 4).join(", ")}` : ""}`;
+      summary = `تم تعديل الحقول: [${changedKeys.join(", ")}] في السجل ${entityId ? `#${entityId}` : ""} داخل ${module}`;
     }
   }
 
@@ -264,7 +268,12 @@ export function auditLogMiddleware(
 
   res.json = (body: any) => {
     if (res.statusCode >= 200 && res.statusCode < 300) {
+      // A route handler may log this same action itself, with richer detail.
+      // Defer one tick so a logActivity() call made after res.json() is seen,
+      // then skip the generic duplicate instead of writing the action twice.
+      setImmediate(() => {
       try {
+        if ((req as any).__activityLogged) return;
         const authUser = (req as any).authUser;
         const session = req.session as any;
         const portal = session?.portal;
@@ -339,6 +348,7 @@ export function auditLogMiddleware(
       } catch (err) {
         console.error("[auditLogMiddleware] Failed to process audit log:", err);
       }
+      });
     }
     return originalJson(body);
   };

@@ -268,6 +268,7 @@ export default function ActivityLog() {
   const [activityDateFrom, setActivityDateFrom] = useState("");
   const [activityDateTo, setActivityDateTo] = useState("");
   const [search, setSearch] = useState("");
+  const [mergeDuplicates, setMergeDuplicates] = useState(true);
   const [pageSize, setPageSize] = useState(20);
   const [currentPage, setCurrentPage] = useState(1);
 
@@ -335,6 +336,30 @@ export default function ActivityLog() {
     : ((logsResponse as any)?.data as any[]) || [];
   const totalLogs =
     (logsResponse as any)?.pagination?.total || paginated.length;
+
+  // Two writes of the same action (the generic audit middleware plus the route's
+  // own log) land as adjacent rows with the same user, action and record within
+  // a couple of seconds. Fold them into one row and show the repeat count, so
+  // the trail stays complete but the list is readable. Nothing is deleted.
+  const displayRows: any[] = (() => {
+    if (!mergeDuplicates) return paginated.map((l: any) => ({ ...l, _dup: 1 }));
+    const out: any[] = [];
+    for (const l of paginated) {
+      const prev = out[out.length - 1];
+      const same =
+        prev &&
+        prev.username === l.username &&
+        prev.action === l.action &&
+        (prev.entityType ?? null) === (l.entityType ?? null) &&
+        (prev.entityId ?? null) === (l.entityId ?? null) &&
+        Math.abs(
+          new Date(prev.timestamp).getTime() - new Date(l.timestamp).getTime(),
+        ) <= 5000;
+      if (same) prev._dup += 1;
+      else out.push({ ...l, _dup: 1 });
+    }
+    return out;
+  })();
 
   // Replaced client-side filtering and pagination with server-side response
 
@@ -869,6 +894,18 @@ export default function ActivityLog() {
             ))}
           </div>
 
+          <label className="flex w-max cursor-pointer select-none items-center gap-2 text-xs text-muted-foreground">
+            <input
+              type="checkbox"
+              checked={mergeDuplicates}
+              onChange={(e) => setMergeDuplicates(e.target.checked)}
+              className="h-3.5 w-3.5 rounded border-input accent-primary"
+            />
+            {ar
+              ? "دمج التكرارات المتتالية لنفس الإجراء (يظهر العدد ×)"
+              : "Merge repeated writes of the same action (count shown as ×)"}
+          </label>
+
           {isLoading ? (
             <TableSkeleton rows={6} columns={6} />
           ) : (
@@ -914,7 +951,7 @@ export default function ActivityLog() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {paginated.map((log: any) => (
+                  {displayRows.map((log: any) => (
                     <TableRow
                       key={log.id}
                       className={`hover:bg-muted/20 ${(log as any).severity === "warning" ? "bg-amber-50/30 dark:bg-amber-950/10" : ""}`}
@@ -972,6 +1009,18 @@ export default function ActivityLog() {
                           >
                             {log.action}
                           </span>
+                          {log._dup > 1 && (
+                            <span
+                              className="ms-1 inline-block rounded bg-muted px-1 text-[10px] font-semibold text-muted-foreground"
+                              title={
+                                ar
+                                  ? "نفس الإجراء مسجّل أكثر من مرة في نفس اللحظة"
+                                  : "The same action was written more than once at that moment"
+                              }
+                            >
+                              ×{log._dup}
+                            </span>
+                          )}
                           {(log as any).severity === "warning" && (
                             <ShieldAlert className="inline-block w-3 h-3 ml-1 text-amber-500" />
                           )}

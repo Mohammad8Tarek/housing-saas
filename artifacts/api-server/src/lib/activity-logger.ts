@@ -176,6 +176,7 @@ function dispatchLogAsync(
  */
 export function queueActivity(opts: ActivityLogOptions): void {
   try {
+    if (opts.req) (opts.req as any).__activityLogged = true;
     const { logRecord, targetPropertyId } = prepareLogRecord(opts);
     dispatchLogAsync(logRecord, targetPropertyId);
   } catch (err) {
@@ -191,6 +192,9 @@ export function queueActivity(opts: ActivityLogOptions): void {
  */
 export async function logActivity(opts: ActivityLogOptions): Promise<void> {
   try {
+    // Mark the request synchronously: the generic audit middleware checks this
+    // flag so one action is never written twice (once generic, once specific).
+    if (opts.req) (opts.req as any).__activityLogged = true;
     const { logRecord, targetPropertyId } = prepareLogRecord(opts);
 
     if (opts.sync) {
