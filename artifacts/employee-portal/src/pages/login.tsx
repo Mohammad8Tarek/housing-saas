@@ -263,9 +263,9 @@ export default function Login() {
         setSuspended(
           isRtl
             ? (err as any)?.message ||
-                "تم إيقاف تشغيل هذا العقار. تواصل مع إدارة السكن."
+                "تم إيقاف تشغيل هذا العقار. تواصل مع مسؤول BedOps."
             : (err as any)?.messageEn ||
-                "This property's operation has been suspended. Contact your housing administrator.",
+                "This property's operation has been suspended. Contact your BedOps administrator.",
         );
         return;
       }
@@ -370,8 +370,8 @@ export default function Login() {
           </p>
           <p className="text-xs text-white/40">
             {isRtl
-              ? "البوابة غير متاحة مؤقتاً. تواصل مع إدارة السكن."
-              : "The resident portal is temporarily unavailable. Contact your housing administrator."}
+              ? "البوابة غير متاحة مؤقتاً. تواصل مع مسؤول BedOps."
+              : "The resident portal is temporarily unavailable. Contact your BedOps administrator."}
           </p>
           <button
             type="button"
