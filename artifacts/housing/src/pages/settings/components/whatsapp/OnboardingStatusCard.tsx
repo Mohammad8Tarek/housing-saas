@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { customFetch } from "@workspace/api-client-react";
+import { SettingsLoadError } from "../SettingsLoadError";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -47,7 +48,7 @@ export function OnboardingStatusCard({
   const [onlyNotRegistered, setOnlyNotRegistered] = useState(false);
   const [search, setSearch] = useState("");
 
-  const { data, isFetching, refetch } = useQuery({
+  const { data, isFetching, isError, refetch } = useQuery({
     queryKey: ["/api/whatsapp/onboarding-status", propertyId],
     queryFn: () =>
       customFetch<OnboardingResponse>(
@@ -161,7 +162,15 @@ export function OnboardingStatusCard({
         </div>
 
         {/* List */}
-        {residents.length === 0 ? (
+        {isError ? (
+          <SettingsLoadError
+            ar={ar}
+            onRetry={() => refetch()}
+            whatAr="قائمة تسجيل المقيمين"
+            whatEn="the onboarding list"
+            compact
+          />
+        ) : residents.length === 0 ? (
           <div className="text-center py-6 text-xs text-muted-foreground">
             {ar ? "لا توجد بيانات مطابقة" : "No matching residents"}
           </div>

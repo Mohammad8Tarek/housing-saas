@@ -8,6 +8,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { ShieldCheck, Loader2 } from "lucide-react";
 import { toast } from "sonner";
+import { SettingsLoadError } from "../SettingsLoadError";
 
 type Level = "safe" | "balanced" | "fast";
 
@@ -49,12 +50,20 @@ export function WhatsAppSafetyCard({
   ar: boolean;
 }) {
   const queryClient = useQueryClient();
-  const { data: settings } = useQuery({
+  const {
+    data: settings,
+    isError,
+    isLoading,
+    refetch,
+  } = useQuery({
     queryKey: ["/api/settings", propertyId],
     queryFn: () =>
       customFetch<any>(`/api/settings?propertyId=${propertyId ?? ""}`),
     enabled: !!propertyId,
   });
+  // Never show "balanced" as if it were the saved level: until the settings
+  // load, no level is selected and none of the buttons do anything.
+  const blocked = isError || isLoading || !settings;
   const [level, setLevel] = useState<Level>("balanced");
   useEffect(() => {
     if (settings) {
@@ -83,6 +92,15 @@ export function WhatsAppSafetyCard({
   return (
     <Card className="border-border/60 shadow-sm">
       <CardContent className="p-4 space-y-3">
+        {isError && (
+          <SettingsLoadError
+            ar={ar}
+            onRetry={() => refetch()}
+            whatAr="مستوى الحماية الحالي"
+            whatEn="the current safety level"
+            compact
+          />
+        )}
         <div className="flex items-center gap-2.5">
           <div className="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center flex-shrink-0">
             <ShieldCheck className="w-5 h-5" />
@@ -114,7 +132,7 @@ export function WhatsAppSafetyCard({
                   setLevel(l.id);
                   if (propertyId) save.mutate(l.id);
                 }}
-                disabled={!propertyId || save.isPending}
+                disabled={!propertyId || save.isPending || blocked}
                 className={`h-auto flex-col items-start gap-1 py-2.5 px-3 text-start whitespace-normal ${
                   active
                     ? "border-emerald-500 bg-emerald-500/10 ring-1 ring-emerald-500/40"

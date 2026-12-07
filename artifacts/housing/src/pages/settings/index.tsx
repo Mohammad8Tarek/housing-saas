@@ -38,6 +38,7 @@ import {
   DEFAULT_JOB_LEVEL_POLICIES,
 } from "./hooks/useSettingsForm";
 import { GeneralSettings } from "./components/GeneralSettings";
+import { SettingsLoadError } from "./components/SettingsLoadError";
 import { SecuritySettings } from "./components/SecuritySettings";
 import { PoliciesSection } from "./components/PoliciesSection";
 import { LookupSection } from "./components/LookupSection";
@@ -55,6 +56,8 @@ export default function Settings() {
   const {
     settings,
     isLoading,
+    isError,
+    refetch,
     form,
     onSubmit,
     updateMutation,
@@ -341,6 +344,21 @@ export default function Settings() {
       },
     );
   });
+
+  // A failed settings load used to leave the whole form on screen with default
+  // values and a live save button. Keep the form off the screen instead.
+  if (isError) {
+    return (
+      <div className="p-6">
+        <SettingsLoadError
+          ar={language === "ar"}
+          onRetry={() => refetch()}
+          whatAr="إعدادات النظام"
+          whatEn="the system settings"
+        />
+      </div>
+    );
+  }
 
   if (isLoading) {
     return (

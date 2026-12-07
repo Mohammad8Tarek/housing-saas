@@ -51,6 +51,7 @@ import {
 } from "@/hooks/use-lookup-values";
 import type { JobLevelPolicy } from "../hooks/useSettingsForm";
 import { DEFAULT_JOB_LEVEL_POLICIES } from "../hooks/useSettingsForm";
+import { SettingsLoadError } from "./SettingsLoadError";
 
 interface LookupSectionProps {
   propertyId: number;
@@ -156,11 +157,12 @@ export function LookupSection({
   const currentParentLabel = getParentEntityLabel();
   const currentExtraLabel = getExtraEntityLabel();
 
-  const { data: values = [], isLoading } = useLookupValues(
-    propertyId,
-    category,
-    true,
-  );
+  const {
+    data: values = [],
+    isLoading,
+    isError,
+    refetch,
+  } = useLookupValues(propertyId, category, true);
   const { data: parentValues = [] } = useLookupValues(
     parentCategory ? propertyId : undefined,
     parentCategory,
@@ -984,6 +986,7 @@ export function LookupSection({
             onClick={handleAdd}
             disabled={
               createMutation.isPending ||
+              isError ||
               (!newValue.trim() && !newValueAr.trim())
             }
             className="h-9 gap-1.5 px-4 font-semibold text-xs"
@@ -1030,7 +1033,15 @@ export function LookupSection({
       )}
 
       {/* Data Table */}
-      {isLoading ? (
+      {isError ? (
+        <SettingsLoadError
+          ar={ar}
+          onRetry={() => refetch()}
+          whatAr="قوائم الإعدادات"
+          whatEn="the lookup lists"
+          compact
+        />
+      ) : isLoading ? (
         <div className="space-y-2">
           {[...Array(3)].map((_, i) => (
             <Skeleton key={i} className="h-10 w-full" />

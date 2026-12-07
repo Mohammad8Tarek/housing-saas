@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { SettingsLoadError } from "./SettingsLoadError";
 import {
   Card,
   CardContent,
@@ -163,9 +164,13 @@ export function PushNotificationsSection({
             {ar ? "جاري التحميل..." : "Loading..."}
           </div>
         ) : !data ? (
-          <div className="py-8 text-center text-muted-foreground text-sm">
-            {ar ? "تعذّر تحميل الحالة" : "Could not load status"}
-          </div>
+          <SettingsLoadError
+            ar={ar}
+            onRetry={() => refetch()}
+            whatAr="حالة الإشعارات"
+            whatEn="the notification status"
+            compact
+          />
         ) : (
           <>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

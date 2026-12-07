@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { customFetch } from "@workspace/api-client-react";
+import { SettingsLoadError } from "./SettingsLoadError";
 import {
   Card,
   CardContent,
@@ -30,12 +31,19 @@ export function MaintenanceReportCard({
   ar: boolean;
 }) {
   const queryClient = useQueryClient();
-  const { data: settings } = useQuery({
+  const {
+    data: settings,
+    isError,
+    isLoading,
+    refetch,
+  } = useQuery({
     queryKey: ["/api/settings", propertyId],
     queryFn: () =>
       customFetch<any>(`/api/settings?propertyId=${propertyId ?? ""}`),
     enabled: !!propertyId,
   });
+  // Nothing here can be changed until the saved configuration was actually read.
+  const blocked = isError || isLoading || !settings;
   const [enabled, setEnabled] = useState(false);
   const [emails, setEmails] = useState("");
   const [lang, setLang] = useState<"ar" | "en">("en");
@@ -119,6 +127,15 @@ export function MaintenanceReportCard({
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
+        {isError && (
+          <SettingsLoadError
+            ar={ar}
+            onRetry={() => refetch()}
+            whatAr="إعدادات تقرير الصيانة"
+            whatEn="the maintenance report settings"
+            compact
+          />
+        )}
         <div className="flex items-center justify-between gap-3">
           <Label htmlFor="mnt-report-enabled" className="text-sm">
             {ar ? "تفعيل الإرسال اليومي" : "Send every night"}
@@ -126,6 +143,7 @@ export function MaintenanceReportCard({
           <Switch
             id="mnt-report-enabled"
             checked={enabled}
+            disabled={blocked}
             onCheckedChange={setEnabled}
           />
         </div>
@@ -169,7 +187,7 @@ export function MaintenanceReportCard({
             variant="outline"
             size="sm"
             className="gap-1.5"
-            disabled={!propertyId}
+            disabled={!propertyId || blocked}
             onClick={() =>
               window.open(
                 resolveApiUrl(
@@ -189,7 +207,7 @@ export function MaintenanceReportCard({
               variant="outline"
               size="sm"
               className="gap-1.5"
-              disabled={!propertyId || sendNow.isPending || count === 0}
+              disabled={!propertyId || sendNow.isPending || count === 0 || blocked}
               onClick={() => sendNow.mutate()}
             >
               <Send className="w-4 h-4" />
@@ -198,7 +216,7 @@ export function MaintenanceReportCard({
             <Button
               type="button"
               size="sm"
-              disabled={!propertyId || save.isPending}
+              disabled={!propertyId || save.isPending || blocked}
               onClick={() => save.mutate()}
             >
               {ar ? "حفظ" : "Save"}

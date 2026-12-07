@@ -17,6 +17,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { TrendingUp } from "lucide-react";
 import { toast } from "sonner";
+import { SettingsLoadError } from "./SettingsLoadError";
 
 export function MaintenanceEscalationCard({
   propertyId,
@@ -26,12 +27,19 @@ export function MaintenanceEscalationCard({
   ar: boolean;
 }) {
   const queryClient = useQueryClient();
-  const { data: settings } = useQuery({
+  const {
+    data: settings,
+    isError,
+    isLoading,
+    refetch,
+  } = useQuery({
     queryKey: ["/api/settings", propertyId],
     queryFn: () =>
       customFetch<any>(`/api/settings?propertyId=${propertyId ?? ""}`),
     enabled: !!propertyId,
   });
+  // Controls stay locked until we have actually read the saved configuration.
+  const blocked = isError || isLoading || !settings;
   const [enabled, setEnabled] = useState(false);
   const [hours, setHours] = useState(12);
   useEffect(() => {
@@ -80,6 +88,15 @@ export function MaintenanceEscalationCard({
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
+        {isError && (
+          <SettingsLoadError
+            ar={ar}
+            onRetry={() => refetch()}
+            whatAr="إعدادات التصعيد"
+            whatEn="the escalation settings"
+            compact
+          />
+        )}
         <div className="flex items-center justify-between gap-3">
           <Label htmlFor="mnt-escalation-enabled" className="text-sm">
             {ar ? "تفعيل التصعيد التلقائي" : "Enable auto-escalation"}
@@ -87,6 +104,7 @@ export function MaintenanceEscalationCard({
           <Switch
             id="mnt-escalation-enabled"
             checked={enabled}
+            disabled={blocked}
             onCheckedChange={setEnabled}
           />
         </div>
@@ -102,7 +120,7 @@ export function MaintenanceEscalationCard({
             min={1}
             max={168}
             value={hours}
-            disabled={!enabled}
+            disabled={!enabled || blocked}
             onChange={(e) => setHours(Number(e.target.value))}
             className="w-32"
           />
@@ -116,7 +134,7 @@ export function MaintenanceEscalationCard({
           <Button
             size="sm"
             onClick={() => save.mutate()}
-            disabled={save.isPending || !propertyId}
+            disabled={save.isPending || !propertyId || blocked}
           >
             {save.isPending
               ? ar

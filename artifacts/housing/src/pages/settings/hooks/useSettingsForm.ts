@@ -186,7 +186,12 @@ export function useSettingsForm() {
   const { language, setLanguage } = useLanguage();
   const queryClient = useQueryClient();
 
-  const { data: settings, isLoading } = useGetSettings(
+  const {
+    data: settings,
+    isLoading,
+    isError,
+    refetch,
+  } = useGetSettings(
     { propertyId: selectedPropertyId },
     { query: { enabled: !!selectedPropertyId } as any },
   );
@@ -329,6 +334,8 @@ export function useSettingsForm() {
   return {
     settings,
     isLoading,
+    isError,
+    refetch,
     form,
     onSubmit,
     updateMutation,

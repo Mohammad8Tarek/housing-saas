@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { customFetch } from "@workspace/api-client-react";
+import { SettingsLoadError } from "./SettingsLoadError";
 import {
   Card,
   CardContent,
@@ -64,7 +65,7 @@ export function MaintenanceServicesSection({
   const canEdit = can("settings", "edit") || can("maintenance", "edit");
   const key = ["/api/maintenance/services", String(propertyId ?? "")];
 
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: key,
     queryFn: () =>
       customFetch<{ data: Service[] }>(
@@ -72,6 +73,8 @@ export function MaintenanceServicesSection({
       ),
     enabled: !!propertyId,
   });
+  // A failed load must not read as an empty catalogue.
+  const blocked = isError || isLoading || !data;
   const services = data?.data ?? [];
   const refresh = () => {
     queryClient.invalidateQueries({ queryKey: ["/api/maintenance/services"] });
@@ -136,7 +139,17 @@ export function MaintenanceServicesSection({
             {ar ? "جاري التحميل..." : "Loading..."}
           </p>
         )}
-        {CATEGORIES.map((cat) => {
+        {isError && (
+          <SettingsLoadError
+            ar={ar}
+            onRetry={() => refetch()}
+            whatAr="قائمة خدمات الصيانة"
+            whatEn="the maintenance services"
+            compact
+          />
+        )}
+        {!isError &&
+          CATEGORIES.map((cat) => {
           const rows = services.filter((s) => s.category === cat.id);
           if (rows.length === 0) return null;
           return (
@@ -229,6 +242,7 @@ export function MaintenanceServicesSection({
                 disabled={
                   !propertyId ||
                   create.isPending ||
+                  blocked ||
                   !draft.labelAr.trim() ||
                   !draft.labelEn.trim() ||
                   !(draft.targetMinutes >= 5)
