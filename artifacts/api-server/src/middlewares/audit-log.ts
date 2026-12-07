@@ -264,7 +264,12 @@ export function auditLogMiddleware(
 
   res.json = (body: any) => {
     if (res.statusCode >= 200 && res.statusCode < 300) {
+      // A route handler may log this same action itself, with richer detail.
+      // Defer one tick so a logActivity() call made after res.json() is seen,
+      // then skip the generic duplicate instead of writing the action twice.
+      setImmediate(() => {
       try {
+        if ((req as any).__activityLogged) return;
         const authUser = (req as any).authUser;
         const session = req.session as any;
         const portal = session?.portal;
@@ -339,6 +344,7 @@ export function auditLogMiddleware(
       } catch (err) {
         console.error("[auditLogMiddleware] Failed to process audit log:", err);
       }
+      });
     }
     return originalJson(body);
   };
