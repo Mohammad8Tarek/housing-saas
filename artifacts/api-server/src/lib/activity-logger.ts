@@ -1,5 +1,10 @@
 import { logger } from "./logger.js";
-import { db, withTenant, activityLogsTable } from "@workspace/db";
+import {
+  db,
+  withTenant,
+  getTenantSchemaName,
+  activityLogsTable,
+} from "@workspace/db";
 import { auditQueue } from "@workspace/queue";
 import type { Request } from "express";
 
@@ -61,6 +66,10 @@ async function writeLogToDb(
   // 2. If propertyId is a valid tenant property, also record in property tenant schema
   if (targetPropertyId && targetPropertyId > 0) {
     try {
+      // A property whose data lives in the public schema already got this row
+      // in step 1; inserting again there would duplicate every entry.
+      const schema = await getTenantSchemaName(targetPropertyId);
+      if (schema === "public") return;
       await withTenant(targetPropertyId, async (tenantDb) => {
         await tenantDb.insert(activityLogsTable).values(logRecord);
       });

@@ -191,6 +191,30 @@ export async function prewarmSchemaCache(): Promise<void> {
 }
 
 /**
+ * getTenantSchemaName — اسم الـ schema الذي تعيش فيه بيانات الـ property.
+ * يستخدم نفس الكاش الخاص بـ withTenant.
+ */
+export async function getTenantSchemaName(
+  propertyId: number | string,
+): Promise<string> {
+  const pId = Number(propertyId);
+  if (!Number.isInteger(pId) || pId <= 0) {
+    throw new Error("Invalid tenant property id");
+  }
+  const cached = schemaCache.get(pId);
+  if (cached) return cached;
+  const res = await pool.query(
+    "SELECT schema_name FROM public.properties WHERE id = $1",
+    [pId],
+  );
+  const name = res.rows[0]?.schema_name
+    ? String(res.rows[0].schema_name)
+    : `prop_${pId}`;
+  schemaCache.set(pId, name);
+  return name;
+}
+
+/**
  * withTenant — ينفذ أي استعلامات داخل الـ Schema الخاص بـ property محددة.
  * يستخدم transaction (مع SET LOCAL) لضمان أن الاتصال داخل الـ Pool
  * لا يتسرب إليه الـ search_path الخاص بـ request آخر.
