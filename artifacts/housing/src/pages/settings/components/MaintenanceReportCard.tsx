@@ -157,6 +157,7 @@ export function MaintenanceReportCard({
             dir="ltr"
             placeholder="gm@hotel.com, chief.engineer@hotel.com"
             value={emails}
+            disabled={blocked}
             onChange={(e) => setEmails(e.target.value)}
             className="font-mono text-xs"
           />
@@ -175,6 +176,7 @@ export function MaintenanceReportCard({
           onHour={setHour}
           onMinute={setMinute}
           idPrefix="mnt-report"
+          disabled={blocked}
         />
         <p className="text-[11px] text-muted-foreground">
           {ar
@@ -207,7 +209,9 @@ export function MaintenanceReportCard({
               variant="outline"
               size="sm"
               className="gap-1.5"
-              disabled={!propertyId || sendNow.isPending || count === 0 || blocked}
+              disabled={
+                !propertyId || sendNow.isPending || count === 0 || blocked
+              }
               onClick={() => sendNow.mutate()}
             >
               <Send className="w-4 h-4" />

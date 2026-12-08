@@ -122,7 +122,9 @@ export function WhatsAppSafetyCard({
 
         <div className="grid grid-cols-3 gap-2">
           {LEVELS.map((l) => {
-            const active = level === l.id;
+            // While the load is blocked no tile may look selected: the stored
+            // level is unknown, so "Balanced" must not read as the saved one.
+            const active = !blocked && level === l.id;
             return (
               <Button
                 key={l.id}

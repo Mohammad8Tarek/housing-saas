@@ -21,6 +21,7 @@ export function ReportDeliveryControls({
   onHour,
   onMinute,
   idPrefix,
+  disabled = false,
 }: {
   ar: boolean;
   lang: "ar" | "en";
@@ -30,6 +31,9 @@ export function ReportDeliveryControls({
   onHour: (v: number) => void;
   onMinute: (v: number) => void;
   idPrefix: string;
+  // Locked while the card cannot read the saved configuration, so the time and
+  // language on screen can never be mistaken for what is stored.
+  disabled?: boolean;
 }) {
   return (
     <div className="grid gap-3 sm:grid-cols-3">
@@ -37,7 +41,11 @@ export function ReportDeliveryControls({
         <Label htmlFor={`${idPrefix}-lang`} className="text-sm">
           {ar ? "لغة التقرير" : "Report language"}
         </Label>
-        <Select value={lang} onValueChange={(v) => onLang(v as "ar" | "en")}>
+        <Select
+          value={lang}
+          onValueChange={(v) => onLang(v as "ar" | "en")}
+          disabled={disabled}
+        >
           <SelectTrigger id={`${idPrefix}-lang`} className="h-9">
             <SelectValue />
           </SelectTrigger>
@@ -51,7 +59,11 @@ export function ReportDeliveryControls({
         <Label htmlFor={`${idPrefix}-hour`} className="text-sm">
           {ar ? "الساعة (القاهرة)" : "Hour (Cairo)"}
         </Label>
-        <Select value={String(hour)} onValueChange={(v) => onHour(Number(v))}>
+        <Select
+          value={String(hour)}
+          onValueChange={(v) => onHour(Number(v))}
+          disabled={disabled}
+        >
           <SelectTrigger id={`${idPrefix}-hour`} className="h-9">
             <SelectValue />
           </SelectTrigger>
@@ -71,6 +83,7 @@ export function ReportDeliveryControls({
         <Select
           value={String(minute)}
           onValueChange={(v) => onMinute(Number(v))}
+          disabled={disabled}
         >
           <SelectTrigger id={`${idPrefix}-minute`} className="h-9">
             <SelectValue />
