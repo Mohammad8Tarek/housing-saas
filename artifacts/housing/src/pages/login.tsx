@@ -107,10 +107,13 @@ export default function Login() {
     }
   }, [isAuthenticated, setLocation]);
 
-  // Wrong password: the dots of the rejected password chase each other out of
-  // the field, across the card and off the bottom of the screen along one
-  // curved path, then the field is empty and focused. Reduced motion gets the
-  // plain clear instead.
+  // Wrong password: the rejected password's dots leave the field as one queue.
+  // Every dot walks the same corridor at the same speed, one beat behind the
+  // dot in front of it, so the gap between them never changes: out of the
+  // field heading right to the card's edge, down the right side of the card,
+  // then left along the strip under the card and off the left edge of the
+  // screen. Nothing fades or is clipped: a dot is only gone once it has walked
+  // the whole corridor. Reduced motion gets the plain clear instead.
   useLayoutEffect(() => {
     if (!drop) return;
     const host = dropRef.current;
@@ -124,61 +127,116 @@ export default function Login() {
       setDrop(null);
       return;
     }
+
     const rect = input.getBoundingClientRect();
     const card = input.closest("[data-login-card]");
     const cardRect = card ? card.getBoundingClientRect() : rect;
+    const aside = document.querySelector("[data-login-aside]");
+    const asideRect = aside ? aside.getBoundingClientRect() : null;
     const style = window.getComputedStyle(input);
     const isRtl = style.direction === "rtl";
     const padStart = parseFloat(style.paddingInlineStart || "40") || 40;
     const advance = dots[0].offsetWidth || 9;
-    const centerY = rect.top + rect.height / 2;
-    const exitX = isRtl ? cardRect.left - 180 : cardRect.right + 180;
-    const exitY = window.innerHeight + 120;
-    const STEP = 22;
-    const DURATION = 820;
-    const N = 22;
+    const startY = rect.top + rect.height / 2;
 
-    dots.forEach((dot, i) => {
-      const startX = isRtl
-        ? rect.right - padStart - advance * (i + 1)
-        : rect.left + padStart + advance * i;
-      dot.style.left = `${startX}px`;
-      dot.style.top = `${centerY - dot.offsetHeight / 2}px`;
-      // One shared corridor: leave the field, slide sideways out past the card
-      // edge, then drop off the bottom. Each dot runs the same curve, one beat
-      // behind the dot before it, which reads as a train.
-      const p1 = { x: startX + (isRtl ? -90 : 90), y: centerY };
-      const p2 = { x: exitX, y: centerY + 30 };
-      const p3 = { x: exitX, y: exitY };
-      const frames: Keyframe[] = [];
-      for (let k = 0; k <= N; k++) {
-        const t = k / N;
+    // The corridor, in order: across to just past the card's edge, down beside
+    // the card, then left underneath it and off the screen.
+    const laneX = isRtl ? cardRect.left - 16 : cardRect.right + 16;
+    const laneY = cardRect.bottom + 18;
+    const exitX = isRtl ? window.innerWidth + 160 : -160;
+    const R = 14; // rounded turn, not a hard corner
+
+    const SPEED = 1.35; // px per ms, identical for every dot
+    const STEP = 22; // ms between a dot and the dot behind it
+    const n = dots.length;
+
+    const darkInk = "#0F2A44";
+    const lightInk = "#F6F3ED";
+    // A dot keeps its colour visible wherever it currently is: the dark navy
+    // of the field over the light page, the light one over the navy panel.
+    const inkAt = (x: number) =>
+      asideRect && x < asideRect.right ? lightInk : darkInk;
+
+    type Pt = { x: number; y: number };
+    const quad = (a: Pt, c: Pt, b: Pt, steps: number): Pt[] => {
+      const out: Pt[] = [];
+      for (let k = 1; k <= steps; k++) {
+        const t = k / steps;
         const mt = 1 - t;
-        const x =
-          mt * mt * mt * startX +
-          3 * mt * mt * t * p1.x +
-          3 * mt * t * t * p2.x +
-          t * t * t * p3.x;
-        const y =
-          mt * mt * mt * centerY +
-          3 * mt * mt * t * p1.y +
-          3 * mt * t * t * p2.y +
-          t * t * t * p3.y;
-        frames.push({
-          transform: `translate(${x - startX}px, ${y - centerY}px)`,
-          opacity: t < 0.82 ? 1 : Math.max(0, 1 - (t - 0.82) / 0.18),
+        out.push({
+          x: mt * mt * a.x + 2 * mt * t * c.x + t * t * b.x,
+          y: mt * mt * a.y + 2 * mt * t * c.y + t * t * b.y,
         });
       }
+      return out;
+    };
+
+    const corridor = (startX: number): Pt[] => {
+      const sx = laneX >= startX ? 1 : -1; // out toward the card edge
+      const ex = exitX <= laneX ? -1 : 1; // along under the card, off screen
+      const c1 = { x: laneX, y: startY };
+      const c2 = { x: laneX, y: laneY };
+      const pts: Pt[] = [{ x: startX, y: startY }];
+      pts.push({ x: c1.x - sx * R, y: c1.y });
+      pts.push(
+        ...quad({ x: c1.x - sx * R, y: c1.y }, c1, { x: c1.x, y: c1.y + R }, 10),
+      );
+      pts.push({ x: c2.x, y: c2.y - R });
+      pts.push(
+        ...quad({ x: c2.x, y: c2.y - R }, c2, { x: c2.x + ex * R, y: c2.y }, 10),
+      );
+      pts.push({ x: exitX, y: laneY });
+      return pts;
+    };
+
+    let endAt = 0;
+    dots.forEach((dot, j) => {
+      // Dot 0 sits at the left of the field and the last dot at the right, so
+      // the right-hand dot leads and the queue leaves one after another.
+      const startX = isRtl
+        ? rect.right - padStart - advance * (j + 1)
+        : rect.left + padStart + advance * j;
+      const delay = (isRtl ? j : n - 1 - j) * STEP;
+      const pts = corridor(startX);
+      dot.style.left = `${startX}px`;
+      dot.style.top = `${startY - dot.offsetHeight / 2}px`;
+      dot.style.color = inkAt(startX);
+
+      // Walk the corridor at a constant speed: sample by arc length so the
+      // speed, and with it the gap to the dot in front, never changes.
+      const lens: number[] = [0];
+      for (let k = 1; k < pts.length; k++) {
+        const dx = pts[k].x - pts[k - 1].x;
+        const dy = pts[k].y - pts[k - 1].y;
+        lens.push(lens[k - 1] + Math.hypot(dx, dy));
+      }
+      const total = lens[lens.length - 1] || 1;
+      const frames: Keyframe[] = [];
+      const K = Math.min(220, Math.max(60, Math.round(total / 6)));
+      let seg = 1;
+      for (let k = 0; k <= K; k++) {
+        const want = (total * k) / K;
+        while (seg < lens.length - 1 && lens[seg] < want) seg++;
+        const span = lens[seg] - lens[seg - 1] || 1;
+        const t = Math.min(1, Math.max(0, (want - lens[seg - 1]) / span));
+        const x = pts[seg - 1].x + (pts[seg].x - pts[seg - 1].x) * t;
+        const y = pts[seg - 1].y + (pts[seg].y - pts[seg - 1].y) * t;
+        frames.push({
+          transform: `translate(${x - startX}px, ${y - startY}px)`,
+          color: inkAt(x),
+        });
+      }
+      const duration = total / SPEED;
       dot.animate(frames, {
-        duration: DURATION,
-        delay: i * STEP,
+        duration,
+        delay,
         easing: "linear",
         fill: "forwards",
       });
+      endAt = Math.max(endAt, delay + duration);
     });
 
-    const total = DURATION + (dots.length - 1) * STEP + 60;
-    const timer = window.setTimeout(() => setDrop(null), total);
+    const timer = window.setTimeout(() => setDrop(null), endAt + 80);
     return () => window.clearTimeout(timer);
   }, [drop]);
 
@@ -375,6 +433,7 @@ export default function Login() {
     >
       {/* ---------- brand panel (desktop) ---------- */}
       <aside
+        data-login-aside
         className="relative hidden w-[46%] max-w-[760px] flex-col overflow-hidden text-white lg:flex"
         style={{
           backgroundImage:
@@ -866,7 +925,8 @@ export default function Login() {
           {Array.from({ length: drop.count }).map((_, i) => (
             <span
               key={`${drop.id}-${i}`}
-              className="absolute inline-block text-[15.5px] leading-none text-[#0F2A44]"
+              className="absolute inline-block text-[15.5px] leading-none"
+              style={{ color: "#0F2A44" }}
             >
               •
             </span>
