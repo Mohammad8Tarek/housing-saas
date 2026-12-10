@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -107,34 +107,77 @@ export default function Login() {
     }
   }, [isAuthenticated, setLocation]);
 
-  // Wrong password: the dots of the rejected password fall out of the field in
-  // a short cascade, then the field is empty and focused. Reduced motion gets
-  // the plain clear instead.
-  useEffect(() => {
+  // Wrong password: the dots of the rejected password chase each other out of
+  // the field, across the card and off the bottom of the screen along one
+  // curved path, then the field is empty and focused. Reduced motion gets the
+  // plain clear instead.
+  useLayoutEffect(() => {
     if (!drop) return;
     const host = dropRef.current;
-    const dots = host ? (Array.from(host.children) as HTMLElement[]) : [];
+    const input = document.getElementById("password");
+    if (!host || !input) {
+      setDrop(null);
+      return;
+    }
+    const dots = Array.from(host.children) as HTMLElement[];
     if (dots.length === 0) {
       setDrop(null);
       return;
     }
-    const STEP = 26;
-    const DURATION = 430;
+    const rect = input.getBoundingClientRect();
+    const card = input.closest("[data-login-card]");
+    const cardRect = card ? card.getBoundingClientRect() : rect;
+    const style = window.getComputedStyle(input);
+    const isRtl = style.direction === "rtl";
+    const padStart = parseFloat(style.paddingInlineStart || "40") || 40;
+    const advance = dots[0].offsetWidth || 9;
+    const centerY = rect.top + rect.height / 2;
+    const exitX = isRtl ? cardRect.left - 180 : cardRect.right + 180;
+    const exitY = window.innerHeight + 120;
+    const STEP = 22;
+    const DURATION = 820;
+    const N = 22;
+
     dots.forEach((dot, i) => {
-      dot.animate(
-        [
-          { transform: "translateY(0) rotate(0deg)", opacity: 1 },
-          { transform: "translateY(46px) rotate(14deg)", opacity: 0 },
-        ],
-        {
-          duration: DURATION,
-          delay: i * STEP,
-          easing: "cubic-bezier(.33,0,.67,1)",
-          fill: "forwards",
-        },
-      );
+      const startX = isRtl
+        ? rect.right - padStart - advance * (i + 1)
+        : rect.left + padStart + advance * i;
+      dot.style.left = `${startX}px`;
+      dot.style.top = `${centerY - dot.offsetHeight / 2}px`;
+      // One shared corridor: leave the field, slide sideways out past the card
+      // edge, then drop off the bottom. Each dot runs the same curve, one beat
+      // behind the dot before it, which reads as a train.
+      const p1 = { x: startX + (isRtl ? -90 : 90), y: centerY };
+      const p2 = { x: exitX, y: centerY + 30 };
+      const p3 = { x: exitX, y: exitY };
+      const frames: Keyframe[] = [];
+      for (let k = 0; k <= N; k++) {
+        const t = k / N;
+        const mt = 1 - t;
+        const x =
+          mt * mt * mt * startX +
+          3 * mt * mt * t * p1.x +
+          3 * mt * t * t * p2.x +
+          t * t * t * p3.x;
+        const y =
+          mt * mt * mt * centerY +
+          3 * mt * mt * t * p1.y +
+          3 * mt * t * t * p2.y +
+          t * t * t * p3.y;
+        frames.push({
+          transform: `translate(${x - startX}px, ${y - centerY}px)`,
+          opacity: t < 0.82 ? 1 : Math.max(0, 1 - (t - 0.82) / 0.18),
+        });
+      }
+      dot.animate(frames, {
+        duration: DURATION,
+        delay: i * STEP,
+        easing: "linear",
+        fill: "forwards",
+      });
     });
-    const total = DURATION + (dots.length - 1) * STEP + 80;
+
+    const total = DURATION + (dots.length - 1) * STEP + 60;
     const timer = window.setTimeout(() => setDrop(null), total);
     return () => window.clearTimeout(timer);
   }, [drop]);
@@ -501,6 +544,7 @@ export default function Login() {
 
             <div
               className="animate-in fade-in rounded-[18px] border border-[#EAE4D8] bg-white px-6 pb-6 pt-7 duration-500 sm:px-8 sm:pb-8 sm:pt-9"
+              data-login-card
               style={{
                 boxShadow:
                   "0 28px 64px -34px rgba(15,42,68,0.40), 0 2px 6px -3px rgba(15,42,68,0.08)",
@@ -702,23 +746,6 @@ export default function Login() {
                                     : ""
                                 }`}
                               />
-                              {drop && (
-                                <div
-                                  ref={dropRef}
-                                  aria-hidden="true"
-                                  data-testid="password-drop"
-                                  className="pointer-events-none absolute inset-y-0 start-10 flex items-center"
-                                >
-                                  {Array.from({ length: drop.count }).map((_, i) => (
-                                    <span
-                                      key={`${drop.id}-${i}`}
-                                      className="inline-block text-[15.5px] leading-none text-[#0F2A44]"
-                                    >
-                                      •
-                                    </span>
-                                  ))}
-                                </div>
-                              )}
                               <button
                                 type="button"
                                 onClick={() => setShowPassword((v) => !v)}
@@ -828,6 +855,24 @@ export default function Login() {
           </p>
         </footer>
       </main>
+
+      {drop && (
+        <div
+          ref={dropRef}
+          aria-hidden="true"
+          data-testid="password-drop"
+          className="pointer-events-none fixed inset-0 z-50 overflow-hidden"
+        >
+          {Array.from({ length: drop.count }).map((_, i) => (
+            <span
+              key={`${drop.id}-${i}`}
+              className="absolute inline-block text-[15.5px] leading-none text-[#0F2A44]"
+            >
+              •
+            </span>
+          ))}
+        </div>
+      )}
 
       <ForgotPasswordModal
         open={forgotPasswordOpen}
