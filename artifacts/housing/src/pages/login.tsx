@@ -56,6 +56,9 @@ export default function Login() {
     max: number;
   } | null>(null);
   const [loginError, setLoginError] = useState<string | null>(null);
+  // Wrong username or password: shown under the password field, not in the
+  // banner at the top, so the message sits where the fix happens.
+  const [passwordError, setPasswordError] = useState<string | null>(null);
   const [forgotPasswordOpen, setForgotPasswordOpen] = useState(false);
   // Second login step (two-step verification): the password was right and
   // the server is waiting for the authenticator code.
@@ -197,11 +200,15 @@ export default function Login() {
       // anyone whether a username exists.
       setLockoutMsg(null);
       setRemainingAttempts(null);
-      setLoginError(
-        isAr
-          ? "اسم المستخدم أو كلمة المرور غير صحيحة. يُقفل الحساب مؤقتاً بعد عدة محاولات خاطئة."
-          : "Wrong username or password. The account is locked for a while after several failed attempts.",
+      setLoginError(null);
+      setPasswordError(
+        isAr ? "كلمة المرور غير صحيحة. حاول مرة أخرى." : "Wrong password. Try again.",
       );
+      // Drop the rejected password and put the caret back in the empty field
+      // so the next attempt can start typing straight away.
+      form.setValue("password", "");
+      setShowPassword(false);
+      requestAnimationFrame(() => form.setFocus("password"));
     } else {
       setLockoutMsg(null);
       setRemainingAttempts(null);
@@ -249,6 +256,7 @@ export default function Login() {
 
   const onSubmit = (values: z.infer<typeof loginSchema>) => {
     setLoginError(null);
+    setPasswordError(null);
     loginMutation.mutate({ data: values });
   };
 
@@ -631,10 +639,22 @@ export default function Login() {
                                 id="password"
                                 name="password"
                                 type={showPassword ? "text" : "password"}
-                                placeholder="••••••••"
+                                placeholder={passwordError ? "" : "••••••••"}
                                 autoComplete="current-password"
                                 disabled={loginMutation.isPending}
-                                className={`${fieldClass} ps-10 pe-11`}
+                                aria-invalid={passwordError ? true : undefined}
+                                aria-describedby={
+                                  passwordError ? "password-error" : undefined
+                                }
+                                onChange={(e) => {
+                                  field.onChange(e);
+                                  if (passwordError) setPasswordError(null);
+                                }}
+                                className={`${fieldClass} ps-10 pe-11${
+                                  passwordError
+                                    ? " border-red-400 focus-visible:border-red-500 focus-visible:ring-red-200/60"
+                                    : ""
+                                }`}
                               />
                               <button
                                 type="button"
@@ -660,6 +680,23 @@ export default function Login() {
                             </div>
                           </FormControl>
                           <FormMessage />
+                          <p
+                            id="password-error"
+                            role="alert"
+                            aria-live="assertive"
+                            className={`flex items-start gap-1.5 overflow-hidden text-[13px] font-medium leading-[1.5] text-red-700 transition-all duration-200 ${
+                              passwordError
+                                ? "mt-2 max-h-16 opacity-100"
+                                : "mt-0 max-h-0 opacity-0"
+                            }`}
+                          >
+                            {passwordError && (
+                              <>
+                                <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                                <span>{passwordError}</span>
+                              </>
+                            )}
+                          </p>
                         </FormItem>
                       )}
                     />
@@ -681,11 +718,12 @@ export default function Login() {
 
                     <Button
                       type="submit"
+                      aria-busy={loginMutation.isPending}
                       className="h-[52px] w-full rounded-[10px] bg-[#0F2A44] text-[16px] font-semibold text-white shadow-[0_12px_26px_-14px_rgba(15,42,68,0.65)] transition-colors hover:bg-[#0B2137] disabled:opacity-80"
                       disabled={loginMutation.isPending}
                     >
                       {loginMutation.isPending ? (
-                        <span className="flex items-center gap-2">
+                        <span className="flex items-center gap-2" aria-live="polite">
                           <Loader className="h-4 w-4" />
                           {isAr ? "جاري الدخول..." : "Signing in..."}
                         </span>
