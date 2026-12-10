@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation } from "wouter";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -59,6 +59,10 @@ export default function Login() {
   // Wrong username or password: shown under the password field, not in the
   // banner at the top, so the message sits where the fix happens.
   const [passwordError, setPasswordError] = useState<string | null>(null);
+  // The rejected password's dots, shown falling out of the field before the
+  // field reads as empty. id retriggers the animation for a second attempt.
+  const [drop, setDrop] = useState<{ count: number; id: number } | null>(null);
+  const dropRef = useRef<HTMLDivElement | null>(null);
   const [forgotPasswordOpen, setForgotPasswordOpen] = useState(false);
   // Second login step (two-step verification): the password was right and
   // the server is waiting for the authenticator code.
@@ -102,6 +106,38 @@ export default function Login() {
       setLocation("/dashboard");
     }
   }, [isAuthenticated, setLocation]);
+
+  // Wrong password: the dots of the rejected password fall out of the field in
+  // a short cascade, then the field is empty and focused. Reduced motion gets
+  // the plain clear instead.
+  useEffect(() => {
+    if (!drop) return;
+    const host = dropRef.current;
+    const dots = host ? (Array.from(host.children) as HTMLElement[]) : [];
+    if (dots.length === 0) {
+      setDrop(null);
+      return;
+    }
+    const STEP = 26;
+    const DURATION = 430;
+    dots.forEach((dot, i) => {
+      dot.animate(
+        [
+          { transform: "translateY(0) rotate(0deg)", opacity: 1 },
+          { transform: "translateY(46px) rotate(14deg)", opacity: 0 },
+        ],
+        {
+          duration: DURATION,
+          delay: i * STEP,
+          easing: "cubic-bezier(.33,0,.67,1)",
+          fill: "forwards",
+        },
+      );
+    });
+    const total = DURATION + (dots.length - 1) * STEP + 80;
+    const timer = window.setTimeout(() => setDrop(null), total);
+    return () => window.clearTimeout(timer);
+  }, [drop]);
 
   const form = useForm<z.infer<typeof loginSchema>>({
     resolver: zodResolver(loginSchema),
@@ -206,8 +242,18 @@ export default function Login() {
       );
       // Drop the rejected password and put the caret back in the empty field
       // so the next attempt can start typing straight away.
+      const rejected = form.getValues("password") ?? "";
       form.setValue("password", "");
       setShowPassword(false);
+      if (rejected.length > 0) {
+        const reduceMotion =
+          typeof window !== "undefined" &&
+          typeof window.matchMedia === "function" &&
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (!reduceMotion) {
+          setDrop({ count: Math.min(rejected.length, 32), id: Date.now() });
+        }
+      }
       requestAnimationFrame(() => form.setFocus("password"));
     } else {
       setLockoutMsg(null);
@@ -656,6 +702,23 @@ export default function Login() {
                                     : ""
                                 }`}
                               />
+                              {drop && (
+                                <div
+                                  ref={dropRef}
+                                  aria-hidden="true"
+                                  data-testid="password-drop"
+                                  className="pointer-events-none absolute inset-y-0 start-10 flex items-center"
+                                >
+                                  {Array.from({ length: drop.count }).map((_, i) => (
+                                    <span
+                                      key={`${drop.id}-${i}`}
+                                      className="inline-block text-[15.5px] leading-none text-[#0F2A44]"
+                                    >
+                                      •
+                                    </span>
+                                  ))}
+                                </div>
+                              )}
                               <button
                                 type="button"
                                 onClick={() => setShowPassword((v) => !v)}
