@@ -177,6 +177,10 @@ router.get(
                 }
                 roomOccMap.set(r.id, Math.min(cap, occ));
 
+                // One definition across every screen: a room with a guest in
+                // it is occupied, even if it also needs cleaning; a room only
+                // counts as needing cleaning when it is empty and dirty; a
+                // room is ready only when it is empty, clean and in service.
                 if (
                   st === "maintenance" ||
                   st === "out_of_service" ||
@@ -185,10 +189,10 @@ router.get(
                   st === "oos"
                 ) {
                   oooRooms++;
+                } else if (occ > 0 || st === "occupied") {
+                  occupiedRooms++;
                 } else if (isDirtyRoomStatus(st)) {
                   dirtyRooms++;
-                } else if (st === "occupied" || occ > 0) {
-                  occupiedRooms++;
                 } else {
                   availableRooms++;
                 }

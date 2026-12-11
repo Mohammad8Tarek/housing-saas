@@ -154,13 +154,24 @@ export function HousingPage() {
     const roomOccCount = activeAssignments.filter(
       (a: any) => a.roomId === r.id,
     ).length;
-    // Fully-vacant-only: any occupied bed disqualifies the room.
+    // Fully-vacant-only: any occupied bed disqualifies the room. A vacant
+    // room also has to be clean and in service: a dirty room is not available,
+    // it is waiting for housekeeping.
     if (roomOccCount > 0) return false;
-    return (
-      s === "available" ||
-      s === "vacant" ||
-      (s !== "out_of_service" && s !== "out_of_order")
-    );
+    if (
+      [
+        "maintenance",
+        "out_of_service",
+        "out_of_order",
+        "oos",
+        "ooo",
+        "dirty",
+        "occupied_dirty",
+        "cleaning",
+      ].includes(s)
+    )
+      return false;
+    return true;
   }).length;
 
   const partiallyOccupiedRooms = rooms.filter((r: any) => {
@@ -181,9 +192,12 @@ export function HousingPage() {
   const occPct =
     totalRooms > 0 ? Math.round((occupiedRooms / totalRooms) * 100) : 0;
 
+  // Needs cleaning = empty rooms waiting for housekeeping. Occupied rooms are
+  // counted as occupied above, so nothing is counted twice.
   const dirtyRooms = rooms.filter((r: any) => {
     const s = (r.status || "").toLowerCase();
-    return s === "dirty" || s === "occupied_dirty";
+    if (s !== "dirty" && s !== "occupied_dirty") return false;
+    return !activeAssignments.some((a: any) => a.roomId === r.id);
   }).length;
 
   const maintenanceRooms = rooms.filter((r: any) => {
