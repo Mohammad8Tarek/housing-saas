@@ -550,20 +550,31 @@ router.get(
       let dirtyRooms = 0;
       let maintenanceRooms = 0;
 
+      // One definition everywhere: out of service first, then occupied, then
+      // empty-and-dirty, then ready. A room with a guest is never also counted
+      // as waiting for housekeeping, so the four numbers add up to the room
+      // count instead of overlapping.
+      const occupiedRoomIds = new Set(
+        activeAssigns.filter((a: any) => a.roomId).map((a: any) => a.roomId),
+      );
       for (const r of allRooms) {
         const cap = Number(r.capacity) || 1;
         roomCapacityMap.set(r.id, cap);
         totalBeds += cap;
 
         const st = (r.status || "available").toLowerCase();
-        if (isDirtyRoomStatus(st)) {
-          dirtyRooms++;
-        } else if (
+        if (
           st === "maintenance" ||
           st === "out_of_service" ||
-          st === "out_of_order"
+          st === "out_of_order" ||
+          st === "ooo" ||
+          st === "oos"
         ) {
           maintenanceRooms++;
+        } else if (occupiedRoomIds.has(r.id)) {
+          // counted through roomOccupantCount below
+        } else if (isDirtyRoomStatus(st)) {
+          dirtyRooms++;
         }
       }
 
