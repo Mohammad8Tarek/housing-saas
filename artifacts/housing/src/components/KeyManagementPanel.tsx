@@ -99,7 +99,9 @@ export default function KeyManagementPanel({
   });
   const issueKeyMutation = useIssueKey();
   const revokeKeyMutation = useRevokeKey();
-  const keysQuery = useKeys(propertyId, roomId);
+  // Duplicate-card detection needs the full key set for the room, so ask for
+  // it explicitly: the endpoint's default page size is 20.
+  const keysQuery = useKeys(propertyId, roomId, { limit: 500 });
   const existingKeys = keysQuery.data;
 
   const isEncoderConnected = encoderStatus?.connected ?? false;

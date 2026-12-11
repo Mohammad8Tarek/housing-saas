@@ -1,4 +1,5 @@
 import { Suspense, lazy } from "react";
+import { AppShellSkeleton } from "@/components/ui/app-shell-skeleton";
 import { Switch, Route, Router as WouterRouter, Redirect } from "wouter";
 import {
   MutationCache,
@@ -15,7 +16,6 @@ import { LanguageProvider, useLanguage } from "@/context/LanguageContext";
 import { PropertyProvider, useProperty } from "@/context/PropertyContext";
 import { RESERVED_FIRST_SEGMENTS } from "@/lib/property-slug";
 import { AppLayout } from "@/components/layout/AppLayout";
-import { PageLoader } from "@/components/ui/loader";
 import { useWebSocket } from "@/hooks/use-websocket";
 import { usePermission } from "@/hooks/use-permission";
 import type { Module, Action } from "@/lib/permissions";
@@ -148,7 +148,7 @@ function WebSocketProvider({ children }: { children: React.ReactNode }) {
 
 function ProtectedLayout({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, isLoading } = useAuth();
-  if (isLoading) return <PageLoader />;
+  if (isLoading) return <AppShellSkeleton />;
   if (!isAuthenticated) return <Redirect to="/login" />;
   return <AppLayout>{children}</AppLayout>;
 }
@@ -170,7 +170,7 @@ function PermissionLayout({
   const { language } = useLanguage();
   const ar = language === "ar";
 
-  if (isLoading) return <PageLoader />;
+  if (isLoading) return <AppShellSkeleton />;
   if (!isAuthenticated) return <Redirect to="/login" />;
 
   // Strictly check permission (single module or any module from modules list)
@@ -376,7 +376,7 @@ function RootRedirect() {
   const { can } = usePermission();
   const { isAuthenticated, isLoading } = useAuth();
   const { propertySlug } = useProperty();
-  if (isLoading) return <PageLoader />;
+  if (isLoading) return <AppShellSkeleton />;
   if (!isAuthenticated) return <Redirect to="/login" />;
 
   const slug = propertySlug || "all";
@@ -410,7 +410,7 @@ function RootRedirect() {
 
 function Router() {
   return (
-    <Suspense fallback={<PageLoader />}>
+    <Suspense fallback={<AppShellSkeleton />}>
       <Switch>
         {/* 1. Login is always non-prefixed */}
         <Route path="/login">

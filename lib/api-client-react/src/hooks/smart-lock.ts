@@ -172,17 +172,26 @@ export const getKeysUrl = (propertyId: number, roomId?: number) => {
   if (roomId) url += `&roomId=${roomId}`;
   return url;
 };
-export const getKeys = async (propertyId: number, roomId?: number) => {
-  return customFetch<any[]>(getKeysUrl(propertyId, roomId));
+export const getKeys = async (
+  propertyId: number,
+  roomId?: number,
+  limit?: number,
+) => {
+  const url = getKeysUrl(propertyId, roomId) + (limit ? `&limit=${limit}` : "");
+  return customFetch<any[]>(url);
 };
 export const getKeysQueryKey = (propertyId: number, roomId?: number) =>
   ["/api/keys", propertyId, roomId] as const;
 export const useKeys = (propertyId: number, roomId?: number, options?: any) => {
+  // `limit` is a request parameter, not a react-query option: it goes into the
+  // URL and stays out of the query key so the existing invalidation and cache
+  // keys keep working.
+  const { limit, ...queryOptions } = options ?? {};
   return useQuery<any[]>({
     queryKey: getKeysQueryKey(propertyId, roomId),
-    queryFn: () => getKeys(propertyId, roomId),
+    queryFn: () => getKeys(propertyId, roomId, limit),
     enabled: !!propertyId,
-    ...options,
+    ...queryOptions,
   });
 };
 

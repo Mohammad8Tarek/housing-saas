@@ -368,7 +368,7 @@ router.get(
 
       // Bounded list: newest first, 100 rows by default (500 max), with the
       // total in a header so the screen can page when it needs to.
-      const limit = Math.min(Math.max(1, Number(req.query.limit) || 100), 500);
+      const limit = Math.min(Math.max(1, Number(req.query.limit) || 20), 500);
       const offset = Math.max(0, Number(req.query.offset) || 0);
       const locks = await withTenant(propertyId, async (db: any) => {
         return db
@@ -510,7 +510,7 @@ router.get(
       const roomId = req.query.roomId ? Number(req.query.roomId) : undefined;
       const status = req.query.status as string | undefined;
       // Same bound as /locks: never hand the whole keys table to the browser.
-      const limit = Math.min(Math.max(1, Number(req.query.limit) || 100), 500);
+      const limit = Math.min(Math.max(1, Number(req.query.limit) || 20), 500);
       const offset = Math.max(0, Number(req.query.offset) || 0);
 
       const keys = await withTenant(propertyId, async (db: any) => {
