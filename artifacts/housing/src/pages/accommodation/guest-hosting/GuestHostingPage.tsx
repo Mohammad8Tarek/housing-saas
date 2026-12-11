@@ -405,6 +405,8 @@ export default function GuestHosting() {
                                       className="w-full block text-left"
                                     >
                                       <img
+                                        decoding="async"
+                                        loading="lazy"
                                         src={resolveApiUrl(
                                           companion.documentImage,
                                         )}

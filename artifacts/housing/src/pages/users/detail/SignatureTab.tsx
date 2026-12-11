@@ -41,6 +41,8 @@ export function renderSignatureTab(s: UserDetailPageState) {
               <div className="space-y-4">
                 <div className="p-4 bg-white dark:bg-zinc-900 rounded-xl border shadow-sm max-w-sm mx-auto">
                   <img
+                    decoding="async"
+                    loading="lazy"
                     src={signaturePreview}
                     alt="Signature Preview"
                     className="max-h-36 object-contain mx-auto"

@@ -175,8 +175,12 @@ export function GatePassModal({
                 <div className="relative z-10 flex items-center gap-3.5 my-4">
                   {gatePass.photoUrl ? (
                     <img
+                      decoding="async"
+                      loading="lazy"
                       src={gatePass.photoUrl}
                       alt={gatePass.fullName}
+                      width={56}
+                      height={56}
                       className="w-14 h-14 rounded-2xl object-cover border-2 border-[#E0C070]/60 shadow-md shrink-0"
                     />
                   ) : (
@@ -237,8 +241,12 @@ export function GatePassModal({
                 {/* Scannable Real QR Code */}
                 <div className="relative z-10 flex flex-col items-center justify-center p-3.5 bg-white rounded-2xl shadow-lg mx-auto max-w-[210px]">
                   <img
+                    decoding="async"
+                    loading="lazy"
                     src={gatePass.qrDataUrl}
                     alt="Gate QR Code"
+                    width={160}
+                    height={160}
                     className="w-40 h-40 object-contain rounded-lg"
                   />
                   <div className="text-[9px] font-bold text-slate-800 tracking-wider mt-1.5 uppercase text-center font-mono">

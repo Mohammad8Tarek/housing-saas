@@ -1190,6 +1190,8 @@ export default function TicketDetailModal({
                         className="relative rounded-lg overflow-hidden h-28 border cursor-pointer group"
                       >
                         <img
+                          decoding="async"
+                          loading="lazy"
                           src={photoSrc ?? undefined}
                           alt="Ticket preview"
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform"
@@ -1479,6 +1481,8 @@ export default function TicketDetailModal({
                         onClick={() => setLightboxSrc(photoSrc)}
                       >
                         <img
+                          decoding="async"
+                          loading="lazy"
                           src={photoSrc ?? undefined}
                           alt="Ticket Attachment"
                           className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"

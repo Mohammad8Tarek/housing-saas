@@ -477,6 +477,8 @@ export function NewTicketDialog({
               {formPhotoUrl ? (
                 <div className="relative w-20 h-20 rounded-lg overflow-hidden border">
                   <img
+                    decoding="async"
+                    loading="lazy"
                     src={formPhotoUrl}
                     alt=""
                     className="w-full h-full object-cover"

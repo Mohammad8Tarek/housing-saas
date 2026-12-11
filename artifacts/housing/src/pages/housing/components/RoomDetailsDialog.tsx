@@ -954,8 +954,12 @@ export function RoomDetailsDialog({
                       >
                         {(emp as any)?.photoUrl ? (
                           <img
+                            decoding="async"
+                            loading="lazy"
                             src={(emp as any).photoUrl}
                             alt={initials}
+                            width={32}
+                            height={32}
                             className="w-8 h-8 rounded-full object-cover border flex-shrink-0"
                           />
                         ) : (

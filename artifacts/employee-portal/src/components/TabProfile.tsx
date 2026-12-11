@@ -295,6 +295,8 @@ export default function TabProfile({
             <div className="w-full h-full rounded-[calc(1.5rem-2px)] bg-[#1A2B4C] flex items-center justify-center overflow-hidden">
               {preview ? (
                 <img
+                  decoding="async"
+                  loading="lazy"
                   src={preview}
                   alt=""
                   className="w-full h-full object-cover"

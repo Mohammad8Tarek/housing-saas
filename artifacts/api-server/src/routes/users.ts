@@ -1235,13 +1235,14 @@ router.post(
           return;
         }
 
-        for (const id of ids) {
-          await db
-            .update(usersTable)
-            .set({ roles: [role.toLowerCase()] })
-            .where(eq(usersTable.id, id));
-          updatedCount++;
-        }
+        // One statement for the whole selection instead of one round trip
+        // per user.
+        const updatedRoles = await db
+          .update(usersTable)
+          .set({ roles: [role.toLowerCase()] })
+          .where(inArray(usersTable.id, ids))
+          .returning({ id: usersTable.id });
+        updatedCount = updatedRoles.length;
         await logActivity({
           req,
           propertyId: session?.propertyId ?? 0,
@@ -1265,16 +1266,15 @@ router.post(
           return;
         }
 
-        for (const id of ids) {
-          await db
-            .update(usersTable)
-            .set({
-              propertyIds: propertyIds,
-              propertyId: propertyIds[0] ?? null,
-            } as any)
-            .where(eq(usersTable.id, id));
-          updatedCount++;
-        }
+        const updatedProps = await db
+          .update(usersTable)
+          .set({
+            propertyIds: propertyIds,
+            propertyId: propertyIds[0] ?? null,
+          } as any)
+          .where(inArray(usersTable.id, ids))
+          .returning({ id: usersTable.id });
+        updatedCount = updatedProps.length;
         await logActivity({
           req,
           propertyId: session?.propertyId ?? 0,
@@ -1288,24 +1288,20 @@ router.post(
           severity: "info",
         });
       } else if (action === "status" && status) {
-        for (const id of ids) {
-          if (status === "UNLOCK") {
-            await db
-              .update(usersTable)
-              .set({
-                lockedUntil: null,
-                failedLoginAttempts: 0,
-                status: "ACTIVE",
-              } as any)
-              .where(eq(usersTable.id, id));
-          } else {
-            await db
-              .update(usersTable)
-              .set({ status } as any)
-              .where(eq(usersTable.id, id));
-          }
-          updatedCount++;
-        }
+        const updatedStatus = await db
+          .update(usersTable)
+          .set(
+            status === "UNLOCK"
+              ? ({
+                  lockedUntil: null,
+                  failedLoginAttempts: 0,
+                  status: "ACTIVE",
+                } as any)
+              : ({ status } as any),
+          )
+          .where(inArray(usersTable.id, ids))
+          .returning({ id: usersTable.id });
+        updatedCount = updatedStatus.length;
         await logActivity({
           req,
           propertyId: session?.propertyId ?? 0,

@@ -130,6 +130,8 @@ export function renderPropertiesTable(s: PropertiesState) {
                             decoding="async"
                             src={(prop as any).logo}
                             alt={prop.name}
+                            width={32}
+                            height={32}
                             className="w-8 h-8 rounded-lg object-contain border"
                           />
                         ) : (

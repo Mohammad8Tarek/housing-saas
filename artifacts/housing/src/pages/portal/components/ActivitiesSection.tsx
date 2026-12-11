@@ -287,6 +287,8 @@ export function ActivitiesSection({
               {act.coverImage && (
                 <div className="relative h-36 overflow-hidden">
                   <img
+                    decoding="async"
+                    loading="lazy"
                     src={act.coverImage}
                     alt=""
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
@@ -569,6 +571,8 @@ export function ActivitiesSection({
                 {coverPreview && (
                   <div className="w-20 h-20 rounded-xl overflow-hidden border border-border flex-shrink-0">
                     <img
+                      decoding="async"
+                      loading="lazy"
                       src={coverPreview}
                       alt="Preview"
                       className="w-full h-full object-cover"
@@ -787,6 +791,8 @@ export function ActivitiesSection({
                   {coverPreview && (
                     <div className="w-20 h-20 rounded-xl overflow-hidden border border-border flex-shrink-0">
                       <img
+                        decoding="async"
+                        loading="lazy"
                         src={coverPreview}
                         alt="Preview"
                         className="w-full h-full object-cover"

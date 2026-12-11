@@ -567,6 +567,8 @@ export function ProfileDialog({
                 >
                   {photoPreview ? (
                     <img
+                      decoding="async"
+                      loading="lazy"
                       src={photoPreview}
                       alt="preview"
                       className="w-full h-full object-cover"
@@ -1485,6 +1487,8 @@ export function ProfileDialog({
                       >
                         {doc.fileData.startsWith("data:image") ? (
                           <img
+                            decoding="async"
+                            loading="lazy"
                             src={doc.fileData}
                             alt={doc.fileName}
                             className="absolute inset-0 w-full h-full object-cover group-hover/thumb:scale-105 transition-transform"

@@ -9,6 +9,7 @@ import { CreateDocumentBody } from "../validation/schemas.js";
 import { broadcastToProperty } from "../lib/websocket.js";
 import { stripHtml } from "../lib/sanitize.js";
 import { getTenantId, su } from "../lib/request-utils.js";
+import { optimizeImageDataUrl } from "../lib/image-optimize.js";
 
 const router: Router = Router();
 const MAX_DOCUMENT_DATA_LENGTH = Number(
@@ -102,7 +103,10 @@ router.post(
 
       let normalizedFileData: string;
       try {
-        normalizedFileData = validateDocumentData(fileType, fileData);
+        // Images are re-encoded (max 1600px, WebP q80); PDFs pass through.
+        normalizedFileData = await optimizeImageDataUrl(
+          validateDocumentData(fileType, fileData),
+        );
       } catch (error: any) {
         return res.status(400).json({
           success: false,

@@ -219,6 +219,8 @@ export default function TabActivities() {
                 {a.coverImage && (
                   <div className="relative h-40 md:h-48 overflow-hidden">
                     <img
+                      decoding="async"
+                      loading="lazy"
                       src={a.coverImage}
                       alt={getTitle(a)}
                       className="w-full h-full object-cover"

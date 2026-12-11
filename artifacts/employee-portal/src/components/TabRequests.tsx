@@ -498,6 +498,8 @@ export default function TabRequests() {
                       className="relative w-20 h-20 rounded-xl overflow-hidden border border-border2 flex-shrink-0"
                     >
                       <img
+                        decoding="async"
+                        loading="lazy"
                         src={src}
                         alt=""
                         className="w-full h-full object-cover"

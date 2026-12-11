@@ -226,6 +226,8 @@ export const WhatsAppCallModal: React.FC<WhatsAppCallModalProps> = ({
         <div className="relative mb-3">
           {contactPhoto ? (
             <img
+              decoding="async"
+              loading="lazy"
               src={contactPhoto}
               alt={contactName}
               className={`w-28 h-28 rounded-full object-cover border-4 border-[#00a884]/40 shadow-2xl ${

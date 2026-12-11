@@ -60,6 +60,7 @@ export function ResidentQRCode({
     >
       {activeUrl ? (
         <img
+          decoding="async"
           src={activeUrl}
           alt={`Resident QR: ${data}`}
           className="w-full h-full object-contain rounded-xl"

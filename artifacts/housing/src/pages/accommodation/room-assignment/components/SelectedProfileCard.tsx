@@ -28,6 +28,8 @@ export function SelectedProfileCard({
         <div className="w-12 h-12 rounded-xl bg-primary text-white font-black flex items-center justify-center flex-shrink-0 shadow-md text-base">
           {selectedProfile.photoUrl ? (
             <img
+              decoding="async"
+              loading="lazy"
               src={selectedProfile.photoUrl}
               alt=""
               className="w-full h-full object-cover rounded-xl"

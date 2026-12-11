@@ -267,6 +267,8 @@ export const PrintableReportDocument = forwardRef<
             }}
           >
             <img
+              decoding="async"
+              loading="lazy"
               src={logoSrc}
               alt="BedOps"
               style={{
@@ -366,6 +368,8 @@ export const PrintableReportDocument = forwardRef<
             </div>
             {propertyLogoUrl && propertyLogoUrl !== logoSrc && (
               <img
+                decoding="async"
+                loading="lazy"
                 src={propertyLogoUrl}
                 alt="Property Logo"
                 style={{

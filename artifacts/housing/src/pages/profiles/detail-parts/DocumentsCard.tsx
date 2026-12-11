@@ -71,6 +71,8 @@ export function renderDocumentsCard(
                   >
                     {isImage ? (
                       <img
+                        decoding="async"
+                        loading="lazy"
                         src={doc.fileData}
                         alt={doc.fileName}
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"

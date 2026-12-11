@@ -41,8 +41,12 @@ export function renderPropertyDetailsDialog(s: PropertiesState) {
                   >
                     {selectedPropForDetails.logo ? (
                       <img
+                        decoding="async"
+                        loading="lazy"
                         src={selectedPropForDetails.logo}
                         alt={selectedPropForDetails.name}
+                        width={48}
+                        height={48}
                         className="w-12 h-12 object-contain"
                       />
                     ) : (

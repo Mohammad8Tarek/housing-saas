@@ -3,6 +3,7 @@ import { withTenant, profilesTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
 import { hasPermission } from "../../middlewares/permissions.js";
 import { findProfileAcrossAllProperties } from "../../lib/cross-property-service.js";
+import { optimizeImageDataUrl } from "../../lib/image-optimize.js";
 import type { PropertyScope } from "../../lib/request-utils.js";
 
 export const MAX_PROFILE_LIST_ROWS = Number(
@@ -75,7 +76,9 @@ export const MAX_PHOTO_DATA_LENGTH = Number(
 export const PHOTO_DATA_RE =
   /^data:image\/(?:png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/i;
 
-export function normalizePhotoData(value: unknown): string | null {
+export async function normalizePhotoData(
+  value: unknown,
+): Promise<string | null> {
   if (value == null || value === "") return null;
   const photo = String(value);
   if (photo.length > MAX_PHOTO_DATA_LENGTH) {
@@ -84,5 +87,6 @@ export function normalizePhotoData(value: unknown): string | null {
   if (!PHOTO_DATA_RE.test(photo)) {
     throw new Error("Photo must be a PNG, JPG, WEBP, or GIF image");
   }
-  return photo;
+  // Max 1600px wide, WebP q80: the stored copy is never the camera original.
+  return await optimizeImageDataUrl(photo);
 }

@@ -15,6 +15,10 @@ import {
   UpdateLookupBody,
 } from "../validation/schemas.js";
 import { broadcastToProperty } from "../lib/websocket.js";
+import {
+  invalidate as invalidateCache,
+  wrap as cacheWrap,
+} from "../lib/ttl-cache.js";
 import { translateLookup, hasArabic } from "../lib/bilingual-translator.js";
 import { logger } from "../lib/logger.js";
 
@@ -33,20 +37,26 @@ router.get(
       return;
     }
 
-    const values = await withTenant(propertyId, async (tenantDb) => {
-      const conditions: any[] = [];
-      if (category) conditions.push(eq(lookupValuesTable.category, category));
+    // Reference data: cached for 5 minutes and invalidated on every write below.
+    const values = await cacheWrap(
+      `lookup:${propertyId}:${category ?? "all"}`,
+      () =>
+        withTenant(propertyId, async (tenantDb) => {
+          const conditions: any[] = [];
+          if (category)
+            conditions.push(eq(lookupValuesTable.category, category));
 
-      let results = await tenantDb
-        .select()
-        .from(lookupValuesTable)
-        .where(conditions.length ? and(...conditions) : undefined)
-        .orderBy(lookupValuesTable.sortOrder, lookupValuesTable.value);
+          const results = await tenantDb
+            .select()
+            .from(lookupValuesTable)
+            .where(conditions.length ? and(...conditions) : undefined)
+            .orderBy(lookupValuesTable.sortOrder, lookupValuesTable.value);
 
-      return results;
-    });
+          return results.map((v) => ({ ...v, propertyId }));
+        }),
+    );
 
-    res.json(values.map((v) => ({ ...v, propertyId })));
+    res.json(values);
   },
 );
 
@@ -95,6 +105,7 @@ router.post(
     });
 
     broadcastToProperty(propertyId, { module: "settings", action: "updated" });
+    invalidateCache(`lookup:${propertyId}:`);
     res.status(201).json({ ...created, propertyId });
   },
 );
@@ -244,6 +255,7 @@ router.post(
         module: "settings",
         action: "updated",
       });
+      invalidateCache(`lookup:${propertyId}:`);
       res.json(result);
     } catch (err: any) {
       logger.error({ err }, "Error in /lookup-values/bulk");
@@ -321,6 +333,7 @@ router.patch(
     }
 
     broadcastToProperty(propertyId, { module: "settings", action: "updated" });
+    invalidateCache(`lookup:${propertyId}:`);
     res.json({ ...updated, propertyId });
   },
 );
@@ -354,6 +367,7 @@ router.delete(
     });
 
     broadcastToProperty(propertyId, { module: "settings", action: "updated" });
+    invalidateCache(`lookup:${propertyId}:`);
     res.sendStatus(204);
   },
 );

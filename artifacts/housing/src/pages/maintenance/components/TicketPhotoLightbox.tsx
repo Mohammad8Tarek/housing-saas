@@ -24,6 +24,8 @@ export function TicketPhotoLightbox({
       >
         {photoUrl && (
           <img
+            decoding="async"
+            loading="lazy"
             src={photoUrl}
             alt=""
             className="w-full h-auto max-h-[80vh] object-contain rounded-lg"
