@@ -127,7 +127,13 @@ app.get("/healthz", (_req, res) => {
 app.get("/api/healthz", async (_req, res) => {
   try {
     await pool.query("SELECT 1");
-    res.json({ status: "ok" });
+    // Build marker: which commit this container is actually running. Railway
+    // exposes the deployed commit as RAILWAY_GIT_COMMIT_SHA at build time.
+    const build =
+      process.env["RAILWAY_GIT_COMMIT_SHA"]?.slice(0, 7) ??
+      process.env["GIT_COMMIT"]?.slice(0, 7) ??
+      "dev";
+    res.json({ status: "ok", build });
   } catch {
     // Railway healthchecks will kill the container if we return 503.
     // If the DB is temporarily unreachable due to internal DNS delays, we want to stay alive.
