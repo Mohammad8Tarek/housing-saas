@@ -67,7 +67,13 @@ router.get(
           roomCapacityMap.set(r.id, cap);
           totalBeds += cap;
           const st = (r.status || "available").toLowerCase();
-          if (isDirtyRoomStatus(st)) {
+          // A room with a guest in it is occupied, never "waiting for
+          // housekeeping": that keeps the four numbers adding up to the room
+          // count instead of overlapping.
+          const hasOccupant =
+            (roomOccupantCount.get(r.id) || 0) > 0 ||
+            Number(r.currentOccupancy || 0) > 0;
+          if (isDirtyRoomStatus(st) && !hasOccupant) {
             dirtyRooms++;
           } else if (
             st === "maintenance" ||
@@ -100,15 +106,17 @@ router.get(
           ].includes(st);
           const isDirty = isDirtyRoomStatus(st);
 
-          if (isMaint || isDirty) continue;
-          // Fully vacant rule: room is ready/available ONLY if 0 occupants
-          if (occ === 0 && (st === "available" || st === "vacant")) {
-            readyRooms++;
-          } else {
+          if (isMaint) continue;
+          // Occupied first: a room with a guest is occupied whatever its
+          // cleaning state. Then a clean empty room is ready; an empty dirty
+          // room is already counted as needing cleaning above.
+          if (occ > 0 || st === "occupied" || st === "occupied_dirty") {
             occupiedRooms++;
             if (occ < cap) {
               partiallyOccupiedRooms++;
             }
+          } else if (!isDirty) {
+            readyRooms++;
           }
         }
 
