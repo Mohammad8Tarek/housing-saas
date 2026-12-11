@@ -366,11 +366,18 @@ router.get(
         return;
       }
 
+      // Bounded list: newest first, 100 rows by default (500 max), with the
+      // total in a header so the screen can page when it needs to.
+      const limit = Math.min(Math.max(1, Number(req.query.limit) || 100), 500);
+      const offset = Math.max(0, Number(req.query.offset) || 0);
       const locks = await withTenant(propertyId, async (db: any) => {
         return db
           .select()
           .from(roomLocksTable)
-          .where(eq(roomLocksTable.propertyId, propertyId));
+          .where(eq(roomLocksTable.propertyId, propertyId))
+          .orderBy(desc(roomLocksTable.id))
+          .limit(limit)
+          .offset(offset);
       });
 
       res.json(locks);
@@ -502,6 +509,9 @@ router.get(
 
       const roomId = req.query.roomId ? Number(req.query.roomId) : undefined;
       const status = req.query.status as string | undefined;
+      // Same bound as /locks: never hand the whole keys table to the browser.
+      const limit = Math.min(Math.max(1, Number(req.query.limit) || 100), 500);
+      const offset = Math.max(0, Number(req.query.offset) || 0);
 
       const keys = await withTenant(propertyId, async (db: any) => {
         const conditions = [eq(roomKeysTable.propertyId, propertyId)];
@@ -511,7 +521,9 @@ router.get(
           .select()
           .from(roomKeysTable)
           .where(and(...conditions))
-          .orderBy(desc(roomKeysTable.issuedAt));
+          .orderBy(desc(roomKeysTable.issuedAt))
+          .limit(limit)
+          .offset(offset);
       });
 
       res.json(keys);

@@ -1651,4 +1651,23 @@ We wish you a safe trip and a pleasant stay! ✨';`,
       );
       CREATE UNIQUE INDEX IF NOT EXISTS uq_eod_reports_date_kind ON end_of_day_reports (business_date, kind);`,
   },
+
+  // === Missing foreign-key indexes (perf audit) ===
+  // Every FK gets an index so joins and cascade checks do not scan the table.
+  {
+    name: "tenant.folios.rate_plan_id_index",
+    q: "CREATE INDEX IF NOT EXISTS idx_folios_rate_plan ON folios (rate_plan_id)",
+  },
+  {
+    name: "tenant.room_keys.lock_id_index",
+    q: "CREATE INDEX IF NOT EXISTS idx_room_keys_lock ON room_keys (lock_id)",
+  },
+  {
+    name: "tenant.survey_item_responses.item_id_index",
+    q: "CREATE INDEX IF NOT EXISTS idx_survey_item_responses_item ON survey_item_responses (item_id)",
+  },
+  {
+    name: "tenant.survey_item_responses.template_id_index",
+    q: "CREATE INDEX IF NOT EXISTS idx_survey_item_responses_template ON survey_item_responses (template_id)",
+  },
 ];

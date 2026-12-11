@@ -1,4 +1,5 @@
 import { canActOnUser } from "../lib/user-access.js";
+import { optimizeImageDataUrl } from "../lib/image-optimize.js";
 import { Router } from "express";
 import { pool } from "@workspace/db";
 import { logActivity } from "../lib/activity-logger.js";
@@ -91,7 +92,7 @@ router.post("/users/me/signature", async (req, res): Promise<void> => {
       return;
     }
 
-    const { signatureImage } = parsed.data;
+    let { signatureImage } = parsed.data;
 
     if (!SIGNATURE_DATA_RE.test(signatureImage)) {
       res.status(400).json({
@@ -108,6 +109,9 @@ router.post("/users/me/signature", async (req, res): Promise<void> => {
       });
       return;
     }
+
+    // Stored copy only: max 1600px wide, WebP q80.
+    signatureImage = await optimizeImageDataUrl(signatureImage);
 
     const existing = await pool.query(
       "SELECT id FROM public.user_signatures WHERE user_id = $1",
@@ -237,7 +241,7 @@ router.post(
         return;
       }
 
-      const { signatureImage } = parsed.data;
+      let { signatureImage } = parsed.data;
 
       if (!SIGNATURE_DATA_RE.test(signatureImage)) {
         res.status(400).json({
@@ -254,6 +258,9 @@ router.post(
         });
         return;
       }
+
+      // Stored copy only: max 1600px wide, WebP q80.
+      signatureImage = await optimizeImageDataUrl(signatureImage);
 
       const existing = await pool.query(
         "SELECT id FROM public.user_signatures WHERE user_id = $1",

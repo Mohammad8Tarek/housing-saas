@@ -604,7 +604,7 @@ router.patch(
 
     let photoUrl: string | null;
     try {
-      photoUrl = normalizePhotoData(
+      photoUrl = await normalizePhotoData(
         (req.body as { photoUrl?: string })?.photoUrl,
       );
     } catch (error: any) {
@@ -670,7 +670,9 @@ router.patch(
 
     let idImage: string | null;
     try {
-      idImage = normalizePhotoData((req.body as { idImage?: string })?.idImage);
+      idImage = await normalizePhotoData(
+        (req.body as { idImage?: string })?.idImage,
+      );
     } catch (error: any) {
       res.status(400).json({ error: error.message || "Invalid ID image" });
       return;

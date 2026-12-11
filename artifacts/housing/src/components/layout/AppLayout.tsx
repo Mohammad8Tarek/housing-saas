@@ -602,6 +602,8 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
         {systemLogo ? (
           <img
+            decoding="async"
+            loading="lazy"
             src={systemLogo}
             alt="Logo"
             className="h-12 w-auto max-w-[160px] object-contain drop-shadow-md z-10 relative"
@@ -609,9 +611,13 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           />
         ) : (
           <img
+            decoding="async"
+            loading="lazy"
             src="/brand/bedops-mark-ivory.svg"
             alt=""
             aria-hidden="true"
+            width={48}
+            height={48}
             className="h-12 w-12 shrink-0 z-10 relative"
           />
         )}
@@ -801,6 +807,8 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                           <LayoutGrid className="w-3.5 h-3.5 text-sidebar-primary flex-shrink-0" />
                         ) : activeProperty && (activeProperty as any).logo ? (
                           <img
+                            decoding="async"
+                            loading="lazy"
                             src={(activeProperty as any).logo}
                             alt=""
                             className="h-6 w-auto max-w-[56px] rounded object-contain flex-shrink-0"
@@ -909,6 +917,8 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                   <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-md bg-primary/8 border border-primary/15">
                     {(activeProperty as any).logo ? (
                       <img
+                        decoding="async"
+                        loading="lazy"
                         src={(activeProperty as any).logo}
                         alt=""
                         className="h-6 w-auto max-w-[56px] rounded object-contain flex-shrink-0"

@@ -540,7 +540,9 @@ export default function HostingRequestDetail() {
                     ${
                       s.signatureImageUrlSnapshot
                         ? `
-                      <img src="${escapeHtml(s.signatureImageUrlSnapshot)}" style="max-height: 55px; max-width: 120px; object-fit: contain;" alt="signature" />
+                      <img
+              decoding="async"
+              loading="lazy" src="${escapeHtml(s.signatureImageUrlSnapshot)}" style="max-height: 55px; max-width: 120px; object-fit: contain;" alt="signature" />
                     `
                         : `
                       <span style="font-size: 10px; color: #94a3b8; border: 1px dashed #cbd5e1; padding: 8px 12px; border-radius: 4px;">${ar ? "بانتظار الاعتماد" : "Awaiting Signature"}</span>
@@ -1084,6 +1086,8 @@ export default function HostingRequestDetail() {
                             {step.signatureImageUrlSnapshot && (
                               <div className="mt-2 w-[140px] h-[60px] bg-white rounded-lg border shadow-sm p-1">
                                 <img
+                                  decoding="async"
+                                  loading="lazy"
                                   src={step.signatureImageUrlSnapshot}
                                   alt="Signature"
                                   className="w-full h-full object-contain filter contrast-125"

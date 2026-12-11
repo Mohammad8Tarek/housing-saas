@@ -1754,4 +1754,14 @@ We wish you a safe trip and a pleasant stay! ✨';`,
       CREATE INDEX IF NOT EXISTS idx_bridge_credentials_property ON public.bridge_credentials (property_id);
       CREATE INDEX IF NOT EXISTS idx_bridge_credentials_live ON public.bridge_credentials (property_id, revoked_at);`,
   },
+
+  // === Missing foreign-key indexes (perf audit) ===
+  {
+    name: "public.users.property_id_index",
+    q: "CREATE INDEX IF NOT EXISTS idx_users_property ON public.users (property_id)",
+  },
+  {
+    name: "public.property_housing_pulse_config.property_id_index",
+    q: "CREATE INDEX IF NOT EXISTS idx_property_housing_pulse_config_property ON public.property_housing_pulse_config (property_id)",
+  },
 ];

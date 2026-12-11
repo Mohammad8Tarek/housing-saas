@@ -274,7 +274,9 @@ export function RoomQrModal({
             </div>
 
             <div class="qr-frame">
-              <img src="${escapeHtml(qrDataUrl)}" alt="Room QR Code" class="qr-image" />
+              <img
+              decoding="async"
+              loading="lazy" src="${escapeHtml(qrDataUrl)}" alt="Room QR Code" class="qr-image" />
             </div>
 
             <div class="instructions">
@@ -352,8 +354,12 @@ export function RoomQrModal({
               </div>
             ) : (
               <img
+                decoding="async"
+                loading="lazy"
                 src={qrDataUrl}
                 alt={`QR Room ${room.roomNumber}`}
+                width={176}
+                height={176}
                 className="w-44 h-44 object-contain"
               />
             )}

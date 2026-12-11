@@ -127,6 +127,8 @@ export function renderHostingsTable(s: GuestHostingState) {
                             decoding="async"
                             src={emp.photoUrl}
                             alt=""
+                            width={32}
+                            height={32}
                             className="h-8 w-8 rounded-full border object-cover"
                           />
                         ) : (

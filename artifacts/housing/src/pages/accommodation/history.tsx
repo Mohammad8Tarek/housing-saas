@@ -104,6 +104,8 @@ function ProfileMini({
           decoding="async"
           src={photoUrl}
           alt={initials}
+          width={32}
+          height={32}
           className="w-8 h-8 rounded-full object-cover border flex-shrink-0"
         />
       ) : (

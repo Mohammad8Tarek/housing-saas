@@ -283,8 +283,12 @@ export function renderBaileysQrCard(s: WhatsAppSettingsSectionState) {
                 <div className="flex flex-col md:flex-row items-center justify-center gap-8">
                   <div className="flex flex-col items-center bg-white p-4 rounded-2xl shadow-md border">
                     <img
+                      decoding="async"
+                      loading="lazy"
                       src={qrCode}
                       alt="WhatsApp QR Code"
+                      width={256}
+                      height={256}
                       className="w-64 h-64 object-contain rounded-lg"
                     />
                     <div className="text-xs text-gray-500 mt-2 flex items-center gap-1 font-mono">

@@ -340,6 +340,8 @@ export default function MaintenanceDetails() {
             <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
               {ticket.photoUrl ? (
                 <img
+                  decoding="async"
+                  loading="lazy"
                   src={ticket.photoUrl}
                   alt="Ticket"
                   className="w-full h-80 object-cover"

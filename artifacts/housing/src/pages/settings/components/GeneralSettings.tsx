@@ -94,7 +94,11 @@ export function GeneralSettings({
             {currentLogo ? (
               <div className="relative group">
                 <img
+                  decoding="async"
+                  loading="lazy"
                   src={currentLogo}
+                  width={64}
+                  height={64}
                   className="w-16 h-16 rounded-xl object-contain border bg-muted/30"
                   alt="Logo"
                 />

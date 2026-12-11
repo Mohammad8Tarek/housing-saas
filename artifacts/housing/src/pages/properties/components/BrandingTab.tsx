@@ -43,8 +43,12 @@ export function renderBrandingTab(s: PropertiesState) {
           {form.logo ? (
             <div className="relative">
               <img
+                decoding="async"
+                loading="lazy"
                 src={form.logo}
                 alt="Logo"
+                width={64}
+                height={64}
                 className="h-16 w-16 rounded-lg object-contain border bg-white"
               />
               <button
@@ -123,8 +127,12 @@ export function renderBrandingTab(s: PropertiesState) {
           >
             {form.logo ? (
               <img
+                decoding="async"
+                loading="lazy"
                 src={form.logo}
                 alt="logo"
+                width={40}
+                height={40}
                 className="h-10 w-10 rounded-lg object-contain border"
               />
             ) : (

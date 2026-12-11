@@ -6,7 +6,7 @@ import {
   pool,
   invalidateSchemaCache,
 } from "@workspace/db";
-import { eq, sql } from "drizzle-orm";
+import { eq, inArray, or, sql } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 import {
   CreatePropertyBody,
@@ -86,51 +86,49 @@ async function assignExistingUsersToProperty(
 ): Promise<string[]> {
   if (!Array.isArray(userIdsOrUsernames) || userIdsOrUsernames.length === 0)
     return [];
-  const assignedUsernames: string[] = [];
 
+  const ids = new Set<number>();
+  const names = new Set<string>();
   for (const item of userIdsOrUsernames) {
-    try {
-      let existingUser: any = null;
-      if (typeof item === "number" || /^\d+$/.test(String(item).trim())) {
-        const [u] = await db
-          .select()
-          .from(usersTable)
-          .where(eq(usersTable.id, Number(item)))
-          .limit(1);
-        existingUser = u;
-      } else {
-        const [u] = await db
-          .select()
-          .from(usersTable)
-          .where(eq(usersTable.username, String(item).trim()))
-          .limit(1);
-        existingUser = u;
-      }
-
-      if (existingUser) {
-        const curIds = (existingUser.propertyIds || []).map(Number);
-        const newIds = curIds.includes(propertyId)
-          ? curIds
-          : [...curIds, propertyId];
-        await db
-          .update(usersTable)
-          .set({
-            propertyIds: newIds,
-            propertyId: existingUser.propertyId ?? propertyId,
-          })
-          .where(eq(usersTable.id, existingUser.id));
-
-        assignedUsernames.push(existingUser.username);
-      }
-    } catch (err: any) {
-      logger.error(
-        { err },
-        `[Properties] Error assigning user ${item} to property ${propertyId}`,
-      );
-    }
+    const raw = String(item).trim();
+    if (typeof item === "number" || /^\d+$/.test(raw)) ids.add(Number(raw));
+    else if (raw) names.add(raw);
   }
+  const idList = [...ids];
+  const nameList = [...names];
+  if (idList.length === 0 && nameList.length === 0) return [];
 
-  return assignedUsernames;
+  try {
+    // One statement for the whole list: resolve by id or username, append the
+    // property to property_ids once, and leave property_id alone when the user
+    // already has one. Previously this was one SELECT plus one UPDATE per user.
+    const where =
+      idList.length && nameList.length
+        ? or(
+            inArray(usersTable.id, idList),
+            inArray(usersTable.username, nameList),
+          )
+        : idList.length
+          ? inArray(usersTable.id, idList)
+          : inArray(usersTable.username, nameList);
+
+    const updated = await db
+      .update(usersTable)
+      .set({
+        propertyIds: sql`(SELECT array_agg(DISTINCT v) FROM unnest(${usersTable.propertyIds} || ARRAY[${propertyId}]::integer[]) AS v)`,
+        propertyId: sql`COALESCE(${usersTable.propertyId}, ${propertyId})`,
+      })
+      .where(where)
+      .returning({ username: usersTable.username });
+
+    return updated.map((u) => u.username);
+  } catch (err: any) {
+    logger.error(
+      { err },
+      `[Properties] Error assigning users to property ${propertyId}`,
+    );
+    return [];
+  }
 }
 
 router.get("/properties", requireAuth, async (req, res): Promise<void> => {
