@@ -1,6 +1,10 @@
 import { Router, type IRouter } from "express";
 import { sessionGate } from "../middlewares/session-gate.js";
-import { loginRateLimit, portalRateLimit } from "../middlewares/rate-limit.js";
+import {
+  loginRateLimit,
+  passwordResetRateLimit,
+  portalRateLimit,
+} from "../middlewares/rate-limit.js";
 
 import healthRouter from "./health";
 import authRouter from "./auth";
@@ -71,6 +75,10 @@ router.use(healthRouter);
 // ✅ loginRateLimit properly applied BEFORE the auth handler
 router.post("/auth/login", loginRateLimit);
 router.post("/auth/2fa/verify", loginRateLimit);
+// Unauthenticated password recovery: same per-IP+identifier budget as login.
+router.post("/auth/forgot-password/request-otp", passwordResetRateLimit);
+router.post("/auth/forgot-password/verify-otp", passwordResetRateLimit);
+router.post("/auth/forgot-password/reset-password", passwordResetRateLimit);
 router.use(authRouter);
 
 // Public QR Room Service routes (no login required for residents scanning door QR)

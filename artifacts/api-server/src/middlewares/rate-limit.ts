@@ -54,6 +54,7 @@ export function loginAttemptKey(prefix: string, req: Request): string {
     body.employeeId ??
     body.username ??
     body.email ??
+    body.identifier ??
     body.phone ??
     "?";
   const id = String(raw).trim().toLowerCase().slice(0, 80) || "?";
@@ -210,6 +211,16 @@ export const changePasswordRateLimit = createRateLimiter({
   message: "Too many password change attempts. Try again after 1 minute.",
   keyFn: (req) =>
     `change_pw:${getIp(req)}:${(req.session as any)?.userId ?? "anon"}`,
+});
+
+// Forgot-password is an unauthenticated auth endpoint: without a budget an
+// attacker can hammer OTP requests and code guesses from one address.
+export const passwordResetRateLimit = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 5,
+  message:
+    "Too many password reset attempts. Try again after 15 minutes.",
+  keyFn: (req) => loginAttemptKey("password_reset", req),
 });
 export const portalRateLimit = createRateLimiter({
   windowMs: 60 * 1000,

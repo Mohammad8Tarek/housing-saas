@@ -88,10 +88,9 @@ if (allowList.length === 0 && process.env["NODE_ENV"] === "production") {
 app.use(
   cors({
     origin(origin, cb) {
-      if (isOriginAllowed(origin, allowList, process.env)) {
-        return cb(null, true);
-      }
-      cb(new Error(`CORS: origin "${origin}" is not allowed.`));
+      // Refuse by leaving the header off rather than throwing: an unhandled
+      // CORS error used to surface as a 500 "Internal server error".
+      cb(null, isOriginAllowed(origin, allowList, process.env));
     },
     credentials: true,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
@@ -103,6 +102,22 @@ app.use(
     ],
   }),
 );
+
+// A browser on an origin that is not on the list gets a clear 403 instead of a
+// server error. Requests without an Origin header (native apps, curl, the
+// device bridges) are untouched.
+app.use((req, res, next) => {
+  const origin = req.headers.origin;
+  if (origin && !isOriginAllowed(origin, allowList, process.env)) {
+    res.status(403).json({ success: false, message: "Origin not allowed" });
+    return;
+  }
+  next();
+});
+
+// Security headers for every response, including /healthz and /api/healthz,
+// which are registered before the /api middleware chain below.
+app.use(securityHeadersMiddleware);
 
 // 4. الـ Body Parsers
 app.use(express.json({ limit: "50mb" }));
@@ -400,7 +415,6 @@ app.use("/api", (req, _res, next) => {
   next();
 });
 
-app.use("/api", securityHeadersMiddleware);
 app.use("/api", apiRateLimit);
 app.use("/api", auditLogMiddleware);
 
