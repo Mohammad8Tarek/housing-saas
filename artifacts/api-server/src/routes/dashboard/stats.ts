@@ -189,7 +189,12 @@ router.get(
                   st === "oos"
                 ) {
                   oooRooms++;
-                } else if (occ > 0 || st === "occupied") {
+                } else if (
+                  occ > 0 ||
+                  st === "occupied" ||
+                  st === "occupied_dirty" ||
+                  st === "occupied_vacation"
+                ) {
                   occupiedRooms++;
                 } else if (isDirtyRoomStatus(st)) {
                   dirtyRooms++;
