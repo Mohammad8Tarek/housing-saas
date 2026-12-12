@@ -1,5 +1,5 @@
 import { revokeUserSessions } from "../lib/session-revoke.js";
-import { canActOnUser, isRootUser } from "../lib/user-access.js";
+import { canActOnUser, isRootUser, userListScope } from "../lib/user-access.js";
 import { Router } from "express";
 import {
   db,
@@ -249,17 +249,22 @@ router.get(
 
     const filters = [];
     if (!isSystemAdmin) {
-      if (!hasGlobalPropertiesView) {
-        if (
-          requestedPid &&
-          (authUser?.propertyIds ?? []).includes(requestedPid)
-        ) {
-          filters.push(eq(usersTable.propertyId, requestedPid));
-        } else if (sessionPropertyId) {
-          filters.push(eq(usersTable.propertyId, Number(sessionPropertyId)));
-        }
-      } else if (requestedPid) {
-        filters.push(eq(usersTable.propertyId, requestedPid));
+      // Same scope the write paths use (canActOnUser): the actor's own
+      // properties, never every hotel just because they hold properties.view.
+      const scope = userListScope(authUser, {
+        requestedPropertyId: requestedPid,
+        sessionPropertyId,
+        hasGlobalPropertiesView,
+      });
+      if (!scope.all) {
+        filters.push(
+          scope.ids.length === 0
+            ? sql`false`
+            : or(
+                inArray(usersTable.propertyId, scope.ids),
+                sql`coalesce(${usersTable.propertyIds}, '{}'::int[]) && ${scope.ids}::int[]`,
+              )!,
+        );
       }
       filters.push(
         not(
@@ -950,6 +955,25 @@ router.get(
         return;
       }
       const targetId = Number((parsed.data as any).id);
+      // The audit trail is in the shared public log, so it must be narrowed to
+      // a user this actor may see (same rule as every other /users/:id route).
+      const [targetUser] = await db
+        .select({
+          id: usersTable.id,
+          roles: usersTable.roles,
+          propertyId: usersTable.propertyId,
+          propertyIds: usersTable.propertyIds,
+        })
+        .from(usersTable)
+        .where(eq(usersTable.id, targetId))
+        .limit(1);
+      if (
+        !targetUser ||
+        !canActOnUser((req as any).authUser, targetUser, "view")
+      ) {
+        res.status(404).json({ error: "User not found" });
+        return;
+      }
       const limit = Math.min(Math.max(1, Number(req.query.limit) || 50), 200);
       const rows = await db
         .select({

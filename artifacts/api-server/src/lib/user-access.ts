@@ -50,3 +50,56 @@ export function canActOnUser(
   const mine = new Set(propertiesOf(actor));
   return propertiesOf(target).some((p) => mine.has(p));
 }
+
+/**
+ * Which users a list request may return.
+ *
+ * A module permission such as `properties.view` used to widen the users list to
+ * every hotel, which contradicts canActOnUser (that same actor can only act on
+ * users sharing one of their properties) and let one hotel's staff read another
+ * hotel's accounts. The scope here is the single source of truth for the list:
+ *  - root accounts see everyone;
+ *  - an explicit propertyId (already checked against the caller's properties by
+ *    the auth gate) narrows to that property;
+ *  - a "global properties" viewer is still narrowed to their own properties;
+ *  - everyone else is narrowed to the property they are working in.
+ */
+export type UserListScope = { all: true } | { all: false; ids: number[] };
+
+export function userListScope(
+  actor: UserLike | null | undefined,
+  opts: {
+    requestedPropertyId?: number | null;
+    sessionPropertyId?: number | null;
+    hasGlobalPropertiesView?: boolean;
+  },
+): UserListScope {
+  if (isRootUser(actor)) return { all: true };
+  const mine = [...new Set(propertiesOf(actor ?? {}))];
+  const requested = Number(opts.requestedPropertyId ?? 0);
+  if (requested > 0) {
+    return mine.includes(requested)
+      ? { all: false, ids: [requested] }
+      : { all: false, ids: [] };
+  }
+  if (opts.hasGlobalPropertiesView) return { all: false, ids: mine };
+  const session = Number(opts.sessionPropertyId ?? 0);
+  return { all: false, ids: session > 0 ? [session] : [] };
+}
+
+/**
+ * Whether a queued export job belongs to this session. Fails closed: a job with
+ * no recorded owner is only readable by a system admin, never by everyone.
+ */
+export function canAccessOwnJob(
+  sessionUser: { userId?: number | null; isSystemAdmin?: boolean; userRole?: string | null } | null | undefined,
+  jobUserId: number | null | undefined,
+): boolean {
+  if (!sessionUser) return false;
+  const role = String(sessionUser.userRole ?? "").toLowerCase();
+  if (sessionUser.isSystemAdmin || role === "super_admin" || role === "system_admin") {
+    return true;
+  }
+  if (jobUserId == null) return false;
+  return Number(jobUserId) === Number(sessionUser.userId);
+}

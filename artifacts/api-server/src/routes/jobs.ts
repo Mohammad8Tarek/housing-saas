@@ -2,6 +2,7 @@ import { Router } from "express";
 import { exportQueue } from "@workspace/queue";
 import { requireAuth, requirePermission } from "../middlewares/permissions.js";
 import { asyncHandler } from "../lib/async-handler.js";
+import { canAccessOwnJob } from "../lib/user-access.js";
 import { z } from "zod";
 import fs from "node:fs";
 import { validate } from "../middlewares/validate.js";
@@ -79,14 +80,10 @@ router.get(
       });
     }
 
+    // Fail closed: a job with no recorded owner is readable only by a system
+    // admin, never by whoever asks first.
     const sessionUser = req.session as any;
-    const isOwner = job.data?.userId
-      ? job.data.userId === sessionUser?.userId
-      : true;
-    const isSuperAdmin =
-      sessionUser?.isSystemAdmin || sessionUser?.userRole === "super_admin";
-
-    if (!isOwner && !isSuperAdmin) {
+    if (!canAccessOwnJob(sessionUser, job.data?.userId)) {
       return res.status(403).json({
         success: false,
         message: "Access denied. You can only access your own export jobs",
@@ -143,14 +140,10 @@ router.get(
       });
     }
 
+    // Fail closed: a job with no recorded owner is readable only by a system
+    // admin, never by whoever asks first.
     const sessionUser = req.session as any;
-    const isOwner = job.data?.userId
-      ? job.data.userId === sessionUser?.userId
-      : true;
-    const isSuperAdmin =
-      sessionUser?.isSystemAdmin || sessionUser?.userRole === "super_admin";
-
-    if (!isOwner && !isSuperAdmin) {
+    if (!canAccessOwnJob(sessionUser, job.data?.userId)) {
       return res.status(403).json({
         success: false,
         message: "Access denied. You can only download your own export jobs",

@@ -34,13 +34,28 @@ import { logger } from "../lib/logger.js";
 
 const router = Router();
 
+/**
+ * The property this WhatsApp request works on. There is no fallback to a
+ * default property: guessing would let a request with no resolvable tenant
+ * read or send through another hotel's WhatsApp number.
+ */
+function requireTenantId(req: any, res: any): number | null {
+  const propertyId = getTenantId(req);
+  if (!propertyId) {
+    res.status(400).json({ error: "propertyId required" });
+    return null;
+  }
+  return propertyId;
+}
+
 // GET /api/whatsapp/status - جلب حالة الاتصال الحالية والكود المربع
 router.get(
   "/status",
   requireAnyPermission(["whatsapp", "view"], ["settings", "view"]),
   async (req, res) => {
     try {
-      const propertyId = getTenantId(req) || 1;
+      const propertyId = requireTenantId(req, res);
+      if (!propertyId) return;
       const session = await getWhatsAppSession(propertyId);
 
       // Also check DB for persisted config
@@ -126,7 +141,8 @@ router.post(
   requireAnyPermission(["whatsapp", "edit"], ["settings", "edit"]),
   async (req, res) => {
     try {
-      const propertyId = getTenantId(req) || 1;
+      const propertyId = requireTenantId(req, res);
+      if (!propertyId) return;
       const result = await processOutboxQueue(propertyId);
       res.json({
         success: true,
@@ -145,7 +161,8 @@ router.post(
   requireAnyPermission(["whatsapp", "edit"], ["settings", "edit"]),
   async (req, res) => {
     try {
-      const propertyId = getTenantId(req) || 1;
+      const propertyId = requireTenantId(req, res);
+      if (!propertyId) return;
       const rawIds = (req.body as any)?.ids;
       const ids = Array.isArray(rawIds)
         ? rawIds.map((x: any) => Number(x)).filter((n: number) => n > 0)
@@ -182,7 +199,8 @@ router.post(
   validate({ body: WhatsAppConnectBody }),
   async (req, res) => {
     try {
-      const propertyId = getTenantId(req) || 1;
+      const propertyId = requireTenantId(req, res);
+      if (!propertyId) return;
       const rawPhone = req.body?.phoneNumber;
       const phoneNumber =
         typeof rawPhone === "string" && rawPhone.trim().length > 0
@@ -230,7 +248,8 @@ router.post(
   requireAnyPermission(["whatsapp", "edit"], ["settings", "edit"]),
   async (req, res) => {
     try {
-      const propertyId = getTenantId(req) || 1;
+      const propertyId = requireTenantId(req, res);
+      if (!propertyId) return;
       await disconnectPropertyWhatsApp(propertyId);
 
       res.json({
@@ -249,7 +268,8 @@ router.get(
   requireAnyPermission(["whatsapp", "view"], ["settings", "view"]),
   async (req, res): Promise<any> => {
     try {
-      const propertyId = getTenantId(req) || 1;
+      const propertyId = requireTenantId(req, res);
+      if (!propertyId) return;
       const dbRes = await pool.query(
         `SELECT * FROM public.property_whatsapp_configs WHERE property_id = $1`,
         [propertyId],
@@ -338,7 +358,8 @@ router.put(
   validate({ body: WhatsAppConfigBody }),
   async (req, res) => {
     try {
-      const propertyId = getTenantId(req) || 1;
+      const propertyId = requireTenantId(req, res);
+      if (!propertyId) return;
       const {
         provider,
         metaAccessToken,
@@ -492,7 +513,8 @@ router.post(
   validate({ body: WhatsAppTestBody }),
   async (req, res): Promise<any> => {
     try {
-      const propertyId = getTenantId(req) || 1;
+      const propertyId = requireTenantId(req, res);
+      if (!propertyId) return;
       const { phone, message, language } = req.body;
 
       if (!phone || !phone.trim()) {
@@ -599,7 +621,8 @@ router.get(
   validate({ query: WhatsAppLogsQuery }),
   async (req, res) => {
     try {
-      const propertyId = getTenantId(req) || 1;
+      const propertyId = requireTenantId(req, res);
+      if (!propertyId) return;
       const page = Math.max(1, parseInt(String(req.query.page || "1"), 10));
       const limit = Math.min(
         100,
@@ -644,7 +667,8 @@ router.post(
   validate({ body: BroadcastPreviewBody }),
   async (req, res) => {
     try {
-      const propertyId = getTenantId(req) || 1;
+      const propertyId = requireTenantId(req, res);
+      if (!propertyId) return;
       const { targetType, buildingId, floorId, roomIds, profileIds } = req.body;
 
       // Resolve tenant schema name
@@ -770,7 +794,8 @@ router.post(
   validate({ body: BroadcastSendBody }),
   async (req, res): Promise<any> => {
     try {
-      const propertyId = getTenantId(req) || 1;
+      const propertyId = requireTenantId(req, res);
+      if (!propertyId) return;
       const { recipients, messageText } = req.body;
 
       if (!messageText || !messageText.trim()) {
