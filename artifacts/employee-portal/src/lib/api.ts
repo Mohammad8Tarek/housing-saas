@@ -192,7 +192,9 @@ export async function apiFetch(
   if (sid) headers["X-Session-Id"] = sid;
 
   const method = String(init?.method || "GET").toUpperCase();
-  const needsCsrf = !sid && !SERVER_URL && MUTATING.has(method);
+  // Always attach it: the server ignores it where it is not required, and a
+  // session that already exists must not make us skip it.
+  const needsCsrf = !SERVER_URL && MUTATING.has(method);
   if (needsCsrf) {
     const token = await ensureCsrfToken();
     if (token) headers[CSRF_HEADER] = token;

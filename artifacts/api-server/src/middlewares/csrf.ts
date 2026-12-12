@@ -23,6 +23,12 @@ const EXEMPT_PREFIXES = [
   "/health",
   "/ping",
   "/docs",
+  // Sign-in, sign-out and recovery. A client can only hold a session here if it
+  // already signed in, and it must always be able to sign in again, including
+  // from a cached bundle that predates the token. Login CSRF stays covered by
+  // SameSite=Lax and the origin allow-list.
+  "/auth/",
+  "/portal-auth/",
 ];
 
 export const CSRF_HEADER = "x-csrf-token";
