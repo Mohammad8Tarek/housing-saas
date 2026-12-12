@@ -5,7 +5,7 @@ import {
   profilePortalAccountsTable,
   propertiesTable,
 } from "@workspace/db";
-import { eq, sql } from "drizzle-orm";
+import { eq, sql, ilike } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { logActivity } from "../../lib/activity-logger.js";
@@ -54,17 +54,21 @@ router.post("/login", portalLoginRateLimit, async (req, res): Promise<void> => {
       properties.map(async (p) => {
         try {
           return await withTenant(p.id, async (tenantDb) => {
+            // Case-insensitive: a resident typing "d1002" means D1002, and a
+            // rejected login for a correct password reads as "wrong password".
             const [emp] = await tenantDb
               .select()
               .from(profilesTable)
-              .where(eq(profilesTable.profileId, profileId.trim()))
+              .where(ilike(profilesTable.profileId, profileId.trim()))
               .limit(1);
             if (!emp) return null;
             // ✅ Always pick the most recent account (DESC) to avoid stale duplicates
             const [acc] = await tenantDb
               .select()
               .from(profilePortalAccountsTable)
-              .where(eq(profilePortalAccountsTable.profileId, profileId.trim()))
+              .where(
+                ilike(profilePortalAccountsTable.profileId, profileId.trim()),
+              )
               .orderBy(sql`id DESC`)
               .limit(1);
             return { emp, acc, propertyId: p.id };
