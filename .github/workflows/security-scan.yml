@@ -1,8 +1,3 @@
-# NOTE: this file belongs at .github/workflows/security-scan.yml
-# GitHub refuses a push that creates a workflow file unless the token carries
-# the "Workflows" repository permission. Until a token with that permission (or
-# the GitHub web editor) puts it in place, it is versioned here.
-#
 name: Security scan
 
 # Two cheap, free checks on every push and pull request:
