@@ -132,6 +132,55 @@ async function isSuspensionResponse(
   }
 }
 
+// ─── CSRF ────────────────────────────────────────────────────────────────────
+// The web build authenticates with the session cookie, so state-changing calls
+// must carry a token minted from that session. The native app uses the
+// X-Session-Id header instead and is not subject to it.
+const CSRF_HEADER = "X-CSRF-Token";
+const MUTATING = new Set(["POST", "PUT", "PATCH", "DELETE"]);
+let csrfToken: string | null = null;
+let csrfPending: Promise<string | null> | null = null;
+
+export function setCsrfToken(token: string | null | undefined): void {
+  csrfToken = token ? String(token) : null;
+  csrfPending = null;
+}
+
+async function loadCsrfToken(): Promise<string | null> {
+  try {
+    const res = await fetch(apiUrl("/api/csrf"), {
+      credentials: "include",
+      headers: { accept: "application/json" },
+    });
+    if (!res.ok) return null;
+    const body = (await res.json()) as { csrfToken?: string };
+    setCsrfToken(body?.csrfToken);
+    return csrfToken;
+  } catch {
+    return null;
+  }
+}
+
+function ensureCsrfToken(force = false): Promise<string | null> {
+  if (force) setCsrfToken(null);
+  if (csrfToken) return Promise.resolve(csrfToken);
+  if (!csrfPending) {
+    csrfPending = loadCsrfToken().finally(() => {
+      csrfPending = null;
+    });
+  }
+  return csrfPending;
+}
+
+async function isCsrfFailure(res: Response): Promise<boolean> {
+  try {
+    const body = (await res.clone().json()) as { code?: string };
+    return body?.code === "CSRF_TOKEN_INVALID";
+  } catch {
+    return false;
+  }
+}
+
 export async function apiFetch(
   path: string,
   init?: RequestInit,
@@ -141,6 +190,13 @@ export async function apiFetch(
 
   const sid = await getSessionId();
   if (sid) headers["X-Session-Id"] = sid;
+
+  const method = String(init?.method || "GET").toUpperCase();
+  const needsCsrf = !sid && !SERVER_URL && MUTATING.has(method);
+  if (needsCsrf) {
+    const token = await ensureCsrfToken();
+    if (token) headers[CSRF_HEADER] = token;
+  }
 
   const mergedHeaders: Record<string, string> = {
     ...headers,
@@ -172,6 +228,19 @@ export async function apiFetch(
         ...requestInit,
         credentials: "omit",
       });
+    }
+  }
+
+  if (needsCsrf && res.status === 403 && (await isCsrfFailure(res))) {
+    const fresh = await ensureCsrfToken(true);
+    if (fresh) {
+      const retry = await fetch(url, {
+        ...requestInit,
+        headers: { ...mergedHeaders, [CSRF_HEADER]: fresh },
+      });
+      const suspendedRetry = await isSuspensionResponse(retry);
+      if (suspendedRetry) notifyPortalSuspended(suspendedRetry);
+      return retry;
     }
   }
 

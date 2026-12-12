@@ -1,5 +1,6 @@
 import { Router, type IRouter } from "express";
 import { sessionGate } from "../middlewares/session-gate.js";
+import { csrfTokenFor } from "../lib/csrf.js";
 import {
   loginRateLimit,
   passwordResetRateLimit,
@@ -72,6 +73,13 @@ const router: IRouter = Router();
 
 // ─── 2. Core Admin API Routes ────────────────────────────────
 router.use(healthRouter);
+
+// CSRF token for the browser apps. Available before the auth gate so the token
+// can be fetched as soon as a session exists; it is an HMAC of the session id,
+// so it is useless without the matching session cookie.
+router.get("/csrf", (req, res) => {
+  res.json({ csrfToken: csrfTokenFor((req as any).sessionID) });
+});
 // ✅ loginRateLimit properly applied BEFORE the auth handler
 router.post("/auth/login", loginRateLimit);
 router.post("/auth/2fa/verify", loginRateLimit);

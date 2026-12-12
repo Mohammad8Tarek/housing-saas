@@ -32,7 +32,7 @@ The Sunrise Staff Housing Management System provides an enterprise-grade integra
 Requests sent from the external HR system to Housing Webhooks must include the `x-api-key` header:
 
 ```http
-x-api-key: sunrise-hr-secret-2026
+x-api-key: <HR_SYNC_API_KEY>
 ```
 
 _(Configurable via `HR_SYNC_API_KEY` in `artifacts/api-server/.env`)._
@@ -57,7 +57,7 @@ Pushes employee profiles from HR into Housing. Supports filtering options and au
 
 ```http
 Content-Type: application/json
-x-api-key: sunrise-hr-secret-2026
+x-api-key: <HR_SYNC_API_KEY>
 ```
 
 #### Request Body

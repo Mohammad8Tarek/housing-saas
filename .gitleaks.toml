@@ -1,0 +1,51 @@
+# Gitleaks configuration for the BedOps repo.
+#
+# Two scans run in CI (see .github/workflows/security-scan.yml): the working
+# tree, and the commits in the push / pull-request range. The full history is
+# deliberately not scanned on every run: it still contains a Railway database
+# credential from before it was removed in 83bcc867, which is tracked as its own
+# cleanup task. Once that history is rewritten, `--log-opts=--all` can be added.
+
+[extend]
+useDefault = true
+
+# Local development connection strings and the seeded demo passwords are not
+# secrets: they only ever point at localhost and are documented in the README.
+[[allowlists]]
+description = "Local-only connection strings and seed data"
+paths = [
+  '''lib/db/scripts/.*''',
+  '''lib/db/src/seed.*\.ts''',
+  '''database/dumps/.*''',
+  '''docker-compose.*\.yml''',
+  '''\.env\.example''',
+]
+regexes = [
+  '''postgres(ql)?://[^\s"']+@(localhost|127\.0\.0\.1|db)[:/\s]''',
+]
+
+# Vendored, minified third-party bundles (the Hotek / HR bridge clients) trip the
+# generic-api-key rule on minified identifier soup. They are not our code.
+[[allowlists]]
+description = "Vendored third-party bundles"
+paths = [
+  '''interfaces/.*/dist/.*''',
+  '''interfaces/.*/ncc-dist/.*''',
+]
+
+# Personal AI-tool config, gitignored and never committed; kept on the developer's
+# machine with their own key.
+[[allowlists]]
+description = "Gitignored personal tool config"
+paths = [
+  '''opencode\.json''',
+]
+
+# Test fixtures deliberately contain fake keys and tokens.
+[[allowlists]]
+description = "Test fixtures"
+paths = [
+  '''artifacts/.*/__tests__/.*''',
+  '''artifacts/.*\.test\.ts''',
+  '''lib/.*/__tests__/.*''',
+]

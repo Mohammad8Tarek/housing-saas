@@ -1,4 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { getWsTokenSecret } from "./secret.js";
 
 export type WsAuthTokenPayload = {
   userId: number;
@@ -10,10 +11,10 @@ export type WsAuthTokenPayload = {
 
 function getSecret(): string {
   // Dedicated secret only. Falling back to SESSION_SECRET would let anyone
-  // who holds another component's env mint WebSocket tokens.
-  const secret = process.env["WS_TOKEN_SECRET"];
-  if (!secret) throw new Error("WS_TOKEN_SECRET is not configured");
-  return secret;
+  // who holds another component's env mint WebSocket tokens. When it is not
+  // configured the shared resolver generates a random per-process secret and
+  // logs it loudly, so tokens cannot be forged but do not survive a restart.
+  return getWsTokenSecret();
 }
 
 function encode(value: string): string {

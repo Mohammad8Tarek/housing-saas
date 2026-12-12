@@ -1,12 +1,12 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { getGateSecret } from "./secret.js";
 
 export const GATE_PASS_TTL_SECONDS =
   (Number(process.env["GATE_PASS_TTL_HOURS"]) || 72) * 3600;
 
 function secret(): string {
-  const s = process.env["GATE_SECRET"];
-  if (!s) throw new Error("GATE_SECRET is not configured");
-  return s;
+  // Random per-process when unset (logged loudly at boot), never a literal.
+  return getGateSecret();
 }
 
 /** Signature over the fields a scanner trusts, including the expiry. */

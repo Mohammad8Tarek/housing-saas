@@ -64,3 +64,6 @@ scripts/deploy/.certs/
 
 # Server logs
 *.err
+
+# Personal AI-tool config; may contain API keys. Never commit it.
+opencode.json

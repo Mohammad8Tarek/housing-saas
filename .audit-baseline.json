@@ -1,0 +1,194 @@
+{
+  "note": "Advisories accepted as of the security pass on 2026-12-12. Everything here is in build or dev tooling, none of it ships in the API runtime. Any NEW high or critical advisory fails the build (scripts/ci/audit-gate.mjs); entries past review_by fail it too.",
+  "accepted": [
+    {
+      "id": "GHSA-25mm-r35j-6hgm",
+      "module": "tar",
+      "severity": "high",
+      "title": "node-tar UnpackSync never completes sync-stream extraction after any failing entry (PEND/UNPEND imbalance)",
+      "patched": ">=8.0.0",
+      "reason": "build-only: pulled by @capacitor/cli for the portal native build; the fix needs tar 8 and a Capacitor update. Never loaded by the API at runtime.",
+      "review_by": "2027-06-10"
+    },
+    {
+      "id": "GHSA-343g-5v7x-x325",
+      "module": "tar",
+      "severity": "high",
+      "title": "node-tar: Uncapped linkpath drives quadratic getDirs in async path reservation causing uncatchable OOM DoS",
+      "patched": ">=8.0.0",
+      "reason": "build-only: pulled by @capacitor/cli for the portal native build; the fix needs tar 8 and a Capacitor update. Never loaded by the API at runtime.",
+      "review_by": "2027-06-10"
+    },
+    {
+      "id": "GHSA-3wwj-8j6r-q339",
+      "module": "tar",
+      "severity": "high",
+      "title": "node-tar: Symlink containment bypass via chained symlinks lets tar.x() create links that resolve outside the extraction directory (regression since 7.5.5)",
+      "patched": ">=8.0.0",
+      "reason": "build-only: pulled by @capacitor/cli for the portal native build; the fix needs tar 8 and a Capacitor update. Never loaded by the API at runtime.",
+      "review_by": "2027-06-10"
+    },
+    {
+      "id": "GHSA-4pf9-5fpx-xmr6",
+      "module": "tar",
+      "severity": "high",
+      "title": "node-tar: Symlink target escapes the extraction directory through an in-archive symlink chain",
+      "patched": ">=8.0.0",
+      "reason": "build-only: pulled by @capacitor/cli for the portal native build; the fix needs tar 8 and a Capacitor update. Never loaded by the API at runtime.",
+      "review_by": "2027-06-10"
+    },
+    {
+      "id": "GHSA-5qxq-cgm8-6j7r",
+      "module": "tar",
+      "severity": "high",
+      "title": "node-tar async extract: deep symlink linkpath reaches quadratic getDirs, causing uncatchable heap-exhaustion DoS",
+      "patched": ">=8.0.0",
+      "reason": "build-only: pulled by @capacitor/cli for the portal native build; the fix needs tar 8 and a Capacitor update. Never loaded by the API at runtime.",
+      "review_by": "2027-06-10"
+    },
+    {
+      "id": "GHSA-6wwr-g865-f46r",
+      "module": "tar",
+      "severity": "high",
+      "title": "node-tar: Nested symlink target can escape node-tar extraction root",
+      "patched": ">=8.0.0",
+      "reason": "build-only: pulled by @capacitor/cli for the portal native build; the fix needs tar 8 and a Capacitor update. Never loaded by the API at runtime.",
+      "review_by": "2027-06-10"
+    },
+    {
+      "id": "GHSA-72fp-85cc-g945",
+      "module": "tar",
+      "severity": "high",
+      "title": "node-tar crashes the process with an uncaught exception on a 4-byte zstd magic header when the Node runtime lacks native zstd",
+      "patched": ">=8.0.0",
+      "reason": "build-only: pulled by @capacitor/cli for the portal native build; the fix needs tar 8 and a Capacitor update. Never loaded by the API at runtime.",
+      "review_by": "2027-06-10"
+    },
+    {
+      "id": "GHSA-7c32-79xj-j3jp",
+      "module": "tar",
+      "severity": "high",
+      "title": "node-tar: A small archive exhausts memory or CPU through path-reservation bookkeeping",
+      "patched": ">=8.0.2",
+      "reason": "build-only: pulled by @capacitor/cli for the portal native build; the fix needs tar 8 and a Capacitor update. Never loaded by the API at runtime.",
+      "review_by": "2027-06-10"
+    },
+    {
+      "id": "GHSA-9239-v992-p74f",
+      "module": "tar",
+      "severity": "high",
+      "title": "node-tar: Denial of service via unbounded memory allocation bypassing maxDecompressionRatio",
+      "patched": ">=8.0.0",
+      "reason": "build-only: pulled by @capacitor/cli for the portal native build; the fix needs tar 8 and a Capacitor update. Never loaded by the API at runtime.",
+      "review_by": "2027-06-10"
+    },
+    {
+      "id": "GHSA-98v3-7xjr-fg83",
+      "module": "tar",
+      "severity": "high",
+      "title": "node-tar async extraction deadlocks permanently when an entry's linkpath is a hierarchical relative of its own path",
+      "patched": ">=8.0.0",
+      "reason": "build-only: pulled by @capacitor/cli for the portal native build; the fix needs tar 8 and a Capacitor update. Never loaded by the API at runtime.",
+      "review_by": "2027-06-10"
+    },
+    {
+      "id": "GHSA-9hmx-4f52-v64x",
+      "module": "tar",
+      "severity": "high",
+      "title": "node-tar: Decompression within the ratio limit is buffered in memory without backpressure, and zero-size entries queue without bound",
+      "patched": ">=8.0.0",
+      "reason": "build-only: pulled by @capacitor/cli for the portal native build; the fix needs tar 8 and a Capacitor update. Never loaded by the API at runtime.",
+      "review_by": "2027-06-10"
+    },
+    {
+      "id": "GHSA-ffhw-4r4q-5cwv",
+      "module": "tar",
+      "severity": "high",
+      "title": "node-tar: Global PAX extended header injects attacker-controlled linkpath into tar.Parser entries, bypassing strict-mode validation",
+      "patched": ">=8.0.0",
+      "reason": "build-only: pulled by @capacitor/cli for the portal native build; the fix needs tar 8 and a Capacitor update. Never loaded by the API at runtime.",
+      "review_by": "2027-06-10"
+    },
+    {
+      "id": "GHSA-gvrf-jx37-rjv5",
+      "module": "tar",
+      "severity": "high",
+      "title": "node-tar: Symlink linkpath escape check is lexical: '..' after an in-archive symlink creates symlinks outside the extraction directory",
+      "patched": ">=8.0.0",
+      "reason": "build-only: pulled by @capacitor/cli for the portal native build; the fix needs tar 8 and a Capacitor update. Never loaded by the API at runtime.",
+      "review_by": "2027-06-10"
+    },
+    {
+      "id": "GHSA-hqgx-p3r3-2cfg",
+      "module": "tar",
+      "severity": "high",
+      "title": "node-tar: SymbolicLink extraction escapes the extraction directory on non-Windows hosts via a backslash separator differential",
+      "patched": ">=8.0.0",
+      "reason": "build-only: pulled by @capacitor/cli for the portal native build; the fix needs tar 8 and a Capacitor update. Never loaded by the API at runtime.",
+      "review_by": "2027-06-10"
+    },
+    {
+      "id": "GHSA-jmj2-9c5q-vw73",
+      "module": "tar",
+      "severity": "high",
+      "title": "node-tar: Symlink linkpath containment bypass via entry paths ending in '/.'",
+      "patched": ">=8.0.0",
+      "reason": "build-only: pulled by @capacitor/cli for the portal native build; the fix needs tar 8 and a Capacitor update. Never loaded by the API at runtime.",
+      "review_by": "2027-06-10"
+    },
+    {
+      "id": "GHSA-mhqm-9wj8-w7r4",
+      "module": "tar",
+      "severity": "high",
+      "title": "node-tar: Symlink containment bypass via nested symlink + '..' (lexical linkpath check)",
+      "patched": ">=8.0.0",
+      "reason": "build-only: pulled by @capacitor/cli for the portal native build; the fix needs tar 8 and a Capacitor update. Never loaded by the API at runtime.",
+      "review_by": "2027-06-10"
+    },
+    {
+      "id": "GHSA-mpg7-vg3p-wc3m",
+      "module": "tar",
+      "severity": "high",
+      "title": "node-tar: Newline injection in PAX extended-header records enables entry-attribute forgery (path overwrite \u2192 npm postinstall RCE on Windows)",
+      "patched": ">=8.0.0",
+      "reason": "build-only: pulled by @capacitor/cli for the portal native build; the fix needs tar 8 and a Capacitor update. Never loaded by the API at runtime.",
+      "review_by": "2027-06-10"
+    },
+    {
+      "id": "GHSA-qv2w-fc3h-pm27",
+      "module": "tar",
+      "severity": "high",
+      "title": "node-tar: Archive framing differential from PAX size still being applied to GNU/PAX meta entries via ReadEntry and related size/precedence inconsistencies",
+      "patched": ">=8.0.0",
+      "reason": "build-only: pulled by @capacitor/cli for the portal native build; the fix needs tar 8 and a Capacitor update. Never loaded by the API at runtime.",
+      "review_by": "2027-06-10"
+    },
+    {
+      "id": "GHSA-rgjp-p5j7-w36x",
+      "module": "tar",
+      "severity": "high",
+      "title": "node-tar parses PAX extended headers by newline-splitting instead of length-delimiting, causing record dropping and forged-field injection",
+      "patched": ">=8.0.0",
+      "reason": "build-only: pulled by @capacitor/cli for the portal native build; the fix needs tar 8 and a Capacitor update. Never loaded by the API at runtime.",
+      "review_by": "2027-06-10"
+    },
+    {
+      "id": "GHSA-wpwg-r92p-fjjh",
+      "module": "tar",
+      "severity": "high",
+      "title": "node-tar: Incomplete NUL-byte truncation in ustar, GNU, and PAX names causes name differentials and async crashes",
+      "patched": ">=8.0.0",
+      "reason": "build-only: pulled by @capacitor/cli for the portal native build; the fix needs tar 8 and a Capacitor update. Never loaded by the API at runtime.",
+      "review_by": "2027-06-10"
+    },
+    {
+      "id": "GHSA-xm6h-2993-3ch9",
+      "module": "tar",
+      "severity": "high",
+      "title": "node-tar PathReservations.getDirs() quadratic memory amplification via unbounded symlink linkpath depth \u2014 uncatchable OOM process kill",
+      "patched": ">=8.0.0",
+      "reason": "build-only: pulled by @capacitor/cli for the portal native build; the fix needs tar 8 and a Capacitor update. Never loaded by the API at runtime.",
+      "review_by": "2027-06-10"
+    }
+  ]
+}

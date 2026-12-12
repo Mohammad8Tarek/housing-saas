@@ -23,6 +23,8 @@ import { apiRateLimit } from "./middlewares/rate-limit.js";
 import { auditLogMiddleware } from "./middlewares/audit-log.js";
 import { sanitizeDates } from "./middlewares/sanitize-date.js";
 import { securityHeadersMiddleware } from "./middlewares/security-headers.js";
+import { csrfProtection } from "./middlewares/csrf.js";
+import { getSessionSecret, resolveBootSecrets } from "./lib/secret.js";
 import { pool } from "@workspace/db";
 // @sentry/node imported dynamically below to prevent crash if not installed
 import {
@@ -201,9 +203,14 @@ const isProduction = process.env["NODE_ENV"] === "production";
 // WebSocket upgrades authenticate against the same store as HTTP requests
 setWsSessionStore(sessionStore as any);
 
+// Boot-time secrets: a missing SESSION_SECRET / WS_TOKEN_SECRET / GATE_SECRET
+// becomes a random per-process value with a loud log line, never a literal
+// that anyone reading the source could forge.
+resolveBootSecrets();
+
 const sessionMiddleware = session({
   name: "sunrise.sid",
-  secret: process.env["SESSION_SECRET"] ?? "sunrise-dev-secret",
+  secret: getSessionSecret(),
   store: sessionStore,
   resave: false,
   saveUninitialized: false,
@@ -211,7 +218,12 @@ const sessionMiddleware = session({
   cookie: {
     path: "/",
     httpOnly: true,
-    secure: process.env["COOKIE_SECURE"] === "true",
+    // Secure unless explicitly switched off: a production cookie that can
+    // travel over plain HTTP is the one thing this flag must not default to.
+    secure:
+      process.env["COOKIE_SECURE"] !== undefined
+        ? process.env["COOKIE_SECURE"] === "true"
+        : isProduction,
     sameSite: "lax",
     maxAge: SESSION_TIMEOUT_MS,
   },
@@ -434,6 +446,7 @@ app.use("/api", (req, res, next) => {
   }
   next();
 });
+app.use("/api", csrfProtection);
 app.use("/api", router);
 
 // 8. معالجة المسارات غير الموجودة (404) — bilingual

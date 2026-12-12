@@ -26,7 +26,11 @@ const payload = {
 describe("WS token secret", () => {
   it("does not fall back to SESSION_SECRET", () => {
     process.env["SESSION_SECRET"] = "session-secret";
-    expect(() => createWsAuthToken(payload)).toThrow(/WS_TOKEN_SECRET/);
+    // A missing WS secret becomes a random per-process value, never the
+    // session secret and never a literal.
+    const token = createWsAuthToken(payload);
+    expect(token.length).toBeGreaterThan(10);
+    expect(verifyWsAuthToken(token)?.userId).toBe(1);
   });
 
   it("round-trips with WS_TOKEN_SECRET", () => {

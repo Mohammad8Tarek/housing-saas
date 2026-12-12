@@ -64,8 +64,16 @@ describe("gate pass payload", () => {
       reason: "malformed",
     });
   });
-  it("refuses to sign without GATE_SECRET", () => {
+  it("signs with a generated secret when GATE_SECRET is missing, never a literal", () => {
     delete process.env["GATE_SECRET"];
-    expect(() => make()).toThrow(/GATE_SECRET/);
+    const { payload } = make();
+    // It still produces a pass, and that pass verifies with the same process.
+    expect(verifyGatePassPayload(payload, 1050)).toMatchObject({ ok: true });
+    // A pass signed with the old hardcoded default is not accepted.
+    process.env["GATE_SECRET"] = "sunrise-dev-secret";
+    expect(verifyGatePassPayload(payload, 1050)).toMatchObject({
+      ok: false,
+      reason: "bad_signature",
+    });
   });
 });

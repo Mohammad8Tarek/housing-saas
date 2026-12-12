@@ -36,6 +36,48 @@ export function createWebSocketUrl(
   return url.toString();
 }
 
+// ─── CSRF ────────────────────────────────────────────────────────────────────
+// State-changing requests carry a token minted from the session, so a forged
+// same-site request without the session's token is refused. The token is
+// fetched once and refreshed after login or whenever the server says it is
+// stale (a new session gets a new token).
+const CSRF_HEADER = "X-CSRF-Token";
+let csrfToken: string | null = null;
+let csrfPending: Promise<string | null> | null = null;
+
+export function setCsrfToken(token: string | null | undefined): void {
+  csrfToken = token ? String(token) : null;
+  csrfPending = null;
+}
+
+async function loadCsrfToken(): Promise<string | null> {
+  try {
+    const res = await fetch(resolveApiUrl("/api/csrf"), {
+      credentials: "include",
+      headers: { accept: "application/json" },
+    });
+    if (!res.ok) return null;
+    const body = (await res.json()) as { csrfToken?: string };
+    setCsrfToken(body?.csrfToken);
+    return csrfToken;
+  } catch {
+    return null;
+  }
+}
+
+export function ensureCsrfToken(force = false): Promise<string | null> {
+  if (force) setCsrfToken(null);
+  if (csrfToken) return Promise.resolve(csrfToken);
+  if (!csrfPending) {
+    csrfPending = loadCsrfToken().finally(() => {
+      csrfPending = null;
+    });
+  }
+  return csrfPending;
+}
+
+const MUTATING = new Set(["POST", "PUT", "PATCH", "DELETE"]);
+
 let fetchInterceptorInstalled = false;
 
 export function installApiFetchInterceptor(): void {
@@ -43,7 +85,7 @@ export function installApiFetchInterceptor(): void {
 
   const originalFetch = window.fetch.bind(window);
 
-  window.fetch = ((input: RequestInfo | URL, init?: RequestInit) => {
+  window.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
     const urlStr =
       typeof input === "string"
         ? input
@@ -63,41 +105,64 @@ export function installApiFetchInterceptor(): void {
     }
 
     const isApi = targetPath.startsWith("/api");
-    const method =
+    const method = String(
       init?.method ||
-      (typeof input === "object" && "method" in input
-        ? (input as Request).method
-        : "GET");
+        (typeof input === "object" && "method" in input
+          ? (input as Request).method
+          : "GET"),
+    ).toUpperCase();
+    const mutating = isApi && MUTATING.has(method);
 
-    let updatedInit = init;
-    if (isApi) {
+    // Where the request actually goes (relative paths are rebased on the API).
+    const finalUrl =
+      typeof input === "string"
+        ? resolveApiUrl(input)
+        : input instanceof URL && input.pathname.startsWith("/api")
+          ? resolveApiUrl(`${input.pathname}${input.search}`)
+          : input;
+
+    const buildInit = (token: string | null): RequestInit | undefined => {
+      if (!isApi) return init;
       try {
-        const secHeaders = getSecurityHeaders(method, targetPath);
         const headers = new Headers(init?.headers);
-        for (const [k, v] of Object.entries(secHeaders)) {
-          if (!headers.has(k)) {
-            headers.set(k, v);
-          }
+        for (const [k, v] of Object.entries(
+          getSecurityHeaders(method, targetPath),
+        )) {
+          if (!headers.has(k)) headers.set(k, v);
         }
-        updatedInit = { ...init, headers };
+        if (mutating && token && !headers.has(CSRF_HEADER)) {
+          headers.set(CSRF_HEADER, token);
+        }
+        return { ...init, headers };
       } catch {
-        // Fallback to original init if header construction fails
+        return init;
       }
+    };
+
+    const token = mutating ? await ensureCsrfToken() : null;
+    let res = await originalFetch(finalUrl as any, buildInit(token));
+
+    // A session that was recreated (login, expiry, restart) hands out a new
+    // token: refresh once and replay the request instead of failing the screen.
+    if (mutating && res.status === 403 && (await isCsrfFailure(res))) {
+      const fresh = await ensureCsrfToken(true);
+      if (fresh) res = await originalFetch(finalUrl as any, buildInit(fresh));
     }
 
-    if (typeof input === "string") {
-      return originalFetch(resolveApiUrl(input), updatedInit);
-    }
+    // Signing in replaces the session, so the token that was just used is dead.
+    if (targetPath.endsWith("/auth/login") && res.ok) setCsrfToken(null);
 
-    if (input instanceof URL && input.pathname.startsWith("/api")) {
-      return originalFetch(
-        resolveApiUrl(`${input.pathname}${input.search}`),
-        updatedInit,
-      );
-    }
-
-    return originalFetch(input, updatedInit);
+    return res;
   }) as typeof window.fetch;
 
   fetchInterceptorInstalled = true;
+}
+
+async function isCsrfFailure(res: Response): Promise<boolean> {
+  try {
+    const body = (await res.clone().json()) as { code?: string };
+    return body?.code === "CSRF_TOKEN_INVALID";
+  } catch {
+    return false;
+  }
 }
