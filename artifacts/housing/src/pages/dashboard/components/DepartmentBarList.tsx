@@ -27,26 +27,28 @@ interface DepartmentBarListProps {
   isLoading?: boolean;
 }
 
+// Department identity is not a state, so every bar is the same navy; only the
+// top department is picked out in the brand gold.
 const DEPT_GRADIENTS = [
-  "from-violet-500 to-indigo-600",
-  "from-blue-500 to-sky-600",
-  "from-emerald-500 to-teal-600",
-  "from-amber-500 to-orange-600",
-  "from-rose-500 to-pink-600",
-  "from-purple-500 to-fuchsia-600",
-  "from-cyan-500 to-blue-600",
-  "from-teal-500 to-emerald-600",
-  "from-yellow-500 to-amber-600",
-  "from-red-500 to-rose-600",
+  "from-[#C9A24D] to-[#B08D57]",
+  "from-[#0F2A44] to-[#1F4E79]",
+  "from-[#0F2A44] to-[#1F4E79]",
+  "from-[#0F2A44] to-[#1F4E79]",
+  "from-[#0F2A44] to-[#1F4E79]",
+  "from-[#0F2A44] to-[#1F4E79]",
+  "from-[#0F2A44] to-[#1F4E79]",
+  "from-[#0F2A44] to-[#1F4E79]",
+  "from-[#0F2A44] to-[#1F4E79]",
+  "from-[#0F2A44] to-[#1F4E79]",
 ];
 
 const DEPT_TEXT_COLORS = [
-  "text-violet-600 dark:text-violet-400 bg-violet-50 dark:bg-violet-950/40 border-violet-200 dark:border-violet-800/60",
-  "text-sky-600 dark:text-sky-400 bg-sky-50 dark:bg-sky-950/40 border-sky-200 dark:border-sky-800/60",
-  "text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800/60",
-  "text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800/60",
-  "text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800/60",
-  "text-purple-600 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/40 border-purple-200 dark:border-purple-800/60",
+  "text-foreground bg-muted/40 border-border/60",
+  "text-foreground bg-muted/40 border-border/60",
+  "text-foreground bg-muted/40 border-border/60",
+  "text-foreground bg-muted/40 border-border/60",
+  "text-foreground bg-muted/40 border-border/60",
+  "text-foreground bg-muted/40 border-border/60",
 ];
 
 export function DepartmentBarList({
@@ -254,11 +256,11 @@ export function DepartmentBarList({
                           <span
                             className={`text-[10px] font-bold font-mono w-5 h-5 rounded-md flex items-center justify-center shrink-0 ${
                               rank === 1
-                                ? "bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/40"
+                                ? "bg-primary/20 text-primary border border-primary/40"
                                 : rank === 2
                                   ? "bg-slate-300/40 text-slate-700 dark:text-slate-300 border border-slate-400/40"
                                   : rank === 3
-                                    ? "bg-orange-500/20 text-orange-600 dark:text-orange-400 border border-orange-500/40"
+                                    ? "bg-[#B08D57]/20 text-[#8A6A3A] dark:text-[#C9A24D] border border-[#B08D57]/40"
                                     : "bg-muted text-muted-foreground"
                             }`}
                           >

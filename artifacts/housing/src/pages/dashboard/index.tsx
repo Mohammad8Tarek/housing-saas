@@ -1,4 +1,4 @@
-﻿import * as React from "react";
+import * as React from "react";
 import {
   useGetDashboardStats,
   useGetOccupancyByBuilding,
@@ -66,6 +66,7 @@ import { DailyOperationsHub } from "./components/DailyOperationsHub";
 import { SlaWatchCard } from "./components/SlaWatchCard";
 import { QuickAssistBar } from "./components/QuickAssistTab";
 import { useDashboardWidgets } from "./hooks/useDashboardWidgets";
+import { STATE_TONES } from "@/lib/state-colors";
 import { DashboardCustomizeDialog } from "./components/DashboardCustomizeDialog";
 import { TicketsDualTrackHub } from "./components/TicketsDualTrackHub";
 import { DashboardLiveAllProperty } from "./components/DashboardLiveAllProperty";
@@ -294,18 +295,18 @@ export default function Dashboard() {
   const perProperty = allStats?.perProperty ?? [];
 
   return (
-    <div className="space-y-6 pb-8">
+    <div className="space-y-4 pb-8">
       {/* Top Header & Horizon Controls */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2.5">
+        <div className="flex min-w-0 items-center gap-2.5">
           <div className="flex items-center gap-2.5">
-            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-foreground">
+            <h1 className="whitespace-nowrap text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
               {ar ? "مركز القيادة والعمليات" : "Command & Operations"}
             </h1>
             {isAll ? (
               <Badge
                 variant="outline"
-                className="text-xs px-2.5 py-0.5 border-violet-400 bg-violet-50 dark:bg-violet-950/40 text-violet-700 dark:text-violet-300 font-mono font-bold flex items-center gap-1 shadow-xs"
+                className="text-xs px-2.5 py-0.5 border-primary/50 bg-primary/10 text-primary font-mono font-bold flex items-center gap-1 shadow-xs"
               >
                 <span></span>
                 <span>
@@ -327,7 +328,7 @@ export default function Dashboard() {
 
         {/* Header Controls: View Mode Switcher + Time Horizon Filter */}
         {!isAll && (
-          <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+          <div className="ms-auto flex flex-wrap items-center gap-2">
             {/* Multi-View Mode Switcher */}
             <div className="flex items-center bg-muted/70 dark:bg-muted/40 p-1 rounded-xl border border-border/60 text-xs font-semibold shadow-xs">
               <button
@@ -517,14 +518,45 @@ export default function Dashboard() {
         />
       ) : (
         <>
-          {/* Modernized Executive KPI Cards with Sparklines & Deltas */}
+          {/* Executive KPI row: one hero metric, four supporting cards */}
           {(isWidgetVisible("kpi_profiles") ||
             isWidgetVisible("kpi_beds") ||
             isWidgetVisible("kpi_rooms") ||
             isWidgetVisible("kpi_arrivals") ||
             isWidgetVisible("kpi_maintenance")) && (
-            <div className="grid gap-4 grid-cols-2 sm:grid-cols-2 lg:grid-cols-5">
-              {/* Card 1: Total Profiles */}
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+              {/* Hero: bed occupancy is the number the shift plans around */}
+              {isWidgetVisible("kpi_beds") && (
+                <div className="col-span-2 lg:col-span-4">
+                  <DashboardKpiCard
+                    hero
+                    isLoading={statsLoading}
+                    title={ar ? "إشغال الأسرة" : "Bed Occupancy"}
+                    value={
+                      <AnimatedNumber
+                        value={`${stats?.bedOccupancyRate ?? analytics?.bedCapacity?.utilizationPercent ?? stats?.occupancyRate ?? 0}%`}
+                      />
+                    }
+                    sub={`${stats?.occupiedBeds ?? analytics?.bedCapacity?.occupiedBeds ?? 0} / ${
+                      stats?.totalBeds ?? analytics?.bedCapacity?.totalBeds ?? 0
+                    } ${ar ? "سرير مأهول" : "beds occupied"}`}
+                    icon={BedDouble}
+                    href={buildNavHref("/accommodation/in-house")}
+                    delta={{ value: "+2.1%", isPositive: true }}
+                    sparklineData={[
+                      70,
+                      72,
+                      75,
+                      78,
+                      80,
+                      81,
+                      stats?.bedOccupancyRate ?? 82,
+                    ]}
+                  />
+                </div>
+              )}
+
+              {/* Supporting metric: total profiles */}
               {isWidgetVisible("kpi_profiles") && (
                 <DashboardKpiCard
                   isLoading={statsLoading}
@@ -536,8 +568,6 @@ export default function Dashboard() {
                   )} ${ar ? "غير مسكن" : "unhoused"}`}
                   icon={Users}
                   href={buildNavHref("/profiles")}
-                  color="text-blue-600 dark:text-blue-400"
-                  bg="bg-blue-500/10"
                   delta={{ value: "+3.4%", isPositive: true }}
                   sparklineData={[
                     105,
@@ -551,37 +581,7 @@ export default function Dashboard() {
                 />
               )}
 
-              {/* Card 2: Bed Occupancy Rate (Live Calculated) */}
-              {isWidgetVisible("kpi_beds") && (
-                <DashboardKpiCard
-                  isLoading={statsLoading}
-                  title={ar ? "إشغال الأسرة" : "Bed Occupancy"}
-                  value={
-                    <AnimatedNumber
-                      value={`${stats?.bedOccupancyRate ?? analytics?.bedCapacity?.utilizationPercent ?? stats?.occupancyRate ?? 0}%`}
-                    />
-                  }
-                  sub={`${stats?.occupiedBeds ?? analytics?.bedCapacity?.occupiedBeds ?? 0} / ${
-                    stats?.totalBeds ?? analytics?.bedCapacity?.totalBeds ?? 0
-                  } ${ar ? "سرير مأهول" : "beds occupied"}`}
-                  icon={BedDouble}
-                  href={buildNavHref("/accommodation/in-house")}
-                  color="text-amber-600 dark:text-amber-400"
-                  bg="bg-amber-500/10"
-                  delta={{ value: "+2.1%", isPositive: true }}
-                  sparklineData={[
-                    70,
-                    72,
-                    75,
-                    78,
-                    80,
-                    81,
-                    stats?.bedOccupancyRate ?? 82,
-                  ]}
-                />
-              )}
-
-              {/* Card 3: Room Occupancy Rate (Live Calculated) */}
+              {/* Supporting metric: room occupancy */}
               {isWidgetVisible("kpi_rooms") && (
                 <DashboardKpiCard
                   isLoading={statsLoading}
@@ -598,8 +598,6 @@ export default function Dashboard() {
                   } ${ar ? "غرفة مأهولة" : "rooms occupied"}`}
                   icon={Building2}
                   href={buildNavHref("/housing")}
-                  color="text-emerald-600 dark:text-emerald-400"
-                  bg="bg-emerald-500/10"
                   delta={{ value: "+1.8%", isPositive: true }}
                   sparklineData={[
                     50,
@@ -613,7 +611,7 @@ export default function Dashboard() {
                 />
               )}
 
-              {/* Card 4: Expected Arrivals */}
+              {/* Supporting metric: expected arrivals */}
               {isWidgetVisible("kpi_arrivals") && (
                 <DashboardKpiCard
                   isLoading={statsLoading}
@@ -626,8 +624,6 @@ export default function Dashboard() {
                   }
                   icon={CalendarCheck}
                   href={buildNavHref("/accommodation/reservations")}
-                  color="text-purple-600 dark:text-purple-400"
-                  bg="bg-purple-500/10"
                   delta={{ value: "0.0%", isNeutral: true }}
                   sparklineData={[
                     4,
@@ -641,7 +637,7 @@ export default function Dashboard() {
                 />
               )}
 
-              {/* Card 5: Maintenance & Tickets */}
+              {/* Supporting metric: tickets needing action */}
               {isWidgetVisible("kpi_maintenance") && (
                 <DashboardKpiCard
                   isLoading={statsLoading}
@@ -650,8 +646,6 @@ export default function Dashboard() {
                   sub={`${stats?.overdueMaintenance ?? 0} ${ar ? "قيد المتابعة" : "in progress"}`}
                   icon={Wrench}
                   href={buildNavHref("/maintenance")}
-                  color="text-amber-600 dark:text-amber-400"
-                  bg="bg-amber-500/10"
                   alert={(stats?.openMaintenance ?? 0) > 0}
                   delta={
                     (stats?.openMaintenance ?? 0) > 0
@@ -706,7 +700,7 @@ export default function Dashboard() {
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
               {/* 1. Buildings */}
               <div className="bg-card/90 backdrop-blur-xs border border-border/70 rounded-2xl p-3.5 flex items-center gap-3 shadow-xs hover:border-primary/40 hover:shadow-sm transition-all duration-200">
-                <div className="w-10 h-10 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-[#0F2A44]/8 text-[#0F2A44] dark:bg-white/10 dark:text-slate-200 flex items-center justify-center shrink-0">
                   <Building2 className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
@@ -721,7 +715,7 @@ export default function Dashboard() {
 
               {/* 2. Floors */}
               <div className="bg-card/90 backdrop-blur-xs border border-border/70 rounded-2xl p-3.5 flex items-center gap-3 shadow-xs hover:border-primary/40 hover:shadow-sm transition-all duration-200">
-                <div className="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-[#0F2A44]/8 text-[#0F2A44] dark:bg-white/10 dark:text-slate-200 flex items-center justify-center shrink-0">
                   <Layers className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
@@ -736,7 +730,7 @@ export default function Dashboard() {
 
               {/* 3. Total Rooms */}
               <div className="bg-card/90 backdrop-blur-xs border border-border/70 rounded-2xl p-3.5 flex items-center gap-3 shadow-xs hover:border-primary/40 hover:shadow-sm transition-all duration-200">
-                <div className="w-10 h-10 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-[#0F2A44]/8 text-[#0F2A44] dark:bg-white/10 dark:text-slate-200 flex items-center justify-center shrink-0">
                   <Home className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
@@ -756,7 +750,7 @@ export default function Dashboard() {
 
               {/* 4. Bed Capacity */}
               <div className="bg-card/90 backdrop-blur-xs border border-border/70 rounded-2xl p-3.5 flex items-center gap-3 shadow-xs hover:border-primary/40 hover:shadow-sm transition-all duration-200">
-                <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-[#0F2A44]/8 text-[#0F2A44] dark:bg-white/10 dark:text-slate-200 flex items-center justify-center shrink-0">
                   <BedDouble className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
@@ -771,7 +765,7 @@ export default function Dashboard() {
 
               {/* 5. Occupied Beds */}
               <div className="bg-card/90 backdrop-blur-xs border border-border/70 rounded-2xl p-3.5 flex items-center gap-3 shadow-xs hover:border-primary/40 hover:shadow-sm transition-all duration-200">
-                <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-[#0F2A44]/8 text-[#0F2A44] dark:bg-white/10 dark:text-slate-200 flex items-center justify-center shrink-0">
                   <Users className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
@@ -779,10 +773,14 @@ export default function Dashboard() {
                     {ar ? "الأسرة المشغولة" : "OCCUPIED BEDS"}
                   </span>
                   <div className="flex items-baseline gap-1.5 leading-tight">
-                    <span className="text-xl font-black text-emerald-600 dark:text-emerald-400 font-mono">
+                    <span
+                      className={`text-xl font-black font-mono ${STATE_TONES.occupied.text}`}
+                    >
                       {ribbonSummary.occupiedBeds}
                     </span>
-                    <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 font-mono">
+                    <span
+                      className={`text-xs font-semibold font-mono ${STATE_TONES.occupied.text}`}
+                    >
                       ({ribbonSummary.bedOccupancyRate}%)
                     </span>
                   </div>
@@ -791,14 +789,16 @@ export default function Dashboard() {
 
               {/* 6. Vacant Beds */}
               <div className="bg-card/90 backdrop-blur-xs border border-border/70 rounded-2xl p-3.5 flex items-center gap-3 shadow-xs hover:border-primary/40 hover:shadow-sm transition-all duration-200">
-                <div className="w-10 h-10 rounded-xl bg-teal-500/10 text-teal-600 dark:text-teal-400 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-[#0F2A44]/8 text-[#0F2A44] dark:bg-white/10 dark:text-slate-200 flex items-center justify-center shrink-0">
                   <DoorOpen className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">
                     {ar ? "الأسرة الشاغرة" : "VACANT BEDS"}
                   </span>
-                  <span className="text-xl font-black text-teal-600 dark:text-teal-400 font-mono leading-tight">
+                  <span
+                    className={`text-xl font-black font-mono leading-tight ${STATE_TONES.ready.text}`}
+                  >
                     {ribbonSummary.availableBeds ??
                       ribbonSummary.totalBeds - ribbonSummary.occupiedBeds}
                   </span>
@@ -1059,7 +1059,7 @@ export default function Dashboard() {
                                           {ar
                                             ? "معدل الإشغال:"
                                             : "Occupancy Rate:"}{" "}
-                                          <strong className="text-indigo-500 font-mono text-sm">
+                                          <strong className="text-foreground font-mono text-sm">
                                             {d.occupancy}%
                                           </strong>
                                         </div>

@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect, useRef } from "react";
+import { Fragment, useState, useCallback, useEffect, useRef } from "react";
 import { applyBrandColors } from "@/lib/brand-colors";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/context/AuthContext";
@@ -79,9 +79,42 @@ import {
 
 const SEEN_KEY = (userId?: number) => `notif_seen_ids_u${userId ?? 0}`;
 
+// The sidebar is grouped into named blocks so twenty-odd destinations stay
+// findable. Nothing is renamed or removed: every item keeps its own label.
+const NAV_SECTIONS: { id: NavSectionId; labelEn: string; labelAr: string }[] = [
+  { id: "overview", labelEn: "Overview", labelAr: "نظرة عامة" },
+  {
+    id: "frontOffice",
+    labelEn: "Front Office",
+    labelAr: "الاستقبال والحجوزات",
+  },
+  {
+    id: "accommodation",
+    labelEn: "Accommodation",
+    labelAr: "الإسكان والمقيمون",
+  },
+  {
+    id: "service",
+    labelEn: "Housekeeping & Tickets",
+    labelAr: "النظافة والصيانة",
+  },
+  { id: "insights", labelEn: "Reports & Audit", labelAr: "التقارير والسجلات" },
+  { id: "admin", labelEn: "Administration", labelAr: "الإدارة والنظام" },
+];
+
+type NavSectionId =
+  | "overview"
+  | "frontOffice"
+  | "accommodation"
+  | "service"
+  | "insights"
+  | "admin";
+
 type NavItem = {
   href?: string;
   label: string;
+  /** Which named block of the sidebar this item belongs to. */
+  section: NavSectionId;
   icon: React.ElementType;
   subItems?: { href: string; label: string }[];
   superAdminOnly?: boolean;
@@ -351,30 +384,35 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
   const navItems: NavItem[] = [
     {
+      section: "overview",
       href: "/dashboard",
       label: ar ? "لوحة القيادة" : "Dashboard",
       icon: LayoutDashboard,
       permissionModule: "dashboard",
     },
     {
+      section: "accommodation",
       href: "/housing",
       label: ar ? "الإسكان" : "Housing",
       icon: Building2,
       permissionModule: "housing",
     },
     {
+      section: "accommodation",
       href: "/profiles",
       label: ar ? "بروفايل" : "Profiles",
       icon: Users,
       permissionModule: "profiles",
     },
     {
+      section: "frontOffice",
       href: "/accommodation/reservations",
       label: ar ? "الحجوزات" : "Reservations",
       icon: CalendarCheck,
       permissionModule: "reservations",
     },
     {
+      section: "frontOffice",
       label: ar ? "الاستقبال" : "Front Desk",
       icon: Receipt,
       permissionModule: "front_office",
@@ -398,6 +436,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       ],
     },
     {
+      section: "frontOffice",
       label: ar ? "إدارة الحجوزات" : "Reservation Desk",
       icon: Receipt,
       permissionModule: "front_office",
@@ -409,6 +448,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       ],
     },
     {
+      section: "frontOffice",
       label: ar ? "الكاشير" : "Cashiering",
       icon: Receipt,
       permissionModule: "front_office",
@@ -424,6 +464,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       ],
     },
     {
+      section: "frontOffice",
       label: ar ? "نهاية اليوم" : "End of Day",
       icon: Receipt,
       permissionModule: "front_office",
@@ -443,36 +484,42 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       ],
     },
     {
+      section: "accommodation",
       href: "/accommodation/in-house",
       label: ar ? "المقيمون حالياً" : "In-House",
       icon: BedDouble,
       permissionModule: "accommodation",
     },
     {
+      section: "accommodation",
       href: "/accommodation/history",
       label: ar ? "السجل" : "History",
       icon: FileText,
       permissionModule: "accommodation",
     },
     {
+      section: "accommodation",
       href: "/hosting-requests",
       label: ar ? "طلبات الاستضافة" : "Hosting Requests",
       icon: MessageSquare,
       permissionModule: "hosting_requests",
     },
     {
+      section: "accommodation",
       href: "/accommodation/guest-hosting",
       label: ar ? "تسكين الاستضافات" : "Guest Housing",
       icon: UserPlus,
       permissionModule: "guest_hosting",
     },
     {
+      section: "service",
       href: "/housekeeping",
       label: ar ? "هاوس كيبنج" : "Housekeeping",
       icon: Sparkles,
       permissionModule: "housekeeping",
     },
     {
+      section: "service",
       href: "/maintenance",
       label:
         !canView("maintenance") && canView("housekeeping")
@@ -487,6 +534,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       permissionModules: ["maintenance", "housekeeping"] as Module[],
     },
     {
+      section: "insights",
       label: ar ? "التقارير" : "Reports",
       icon: FileBarChart,
       permissionModule: "reports",
@@ -506,6 +554,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       ],
     },
     {
+      section: "accommodation",
       href: "/gate-scanner",
       label: ar ? "بوابة السكن" : "Gate Scanner",
       icon: QrCode,
@@ -513,18 +562,21 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     },
 
     {
+      section: "admin",
       href: "/users",
       label: ar ? "المستخدمين" : "Users",
       icon: UserCheck,
       permissionModule: "users",
     },
     {
+      section: "admin",
       href: "/properties",
       label: ar ? "العقارات" : "Properties",
       icon: Building2,
       permissionModule: "properties",
     },
     {
+      section: "admin",
       // Licensing is the platform owner's screen: super admin only, and no
       // module permission can grant it to anyone else.
       href: "/licenses",
@@ -533,18 +585,21 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       superAdminOnly: true,
     },
     {
+      section: "admin",
       href: "/portal",
       label: ar ? "البوابة" : "Portal",
       icon: Trophy,
       permissionModule: "portal_content",
     },
     {
+      section: "admin",
       href: "/settings",
       label: ar ? "الإعدادات" : "Settings",
       icon: Settings,
       permissionModule: "settings",
     },
     {
+      section: "insights",
       href: "/activity-log",
       label: ar ? "سجل النشاط" : "Activity Log",
       icon: Activity,
@@ -629,105 +684,115 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       </div>
 
       <div className="flex-1 overflow-y-auto py-4 px-3 flex flex-col gap-1.5 no-scrollbar">
-        <p className="text-[10px] font-semibold text-sidebar-foreground/70/50 uppercase tracking-widest mb-2 px-3">
-          {ar ? "القائمة الرئيسية" : "Main Menu"}
-        </p>
-        {visibleNavItems.map((item, idx) => {
-          if (item.subItems) {
-            const groupKey =
-              item.subItems[0]?.href.split("/")[1] || String(idx);
-            const isGroupActive = item.subItems.some((s) =>
-              isActive(s.href, true),
-            );
-            const open = openGroups[groupKey] ?? isGroupActive;
-            return (
-              <div key={idx} className="mb-1">
-                <button
-                  onClick={() =>
-                    setOpenGroups((prev) => ({
-                      ...prev,
-                      [groupKey]: !open,
-                    }))
-                  }
-                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all duration-300 ${
-                    isGroupActive
-                      ? "bg-sidebar-primary/15 text-sidebar-primary font-semibold"
-                      : "text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
-                  }`}
-                >
-                  <div
-                    className={`p-1.5 rounded-lg transition-colors ${isGroupActive ? "bg-[#D4B060]/20 text-[#D4B060]" : "text-sidebar-foreground/70"}`}
-                  >
-                    <item.icon className="h-4 w-4 flex-shrink-0" />
-                  </div>
-                  <span className="flex-1 text-start font-medium">
-                    {item.label}
-                  </span>
-                  {open ? (
-                    <ChevronDown className="h-4 w-4 flex-shrink-0 opacity-50" />
-                  ) : (
-                    <ChevronRight
-                      className={`h-4 w-4 flex-shrink-0 opacity-50 transition-transform ${ar ? "rotate-180" : ""}`}
-                    />
-                  )}
-                </button>
-                <div
-                  className={`overflow-hidden transition-all duration-300 ease-in-out ${open ? "max-h-96 opacity-100 mt-1.5" : "max-h-0 opacity-0"}`}
-                >
-                  <div
-                    className={`${ar ? "mr-6 pr-3 border-r-2" : "ml-6 pl-3 border-l-2"} border-border/40 flex flex-col gap-1`}
-                  >
-                    {item.subItems.map((sub, sIdx) => {
-                      const active = isActive(sub.href, true);
-                      return (
-                        <Link
-                          key={sIdx}
-                          href={buildNavHref(sub.href)}
-                          onClick={() => setIsMobileMenuOpen(false)}
-                        >
-                          <span
-                            className={`block px-3 py-2 text-sm rounded-lg transition-all duration-200 ${
-                              active
-                                ? "bg-[#D4B060] text-white font-semibold shadow-md shadow-[#D4B060]/20 translate-x-1"
-                                : "text-sidebar-foreground/60 hover:text-sidebar-foreground hover:bg-sidebar-accent/50 hover:translate-x-1"
-                            }`}
-                          >
-                            {sub.label}
-                          </span>
-                        </Link>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-            );
-          }
-
-          const active = isActive(item.href!);
+        {NAV_SECTIONS.map((section) => {
+          const sectionItems = visibleNavItems.filter(
+            (n) => n.section === section.id,
+          );
+          if (sectionItems.length === 0) return null;
           return (
-            <Link
-              key={idx}
-              href={buildNavHref(item.href!)}
-              onClick={() => setIsMobileMenuOpen(false)}
-            >
-              <span
-                className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all duration-300 ${
-                  active
-                    ? "bg-sidebar-primary text-[#0F2A44] font-semibold shadow-lg shadow-sidebar-primary/25 scale-[1.02]"
-                    : "text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground hover:scale-[1.01]"
-                }`}
-              >
-                <div
-                  className={`p-1.5 rounded-lg transition-colors ${active ? "bg-white/20 text-white" : "text-sidebar-foreground/70"}`}
-                >
-                  <item.icon className={`h-4 w-4 flex-shrink-0`} />
-                </div>
-                <span className="font-medium">{item.label}</span>
-                {active && (
-                  <span className="ml-auto w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
-                )}
-              </span>
-            </Link>
+            <Fragment key={section.id}>
+              <p className="mb-1 mt-3 px-3 text-[10px] font-semibold uppercase tracking-widest text-sidebar-foreground/40 first:mt-0">
+                {ar ? section.labelAr : section.labelEn}
+              </p>
+              {sectionItems.map((item, idx) => {
+                if (item.subItems) {
+                  const groupKey =
+                    item.subItems[0]?.href.split("/")[1] || String(idx);
+                  const isGroupActive = item.subItems.some((s) =>
+                    isActive(s.href, true),
+                  );
+                  const open = openGroups[groupKey] ?? isGroupActive;
+                  return (
+                    <div key={idx} className="mb-1">
+                      <button
+                        onClick={() =>
+                          setOpenGroups((prev) => ({
+                            ...prev,
+                            [groupKey]: !open,
+                          }))
+                        }
+                        className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all duration-300 ${
+                          isGroupActive
+                            ? "bg-sidebar-primary/15 text-sidebar-primary font-semibold"
+                            : "text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
+                        }`}
+                      >
+                        <div
+                          className={`p-1.5 rounded-lg transition-colors ${isGroupActive ? "bg-[#D4B060]/20 text-[#D4B060]" : "text-sidebar-foreground/70"}`}
+                        >
+                          <item.icon className="h-4 w-4 flex-shrink-0" />
+                        </div>
+                        <span className="flex-1 text-start font-medium">
+                          {item.label}
+                        </span>
+                        {open ? (
+                          <ChevronDown className="h-4 w-4 flex-shrink-0 opacity-50" />
+                        ) : (
+                          <ChevronRight
+                            className={`h-4 w-4 flex-shrink-0 opacity-50 transition-transform ${ar ? "rotate-180" : ""}`}
+                          />
+                        )}
+                      </button>
+                      <div
+                        className={`overflow-hidden transition-all duration-300 ease-in-out ${open ? "max-h-96 opacity-100 mt-1.5" : "max-h-0 opacity-0"}`}
+                      >
+                        <div
+                          className={`${ar ? "mr-6 pr-3 border-r-2" : "ml-6 pl-3 border-l-2"} border-border/40 flex flex-col gap-1`}
+                        >
+                          {item.subItems.map((sub, sIdx) => {
+                            const active = isActive(sub.href, true);
+                            return (
+                              <Link
+                                key={sIdx}
+                                href={buildNavHref(sub.href)}
+                                onClick={() => setIsMobileMenuOpen(false)}
+                              >
+                                <span
+                                  className={`block px-3 py-2 text-sm rounded-lg transition-all duration-200 ${
+                                    active
+                                      ? "bg-[#D4B060] text-white font-semibold shadow-md shadow-[#D4B060]/20 translate-x-1"
+                                      : "text-sidebar-foreground/60 hover:text-sidebar-foreground hover:bg-sidebar-accent/50 hover:translate-x-1"
+                                  }`}
+                                >
+                                  {sub.label}
+                                </span>
+                              </Link>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                }
+
+                const active = isActive(item.href!);
+                return (
+                  <Link
+                    key={idx}
+                    href={buildNavHref(item.href!)}
+                    onClick={() => setIsMobileMenuOpen(false)}
+                  >
+                    <span
+                      className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all duration-300 ${
+                        active
+                          ? "bg-sidebar-primary text-[#0F2A44] font-semibold shadow-lg shadow-sidebar-primary/25 scale-[1.02]"
+                          : "text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground hover:scale-[1.01]"
+                      }`}
+                    >
+                      <div
+                        className={`p-1.5 rounded-lg transition-colors ${active ? "bg-white/20 text-white" : "text-sidebar-foreground/70"}`}
+                      >
+                        <item.icon className={`h-4 w-4 flex-shrink-0`} />
+                      </div>
+                      <span className="font-medium">{item.label}</span>
+                      {active && (
+                        <span className="ml-auto w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+                      )}
+                    </span>
+                  </Link>
+                );
+              })}
+            </Fragment>
           );
         })}
       </div>

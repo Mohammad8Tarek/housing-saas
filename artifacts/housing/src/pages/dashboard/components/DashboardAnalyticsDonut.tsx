@@ -1,4 +1,4 @@
-﻿import React from "react";
+import React from "react";
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from "recharts";
 import { useLanguage } from "@/context/LanguageContext";
 import {
@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/card";
 import { BedDouble, CheckCircle2, Sparkles, Wrench } from "lucide-react";
 import { ChartSkeleton } from "@/components/ui/page-states";
+import { STATE_TONES } from "@/lib/state-colors";
 
 interface DonutDataProps {
   roomStatusBreakdown?: {
@@ -48,25 +49,25 @@ export function DashboardAnalyticsDonut({
     {
       name: ar ? "جاهزة ونظيفة" : "Ready & Clean",
       value: available,
-      color: "#10b981", // Emerald
+      color: STATE_TONES.ready.hex,
       icon: CheckCircle2,
     },
     {
       name: ar ? "مشغولة حالياً" : "Occupied",
       value: occupied,
-      color: "#6366f1", // Indigo
+      color: STATE_TONES.occupied.hex,
       icon: BedDouble,
     },
     {
       name: ar ? "بانتظار النظافة" : "Pending Clean",
       value: dirty,
-      color: "#f59e0b", // Amber
+      color: STATE_TONES.needsWork.hex,
       icon: Sparkles,
     },
     {
       name: ar ? "تحت الصيانة" : "Out of Order",
       value: maintenance,
-      color: "#ef4444", // Red
+      color: STATE_TONES.blocked.hex,
       icon: Wrench,
     },
   ].filter((item) => item.value > 0);
@@ -165,13 +166,17 @@ export function DashboardAnalyticsDonut({
 
         {/* Legend / Breakdown Pills */}
         <div className="grid grid-cols-2 gap-2 pt-2 border-t border-border/40">
-          <div className="flex items-center gap-2 p-1.5 rounded-lg bg-emerald-500/8 border border-emerald-500/15">
-            <div className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+          <div
+            className={`flex items-center gap-2 p-1.5 rounded-lg ${STATE_TONES.ready.soft} border ${STATE_TONES.ready.border}`}
+          >
+            <div
+              className={`w-2 h-2 rounded-full shrink-0 ${STATE_TONES.ready.dot}`}
+            />
             <div className="min-w-0 flex-1">
               <div className="text-[11px] text-muted-foreground truncate">
                 {ar ? "جاهزة" : "Available"}
               </div>
-              <div className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
+              <div className={`text-xs font-bold ${STATE_TONES.ready.text}`}>
                 {available}{" "}
                 <span className="text-[10px] font-normal text-muted-foreground/80">
                   (
@@ -184,13 +189,17 @@ export function DashboardAnalyticsDonut({
             </div>
           </div>
 
-          <div className="flex items-center gap-2 p-1.5 rounded-lg bg-indigo-500/8 border border-indigo-500/15">
-            <div className="w-2 h-2 rounded-full bg-indigo-500 shrink-0" />
+          <div
+            className={`flex items-center gap-2 p-1.5 rounded-lg ${STATE_TONES.occupied.soft} border ${STATE_TONES.occupied.border}`}
+          >
+            <div
+              className={`w-2 h-2 rounded-full shrink-0 ${STATE_TONES.occupied.dot}`}
+            />
             <div className="min-w-0 flex-1">
               <div className="text-[11px] text-muted-foreground truncate">
                 {ar ? "مشغولة" : "Occupied"}
               </div>
-              <div className="text-xs font-bold text-indigo-600 dark:text-indigo-400">
+              <div className={`text-xs font-bold ${STATE_TONES.occupied.text}`}>
                 {occupied}{" "}
                 <span className="text-[10px] font-normal text-muted-foreground/80">
                   (
@@ -203,13 +212,19 @@ export function DashboardAnalyticsDonut({
             </div>
           </div>
 
-          <div className="flex items-center gap-2 p-1.5 rounded-lg bg-amber-500/8 border border-amber-500/15">
-            <div className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />
+          <div
+            className={`flex items-center gap-2 p-1.5 rounded-lg ${STATE_TONES.needsWork.soft} border ${STATE_TONES.needsWork.border}`}
+          >
+            <div
+              className={`w-2 h-2 rounded-full shrink-0 ${STATE_TONES.needsWork.dot}`}
+            />
             <div className="min-w-0 flex-1">
               <div className="text-[11px] text-muted-foreground truncate">
                 {ar ? "نظافة" : "Dirty"}
               </div>
-              <div className="text-xs font-bold text-amber-600 dark:text-amber-400">
+              <div
+                className={`text-xs font-bold ${STATE_TONES.needsWork.text}`}
+              >
                 {dirty}{" "}
                 <span className="text-[10px] font-normal text-muted-foreground/80">
                   ({totalRooms > 0 ? Math.round((dirty / totalRooms) * 100) : 0}
@@ -219,13 +234,17 @@ export function DashboardAnalyticsDonut({
             </div>
           </div>
 
-          <div className="flex items-center gap-2 p-1.5 rounded-lg bg-rose-500/8 border border-rose-500/15">
-            <div className="w-2 h-2 rounded-full bg-rose-500 shrink-0" />
+          <div
+            className={`flex items-center gap-2 p-1.5 rounded-lg ${STATE_TONES.blocked.soft} border ${STATE_TONES.blocked.border}`}
+          >
+            <div
+              className={`w-2 h-2 rounded-full shrink-0 ${STATE_TONES.blocked.dot}`}
+            />
             <div className="min-w-0 flex-1">
               <div className="text-[11px] text-muted-foreground truncate">
                 {ar ? "صيانة" : "Maintenance"}
               </div>
-              <div className="text-xs font-bold text-rose-600 dark:text-rose-400">
+              <div className={`text-xs font-bold ${STATE_TONES.blocked.text}`}>
                 {maintenance}{" "}
                 <span className="text-[10px] font-normal text-muted-foreground/80">
                   (
