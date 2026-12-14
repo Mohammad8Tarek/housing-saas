@@ -1,0 +1,725 @@
+/**
+ * Procurement · Purchase requests.
+ *
+ * The screen a department actually uses: raise a request with its lines, send it
+ * for approval, and — once approved — turn it into a purchase order for a
+ * supplier. The approval buttons only appear for someone who holds
+ * `procurement.approve`, and the server refuses self-approval as well.
+ */
+import { useMemo, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Plus, RefreshCw, Search } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { TableSkeleton } from "@/components/ui/page-states";
+import { useLanguage } from "@/context/LanguageContext";
+import { usePermission } from "@/hooks/use-permission";
+import { formatDate } from "@/lib/date-utils";
+import {
+  apiGet,
+  apiSend,
+  money,
+  StatusBadge,
+  useActivePropertyId,
+  useCostCenters,
+  useSuppliers,
+} from "./shared";
+
+type RequestRow = {
+  id: number;
+  requestNumber: string | null;
+  title: string;
+  department: string;
+  costCenterId: number | null;
+  costCenterName: string | null;
+  status: string;
+  priority: string;
+  neededByDate: string;
+  currency: string;
+  totalAmount: string;
+  requestedByName: string;
+  approvedByName: string;
+  approvedAt: string | null;
+  createdAt: string;
+};
+
+type RequestLine = {
+  id?: number;
+  description: string;
+  unit: string;
+  quantity: string;
+  unitPrice: string;
+};
+
+type RequestDetail = RequestRow & {
+  notes: string;
+  rejectionReason: string;
+  items: Array<{
+    id: number;
+    description: string;
+    unit: string;
+    quantity: string;
+    unitPrice: string;
+    lineTotal: string;
+  }>;
+  order: {
+    id: number;
+    orderNumber: string | null;
+    status: string;
+    supplierName: string | null;
+  } | null;
+};
+
+const emptyLine: RequestLine = {
+  description: "",
+  unit: "pcs",
+  quantity: "1",
+  unitPrice: "0",
+};
+
+export default function PurchaseRequestsPage() {
+  const { language } = useLanguage();
+  const ar = language === "ar";
+  const propertyId = useActivePropertyId();
+  const { can } = usePermission();
+  const queryClient = useQueryClient();
+
+  const [status, setStatus] = useState("all");
+  const [search, setSearch] = useState("");
+  const [creating, setCreating] = useState(false);
+  const [detailFor, setDetailFor] = useState<number | null>(null);
+  const [convertFor, setConvertFor] = useState<RequestRow | null>(null);
+  const [convertSupplierId, setConvertSupplierId] = useState<string>("");
+  const [convertTax, setConvertTax] = useState<string>("0");
+
+  const [title, setTitle] = useState("");
+  const [department, setDepartment] = useState("");
+  const [costCenterId, setCostCenterId] = useState<string>("");
+  const [priority, setPriority] = useState("normal");
+  const [neededByDate, setNeededByDate] = useState("");
+  const [notes, setNotes] = useState("");
+  const [lines, setLines] = useState<RequestLine[]>([{ ...emptyLine }]);
+
+  const listKey = ["/api/procurement/requests", propertyId, status, search];
+  const requests = useQuery({
+    queryKey: listKey,
+    queryFn: () =>
+      apiGet<{
+        success: boolean;
+        data: RequestRow[];
+        pagination: { total: number };
+      }>(
+        `/api/procurement/requests?limit=100&status=${status}&search=${encodeURIComponent(
+          search,
+        )}`,
+        propertyId,
+      ),
+    enabled: !!propertyId,
+    staleTime: 20_000,
+    retry: false,
+  });
+
+  const summary = useQuery({
+    queryKey: ["/api/procurement/summary", propertyId],
+    queryFn: () =>
+      apiGet<{
+        success: boolean;
+        data: {
+          requests: { pendingApprovals: number; approvedNotOrdered: number };
+          orders: { openOrders: number; committedValue: number };
+          invoices: { unpaidValue: number };
+        };
+      }>("/api/procurement/summary", propertyId),
+    enabled: !!propertyId,
+    staleTime: 20_000,
+    retry: false,
+  });
+
+  const costCenters = useCostCenters(propertyId);
+  const suppliers = useSuppliers(propertyId);
+
+  const detail = useQuery({
+    queryKey: ["/api/procurement/requests/detail", detailFor],
+    queryFn: () =>
+      apiGet<{ success: boolean; data: RequestDetail }>(
+        `/api/procurement/requests/${detailFor}`,
+        propertyId,
+      ),
+    enabled: !!detailFor && !!propertyId,
+    retry: false,
+  });
+
+  const refresh = () => {
+    queryClient.invalidateQueries({ queryKey: ["/api/procurement"] });
+    queryClient.invalidateQueries({ queryKey: ["/api/suppliers"] });
+  };
+
+  const createMutation = useMutation({
+    mutationFn: () =>
+      apiSend(
+        "/api/procurement/requests",
+        "POST",
+        {
+          title,
+          department: department || null,
+          costCenterId: costCenterId ? Number(costCenterId) : null,
+          priority,
+          neededByDate: neededByDate || null,
+          notes: notes || null,
+          items: lines
+            .filter((l) => l.description.trim())
+            .map((l) => ({
+              description: l.description,
+              unit: l.unit || "pcs",
+              quantity: Number(l.quantity || 0),
+              unitPrice: Number(l.unitPrice || 0),
+            })),
+        },
+        propertyId,
+      ),
+    onSuccess: () => {
+      toast.success(ar ? "تم حفظ الطلب" : "Request saved");
+      setCreating(false);
+      setTitle("");
+      setLines([{ ...emptyLine }]);
+      setNotes("");
+      setNeededByDate("");
+      setCostCenterId("");
+      setDepartment("");
+      refresh();
+    },
+    onError: (err: any) =>
+      toast.error(err?.message || (ar ? "فشل حفظ الطلب" : "Failed to save")),
+  });
+
+  const action = (id: number, path: string, body?: unknown) =>
+    apiSend(`/api/procurement/requests/${id}/${path}`, "POST", body ?? {}, propertyId);
+
+  const submitMutation = useMutation({
+    mutationFn: (id: number) => action(id, "submit"),
+    onSuccess: () => {
+      toast.success(ar ? "تم إرسال الطلب للاعتماد" : "Sent for approval");
+      refresh();
+    },
+    onError: (err: any) =>
+      toast.error(err?.message || (ar ? "تعذر الإرسال" : "Failed to submit")),
+  });
+
+  const approveMutation = useMutation({
+    mutationFn: (id: number) => action(id, "approve"),
+    onSuccess: () => {
+      toast.success(ar ? "تم اعتماد الطلب" : "Request approved");
+      refresh();
+    },
+    onError: (err: any) =>
+      toast.error(err?.message || (ar ? "تعذر الاعتماد" : "Failed to approve")),
+  });
+
+  const rejectMutation = useMutation({
+    mutationFn: (id: number) => action(id, "reject", { reason: "" }),
+    onSuccess: () => {
+      toast.success(ar ? "تم رفض الطلب" : "Request rejected");
+      refresh();
+    },
+    onError: (err: any) =>
+      toast.error(err?.message || (ar ? "تعذر الرفض" : "Failed to reject")),
+  });
+
+  const convertMutation = useMutation({
+    mutationFn: () =>
+      apiSend(
+        `/api/procurement/requests/${convertFor?.id}/convert`,
+        "POST",
+        {
+          supplierId: Number(convertSupplierId),
+          taxAmount: Number(convertTax || 0),
+        },
+        propertyId,
+      ),
+    onSuccess: () => {
+      toast.success(ar ? "تم إنشاء أمر الشراء" : "Purchase order created");
+      setConvertFor(null);
+      setConvertSupplierId("");
+      setConvertTax("0");
+      refresh();
+    },
+    onError: (err: any) =>
+      toast.error(err?.message || (ar ? "تعذر إنشاء الأمر" : "Failed to create order")),
+  });
+
+  const rows = requests.data?.data ?? [];
+  const canApprove = can("procurement", "approve");
+  const canCreate = can("procurement", "create");
+  const canEdit = can("procurement", "edit");
+
+  const lineTotal = useMemo(
+    () =>
+      lines.reduce(
+        (acc, l) => acc + Number(l.quantity || 0) * Number(l.unitPrice || 0),
+        0,
+      ),
+    [lines],
+  );
+
+  return (
+    <div className="p-4 md:p-6 space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold">
+            {ar ? "طلبات الشراء" : "Purchase Requests"}
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            {ar
+              ? "من الطلب إلى الاعتماد إلى أمر الشراء، وكلها مرتبطة بالمورد والعقار."
+              : "From request to approval to purchase order, linked to the property."}
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <Button variant="outline" size="sm" onClick={() => refresh()}>
+            <RefreshCw className="h-4 w-4 me-2" />
+            {ar ? "تحديث" : "Refresh"}
+          </Button>
+          {canCreate && (
+            <Button size="sm" onClick={() => setCreating(true)}>
+              <Plus className="h-4 w-4 me-2" />
+              {ar ? "طلب جديد" : "New request"}
+            </Button>
+          )}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        {[
+          {
+            label: ar ? "بانتظار الاعتماد" : "Awaiting approval",
+            value: summary.data?.data?.requests?.pendingApprovals ?? 0,
+          },
+          {
+            label: ar ? "معتمد بدون أمر" : "Approved, no order",
+            value: summary.data?.data?.requests?.approvedNotOrdered ?? 0,
+          },
+          {
+            label: ar ? "أوامر مفتوحة" : "Open orders",
+            value: summary.data?.data?.orders?.openOrders ?? 0,
+          },
+          {
+            label: ar ? "التزامات" : "Committed",
+            value: money(summary.data?.data?.orders?.committedValue ?? 0),
+          },
+        ].map((kpi) => (
+          <div
+            key={kpi.label}
+            className="rounded-xl border bg-card p-4 shadow-sm"
+          >
+            <p className="text-xs text-muted-foreground">{kpi.label}</p>
+            <p className="text-xl font-bold mt-1">{kpi.value}</p>
+          </div>
+        ))}
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="relative">
+          <Search className="absolute start-3 top-2.5 h-4 w-4 text-muted-foreground" />
+          <Input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder={ar ? "ابحث برقم الطلب أو العنوان" : "Search number or title"}
+            className="ps-9 w-64"
+          />
+        </div>
+        <select
+          value={status}
+          onChange={(e) => setStatus(e.target.value)}
+          className="h-9 rounded-md border bg-background px-3 text-sm"
+        >
+          <option value="all">{ar ? "كل الحالات" : "All statuses"}</option>
+          <option value="draft">{ar ? "مسودة" : "Draft"}</option>
+          <option value="submitted">{ar ? "بانتظار الاعتماد" : "Submitted"}</option>
+          <option value="approved">{ar ? "معتمد" : "Approved"}</option>
+          <option value="converted">{ar ? "تحول لأمر" : "Converted"}</option>
+          <option value="rejected">{ar ? "مرفوض" : "Rejected"}</option>
+        </select>
+      </div>
+
+      <div className="rounded-xl border bg-card overflow-hidden">
+        {requests.isLoading ? (
+          <TableSkeleton rows={6} />
+        ) : rows.length === 0 ? (
+          <p className="p-6 text-sm text-muted-foreground">
+            {ar ? "لا توجد طلبات بعد." : "No requests yet."}
+          </p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm table-fixed">
+              <thead className="bg-muted/40 text-xs uppercase text-muted-foreground">
+                <tr>
+                  <th className="p-3 text-start w-32">{ar ? "الرقم" : "Number"}</th>
+                  <th className="p-3 text-start">{ar ? "العنوان" : "Title"}</th>
+                  <th className="p-3 text-start w-32">{ar ? "الإدارة" : "Dept"}</th>
+                  <th className="p-3 text-start w-32">{ar ? "مركز التكلفة" : "Cost centre"}</th>
+                  <th className="p-3 text-end w-28">{ar ? "الإجمالي" : "Total"}</th>
+                  <th className="p-3 text-start w-36">{ar ? "الحالة" : "Status"}</th>
+                  <th className="p-3 text-start w-56">{ar ? "إجراءات" : "Actions"}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row) => (
+                  <tr key={row.id} className="border-t hover:bg-muted/20">
+                    <td className="p-3 font-mono text-xs">
+                      {row.requestNumber ?? `#${row.id}`}
+                    </td>
+                    <td className="p-3">
+                      <button
+                        className="text-start hover:underline"
+                        onClick={() => setDetailFor(row.id)}
+                      >
+                        {row.title}
+                      </button>
+                      <div className="text-xs text-muted-foreground">
+                        {row.requestedByName} ·{" "}
+                        {row.createdAt ? formatDate(row.createdAt) : ""}
+                      </div>
+                    </td>
+                    <td className="p-3 truncate">{row.department || "—"}</td>
+                    <td className="p-3 truncate">{row.costCenterName || "—"}</td>
+                    <td className="p-3 text-end tabular-nums">
+                      {money(row.totalAmount, row.currency)}
+                    </td>
+                    <td className="p-3">
+                      <StatusBadge status={row.status} ar={ar} />
+                    </td>
+                    <td className="p-3">
+                      <div className="flex flex-wrap gap-1">
+                        {canEdit && row.status === "draft" && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => submitMutation.mutate(row.id)}
+                          >
+                            {ar ? "إرسال" : "Submit"}
+                          </Button>
+                        )}
+                        {canApprove && row.status === "submitted" && (
+                          <>
+                            <Button
+                              size="sm"
+                              onClick={() => approveMutation.mutate(row.id)}
+                            >
+                              {ar ? "اعتماد" : "Approve"}
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => rejectMutation.mutate(row.id)}
+                            >
+                              {ar ? "رفض" : "Reject"}
+                            </Button>
+                          </>
+                        )}
+                        {canEdit && row.status === "approved" && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => setConvertFor(row)}
+                          >
+                            {ar ? "أمر شراء" : "Make order"}
+                          </Button>
+                        )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {/* Create */}
+      <Dialog open={creating} onOpenChange={setCreating}>
+        <DialogContent className="max-w-3xl">
+          <DialogHeader>
+            <DialogTitle>{ar ? "طلب شراء جديد" : "New purchase request"}</DialogTitle>
+            <DialogDescription>
+              {ar
+                ? "أضف الأصناف، ثم أرسل الطلب للاعتماد."
+                : "Add the lines, then send it for approval."}
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div className="col-span-2">
+              <Label>{ar ? "العنوان" : "Title"}</Label>
+              <Input value={title} onChange={(e) => setTitle(e.target.value)} />
+            </div>
+            <div>
+              <Label>{ar ? "الإدارة" : "Department"}</Label>
+              <Input
+                value={department}
+                onChange={(e) => setDepartment(e.target.value)}
+                placeholder={ar ? "مثال: الصيانة" : "e.g. Maintenance"}
+              />
+            </div>
+            <div>
+              <Label>{ar ? "مركز التكلفة" : "Cost centre"}</Label>
+              <select
+                value={costCenterId}
+                onChange={(e) => setCostCenterId(e.target.value)}
+                className="w-full h-9 rounded-md border bg-background px-3 text-sm"
+              >
+                <option value="">{ar ? "بدون" : "None"}</option>
+                {(costCenters.data?.data ?? []).map((cc) => (
+                  <option key={cc.id} value={cc.id}>
+                    {cc.code} — {ar && cc.nameAr ? cc.nameAr : cc.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <Label>{ar ? "الأولوية" : "Priority"}</Label>
+              <select
+                value={priority}
+                onChange={(e) => setPriority(e.target.value)}
+                className="w-full h-9 rounded-md border bg-background px-3 text-sm"
+              >
+                <option value="low">{ar ? "منخفضة" : "Low"}</option>
+                <option value="normal">{ar ? "عادية" : "Normal"}</option>
+                <option value="high">{ar ? "عالية" : "High"}</option>
+                <option value="urgent">{ar ? "عاجلة" : "Urgent"}</option>
+              </select>
+            </div>
+            <div>
+              <Label>{ar ? "مطلوب قبل" : "Needed by"}</Label>
+              <Input
+                type="date"
+                value={neededByDate}
+                onChange={(e) => setNeededByDate(e.target.value)}
+              />
+            </div>
+          </div>
+
+          <div className="space-y-2 mt-3">
+            <div className="flex items-center justify-between">
+              <Label>{ar ? "الأصناف" : "Lines"}</Label>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => setLines((prev) => [...prev, { ...emptyLine }])}
+              >
+                <Plus className="h-4 w-4 me-1" />
+                {ar ? "صنف" : "Line"}
+              </Button>
+            </div>
+            {lines.map((line, index) => (
+              <div key={index} className="grid grid-cols-12 gap-2 items-center">
+                <Input
+                  className="col-span-5"
+                  placeholder={ar ? "الوصف" : "Description"}
+                  value={line.description}
+                  onChange={(e) =>
+                    setLines((prev) =>
+                      prev.map((l, i) =>
+                        i === index ? { ...l, description: e.target.value } : l,
+                      ),
+                    )
+                  }
+                />
+                <Input
+                  className="col-span-2"
+                  placeholder={ar ? "الوحدة" : "Unit"}
+                  value={line.unit}
+                  onChange={(e) =>
+                    setLines((prev) =>
+                      prev.map((l, i) =>
+                        i === index ? { ...l, unit: e.target.value } : l,
+                      ),
+                    )
+                  }
+                />
+                <Input
+                  className="col-span-2"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={line.quantity}
+                  onChange={(e) =>
+                    setLines((prev) =>
+                      prev.map((l, i) =>
+                        i === index ? { ...l, quantity: e.target.value } : l,
+                      ),
+                    )
+                  }
+                />
+                <Input
+                  className="col-span-2"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={line.unitPrice}
+                  onChange={(e) =>
+                    setLines((prev) =>
+                      prev.map((l, i) =>
+                        i === index ? { ...l, unitPrice: e.target.value } : l,
+                      ),
+                    )
+                  }
+                />
+                <div className="col-span-1 text-xs text-muted-foreground text-end">
+                  {(
+                    Number(line.quantity || 0) * Number(line.unitPrice || 0)
+                  ).toFixed(2)}
+                </div>
+              </div>
+            ))}
+            <p className="text-sm font-semibold text-end">
+              {ar ? "الإجمالي" : "Total"}: {money(lineTotal)}
+            </p>
+          </div>
+
+          <div>
+            <Label>{ar ? "ملاحظات" : "Notes"}</Label>
+            <Input value={notes} onChange={(e) => setNotes(e.target.value)} />
+          </div>
+
+          <div className="flex justify-end gap-2 mt-2">
+            <Button variant="outline" onClick={() => setCreating(false)}>
+              {ar ? "إلغاء" : "Cancel"}
+            </Button>
+            <Button
+              onClick={() => createMutation.mutate()}
+              disabled={!title.trim() || createMutation.isPending}
+            >
+              {ar ? "حفظ" : "Save"}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Convert to purchase order */}
+      <Dialog open={!!convertFor} onOpenChange={(open) => !open && setConvertFor(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{ar ? "تحويل إلى أمر شراء" : "Turn into a purchase order"}</DialogTitle>
+            <DialogDescription>
+              {convertFor?.requestNumber} — {convertFor?.title}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div>
+              <Label>{ar ? "المورد" : "Supplier"}</Label>
+              <select
+                value={convertSupplierId}
+                onChange={(e) => setConvertSupplierId(e.target.value)}
+                className="w-full h-9 rounded-md border bg-background px-3 text-sm"
+              >
+                <option value="">{ar ? "اختر مورداً" : "Choose a supplier"}</option>
+                {(suppliers.data?.data ?? []).map((supplier) => (
+                  <option key={supplier.id} value={supplier.id}>
+                    {supplier.code} — {supplier.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <Label>{ar ? "الضريبة" : "Tax amount"}</Label>
+              <Input
+                type="number"
+                min="0"
+                step="0.01"
+                value={convertTax}
+                onChange={(e) => setConvertTax(e.target.value)}
+              />
+            </div>
+          </div>
+          <div className="flex justify-end gap-2 mt-2">
+            <Button variant="outline" onClick={() => setConvertFor(null)}>
+              {ar ? "إلغاء" : "Cancel"}
+            </Button>
+            <Button
+              onClick={() => convertMutation.mutate()}
+              disabled={!convertSupplierId || convertMutation.isPending}
+            >
+              {ar ? "إنشاء الأمر" : "Create order"}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Detail */}
+      <Dialog open={!!detailFor} onOpenChange={(open) => !open && setDetailFor(null)}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>
+              {detail.data?.data?.requestNumber ?? ""} — {detail.data?.data?.title ?? ""}
+            </DialogTitle>
+            <DialogDescription>
+              {detail.data?.data?.requestedByName}{" "}
+              {detail.data?.data?.approvedByName
+                ? `· ${ar ? "اعتمدها" : "approved by"} ${detail.data.data.approvedByName}`
+                : ""}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div className="flex items-center gap-2">
+              {detail.data?.data?.status && (
+                <StatusBadge status={detail.data.data.status} ar={ar} />
+              )}
+              {detail.data?.data?.order && (
+                <span className="text-xs text-muted-foreground">
+                  {ar ? "أمر الشراء" : "Order"}:{" "}
+                  {detail.data.data.order.orderNumber} (
+                  {detail.data.data.order.supplierName})
+                </span>
+              )}
+            </div>
+            <table className="w-full text-sm">
+              <thead className="text-xs text-muted-foreground">
+                <tr>
+                  <th className="text-start p-2">{ar ? "الوصف" : "Description"}</th>
+                  <th className="text-end p-2">{ar ? "الكمية" : "Qty"}</th>
+                  <th className="text-end p-2">{ar ? "السعر" : "Unit"}</th>
+                  <th className="text-end p-2">{ar ? "الإجمالي" : "Line"}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {(detail.data?.data?.items ?? []).map((item) => (
+                  <tr key={item.id} className="border-t">
+                    <td className="p-2">{item.description}</td>
+                    <td className="p-2 text-end tabular-nums">
+                      {Number(item.quantity)} {item.unit}
+                    </td>
+                    <td className="p-2 text-end tabular-nums">
+                      {money(item.unitPrice)}
+                    </td>
+                    <td className="p-2 text-end tabular-nums">
+                      {money(item.lineTotal)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {detail.data?.data?.rejectionReason ? (
+              <p className="text-sm text-rose-600">
+                {ar ? "سبب الرفض" : "Rejection"}: {detail.data.data.rejectionReason}
+              </p>
+            ) : null}
+            {detail.data?.data?.notes ? (
+              <p className="text-sm text-muted-foreground">
+                {detail.data.data.notes}
+              </p>
+            ) : null}
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}

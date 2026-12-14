@@ -1149,3 +1149,155 @@ export const LicenseSuspendBody = z
 export const LicenseStatusQuery = z
   .object({ propertyId: zOptionalId })
   .passthrough();
+
+
+// ─── procurement ───────────────────────────────────────────────────────────
+/** Money amount: 0..1e9, two decimals kept by the DB, not by zod. */
+const moneyAmount = z.coerce.number().min(0).max(1_000_000_000);
+
+/** Body that may legitimately arrive empty (approve, cancel …). */
+const optionalBody = <T extends z.ZodTypeAny>(schema: T) =>
+  z.preprocess((v) => (v === undefined || v === null ? {} : v), schema);
+
+export const ListProcurementQuery = paginationQuery(200, 20)
+  .extend({
+    status: zText(40).optional(),
+    search: zText(200).optional(),
+    costCenterId: zOptionalId,
+  })
+  .passthrough();
+
+export const ListSuppliersQuery = paginationQuery(200, 20)
+  .extend({
+    status: zText(40).optional(),
+    category: zText(60).optional(),
+    search: zText(200).optional(),
+  })
+  .passthrough();
+
+export const CreateCostCenterBody = z
+  .object({
+    code: zText(40).min(1),
+    name: zText(200).min(1),
+    nameAr: optText(200),
+  })
+  .passthrough();
+
+export const CreateSupplierBody = z
+  .object({
+    code: zText(40).min(1),
+    name: zText(200).min(1),
+    nameAr: optText(200),
+    category: zText(60).optional(),
+    contactName: optText(200),
+    phone: optText(40),
+    email: optText(200),
+    address: optText(500),
+    taxId: optText(60),
+    currency: zText(8).optional(),
+    paymentTermsDays: optInt(0, 365),
+    costCenterId: zOptionalId,
+    notes: optText(1000),
+  })
+  .passthrough();
+
+export const UpdateSupplierBody = CreateSupplierBody.partial()
+  .extend({ status: z.enum(["active", "inactive"]).optional() })
+  .passthrough();
+
+const PurchaseLineBody = z
+  .object({
+    description: zText(300).min(1),
+    unit: zText(20).optional(),
+    quantity: z.coerce.number().positive().max(1_000_000),
+    unitPrice: moneyAmount.optional(),
+    notes: optText(500),
+  })
+  .passthrough();
+
+export const CreatePurchaseRequestBody = z
+  .object({
+    title: zText(200).min(1),
+    department: optText(120),
+    costCenterId: zOptionalId,
+    priority: z.enum(["low", "normal", "high", "urgent"]).optional(),
+    neededByDate: zOptionalDateString,
+    currency: zText(8).optional(),
+    notes: optText(1000),
+    items: z.array(PurchaseLineBody).min(1).max(200),
+  })
+  .passthrough();
+
+export const UpdatePurchaseRequestBody = z
+  .object({
+    title: zText(200).min(1).optional(),
+    department: optText(120),
+    costCenterId: zOptionalId,
+    priority: z.enum(["low", "normal", "high", "urgent"]).optional(),
+    neededByDate: zOptionalDateString,
+    currency: zText(8).optional(),
+    notes: optText(1000),
+    items: z.array(PurchaseLineBody).min(1).max(200).optional(),
+  })
+  .passthrough();
+
+export const ApprovePurchaseRequestBody = optionalBody(
+  z.object({ note: optText(500) }).passthrough(),
+);
+
+export const RejectPurchaseRequestBody = optionalBody(
+  z.object({ reason: optText(500) }).passthrough(),
+);
+
+export const ConvertPurchaseRequestBody = z
+  .object({
+    supplierId: zId,
+    expectedDate: zOptionalDateString,
+    taxAmount: moneyAmount.optional(),
+    notes: optText(1000),
+  })
+  .passthrough();
+
+export const CancelPurchaseOrderBody = optionalBody(
+  z.object({ reason: optText(500) }).passthrough(),
+);
+
+const ReceiptLineBody = z
+  .object({
+    orderItemId: zId,
+    quantityReceived: z.coerce.number().positive().max(1_000_000),
+    condition: z.enum(["good", "damaged", "short"]).optional(),
+    notes: optText(500),
+  })
+  .passthrough();
+
+export const CreateGoodsReceiptBody = z
+  .object({
+    receivedDate: zOptionalDateString,
+    notes: optText(1000),
+    items: z.array(ReceiptLineBody).min(1).max(200),
+  })
+  .passthrough();
+
+export const CreateSupplierInvoiceBody = z
+  .object({
+    invoiceNumber: zText(80).min(1),
+    orderId: zOptionalId,
+    supplierId: zOptionalId,
+    invoiceDate: zOptionalDateString,
+    dueDate: zOptionalDateString,
+    currency: zText(8).optional(),
+    subtotal: moneyAmount,
+    taxAmount: moneyAmount.optional(),
+    notes: optText(1000),
+  })
+  .passthrough();
+
+export const CreateSupplierInvoicePaymentBody = z
+  .object({
+    amount: z.coerce.number().positive().max(1_000_000_000),
+    method: z.enum(["cash", "bank_transfer", "cheque", "card"]).optional(),
+    reference: optText(120),
+    notes: optText(500),
+  })
+  .passthrough();

@@ -42,5 +42,8 @@ export * from "./property_housing_ratings";
 export * from "./property_housing_pulse_config";
 export * from "./room_moves";
 
+export * from "./suppliers";
+export * from "./procurement";
+
 export * from "./app-config";
 export * from "./licenses";

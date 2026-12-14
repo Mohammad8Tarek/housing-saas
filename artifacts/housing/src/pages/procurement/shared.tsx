@@ -1,0 +1,161 @@
+/**
+ * Procurement UI — shared pieces.
+ *
+ * Every procurement screen talks to /api/procurement and needs the same three
+ * things: the property id the user is looking at, a money formatter, and the
+ * status chip. They live here so the requests, orders and invoices screens stay
+ * about their own work.
+ */
+import { customFetch } from "@workspace/api-client-react";
+import { useQuery } from "@tanstack/react-query";
+import { Badge } from "@/components/ui/badge";
+import { useProperty } from "@/context/PropertyContext";
+
+export type PropertyScope = number | undefined;
+
+/** The active property id, as the rest of the app reads it. */
+export function useActivePropertyId(): PropertyScope {
+  const { activePropertyId } = useProperty() as { activePropertyId?: unknown };
+  const numeric = Number(activePropertyId);
+  return Number.isFinite(numeric) && numeric > 0 ? numeric : undefined;
+}
+
+function withProperty(path: string, propertyId?: number): string {
+  if (!propertyId) return path;
+  return path.includes("?")
+    ? `${path}&propertyId=${propertyId}`
+    : `${path}?propertyId=${propertyId}`;
+}
+
+export async function apiGet<T>(
+  path: string,
+  propertyId?: number,
+): Promise<T> {
+  return customFetch<T>(withProperty(path, propertyId));
+}
+
+export async function apiSend<T>(
+  path: string,
+  method: "POST" | "PATCH" | "DELETE",
+  body: unknown,
+  propertyId?: number,
+): Promise<T> {
+  return customFetch<T>(withProperty(path, propertyId), {
+    method,
+    body: JSON.stringify(body ?? {}),
+  });
+}
+
+export function money(value: unknown, currency = "EGP"): string {
+  const n = Number(value ?? 0);
+  const formatted = new Intl.NumberFormat("en-EG", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(Number.isFinite(n) ? n : 0);
+  return `${formatted} ${currency}`;
+}
+
+const STATUS_STYLES: Record<string, string> = {
+  draft: "bg-slate-100 text-slate-700 border-slate-200",
+  submitted: "bg-amber-50 text-amber-700 border-amber-200",
+  approved: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  rejected: "bg-rose-50 text-rose-700 border-rose-200",
+  converted: "bg-indigo-50 text-indigo-700 border-indigo-200",
+  cancelled: "bg-slate-100 text-slate-500 border-slate-200",
+  issued: "bg-sky-50 text-sky-700 border-sky-200",
+  partially_received: "bg-amber-50 text-amber-700 border-amber-200",
+  received: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  recorded: "bg-sky-50 text-sky-700 border-sky-200",
+  partially_paid: "bg-amber-50 text-amber-700 border-amber-200",
+  paid: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  active: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  inactive: "bg-slate-100 text-slate-500 border-slate-200",
+};
+
+export function StatusBadge({
+  status,
+  ar,
+}: {
+  status: string;
+  ar: boolean;
+}) {
+  const labels: Record<string, [string, string]> = {
+    draft: ["Draft", "مسودة"],
+    submitted: ["Awaiting approval", "بانتظار الاعتماد"],
+    approved: ["Approved", "معتمد"],
+    rejected: ["Rejected", "مرفوض"],
+    converted: ["Ordered", "تحول لأمر شراء"],
+    cancelled: ["Cancelled", "ملغي"],
+    issued: ["Issued", "صادر"],
+    partially_received: ["Part received", "استلام جزئي"],
+    received: ["Received", "تم الاستلام"],
+    recorded: ["Recorded", "مسجلة"],
+    partially_paid: ["Part paid", "مدفوعة جزئياً"],
+    paid: ["Paid", "مدفوعة"],
+    active: ["Active", "نشط"],
+    inactive: ["Inactive", "موقوف"],
+  };
+  const [en, arLabel] = labels[status] ?? [status, status];
+  return (
+    <Badge
+      variant="outline"
+      className={`whitespace-nowrap ${STATUS_STYLES[status] ?? ""}`}
+    >
+      {ar ? arLabel : en}
+    </Badge>
+  );
+}
+
+export type CostCenter = {
+  id: number;
+  code: string;
+  name: string;
+  nameAr: string;
+  status: string;
+};
+
+export function useCostCenters(propertyId?: number) {
+  return useQuery({
+    queryKey: ["/api/suppliers/cost-centers", propertyId],
+    queryFn: () =>
+      apiGet<{ success: boolean; data: CostCenter[] }>(
+        "/api/suppliers/cost-centers",
+        propertyId,
+      ),
+    enabled: !!propertyId,
+    staleTime: 60_000,
+    retry: false,
+  });
+}
+
+export type Supplier = {
+  id: number;
+  code: string;
+  name: string;
+  nameAr: string;
+  category: string;
+  contactName: string;
+  phone: string;
+  email: string;
+  currency: string;
+  paymentTermsDays: number;
+  costCenterId: number | null;
+  costCenterName: string | null;
+  status: string;
+  notes: string;
+};
+
+export function useSuppliers(propertyId?: number) {
+  return useQuery({
+    queryKey: ["/api/suppliers", propertyId],
+    queryFn: () =>
+      apiGet<{
+        success: boolean;
+        data: Supplier[];
+        pagination: { total: number };
+      }>("/api/suppliers?limit=200&status=active", propertyId),
+    enabled: !!propertyId,
+    staleTime: 60_000,
+    retry: false,
+  });
+}

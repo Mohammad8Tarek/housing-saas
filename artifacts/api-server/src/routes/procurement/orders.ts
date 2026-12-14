@@ -1,0 +1,515 @@
+/**
+ * Procurement — purchase orders and goods receipts.
+ *
+ * An order is issued to a supplier, then received against in one or more
+ * receipts. Receiving is what moves the numbers: each receipt raises the line's
+ * `received_quantity`, the order's `received_amount` and the order's status
+ * (issued -> partially_received -> received). Invoices may only be recorded
+ * against value that has actually been received.
+ */
+import { Router, type Request, type Response, type NextFunction } from "express";
+import {
+  withTenant,
+  purchaseOrdersTable,
+  purchaseOrderItemsTable,
+  purchaseRequestsTable,
+  suppliersTable,
+  costCentersTable,
+  goodsReceiptsTable,
+  goodsReceiptItemsTable,
+  supplierInvoicesTable,
+} from "@workspace/db";
+import { and, count, desc, eq, ilike, inArray, or, type SQL } from "drizzle-orm";
+import { getTenantId } from "../../lib/request-utils.js";
+import { requirePermission } from "../../middlewares/permissions.js";
+import { validate } from "../../middlewares/validate.js";
+import { IdParams } from "../../validation/common.js";
+import {
+  CancelPurchaseOrderBody,
+  CreateGoodsReceiptBody,
+  ListProcurementQuery,
+} from "../../validation/schemas.js";
+import { logActivity } from "../../lib/activity-logger.js";
+import { actorOf, documentNumber, money, num, today } from "./shared.js";
+
+const router: Router = Router();
+
+function requireProperty(req: Request, res: Response): number | null {
+  const propertyId = getTenantId(req);
+  if (!propertyId) {
+    res.status(400).json({ success: false, message: "propertyId required" });
+    return null;
+  }
+  return propertyId;
+}
+
+// ─── List orders ──────────────────────────────────────────────────────────
+
+router.get(
+  "/",
+  requirePermission("procurement", "view"),
+  validate({ query: ListProcurementQuery }),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+
+      const page = Math.max(1, Number(req.query.page) || 1);
+      const limit = Math.min(200, Math.max(1, Number(req.query.limit) || 20));
+      const offset = (page - 1) * limit;
+      const status = String(req.query.status ?? "").trim();
+      const search = String(req.query.search ?? "").trim();
+
+      const { data, total } = await withTenant(propertyId, async (tenantDb) => {
+        const conditions: SQL[] = [];
+        if (status && status !== "all")
+          conditions.push(eq(purchaseOrdersTable.status, status));
+        if (search) {
+          const term = `%${search}%`;
+          conditions.push(
+            or(
+              ilike(purchaseOrdersTable.orderNumber, term),
+              ilike(suppliersTable.name, term),
+              ilike(suppliersTable.nameAr, term),
+            ) as SQL,
+          );
+        }
+        const whereClause = conditions.length ? and(...conditions) : undefined;
+
+        const [countRow] = await tenantDb
+          .select({ val: count() })
+          .from(purchaseOrdersTable)
+          .leftJoin(
+            suppliersTable,
+            eq(purchaseOrdersTable.supplierId, suppliersTable.id),
+          )
+          .where(whereClause);
+
+        const rows = await tenantDb
+          .select({
+            id: purchaseOrdersTable.id,
+            orderNumber: purchaseOrdersTable.orderNumber,
+            requestId: purchaseOrdersTable.requestId,
+            requestNumber: purchaseRequestsTable.requestNumber,
+            supplierId: purchaseOrdersTable.supplierId,
+            supplierName: suppliersTable.name,
+            costCenterId: purchaseOrdersTable.costCenterId,
+            costCenterName: costCentersTable.name,
+            status: purchaseOrdersTable.status,
+            issueDate: purchaseOrdersTable.issueDate,
+            expectedDate: purchaseOrdersTable.expectedDate,
+            currency: purchaseOrdersTable.currency,
+            subtotal: purchaseOrdersTable.subtotal,
+            taxAmount: purchaseOrdersTable.taxAmount,
+            totalAmount: purchaseOrdersTable.totalAmount,
+            receivedAmount: purchaseOrdersTable.receivedAmount,
+            createdByName: purchaseOrdersTable.createdByName,
+            createdAt: purchaseOrdersTable.createdAt,
+          })
+          .from(purchaseOrdersTable)
+          .leftJoin(
+            suppliersTable,
+            eq(purchaseOrdersTable.supplierId, suppliersTable.id),
+          )
+          .leftJoin(
+            purchaseRequestsTable,
+            eq(purchaseOrdersTable.requestId, purchaseRequestsTable.id),
+          )
+          .leftJoin(
+            costCentersTable,
+            eq(purchaseOrdersTable.costCenterId, costCentersTable.id),
+          )
+          .where(whereClause)
+          .orderBy(desc(purchaseOrdersTable.id))
+          .limit(limit)
+          .offset(offset);
+
+        return { data: rows, total: Number(countRow?.val ?? 0) };
+      });
+
+      res.json({
+        success: true,
+        data,
+        pagination: {
+          page,
+          limit,
+          total,
+          totalPages: Math.max(1, Math.ceil(total / limit)),
+        },
+      });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+// ─── One order: header, lines, receipts, invoices ─────────────────────────
+
+router.get(
+  "/:id",
+  requirePermission("procurement", "view"),
+  validate({ params: IdParams }),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+      const id = Number(req.params.id);
+
+      const payload = await withTenant(propertyId, async (tenantDb) => {
+        const [header] = await tenantDb
+          .select({
+            order: purchaseOrdersTable,
+            supplierName: suppliersTable.name,
+            supplierNameAr: suppliersTable.nameAr,
+            requestNumber: purchaseRequestsTable.requestNumber,
+            costCenterName: costCentersTable.name,
+          })
+          .from(purchaseOrdersTable)
+          .leftJoin(
+            suppliersTable,
+            eq(purchaseOrdersTable.supplierId, suppliersTable.id),
+          )
+          .leftJoin(
+            purchaseRequestsTable,
+            eq(purchaseOrdersTable.requestId, purchaseRequestsTable.id),
+          )
+          .leftJoin(
+            costCentersTable,
+            eq(purchaseOrdersTable.costCenterId, costCentersTable.id),
+          )
+          .where(eq(purchaseOrdersTable.id, id));
+        if (!header) return null;
+
+        const items = await tenantDb
+          .select()
+          .from(purchaseOrderItemsTable)
+          .where(eq(purchaseOrderItemsTable.orderId, id))
+          .orderBy(purchaseOrderItemsTable.sortOrder);
+
+        const receipts = await tenantDb
+          .select()
+          .from(goodsReceiptsTable)
+          .where(eq(goodsReceiptsTable.orderId, id))
+          .orderBy(desc(goodsReceiptsTable.id));
+
+        const receiptIds = receipts.map((r) => r.id);
+        const receiptLines = receiptIds.length
+          ? await tenantDb
+              .select()
+              .from(goodsReceiptItemsTable)
+              .where(inArray(goodsReceiptItemsTable.receiptId, receiptIds))
+          : [];
+
+        const invoices = await tenantDb
+          .select()
+          .from(supplierInvoicesTable)
+          .where(eq(supplierInvoicesTable.orderId, id))
+          .orderBy(desc(supplierInvoicesTable.id));
+
+        return {
+          ...header.order,
+          supplierName: header.supplierName,
+          supplierNameAr: header.supplierNameAr,
+          requestNumber: header.requestNumber,
+          costCenterName: header.costCenterName,
+          items,
+          receipts: receipts.map((receipt) => ({
+            ...receipt,
+            items: receiptLines.filter((l) => l.receiptId === receipt.id),
+          })),
+          invoices,
+        };
+      });
+
+      if (!payload) {
+        res
+          .status(404)
+          .json({ success: false, message: "Purchase order not found" });
+        return;
+      }
+      res.json({ success: true, data: payload });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+// ─── Issue ────────────────────────────────────────────────────────────────
+
+router.post(
+  "/:id/issue",
+  requirePermission("procurement", "edit"),
+  validate({ params: IdParams }),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+      const id = Number(req.params.id);
+      const actor = actorOf(req);
+
+      const result = await withTenant(propertyId, async (tenantDb) => {
+        const [order] = await tenantDb
+          .select()
+          .from(purchaseOrdersTable)
+          .where(eq(purchaseOrdersTable.id, id));
+        if (!order) return { error: "not_found" as const };
+        if (order.status !== "draft") return { error: "bad_status" as const };
+
+        const [updated] = await tenantDb
+          .update(purchaseOrdersTable)
+          .set({
+            status: "issued",
+            issueDate: today(),
+            issuedAt: new Date(),
+            issuedByUserId: actor.userId,
+            issuedByName: actor.name,
+            updatedAt: new Date(),
+          })
+          .where(eq(purchaseOrdersTable.id, id))
+          .returning();
+        return { order: updated };
+      });
+
+      if ("error" in result) {
+        const map = {
+          not_found: [404, "Purchase order not found"],
+          bad_status: [409, "Only a draft order can be issued"],
+        } as const;
+        const [status, message] = map[result.error as keyof typeof map];
+        res.status(status).json({ success: false, message });
+        return;
+      }
+
+      await logActivity({
+        req,
+        propertyId,
+        username: actor.name,
+        userId: actor.userId,
+        action: `Issued purchase order ${result.order.orderNumber ?? id}`,
+        module: "procurement",
+        entityType: "purchase_order",
+        entityId: id,
+      });
+
+      res.json({ success: true, data: result.order });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+// ─── Cancel ───────────────────────────────────────────────────────────────
+
+router.post(
+  "/:id/cancel",
+  requirePermission("procurement", "edit"),
+  validate({ params: IdParams, body: CancelPurchaseOrderBody }),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+      const id = Number(req.params.id);
+      const actor = actorOf(req);
+      const reason = String((req.body as any)?.reason ?? "").trim();
+
+      const result = await withTenant(propertyId, async (tenantDb) => {
+        const [order] = await tenantDb
+          .select()
+          .from(purchaseOrdersTable)
+          .where(eq(purchaseOrdersTable.id, id));
+        if (!order) return { error: "not_found" as const };
+        if (order.status !== "draft" && order.status !== "issued")
+          return { error: "bad_status" as const };
+
+        const [updated] = await tenantDb
+          .update(purchaseOrdersTable)
+          .set({
+            status: "cancelled",
+            cancelledAt: new Date(),
+            cancelledByUserId: actor.userId,
+            cancelledByName: actor.name,
+            cancelReason: reason,
+            updatedAt: new Date(),
+          })
+          .where(eq(purchaseOrdersTable.id, id))
+          .returning();
+        return { order: updated };
+      });
+
+      if ("error" in result) {
+        const map = {
+          not_found: [404, "Purchase order not found"],
+          bad_status: [409, "Only a draft or issued order can be cancelled"],
+        } as const;
+        const [status, message] = map[result.error as keyof typeof map];
+        res.status(status).json({ success: false, message });
+        return;
+      }
+
+      await logActivity({
+        req,
+        propertyId,
+        username: actor.name,
+        userId: actor.userId,
+        action: `Cancelled purchase order ${result.order.orderNumber ?? id}`,
+        module: "procurement",
+        entityType: "purchase_order",
+        entityId: id,
+      });
+
+      res.json({ success: true, data: result.order });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+// ─── Receive goods ────────────────────────────────────────────────────────
+
+router.post(
+  "/:id/receipts",
+  requirePermission("procurement", "receive"),
+  validate({ params: IdParams, body: CreateGoodsReceiptBody }),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+      const id = Number(req.params.id);
+      const body = req.body as {
+        receivedDate?: string;
+        notes?: string;
+        items: Array<{
+          orderItemId: number;
+          quantityReceived: number;
+          condition?: string;
+          notes?: string;
+        }>;
+      };
+      const actor = actorOf(req);
+
+      const result = await withTenant(propertyId, async (tenantDb) => {
+        const [order] = await tenantDb
+          .select()
+          .from(purchaseOrdersTable)
+          .where(eq(purchaseOrdersTable.id, id));
+        if (!order) return { error: "not_found" as const };
+        if (order.status !== "issued" && order.status !== "partially_received")
+          return { error: "bad_status" as const };
+
+        const orderItems = await tenantDb
+          .select()
+          .from(purchaseOrderItemsTable)
+          .where(eq(purchaseOrderItemsTable.orderId, id));
+        const byId = new Map(orderItems.map((item) => [item.id, item]));
+
+        for (const line of body.items) {
+          const item = byId.get(Number(line.orderItemId));
+          if (!item) return { error: "unknown_line" as const };
+          const remaining = num(item.quantity) - num(item.receivedQuantity);
+          if (num(line.quantityReceived) <= 0)
+            return { error: "bad_quantity" as const };
+          if (num(line.quantityReceived) - remaining > 0.0001)
+            return { error: "over_receipt" as const };
+        }
+
+        const [receipt] = await tenantDb
+          .insert(goodsReceiptsTable)
+          .values({
+            orderId: id,
+            receivedDate: body.receivedDate || today(),
+            notes: body.notes ?? "",
+            status: "posted",
+            receivedByUserId: actor.userId,
+            receivedByName: actor.name,
+          })
+          .returning();
+
+        const receiptNumber = documentNumber("GRN", receipt.id);
+        await tenantDb
+          .update(goodsReceiptsTable)
+          .set({ receiptNumber })
+          .where(eq(goodsReceiptsTable.id, receipt.id));
+
+        await tenantDb.insert(goodsReceiptItemsTable).values(
+          body.items.map((line) => ({
+            receiptId: receipt.id,
+            orderItemId: Number(line.orderItemId),
+            quantityReceived: money(line.quantityReceived),
+            condition: line.condition ?? "good",
+            notes: line.notes ?? "",
+          })),
+        );
+
+        for (const line of body.items) {
+          const item = byId.get(Number(line.orderItemId))!;
+          await tenantDb
+            .update(purchaseOrderItemsTable)
+            .set({
+              receivedQuantity: money(
+                num(item.receivedQuantity) + num(line.quantityReceived),
+              ),
+            })
+            .where(eq(purchaseOrderItemsTable.id, item.id));
+        }
+
+        const refreshed = await tenantDb
+          .select()
+          .from(purchaseOrderItemsTable)
+          .where(eq(purchaseOrderItemsTable.orderId, id));
+
+        const receivedAmount = refreshed.reduce(
+          (acc, item) => acc + num(item.receivedQuantity) * num(item.unitPrice),
+          0,
+        );
+        const fullyReceived = refreshed.every(
+          (item) => num(item.receivedQuantity) + 0.0001 >= num(item.quantity),
+        );
+
+        const [updatedOrder] = await tenantDb
+          .update(purchaseOrdersTable)
+          .set({
+            receivedAmount: money(receivedAmount),
+            status: fullyReceived ? "received" : "partially_received",
+            updatedAt: new Date(),
+          })
+          .where(eq(purchaseOrdersTable.id, id))
+          .returning();
+
+        return {
+          receipt: { ...receipt, receiptNumber },
+          order: updatedOrder,
+        };
+      });
+
+      if ("error" in result) {
+        const map = {
+          not_found: [404, "Purchase order not found"],
+          bad_status: [409, "Only an issued or partly received order can be received"],
+          unknown_line: [400, "One of the lines does not belong to this order"],
+          bad_quantity: [400, "Every received quantity must be greater than zero"],
+          over_receipt: [409, "Received quantity is more than what was ordered"],
+        } as const;
+        const [status, message] = map[result.error as keyof typeof map];
+        res.status(status).json({ success: false, message });
+        return;
+      }
+
+      await logActivity({
+        req,
+        propertyId,
+        username: actor.name,
+        userId: actor.userId,
+        action: `Received goods ${result.receipt.receiptNumber} on order ${result.order.orderNumber ?? id}`,
+        module: "procurement",
+        entityType: "goods_receipt",
+        entityId: result.receipt.id,
+      });
+
+      res.status(201).json({ success: true, data: result });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+export default router;

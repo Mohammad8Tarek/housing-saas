@@ -26,6 +26,11 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 
 const Properties = lazy(() => import("@/pages/properties"));
 const Licenses = lazy(() => import("@/pages/licenses"));
+const SuppliersPage = lazy(() => import("@/pages/suppliers/index"));
+const CostCentersPage = lazy(() => import("@/pages/suppliers/cost-centers"));
+const PurchaseRequestsPage = lazy(() => import("@/pages/procurement/requests"));
+const PurchaseOrdersPage = lazy(() => import("@/pages/procurement/orders"));
+const SupplierInvoicesPage = lazy(() => import("@/pages/procurement/invoices"));
 const FrontOffice = lazy(() => import("@/pages/front-office"));
 const FrontOfficeBilling = lazy(() => import("@/pages/front-office/billing"));
 const DeskPages = {
@@ -335,6 +340,30 @@ const APP_ROUTES: AppRouteDef[] = [
   { path: "/users", module: "users", component: Users },
   { path: "/properties", module: "properties", component: Properties },
   { path: "/licenses", module: "properties", component: Licenses },
+  // ERP · suppliers module
+  {
+    path: "/suppliers/cost-centers",
+    module: "suppliers",
+    component: CostCentersPage,
+  },
+  { path: "/suppliers", module: "suppliers", component: SuppliersPage },
+  // ERP · procurement module
+  {
+    path: "/procurement/requests",
+    module: "procurement",
+    component: PurchaseRequestsPage,
+  },
+  {
+    path: "/procurement/orders",
+    module: "procurement",
+    component: PurchaseOrdersPage,
+  },
+  {
+    path: "/procurement/invoices",
+    module: "procurement",
+    component: SupplierInvoicesPage,
+  },
+  { path: "/procurement", module: "procurement", component: PurchaseRequestsPage },
   { path: "/portal", module: "portal_content", component: Portal },
   { path: "/settings", module: "settings", component: Settings },
   { path: "/activity-log", module: "activity_log", component: ActivityLog },

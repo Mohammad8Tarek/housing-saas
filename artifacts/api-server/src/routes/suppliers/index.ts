@@ -1,0 +1,344 @@
+/**
+ * Suppliers module — the supplier master and the cost-centre dimension.
+ *
+ * A supplier belongs to the property whose schema it lives in; it can also be
+ * pinned to one cost centre (the maintenance contractor billed to maintenance,
+ * for example). Cost centres are the dimension every purchase request and order
+ * carries, so spend can be read per centre without a schema change.
+ *
+ * The procurement module depends on this one and reuses its cost-centre list,
+ * which is why the GET below also accepts `procurement.view`.
+ */
+import { Router, type Request, type Response, type NextFunction } from "express";
+import { withTenant, suppliersTable, costCentersTable } from "@workspace/db";
+import { and, count, desc, eq, ilike, or, type SQL } from "drizzle-orm";
+import { getTenantId } from "../../lib/request-utils.js";
+import {
+  requireAnyPermission,
+  requirePermission,
+} from "../../middlewares/permissions.js";
+import { validate } from "../../middlewares/validate.js";
+import { IdParams } from "../../validation/common.js";
+import {
+  CreateCostCenterBody,
+  CreateSupplierBody,
+  ListSuppliersQuery,
+  UpdateSupplierBody,
+} from "../../validation/schemas.js";
+import { logActivity } from "../../lib/activity-logger.js";
+import { actorOf } from "../procurement/shared.js";
+
+const router: Router = Router();
+
+function requireProperty(req: Request, res: Response): number | null {
+  const propertyId = getTenantId(req);
+  if (!propertyId) {
+    res.status(400).json({ success: false, message: "propertyId required" });
+    return null;
+  }
+  return propertyId;
+}
+
+// ─── Cost centres ─────────────────────────────────────────────────────────
+
+router.get(
+  "/cost-centers",
+  requireAnyPermission(["suppliers", "view"], ["procurement", "view"]),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+
+      const rows = await withTenant(propertyId, async (tenantDb) =>
+        tenantDb
+          .select()
+          .from(costCentersTable)
+          .orderBy(desc(costCentersTable.status), costCentersTable.code),
+      );
+
+      res.json({ success: true, data: rows });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+router.post(
+  "/cost-centers",
+  requirePermission("suppliers", "create"),
+  validate({ body: CreateCostCenterBody }),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+
+      const body = req.body as { code: string; name: string; nameAr?: string };
+      const created = await withTenant(propertyId, async (tenantDb) => {
+        const [row] = await tenantDb
+          .insert(costCentersTable)
+          .values({
+            code: body.code,
+            name: body.name,
+            nameAr: body.nameAr ?? "",
+          })
+          .returning();
+        return row;
+      });
+
+      await logActivity({
+        req,
+        propertyId,
+        username: actorOf(req).name,
+        userId: actorOf(req).userId,
+        action: `Created cost centre ${created.code}`,
+        module: "suppliers",
+        entityType: "cost_center",
+        entityId: created.id,
+      });
+
+      res.status(201).json({ success: true, data: created });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+// ─── Suppliers ────────────────────────────────────────────────────────────
+
+router.get(
+  "/suppliers",
+  requirePermission("suppliers", "view"),
+  validate({ query: ListSuppliersQuery }),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+
+      const page = Math.max(1, Number(req.query.page) || 1);
+      const limit = Math.min(200, Math.max(1, Number(req.query.limit) || 20));
+      const offset = (page - 1) * limit;
+      const status = String(req.query.status ?? "").trim();
+      const category = String(req.query.category ?? "").trim();
+      const search = String(req.query.search ?? "").trim();
+
+      const { data, total } = await withTenant(propertyId, async (tenantDb) => {
+        const conditions: SQL[] = [];
+        if (status && status !== "all")
+          conditions.push(eq(suppliersTable.status, status));
+        if (category && category !== "all")
+          conditions.push(eq(suppliersTable.category, category));
+        if (search) {
+          const term = `%${search}%`;
+          conditions.push(
+            or(
+              ilike(suppliersTable.name, term),
+              ilike(suppliersTable.nameAr, term),
+              ilike(suppliersTable.code, term),
+              ilike(suppliersTable.phone, term),
+              ilike(suppliersTable.email, term),
+            ) as SQL,
+          );
+        }
+        const whereClause = conditions.length ? and(...conditions) : undefined;
+
+        const [countRow] = await tenantDb
+          .select({ val: count() })
+          .from(suppliersTable)
+          .where(whereClause);
+
+        const rows = await tenantDb
+          .select({
+            id: suppliersTable.id,
+            code: suppliersTable.code,
+            name: suppliersTable.name,
+            nameAr: suppliersTable.nameAr,
+            category: suppliersTable.category,
+            contactName: suppliersTable.contactName,
+            phone: suppliersTable.phone,
+            email: suppliersTable.email,
+            taxId: suppliersTable.taxId,
+            currency: suppliersTable.currency,
+            paymentTermsDays: suppliersTable.paymentTermsDays,
+            costCenterId: suppliersTable.costCenterId,
+            costCenterName: costCentersTable.name,
+            status: suppliersTable.status,
+            notes: suppliersTable.notes,
+            createdAt: suppliersTable.createdAt,
+          })
+          .from(suppliersTable)
+          .leftJoin(
+            costCentersTable,
+            eq(suppliersTable.costCenterId, costCentersTable.id),
+          )
+          .where(whereClause)
+          .orderBy(desc(suppliersTable.id))
+          .limit(limit)
+          .offset(offset);
+
+        return { data: rows, total: Number(countRow?.val ?? 0) };
+      });
+
+      res.json({
+        success: true,
+        data,
+        pagination: {
+          page,
+          limit,
+          total,
+          totalPages: Math.max(1, Math.ceil(total / limit)),
+        },
+      });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+router.get(
+  "/suppliers/:id",
+  requirePermission("suppliers", "view"),
+  validate({ params: IdParams }),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+      const id = Number(req.params.id);
+
+      const row = await withTenant(propertyId, async (tenantDb) => {
+        const [found] = await tenantDb
+          .select()
+          .from(suppliersTable)
+          .where(eq(suppliersTable.id, id));
+        return found ?? null;
+      });
+
+      if (!row) {
+        res.status(404).json({ success: false, message: "Supplier not found" });
+        return;
+      }
+      res.json({ success: true, data: row });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+router.post(
+  "/suppliers",
+  requirePermission("suppliers", "create"),
+  validate({ body: CreateSupplierBody }),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+      const body = req.body as Record<string, any>;
+      const actor = actorOf(req);
+
+      const created = await withTenant(propertyId, async (tenantDb) => {
+        const [row] = await tenantDb
+          .insert(suppliersTable)
+          .values({
+            code: String(body.code).trim(),
+            name: String(body.name).trim(),
+            nameAr: body.nameAr ?? "",
+            category: body.category ?? "general",
+            contactName: body.contactName ?? "",
+            phone: body.phone ?? "",
+            email: body.email ?? "",
+            address: body.address ?? "",
+            taxId: body.taxId ?? "",
+            currency: body.currency ?? "EGP",
+            paymentTermsDays: Number(body.paymentTermsDays ?? 30),
+            costCenterId: body.costCenterId ?? null,
+            notes: body.notes ?? "",
+            createdByUserId: actor.userId,
+            createdByName: actor.name,
+          })
+          .returning();
+        return row;
+      });
+
+      await logActivity({
+        req,
+        propertyId,
+        username: actor.name,
+        userId: actor.userId,
+        action: `Created supplier ${created.name}`,
+        module: "suppliers",
+        entityType: "supplier",
+        entityId: created.id,
+      });
+
+      res.status(201).json({ success: true, data: created });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+router.patch(
+  "/suppliers/:id",
+  requirePermission("suppliers", "edit"),
+  validate({ params: IdParams, body: UpdateSupplierBody }),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+      const id = Number(req.params.id);
+      const body = req.body as Record<string, any>;
+      const actor = actorOf(req);
+
+      const patch: Record<string, any> = { updatedAt: new Date() };
+      const fields = [
+        "name",
+        "nameAr",
+        "category",
+        "contactName",
+        "phone",
+        "email",
+        "address",
+        "taxId",
+        "currency",
+        "notes",
+        "status",
+        "costCenterId",
+      ];
+      for (const field of fields) {
+        if (body[field] !== undefined) patch[field] = body[field];
+      }
+      if (body.paymentTermsDays !== undefined)
+        patch.paymentTermsDays = Number(body.paymentTermsDays);
+
+      const updated = await withTenant(propertyId, async (tenantDb) => {
+        const [row] = await tenantDb
+          .update(suppliersTable)
+          .set(patch as any)
+          .where(eq(suppliersTable.id, id))
+          .returning();
+        return row ?? null;
+      });
+
+      if (!updated) {
+        res.status(404).json({ success: false, message: "Supplier not found" });
+        return;
+      }
+
+      await logActivity({
+        req,
+        propertyId,
+        username: actor.name,
+        userId: actor.userId,
+        action: `Updated supplier ${updated.name}`,
+        module: "suppliers",
+        entityType: "supplier",
+        entityId: updated.id,
+      });
+
+      res.json({ success: true, data: updated });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+export default router;

@@ -25,6 +25,8 @@ export const MODULES = [
   "portal_notifications",
   "gate",
   "front_office",
+  "suppliers",
+  "procurement",
 ] as const;
 
 export type Module = (typeof MODULES)[number];
@@ -57,7 +59,8 @@ export type Action =
   | "manage_email"
   | "config"
   | "assign"
-  | "close_day";
+  | "close_day"
+  | "receive";
 
 export const ACTIONS: Action[] = [
   "view",

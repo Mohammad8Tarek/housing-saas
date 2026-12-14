@@ -49,6 +49,8 @@ import whatsappRouter from "./whatsapp.js";
 import workersRouter from "./workers.js";
 import gateRouter from "./gate.js";
 import licensingRouter from "./licensing.js";
+import suppliersRouter from "./suppliers/index.js";
+import procurementRouter from "./procurement/index.js";
 import bridgeCredentialsRouter from "./bridge-credentials.js";
 import frontOfficeRouter from "./front-office.js";
 import frontDeskRouter from "./front-desk.js";
@@ -166,6 +168,9 @@ router.use(sessionGate);
 router.use(licenseGuard());
 
 router.use(licensingRouter);
+// ERP modules: the supplier master first, then procurement on top of it.
+router.use("/suppliers", suppliersRouter);
+router.use("/procurement", procurementRouter);
 router.use(bridgeCredentialsRouter);
 router.use(frontOfficeRouter);
 router.use(frontDeskRouter);

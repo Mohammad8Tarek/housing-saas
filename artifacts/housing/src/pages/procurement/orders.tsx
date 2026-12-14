@@ -1,0 +1,565 @@
+/**
+ * Procurement · Purchase orders and receiving.
+ *
+ * Issue the order to the supplier, receive what arrives line by line, and — once
+ * something has been received — record the supplier invoice against it. Each
+ * receipt is its own document (GRN), so a part delivery does not overwrite the
+ * first one.
+ */
+import { useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { RefreshCw, Search } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { TableSkeleton } from "@/components/ui/page-states";
+import { useLanguage } from "@/context/LanguageContext";
+import { usePermission } from "@/hooks/use-permission";
+import { formatDate } from "@/lib/date-utils";
+import {
+  apiGet,
+  apiSend,
+  money,
+  StatusBadge,
+  useActivePropertyId,
+} from "./shared";
+
+type OrderRow = {
+  id: number;
+  orderNumber: string | null;
+  requestNumber: string | null;
+  supplierName: string;
+  costCenterName: string | null;
+  status: string;
+  issueDate: string;
+  expectedDate: string;
+  currency: string;
+  totalAmount: string;
+  receivedAmount: string;
+};
+
+type OrderItem = {
+  id: number;
+  description: string;
+  unit: string;
+  quantity: string;
+  unitPrice: string;
+  lineTotal: string;
+  receivedQuantity: string;
+};
+
+type OrderDetail = OrderRow & {
+  items: OrderItem[];
+  receipts: Array<{
+    id: number;
+    receiptNumber: string | null;
+    receivedDate: string;
+    receivedByName: string;
+    items: Array<{ id: number; orderItemId: number; quantityReceived: string }>;
+  }>;
+  invoices: Array<{
+    id: number;
+    invoiceNumber: string;
+    totalAmount: string;
+    paidAmount: string;
+    status: string;
+  }>;
+};
+
+export default function PurchaseOrdersPage() {
+  const { language } = useLanguage();
+  const ar = language === "ar";
+  const propertyId = useActivePropertyId();
+  const { can } = usePermission();
+  const queryClient = useQueryClient();
+
+  const [status, setStatus] = useState("all");
+  const [search, setSearch] = useState("");
+  const [detailFor, setDetailFor] = useState<number | null>(null);
+  const [receiveFor, setReceiveFor] = useState<OrderDetail | null>(null);
+  const [receiveQty, setReceiveQty] = useState<Record<number, string>>({});
+  const [receiveNotes, setReceiveNotes] = useState("");
+  const [invoiceFor, setInvoiceFor] = useState<OrderDetail | null>(null);
+  const [invoiceNumber, setInvoiceNumber] = useState("");
+  const [invoiceSubtotal, setInvoiceSubtotal] = useState("");
+  const [invoiceTax, setInvoiceTax] = useState("0");
+
+  const orders = useQuery({
+    queryKey: ["/api/procurement/orders", propertyId, status, search],
+    queryFn: () =>
+      apiGet<{ success: boolean; data: OrderRow[] }>(
+        `/api/procurement/orders?limit=100&status=${status}&search=${encodeURIComponent(
+          search,
+        )}`,
+        propertyId,
+      ),
+    enabled: !!propertyId,
+    staleTime: 20_000,
+    retry: false,
+  });
+
+  const detail = useQuery({
+    queryKey: ["/api/procurement/orders/detail", detailFor],
+    queryFn: () =>
+      apiGet<{ success: boolean; data: OrderDetail }>(
+        `/api/procurement/orders/${detailFor}`,
+        propertyId,
+      ),
+    enabled: !!detailFor && !!propertyId,
+    retry: false,
+  });
+
+  const refresh = () => {
+    queryClient.invalidateQueries({ queryKey: ["/api/procurement"] });
+    queryClient.invalidateQueries({ queryKey: ["/api/procurement/orders/detail"] });
+  };
+
+  const issueMutation = useMutation({
+    mutationFn: (id: number) =>
+      apiSend(`/api/procurement/orders/${id}/issue`, "POST", {}, propertyId),
+    onSuccess: () => {
+      toast.success(ar ? "تم إصدار الأمر" : "Order issued");
+      refresh();
+    },
+    onError: (err: any) =>
+      toast.error(err?.message || (ar ? "تعذر الإصدار" : "Failed to issue")),
+  });
+
+  const cancelMutation = useMutation({
+    mutationFn: (id: number) =>
+      apiSend(
+        `/api/procurement/orders/${id}/cancel`,
+        "POST",
+        { reason: "" },
+        propertyId,
+      ),
+    onSuccess: () => {
+      toast.success(ar ? "تم إلغاء الأمر" : "Order cancelled");
+      refresh();
+    },
+    onError: (err: any) =>
+      toast.error(err?.message || (ar ? "تعذر الإلغاء" : "Failed to cancel")),
+  });
+
+  const receiveMutation = useMutation({
+    mutationFn: () => {
+      const items = Object.entries(receiveQty)
+        .map(([orderItemId, qty]) => ({
+          orderItemId: Number(orderItemId),
+          quantityReceived: Number(qty || 0),
+        }))
+        .filter((line) => line.quantityReceived > 0);
+      return apiSend(
+        `/api/procurement/orders/${receiveFor?.id}/receipts`,
+        "POST",
+        { notes: receiveNotes || null, items },
+        propertyId,
+      );
+    },
+    onSuccess: () => {
+      toast.success(ar ? "تم تسجيل الاستلام" : "Goods receipt posted");
+      setReceiveFor(null);
+      setReceiveQty({});
+      setReceiveNotes("");
+      refresh();
+    },
+    onError: (err: any) =>
+      toast.error(err?.message || (ar ? "تعذر الاستلام" : "Failed to receive")),
+  });
+
+  const invoiceMutation = useMutation({
+    mutationFn: () =>
+      apiSend(
+        "/api/procurement/invoices",
+        "POST",
+        {
+          invoiceNumber,
+          orderId: invoiceFor?.id,
+          subtotal: Number(invoiceSubtotal || 0),
+          taxAmount: Number(invoiceTax || 0),
+        },
+        propertyId,
+      ),
+    onSuccess: () => {
+      toast.success(ar ? "تم تسجيل الفاتورة" : "Invoice recorded");
+      setInvoiceFor(null);
+      setInvoiceNumber("");
+      setInvoiceSubtotal("");
+      setInvoiceTax("0");
+      refresh();
+    },
+    onError: (err: any) =>
+      toast.error(err?.message || (ar ? "تعذر تسجيل الفاتورة" : "Failed to record")),
+  });
+
+  const rows = orders.data?.data ?? [];
+  const canEdit = can("procurement", "edit");
+  const canReceive = can("procurement", "receive");
+  const canCreate = can("procurement", "create");
+
+  return (
+    <div className="p-4 md:p-6 space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold">
+            {ar ? "أوامر الشراء" : "Purchase Orders"}
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            {ar
+              ? "أمر الشراء مرتبط بالطلب والمورد ومركز التكلفة، والاستلام يحرك الأرقام."
+              : "Each order links back to its request and supplier; receiving moves the numbers."}
+          </p>
+        </div>
+        <Button variant="outline" size="sm" onClick={() => refresh()}>
+          <RefreshCw className="h-4 w-4 me-2" />
+          {ar ? "تحديث" : "Refresh"}
+        </Button>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="relative">
+          <Search className="absolute start-3 top-2.5 h-4 w-4 text-muted-foreground" />
+          <Input
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder={ar ? "ابحث برقم الأمر أو المورد" : "Search order or supplier"}
+            className="ps-9 w-64"
+          />
+        </div>
+        <select
+          value={status}
+          onChange={(e) => setStatus(e.target.value)}
+          className="h-9 rounded-md border bg-background px-3 text-sm"
+        >
+          <option value="all">{ar ? "كل الحالات" : "All statuses"}</option>
+          <option value="draft">{ar ? "مسودة" : "Draft"}</option>
+          <option value="issued">{ar ? "صادر" : "Issued"}</option>
+          <option value="partially_received">{ar ? "استلام جزئي" : "Part received"}</option>
+          <option value="received">{ar ? "تم الاستلام" : "Received"}</option>
+          <option value="cancelled">{ar ? "ملغي" : "Cancelled"}</option>
+        </select>
+      </div>
+
+      <div className="rounded-xl border bg-card overflow-hidden">
+        {orders.isLoading ? (
+          <TableSkeleton rows={6} />
+        ) : rows.length === 0 ? (
+          <p className="p-6 text-sm text-muted-foreground">
+            {ar
+              ? "لا توجد أوامر شراء. حوّل طلباً معتمداً إلى أمر."
+              : "No purchase orders yet. Turn an approved request into one."}
+          </p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm table-fixed">
+              <thead className="bg-muted/40 text-xs uppercase text-muted-foreground">
+                <tr>
+                  <th className="p-3 text-start w-32">{ar ? "الأمر" : "Order"}</th>
+                  <th className="p-3 text-start">{ar ? "المورد" : "Supplier"}</th>
+                  <th className="p-3 text-start w-28">{ar ? "الطلب" : "Request"}</th>
+                  <th className="p-3 text-end w-28">{ar ? "الإجمالي" : "Total"}</th>
+                  <th className="p-3 text-end w-28">{ar ? "المستلم" : "Received"}</th>
+                  <th className="p-3 text-start w-32">{ar ? "الحالة" : "Status"}</th>
+                  <th className="p-3 text-start w-60">{ar ? "إجراءات" : "Actions"}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((row) => (
+                  <tr key={row.id} className="border-t hover:bg-muted/20">
+                    <td className="p-3 font-mono text-xs">
+                      {row.orderNumber ?? `#${row.id}`}
+                    </td>
+                    <td className="p-3 truncate">
+                      <button
+                        className="hover:underline text-start"
+                        onClick={() => setDetailFor(row.id)}
+                      >
+                        {row.supplierName}
+                      </button>
+                    </td>
+                    <td className="p-3 font-mono text-xs">
+                      {row.requestNumber ?? "—"}
+                    </td>
+                    <td className="p-3 text-end tabular-nums">
+                      {money(row.totalAmount, row.currency)}
+                    </td>
+                    <td className="p-3 text-end tabular-nums">
+                      {money(row.receivedAmount, row.currency)}
+                    </td>
+                    <td className="p-3">
+                      <StatusBadge status={row.status} ar={ar} />
+                    </td>
+                    <td className="p-3">
+                      <div className="flex flex-wrap gap-1">
+                        {canEdit && row.status === "draft" && (
+                          <Button
+                            size="sm"
+                            onClick={() => issueMutation.mutate(row.id)}
+                          >
+                            {ar ? "إصدار" : "Issue"}
+                          </Button>
+                        )}
+                        {canReceive &&
+                          (row.status === "issued" ||
+                            row.status === "partially_received") && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={async () => {
+                                const res = await apiGet<{
+                                  success: boolean;
+                                  data: OrderDetail;
+                                }>(
+                                  `/api/procurement/orders/${row.id}`,
+                                  propertyId,
+                                );
+                                setReceiveQty({});
+                                setReceiveFor(res.data);
+                              }}
+                            >
+                              {ar ? "استلام" : "Receive"}
+                            </Button>
+                          )}
+                        {canCreate &&
+                          (row.status === "partially_received" ||
+                            row.status === "received") && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={async () => {
+                                const res = await apiGet<{
+                                  success: boolean;
+                                  data: OrderDetail;
+                                }>(
+                                  `/api/procurement/orders/${row.id}`,
+                                  propertyId,
+                                );
+                                setInvoiceNumber("");
+                                setInvoiceSubtotal("");
+                                setInvoiceTax("0");
+                                setInvoiceFor(res.data);
+                              }}
+                            >
+                              {ar ? "فاتورة" : "Invoice"}
+                            </Button>
+                          )}
+                        {canEdit &&
+                          (row.status === "draft" || row.status === "issued") && (
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => cancelMutation.mutate(row.id)}
+                            >
+                              {ar ? "إلغاء" : "Cancel"}
+                            </Button>
+                          )}
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {/* Receive */}
+      <Dialog
+        open={!!receiveFor}
+        onOpenChange={(open) => !open && setReceiveFor(null)}
+      >
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>
+              {ar ? "تسجيل استلام" : "Receive goods"} —{" "}
+              {receiveFor?.orderNumber}
+            </DialogTitle>
+            <DialogDescription>
+              {ar
+                ? "أدخل الكميات المستلمة لكل بند. لا يمكن استلام أكثر من المطلوب."
+                : "Enter what arrived per line. You cannot receive more than ordered."}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-2">
+            {(receiveFor?.items ?? []).map((item) => {
+              const remaining =
+                Number(item.quantity) - Number(item.receivedQuantity);
+              return (
+                <div key={item.id} className="grid grid-cols-12 gap-2 items-center">
+                  <div className="col-span-6 text-sm">{item.description}</div>
+                  <div className="col-span-3 text-xs text-muted-foreground text-end">
+                    {ar ? "متبقي" : "remaining"} {remaining} {item.unit}
+                  </div>
+                  <Input
+                    className="col-span-3"
+                    type="number"
+                    min="0"
+                    step="0.01"
+                    max={remaining}
+                    placeholder="0"
+                    value={receiveQty[item.id] ?? ""}
+                    onChange={(e) =>
+                      setReceiveQty((prev) => ({
+                        ...prev,
+                        [item.id]: e.target.value,
+                      }))
+                    }
+                  />
+                </div>
+              );
+            })}
+            <div>
+              <Label>{ar ? "ملاحظات" : "Notes"}</Label>
+              <Input
+                value={receiveNotes}
+                onChange={(e) => setReceiveNotes(e.target.value)}
+              />
+            </div>
+          </div>
+          <div className="flex justify-end gap-2 mt-2">
+            <Button variant="outline" onClick={() => setReceiveFor(null)}>
+              {ar ? "إلغاء" : "Cancel"}
+            </Button>
+            <Button
+              onClick={() => receiveMutation.mutate()}
+              disabled={receiveMutation.isPending}
+            >
+              {ar ? "تسجيل الاستلام" : "Post receipt"}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Invoice */}
+      <Dialog
+        open={!!invoiceFor}
+        onOpenChange={(open) => !open && setInvoiceFor(null)}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              {ar ? "تسجيل فاتورة مورد" : "Record supplier invoice"} —{" "}
+              {invoiceFor?.orderNumber}
+            </DialogTitle>
+            <DialogDescription>
+              {ar
+                ? "لا يمكن تجاوز قيمة ما تم استلامه فعلياً."
+                : "You cannot invoice more than the value actually received."}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div>
+              <Label>{ar ? "رقم الفاتورة" : "Invoice number"}</Label>
+              <Input
+                value={invoiceNumber}
+                onChange={(e) => setInvoiceNumber(e.target.value)}
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label>{ar ? "قبل الضريبة" : "Subtotal"}</Label>
+                <Input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={invoiceSubtotal}
+                  onChange={(e) => setInvoiceSubtotal(e.target.value)}
+                />
+              </div>
+              <div>
+                <Label>{ar ? "الضريبة" : "Tax"}</Label>
+                <Input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value={invoiceTax}
+                  onChange={(e) => setInvoiceTax(e.target.value)}
+                />
+              </div>
+            </div>
+          </div>
+          <div className="flex justify-end gap-2 mt-2">
+            <Button variant="outline" onClick={() => setInvoiceFor(null)}>
+              {ar ? "إلغاء" : "Cancel"}
+            </Button>
+            <Button
+              onClick={() => invoiceMutation.mutate()}
+              disabled={!invoiceNumber.trim() || invoiceMutation.isPending}
+            >
+              {ar ? "تسجيل" : "Record"}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Detail */}
+      <Dialog
+        open={!!detailFor}
+        onOpenChange={(open) => !open && setDetailFor(null)}
+      >
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>
+              {detail.data?.data?.orderNumber} — {detail.data?.data?.supplierName}
+            </DialogTitle>
+            <DialogDescription>
+              {ar ? "الطلب" : "Request"}: {detail.data?.data?.requestNumber ?? "—"} ·{" "}
+              {detail.data?.data?.issueDate
+                ? formatDate(detail.data.data.issueDate)
+                : ""}
+            </DialogDescription>
+          </DialogHeader>
+          <table className="w-full text-sm">
+            <thead className="text-xs text-muted-foreground">
+              <tr>
+                <th className="text-start p-2">{ar ? "الوصف" : "Description"}</th>
+                <th className="text-end p-2">{ar ? "مطلوب" : "Ordered"}</th>
+                <th className="text-end p-2">{ar ? "مستلم" : "Received"}</th>
+                <th className="text-end p-2">{ar ? "السعر" : "Unit"}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {(detail.data?.data?.items ?? []).map((item) => (
+                <tr key={item.id} className="border-t">
+                  <td className="p-2">{item.description}</td>
+                  <td className="p-2 text-end tabular-nums">
+                    {Number(item.quantity)} {item.unit}
+                  </td>
+                  <td className="p-2 text-end tabular-nums">
+                    {Number(item.receivedQuantity)}
+                  </td>
+                  <td className="p-2 text-end tabular-nums">
+                    {money(item.unitPrice)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <div className="mt-3 space-y-1 text-sm">
+            {(detail.data?.data?.receipts ?? []).map((receipt) => (
+              <p key={receipt.id} className="text-muted-foreground">
+                {receipt.receiptNumber} · {formatDate(receipt.receivedDate)} ·{" "}
+                {receipt.receivedByName}
+              </p>
+            ))}
+            {(detail.data?.data?.invoices ?? []).map((invoice) => (
+              <p key={invoice.id} className="flex items-center gap-2">
+                <span className="font-mono text-xs">{invoice.invoiceNumber}</span>
+                <span>{money(invoice.totalAmount)}</span>
+                <StatusBadge status={invoice.status} ar={ar} />
+              </p>
+            ))}
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
