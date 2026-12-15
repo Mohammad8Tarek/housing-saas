@@ -8,6 +8,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { PermissionGate } from "@/components/ui/permission-gate";
+import { PageHeader } from "@/components/ui/page-header";
 import type { ReportConfigurationPageState } from "./useReportConfigurationPageState";
 
 export function renderBuilderHeader(s: ReportConfigurationPageState) {
@@ -23,12 +24,15 @@ export function renderBuilderHeader(s: ReportConfigurationPageState) {
   return (
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div className="flex items-center gap-3">
-        <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
-          <SlidersHorizontal className="w-6 h-6 text-primary" />
-          {ar
-            ? "كستم ريبورت (مُنشئ التقارير المخصصة)"
-            : "Custom Reports (Custom Builder)"}
-        </h1>
+        <PageHeader
+          breadcrumb={ar ? "التقارير" : "Reports"}
+          title={
+            ar
+              ? "كستم ريبورت (مُنشئ التقارير المخصصة)"
+              : "Custom Reports (Custom Builder)"
+          }
+          actions={<SlidersHorizontal className="w-5 h-5 text-gold-muted" />}
+        />
         <Badge
           variant="outline"
           className="bg-primary/10 text-primary border-primary/20 text-xs font-bold"

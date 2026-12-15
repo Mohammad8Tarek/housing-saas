@@ -24,6 +24,7 @@ import { SMART_REPORT_TABS } from "@/config/reportDefinitions";
 
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
+import { PageHeader } from "@/components/ui/page-header";
 import {
   ClipboardCheck,
   AlertOctagon,
@@ -368,30 +369,23 @@ export default function Reports() {
     <div className="space-y-4">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex items-stretch gap-3 min-w-0">
-          <span
-            className="w-1 rounded-full bg-[#2AA8AB] shrink-0"
-            aria-hidden
-          />
-          <div className="min-w-0">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#BC9F6F]">
-              {ar ? reportGroup.labelAr : reportGroup.label}
-              {propertyLabel ? ` · ${propertyLabel}` : ""}
-            </p>
-            <h1 className="text-2xl font-bold tracking-tight truncate">
-              {activeTabConfig
-                ? ar
-                  ? activeTabConfig.labelAr
-                  : activeTabConfig.label
-                : ar
-                  ? "مركز التقارير"
-                  : "Reports"}
-            </h1>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              {ar ? "مركز التقارير الشاملة" : "Comprehensive Reports Center"}
-            </p>
-          </div>
-        </div>
+        <PageHeader
+          breadcrumb={`${ar ? reportGroup.labelAr : reportGroup.label}${
+            propertyLabel ? ` · ${propertyLabel}` : ""
+          }`}
+          title={
+            activeTabConfig
+              ? ar
+                ? activeTabConfig.labelAr
+                : activeTabConfig.label
+              : ar
+                ? "مركز التقارير"
+                : "Reports"
+          }
+          subtitle={
+            ar ? "مركز التقارير الشاملة" : "Comprehensive Reports Center"
+          }
+        />
         <div className="flex gap-2 flex-wrap items-center">
           {can("reports", "config") && (
             <Link href={`/${propertySlug || "all"}/reports/configuration`}>
