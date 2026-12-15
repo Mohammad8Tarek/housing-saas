@@ -19,13 +19,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { TableSkeleton } from "@/components/ui/page-states";
+import { EmptyState, TableShell } from "@/components/ui/data-table";
+import { PageHeader } from "@/components/ui/page-header";
+import { StatusChip } from "@/components/ui/status-chip";
 import { useLanguage } from "@/context/LanguageContext";
 import { usePermission } from "@/hooks/use-permission";
 import {
   apiGet,
   apiSend,
-  StatusBadge,
   useActivePropertyId,
   useCostCenters,
   type Supplier,
@@ -147,131 +148,150 @@ export default function SuppliersPage() {
 
   return (
     <div className="p-4 md:p-6 space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold">
-            {ar ? "دليل الموردين" : "Supplier Directory"}
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            {ar
-              ? "من نشتري منهم، وشروطهم، ومركز التكلفة المرتبط بكل مورد."
-              : "Who we buy from, their terms, and the cost centre each one is kept against."}
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() =>
-              queryClient.invalidateQueries({ queryKey: ["/api/suppliers"] })
-            }
-          >
-            <RefreshCw className="h-4 w-4 me-2" />
-            {ar ? "تحديث" : "Refresh"}
-          </Button>
-          {can("suppliers", "create") && (
-            <Button size="sm" onClick={openCreate}>
-              <Plus className="h-4 w-4 me-2" />
-              {ar ? "مورد جديد" : "New supplier"}
+      <PageHeader
+        breadcrumb={ar ? "سلسلة التوريد" : "Supply chain"}
+        title={ar ? "دليل الموردين" : "Supplier Directory"}
+        subtitle={
+          ar
+            ? "من نشتري منهم، وشروطهم، ومركز التكلفة المرتبط بكل مورد."
+            : "Who we buy from, their terms, and the cost centre each one is kept against."
+        }
+        actions={
+          <>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() =>
+                queryClient.invalidateQueries({ queryKey: ["/api/suppliers"] })
+              }
+            >
+              <RefreshCw className="h-4 w-4 me-2" />
+              {ar ? "تحديث" : "Refresh"}
             </Button>
-          )}
-        </div>
-      </div>
+            {can("suppliers", "create") && (
+              <Button size="sm" onClick={openCreate}>
+                <Plus className="h-4 w-4 me-2" />
+                {ar ? "مورد جديد" : "New supplier"}
+              </Button>
+            )}
+          </>
+        }
+      />
 
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="relative">
-          <Search className="absolute start-3 top-2.5 h-4 w-4 text-muted-foreground" />
-          <Input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder={ar ? "ابحث بالاسم أو الكود" : "Search name or code"}
-            className="ps-9 w-64"
+      <TableShell
+        toolbar={
+          <>
+            <div className="relative">
+              <Search className="absolute start-3 top-2.5 h-4 w-4 text-muted-foreground" />
+              <Input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder={
+                  ar ? "ابحث بالاسم أو الكود" : "Search name or code"
+                }
+                className="ps-9 w-64"
+              />
+            </div>
+            <select
+              value={status}
+              onChange={(e) => setStatus(e.target.value)}
+              className="h-9 rounded-md border bg-border bg-card px-3 text-[12.5px] text-muted-foreground"
+            >
+              <option value="all">{ar ? "الكل" : "All"}</option>
+              <option value="active">{ar ? "نشط" : "Active"}</option>
+              <option value="inactive">{ar ? "موقوف" : "Inactive"}</option>
+            </select>
+            <span className="ms-auto text-[11.5px] text-muted-foreground">
+              {rows.length} {ar ? "سطر" : "rows"}
+            </span>
+          </>
+        }
+        loading={suppliers.isLoading}
+        isEmpty={rows.length === 0}
+        skeletonRows={6}
+        empty={
+          <EmptyState
+            title={ar ? "لا يوجد موردون بعد" : "No suppliers yet"}
+            description={
+              ar
+                ? "أضف من نشتري منهم، ثم اربط كل مورد بمركز تكلفة ليعرف التقرير أين ذهب المال."
+                : "Add who we buy from, then tie each one to a cost centre so the reports know where the money went."
+            }
           />
-        </div>
-        <select
-          value={status}
-          onChange={(e) => setStatus(e.target.value)}
-          className="h-9 rounded-md border bg-background px-3 text-sm"
-        >
-          <option value="all">{ar ? "الكل" : "All"}</option>
-          <option value="active">{ar ? "نشط" : "Active"}</option>
-          <option value="inactive">{ar ? "موقوف" : "Inactive"}</option>
-        </select>
-      </div>
-
-      <div className="rounded-xl border bg-card overflow-hidden">
-        {suppliers.isLoading ? (
-          <TableSkeleton rows={6} />
-        ) : rows.length === 0 ? (
-          <p className="p-6 text-sm text-muted-foreground">
-            {ar ? "لا يوجد موردون بعد." : "No suppliers yet."}
-          </p>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm table-fixed">
-              <thead className="bg-muted/40 text-xs uppercase text-muted-foreground">
-                <tr>
-                  <th className="p-3 text-start w-28">
-                    {ar ? "الكود" : "Code"}
-                  </th>
-                  <th className="p-3 text-start">{ar ? "الاسم" : "Name"}</th>
-                  <th className="p-3 text-start w-28">
-                    {ar ? "التصنيف" : "Category"}
-                  </th>
-                  <th className="p-3 text-start w-36">
-                    {ar ? "الاتصال" : "Contact"}
-                  </th>
-                  <th className="p-3 text-start w-32">
-                    {ar ? "الشروط" : "Terms"}
-                  </th>
-                  <th className="p-3 text-start w-32">
-                    {ar ? "مركز التكلفة" : "Cost centre"}
-                  </th>
-                  <th className="p-3 text-start w-24">
-                    {ar ? "الحالة" : "Status"}
-                  </th>
-                  <th className="p-3 w-16" />
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((supplier) => (
-                  <tr key={supplier.id} className="border-t hover:bg-muted/20">
-                    <td className="p-3 font-mono text-xs">{supplier.code}</td>
-                    <td className="p-3 truncate">
-                      {ar && supplier.nameAr ? supplier.nameAr : supplier.name}
-                    </td>
-                    <td className="p-3 truncate">{supplier.category}</td>
-                    <td className="p-3 truncate text-xs">
-                      {supplier.contactName || "—"}
-                      {supplier.phone ? ` · ${supplier.phone}` : ""}
-                    </td>
-                    <td className="p-3 text-xs">
-                      {supplier.paymentTermsDays} {ar ? "يوم" : "days"}
-                    </td>
-                    <td className="p-3 truncate text-xs">
-                      {supplier.costCenterName || "—"}
-                    </td>
-                    <td className="p-3">
-                      <StatusBadge status={supplier.status} ar={ar} />
-                    </td>
-                    <td className="p-3">
-                      {can("suppliers", "edit") && (
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          onClick={() => openEdit(supplier)}
-                        >
-                          <Pencil className="h-4 w-4" />
-                        </Button>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+        }
+      >
+        <table className="w-full table-fixed text-[13px]">
+          <thead className="bg-muted/60 text-[10.5px] uppercase tracking-wide text-muted-foreground">
+            <tr>
+              <th className="p-3 text-start w-28">{ar ? "الكود" : "Code"}</th>
+              <th className="p-3 text-start">{ar ? "الاسم" : "Name"}</th>
+              <th className="p-3 text-start w-28">
+                {ar ? "التصنيف" : "Category"}
+              </th>
+              <th className="p-3 text-start w-36">
+                {ar ? "الاتصال" : "Contact"}
+              </th>
+              <th className="p-3 text-start w-32">{ar ? "الشروط" : "Terms"}</th>
+              <th className="p-3 text-start w-32">
+                {ar ? "مركز التكلفة" : "Cost centre"}
+              </th>
+              <th className="p-3 text-start w-24">
+                {ar ? "الحالة" : "Status"}
+              </th>
+              <th className="p-3 w-16" />
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((supplier) => (
+              <tr
+                key={supplier.id}
+                className="border-t border-border/70 hover:bg-muted/40"
+              >
+                <td className="p-3 font-mono text-xs">{supplier.code}</td>
+                <td className="p-3 truncate">
+                  {ar && supplier.nameAr ? supplier.nameAr : supplier.name}
+                </td>
+                <td className="p-3 truncate">{supplier.category}</td>
+                <td className="p-3 truncate text-xs">
+                  {supplier.contactName || "—"}
+                  {supplier.phone ? ` · ${supplier.phone}` : ""}
+                </td>
+                <td className="p-3 text-xs">
+                  {supplier.paymentTermsDays} {ar ? "يوم" : "days"}
+                </td>
+                <td className="p-3 truncate text-xs">
+                  {supplier.costCenterName || "—"}
+                </td>
+                <td className="p-3">
+                  <StatusChip
+                    status={supplier.status}
+                    label={
+                      supplier.status === "active"
+                        ? ar
+                          ? "نشط"
+                          : "Active"
+                        : ar
+                          ? "موقوف"
+                          : "Inactive"
+                    }
+                  />
+                </td>
+                <td className="p-3">
+                  {can("suppliers", "edit") && (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => openEdit(supplier)}
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </Button>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </TableShell>
 
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="max-w-2xl">
