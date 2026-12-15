@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import {
   BedDouble,
   CornerDownLeft,
+  Building2,
   FileText,
   Loader2,
   Search,
@@ -66,7 +67,11 @@ type Item = {
   title: string;
   subtitle?: string;
   href: string;
+  /** For results that act instead of navigating, like switching property. */
+  onSelect?: () => void;
 };
+
+export type QuickSearchProperty = { id: number; name: string; code?: string };
 
 const TICKET_STATUS: Record<string, { ar: string; en: string }> = {
   open: { ar: "مفتوح", en: "Open" },
@@ -81,11 +86,16 @@ export function QuickSearch({
   propertyId,
   pages,
   buildNavHref,
+  properties = [],
+  onSwitchProperty,
 }: {
   ar: boolean;
   propertyId: number | null;
   pages: QuickSearchPage[];
   buildNavHref: (path: string) => string;
+  /** Properties the user may open, so ⌘K can switch between them too. */
+  properties?: QuickSearchProperty[];
+  onSwitchProperty?: (propertyId: number) => void;
 }) {
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
@@ -126,6 +136,34 @@ export function QuickSearch({
   const items: Item[] = useMemo(() => {
     const term = q.trim().toLowerCase();
     const out: Item[] = [];
+
+    // Switching property belongs at the top: it is the one jump that changes
+    // everything else on the screen.
+    if (onSwitchProperty) {
+      const propertyHits = properties.filter(
+        (property) =>
+          !term ||
+          property.name.toLowerCase().includes(term) ||
+          (property.code ?? "").toLowerCase().includes(term),
+      );
+      for (const property of propertyHits.slice(0, term ? 4 : 5)) {
+        out.push({
+          key: `property:${property.id}`,
+          group: ar ? "الفنادق" : "Properties",
+          icon: Building2,
+          title: property.name,
+          subtitle:
+            property.id === propertyId
+              ? ar
+                ? "الفندق الحالي"
+                : "Current property"
+              : property.code,
+          href: "",
+          onSelect: () => onSwitchProperty(property.id),
+        });
+      }
+    }
+
     const pageHits = term
       ? pages.filter((p) => p.label.toLowerCase().includes(term))
       : pages;
@@ -218,7 +256,17 @@ export function QuickSearch({
         ? [...places, ...tickets, ...people, ...accounts]
         : [...people, ...places, ...tickets, ...accounts],
     );
-  }, [q, debounced, data, pages, ar, buildNavHref]);
+  }, [
+    q,
+    debounced,
+    data,
+    pages,
+    ar,
+    buildNavHref,
+    properties,
+    propertyId,
+    onSwitchProperty,
+  ]);
 
   useEffect(() => setActive(0), [q, items.length]);
 
@@ -231,6 +279,10 @@ export function QuickSearch({
   const go = (item: Item | undefined) => {
     if (!item) return;
     setOpen(false);
+    if (item.onSelect) {
+      item.onSelect();
+      return;
+    }
     setLocation(item.href);
   };
 

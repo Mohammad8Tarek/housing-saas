@@ -5,7 +5,6 @@
  * app will give them, and renders them on the app's own stylesheet. Open with
  * #palette to see the command palette over the same layout.
  */
-import { useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   LayoutDashboard,
@@ -24,7 +23,6 @@ import {
   AppSidebar,
   type SidebarSection,
 } from "@/components/layout/app-sidebar";
-import { CommandPalette } from "@/components/layout/command-palette";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import "./harness.css";
 
@@ -240,10 +238,6 @@ function Content({ title, ar }: { title: string; ar?: string }) {
 }
 
 function Harness() {
-  const paletteOpen = window.location.hash.includes("palette");
-  const [open, setOpen] = useState(paletteOpen);
-  const [collapsed, setCollapsed] = useState(false);
-
   const pages = sections.flatMap((section) =>
     section.items.flatMap((item) => [
       ...(item.href
@@ -285,7 +279,6 @@ function Harness() {
               property={property}
               user={user}
               onSelect={() => {}}
-              onOpenSearch={() => setOpen(true)}
             />
             <Content title="Purchase Requests" />
           </Panel>
@@ -322,23 +315,6 @@ function Harness() {
             <Content title="سجل حركة المخزن" ar />
           </Panel>
         </div>
-
-        <CommandPalette
-          open={open}
-          onOpenChange={setOpen}
-          pages={pages}
-          properties={[
-            {
-              id: 1,
-              name: "Demo · Marina Hotel",
-              sub: "Alexandria · 250 beds",
-            },
-            { id: 2, name: "Demo · Nile Hotel", sub: "Cairo · 180 beds" },
-            { id: 3, name: "Taal Housing", sub: "Alexandria · staff housing" },
-          ]}
-          onSelectPage={() => setOpen(false)}
-          onSelectProperty={() => setOpen(false)}
-        />
       </div>
     </TooltipProvider>
   );

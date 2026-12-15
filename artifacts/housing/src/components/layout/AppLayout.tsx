@@ -105,7 +105,7 @@ const NAV_SECTIONS: { id: NavSectionId; labelEn: string; labelAr: string }[] = [
   {
     id: "supply",
     labelEn: "Supply Chain",
-    labelAr: "المشتريات والموردين",
+    labelAr: "سلسلة التوريد",
   },
   { id: "insights", labelEn: "Reports & Audit", labelAr: "التقارير والسجلات" },
   { id: "admin", labelEn: "Administration", labelAr: "الإدارة والنظام" },
@@ -1177,6 +1177,12 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                 propertyId={
                   typeof activePropertyId === "number" ? activePropertyId : null
                 }
+                properties={properties.map((property) => ({
+                  id: property.id,
+                  name: property.displayName || property.name,
+                  code: property.code,
+                }))}
+                onSwitchProperty={handleSwitchProperty}
                 pages={visibleNavItems.flatMap((n) =>
                   n.subItems && n.subItems.length
                     ? n.subItems.map((sub) => ({
