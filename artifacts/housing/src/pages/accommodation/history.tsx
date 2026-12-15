@@ -58,6 +58,7 @@ import {
   useColumnVisibility,
 } from "@/components/ui/column-chooser";
 import { BulkActionBar } from "@/components/ui/bulk-action-bar";
+import { PageHeader } from "@/components/ui/page-header";
 import { ReportPrintStudioModal } from "@/pages/reports/components/ReportPrintStudioModal";
 import type {
   ReportColumnConfig,
@@ -699,12 +700,11 @@ export default function HistoryPage() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-2 flex-wrap">
-        <div>
-          <h1 className="text-2xl font-bold flex items-center gap-2">
-            <History className="w-6 h-6 text-primary" />
-            {ar ? "سجل التسكين" : "Housing History"}
-          </h1>
-        </div>
+        <PageHeader
+          breadcrumb={ar ? "الإقامة" : "Accommodation"}
+          title={ar ? "سجل التسكين" : "Housing History"}
+          actions={<History className="w-5 h-5 text-gold-muted" />}
+        />
         <div className="flex items-center gap-2">
           <ColumnChooser
             cols={HIST_COLS}

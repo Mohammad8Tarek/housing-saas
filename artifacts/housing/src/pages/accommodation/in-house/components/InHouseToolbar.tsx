@@ -3,6 +3,7 @@ import { DebouncedSearchInput } from "@/components/ui/debounced-search-input";
 import { BulkActionBar } from "@/components/ui/bulk-action-bar";
 import { ColumnChooser } from "@/components/ui/column-chooser";
 import { PermissionGate } from "@/components/ui/permission-gate";
+import { PageHeader } from "@/components/ui/page-header";
 import { Radio, CalendarPlus, LogOut } from "lucide-react";
 import { IH_COLS } from "../utils/constants";
 
@@ -43,11 +44,10 @@ export function InHouseToolbar({
   return (
     <>
       <div className="flex justify-between items-start flex-wrap gap-3">
-        <div>
-          <h1 className="text-2xl font-bold">
-            {ar ? "المقيمون حالياً" : "In-House"}
-          </h1>
-        </div>
+        <PageHeader
+          breadcrumb={ar ? "الإقامة" : "Accommodation"}
+          title={ar ? "المقيمون حالياً" : "In-House"}
+        />
         <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
           {/* Broadcasting risks the WhatsApp number: WhatsApp send permission only */}
           <PermissionGate module="whatsapp" action="create">
