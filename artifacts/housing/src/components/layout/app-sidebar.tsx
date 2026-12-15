@@ -112,7 +112,6 @@ type Style = {
   avatar: string;
   userName: string;
   userRole: string;
-  divider: string;
   width: number;
   collapsedWidth: number;
 };
@@ -149,7 +148,6 @@ const STYLES: Record<SidebarVariant, Style> = {
     avatar: "bg-slate-100 text-slate-600",
     userName: "text-[12.5px] font-medium text-slate-900",
     userRole: "text-[10.5px] text-slate-400",
-    divider: "border-slate-200",
     width: 268,
     collapsedWidth: 64,
   },
@@ -184,7 +182,6 @@ const STYLES: Record<SidebarVariant, Style> = {
     avatar: "bg-white/10 text-white/80",
     userName: "text-[13px] font-semibold text-white",
     userRole: "text-[10.5px] text-white/45",
-    divider: "border-white/10",
     width: 276,
     collapsedWidth: 68,
   },
@@ -219,7 +216,6 @@ const STYLES: Record<SidebarVariant, Style> = {
     avatar: "bg-slate-300 text-slate-700",
     userName: "text-[11.5px] font-semibold text-slate-800",
     userRole: "text-[10px] text-slate-400",
-    divider: "border-slate-300",
     width: 244,
     collapsedWidth: 52,
   },
@@ -418,13 +414,11 @@ export function AppSidebar({
       <nav
         className={`min-h-0 flex-1 overflow-y-auto ${dense ? "px-1 pb-1" : "px-2 pb-3"}`}
       >
-        {sections.map((section, sectionIndex) => (
-          <div
-            key={section.id}
-            className={
-              sectionIndex === 0 ? "" : `mt-2 border-t pt-2 ${style.divider}`
-            }
-          >
+        {sections.map((section) => (
+          <div key={section.id}>
+            {!collapsed && (
+              <p className={style.sectionLabel}>{section.label}</p>
+            )}
             <ul className={dense ? "" : "space-y-0.5"}>
               {section.items.map((item) => {
                 const active = isActivePath(activePath, item.href);
@@ -563,9 +557,6 @@ export function AppSidebar({
             <span className="min-w-0 flex-1 text-start">
               <span className={`block truncate ${style.userName}`}>
                 {user.name}
-              </span>
-              <span className={`block truncate ${style.userRole}`}>
-                {user.role}
               </span>
             </span>
           )}
