@@ -163,7 +163,7 @@ const STYLES: Record<SidebarVariant, Style> = {
     search:
       "border border-white/15 text-white/50 hover:bg-white/[0.07] hover:text-white/80",
     sectionLabel:
-      "mx-1 border-b border-white/10 px-1 pb-1.5 pt-5 text-[9.5px] font-bold uppercase tracking-[0.16em] text-[#d4b060]",
+      "mx-1 border-b border-white/10 px-1 pb-1.5 pt-4 text-[9.5px] font-bold uppercase tracking-[0.16em] text-[#d4b060]",
     sectionWrap: "",
     item: "rounded-xl py-2 text-[14.5px] leading-6",
     itemActive: "bg-[#d4b060]/18 font-semibold text-white",
@@ -458,7 +458,8 @@ export function AppSidebar({
                         onSelect(item.href);
                       }
                     }}
-                    className={`group flex w-full items-center gap-2 px-2 text-start ${style.item} ${
+                    aria-current={active ? "page" : undefined}
+                    className={`group flex w-full items-center gap-2 px-2 text-start transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4b060]/70 ${style.item} ${
                       active || childActive
                         ? `${style.itemActive} ${activeBar}`
                         : style.itemIdle
@@ -524,7 +525,7 @@ export function AppSidebar({
                               <button
                                 type="button"
                                 onClick={() => onSelect(child.href)}
-                                className={`flex w-full items-center gap-2 px-2 text-start ${style.subItem} ${
+                                className={`flex w-full items-center gap-2 px-2 text-start transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4b060]/70 ${style.subItem} ${
                                   childIsActive
                                     ? style.subItemActive
                                     : style.subItemIdle

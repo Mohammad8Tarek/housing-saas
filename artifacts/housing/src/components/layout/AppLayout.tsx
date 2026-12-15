@@ -979,6 +979,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         <div className="hidden md:block flex-shrink-0">
           <AppSidebar
             sections={sidebarSections}
+            variant="navy"
             activePath={currentSubPath}
             property={{
               name: activeProperty
