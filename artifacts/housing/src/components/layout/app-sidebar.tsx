@@ -63,7 +63,7 @@ export type SidebarSection = {
 export type AppSidebarProps = {
   sections: SidebarSection[];
   activePath: string;
-  property: { name: string; sub: string; initial: string };
+  /** Property switching lives in the header; the sidebar does not repeat it. */
   user: { name: string; role: string; initial: string };
   collapsed?: boolean;
   onToggleCollapsed?: () => void;
@@ -111,6 +111,7 @@ type Style = {
   avatar: string;
   userName: string;
   userRole: string;
+  divider: string;
   width: number;
   collapsedWidth: number;
 };
@@ -147,6 +148,7 @@ const STYLES: Record<SidebarVariant, Style> = {
     avatar: "bg-slate-100 text-slate-600",
     userName: "text-[12.5px] font-medium text-slate-900",
     userRole: "text-[10.5px] text-slate-400",
+    divider: "border-slate-200",
     width: 268,
     collapsedWidth: 64,
   },
@@ -181,6 +183,7 @@ const STYLES: Record<SidebarVariant, Style> = {
     avatar: "bg-white/10 text-white/80",
     userName: "text-[13px] font-semibold text-white",
     userRole: "text-[10.5px] text-white/45",
+    divider: "border-white/10",
     width: 276,
     collapsedWidth: 68,
   },
@@ -215,6 +218,7 @@ const STYLES: Record<SidebarVariant, Style> = {
     avatar: "bg-slate-300 text-slate-700",
     userName: "text-[11.5px] font-semibold text-slate-800",
     userRole: "text-[10px] text-slate-400",
+    divider: "border-slate-300",
     width: 244,
     collapsedWidth: 52,
   },
@@ -275,7 +279,6 @@ function CountBadge({
 export function AppSidebar({
   sections,
   activePath,
-  property,
   user,
   collapsed = false,
   onToggleCollapsed,
@@ -357,12 +360,7 @@ export function AppSidebar({
           BO
         </div>
         {!collapsed && (
-          <div className="min-w-0">
-            <p className={`truncate ${style.brandTitle}`}>BedOps</p>
-            <p className={`truncate ${style.brandSub}`}>
-              {dense ? "Hotel PMS" : "Hotel operations"}
-            </p>
-          </div>
+          <p className={`min-w-0 truncate ${style.brandTitle}`}>BedOps</p>
         )}
         <button
           type="button"
@@ -373,38 +371,6 @@ export function AppSidebar({
           } ${collapsed ? "hidden" : ""}`}
         >
           <PanelLeft className="h-4 w-4" />
-        </button>
-      </div>
-
-      {/* Property */}
-      <div className={dense ? "px-1.5 pb-1.5" : "px-2 pb-2"}>
-        <button
-          type="button"
-          onClick={onOpenSearch}
-          className={`flex w-full items-center gap-2 ${style.property} ${
-            dense ? "rounded-sm px-1.5 py-1" : "rounded-xl px-2.5 py-2"
-          }`}
-        >
-          <span
-            className={`grid shrink-0 place-items-center font-bold ${style.propertyInitial} ${
-              dense
-                ? "h-5 w-5 rounded-sm text-[10px]"
-                : "h-6 w-6 rounded-md text-[10px]"
-            }`}
-          >
-            {property.initial}
-          </span>
-          {!collapsed && (
-            <span className="min-w-0 flex-1 text-start">
-              <span className={`block truncate ${style.propertyName}`}>
-                {property.name}
-              </span>
-              <span className={`block truncate ${style.propertySub}`}>
-                {property.sub}
-              </span>
-            </span>
-          )}
-          {!collapsed && <ChevronDown className="h-3.5 w-3.5 opacity-50" />}
         </button>
       </div>
 
@@ -421,7 +387,7 @@ export function AppSidebar({
         >
           <span className="flex-1 text-start">Search or jump to…</span>
           <kbd className="rounded border border-current px-1 py-0.5 text-[9px] opacity-70">
-            ⌘K
+            Ctrl K
           </kbd>
         </button>
       )}
@@ -430,11 +396,13 @@ export function AppSidebar({
       <nav
         className={`min-h-0 flex-1 overflow-y-auto ${dense ? "px-1 pb-1" : "px-2 pb-3"}`}
       >
-        {sections.map((section) => (
-          <div key={section.id}>
-            {!collapsed && (
-              <p className={style.sectionLabel}>{section.label}</p>
-            )}
+        {sections.map((section, sectionIndex) => (
+          <div
+            key={section.id}
+            className={
+              sectionIndex === 0 ? "" : `mt-2 border-t pt-2 ${style.divider}`
+            }
+          >
             <ul className={dense ? "" : "space-y-0.5"}>
               {section.items.map((item) => {
                 const active = isActivePath(activePath, item.href);
