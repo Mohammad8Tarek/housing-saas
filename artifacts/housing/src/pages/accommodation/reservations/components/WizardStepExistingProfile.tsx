@@ -292,7 +292,7 @@ export function WizardStepExistingProfile({
                 </div>
               )}
 
-              {/* خيارات مصير البروفايل */}
+              {/* خيارات مصير الملف */}
               <div className="space-y-1.5 pt-0.5">
                 <label className="text-xs font-bold text-foreground block">
                   {ar
@@ -330,7 +330,7 @@ export function WizardStepExistingProfile({
                     </Badge>
                     <p className="text-[10px] text-muted-foreground mt-1 leading-relaxed">
                       {ar
-                        ? "أرشفة ملفه هناك لعدم ظهوره مرتين، مع بقاء كل سجلات الإقامة القديمة واللوج 100%."
+                        ? "أرشفة ملفه هناك لعدم ظهوره مرتين، مع بقاء كل سجلات الإقامة القديمة والسجل 100%."
                         : "Archive old profile to avoid duplicate active records, keeping all stay logs."}
                     </p>
                   </button>
@@ -350,7 +350,7 @@ export function WizardStepExistingProfile({
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold text-foreground">
                         {ar
-                          ? "2. نقله وتسيب البروفايل هناك"
+                          ? "2. نقله وتسيب الملف هناك"
                           : "2. Keep Active in Both"}
                       </span>
                       {!archiveSourceProfile && (

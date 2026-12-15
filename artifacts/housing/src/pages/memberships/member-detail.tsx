@@ -522,7 +522,7 @@ export default function MemberDetailPage() {
         <div className="rounded-xl border border-border bg-card">
           <div className="flex items-center justify-between border-b border-border p-4">
             <h2 className="text-[14px] font-semibold">
-              {ar ? "الكروت" : "Cards"}
+              {ar ? "البطاقات" : "Cards"}
             </h2>
             {can("memberships", "create") && (
               <Button
@@ -531,7 +531,7 @@ export default function MemberDetailPage() {
                 onClick={() => issueCard.mutate()}
               >
                 <CreditCard className="h-4 w-4 me-2" />
-                {ar ? "إصدار كارنيه" : "Issue card"}
+                {ar ? "إصدار بطاقة" : "Issue card"}
               </Button>
             )}
           </div>
@@ -540,7 +540,7 @@ export default function MemberDetailPage() {
               {data.cards.length === 0 && (
                 <tr>
                   <td className="p-4 text-[12.5px] text-muted-foreground">
-                    {ar ? "لا يوجد كارنيه بعد." : "No card issued yet."}
+                    {ar ? "لا توجد بطاقة صادرة بعد." : "No card issued yet."}
                   </td>
                 </tr>
               )}

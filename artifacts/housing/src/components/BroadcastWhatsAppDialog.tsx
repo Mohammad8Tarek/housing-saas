@@ -63,11 +63,11 @@ Thank you for your kind cooperation.
 {property} Housing Management`,
   },
   {
-    titleAr: "تعليمات الهاوس كيبنج",
+    titleAr: "تعليمات التدبير المنزلي",
     titleEn: "Housekeeping Alert",
     textAr: `عزيزي الزميل/ {name}
 تذكير بموعد النظافة الدورية الأسبوعية لغرفة {room} غداً.
-يُرجى ترتيب المتعلقات الشخصية لتسهيل عمل فريق الهاوس كيبنج.
+يُرجى ترتيب المتعلقات الشخصية لتسهيل عمل فريق التدبير المنزلي.
 نتمنى لك إقامة طيبة!
 إدارة سكن {property}`,
     textEn: `Dear {name}

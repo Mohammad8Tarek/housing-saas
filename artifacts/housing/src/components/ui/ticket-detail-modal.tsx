@@ -95,7 +95,7 @@ const PRIORITY_AR: Record<string, string> = {
 
 const CATEGORIES_AR: Record<string, string> = {
   maintenance: "صيانة فنية",
-  housekeeping: "هاوس كيبنج",
+  housekeeping: "التدبير المنزلي",
   general: "عام",
 };
 

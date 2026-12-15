@@ -99,7 +99,7 @@ export function CrossPropertyConfirmDialog({
                   </p>
                   <p className="text-muted-foreground dark:text-amber-200/90 leading-relaxed">
                     {ar
-                      ? "سيقوم النظام تلقائياً بإنهاء إقامته السابقة (Check-out) وتحرير السرير هناك فور تأكيد التسكين، مع الحفاظ الكامل على كافة سجلات الغرف واللوج التاريخي 100% دون أي حذف."
+                      ? "سيقوم النظام تلقائياً بإنهاء إقامته السابقة (Check-out) وتحرير السرير هناك فور تأكيد التسكين، مع الحفاظ الكامل على كافة سجلات الغرف والسجل التاريخي 100% دون أي حذف."
                       : "System will automatically check out previous accommodation and release bed upon assignment, preserving 100% of historical room logs."}
                   </p>
                 </div>
@@ -155,7 +155,7 @@ export function CrossPropertyConfirmDialog({
                   </div>
                   <p className="text-[11px] text-muted-foreground mt-1.5 ms-6 leading-relaxed">
                     {ar
-                      ? "يتم نقل الموظف لهذا الفندق وأرشفة ملفه القديم لعدم تكرار اسمه في القوائم النشطة، مع بقاء كل سجلات الإقامة ولوج الغرف القديمة 100% دون مساس."
+                      ? "يتم نقل الموظف لهذا الفندق وأرشفة ملفه القديم لعدم تكرار اسمه في القوائم النشطة، مع بقاء كل سجلات الإقامة وسجل الغرف القديمة 100% دون مساس."
                       : "Permanently move employee, archiving old profile while fully preserving past room stay logs."}
                   </p>
                 </button>
@@ -187,7 +187,7 @@ export function CrossPropertyConfirmDialog({
                       </div>
                       <span className="text-xs font-bold text-foreground">
                         {ar
-                          ? "2. نقله وتسيب البروفايل موجود ونشط في الفندق القديم أيضاً"
+                          ? "2. نقله وتسيب الملف موجود ونشط في الفندق القديم أيضاً"
                           : "2. Keep Profile Active in Both Hotels"}
                       </span>
                     </div>
