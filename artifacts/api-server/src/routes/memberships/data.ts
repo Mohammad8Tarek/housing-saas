@@ -350,7 +350,7 @@ router.post(
         }
 
         if (row.memberNumber)
-          toUpdate.push({ memberNumber: row.memberNumber, row });
+          toUpdate.push({ line, memberNumber: row.memberNumber, row });
         else toCreate.push(row);
       }
 
