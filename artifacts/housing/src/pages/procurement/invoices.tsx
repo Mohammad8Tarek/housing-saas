@@ -19,17 +19,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { TableSkeleton } from "@/components/ui/page-states";
+import { EmptyState, TableShell } from "@/components/ui/data-table";
+import { PageHeader } from "@/components/ui/page-header";
+import { StatusChip } from "@/components/ui/status-chip";
 import { useLanguage } from "@/context/LanguageContext";
 import { usePermission } from "@/hooks/use-permission";
 import { formatDate } from "@/lib/date-utils";
-import {
-  apiGet,
-  apiSend,
-  money,
-  StatusBadge,
-  useActivePropertyId,
-} from "./shared";
+import { apiGet, apiSend, money, useActivePropertyId } from "./shared";
 
 type InvoiceRow = {
   id: number;
@@ -101,136 +97,138 @@ export default function SupplierInvoicesPage() {
 
   return (
     <div className="p-4 md:p-6 space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold">
-            {ar ? "فواتير الموردين" : "Supplier Invoices"}
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            {ar
-              ? "ما يستحقه كل مورد، وما تم دفعه، وكلها مرتبطة بأمر الشراء."
-              : "What each supplier is owed, what has been paid, linked to the order."}
-          </p>
-        </div>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() =>
-            queryClient.invalidateQueries({ queryKey: ["/api/procurement"] })
-          }
-        >
-          <RefreshCw className="h-4 w-4 me-2" />
-          {ar ? "تحديث" : "Refresh"}
-        </Button>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="relative">
-          <Search className="absolute start-3 top-2.5 h-4 w-4 text-muted-foreground" />
-          <Input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder={
-              ar ? "ابحث برقم الفاتورة أو المورد" : "Search invoice or supplier"
+      <PageHeader
+        breadcrumb={ar ? "سلسلة التوريد" : "Supply chain"}
+        title={ar ? "فواتير الموردين" : "Supplier Invoices"}
+        subtitle={
+          ar
+            ? "ما يستحقه كل مورد، وما تم دفعه، وكلها مرتبطة بأمر الشراء."
+            : "What each supplier is owed, what has been paid, linked to the order."
+        }
+        actions={
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() =>
+              queryClient.invalidateQueries({ queryKey: ["/api/procurement"] })
             }
-            className="ps-9 w-64"
-          />
-        </div>
-        <select
-          value={status}
-          onChange={(e) => setStatus(e.target.value)}
-          className="h-9 rounded-md border bg-background px-3 text-sm"
-        >
-          <option value="all">{ar ? "كل الحالات" : "All statuses"}</option>
-          <option value="recorded">{ar ? "مسجلة" : "Recorded"}</option>
-          <option value="partially_paid">
-            {ar ? "مدفوعة جزئياً" : "Part paid"}
-          </option>
-          <option value="paid">{ar ? "مدفوعة" : "Paid"}</option>
-        </select>
-      </div>
+          >
+            <RefreshCw className="h-4 w-4 me-2" />
+            {ar ? "تحديث" : "Refresh"}
+          </Button>
+        }
+      />
 
-      <div className="rounded-xl border bg-card overflow-hidden">
-        {invoices.isLoading ? (
-          <TableSkeleton rows={6} />
-        ) : rows.length === 0 ? (
-          <p className="p-6 text-sm text-muted-foreground">
-            {ar
-              ? "لا توجد فواتير. سجّل فاتورة من أمر شراء تم استلامه."
-              : "No invoices yet. Record one from a received order."}
-          </p>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm table-fixed">
-              <thead className="bg-muted/40 text-xs uppercase text-muted-foreground">
-                <tr>
-                  <th className="p-3 text-start w-36">
-                    {ar ? "الفاتورة" : "Invoice"}
-                  </th>
-                  <th className="p-3 text-start">
-                    {ar ? "المورد" : "Supplier"}
-                  </th>
-                  <th className="p-3 text-start w-28">
-                    {ar ? "الأمر" : "Order"}
-                  </th>
-                  <th className="p-3 text-start w-28">
-                    {ar ? "التاريخ" : "Date"}
-                  </th>
-                  <th className="p-3 text-end w-28">
-                    {ar ? "الإجمالي" : "Total"}
-                  </th>
-                  <th className="p-3 text-end w-28">
-                    {ar ? "المتبقي" : "Balance"}
-                  </th>
-                  <th className="p-3 text-start w-32">
-                    {ar ? "الحالة" : "Status"}
-                  </th>
-                  <th className="p-3 text-start w-32" />
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((row) => (
-                  <tr key={row.id} className="border-t hover:bg-muted/20">
-                    <td className="p-3 font-mono text-xs truncate">
-                      {row.invoiceNumber}
-                    </td>
-                    <td className="p-3 truncate">{row.supplierName}</td>
-                    <td className="p-3 font-mono text-xs">
-                      {row.orderNumber ?? "—"}
-                    </td>
-                    <td className="p-3 text-xs">
-                      {row.invoiceDate ? formatDate(row.invoiceDate) : "—"}
-                    </td>
-                    <td className="p-3 text-end tabular-nums">
-                      {money(row.totalAmount, row.currency)}
-                    </td>
-                    <td className="p-3 text-end tabular-nums">
-                      {money(balance(row), row.currency)}
-                    </td>
-                    <td className="p-3">
-                      <StatusBadge status={row.status} ar={ar} />
-                    </td>
-                    <td className="p-3">
-                      {canEdit && row.status !== "paid" && (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => {
-                            setAmount(String(balance(row)));
-                            setPayFor(row);
-                          }}
-                        >
-                          {ar ? "دفعة" : "Pay"}
-                        </Button>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+      <TableShell
+        toolbar={
+          <>
+            <div className="relative">
+              <Search className="absolute start-3 top-2.5 h-4 w-4 text-muted-foreground" />
+              <Input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder={
+                  ar
+                    ? "ابحث برقم الفاتورة أو المورد"
+                    : "Search invoice or supplier"
+                }
+                className="ps-9 w-64"
+              />
+            </div>
+            <select
+              value={status}
+              onChange={(e) => setStatus(e.target.value)}
+              className="h-9 rounded-md border border-border bg-card px-3 text-[12.5px] text-muted-foreground"
+            >
+              <option value="all">{ar ? "كل الحالات" : "All statuses"}</option>
+              <option value="recorded">{ar ? "مسجلة" : "Recorded"}</option>
+              <option value="partially_paid">
+                {ar ? "مدفوعة جزئياً" : "Part paid"}
+              </option>
+              <option value="paid">{ar ? "مدفوعة" : "Paid"}</option>
+            </select>
+            <span className="ms-auto text-[11.5px] text-muted-foreground">
+              {rows.length} {ar ? "سطر" : "rows"}
+            </span>
+          </>
+        }
+        loading={invoices.isLoading}
+        isEmpty={rows.length === 0}
+        skeletonRows={6}
+        empty={
+          <EmptyState
+            title={ar ? "لا توجد فواتير بعد" : "No invoices yet"}
+            description={
+              ar
+                ? "سجّل فاتورة من أمر شراء تم استلامه، فتظهر هنا بالمتبقي لكل مورد."
+                : "Record one from a received order and it appears here with the balance owed to each supplier."
+            }
+          />
+        }
+      >
+        <table className="w-full table-fixed text-[13px]">
+          <thead className="bg-muted/60 text-[10.5px] uppercase tracking-wide text-muted-foreground">
+            <tr>
+              <th className="p-3 text-start w-36">
+                {ar ? "الفاتورة" : "Invoice"}
+              </th>
+              <th className="p-3 text-start">{ar ? "المورد" : "Supplier"}</th>
+              <th className="p-3 text-start w-28">{ar ? "الأمر" : "Order"}</th>
+              <th className="p-3 text-start w-28">{ar ? "التاريخ" : "Date"}</th>
+              <th className="p-3 text-end w-28">{ar ? "الإجمالي" : "Total"}</th>
+              <th className="p-3 text-end w-28">
+                {ar ? "المتبقي" : "Balance"}
+              </th>
+              <th className="p-3 text-start w-32">
+                {ar ? "الحالة" : "Status"}
+              </th>
+              <th className="p-3 text-start w-32" />
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr
+                key={row.id}
+                className="border-t border-border/70 hover:bg-muted/40"
+              >
+                <td className="p-3 font-mono text-xs truncate">
+                  {row.invoiceNumber}
+                </td>
+                <td className="p-3 truncate">{row.supplierName}</td>
+                <td className="p-3 font-mono text-xs">
+                  {row.orderNumber ?? "—"}
+                </td>
+                <td className="p-3 text-xs">
+                  {row.invoiceDate ? formatDate(row.invoiceDate) : "—"}
+                </td>
+                <td className="p-3 text-end tabular-nums">
+                  {money(row.totalAmount, row.currency)}
+                </td>
+                <td className="p-3 text-end tabular-nums">
+                  {money(balance(row), row.currency)}
+                </td>
+                <td className="p-3">
+                  <StatusChip status={row.status} label={row.status} />
+                </td>
+                <td className="p-3">
+                  {canEdit && row.status !== "paid" && (
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        setAmount(String(balance(row)));
+                        setPayFor(row);
+                      }}
+                    >
+                      {ar ? "دفعة" : "Pay"}
+                    </Button>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </TableShell>
 
       <Dialog open={!!payFor} onOpenChange={(open) => !open && setPayFor(null)}>
         <DialogContent>
