@@ -398,9 +398,15 @@ export default function Login() {
         { icon: ShieldCheck, text: "دخول آمن وبياناتك محفوظة بخصوصية" },
       ]
     : [
-        { icon: Wrench, text: "Request maintenance and housekeeping, and track each step" },
+        {
+          icon: Wrench,
+          text: "Request maintenance and housekeeping, and track each step",
+        },
         { icon: Home, text: "Your room and guest passes in one place" },
-        { icon: ShieldCheck, text: "Secure sign-in, with your data kept private" },
+        {
+          icon: ShieldCheck,
+          text: "Secure sign-in, with your data kept private",
+        },
       ];
 
   return (
@@ -445,7 +451,11 @@ export default function Login() {
             <div>
               <span
                 className="block font-bold leading-none"
-                style={{ fontFamily: serif, fontSize: 40, letterSpacing: "-0.03em" }}
+                style={{
+                  fontFamily: serif,
+                  fontSize: 40,
+                  letterSpacing: "-0.03em",
+                }}
                 dir="ltr"
               >
                 Bed<span className="text-[#E0C070]">Ops</span>
@@ -516,7 +526,11 @@ export default function Login() {
           <div>
             <p
               className="font-bold leading-none text-[#0F2A44]"
-              style={{ fontFamily: serif, fontSize: 26, letterSpacing: "-0.03em" }}
+              style={{
+                fontFamily: serif,
+                fontSize: 26,
+                letterSpacing: "-0.03em",
+              }}
               dir="ltr"
             >
               Bed<span className="text-[#A98E4F]">Ops</span>
@@ -621,7 +635,9 @@ export default function Login() {
                     htmlFor="employeeId"
                     className="mb-2 block text-[13.5px] font-semibold text-[#2F3E4E]"
                   >
-                    {isRtl ? "كود الموظف / رقم البروفايل" : "Employee ID / Profile ID"}
+                    {isRtl
+                      ? "كود الموظف / رقم البروفايل"
+                      : "Employee ID / Profile ID"}
                   </label>
                   <div className="relative flex items-center">
                     <User className="pointer-events-none absolute start-3.5 h-4 w-4 text-[#97A3B0]" />
@@ -640,7 +656,11 @@ export default function Login() {
                         isRtl ? "مثال: EMP-001 أو 1024" : "e.g. EMP-001 or 1024"
                       }
                       className={fieldClass}
-                      style={{ paddingInlineStart: 40, paddingInlineEnd: 40, borderRadius: 10 }}
+                      style={{
+                        paddingInlineStart: 40,
+                        paddingInlineEnd: 40,
+                        borderRadius: 10,
+                      }}
                       required
                       disabled={isLoading}
                     />
@@ -683,9 +703,15 @@ export default function Login() {
                       type={showPassword ? "text" : "password"}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      placeholder={isRtl ? "أدخل كلمة المرور" : "Enter your password"}
+                      placeholder={
+                        isRtl ? "أدخل كلمة المرور" : "Enter your password"
+                      }
                       className={fieldClass}
-                      style={{ paddingInlineStart: 40, paddingInlineEnd: 44, borderRadius: 10 }}
+                      style={{
+                        paddingInlineStart: 40,
+                        paddingInlineEnd: 44,
+                        borderRadius: 10,
+                      }}
                       required
                       disabled={isLoading}
                     />
@@ -695,13 +721,21 @@ export default function Login() {
                       className="absolute end-2 flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[#7A8794] transition-colors hover:bg-[#F4F1EA] hover:text-[#0F2A44]"
                       title={
                         showPassword
-                          ? isRtl ? "إخفاء" : "Hide"
-                          : isRtl ? "إظهار" : "Show"
+                          ? isRtl
+                            ? "إخفاء"
+                            : "Hide"
+                          : isRtl
+                            ? "إظهار"
+                            : "Show"
                       }
                       aria-label={
                         showPassword
-                          ? isRtl ? "إخفاء كلمة المرور" : "Hide password"
-                          : isRtl ? "إظهار كلمة المرور" : "Show password"
+                          ? isRtl
+                            ? "إخفاء كلمة المرور"
+                            : "Hide password"
+                          : isRtl
+                            ? "إظهار كلمة المرور"
+                            : "Show password"
                       }
                     >
                       {showPassword ? (
@@ -728,10 +762,14 @@ export default function Login() {
                           : "border-[#C9C1B1] bg-white group-hover:border-[#0F2A44]"
                       }`}
                     >
-                      {rememberMe && <Check className="h-3 w-3 stroke-[3] text-white" />}
+                      {rememberMe && (
+                        <Check className="h-3 w-3 stroke-[3] text-white" />
+                      )}
                     </span>
                     <span className="text-[14px] font-medium text-[#55636F] transition-colors group-hover:text-[#0F2A44]">
-                      {isRtl ? "تذكرني على هذا الجهاز" : "Remember me on this device"}
+                      {isRtl
+                        ? "تذكرني على هذا الجهاز"
+                        : "Remember me on this device"}
                     </span>
                   </label>
 
@@ -756,7 +794,9 @@ export default function Login() {
                       </span>
                       <span className="flex items-center gap-1.5 text-[14px] font-medium text-[#55636F] group-hover:text-[#0F2A44]">
                         <Fingerprint className="h-4 w-4 text-[#A98E4F]" />
-                        {isRtl ? "تفعيل الدخول بالبصمة / Face ID" : "Enable Biometric / Face ID login"}
+                        {isRtl
+                          ? "تفعيل الدخول بالبصمة / Face ID"
+                          : "Enable Biometric / Face ID login"}
                       </span>
                     </label>
                   )}
@@ -771,7 +811,9 @@ export default function Login() {
                   {isLoading ? (
                     <>
                       <Loader2 className="h-5 w-5 animate-spin" />
-                      <span>{isRtl ? "جارٍ تسجيل الدخول..." : "Signing in..."}</span>
+                      <span>
+                        {isRtl ? "جارٍ تسجيل الدخول..." : "Signing in..."}
+                      </span>
                     </>
                   ) : (
                     <span>{isRtl ? "تسجيل الدخول" : "Sign in"}</span>
@@ -802,7 +844,9 @@ export default function Login() {
                         <Fingerprint className="h-4 w-4 text-[#A98E4F]" />
                       )}
                       <span>
-                        {isRtl ? "الدخول بالبصمة / Face ID" : "Sign in with biometrics"}
+                        {isRtl
+                          ? "الدخول بالبصمة / Face ID"
+                          : "Sign in with biometrics"}
                       </span>
                     </button>
                   </div>
@@ -817,7 +861,9 @@ export default function Login() {
                 >
                   <HelpCircle className="h-4 w-4 text-[#A98E4F]" />
                   <span>
-                    {isRtl ? "أول مرة تسجل دخول للبوابة؟" : "First time signing in?"}
+                    {isRtl
+                      ? "أول مرة تسجل دخول للبوابة؟"
+                      : "First time signing in?"}
                   </span>
                 </button>
                 {showDefaultPwHint && (
@@ -836,13 +882,14 @@ export default function Login() {
                 )}
               </div>
             </div>
-
           </div>
         </div>
 
         <footer className="px-5 pb-6 pt-2 text-center text-[12.5px] leading-[1.8] text-[#7B8793] sm:px-8">
           <p>
-            {isRtl ? "تواجه مشكلة؟ راسل الدعم: " : "Having trouble? Email support: "}
+            {isRtl
+              ? "تواجه مشكلة؟ راسل الدعم: "
+              : "Having trouble? Email support: "}
             <button
               type="button"
               onClick={() => handleSupportAction("access")}

@@ -1670,4 +1670,221 @@ We wish you a safe trip and a pleasant stay! ✨';`,
     name: "tenant.survey_item_responses.template_id_index",
     q: "CREATE INDEX IF NOT EXISTS idx_survey_item_responses_template ON survey_item_responses (template_id)",
   },
+
+  // === ERP · suppliers module (supplier master + cost-centre dimension) ===
+  // Idempotent like every tenant migration: safe to run on every boot, and it
+  // lands in every property schema including newly provisioned ones.
+  {
+    name: "tenant.erp.cost_centers",
+    q: `CREATE TABLE IF NOT EXISTS cost_centers (
+        id SERIAL PRIMARY KEY,
+        code TEXT NOT NULL,
+        name TEXT NOT NULL,
+        name_ar TEXT NOT NULL DEFAULT '',
+        status TEXT NOT NULL DEFAULT 'active',
+        notes TEXT NOT NULL DEFAULT '',
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE UNIQUE INDEX IF NOT EXISTS uq_cost_centers_code ON cost_centers (code);
+      CREATE INDEX IF NOT EXISTS idx_cost_centers_status ON cost_centers (status);`,
+  },
+  {
+    name: "tenant.erp.suppliers",
+    q: `CREATE TABLE IF NOT EXISTS suppliers (
+        id SERIAL PRIMARY KEY,
+        code TEXT NOT NULL,
+        name TEXT NOT NULL,
+        name_ar TEXT NOT NULL DEFAULT '',
+        category TEXT NOT NULL DEFAULT 'general',
+        contact_name TEXT NOT NULL DEFAULT '',
+        phone TEXT NOT NULL DEFAULT '',
+        email TEXT NOT NULL DEFAULT '',
+        address TEXT NOT NULL DEFAULT '',
+        tax_id TEXT NOT NULL DEFAULT '',
+        currency TEXT NOT NULL DEFAULT 'EGP',
+        payment_terms_days INTEGER NOT NULL DEFAULT 30,
+        cost_center_id INTEGER REFERENCES cost_centers(id) ON DELETE SET NULL,
+        status TEXT NOT NULL DEFAULT 'active',
+        notes TEXT NOT NULL DEFAULT '',
+        created_by_user_id INTEGER,
+        created_by_name TEXT NOT NULL DEFAULT '',
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE UNIQUE INDEX IF NOT EXISTS uq_suppliers_code ON suppliers (code);
+      CREATE INDEX IF NOT EXISTS idx_suppliers_status ON suppliers (status);
+      CREATE INDEX IF NOT EXISTS idx_suppliers_category ON suppliers (category);
+      CREATE INDEX IF NOT EXISTS idx_suppliers_cost_center ON suppliers (cost_center_id);`,
+  },
+
+  // === ERP · procurement module (request -> order -> receipt -> invoice -> payment) ===
+  {
+    name: "tenant.erp.purchase_requests",
+    q: `CREATE TABLE IF NOT EXISTS purchase_requests (
+        id SERIAL PRIMARY KEY,
+        request_number TEXT,
+        title TEXT NOT NULL,
+        department TEXT NOT NULL DEFAULT '',
+        cost_center_id INTEGER REFERENCES cost_centers(id) ON DELETE SET NULL,
+        status TEXT NOT NULL DEFAULT 'draft',
+        priority TEXT NOT NULL DEFAULT 'normal',
+        needed_by_date TEXT NOT NULL DEFAULT '',
+        currency TEXT NOT NULL DEFAULT 'EGP',
+        total_amount NUMERIC(12,2) NOT NULL DEFAULT 0,
+        notes TEXT NOT NULL DEFAULT '',
+        requested_by_user_id INTEGER,
+        requested_by_name TEXT NOT NULL DEFAULT '',
+        submitted_at TIMESTAMPTZ,
+        approved_at TIMESTAMPTZ,
+        approved_by_user_id INTEGER,
+        approved_by_name TEXT NOT NULL DEFAULT '',
+        rejected_at TIMESTAMPTZ,
+        rejected_by_user_id INTEGER,
+        rejected_by_name TEXT NOT NULL DEFAULT '',
+        rejection_reason TEXT NOT NULL DEFAULT '',
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE UNIQUE INDEX IF NOT EXISTS uq_purchase_requests_number ON purchase_requests (request_number);
+      CREATE INDEX IF NOT EXISTS idx_purchase_requests_status ON purchase_requests (status);
+      CREATE INDEX IF NOT EXISTS idx_purchase_requests_cost_center ON purchase_requests (cost_center_id);
+      CREATE INDEX IF NOT EXISTS idx_purchase_requests_created ON purchase_requests (created_at);`,
+  },
+  {
+    name: "tenant.erp.purchase_request_items",
+    q: `CREATE TABLE IF NOT EXISTS purchase_request_items (
+        id SERIAL PRIMARY KEY,
+        request_id INTEGER NOT NULL REFERENCES purchase_requests(id) ON DELETE CASCADE,
+        description TEXT NOT NULL,
+        unit TEXT NOT NULL DEFAULT 'pcs',
+        quantity NUMERIC(12,2) NOT NULL DEFAULT 1,
+        unit_price NUMERIC(12,2) NOT NULL DEFAULT 0,
+        line_total NUMERIC(12,2) NOT NULL DEFAULT 0,
+        notes TEXT NOT NULL DEFAULT '',
+        sort_order INTEGER NOT NULL DEFAULT 0
+      );
+      CREATE INDEX IF NOT EXISTS idx_purchase_request_items_request ON purchase_request_items (request_id);`,
+  },
+  {
+    name: "tenant.erp.purchase_orders",
+    q: `CREATE TABLE IF NOT EXISTS purchase_orders (
+        id SERIAL PRIMARY KEY,
+        order_number TEXT,
+        request_id INTEGER REFERENCES purchase_requests(id) ON DELETE SET NULL,
+        supplier_id INTEGER NOT NULL REFERENCES suppliers(id) ON DELETE RESTRICT,
+        cost_center_id INTEGER REFERENCES cost_centers(id) ON DELETE SET NULL,
+        status TEXT NOT NULL DEFAULT 'draft',
+        issue_date TEXT NOT NULL DEFAULT '',
+        expected_date TEXT NOT NULL DEFAULT '',
+        currency TEXT NOT NULL DEFAULT 'EGP',
+        subtotal NUMERIC(12,2) NOT NULL DEFAULT 0,
+        tax_amount NUMERIC(12,2) NOT NULL DEFAULT 0,
+        total_amount NUMERIC(12,2) NOT NULL DEFAULT 0,
+        received_amount NUMERIC(12,2) NOT NULL DEFAULT 0,
+        notes TEXT NOT NULL DEFAULT '',
+        created_by_user_id INTEGER,
+        created_by_name TEXT NOT NULL DEFAULT '',
+        issued_at TIMESTAMPTZ,
+        issued_by_user_id INTEGER,
+        issued_by_name TEXT NOT NULL DEFAULT '',
+        cancelled_at TIMESTAMPTZ,
+        cancelled_by_user_id INTEGER,
+        cancelled_by_name TEXT NOT NULL DEFAULT '',
+        cancel_reason TEXT NOT NULL DEFAULT '',
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE UNIQUE INDEX IF NOT EXISTS uq_purchase_orders_number ON purchase_orders (order_number);
+      CREATE INDEX IF NOT EXISTS idx_purchase_orders_status ON purchase_orders (status);
+      CREATE INDEX IF NOT EXISTS idx_purchase_orders_supplier ON purchase_orders (supplier_id);
+      CREATE INDEX IF NOT EXISTS idx_purchase_orders_request ON purchase_orders (request_id);
+      CREATE INDEX IF NOT EXISTS idx_purchase_orders_created ON purchase_orders (created_at);`,
+  },
+  {
+    name: "tenant.erp.purchase_order_items",
+    q: `CREATE TABLE IF NOT EXISTS purchase_order_items (
+        id SERIAL PRIMARY KEY,
+        order_id INTEGER NOT NULL REFERENCES purchase_orders(id) ON DELETE CASCADE,
+        request_item_id INTEGER REFERENCES purchase_request_items(id) ON DELETE SET NULL,
+        description TEXT NOT NULL,
+        unit TEXT NOT NULL DEFAULT 'pcs',
+        quantity NUMERIC(12,2) NOT NULL DEFAULT 1,
+        unit_price NUMERIC(12,2) NOT NULL DEFAULT 0,
+        line_total NUMERIC(12,2) NOT NULL DEFAULT 0,
+        received_quantity NUMERIC(12,2) NOT NULL DEFAULT 0,
+        sort_order INTEGER NOT NULL DEFAULT 0
+      );
+      CREATE INDEX IF NOT EXISTS idx_purchase_order_items_order ON purchase_order_items (order_id);
+      CREATE INDEX IF NOT EXISTS idx_purchase_order_items_request_item ON purchase_order_items (request_item_id);`,
+  },
+  {
+    name: "tenant.erp.goods_receipts",
+    q: `CREATE TABLE IF NOT EXISTS goods_receipts (
+        id SERIAL PRIMARY KEY,
+        receipt_number TEXT,
+        order_id INTEGER NOT NULL REFERENCES purchase_orders(id) ON DELETE CASCADE,
+        received_date TEXT NOT NULL DEFAULT '',
+        notes TEXT NOT NULL DEFAULT '',
+        status TEXT NOT NULL DEFAULT 'posted',
+        received_by_user_id INTEGER,
+        received_by_name TEXT NOT NULL DEFAULT '',
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE UNIQUE INDEX IF NOT EXISTS uq_goods_receipts_number ON goods_receipts (receipt_number);
+      CREATE INDEX IF NOT EXISTS idx_goods_receipts_order ON goods_receipts (order_id);`,
+  },
+  {
+    name: "tenant.erp.goods_receipt_items",
+    q: `CREATE TABLE IF NOT EXISTS goods_receipt_items (
+        id SERIAL PRIMARY KEY,
+        receipt_id INTEGER NOT NULL REFERENCES goods_receipts(id) ON DELETE CASCADE,
+        order_item_id INTEGER NOT NULL REFERENCES purchase_order_items(id) ON DELETE CASCADE,
+        quantity_received NUMERIC(12,2) NOT NULL DEFAULT 0,
+        condition TEXT NOT NULL DEFAULT 'good',
+        notes TEXT NOT NULL DEFAULT ''
+      );
+      CREATE INDEX IF NOT EXISTS idx_goods_receipt_items_receipt ON goods_receipt_items (receipt_id);
+      CREATE INDEX IF NOT EXISTS idx_goods_receipt_items_order_item ON goods_receipt_items (order_item_id);`,
+  },
+  {
+    name: "tenant.erp.supplier_invoices",
+    q: `CREATE TABLE IF NOT EXISTS supplier_invoices (
+        id SERIAL PRIMARY KEY,
+        invoice_number TEXT NOT NULL,
+        supplier_id INTEGER NOT NULL REFERENCES suppliers(id) ON DELETE RESTRICT,
+        order_id INTEGER REFERENCES purchase_orders(id) ON DELETE SET NULL,
+        invoice_date TEXT NOT NULL DEFAULT '',
+        due_date TEXT NOT NULL DEFAULT '',
+        currency TEXT NOT NULL DEFAULT 'EGP',
+        subtotal NUMERIC(12,2) NOT NULL DEFAULT 0,
+        tax_amount NUMERIC(12,2) NOT NULL DEFAULT 0,
+        total_amount NUMERIC(12,2) NOT NULL DEFAULT 0,
+        paid_amount NUMERIC(12,2) NOT NULL DEFAULT 0,
+        status TEXT NOT NULL DEFAULT 'recorded',
+        notes TEXT NOT NULL DEFAULT '',
+        created_by_user_id INTEGER,
+        created_by_name TEXT NOT NULL DEFAULT '',
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE INDEX IF NOT EXISTS idx_supplier_invoices_supplier ON supplier_invoices (supplier_id);
+      CREATE INDEX IF NOT EXISTS idx_supplier_invoices_order ON supplier_invoices (order_id);
+      CREATE INDEX IF NOT EXISTS idx_supplier_invoices_status ON supplier_invoices (status);`,
+  },
+  {
+    name: "tenant.erp.supplier_invoice_payments",
+    q: `CREATE TABLE IF NOT EXISTS supplier_invoice_payments (
+        id SERIAL PRIMARY KEY,
+        invoice_id INTEGER NOT NULL REFERENCES supplier_invoices(id) ON DELETE CASCADE,
+        amount NUMERIC(12,2) NOT NULL,
+        method TEXT NOT NULL DEFAULT 'bank_transfer',
+        reference TEXT NOT NULL DEFAULT '',
+        paid_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        notes TEXT NOT NULL DEFAULT '',
+        paid_by_user_id INTEGER,
+        paid_by_name TEXT NOT NULL DEFAULT ''
+      );
+      CREATE INDEX IF NOT EXISTS idx_supplier_invoice_payments_invoice ON supplier_invoice_payments (invoice_id);`,
+  },
 ];

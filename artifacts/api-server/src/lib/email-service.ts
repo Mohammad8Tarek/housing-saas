@@ -62,7 +62,9 @@ async function resolveIpv4(host: string): Promise<string> {
 export const MAILJET_API_HOST = "api.mailjet.com";
 
 function isMailjetApiHost(host?: string | null): boolean {
-  const h = String(host ?? "").trim().toLowerCase();
+  const h = String(host ?? "")
+    .trim()
+    .toLowerCase();
   return (
     h.replace(/^https?:\/\//, "").replace(/\/.*$/, "") === MAILJET_API_HOST
   );
@@ -96,7 +98,8 @@ function parseAddressList(value: unknown): ParsedAddress[] {
 function toMailjetAttachments(attachments: unknown) {
   if (!Array.isArray(attachments) || attachments.length === 0) return undefined;
   return attachments.map((a: any) => ({
-    ContentType: a?.contentType || a?.content_type || "application/octet-stream",
+    ContentType:
+      a?.contentType || a?.content_type || "application/octet-stream",
     Filename: a?.filename || "attachment",
     Base64Content:
       typeof a?.content === "string"
@@ -164,7 +167,9 @@ async function sendViaMailjetApi(
   });
   const text = await res.text();
   if (!res.ok) {
-    const err: any = new Error(`Mailjet API ${res.status}: ${text.slice(0, 300)}`);
+    const err: any = new Error(
+      `Mailjet API ${res.status}: ${text.slice(0, 300)}`,
+    );
     // 4xx means Mailjet understood us and said no (bad key, unverified sender,
     // rejected recipient). Retrying cannot fix that, and the retry budget would
     // outlive the UI's abort, so surface the real message immediately.

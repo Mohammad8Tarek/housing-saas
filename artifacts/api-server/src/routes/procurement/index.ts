@@ -1,0 +1,129 @@
+/**
+ * Procurement module — the buy side of BedOps.
+ *
+ * Mounted at /api/procurement. Everything is property-scoped: the request
+ * carries the property id (query, body or session) exactly like the rest of the
+ * app, and every query runs inside withTenant(), so the tables live in that
+ * property's own schema.
+ *
+ * The chain: request -> approval -> purchase order -> goods receipt -> invoice
+ * -> payment. /summary is the one place that reads across the chain.
+ */
+import {
+  Router,
+  type Request,
+  type Response,
+  type NextFunction,
+} from "express";
+import {
+  withTenant,
+  purchaseRequestsTable,
+  purchaseOrdersTable,
+  supplierInvoicesTable,
+  suppliersTable,
+} from "@workspace/db";
+import { count, sql } from "drizzle-orm";
+import { getTenantId } from "../../lib/request-utils.js";
+import { requirePermission } from "../../middlewares/permissions.js";
+import requestsRouter from "./requests.js";
+import ordersRouter from "./orders.js";
+import invoicesRouter from "./invoices.js";
+
+const router: Router = Router();
+
+// ─── Overview numbers ─────────────────────────────────────────────────────
+
+router.get(
+  "/summary",
+  requirePermission("procurement", "view"),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = getTenantId(req);
+      if (!propertyId) {
+        res
+          .status(400)
+          .json({ success: false, message: "propertyId required" });
+        return;
+      }
+
+      const summary = await withTenant(propertyId, async (tenantDb) => {
+        const [requests] = await tenantDb
+          .select({
+            pendingApprovals:
+              sql<number>`count(*) filter (where ${purchaseRequestsTable.status} = 'submitted')`.mapWith(
+                Number,
+              ),
+            approvedNotOrdered:
+              sql<number>`count(*) filter (where ${purchaseRequestsTable.status} = 'approved')`.mapWith(
+                Number,
+              ),
+            totalRequests: count(),
+          })
+          .from(purchaseRequestsTable);
+
+        const [orders] = await tenantDb
+          .select({
+            openOrders:
+              sql<number>`count(*) filter (where ${purchaseOrdersTable.status} in ('issued','partially_received'))`.mapWith(
+                Number,
+              ),
+            totalOrders: count(),
+            committedValue:
+              sql<number>`coalesce(sum(${purchaseOrdersTable.totalAmount}) filter (where ${purchaseOrdersTable.status} <> 'cancelled'), 0)`.mapWith(
+                Number,
+              ),
+            receivedValue:
+              sql<number>`coalesce(sum(${purchaseOrdersTable.receivedAmount}), 0)`.mapWith(
+                Number,
+              ),
+          })
+          .from(purchaseOrdersTable);
+
+        const [invoices] = await tenantDb
+          .select({
+            unpaidInvoices:
+              sql<number>`count(*) filter (where ${supplierInvoicesTable.status} in ('recorded','partially_paid'))`.mapWith(
+                Number,
+              ),
+            unpaidValue:
+              sql<number>`coalesce(sum(${supplierInvoicesTable.totalAmount} - ${supplierInvoicesTable.paidAmount}) filter (where ${supplierInvoicesTable.status} in ('recorded','partially_paid')), 0)`.mapWith(
+                Number,
+              ),
+            paidValue:
+              sql<number>`coalesce(sum(${supplierInvoicesTable.paidAmount}), 0)`.mapWith(
+                Number,
+              ),
+          })
+          .from(supplierInvoicesTable);
+
+        const [suppliers] = await tenantDb
+          .select({
+            activeSuppliers:
+              sql<number>`count(*) filter (where ${suppliersTable.status} = 'active')`.mapWith(
+                Number,
+              ),
+            totalSuppliers: count(),
+          })
+          .from(suppliersTable);
+
+        return {
+          requests,
+          orders,
+          invoices,
+          suppliers,
+          generatedAt: new Date().toISOString(),
+        };
+      });
+
+      res.json({ success: true, data: summary });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+router.use("/requests", requestsRouter);
+router.use("/orders", ordersRouter);
+router.use("/invoices", invoicesRouter);
+
+export default router;

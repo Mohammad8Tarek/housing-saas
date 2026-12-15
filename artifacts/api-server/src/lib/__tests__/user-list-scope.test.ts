@@ -1,5 +1,9 @@
 import { describe, it, expect } from "vitest";
-import { userListScope, canAccessOwnJob, canActOnUser } from "../user-access.js";
+import {
+  userListScope,
+  canAccessOwnJob,
+  canActOnUser,
+} from "../user-access.js";
 
 const manager = {
   id: 10,
@@ -27,7 +31,10 @@ describe("userListScope (GET /users)", () => {
 
   it("narrows a single-property user to the property they are working in", () => {
     expect(
-      userListScope(manager, { sessionPropertyId: 1, hasGlobalPropertiesView: false }),
+      userListScope(manager, {
+        sessionPropertyId: 1,
+        hasGlobalPropertiesView: false,
+      }),
     ).toEqual({ all: false, ids: [1] });
   });
 
@@ -43,7 +50,10 @@ describe("userListScope (GET /users)", () => {
 
   it("honours an explicitly requested property the actor belongs to", () => {
     expect(
-      userListScope(multiHotel, { requestedPropertyId: 2, sessionPropertyId: 1 }),
+      userListScope(multiHotel, {
+        requestedPropertyId: 2,
+        sessionPropertyId: 1,
+      }),
     ).toEqual({ all: false, ids: [2] });
   });
 
@@ -92,12 +102,20 @@ describe("canAccessOwnJob (GET /jobs/:id/status|download)", () => {
 describe("canActOnUser gates the permission-history endpoint", () => {
   it("refuses a user from another hotel", () => {
     expect(
-      canActOnUser({ id: 10, propertyIds: [1] }, { id: 20, propertyId: 3 }, "view"),
+      canActOnUser(
+        { id: 10, propertyIds: [1] },
+        { id: 20, propertyId: 3 },
+        "view",
+      ),
     ).toBe(false);
   });
   it("allows a user who shares a property", () => {
     expect(
-      canActOnUser({ id: 10, propertyIds: [1] }, { id: 20, propertyId: 1 }, "view"),
+      canActOnUser(
+        { id: 10, propertyIds: [1] },
+        { id: 20, propertyId: 1 },
+        "view",
+      ),
     ).toBe(true);
   });
 });

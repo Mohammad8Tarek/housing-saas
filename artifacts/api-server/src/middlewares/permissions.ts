@@ -30,6 +30,8 @@ export const PERMISSION_MODULES = [
   "portal_notifications",
   "gate",
   "front_office",
+  "suppliers",
+  "procurement",
 ] as const;
 
 export const PERMISSION_ACTIONS = [
@@ -61,6 +63,7 @@ export const PERMISSION_ACTIONS = [
   "manage_email",
   "config",
   "close_day",
+  "receive",
 ] as const;
 
 export type PermissionModule = (typeof PERMISSION_MODULES)[number];
@@ -69,6 +72,16 @@ export type PermissionAction = (typeof PERMISSION_ACTIONS)[number];
 export const MODULE_ACTIONS: Record<PermissionModule, PermissionAction[]> = {
   dashboard: ["view"],
   front_office: ["view", "create", "edit", "delete", "close_day"],
+  suppliers: ["view", "create", "edit", "delete", "export"],
+  procurement: [
+    "view",
+    "create",
+    "edit",
+    "delete",
+    "approve",
+    "receive",
+    "export",
+  ],
   housing: ["view", "create", "edit", "delete", "export"],
   housekeeping: ["view", "create", "edit", "assign", "delete", "export"],
   profiles: [

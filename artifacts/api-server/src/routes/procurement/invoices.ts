@@ -1,0 +1,373 @@
+/**
+ * Procurement — supplier invoices and payments.
+ *
+ * The invoice closes the loop: it may only be recorded against an order that has
+ * been received, and only for the value that has actually arrived (pro-rated tax
+ * included). Payments are separate rows, so an invoice can be part paid, and the
+ * balance is always computed from what was recorded rather than typed in.
+ *
+ * This is the deliberately thin end of the slice: no tax engine, no three-way
+ * match report, no general ledger posting. What it does keep is the link
+ * invoice -> order -> request -> cost centre, so the later accounting work has
+ * something correct to stand on.
+ */
+import {
+  Router,
+  type Request,
+  type Response,
+  type NextFunction,
+} from "express";
+import {
+  withTenant,
+  supplierInvoicesTable,
+  supplierInvoicePaymentsTable,
+  purchaseOrdersTable,
+  purchaseOrderItemsTable,
+  suppliersTable,
+} from "@workspace/db";
+import { and, count, desc, eq, ilike, or, type SQL } from "drizzle-orm";
+import { getTenantId } from "../../lib/request-utils.js";
+import { requirePermission } from "../../middlewares/permissions.js";
+import { validate } from "../../middlewares/validate.js";
+import { IdParams } from "../../validation/common.js";
+import {
+  CreateSupplierInvoiceBody,
+  CreateSupplierInvoicePaymentBody,
+  ListProcurementQuery,
+} from "../../validation/schemas.js";
+import { logActivity } from "../../lib/activity-logger.js";
+import { actorOf, money, num, today } from "./shared.js";
+
+const router: Router = Router();
+
+function requireProperty(req: Request, res: Response): number | null {
+  const propertyId = getTenantId(req);
+  if (!propertyId) {
+    res.status(400).json({ success: false, message: "propertyId required" });
+    return null;
+  }
+  return propertyId;
+}
+
+// ─── List invoices ────────────────────────────────────────────────────────
+
+router.get(
+  "/",
+  requirePermission("procurement", "view"),
+  validate({ query: ListProcurementQuery }),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+
+      const page = Math.max(1, Number(req.query.page) || 1);
+      const limit = Math.min(200, Math.max(1, Number(req.query.limit) || 20));
+      const offset = (page - 1) * limit;
+      const status = String(req.query.status ?? "").trim();
+      const search = String(req.query.search ?? "").trim();
+
+      const { data, total } = await withTenant(propertyId, async (tenantDb) => {
+        const conditions: SQL[] = [];
+        if (status && status !== "all")
+          conditions.push(eq(supplierInvoicesTable.status, status));
+        if (search) {
+          const term = `%${search}%`;
+          conditions.push(
+            or(
+              ilike(supplierInvoicesTable.invoiceNumber, term),
+              ilike(suppliersTable.name, term),
+              ilike(suppliersTable.nameAr, term),
+            ) as SQL,
+          );
+        }
+        const whereClause = conditions.length ? and(...conditions) : undefined;
+
+        const [countRow] = await tenantDb
+          .select({ val: count() })
+          .from(supplierInvoicesTable)
+          .leftJoin(
+            suppliersTable,
+            eq(supplierInvoicesTable.supplierId, suppliersTable.id),
+          )
+          .where(whereClause);
+
+        const rows = await tenantDb
+          .select({
+            id: supplierInvoicesTable.id,
+            invoiceNumber: supplierInvoicesTable.invoiceNumber,
+            supplierId: supplierInvoicesTable.supplierId,
+            supplierName: suppliersTable.name,
+            orderId: supplierInvoicesTable.orderId,
+            orderNumber: purchaseOrdersTable.orderNumber,
+            invoiceDate: supplierInvoicesTable.invoiceDate,
+            dueDate: supplierInvoicesTable.dueDate,
+            currency: supplierInvoicesTable.currency,
+            subtotal: supplierInvoicesTable.subtotal,
+            taxAmount: supplierInvoicesTable.taxAmount,
+            totalAmount: supplierInvoicesTable.totalAmount,
+            paidAmount: supplierInvoicesTable.paidAmount,
+            status: supplierInvoicesTable.status,
+            createdAt: supplierInvoicesTable.createdAt,
+          })
+          .from(supplierInvoicesTable)
+          .leftJoin(
+            suppliersTable,
+            eq(supplierInvoicesTable.supplierId, suppliersTable.id),
+          )
+          .leftJoin(
+            purchaseOrdersTable,
+            eq(supplierInvoicesTable.orderId, purchaseOrdersTable.id),
+          )
+          .where(whereClause)
+          .orderBy(desc(supplierInvoicesTable.id))
+          .limit(limit)
+          .offset(offset);
+
+        return { data: rows, total: Number(countRow?.val ?? 0) };
+      });
+
+      res.json({
+        success: true,
+        data,
+        pagination: {
+          page,
+          limit,
+          total,
+          totalPages: Math.max(1, Math.ceil(total / limit)),
+        },
+      });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+// ─── Record an invoice ────────────────────────────────────────────────────
+
+router.post(
+  "/",
+  requirePermission("procurement", "create"),
+  validate({ body: CreateSupplierInvoiceBody }),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+      const body = req.body as Record<string, any>;
+      const actor = actorOf(req);
+
+      const result = await withTenant(propertyId, async (tenantDb) => {
+        let supplierId = Number(body.supplierId ?? 0);
+        let order: typeof purchaseOrdersTable.$inferSelect | undefined;
+
+        if (body.orderId) {
+          const [found] = await tenantDb
+            .select()
+            .from(purchaseOrdersTable)
+            .where(eq(purchaseOrdersTable.id, Number(body.orderId)));
+          if (!found) return { error: "no_order" as const };
+          order = found;
+          supplierId = found.supplierId;
+
+          if (
+            found.status !== "partially_received" &&
+            found.status !== "received"
+          ) {
+            return { error: "not_received" as const };
+          }
+        }
+
+        const [supplier] = await tenantDb
+          .select()
+          .from(suppliersTable)
+          .where(eq(suppliersTable.id, supplierId));
+        if (!supplier) return { error: "no_supplier" as const };
+
+        const subtotal = num(body.subtotal);
+        const taxAmount = num(body.taxAmount ?? 0);
+        const total = Math.round((subtotal + taxAmount) * 100) / 100;
+
+        if (total <= 0) return { error: "bad_total" as const };
+
+        if (order) {
+          const items = await tenantDb
+            .select()
+            .from(purchaseOrderItemsTable)
+            .where(eq(purchaseOrderItemsTable.orderId, order.id));
+          const receivedValue = items.reduce(
+            (acc, item) =>
+              acc + num(item.receivedQuantity) * num(item.unitPrice),
+            0,
+          );
+          const orderSubtotal = num(order.subtotal);
+          const taxShare =
+            orderSubtotal > 0
+              ? (num(order.taxAmount) * receivedValue) / orderSubtotal
+              : 0;
+
+          const existing = await tenantDb
+            .select({ totalAmount: supplierInvoicesTable.totalAmount })
+            .from(supplierInvoicesTable)
+            .where(eq(supplierInvoicesTable.orderId, order.id));
+          const invoicedSoFar = existing.reduce(
+            (acc, row) => acc + num(row.totalAmount),
+            0,
+          );
+
+          const allowed = receivedValue + taxShare - invoicedSoFar;
+          if (total - allowed > 0.01) {
+            return { error: "over_invoice" as const, allowed };
+          }
+        }
+
+        const [invoice] = await tenantDb
+          .insert(supplierInvoicesTable)
+          .values({
+            invoiceNumber: String(body.invoiceNumber).trim(),
+            supplierId,
+            orderId: order ? order.id : null,
+            invoiceDate: body.invoiceDate || today(),
+            dueDate: body.dueDate ?? "",
+            currency: body.currency ?? order?.currency ?? supplier.currency,
+            subtotal: money(subtotal),
+            taxAmount: money(taxAmount),
+            totalAmount: money(total),
+            paidAmount: money(0),
+            status: "recorded",
+            notes: body.notes ?? "",
+            createdByUserId: actor.userId,
+            createdByName: actor.name,
+          })
+          .returning();
+
+        return { invoice };
+      });
+
+      if ("error" in result) {
+        const map = {
+          no_order: [404, "Purchase order not found"],
+          not_received: [
+            409,
+            "Record the goods receipt before the supplier invoice",
+          ],
+          no_supplier: [400, "Choose a supplier"],
+          bad_total: [400, "The invoice total must be greater than zero"],
+          over_invoice: [
+            409,
+            "The invoice is more than the value received on this order",
+          ],
+        } as const;
+        const [status, message] = map[result.error as keyof typeof map];
+        res.status(status).json({ success: false, message });
+        return;
+      }
+
+      await logActivity({
+        req,
+        propertyId,
+        username: actor.name,
+        userId: actor.userId,
+        action: `Recorded supplier invoice ${result.invoice.invoiceNumber}`,
+        module: "procurement",
+        entityType: "supplier_invoice",
+        entityId: result.invoice.id,
+      });
+
+      res.status(201).json({ success: true, data: result.invoice });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+// ─── Record a payment against an invoice ──────────────────────────────────
+
+router.post(
+  "/:id/payments",
+  requirePermission("procurement", "edit"),
+  validate({ params: IdParams, body: CreateSupplierInvoicePaymentBody }),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+      const id = Number(req.params.id);
+      const body = req.body as Record<string, any>;
+      const actor = actorOf(req);
+      const amount = num(body.amount);
+
+      const result = await withTenant(propertyId, async (tenantDb) => {
+        const [invoice] = await tenantDb
+          .select()
+          .from(supplierInvoicesTable)
+          .where(eq(supplierInvoicesTable.id, id));
+        if (!invoice) return { error: "not_found" as const };
+        if (invoice.status === "void") return { error: "bad_status" as const };
+        if (amount <= 0) return { error: "bad_amount" as const };
+
+        const paid = num(invoice.paidAmount);
+        const total = num(invoice.totalAmount);
+        if (paid + amount - total > 0.01)
+          return { error: "over_payment" as const };
+
+        const [payment] = await tenantDb
+          .insert(supplierInvoicePaymentsTable)
+          .values({
+            invoiceId: id,
+            amount: money(amount),
+            method: body.method ?? "bank_transfer",
+            reference: body.reference ?? "",
+            notes: body.notes ?? "",
+            paidByUserId: actor.userId,
+            paidByName: actor.name,
+          })
+          .returning();
+
+        const newPaid = Math.round((paid + amount) * 100) / 100;
+        const [updated] = await tenantDb
+          .update(supplierInvoicesTable)
+          .set({
+            paidAmount: money(newPaid),
+            status:
+              newPaid + 0.01 >= total
+                ? "paid"
+                : newPaid > 0
+                  ? "partially_paid"
+                  : "recorded",
+            updatedAt: new Date(),
+          })
+          .where(eq(supplierInvoicesTable.id, id))
+          .returning();
+
+        return { payment, invoice: updated };
+      });
+
+      if ("error" in result) {
+        const map = {
+          not_found: [404, "Invoice not found"],
+          bad_status: [409, "A void invoice cannot be paid"],
+          bad_amount: [400, "The payment amount must be greater than zero"],
+          over_payment: [409, "The payment is more than the invoice balance"],
+        } as const;
+        const [status, message] = map[result.error as keyof typeof map];
+        res.status(status).json({ success: false, message });
+        return;
+      }
+
+      await logActivity({
+        req,
+        propertyId,
+        username: actor.name,
+        userId: actor.userId,
+        action: `Recorded payment ${money(amount)} on invoice ${result.invoice.invoiceNumber}`,
+        module: "procurement",
+        entityType: "supplier_invoice",
+        entityId: id,
+      });
+
+      res.status(201).json({ success: true, data: result });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+export default router;

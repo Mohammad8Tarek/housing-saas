@@ -131,7 +131,11 @@ describe("csrfProtection", () => {
   });
 
   it("does not block routes that authenticate outside the session", () => {
-    for (const path of ["/public/room-request", "/hr-sync/receive", "/gate/device/event"]) {
+    for (const path of [
+      "/public/room-request",
+      "/hr-sync/receive",
+      "/gate/device/event",
+    ]) {
       const call = run({ path, session: signedIn });
       expect(call.nexted).toBe(true);
     }

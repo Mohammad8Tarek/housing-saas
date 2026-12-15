@@ -150,32 +150,32 @@ export function MaintenanceServicesSection({
         )}
         {!isError &&
           CATEGORIES.map((cat) => {
-          const rows = services.filter((s) => s.category === cat.id);
-          if (rows.length === 0) return null;
-          return (
-            <div key={cat.id} className="space-y-2">
-              <h3 className="text-sm font-semibold">
-                {ar ? cat.ar : cat.en}{" "}
-                <Badge variant="outline" className="ms-1">
-                  {rows.filter((r) => r.active).length}
-                </Badge>
-              </h3>
-              <div className="rounded-lg border divide-y">
-                {rows.map((s) => (
-                  <ServiceRow
-                    key={s.id}
-                    s={s}
-                    ar={ar}
-                    canEdit={canEdit}
-                    onSave={(changes) =>
-                      update.mutate({ id: s.id, ...changes })
-                    }
-                  />
-                ))}
+            const rows = services.filter((s) => s.category === cat.id);
+            if (rows.length === 0) return null;
+            return (
+              <div key={cat.id} className="space-y-2">
+                <h3 className="text-sm font-semibold">
+                  {ar ? cat.ar : cat.en}{" "}
+                  <Badge variant="outline" className="ms-1">
+                    {rows.filter((r) => r.active).length}
+                  </Badge>
+                </h3>
+                <div className="rounded-lg border divide-y">
+                  {rows.map((s) => (
+                    <ServiceRow
+                      key={s.id}
+                      s={s}
+                      ar={ar}
+                      canEdit={canEdit}
+                      onSave={(changes) =>
+                        update.mutate({ id: s.id, ...changes })
+                      }
+                    />
+                  ))}
+                </div>
               </div>
-            </div>
-          );
-        })}
+            );
+          })}
 
         <PermissionGate
           anyPermission={[

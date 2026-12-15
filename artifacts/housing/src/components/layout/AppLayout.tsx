@@ -50,6 +50,8 @@ import {
   CheckCheck,
   Laptop,
   QrCode,
+  Truck,
+  ShoppingCart,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLogout, useGetSettings } from "@workspace/api-client-react";
@@ -98,6 +100,11 @@ const NAV_SECTIONS: { id: NavSectionId; labelEn: string; labelAr: string }[] = [
     labelEn: "Housekeeping & Tickets",
     labelAr: "النظافة والصيانة",
   },
+  {
+    id: "supply",
+    labelEn: "Supply Chain",
+    labelAr: "المشتريات والموردين",
+  },
   { id: "insights", labelEn: "Reports & Audit", labelAr: "التقارير والسجلات" },
   { id: "admin", labelEn: "Administration", labelAr: "الإدارة والنظام" },
 ];
@@ -107,6 +114,7 @@ type NavSectionId =
   | "frontOffice"
   | "accommodation"
   | "service"
+  | "supply"
   | "insights"
   | "admin";
 
@@ -561,6 +569,42 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       permissionModule: "gate",
     },
 
+    {
+      section: "supply",
+      label: ar ? "الموردين" : "Suppliers",
+      icon: Truck,
+      permissionModule: "suppliers",
+      subItems: [
+        {
+          href: "/suppliers",
+          label: ar ? "دليل الموردين" : "Supplier Directory",
+        },
+        {
+          href: "/suppliers/cost-centers",
+          label: ar ? "مراكز التكلفة" : "Cost Centres",
+        },
+      ],
+    },
+    {
+      section: "supply",
+      label: ar ? "المشتريات" : "Procurement",
+      icon: ShoppingCart,
+      permissionModule: "procurement",
+      subItems: [
+        {
+          href: "/procurement/requests",
+          label: ar ? "طلبات الشراء" : "Purchase Requests",
+        },
+        {
+          href: "/procurement/orders",
+          label: ar ? "أوامر الشراء" : "Purchase Orders",
+        },
+        {
+          href: "/procurement/invoices",
+          label: ar ? "فواتير الموردين" : "Supplier Invoices",
+        },
+      ],
+    },
     {
       section: "admin",
       href: "/users",

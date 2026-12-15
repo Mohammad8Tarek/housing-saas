@@ -328,82 +328,85 @@ export function auditLogMiddleware(
       // Defer one tick so a logActivity() call made after res.json() is seen,
       // then skip the generic duplicate instead of writing the action twice.
       setImmediate(() => {
-      try {
-        if ((req as any).__activityLogged) return;
-        const authUser = (req as any).authUser;
-        const session = req.session as any;
-        const portal = session?.portal;
-        const userId =
-          authUser?.id ?? portal?.profileDbId ?? session?.userId ?? undefined;
-        const username =
-          authUser?.username ??
-          (portal ? `الموظف: ${portal.fullName}` : session?.username) ??
-          "system";
-        const userRole =
-          (authUser?.roles && authUser.roles[0]) ??
-          (portal ? "portal_employee" : session?.userRole) ??
-          undefined;
-        const propertyId =
-          extractPropertyId(req, body) ?? portal?.propertyId ?? null;
+        try {
+          if ((req as any).__activityLogged) return;
+          const authUser = (req as any).authUser;
+          const session = req.session as any;
+          const portal = session?.portal;
+          const userId =
+            authUser?.id ?? portal?.profileDbId ?? session?.userId ?? undefined;
+          const username =
+            authUser?.username ??
+            (portal ? `الموظف: ${portal.fullName}` : session?.username) ??
+            "system";
+          const userRole =
+            (authUser?.roles && authUser.roles[0]) ??
+            (portal ? "portal_employee" : session?.userRole) ??
+            undefined;
+          const propertyId =
+            extractPropertyId(req, body) ?? portal?.propertyId ?? null;
 
-        const analysis = analyzeMutation(
-          req.method,
-          req.originalUrl || req.path,
-          req.body,
-          body,
-          req.params,
-        );
+          const analysis = analyzeMutation(
+            req.method,
+            req.originalUrl || req.path,
+            req.body,
+            body,
+            req.params,
+          );
 
-        const sanitizedReqBody = sanitize(req.body);
-        const sanitizedResBody = sanitize(body);
+          const sanitizedReqBody = sanitize(req.body);
+          const sanitizedResBody = sanitize(body);
 
-        const roomNum =
-          body?.roomNumber ||
-          body?.room?.roomNumber ||
-          body?.newRoom?.roomNumber ||
-          req.body?.roomNumber ||
-          req.body?.toRoomNumber ||
-          undefined;
+          const roomNum =
+            body?.roomNumber ||
+            body?.room?.roomNumber ||
+            body?.newRoom?.roomNumber ||
+            req.body?.roomNumber ||
+            req.body?.toRoomNumber ||
+            undefined;
 
-        const detailsObj: Record<string, any> = {
-          summary: analysis.summary,
-          ...(roomNum ? { roomNumber: roomNum } : {}),
-          method: req.method,
-          endpoint: req.originalUrl || req.url,
-          params: req.params,
-          query: req.query,
-          requestPayload: sanitizedReqBody,
-          responsePayload: sanitizedResBody,
-          changedFields:
-            req.body && typeof req.body === "object"
-              ? Object.keys(req.body)
-              : [],
-        };
+          const detailsObj: Record<string, any> = {
+            summary: analysis.summary,
+            ...(roomNum ? { roomNumber: roomNum } : {}),
+            method: req.method,
+            endpoint: req.originalUrl || req.url,
+            params: req.params,
+            query: req.query,
+            requestPayload: sanitizedReqBody,
+            responsePayload: sanitizedResBody,
+            changedFields:
+              req.body && typeof req.body === "object"
+                ? Object.keys(req.body)
+                : [],
+          };
 
-        logActivity({
-          req,
-          propertyId,
-          username,
-          userId,
-          userRole,
-          action: analysis.action,
-          actionType: analysis.actionType,
-          module: analysis.module,
-          entityType: analysis.entityType,
-          entityId: analysis.entityId,
-          details: detailsObj,
-          severity:
-            analysis.actionType === "DELETE"
-              ? "warning"
-              : analysis.actionType === "PERMISSIONS_CHANGE"
+          logActivity({
+            req,
+            propertyId,
+            username,
+            userId,
+            userRole,
+            action: analysis.action,
+            actionType: analysis.actionType,
+            module: analysis.module,
+            entityType: analysis.entityType,
+            entityId: analysis.entityId,
+            details: detailsObj,
+            severity:
+              analysis.actionType === "DELETE"
                 ? "warning"
-                : "info",
-        }).catch((err) => {
-          console.error("[auditLogMiddleware] Error logging activity:", err);
-        });
-      } catch (err) {
-        console.error("[auditLogMiddleware] Failed to process audit log:", err);
-      }
+                : analysis.actionType === "PERMISSIONS_CHANGE"
+                  ? "warning"
+                  : "info",
+          }).catch((err) => {
+            console.error("[auditLogMiddleware] Error logging activity:", err);
+          });
+        } catch (err) {
+          console.error(
+            "[auditLogMiddleware] Failed to process audit log:",
+            err,
+          );
+        }
       });
     }
     return originalJson(body);
