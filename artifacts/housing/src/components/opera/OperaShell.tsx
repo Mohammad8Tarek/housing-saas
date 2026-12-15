@@ -30,7 +30,7 @@ export function Breadcrumb({ items }: { items: Crumb[] }) {
   return (
     <nav
       aria-label="breadcrumb"
-      className="flex flex-wrap items-center gap-1 text-xs text-muted-foreground"
+      className="flex flex-wrap items-center gap-1 text-[11px] text-muted-foreground"
     >
       {items.map((c, i) => (
         <span key={`${c.label}-${i}`} className="flex items-center gap-1">
@@ -67,7 +67,9 @@ export function TitleBar({
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-bold">{title}</h1>
+        <h1 className="truncate text-[22px] font-semibold tracking-tight text-foreground">
+          {title}
+        </h1>
         <div className="flex items-center gap-2">
           {helpText && (
             <Button
@@ -137,12 +139,12 @@ export function SearchPanel({
   headerExtra?: ReactNode;
 }) {
   return (
-    <Card className="overflow-hidden">
-      <div className="flex items-center justify-between bg-slate-800 px-4 py-2 text-white dark:bg-slate-700">
+    <Card className="overflow-hidden rounded-xl border-border">
+      <div className="flex items-center justify-between bg-navy px-4 py-2 text-[#F3F4F6]">
         <button
           type="button"
           onClick={onToggle}
-          className="flex items-center gap-2 text-sm font-semibold"
+          className="flex items-center gap-2 text-[12.5px] font-semibold tracking-wide"
           aria-expanded={!collapsed}
         >
           {collapsed ? (
@@ -190,7 +192,7 @@ export function ChipsBar({
   onSearch: () => void;
 }) {
   return (
-    <Card>
+    <Card className="rounded-xl border-border">
       <CardContent className="flex flex-wrap items-center gap-2 p-3">
         {chips.map((c) => (
           <span
@@ -229,7 +231,7 @@ export function Field({
 }) {
   return (
     <label className="block">
-      <span className="text-[11px] text-muted-foreground">
+      <span className="text-[11px] font-medium text-muted-foreground">
         {required && <span className="text-destructive">* </span>}
         {label}
       </span>
