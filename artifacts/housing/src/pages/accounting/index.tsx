@@ -1,0 +1,626 @@
+/**
+ * Accounting · Journal entries and reports.
+ *
+ * The screen shows what the ledger says: the entries of a period, whether each
+ * one is still a draft, and the two reports a hotel asks for first - the trial
+ * balance and the profit and loss. A new entry is written with its lines on the
+ * same screen, and the running difference between debits and credits is shown
+ * while typing, because an entry that does not balance cannot be posted.
+ */
+import { useMemo, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  BadgeCheck,
+  BookOpen,
+  Plus,
+  RotateCcw,
+  Scale,
+  TrendingUp,
+} from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { EmptyState, TableShell } from "@/components/ui/data-table";
+import { PageHeader } from "@/components/ui/page-header";
+import { KpiCard } from "@/components/ui/kpi-card";
+import { StatusChip } from "@/components/ui/status-chip";
+import { useLanguage } from "@/context/LanguageContext";
+import { usePermission } from "@/hooks/use-permission";
+import {
+  ACCOUNT_TYPES,
+  ENTRY_STATUS,
+  SOURCE_TYPES,
+  apiGet,
+  apiSend,
+  money,
+  useActivePropertyId,
+  type Account,
+  type Entry,
+} from "./shared";
+
+type Summary = {
+  accounts: { total: number; postable: number };
+  entries: { drafts: number; posted: number; postedThisMonth: number };
+  byType: Record<string, number>;
+  balanced: boolean;
+};
+
+type LineDraft = {
+  accountId: string;
+  debit: string;
+  credit: string;
+  description: string;
+};
+
+const emptyLine: LineDraft = {
+  accountId: "",
+  debit: "",
+  credit: "",
+  description: "",
+};
+
+export default function AccountingEntriesPage() {
+  const { language } = useLanguage();
+  const ar = language === "ar";
+  const propertyId = useActivePropertyId();
+  const queryClient = useQueryClient();
+  const { can } = usePermission();
+
+  const [period, setPeriod] = useState(new Date().toISOString().slice(0, 7));
+  const [tab, setTab] = useState<"entries" | "trial" | "pnl">("entries");
+  const [open, setOpen] = useState(false);
+  const [entryDate, setEntryDate] = useState(
+    new Date().toISOString().slice(0, 10),
+  );
+  const [descriptionAr, setDescriptionAr] = useState("");
+  const [lines, setLines] = useState<LineDraft[]>([
+    { ...emptyLine },
+    { ...emptyLine },
+  ]);
+
+  const summaryQuery = useQuery({
+    queryKey: ["accounting", "summary", propertyId],
+    queryFn: () =>
+      apiGet<{ success: boolean; data: Summary }>(
+        "/api/accounting/summary",
+        propertyId,
+      ),
+    enabled: Boolean(propertyId),
+  });
+
+  const accountsQuery = useQuery({
+    queryKey: ["accounting", "accounts", propertyId],
+    queryFn: () =>
+      apiGet<{ success: boolean; data: Account[] }>(
+        "/api/accounting/accounts",
+        propertyId,
+      ),
+    enabled: Boolean(propertyId),
+  });
+
+  const entriesQuery = useQuery({
+    queryKey: ["accounting", "entries", propertyId, period],
+    queryFn: () =>
+      apiGet<{ success: boolean; data: Entry[] }>(
+        `/api/accounting/entries?period=${period}`,
+        propertyId,
+      ),
+    enabled: Boolean(propertyId),
+  });
+
+  const trialQuery = useQuery({
+    queryKey: ["accounting", "trial", propertyId, period],
+    queryFn: () =>
+      apiGet<{
+        success: boolean;
+        data: {
+          rows: {
+            accountId: number;
+            code: string;
+            nameAr: string;
+            accountType: string;
+            debit: number;
+            credit: number;
+          }[];
+          totals: { debit: number; credit: number; balanced: boolean };
+        };
+      }>(`/api/accounting/trial-balance?period=${period}`, propertyId),
+    enabled: Boolean(propertyId) && tab === "trial",
+  });
+
+  const pnlQuery = useQuery({
+    queryKey: ["accounting", "pnl", propertyId, period],
+    queryFn: () =>
+      apiGet<{
+        success: boolean;
+        data: {
+          rows: {
+            accountId: number;
+            code: string;
+            nameAr: string;
+            accountType: string;
+            debit: number;
+            credit: number;
+          }[];
+          totals: { revenue: number; expense: number; net: number };
+        };
+      }>(`/api/accounting/income-statement?period=${period}`, propertyId),
+    enabled: Boolean(propertyId) && tab === "pnl",
+  });
+
+  const summary = summaryQuery.data?.data;
+  const accounts = accountsQuery.data?.data ?? [];
+  const postable = accounts.filter((a) => a.isPostable);
+  const entries = entriesQuery.data?.data ?? [];
+
+  const difference = useMemo(() => {
+    const debit = lines.reduce(
+      (sum, l) => sum + Math.round(Number(l.debit || 0) * 100),
+      0,
+    );
+    const credit = lines.reduce(
+      (sum, l) => sum + Math.round(Number(l.credit || 0) * 100),
+      0,
+    );
+    return (debit - credit) / 100;
+  }, [lines]);
+
+  const createMutation = useMutation({
+    mutationFn: () =>
+      apiSend(
+        "/api/accounting/entries",
+        "POST",
+        {
+          entryDate,
+          descriptionAr,
+          sourceType: "manual",
+          lines: lines
+            .filter((l) => l.accountId && (l.debit || l.credit))
+            .map((l) => ({
+              accountId: Number(l.accountId),
+              debit: l.debit || "0",
+              credit: l.credit || "0",
+              description: l.description,
+            })),
+        },
+        propertyId,
+      ),
+    onSuccess: () => {
+      toast.success(ar ? "تم إنشاء القيد" : "Entry created");
+      setOpen(false);
+      setLines([{ ...emptyLine }, { ...emptyLine }]);
+      setDescriptionAr("");
+      queryClient.invalidateQueries({ queryKey: ["accounting"] });
+    },
+    onError: (err: Error) => toast.error(err.message),
+  });
+
+  const postMutation = useMutation({
+    mutationFn: (id: number) =>
+      apiSend(`/api/accounting/entries/${id}/post`, "POST", {}, propertyId),
+    onSuccess: () => {
+      toast.success(ar ? "تم ترحيل القيد" : "Entry posted");
+      queryClient.invalidateQueries({ queryKey: ["accounting"] });
+    },
+    onError: (err: Error) => toast.error(err.message),
+  });
+
+  const reverseMutation = useMutation({
+    mutationFn: (id: number) =>
+      apiSend(`/api/accounting/entries/${id}/reverse`, "POST", {}, propertyId),
+    onSuccess: () => {
+      toast.success(ar ? "تم إنشاء القيد العكسي" : "Reversing entry created");
+      queryClient.invalidateQueries({ queryKey: ["accounting"] });
+    },
+    onError: (err: Error) => toast.error(err.message),
+  });
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title={ar ? "الحسابات" : "Accounting"}
+        subtitle={
+          ar
+            ? "القيود اليومية وميزان المراجعة وقائمة الأرباح والخسائر."
+            : "Journal entries, trial balance and profit and loss."
+        }
+        actions={
+          <div className="flex items-center gap-2">
+            <Input
+              type="month"
+              value={period}
+              onChange={(e) => setPeriod(e.target.value)}
+              className="w-40"
+            />
+            {can("accounting", "create") && (
+              <Button size="sm" onClick={() => setOpen(true)}>
+                <Plus className="me-2 h-4 w-4" />
+                {ar ? "قيد جديد" : "New entry"}
+              </Button>
+            )}
+          </div>
+        }
+      />
+
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <KpiCard
+          label={ar ? "الحسابات" : "Accounts"}
+          value={String(summary?.accounts.total ?? 0)}
+          icon={BookOpen}
+        />
+        <KpiCard
+          label={ar ? "مسودات" : "Drafts"}
+          value={String(summary?.entries.drafts ?? 0)}
+          icon={Scale}
+        />
+        <KpiCard
+          label={ar ? "مُرحَّل هذا الشهر" : "Posted this month"}
+          value={String(summary?.entries.postedThisMonth ?? 0)}
+          icon={BadgeCheck}
+        />
+        <KpiCard
+          label={ar ? "صافي الربح" : "Net"}
+          value={money(
+            (summary?.byType.revenue ?? 0) - (summary?.byType.expense ?? 0),
+          )}
+          icon={TrendingUp}
+          tone={summary?.balanced ? "default" : "alert"}
+        />
+      </div>
+
+      <div className="flex gap-2">
+        {(
+          [
+            ["entries", ar ? "القيود" : "Entries"],
+            ["trial", ar ? "ميزان المراجعة" : "Trial balance"],
+            ["pnl", ar ? "الأرباح والخسائر" : "Profit & loss"],
+          ] as const
+        ).map(([key, label]) => (
+          <Button
+            key={key}
+            size="sm"
+            variant={tab === key ? "default" : "outline"}
+            onClick={() => setTab(key)}
+          >
+            {label}
+          </Button>
+        ))}
+      </div>
+
+      {tab === "entries" && (
+        <TableShell
+          loading={entriesQuery.isLoading}
+          isEmpty={entries.length === 0}
+          empty={
+            <EmptyState
+              title={
+                ar ? "لا توجد قيود في هذا الشهر" : "No entries in this month"
+              }
+              description={
+                ar
+                  ? "أنشئ قيداً يدوياً، أو انتظر قيود المطعم والمشتريات والرواتب."
+                  : "Create a manual entry, or wait for the restaurant, procurement and payroll postings."
+              }
+            />
+          }
+        >
+          <table className="w-full text-[13px]">
+            <thead className="bg-muted/60 text-[10.5px] uppercase tracking-wide text-muted-foreground">
+              <tr>
+                <th className="p-3 text-start w-36">
+                  {ar ? "رقم القيد" : "Entry no."}
+                </th>
+                <th className="p-3 text-start w-28">
+                  {ar ? "التاريخ" : "Date"}
+                </th>
+                <th className="p-3 text-start">
+                  {ar ? "البيان" : "Description"}
+                </th>
+                <th className="p-3 text-start w-28">
+                  {ar ? "المصدر" : "Source"}
+                </th>
+                <th className="p-3 text-start w-28">{ar ? "مدين" : "Debit"}</th>
+                <th className="p-3 text-start w-28">
+                  {ar ? "دائن" : "Credit"}
+                </th>
+                <th className="p-3 text-start w-24">
+                  {ar ? "الحالة" : "Status"}
+                </th>
+                <th className="p-3 text-end w-40" />
+              </tr>
+            </thead>
+            <tbody>
+              {entries.map((entry) => (
+                <tr
+                  key={entry.id}
+                  className="border-t border-border hover:bg-muted/40"
+                >
+                  <td className="p-3 font-mono text-[12px]">{entry.entryNo}</td>
+                  <td className="p-3 tabular-nums">{entry.entryDate}</td>
+                  <td className="p-3">
+                    {ar
+                      ? entry.descriptionAr
+                      : entry.descriptionEn || entry.descriptionAr}
+                  </td>
+                  <td className="p-3 text-sm">
+                    {ar
+                      ? (SOURCE_TYPES[entry.sourceType]?.ar ?? entry.sourceType)
+                      : (SOURCE_TYPES[entry.sourceType]?.en ??
+                        entry.sourceType)}
+                  </td>
+                  <td className="p-3 tabular-nums">
+                    {money(entry.totalDebit)}
+                  </td>
+                  <td className="p-3 tabular-nums">
+                    {money(entry.totalCredit)}
+                  </td>
+                  <td className="p-3">
+                    <StatusChip
+                      status={entry.status}
+                      label={
+                        ar
+                          ? (ENTRY_STATUS[entry.status]?.ar ?? entry.status)
+                          : (ENTRY_STATUS[entry.status]?.en ?? entry.status)
+                      }
+                    />
+                  </td>
+                  <td className="p-3 text-end">
+                    <div className="flex justify-end gap-1">
+                      {can("accounting", "approve") &&
+                        entry.status === "draft" && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => postMutation.mutate(entry.id)}
+                          >
+                            {ar ? "ترحيل" : "Post"}
+                          </Button>
+                        )}
+                      {can("accounting", "approve") &&
+                        entry.status === "posted" && (
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => reverseMutation.mutate(entry.id)}
+                          >
+                            <RotateCcw className="me-1 h-4 w-4" />
+                            {ar ? "عكس" : "Reverse"}
+                          </Button>
+                        )}
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </TableShell>
+      )}
+
+      {tab === "trial" && (
+        <TableShell
+          loading={trialQuery.isLoading}
+          isEmpty={(trialQuery.data?.data.rows ?? []).length === 0}
+        >
+          <table className="w-full text-[13px]">
+            <thead className="bg-muted/60 text-[10.5px] uppercase tracking-wide text-muted-foreground">
+              <tr>
+                <th className="p-3 text-start w-24">{ar ? "الكود" : "Code"}</th>
+                <th className="p-3 text-start">{ar ? "الحساب" : "Account"}</th>
+                <th className="p-3 text-start w-32">{ar ? "النوع" : "Type"}</th>
+                <th className="p-3 text-start w-32">{ar ? "مدين" : "Debit"}</th>
+                <th className="p-3 text-start w-32">
+                  {ar ? "دائن" : "Credit"}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {(trialQuery.data?.data.rows ?? []).map((row) => (
+                <tr key={row.accountId} className="border-t border-border">
+                  <td className="p-3 font-mono text-[12px]">{row.code}</td>
+                  <td className="p-3">{row.nameAr}</td>
+                  <td className="p-3 text-sm">
+                    {ar
+                      ? (ACCOUNT_TYPES[row.accountType]?.ar ?? row.accountType)
+                      : (ACCOUNT_TYPES[row.accountType]?.en ?? row.accountType)}
+                  </td>
+                  <td className="p-3 tabular-nums">{money(row.debit)}</td>
+                  <td className="p-3 tabular-nums">{money(row.credit)}</td>
+                </tr>
+              ))}
+              <tr className="border-t border-border bg-muted/40 font-medium">
+                <td className="p-3" colSpan={3}>
+                  {ar ? "الإجمالي" : "Total"}
+                </td>
+                <td className="p-3 tabular-nums">
+                  {money(trialQuery.data?.data.totals.debit ?? 0)}
+                </td>
+                <td className="p-3 tabular-nums">
+                  {money(trialQuery.data?.data.totals.credit ?? 0)}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </TableShell>
+      )}
+
+      {tab === "pnl" && (
+        <TableShell
+          loading={pnlQuery.isLoading}
+          isEmpty={(pnlQuery.data?.data.rows ?? []).length === 0}
+        >
+          <table className="w-full text-[13px]">
+            <thead className="bg-muted/60 text-[10.5px] uppercase tracking-wide text-muted-foreground">
+              <tr>
+                <th className="p-3 text-start w-24">{ar ? "الكود" : "Code"}</th>
+                <th className="p-3 text-start">{ar ? "الحساب" : "Account"}</th>
+                <th className="p-3 text-start w-32">{ar ? "النوع" : "Type"}</th>
+                <th className="p-3 text-start w-32">
+                  {ar ? "المبلغ" : "Amount"}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {(pnlQuery.data?.data.rows ?? []).map((row) => {
+                const amount =
+                  row.accountType === "revenue"
+                    ? row.credit - row.debit
+                    : row.debit - row.credit;
+                return (
+                  <tr key={row.accountId} className="border-t border-border">
+                    <td className="p-3 font-mono text-[12px]">{row.code}</td>
+                    <td className="p-3">{row.nameAr}</td>
+                    <td className="p-3 text-sm">
+                      {ar
+                        ? (ACCOUNT_TYPES[row.accountType]?.ar ??
+                          row.accountType)
+                        : (ACCOUNT_TYPES[row.accountType]?.en ??
+                          row.accountType)}
+                    </td>
+                    <td className="p-3 tabular-nums">{money(amount)}</td>
+                  </tr>
+                );
+              })}
+              <tr className="border-t border-border bg-muted/40 font-medium">
+                <td className="p-3" colSpan={3}>
+                  {ar ? "صافي الربح" : "Net"}
+                </td>
+                <td className="p-3 tabular-nums">
+                  {money(pnlQuery.data?.data.totals.net ?? 0)}
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </TableShell>
+      )}
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="max-w-3xl">
+          <DialogHeader>
+            <DialogTitle>{ar ? "قيد جديد" : "New journal entry"}</DialogTitle>
+          </DialogHeader>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <Label>{ar ? "التاريخ" : "Date"}</Label>
+              <Input
+                type="date"
+                value={entryDate}
+                onChange={(e) => setEntryDate(e.target.value)}
+              />
+            </div>
+            <div>
+              <Label>{ar ? "البيان" : "Description"}</Label>
+              <Input
+                value={descriptionAr}
+                onChange={(e) => setDescriptionAr(e.target.value)}
+              />
+            </div>
+          </div>
+          <div className="mt-3 space-y-2">
+            {lines.map((line, index) => (
+              <div key={index} className="grid grid-cols-12 gap-2">
+                <select
+                  value={line.accountId}
+                  onChange={(e) =>
+                    setLines(
+                      lines.map((l, i) =>
+                        i === index ? { ...l, accountId: e.target.value } : l,
+                      ),
+                    )
+                  }
+                  className="col-span-5 h-9 rounded-md border border-input bg-background px-2 text-sm"
+                >
+                  <option value="">
+                    {ar ? "اختر الحساب" : "Select account"}
+                  </option>
+                  {postable.map((account) => (
+                    <option key={account.id} value={String(account.id)}>
+                      {account.code} ·{" "}
+                      {ar ? account.nameAr : account.nameEn || account.nameAr}
+                    </option>
+                  ))}
+                </select>
+                <Input
+                  className="col-span-3"
+                  type="number"
+                  placeholder={ar ? "مدين" : "Debit"}
+                  value={line.debit}
+                  onChange={(e) =>
+                    setLines(
+                      lines.map((l, i) =>
+                        i === index
+                          ? { ...l, debit: e.target.value, credit: "" }
+                          : l,
+                      ),
+                    )
+                  }
+                />
+                <Input
+                  className="col-span-3"
+                  type="number"
+                  placeholder={ar ? "دائن" : "Credit"}
+                  value={line.credit}
+                  onChange={(e) =>
+                    setLines(
+                      lines.map((l, i) =>
+                        i === index
+                          ? { ...l, credit: e.target.value, debit: "" }
+                          : l,
+                      ),
+                    )
+                  }
+                />
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="col-span-1"
+                  onClick={() => setLines(lines.filter((_, i) => i !== index))}
+                >
+                  ×
+                </Button>
+              </div>
+            ))}
+            <div className="flex items-center justify-between">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setLines([...lines, { ...emptyLine }])}
+              >
+                <Plus className="me-1 h-4 w-4" />
+                {ar ? "سطر" : "Line"}
+              </Button>
+              <span
+                className={
+                  Math.abs(difference) < 0.01
+                    ? "text-sm text-status-approved-text"
+                    : "text-sm text-destructive"
+                }
+              >
+                {ar ? "الفرق" : "Difference"}: {money(difference)}
+              </span>
+            </div>
+          </div>
+          <div className="flex justify-end gap-2 pt-2">
+            <Button variant="ghost" onClick={() => setOpen(false)}>
+              {ar ? "إلغاء" : "Cancel"}
+            </Button>
+            <Button
+              onClick={() => createMutation.mutate()}
+              disabled={
+                createMutation.isPending || Math.abs(difference) >= 0.01
+              }
+            >
+              {ar ? "حفظ كمسودة" : "Save as draft"}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}

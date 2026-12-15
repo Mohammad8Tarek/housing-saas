@@ -2406,4 +2406,73 @@ We wish you a safe trip and a pleasant stay! ✨';`,
       CREATE UNIQUE INDEX IF NOT EXISTS uq_hr_payroll_line ON hr_payroll_lines (run_id, employee_id);
       CREATE INDEX IF NOT EXISTS idx_hr_payroll_lines_run ON hr_payroll_lines (run_id);`,
   },
+  {
+    // Accounting: the general ledger. Accounts carry a type and a normal
+    // balance; an entry is a draft until it is posted, and only a balanced one
+    // may post; a posted entry is corrected by a reversing entry rather than an
+    // edit, so the ledger keeps its history.
+    name: "tenant.accounting.ledger",
+    q: `
+      CREATE TABLE IF NOT EXISTS gl_accounts (
+        id SERIAL PRIMARY KEY,
+        code TEXT NOT NULL,
+        name_ar TEXT NOT NULL,
+        name_en TEXT NOT NULL DEFAULT '',
+        account_type TEXT NOT NULL,
+        parent_id INTEGER,
+        is_postable BOOLEAN NOT NULL DEFAULT TRUE,
+        normal_balance TEXT NOT NULL DEFAULT 'debit',
+        cost_center TEXT NOT NULL DEFAULT '',
+        description_ar TEXT NOT NULL DEFAULT '',
+        description_en TEXT NOT NULL DEFAULT '',
+        is_active BOOLEAN NOT NULL DEFAULT TRUE,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE UNIQUE INDEX IF NOT EXISTS uq_gl_accounts_code ON gl_accounts (code);
+      CREATE INDEX IF NOT EXISTS idx_gl_accounts_type ON gl_accounts (account_type);
+      CREATE INDEX IF NOT EXISTS idx_gl_accounts_parent ON gl_accounts (parent_id);
+      CREATE INDEX IF NOT EXISTS idx_gl_accounts_active ON gl_accounts (is_active);
+
+      CREATE TABLE IF NOT EXISTS gl_entries (
+        id SERIAL PRIMARY KEY,
+        entry_no TEXT NOT NULL,
+        entry_date DATE NOT NULL,
+        period TEXT NOT NULL,
+        description_ar TEXT NOT NULL DEFAULT '',
+        description_en TEXT NOT NULL DEFAULT '',
+        source_type TEXT NOT NULL DEFAULT 'manual',
+        source_id INTEGER,
+        status TEXT NOT NULL DEFAULT 'draft',
+        total_debit NUMERIC(14,2) NOT NULL DEFAULT 0,
+        total_credit NUMERIC(14,2) NOT NULL DEFAULT 0,
+        posted_by TEXT NOT NULL DEFAULT '',
+        posted_at TIMESTAMPTZ,
+        reversed_by_entry_id INTEGER,
+        reverses_entry_id INTEGER,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE UNIQUE INDEX IF NOT EXISTS uq_gl_entries_no ON gl_entries (entry_no);
+      CREATE INDEX IF NOT EXISTS idx_gl_entries_period ON gl_entries (period);
+      CREATE INDEX IF NOT EXISTS idx_gl_entries_date ON gl_entries (entry_date);
+      CREATE INDEX IF NOT EXISTS idx_gl_entries_status ON gl_entries (status);
+      CREATE INDEX IF NOT EXISTS idx_gl_entries_source ON gl_entries (source_type, source_id);
+
+      CREATE TABLE IF NOT EXISTS gl_lines (
+        id SERIAL PRIMARY KEY,
+        entry_id INTEGER NOT NULL REFERENCES gl_entries(id) ON DELETE CASCADE,
+        account_id INTEGER NOT NULL REFERENCES gl_accounts(id) ON DELETE RESTRICT,
+        account_code TEXT NOT NULL DEFAULT '',
+        account_name_ar TEXT NOT NULL DEFAULT '',
+        cost_center TEXT NOT NULL DEFAULT '',
+        description TEXT NOT NULL DEFAULT '',
+        debit NUMERIC(14,2) NOT NULL DEFAULT 0,
+        credit NUMERIC(14,2) NOT NULL DEFAULT 0,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE INDEX IF NOT EXISTS idx_gl_lines_entry ON gl_lines (entry_id);
+      CREATE INDEX IF NOT EXISTS idx_gl_lines_account ON gl_lines (account_id);
+      CREATE INDEX IF NOT EXISTS idx_gl_lines_cost_center ON gl_lines (cost_center);`,
+  },
 ];
