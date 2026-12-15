@@ -1,0 +1,518 @@
+/**
+ * HR · import and export.
+ *
+ * The employee sheet is the module's own shape: Arabic headers, an employee code
+ * as the identity that decides create-or-update, and the department by its
+ * Arabic name so the person filling the file does not need to know database ids.
+ *
+ * Import is two steps. The first call parses and validates every row and returns
+ * a plan - how many will be created, how many updated, and every rejected row
+ * with its line number, column and reason. Nothing is written. The second call,
+ * with dryRun false, writes exactly the rows the plan accepted. A file with a bad
+ * row is never half-imported.
+ */
+import {
+  Router,
+  type Request,
+  type Response,
+  type NextFunction,
+} from "express";
+import {
+  withTenant,
+  hrEmployeesTable,
+  hrDepartmentsTable,
+} from "@workspace/db";
+import { eq } from "drizzle-orm";
+import { getTenantId } from "../../lib/request-utils.js";
+import { requirePermission } from "../../middlewares/permissions.js";
+import { logActivity } from "../../lib/activity-logger.js";
+import { actorOf } from "../procurement/shared.js";
+import {
+  csvTemplate,
+  issue,
+  missingColumns,
+  parseCsv,
+  toCsv,
+  type CsvColumn,
+  type ImportIssue,
+} from "../../lib/csv.js";
+
+const router: Router = Router();
+
+function requireProperty(req: Request, res: Response): number | null {
+  const propertyId = getTenantId(req);
+  if (!propertyId) {
+    res.status(400).json({ success: false, message: "propertyId required" });
+    return null;
+  }
+  return propertyId;
+}
+
+type EmployeeRow = {
+  code: string;
+  fullNameAr: string;
+  fullNameEn: string;
+  nationalId: string;
+  phone: string;
+  email: string;
+  departmentNameAr: string;
+  jobTitleAr: string;
+  employmentType: string;
+  hireDate: string;
+  baseSalary: string;
+  housingAllowance: string;
+  transportAllowance: string;
+  status: string;
+  notes: string;
+};
+
+const COLUMNS: CsvColumn<EmployeeRow>[] = [
+  {
+    key: "code",
+    headerAr: "كود الموظف",
+    headerEn: "Employee code",
+    value: (r) => r.code,
+  },
+  {
+    key: "fullNameAr",
+    headerAr: "الاسم بالعربية",
+    headerEn: "Name (Arabic)",
+    value: (r) => r.fullNameAr,
+  },
+  {
+    key: "fullNameEn",
+    headerAr: "الاسم بالإنجليزية",
+    headerEn: "Name (English)",
+    value: (r) => r.fullNameEn,
+  },
+  {
+    key: "nationalId",
+    headerAr: "الرقم القومي",
+    headerEn: "National ID",
+    value: (r) => r.nationalId,
+  },
+  {
+    key: "phone",
+    headerAr: "الهاتف",
+    headerEn: "Phone",
+    value: (r) => r.phone,
+  },
+  {
+    key: "email",
+    headerAr: "البريد",
+    headerEn: "Email",
+    value: (r) => r.email,
+  },
+  {
+    key: "departmentNameAr",
+    headerAr: "الإدارة",
+    headerEn: "Department",
+    value: (r) => r.departmentNameAr,
+  },
+  {
+    key: "jobTitleAr",
+    headerAr: "المسمى الوظيفي",
+    headerEn: "Job title",
+    value: (r) => r.jobTitleAr,
+  },
+  {
+    key: "employmentType",
+    headerAr: "نوع التعيين",
+    headerEn: "Employment type",
+    value: (r) => r.employmentType,
+  },
+  {
+    key: "hireDate",
+    headerAr: "تاريخ التعيين",
+    headerEn: "Hire date",
+    value: (r) => r.hireDate,
+  },
+  {
+    key: "baseSalary",
+    headerAr: "الراتب الأساسي",
+    headerEn: "Base salary",
+    value: (r) => r.baseSalary,
+  },
+  {
+    key: "housingAllowance",
+    headerAr: "بدل السكن",
+    headerEn: "Housing allowance",
+    value: (r) => r.housingAllowance,
+  },
+  {
+    key: "transportAllowance",
+    headerAr: "بدل الانتقال",
+    headerEn: "Transport allowance",
+    value: (r) => r.transportAllowance,
+  },
+  {
+    key: "status",
+    headerAr: "الحالة",
+    headerEn: "Status",
+    value: (r) => r.status,
+  },
+  {
+    key: "notes",
+    headerAr: "ملاحظات",
+    headerEn: "Notes",
+    value: (r) => r.notes,
+  },
+];
+
+const TYPE_BY_AR: Record<string, string> = {
+  "دوام كامل": "full_time",
+  "دوام جزئي": "part_time",
+  بعقد: "contract",
+  موسمي: "seasonal",
+};
+
+const TYPE_TO_AR: Record<string, string> = {
+  full_time: "دوام كامل",
+  part_time: "دوام جزئي",
+  contract: "بعقد",
+  seasonal: "موسمي",
+};
+
+const STATUS_BY_AR: Record<string, string> = {
+  نشط: "active",
+  "في إجازة": "on_leave",
+  موقوف: "suspended",
+  "منتهي الخدمة": "terminated",
+};
+
+const STATUS_TO_AR: Record<string, string> = {
+  active: "نشط",
+  on_leave: "في إجازة",
+  suspended: "موقوف",
+  terminated: "منتهي الخدمة",
+};
+
+const isDate = (value: string): boolean =>
+  /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+  !Number.isNaN(new Date(`${value}T00:00:00Z`).getTime());
+
+const money = (value: string): string => {
+  const n = Number(value.replace(/,/g, ""));
+  return Number.isFinite(n) && n >= 0 ? n.toFixed(2) : "0.00";
+};
+
+// ─── Export ───────────────────────────────────────────────────────────────
+
+router.get(
+  "/employees/export.csv",
+  requirePermission("hr", "export"),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+
+      const status = String(req.query.status ?? "all");
+
+      const rows = await withTenant(propertyId, async (tenantDb) => {
+        return tenantDb
+          .select({
+            code: hrEmployeesTable.code,
+            fullNameAr: hrEmployeesTable.fullNameAr,
+            fullNameEn: hrEmployeesTable.fullNameEn,
+            nationalId: hrEmployeesTable.nationalId,
+            phone: hrEmployeesTable.phone,
+            email: hrEmployeesTable.email,
+            departmentNameAr: hrDepartmentsTable.nameAr,
+            jobTitleAr: hrEmployeesTable.jobTitleAr,
+            employmentType: hrEmployeesTable.employmentType,
+            hireDate: hrEmployeesTable.hireDate,
+            baseSalary: hrEmployeesTable.baseSalary,
+            housingAllowance: hrEmployeesTable.housingAllowance,
+            transportAllowance: hrEmployeesTable.transportAllowance,
+            status: hrEmployeesTable.status,
+            notes: hrEmployeesTable.notes,
+          })
+          .from(hrEmployeesTable)
+          .leftJoin(
+            hrDepartmentsTable,
+            eq(hrEmployeesTable.departmentId, hrDepartmentsTable.id),
+          )
+          .where(
+            status === "all" ? undefined : eq(hrEmployeesTable.status, status),
+          )
+          .orderBy(hrEmployeesTable.code);
+      });
+
+      const body = toCsv(
+        rows.map((r) => ({
+          code: r.code,
+          fullNameAr: r.fullNameAr,
+          fullNameEn: r.fullNameEn,
+          nationalId: r.nationalId,
+          phone: r.phone,
+          email: r.email,
+          departmentNameAr: r.departmentNameAr ?? "",
+          jobTitleAr: r.jobTitleAr,
+          employmentType: TYPE_TO_AR[r.employmentType] ?? r.employmentType,
+          hireDate: String(r.hireDate),
+          baseSalary: r.baseSalary,
+          housingAllowance: r.housingAllowance,
+          transportAllowance: r.transportAllowance,
+          status: STATUS_TO_AR[r.status] ?? r.status,
+          notes: r.notes,
+        })),
+        COLUMNS,
+      );
+
+      res
+        .type("text/csv; charset=utf-8")
+        .attachment(`employees-${new Date().toISOString().slice(0, 10)}.csv`)
+        .send(body);
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+router.get(
+  "/employees/template.csv",
+  requirePermission("hr", "view"),
+  (_req: Request, res: Response): void => {
+    const body = csvTemplate(COLUMNS, {
+      code: "EMP-001",
+      fullNameAr: "محمد أحمد",
+      fullNameEn: "Mohamed Ahmed",
+      nationalId: "29001011234567",
+      phone: "01000000000",
+      email: "employee@example.com",
+      departmentNameAr: "التدبير المنزلي",
+      jobTitleAr: "عامل نظافة",
+      employmentType: "دوام كامل",
+      hireDate: new Date().toISOString().slice(0, 10),
+      baseSalary: "6000",
+      housingAllowance: "500",
+      transportAllowance: "300",
+      status: "نشط",
+      notes: "سطر مثال — امسحه قبل الرفع",
+    });
+    res
+      .type("text/csv; charset=utf-8")
+      .attachment("employees-template.csv")
+      .send(body);
+  },
+);
+
+// ─── Import ───────────────────────────────────────────────────────────────
+
+router.post(
+  "/employees/import",
+  requirePermission("hr", "create"),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+
+      const body = req.body as { csv?: string; dryRun?: boolean };
+      if (!body.csv || typeof body.csv !== "string") {
+        res.status(400).json({ success: false, message: "csv is required" });
+        return;
+      }
+      const dryRun = body.dryRun !== false;
+
+      const parsed = parseCsv(body.csv);
+      const missing = missingColumns(parsed.headers, [
+        { key: "code", headerAr: "كود الموظف" },
+        { key: "fullNameAr", headerAr: "الاسم بالعربية" },
+        { key: "hireDate", headerAr: "تاريخ التعيين" },
+      ]);
+      if (missing.length > 0) {
+        res.status(400).json({
+          success: false,
+          message: "missing columns",
+          data: {
+            missingColumns: missing,
+            issues: [
+              issue(
+                1,
+                missing.join(", "),
+                "The file is missing required columns.",
+                "الملف ناقص أعمدة مطلوبة.",
+              ),
+            ],
+          },
+        });
+        return;
+      }
+
+      const result = await withTenant(propertyId, async (tenantDb) => {
+        const departments = await tenantDb
+          .select({
+            id: hrDepartmentsTable.id,
+            nameAr: hrDepartmentsTable.nameAr,
+          })
+          .from(hrDepartmentsTable);
+        const departmentByName = new Map(
+          departments.map((d) => [d.nameAr.trim(), d.id]),
+        );
+
+        const existing = await tenantDb
+          .select({ id: hrEmployeesTable.id, code: hrEmployeesTable.code })
+          .from(hrEmployeesTable);
+        const idByCode = new Map(existing.map((e) => [e.code, e.id]));
+
+        const issues: ImportIssue[] = [];
+        const accepted: { line: number; row: EmployeeRow; id?: number }[] = [];
+        const seenCodes = new Set<string>();
+
+        for (const { line, values } of parsed.rows) {
+          const row: EmployeeRow = {
+            code: (values["كود الموظف"] ?? "").trim(),
+            fullNameAr: (values["الاسم بالعربية"] ?? "").trim(),
+            fullNameEn: (values["الاسم بالإنجليزية"] ?? "").trim(),
+            nationalId: (values["الرقم القومي"] ?? "").trim(),
+            phone: (values["الهاتف"] ?? "").trim(),
+            email: (values["البريد"] ?? "").trim(),
+            departmentNameAr: (values["الإدارة"] ?? "").trim(),
+            jobTitleAr: (values["المسمى الوظيفي"] ?? "").trim(),
+            employmentType: (values["نوع التعيين"] ?? "").trim(),
+            hireDate: (values["تاريخ التعيين"] ?? "").trim(),
+            baseSalary: (values["الراتب الأساسي"] ?? "").trim(),
+            housingAllowance: (values["بدل السكن"] ?? "").trim(),
+            transportAllowance: (values["بدل الانتقال"] ?? "").trim(),
+            status: (values["الحالة"] ?? "").trim(),
+            notes: (values["ملاحظات"] ?? "").trim(),
+          };
+
+          let rowOk = true;
+          if (!row.code) {
+            issues.push(
+              issue(line, "كود الموظف", "Code is required.", "الكود مطلوب."),
+            );
+            rowOk = false;
+          } else if (seenCodes.has(row.code)) {
+            issues.push(
+              issue(
+                line,
+                "كود الموظف",
+                "This code appears twice in the file.",
+                "الكود مكرر داخل الملف.",
+              ),
+            );
+            rowOk = false;
+          } else {
+            seenCodes.add(row.code);
+          }
+
+          if (!row.fullNameAr) {
+            issues.push(
+              issue(
+                line,
+                "الاسم بالعربية",
+                "Arabic name is required.",
+                "الاسم بالعربية مطلوب.",
+              ),
+            );
+            rowOk = false;
+          }
+
+          if (!isDate(row.hireDate)) {
+            issues.push(
+              issue(
+                line,
+                "تاريخ التعيين",
+                "Use YYYY-MM-DD.",
+                "اكتب التاريخ بصيغة سنة-شهر-يوم.",
+              ),
+            );
+            rowOk = false;
+          }
+
+          if (
+            row.departmentNameAr &&
+            !departmentByName.has(row.departmentNameAr)
+          ) {
+            issues.push(
+              issue(
+                line,
+                "الإدارة",
+                `No department called "${row.departmentNameAr}".`,
+                `لا توجد إدارة بهذا الاسم: ${row.departmentNameAr}.`,
+              ),
+            );
+            rowOk = false;
+          }
+
+          if (rowOk) {
+            accepted.push({ line, row, id: idByCode.get(row.code) });
+          }
+        }
+
+        const toCreate = accepted.filter((a) => a.id === undefined);
+        const toUpdate = accepted.filter((a) => a.id !== undefined);
+
+        if (!dryRun) {
+          for (const item of accepted) {
+            const values = {
+              code: item.row.code,
+              fullNameAr: item.row.fullNameAr,
+              fullNameEn: item.row.fullNameEn,
+              nationalId: item.row.nationalId,
+              phone: item.row.phone,
+              email: item.row.email,
+              departmentId: item.row.departmentNameAr
+                ? (departmentByName.get(item.row.departmentNameAr) ?? null)
+                : null,
+              jobTitleAr: item.row.jobTitleAr,
+              employmentType:
+                TYPE_BY_AR[item.row.employmentType] ?? "full_time",
+              hireDate: item.row.hireDate,
+              baseSalary: money(item.row.baseSalary || "0"),
+              housingAllowance: money(item.row.housingAllowance || "0"),
+              transportAllowance: money(item.row.transportAllowance || "0"),
+              status: STATUS_BY_AR[item.row.status] ?? "active",
+              notes: item.row.notes,
+            };
+            if (item.id) {
+              await tenantDb
+                .update(hrEmployeesTable)
+                .set(values)
+                .where(eq(hrEmployeesTable.id, item.id));
+            } else {
+              await tenantDb.insert(hrEmployeesTable).values(values);
+            }
+          }
+        }
+
+        return {
+          total: parsed.rows.length,
+          toCreate: toCreate.length,
+          toUpdate: toUpdate.length,
+          issues,
+        };
+      });
+
+      if (!dryRun && result.toCreate + result.toUpdate > 0) {
+        await logActivity({
+          req,
+          propertyId,
+          username: actorOf(req).name,
+          userId: actorOf(req).userId,
+          action: `Imported employees: ${result.toCreate} created, ${result.toUpdate} updated`,
+          module: "hr",
+          entityType: "hr_employee",
+          entityId: null,
+        });
+      }
+
+      res.json({
+        success: true,
+        data: {
+          dryRun,
+          total: result.total,
+          toCreate: result.toCreate,
+          toUpdate: result.toUpdate,
+          issues: result.issues,
+        },
+      });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+export default router;

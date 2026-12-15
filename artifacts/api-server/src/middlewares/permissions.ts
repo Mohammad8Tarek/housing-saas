@@ -35,6 +35,7 @@ export const PERMISSION_MODULES = [
   "memberships",
   "sports",
   "restaurant",
+  "hr",
 ] as const;
 
 export const PERMISSION_ACTIONS = [
