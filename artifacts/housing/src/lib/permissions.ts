@@ -705,7 +705,7 @@ export const ACTION_LABELS: Record<Action, { en: string; ar: string }> = {
   },
   view_housekeeping: {
     en: "View Housekeeping Orders Only",
-    ar: "عرض أوردرات الهاوس كيبنج فقط",
+    ar: "عرض طلبات التدبير المنزلي فقط",
   },
   manage_policies: {
     en: "Manage Housing Policies & Rules",

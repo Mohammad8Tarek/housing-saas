@@ -102,7 +102,7 @@ const NAV_SECTIONS: { id: NavSectionId; labelEn: string; labelAr: string }[] = [
   {
     id: "service",
     labelEn: "Housekeeping & Tickets",
-    labelAr: "النظافة والصيانة",
+    labelAr: "التدبير المنزلي والصيانة",
   },
   {
     id: "supply",
@@ -415,7 +415,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     {
       section: "accommodation",
       href: "/profiles",
-      label: ar ? "بروفايل" : "Profiles",
+      label: ar ? "دليل الموظفين" : "Profiles",
       icon: Users,
       permissionModule: "profiles",
     },
@@ -434,11 +434,11 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       subItems: [
         {
           href: "/front-desk/arrivals",
-          label: ar ? "الوصول" : "Arrivals",
+          label: ar ? "الوصولات" : "Arrivals",
         },
         {
           href: "/front-desk/departures",
-          label: ar ? "المغادرة" : "Departures",
+          label: ar ? "المغادرات" : "Departures",
         },
         {
           href: "/front-desk/in-house",
@@ -452,7 +452,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     },
     {
       section: "frontOffice",
-      label: ar ? "إدارة الحجوزات" : "Reservation Desk",
+      label: ar ? "مكتب الحجوزات" : "Reservation Desk",
       icon: Receipt,
       permissionModule: "front_office",
       subItems: [
@@ -529,7 +529,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     {
       section: "service",
       href: "/housekeeping",
-      label: ar ? "هاوس كيبنج" : "Housekeeping",
+      label: ar ? "التدبير المنزلي" : "Housekeeping",
       icon: Sparkles,
       permissionModule: "housekeeping",
     },
@@ -562,7 +562,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           ? [
               {
                 href: "/reports/configuration",
-                label: ar ? "كستم ريبورت" : "Custom Reports",
+                label: ar ? "تقرير مخصص" : "Custom Reports",
               },
             ]
           : []),
@@ -664,7 +664,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         },
         {
           href: "/inventory/moves",
-          label: ar ? "سجل الحركة" : "Stock Ledger",
+          label: ar ? "سجل حركة المخزن" : "Stock Ledger",
         },
       ],
     },
@@ -708,7 +708,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     {
       section: "insights",
       href: "/activity-log",
-      label: ar ? "سجل النشاط" : "Activity Log",
+      label: ar ? "سجل العمليات" : "Activity Log",
       icon: Activity,
       permissionModule: "activity_log",
     },
@@ -1136,7 +1136,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                                 variant="outline"
                                 className="text-[9px] px-1 py-0 bg-primary/15 text-primary dark:text-primary border-primary/30"
                               >
-                                {ar ? "سوبر أدمن" : "Super Admin"}
+                                {ar ? "مسؤول النظام" : "Super Admin"}
                               </Badge>
                             </div>
                             <p className="text-[10px] text-muted-foreground line-clamp-1">
@@ -1501,7 +1501,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                             variant="outline"
                             className="text-[9px] px-1 py-0 bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30"
                           >
-                            {ar ? "سوبر أدمن" : "Super Admin"}
+                            {ar ? "مسؤول النظام" : "Super Admin"}
                           </Badge>
                         )}
                       </div>

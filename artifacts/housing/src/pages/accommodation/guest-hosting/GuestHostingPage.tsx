@@ -184,7 +184,7 @@ export default function GuestHosting() {
                     </div>
                     <div>
                       <p className="text-xs font-semibold uppercase text-muted-foreground">
-                        {ar ? "بروفايل التسكين" : "Hosting Profile"}
+                        {ar ? "ملف التسكين" : "Hosting Profile"}
                       </p>
                       <p className="text-sm font-bold">
                         {hosting.hostingType?.replace("_", " ") ?? "—"}

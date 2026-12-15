@@ -1482,7 +1482,7 @@ export const SMART_REPORT_TABS: Record<
   profiles: {
     columns: PROFILES_DIRECTORY_COLUMNS,
     title: "Profiles Directory",
-    titleAr: "دليل البروفايلات",
+    titleAr: "دليل الموظفين",
   },
   expiring_contracts: {
     columns: CONTRACT_EXPIRATIONS_COLUMNS,

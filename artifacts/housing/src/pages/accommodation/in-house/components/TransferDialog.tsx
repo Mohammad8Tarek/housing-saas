@@ -377,7 +377,7 @@ export function TransferDialog({
                       </div>
                       <p className="text-[10px] text-muted-foreground mt-1">
                         {ar
-                          ? "أرشفة الملف هنا لعدم التكرار، مع بقاء كل لوج الغرف 100%."
+                          ? "أرشفة الملف هنا لعدم التكرار، مع بقاء كل سجل الغرف 100%."
                           : "Archive profile here to avoid duplicates, keeping all room logs."}
                       </p>
                     </button>
@@ -394,7 +394,7 @@ export function TransferDialog({
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-bold text-foreground">
                           {ar
-                            ? "2. نقله وتسيب البروفايل هنا"
+                            ? "2. نقله وتسيب الملف هنا"
                             : "2. Keep Profile Active Here"}
                         </span>
                         {!transferArchiveSource && (

@@ -196,7 +196,7 @@ export default function MembersPage() {
           icon={Users}
           hint={
             ar
-              ? `${s?.subscriptions.expiringSoon ?? 0} تنتهي خلال 30 يوم`
+              ? `${s?.subscriptions.expiringSoon ?? 0} تنتهي خلال 30 يومًا`
               : `${s?.subscriptions.expiringSoon ?? 0} expire in 30 days`
           }
         />

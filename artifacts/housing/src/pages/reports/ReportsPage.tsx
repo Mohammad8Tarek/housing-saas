@@ -395,7 +395,7 @@ export default function Reports() {
                 className="gap-2 border-primary/40 text-gold-muted hover:bg-primary/10"
               >
                 <SlidersHorizontal className="w-4 h-4" />
-                <span>{ar ? "كستم ريبورت" : "Custom Reports"}</span>
+                <span>{ar ? "تقرير مخصص" : "Custom Reports"}</span>
               </Button>
             </Link>
           )}
