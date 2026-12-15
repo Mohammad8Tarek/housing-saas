@@ -56,7 +56,9 @@ export function EmptyState({
     <div className="mx-auto max-w-md text-center">
       <p className="text-sm font-medium text-foreground">{title}</p>
       {description && (
-        <p className="mt-1 text-[12.5px] text-muted-foreground">{description}</p>
+        <p className="mt-1 text-[12.5px] text-muted-foreground">
+          {description}
+        </p>
       )}
       {action && <div className="mt-3 flex justify-center">{action}</div>}
     </div>

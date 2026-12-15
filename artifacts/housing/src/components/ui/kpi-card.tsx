@@ -45,7 +45,9 @@ export function KpiCard({
           <p
             className={cn(
               "mt-1 truncate text-[20px] font-semibold tabular-nums",
-              tone === "alert" ? "text-status-rejected-text" : "text-foreground",
+              tone === "alert"
+                ? "text-status-rejected-text"
+                : "text-foreground",
             )}
           >
             {value}
