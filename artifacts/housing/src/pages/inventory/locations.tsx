@@ -20,7 +20,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { TableSkeleton } from "@/components/ui/page-states";
+import { EmptyState, TableShell } from "@/components/ui/data-table";
+import { PageHeader } from "@/components/ui/page-header";
+import { StatusChip } from "@/components/ui/status-chip";
 import { useLanguage } from "@/context/LanguageContext";
 import { usePermission } from "@/hooks/use-permission";
 import {
@@ -93,83 +95,101 @@ export default function StoreLocationsPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">
-            {ar ? "المخازن" : "Stores"}
-          </h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            {ar
-              ? "كل مخزن في الفندق: الرئيسي، النظافة، الصيانة، الأغذية والمشروبات."
-              : "Every store in the property: main, housekeeping, engineering, F&B."}
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <Button
-            variant="outline"
-            onClick={() => locations.refetch()}
-            disabled={locations.isFetching}
-          >
-            <RefreshCw className="w-4 h-4 me-2" />
-            {ar ? "تحديث" : "Refresh"}
-          </Button>
-          {can("inventory", "create") && (
-            <Button onClick={() => setCreating(true)}>
-              <Plus className="w-4 h-4 me-2" />
-              {ar ? "مخزن جديد" : "New store"}
+      <PageHeader
+        breadcrumb={ar ? "المخزن" : "Store"}
+        title={ar ? "المخازن" : "Stores"}
+        subtitle={
+          ar
+            ? "كل مخزن في الفندق: الرئيسي، النظافة، الصيانة، الأغذية والمشروبات."
+            : "Every store in the property: main, housekeeping, engineering, F&B."
+        }
+        actions={
+          <>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => locations.refetch()}
+              disabled={locations.isFetching}
+            >
+              <RefreshCw className="w-4 h-4 me-2" />
+              {ar ? "تحديث" : "Refresh"}
             </Button>
-          )}
-        </div>
-      </div>
+            {can("inventory", "create") && (
+              <Button size="sm" onClick={() => setCreating(true)}>
+                <Plus className="w-4 h-4 me-2" />
+                {ar ? "مخزن جديد" : "New store"}
+              </Button>
+            )}
+          </>
+        }
+      />
 
-      <div className="rounded-xl border bg-card overflow-x-auto">
-        {locations.isLoading ? (
-          <div className="p-4">
-            <TableSkeleton rows={4} />
-          </div>
-        ) : rows.length === 0 ? (
-          <div className="p-10 text-center text-sm text-muted-foreground">
-            {ar ? "لا توجد مخازن بعد." : "No stores yet."}
-          </div>
-        ) : (
-          <table className="w-full text-sm">
-            <thead className="bg-muted/40 text-xs uppercase text-muted-foreground">
-              <tr>
-                <th className="text-start px-4 py-2">
-                  {ar ? "الكود" : "Code"}
-                </th>
-                <th className="text-start px-4 py-2">
-                  {ar ? "المخزن" : "Store"}
-                </th>
-                <th className="text-start px-4 py-2">
-                  {ar ? "النوع" : "Kind"}
-                </th>
-                <th className="text-start px-4 py-2">
-                  {ar ? "الإدارة" : "Department"}
-                </th>
-                <th className="text-start px-4 py-2">
-                  {ar ? "الحالة" : "Status"}
-                </th>
+      <TableShell
+        loading={locations.isLoading}
+        isEmpty={rows.length === 0}
+        skeletonRows={4}
+        empty={
+          <EmptyState
+            title={ar ? "لا توجد مخازن بعد" : "No stores yet"}
+            description={
+              ar
+                ? "أضف مخزناً رئيسياً وآخر للنظافة ليبدأ السجل في الترحيل عليه."
+                : "Add the main store and the housekeeping store, and the ledger starts posting against them."
+            }
+          />
+        }
+      >
+        <table className="w-full text-[13px]">
+          <thead className="bg-muted/60 text-[10.5px] uppercase tracking-wide text-muted-foreground">
+            <tr>
+              <th className="text-start px-4 py-2">{ar ? "الكود" : "Code"}</th>
+              <th className="text-start px-4 py-2">
+                {ar ? "المخزن" : "Store"}
+              </th>
+              <th className="text-start px-4 py-2">{ar ? "النوع" : "Kind"}</th>
+              <th className="text-start px-4 py-2">
+                {ar ? "الإدارة" : "Department"}
+              </th>
+              <th className="text-start px-4 py-2">
+                {ar ? "الحالة" : "Status"}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr
+                key={row.id}
+                className="border-t border-border/70 hover:bg-muted/40"
+              >
+                <td className="px-4 py-2 font-mono text-[11.5px] text-muted-foreground">
+                  {row.code}
+                </td>
+                <td className="px-4 py-2 font-medium text-foreground">
+                  {ar && row.nameAr ? row.nameAr : row.name}
+                </td>
+                <td className="px-4 py-2 text-muted-foreground">{row.kind}</td>
+                <td className="px-4 py-2 text-muted-foreground">
+                  {row.department || "-"}
+                </td>
+                <td className="px-4 py-2">
+                  <StatusChip
+                    status={row.status}
+                    label={
+                      row.status === "active"
+                        ? ar
+                          ? "نشط"
+                          : "Active"
+                        : ar
+                          ? "موقوف"
+                          : "Inactive"
+                    }
+                  />
+                </td>
               </tr>
-            </thead>
-            <tbody>
-              {rows.map((row) => (
-                <tr key={row.id} className="border-t">
-                  <td className="px-4 py-2 font-mono text-xs">{row.code}</td>
-                  <td className="px-4 py-2 font-medium">
-                    {ar && row.nameAr ? row.nameAr : row.name}
-                  </td>
-                  <td className="px-4 py-2 text-xs text-muted-foreground">
-                    {row.kind}
-                  </td>
-                  <td className="px-4 py-2 text-xs">{row.department || "-"}</td>
-                  <td className="px-4 py-2 text-xs">{row.status}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </div>
+            ))}
+          </tbody>
+        </table>
+      </TableShell>
 
       <Dialog open={creating} onOpenChange={setCreating}>
         <DialogContent className="max-w-lg">
