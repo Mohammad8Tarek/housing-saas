@@ -221,7 +221,9 @@ export function renderPropertiesTable(s: PropertiesState) {
                         </div>
                       </div>
                     ) : (
-                      <span className="italic text-gray-400 text-xs">—</span>
+                      <span className="italic text-muted-foreground text-xs">
+                        —
+                      </span>
                     )}
                   </TableCell>
                 )}
@@ -292,7 +294,9 @@ export function renderPropertiesTable(s: PropertiesState) {
                         </div>
                       </div>
                     ) : (
-                      <span className="italic text-gray-400 text-xs">—</span>
+                      <span className="italic text-muted-foreground text-xs">
+                        —
+                      </span>
                     )}
                   </TableCell>
                 )}

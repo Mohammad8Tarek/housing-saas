@@ -75,7 +75,7 @@ export function renderPropertyDetailsDialog(s: PropertiesState) {
                   className={
                     selectedPropForDetails.status === "active"
                       ? "bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300 border-green-200"
-                      : "bg-gray-100 text-gray-600"
+                      : "bg-muted text-muted-foreground"
                   }
                 >
                   {ar

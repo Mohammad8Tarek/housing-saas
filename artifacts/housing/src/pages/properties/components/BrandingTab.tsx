@@ -49,7 +49,7 @@ export function renderBrandingTab(s: PropertiesState) {
                 alt="Logo"
                 width={64}
                 height={64}
-                className="h-16 w-16 rounded-lg object-contain border bg-white"
+                className="h-16 w-16 rounded-lg object-contain border bg-card"
               />
               <button
                 type="button"

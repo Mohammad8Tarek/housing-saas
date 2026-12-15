@@ -219,7 +219,9 @@ export function renderUsersTable(s: UsersPageState) {
                             {(u as any).email}
                           </a>
                         ) : (
-                          <span className="italic text-gray-400">—</span>
+                          <span className="italic text-muted-foreground">
+                            —
+                          </span>
                         )}
                       </div>
                     </TableCell>
@@ -238,7 +240,9 @@ export function renderUsersTable(s: UsersPageState) {
                             {(u as any).phone}
                           </a>
                         ) : (
-                          <span className="italic text-gray-400">—</span>
+                          <span className="italic text-muted-foreground">
+                            —
+                          </span>
                         )}
                       </div>
                     </TableCell>
@@ -250,7 +254,7 @@ export function renderUsersTable(s: UsersPageState) {
                           {(u as any).nationalId || (u as any).national_id}
                         </span>
                       ) : (
-                        <span className="italic text-gray-400">—</span>
+                        <span className="italic text-muted-foreground">—</span>
                       )}
                     </TableCell>
                   )}
@@ -274,7 +278,7 @@ export function renderUsersTable(s: UsersPageState) {
                           </span>
                         ))}
                         {(u.roles || []).length > 2 && (
-                          <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-gray-100 text-gray-800 dark:bg-gray-800/40 dark:text-gray-300 whitespace-nowrap">
+                          <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-muted text-foreground whitespace-nowrap">
                             +{(u.roles || []).length - 2}
                           </span>
                         )}
@@ -522,8 +526,8 @@ export function renderUsersTable(s: UsersPageState) {
                             </>
                           ) : (
                             <>
-                              <div className="w-2 h-2 rounded-full bg-gray-400" />
-                              <span className="text-xs font-semibold text-gray-500">
+                              <div className="w-2 h-2 rounded-full bg-muted-foreground/40" />
+                              <span className="text-xs font-semibold text-muted-foreground">
                                 {ar ? "غير نشط" : "Inactive"}
                               </span>
                             </>
