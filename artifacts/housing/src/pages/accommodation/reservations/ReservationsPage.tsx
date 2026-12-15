@@ -28,6 +28,7 @@ import { Button } from "@/components/ui/button";
 import { PermissionGate } from "@/components/ui/permission-gate";
 import { useColumnVisibility } from "@/components/ui/column-chooser";
 import { BulkActionBar } from "@/components/ui/bulk-action-bar";
+import { PageHeader } from "@/components/ui/page-header";
 import { DataPagination } from "@/components/DataPagination";
 import { generateHousingLetterPdf } from "@/lib/pdf-utils";
 import {
@@ -1233,11 +1234,10 @@ export default function ReservationsPage() {
   return (
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold">
-            {ar ? "الحجوزات والتسكين" : "Reservations & Housing"}
-          </h1>
-        </div>
+        <PageHeader
+          breadcrumb={ar ? "الإقامة" : "Accommodation"}
+          title={ar ? "الحجوزات والتسكين" : "Reservations & Housing"}
+        />
         <PermissionGate module="accommodation" action="create">
           <Button
             onClick={openNewDialog}

@@ -19,12 +19,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { TableSkeleton } from "@/components/ui/page-states";
+import { EmptyState, TableShell } from "@/components/ui/data-table";
+import { PageHeader } from "@/components/ui/page-header";
+import { StatusChip } from "@/components/ui/status-chip";
 import { useLanguage } from "@/context/LanguageContext";
 import { usePermission } from "@/hooks/use-permission";
 import {
   apiSend,
-  StatusBadge,
   useActivePropertyId,
   useCostCenters,
 } from "../procurement/shared";
@@ -69,59 +70,76 @@ export default function CostCentersPage() {
 
   return (
     <div className="p-4 md:p-6 space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold">
-            {ar ? "مراكز التكلفة" : "Cost Centres"}
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            {ar
-              ? "البعد الذي تُنسب إليه الطلبات والأوامر، فيمكن قراءة المصروف لكل مركز."
-              : "The dimension requests and orders are charged to, so spend reads per centre."}
-          </p>
-        </div>
-        {can("suppliers", "create") && (
-          <Button size="sm" onClick={() => setOpen(true)}>
-            <Plus className="h-4 w-4 me-2" />
-            {ar ? "مركز جديد" : "New centre"}
-          </Button>
-        )}
-      </div>
+      <PageHeader
+        breadcrumb={ar ? "سلسلة التوريد" : "Supply chain"}
+        title={ar ? "مراكز التكلفة" : "Cost Centres"}
+        subtitle={
+          ar
+            ? "البعد الذي تُنسب إليه الطلبات والأوامر، فيمكن قراءة المصروف لكل مركز."
+            : "The dimension requests and orders are charged to, so spend reads per centre."
+        }
+        actions={
+          can("suppliers", "create") && (
+            <Button size="sm" onClick={() => setOpen(true)}>
+              <Plus className="h-4 w-4 me-2" />
+              {ar ? "مركز جديد" : "New centre"}
+            </Button>
+          )
+        }
+      />
 
-      <div className="rounded-xl border bg-card overflow-hidden">
-        {costCenters.isLoading ? (
-          <TableSkeleton rows={4} />
-        ) : rows.length === 0 ? (
-          <p className="p-6 text-sm text-muted-foreground">
-            {ar ? "لا توجد مراكز تكلفة بعد." : "No cost centres yet."}
-          </p>
-        ) : (
-          <table className="w-full text-sm">
-            <thead className="bg-muted/40 text-xs uppercase text-muted-foreground">
-              <tr>
-                <th className="p-3 text-start w-32">{ar ? "الكود" : "Code"}</th>
-                <th className="p-3 text-start">{ar ? "الاسم" : "Name"}</th>
-                <th className="p-3 text-start w-24">
-                  {ar ? "الحالة" : "Status"}
-                </th>
+      <TableShell
+        loading={costCenters.isLoading}
+        isEmpty={rows.length === 0}
+        skeletonRows={4}
+        empty={
+          <EmptyState
+            title={ar ? "لا توجد مراكز تكلفة بعد" : "No cost centres yet"}
+            description={
+              ar
+                ? "كل طلب وأمر شراء يُنسب إلى مركز تكلفة، فأضف مراكز الفندق أولاً."
+                : "Every request and order is charged to a centre, so add the property's centres first."
+            }
+          />
+        }
+      >
+        <table className="w-full text-[13px]">
+          <thead className="bg-muted/60 text-[10.5px] uppercase tracking-wide text-muted-foreground">
+            <tr>
+              <th className="p-3 text-start w-32">{ar ? "الكود" : "Code"}</th>
+              <th className="p-3 text-start">{ar ? "الاسم" : "Name"}</th>
+              <th className="p-3 text-start w-24">
+                {ar ? "الحالة" : "Status"}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((cc) => (
+              <tr
+                key={cc.id}
+                className="border-t border-border/70 hover:bg-muted/40"
+              >
+                <td className="p-3 font-mono text-xs">{cc.code}</td>
+                <td className="p-3">{ar && cc.nameAr ? cc.nameAr : cc.name}</td>
+                <td className="p-3">
+                  <StatusChip
+                    status={cc.status}
+                    label={
+                      cc.status === "active"
+                        ? ar
+                          ? "نشط"
+                          : "Active"
+                        : ar
+                          ? "موقوف"
+                          : "Inactive"
+                    }
+                  />
+                </td>
               </tr>
-            </thead>
-            <tbody>
-              {rows.map((cc) => (
-                <tr key={cc.id} className="border-t">
-                  <td className="p-3 font-mono text-xs">{cc.code}</td>
-                  <td className="p-3">
-                    {ar && cc.nameAr ? cc.nameAr : cc.name}
-                  </td>
-                  <td className="p-3">
-                    <StatusBadge status={cc.status} ar={ar} />
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </div>
+            ))}
+          </tbody>
+        </table>
+      </TableShell>
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>

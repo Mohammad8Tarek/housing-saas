@@ -12,7 +12,8 @@ import { AlertTriangle, CheckCircle2, Clock, FileText } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { KpiCard } from "@/components/ui/kpi-card";
 import { StatusChip } from "@/components/ui/status-chip";
-import { TableSkeleton } from "@/components/ui/page-states";
+import { EmptyState, TableShell } from "@/components/ui/data-table";
+import { PageHeader } from "@/components/ui/page-header";
 import { useLanguage } from "@/context/LanguageContext";
 import { apiGet, money, useActivePropertyId } from "./shared";
 
@@ -131,16 +132,15 @@ export default function ThreeWayMatchPage() {
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">
-          {ar ? "المطابقة الثلاثية" : "Three-way match"}
-        </h1>
-        <p className="text-sm text-muted-foreground mt-1">
-          {ar
+      <PageHeader
+        breadcrumb={ar ? "سلسلة التوريد" : "Supply chain"}
+        title={ar ? "المطابقة الثلاثية" : "Three-way match"}
+        subtitle={
+          ar
             ? "المطلوب مقابل المستلم مقابل المفوتر، أمراً بأمر."
-            : "Ordered against received against invoiced, order by order."}
-        </p>
-      </div>
+            : "Ordered against received against invoiced, order by order."
+        }
+      />
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {cards.map((card) => (
@@ -175,8 +175,10 @@ export default function ThreeWayMatchPage() {
             key={key}
             type="button"
             onClick={() => setStatus(key)}
-            className={`text-sm rounded-md border px-3 py-1.5 ${
-              status === key ? "bg-primary/10 border-primary/40" : ""
+            className={`rounded-lg border px-3 py-2 text-[12.5px] ${
+              status === key
+                ? "border-primary/40 bg-primary/10 text-foreground"
+                : "border-border bg-card text-muted-foreground hover:bg-muted"
             }`}
           >
             {label}
@@ -184,94 +186,97 @@ export default function ThreeWayMatchPage() {
         ))}
       </div>
 
-      <div className="rounded-xl border bg-card overflow-x-auto">
-        {report.isLoading ? (
-          <div className="p-4">
-            <TableSkeleton rows={6} />
-          </div>
-        ) : rows.length === 0 ? (
-          <div className="p-10 text-center text-sm text-muted-foreground">
-            {ar
-              ? "لا توجد أوامر شراء في هذه الحالة."
-              : "No purchase orders in this state."}
-          </div>
-        ) : (
-          <table className="w-full text-sm">
-            <thead className="bg-muted/40 text-xs uppercase text-muted-foreground">
-              <tr>
-                <th className="text-start px-4 py-2">
-                  {ar ? "الأمر" : "Order"}
-                </th>
-                <th className="text-start px-4 py-2">
-                  {ar ? "المورد" : "Supplier"}
-                </th>
-                <th className="text-end px-4 py-2">
-                  {ar ? "المطلوب" : "Ordered"}
-                </th>
-                <th className="text-end px-4 py-2">
-                  {ar ? "المستلم" : "Received"}
-                </th>
-                <th className="text-end px-4 py-2">
-                  {ar ? "المفوتر" : "Invoiced"}
-                </th>
-                <th className="text-end px-4 py-2">
-                  {ar ? "المدفوع" : "Paid"}
-                </th>
-                <th className="text-end px-4 py-2">
-                  {ar ? "الفرق" : "Variance"}
-                </th>
-                <th className="text-start px-4 py-2">
-                  {ar ? "الحالة" : "Status"}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row) => {
-                const label = STATUS_LABELS[row.matchStatus];
-                return (
-                  <tr key={row.orderId} className="border-t">
-                    <td className="px-4 py-2 font-mono text-xs">
-                      {row.orderNumber ?? row.orderId}
-                    </td>
-                    <td className="px-4 py-2">{row.supplierName || "-"}</td>
-                    <td className="px-4 py-2 text-end font-mono">
-                      {money(row.orderedValue, row.currency)}
-                    </td>
-                    <td className="px-4 py-2 text-end font-mono">
-                      {money(row.receivedValue, row.currency)}
-                    </td>
-                    <td className="px-4 py-2 text-end font-mono">
-                      {money(row.invoicedValue, row.currency)}
-                    </td>
-                    <td className="px-4 py-2 text-end font-mono">
-                      {money(row.paidValue, row.currency)}
-                    </td>
-                    <td
-                      className={`px-4 py-2 text-end font-mono ${
-                        Math.abs(row.variance) > 0.01 ? "text-rose-600" : ""
-                      }`}
-                    >
-                      {row.variance === 0
-                        ? "-"
-                        : money(row.variance, row.currency)}
-                    </td>
-                    <td className="px-4 py-2">
-                      <StatusChip
-                        status={row.matchStatus}
-                        label={
-                          ar
-                            ? (label?.ar ?? row.matchStatus)
-                            : (label?.en ?? row.matchStatus)
-                        }
-                      />
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        )}
-      </div>
+      <TableShell
+        loading={report.isLoading}
+        isEmpty={rows.length === 0}
+        skeletonRows={6}
+        empty={
+          <EmptyState
+            title={
+              ar ? "لا توجد أوامر في هذه الحالة" : "No orders in this state"
+            }
+            description={
+              ar
+                ? "غيّر الفلتر، أو أنشئ أمر شراء ليظهر في المطابقة."
+                : "Change the filter, or raise a purchase order and it appears here."
+            }
+          />
+        }
+      >
+        <table className="w-full text-[13px]">
+          <thead className="bg-muted/60 text-[10.5px] uppercase tracking-wide text-muted-foreground">
+            <tr>
+              <th className="text-start px-4 py-2">{ar ? "الأمر" : "Order"}</th>
+              <th className="text-start px-4 py-2">
+                {ar ? "المورد" : "Supplier"}
+              </th>
+              <th className="text-end px-4 py-2">
+                {ar ? "المطلوب" : "Ordered"}
+              </th>
+              <th className="text-end px-4 py-2">
+                {ar ? "المستلم" : "Received"}
+              </th>
+              <th className="text-end px-4 py-2">
+                {ar ? "المفوتر" : "Invoiced"}
+              </th>
+              <th className="text-end px-4 py-2">{ar ? "المدفوع" : "Paid"}</th>
+              <th className="text-end px-4 py-2">
+                {ar ? "الفرق" : "Variance"}
+              </th>
+              <th className="text-start px-4 py-2">
+                {ar ? "الحالة" : "Status"}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => {
+              const label = STATUS_LABELS[row.matchStatus];
+              return (
+                <tr
+                  key={row.orderId}
+                  className="border-t border-border/70 hover:bg-muted/40"
+                >
+                  <td className="px-4 py-2 font-mono text-xs">
+                    {row.orderNumber ?? row.orderId}
+                  </td>
+                  <td className="px-4 py-2">{row.supplierName || "-"}</td>
+                  <td className="px-4 py-2 text-end font-mono">
+                    {money(row.orderedValue, row.currency)}
+                  </td>
+                  <td className="px-4 py-2 text-end font-mono">
+                    {money(row.receivedValue, row.currency)}
+                  </td>
+                  <td className="px-4 py-2 text-end font-mono">
+                    {money(row.invoicedValue, row.currency)}
+                  </td>
+                  <td className="px-4 py-2 text-end font-mono">
+                    {money(row.paidValue, row.currency)}
+                  </td>
+                  <td
+                    className={`px-4 py-2 text-end font-mono ${
+                      Math.abs(row.variance) > 0.01 ? "text-rose-600" : ""
+                    }`}
+                  >
+                    {row.variance === 0
+                      ? "-"
+                      : money(row.variance, row.currency)}
+                  </td>
+                  <td className="px-4 py-2">
+                    <StatusChip
+                      status={row.matchStatus}
+                      label={
+                        ar
+                          ? (label?.ar ?? row.matchStatus)
+                          : (label?.en ?? row.matchStatus)
+                      }
+                    />
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </TableShell>
     </div>
   );
 }

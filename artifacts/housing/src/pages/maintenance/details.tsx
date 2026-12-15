@@ -35,6 +35,7 @@ import { DetailSkeleton } from "@/components/ui/page-states";
 import { differenceInMinutes, differenceInHours } from "date-fns";
 import { formatDateTime } from "@/lib/date-utils";
 import { ImageLightbox } from "@/components/ui/image-lightbox";
+import { PageHeader } from "@/components/ui/page-header";
 import { useAllRows } from "@/lib/use-all-rows";
 
 const PROBLEM_TYPES_AR = {
@@ -326,10 +327,11 @@ export default function MaintenanceDetails() {
               <ArrowLeft className="w-4 h-4 mr-2" />
               {ar ? "عودة" : "Back"}
             </Button>
-            <h1 className="text-2xl font-bold text-foreground">
-              {ar ? "تفاصيل الطلب" : "Request Details"}{" "}
-              {(ticket as any).ticketNo ?? `#${ticket.id}`}
-            </h1>
+            <PageHeader
+              title={`${ar ? "تفاصيل الطلب" : "Request Details"} ${
+                (ticket as any).ticketNo ?? `#${ticket.id}`
+              }`}
+            />
           </div>
         </div>
 

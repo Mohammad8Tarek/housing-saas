@@ -3,6 +3,7 @@ import { useProperty } from "@/context/PropertyContext";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Info, Brush } from "lucide-react";
 import { PageSkeleton } from "@/components/ui/page-states";
+import { PageHeader } from "@/components/ui/page-header";
 import { useListBuildings, useListFloors } from "@workspace/api-client-react";
 import { HousekeepingTab } from "../housing/components/HousekeepingTab";
 import { useAllRows } from "@/lib/use-all-rows";
@@ -73,20 +74,15 @@ export default function HousekeepingPage() {
   return (
     <div className="space-y-6">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-1">
-        <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-orange-100 text-orange-600 dark:bg-orange-900/30 dark:text-orange-400 shadow-xs">
-            <Brush className="w-6 h-6" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight text-foreground">
-              {ar
-                ? "إدارة نظافة الغرف (الهاوس كيبنج)"
-                : "Housekeeping & Room Cleaning"}
-            </h1>
-          </div>
-        </div>
-      </div>
+      <PageHeader
+        breadcrumb={ar ? "التدبير المنزلي" : "Housekeeping"}
+        title={
+          ar
+            ? "إدارة نظافة الغرف (الهاوس كيبنج)"
+            : "Housekeeping & Room Cleaning"
+        }
+        actions={<Brush className="w-5 h-5 text-gold-muted" />}
+      />
 
       {/* Direct Housekeeping Tab */}
       <HousekeepingTab
