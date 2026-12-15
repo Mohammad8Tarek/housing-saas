@@ -263,7 +263,7 @@ export function RoomRosterTab({
         {[
           {
             icon: Building2,
-            color: "text-indigo-500",
+            color: "text-gold-muted",
             v: stats.rooms,
             l: ar ? "غرفة" : "Rooms",
           },

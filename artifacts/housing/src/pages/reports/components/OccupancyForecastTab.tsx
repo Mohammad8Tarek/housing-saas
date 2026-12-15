@@ -138,11 +138,11 @@ export function OccupancyForecastTab({
   return (
     <div className="space-y-5">
       {/* Top Banner & Horizon Switcher */}
-      <div className="bg-gradient-to-r from-violet-900 via-indigo-900 to-slate-900 text-white rounded-2xl p-5 shadow-sm border border-violet-800/40 relative overflow-hidden">
-        <div className="absolute right-0 top-0 w-96 h-96 bg-violet-500/10 rounded-full blur-3xl pointer-events-none" />
+      <div className="bg-gradient-to-r from-primary via-navy-hover to-primary text-white rounded-2xl p-5 shadow-sm border border-gold/30 relative overflow-hidden">
+        <div className="absolute right-0 top-0 w-96 h-96 bg-gold/10 rounded-full blur-3xl pointer-events-none" />
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <div className="p-3 bg-violet-500/20 text-violet-300 rounded-xl border border-violet-400/30 backdrop-blur-md">
+            <div className="p-3 bg-gold/20 text-gold rounded-xl border border-gold/30 backdrop-blur-md">
               <CalendarRange className="w-6 h-6" />
             </div>
             <div>
@@ -154,14 +154,14 @@ export function OccupancyForecastTab({
                 </h2>
                 <Badge
                   variant="outline"
-                  className="text-xs border-violet-400/40 text-violet-200 bg-violet-500/10"
+                  className="text-xs border-gold/40 text-gold bg-gold/10"
                 >
                   {ar
                     ? `أفق ${horizonDays} يوماً`
                     : `${horizonDays}-Day Horizon`}
                 </Badge>
               </div>
-              <p className="text-xs text-violet-200/80 mt-1">
+              <p className="text-xs text-gold/80 mt-1">
                 {ar
                   ? `توقعات يومية لحركة النزلاء والمقيمين والقادمين والمغادرين لمنتجع ${activePropObj?.name || "العقار"}.`
                   : `Day-by-day projected occupancy, arrivals, and departures for ${activePropObj?.name || "Property"}.`}
@@ -175,7 +175,7 @@ export function OccupancyForecastTab({
               value={selectedBuildingId}
               onChange={(e) => setSelectedBuildingId(e.target.value)}
               aria-label={ar ? "تصفية حسب المبنى" : "Filter by building"}
-              className="bg-violet-950/60 text-white text-xs border border-violet-700/50 rounded-lg px-3 py-1.5 focus:outline-hidden focus:ring-2 focus:ring-violet-400"
+              className="bg-black/25 text-white text-xs border border-gold/30 rounded-lg px-3 py-1.5 focus:outline-hidden focus:ring-2 focus:ring-gold/40"
             >
               <option value="all">
                 {ar ? "كافة المباني (السكن بالكامل)" : "All Buildings"}
@@ -188,14 +188,14 @@ export function OccupancyForecastTab({
             </select>
 
             {/* Horizon Selector */}
-            <div className="inline-flex rounded-lg bg-violet-950/80 p-1 border border-violet-700/50">
+            <div className="inline-flex rounded-lg bg-black/30 p-1 border border-gold/30">
               <button
                 type="button"
                 onClick={() => setHorizonDays(7)}
                 className={`px-3 py-1 text-xs font-semibold rounded-md transition-all ${
                   horizonDays === 7
-                    ? "bg-violet-600 text-white shadow-xs"
-                    : "text-violet-300 hover:text-white"
+                    ? "bg-gold text-primary shadow-xs"
+                    : "text-gold hover:text-white"
                 }`}
               >
                 {ar ? "7 أيام" : "7 Days"}
@@ -205,8 +205,8 @@ export function OccupancyForecastTab({
                 onClick={() => setHorizonDays(14)}
                 className={`px-3 py-1 text-xs font-semibold rounded-md transition-all ${
                   horizonDays === 14
-                    ? "bg-violet-600 text-white shadow-xs"
-                    : "text-violet-300 hover:text-white"
+                    ? "bg-gold text-primary shadow-xs"
+                    : "text-gold hover:text-white"
                 }`}
               >
                 {ar ? "14 يوماً" : "14 Days"}
@@ -216,8 +216,8 @@ export function OccupancyForecastTab({
                 onClick={() => setHorizonDays(30)}
                 className={`px-3 py-1 text-xs font-semibold rounded-md transition-all ${
                   horizonDays === 30
-                    ? "bg-violet-600 text-white shadow-xs"
-                    : "text-violet-300 hover:text-white"
+                    ? "bg-gold text-primary shadow-xs"
+                    : "text-gold hover:text-white"
                 }`}
               >
                 {ar ? "30 يوماً" : "30 Days"}
@@ -234,11 +234,11 @@ export function OccupancyForecastTab({
             <span>
               {ar ? "متوسط الإشغال المتوقع" : "Avg Projected Occupancy"}
             </span>
-            <div className="p-1.5 rounded-lg bg-indigo-500/10 text-indigo-600">
+            <div className="p-1.5 rounded-lg bg-primary/10 text-gold-muted">
               <TrendingUp className="w-3.5 h-3.5" />
             </div>
           </div>
-          <p className="text-2xl font-extrabold tracking-tight text-indigo-600 dark:text-indigo-400">
+          <p className="text-2xl font-extrabold tracking-tight text-gold-muted text-gold-muted">
             {aggregateMetrics.avgOcc}%
           </p>
           <p className="text-[10px] text-muted-foreground mt-0.5">
@@ -347,7 +347,7 @@ export function OccupancyForecastTab({
       <div className="border rounded-2xl bg-card p-5 shadow-xs space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <TrendingUp className="w-4 h-4 text-violet-600" />
+            <TrendingUp className="w-4 h-4 text-gold-muted" />
             <h3 className="font-bold text-sm text-foreground">
               {ar
                 ? `المسار البياني لنسبة الإشغال المتوقعة (${horizonDays} يوماً)`
@@ -382,7 +382,7 @@ export function OccupancyForecastTab({
             return (
               <div
                 key={d.dateIso}
-                className="flex flex-col items-center justify-end h-32 p-2 rounded-xl bg-slate-50 dark:bg-slate-900/40 border border-slate-100 dark:border-slate-800 group hover:border-violet-300 transition-all"
+                className="flex flex-col items-center justify-end h-32 p-2 rounded-xl bg-slate-50 dark:bg-slate-900/40 border border-slate-100 dark:border-slate-800 group hover:border-gold/40 transition-all"
               >
                 <span className="text-[11px] font-bold font-mono text-foreground mb-1">
                   {d.occPercent}%
@@ -413,7 +413,7 @@ export function OccupancyForecastTab({
       <div className="border rounded-2xl bg-card overflow-hidden shadow-xs">
         <div className="p-4 border-b bg-slate-50 dark:bg-slate-900/50 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Building className="w-4 h-4 text-violet-600" />
+            <Building className="w-4 h-4 text-gold-muted" />
             <h3 className="font-bold text-sm text-foreground">
               {ar
                 ? "جدول سجل التوقعات اليومية (Daily Forecast Ledger)"
@@ -465,7 +465,7 @@ export function OccupancyForecastTab({
                 >
                   <TableCell>
                     <div className="flex items-center gap-2">
-                      <div className="w-8 h-8 rounded-lg bg-violet-50 dark:bg-violet-950/40 border border-violet-200 dark:border-violet-800/50 flex flex-col items-center justify-center text-[10px] font-bold text-violet-700 dark:text-violet-300 shrink-0">
+                      <div className="w-8 h-8 rounded-lg bg-primary/5 dark:bg-gold/10 border border-border border-gold/30 flex flex-col items-center justify-center text-[10px] font-bold text-gold-muted dark:text-gold shrink-0">
                         <span>{row.dateDisplay.slice(0, 2)}</span>
                       </div>
                       <div>

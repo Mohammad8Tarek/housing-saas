@@ -1167,7 +1167,7 @@ export function AnalyticsTab({
         <div className="bg-card border border-border/70 rounded-xl p-4 shadow-xs flex flex-col justify-between">
           <div>
             <h3 className="font-bold text-sm mb-3 flex items-center gap-2">
-              <Users className="w-4 h-4 text-indigo-500" />
+              <Users className="w-4 h-4 text-gold-muted" />
               {ar
                 ? "المؤشرات الديموغرافية والجنسيات"
                 : "Demographics & Nationalities"}
