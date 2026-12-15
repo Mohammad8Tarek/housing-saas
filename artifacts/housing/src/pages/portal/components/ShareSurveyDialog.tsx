@@ -109,7 +109,7 @@ export function ShareSurveyDialog({
                   alt="Survey QR"
                   width={192}
                   height={192}
-                  className="w-48 h-48 rounded-xl border bg-white p-2"
+                  className="w-48 h-48 rounded-xl border bg-card p-2"
                 />
                 <Button
                   variant="outline"

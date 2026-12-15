@@ -609,7 +609,7 @@ export function ActivitiesSection({
                 onChange={(e) =>
                   setForm((f) => ({ ...f, isPublished: e.target.checked }))
                 }
-                className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary cursor-pointer"
+                className="h-4 w-4 rounded border-border text-primary focus:ring-primary cursor-pointer"
               />
               <Label
                 htmlFor="form-isPublished"
@@ -820,7 +820,7 @@ export function ActivitiesSection({
                       isPublished: e.target.checked,
                     }))
                   }
-                  className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary cursor-pointer"
+                  className="h-4 w-4 rounded border-border text-primary focus:ring-primary cursor-pointer"
                 />
                 <Label
                   htmlFor="edit-isPublished"

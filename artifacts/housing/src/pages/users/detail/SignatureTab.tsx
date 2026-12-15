@@ -39,7 +39,7 @@ export function renderSignatureTab(s: UserDetailPageState) {
           <div className="flex flex-col items-center justify-center p-8 rounded-2xl border-2 border-dashed bg-muted/20 text-center gap-4">
             {signaturePreview ? (
               <div className="space-y-4">
-                <div className="p-4 bg-white dark:bg-zinc-900 rounded-xl border shadow-sm max-w-sm mx-auto">
+                <div className="p-4 bg-card dark:bg-zinc-900 rounded-xl border shadow-sm max-w-sm mx-auto">
                   <img
                     decoding="async"
                     loading="lazy"

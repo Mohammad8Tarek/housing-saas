@@ -281,7 +281,7 @@ export function renderBaileysQrCard(s: WhatsAppSettingsSectionState) {
             {pairingTab === "qr" ? (
               qrCode ? (
                 <div className="flex flex-col md:flex-row items-center justify-center gap-8">
-                  <div className="flex flex-col items-center bg-white p-4 rounded-2xl shadow-md border">
+                  <div className="flex flex-col items-center bg-card p-4 rounded-2xl shadow-md border">
                     <img
                       decoding="async"
                       loading="lazy"
@@ -291,7 +291,7 @@ export function renderBaileysQrCard(s: WhatsAppSettingsSectionState) {
                       height={256}
                       className="w-64 h-64 object-contain rounded-lg"
                     />
-                    <div className="text-xs text-gray-500 mt-2 flex items-center gap-1 font-mono">
+                    <div className="text-xs text-muted-foreground mt-2 flex items-center gap-1 font-mono">
                       <RefreshCw className="w-3.5 h-3.5 animate-spin text-[#00a884]" />
                       <span>
                         {ar

@@ -160,7 +160,7 @@ export function renderMatrixHeader(
                                 <div
                                   className={`w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold ${
                                     isSelected
-                                      ? "bg-white text-slate-900"
+                                      ? "bg-card text-slate-900"
                                       : "bg-muted-foreground/20"
                                   }`}
                                 >
