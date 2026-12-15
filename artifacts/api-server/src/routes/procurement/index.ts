@@ -28,6 +28,7 @@ import { requirePermission } from "../../middlewares/permissions.js";
 import requestsRouter from "./requests.js";
 import ordersRouter from "./orders.js";
 import invoicesRouter from "./invoices.js";
+import matchRouter from "./match.js";
 
 const router: Router = Router();
 
@@ -125,5 +126,7 @@ router.get(
 router.use("/requests", requestsRouter);
 router.use("/orders", ordersRouter);
 router.use("/invoices", invoicesRouter);
+// Ordered vs received vs invoiced, for the whole property at once.
+router.use("/match", matchRouter);
 
 export default router;

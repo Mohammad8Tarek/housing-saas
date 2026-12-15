@@ -31,6 +31,7 @@ const CostCentersPage = lazy(() => import("@/pages/suppliers/cost-centers"));
 const PurchaseRequestsPage = lazy(() => import("@/pages/procurement/requests"));
 const PurchaseOrdersPage = lazy(() => import("@/pages/procurement/orders"));
 const SupplierInvoicesPage = lazy(() => import("@/pages/procurement/invoices"));
+const ThreeWayMatchPage = lazy(() => import("@/pages/procurement/match"));
 const InventoryOverviewPage = lazy(() => import("@/pages/inventory/index"));
 const StoreItemsPage = lazy(() => import("@/pages/inventory/items"));
 const StoreLocationsPage = lazy(() => import("@/pages/inventory/locations"));
@@ -366,6 +367,11 @@ const APP_ROUTES: AppRouteDef[] = [
     path: "/procurement/invoices",
     module: "procurement",
     component: SupplierInvoicesPage,
+  },
+  {
+    path: "/procurement/match",
+    module: "procurement",
+    component: ThreeWayMatchPage,
   },
   {
     path: "/procurement",

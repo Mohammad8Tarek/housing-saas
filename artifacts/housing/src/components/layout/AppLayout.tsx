@@ -604,6 +604,10 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           href: "/procurement/invoices",
           label: ar ? "فواتير الموردين" : "Supplier Invoices",
         },
+        {
+          href: "/procurement/match",
+          label: ar ? "المطابقة الثلاثية" : "Three-Way Match",
+        },
       ],
     },
     {
