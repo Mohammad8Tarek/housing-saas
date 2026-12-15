@@ -238,6 +238,14 @@ function Content({ title, ar }: { title: string; ar?: string }) {
 }
 
 function Harness() {
+  const variant = (new URLSearchParams(window.location.search).get("variant") ??
+    "navy") as SidebarVariant;
+  const label =
+    variant === "light"
+      ? "Light surface · modern SaaS"
+      : variant === "dense"
+        ? "Dense · hotel PMS"
+        : "Deep navy · premium hotel brand";
   const pages = sections.flatMap((section) =>
     section.items.flatMap((item) => [
       ...(item.href
@@ -262,19 +270,16 @@ function Harness() {
     <TooltipProvider>
       <div className="min-h-screen bg-[#eef1f5] p-6">
         <div className="mb-4 flex items-baseline gap-3">
-          <h1 className="text-base font-bold">
-            BedOps · sidebar + command palette (rendered from the real
-            components)
-          </h1>
+          <h1 className="text-base font-bold">{label}</h1>
           <span className="text-[11px] text-muted-foreground">
-            shadcn inset pattern · grouped sections · collapsible submenus ·
-            count badges · ⌘K palette
+            same nav config, data, behaviour and RTL · only the surface changes
           </span>
         </div>
         <div className="flex gap-6">
           <Panel caption="Expanded · LTR · active item and its group open">
             <AppSidebar
               sections={sections}
+              variant={variant}
               activePath="/procurement/requests"
               property={property}
               user={user}
@@ -288,6 +293,7 @@ function Harness() {
           >
             <AppSidebar
               sections={sections}
+              variant={variant}
               activePath="/procurement/requests"
               property={property}
               user={user}
@@ -302,6 +308,7 @@ function Harness() {
           >
             <AppSidebar
               sections={sections}
+              variant={variant}
               activePath="/inventory/moves"
               property={{
                 name: "ديمو · فندق المارينا",
