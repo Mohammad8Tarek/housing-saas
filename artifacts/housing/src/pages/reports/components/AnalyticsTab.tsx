@@ -130,57 +130,57 @@ export function AnalyticsTab({
     {
       label: ar ? "إجمالي الغرف" : "Total Rooms",
       value: totalRooms,
-      color: "text-[#1F7F81] dark:text-[#59B7A8]",
-      border: "border-t-[#2AA8AB]",
+      color: "text-gold-muted",
+      border: "border-t-primary",
       icon: Home,
     },
     {
       label: ar ? "غرف شاغرة" : "Available Rooms",
       value: availRooms,
-      color: "text-[#41645A] dark:text-[#59B7A8]",
-      border: "border-t-[#2AA8AB]",
+      color: "text-gold-muted",
+      border: "border-t-primary",
       icon: CheckCircle2,
     },
     {
       label: ar ? "غرف مشغولة" : "Occupied Rooms",
       value: occRooms,
-      color: "text-[#1F7F81] dark:text-[#59B7A8]",
-      border: "border-t-[#2AA8AB]",
+      color: "text-gold-muted",
+      border: "border-t-primary",
       icon: BedDouble,
     },
     {
       label: ar ? "غرف صيانة" : "Maintenance",
       value: maintRooms,
       color: "text-[#D7731B]",
-      border: "border-t-[#2AA8AB]",
+      border: "border-t-primary",
       icon: Wrench,
     },
     {
       label: ar ? "إجمالي الأسِرّة" : "Total Beds",
       value: totalBeds,
-      color: "text-[#1F7F81] dark:text-[#59B7A8]",
-      border: "border-t-[#2AA8AB]",
+      color: "text-gold-muted",
+      border: "border-t-primary",
       icon: Layers,
     },
     {
       label: ar ? "أسِرّة شاغرة" : "Available Beds",
       value: availBeds,
-      color: "text-[#41645A] dark:text-[#59B7A8]",
-      border: "border-t-[#2AA8AB]",
+      color: "text-gold-muted",
+      border: "border-t-primary",
       icon: CheckCircle2,
     },
     {
       label: ar ? "أسِرّة مشغولة" : "Occupied Beds",
       value: occBeds,
-      color: "text-[#1F7F81] dark:text-[#59B7A8]",
-      border: "border-t-[#2AA8AB]",
+      color: "text-gold-muted",
+      border: "border-t-primary",
       icon: Users,
     },
     {
       label: ar ? "نسبة الإشغال" : "Occupancy Rate",
       value: `${occRate}%`,
       color: occColorClass,
-      border: "border-t-[#2AA8AB]",
+      border: "border-t-primary",
       icon: Activity,
     },
   ];
@@ -252,11 +252,11 @@ export function AnalyticsTab({
             <span className="text-[10px] text-muted-foreground block">
               {ar ? "وصول متوقع اليوم" : "Today Due In"}
             </span>
-            <span className="text-base font-extrabold tabular-nums text-[#1F7F81] dark:text-[#59B7A8]">
+            <span className="text-base font-extrabold tabular-nums text-gold-muted">
               {analytics?.todayArrivals ?? 0}
             </span>
           </div>
-          <div className="w-8 h-8 rounded-lg bg-[#2AA8AB]/10 text-[#2AA8AB] flex items-center justify-center">
+          <div className="w-8 h-8 rounded-lg bg-primary/10 text-gold-muted flex items-center justify-center">
             <ArrowDownRight className="w-4 h-4" />
           </div>
         </div>
@@ -281,14 +281,14 @@ export function AnalyticsTab({
               {ar ? "صافي حركة اليوم" : "Net Movement"}
             </span>
             <span
-              className={`text-base font-extrabold tabular-nums ${(analytics?.netMovement ?? 0) >= 0 ? "text-[#1F7F81] dark:text-[#59B7A8]" : "text-[#D7731B]"}`}
+              className={`text-base font-extrabold tabular-nums ${(analytics?.netMovement ?? 0) >= 0 ? "text-gold-muted" : "text-[#D7731B]"}`}
             >
               {(analytics?.netMovement ?? 0) > 0
                 ? `+${analytics?.netMovement}`
                 : (analytics?.netMovement ?? 0)}
             </span>
           </div>
-          <div className="w-8 h-8 rounded-lg bg-[#2AA8AB]/10 text-[#2AA8AB] flex items-center justify-center">
+          <div className="w-8 h-8 rounded-lg bg-primary/10 text-gold-muted flex items-center justify-center">
             <Activity className="w-4 h-4" />
           </div>
         </div>
@@ -298,11 +298,11 @@ export function AnalyticsTab({
             <span className="text-[10px] text-muted-foreground block">
               {ar ? "حجوزات قادمة" : "Reservations"}
             </span>
-            <span className="text-base font-extrabold tabular-nums text-[#1F7F81] dark:text-[#59B7A8]">
+            <span className="text-base font-extrabold tabular-nums text-gold-muted">
               {analytics?.upcomingReservations ?? 0}
             </span>
           </div>
-          <div className="w-8 h-8 rounded-lg bg-[#2AA8AB]/10 text-[#2AA8AB] flex items-center justify-center">
+          <div className="w-8 h-8 rounded-lg bg-primary/10 text-gold-muted flex items-center justify-center">
             <Calendar className="w-4 h-4" />
           </div>
         </div>
@@ -312,11 +312,11 @@ export function AnalyticsTab({
             <span className="text-[10px] text-muted-foreground block">
               {ar ? "استضافات نشطة" : "Active Hostings"}
             </span>
-            <span className="text-base font-extrabold tabular-nums text-[#1F7F81] dark:text-[#59B7A8]">
+            <span className="text-base font-extrabold tabular-nums text-gold-muted">
               {analytics?.activeHostings ?? 0}
             </span>
           </div>
-          <div className="w-8 h-8 rounded-lg bg-[#2AA8AB]/10 text-[#2AA8AB] flex items-center justify-center">
+          <div className="w-8 h-8 rounded-lg bg-primary/10 text-gold-muted flex items-center justify-center">
             <Users className="w-4 h-4" />
           </div>
         </div>
@@ -326,11 +326,11 @@ export function AnalyticsTab({
             <span className="text-[10px] text-muted-foreground block">
               {ar ? "عقود تنتهي (30يوم)" : "Expiring (30d)"}
             </span>
-            <span className="text-base font-extrabold tabular-nums text-[#1F7F81] dark:text-[#59B7A8]">
+            <span className="text-base font-extrabold tabular-nums text-gold-muted">
               {analytics?.expiringContracts ?? 0}
             </span>
           </div>
-          <div className="w-8 h-8 rounded-lg bg-[#2AA8AB]/10 text-[#2AA8AB] flex items-center justify-center">
+          <div className="w-8 h-8 rounded-lg bg-primary/10 text-gold-muted flex items-center justify-center">
             <Clock className="w-4 h-4" />
           </div>
         </div>

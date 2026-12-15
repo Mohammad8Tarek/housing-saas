@@ -60,7 +60,7 @@ export function TabsNav({
               onClick={() => setOpenGroupId(g.id)}
               className={`relative shrink-0 px-4 py-2.5 text-sm font-semibold whitespace-nowrap transition-colors ${
                 open
-                  ? "text-[#1F7F81] dark:text-[#59B7A8]"
+                  ? "text-gold-muted"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -69,7 +69,7 @@ export function TabsNav({
                 <span
                   className={`text-[10px] tabular-nums rounded-full px-1.5 leading-4 ${
                     open
-                      ? "bg-[#2AA8AB]/15 text-[#1F7F81] dark:text-[#59B7A8]"
+                      ? "bg-primary/15 text-gold-muted"
                       : "bg-muted text-muted-foreground"
                   }`}
                 >
@@ -77,14 +77,14 @@ export function TabsNav({
                 </span>
                 {containsActive && !open && (
                   <span
-                    className="w-1.5 h-1.5 rounded-full bg-[#2AA8AB]"
+                    className="w-1.5 h-1.5 rounded-full bg-primary"
                     aria-hidden
                   />
                 )}
               </span>
               <span
                 className={`absolute inset-x-3 -bottom-px h-0.5 rounded-full transition-colors ${
-                  open ? "bg-[#2AA8AB]" : "bg-transparent"
+                  open ? "bg-primary" : "bg-transparent"
                 }`}
               />
             </button>
@@ -105,8 +105,8 @@ export function TabsNav({
               aria-current={active ? "page" : undefined}
               className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium border transition-all [&_svg]:!text-current [&_svg]:shrink-0 ${
                 active
-                  ? "bg-[#2AA8AB] border-[#2AA8AB] text-white shadow-sm"
-                  : "bg-background border-border text-muted-foreground hover:text-[#1F7F81] hover:border-[#2AA8AB]/50 dark:hover:text-[#59B7A8]"
+                  ? "bg-primary border-primary text-primary-foreground shadow-sm"
+                  : "bg-background border-border text-muted-foreground hover:text-gold-muted hover:border-primary/50"
               }`}
             >
               {tab.icon}

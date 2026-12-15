@@ -202,7 +202,7 @@ export function ReportPrintStudioModal({
           <div className="flex items-center justify-between gap-4">
             {/* Title & Document Badge */}
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-lg bg-[#2AA8AB]/10 border border-[#2AA8AB]/25 flex items-center justify-center text-[#59B7A8]">
+              <div className="w-9 h-9 rounded-lg bg-primary/10 border border-primary/25 flex items-center justify-center text-gold-muted">
                 <Printer className="w-5 h-5" />
               </div>
               <div>
@@ -214,7 +214,7 @@ export function ReportPrintStudioModal({
                   </span>
                   <Badge
                     variant="outline"
-                    className="text-[10px] font-mono border-[#2AA8AB]/30 text-[#59B7A8] bg-[#2AA8AB]/5"
+                    className="text-[10px] font-mono border-primary/30 text-gold-muted bg-primary/5"
                   >
                     A4{" "}
                     {orientation === "landscape"
@@ -249,7 +249,7 @@ export function ReportPrintStudioModal({
                 variant="default"
                 size="sm"
                 onClick={() => handlePrint()}
-                className="gap-2 h-9 text-xs font-bold bg-[#2AA8AB] hover:bg-[#1F7F81] active:bg-[#1F7F81] text-white shadow-md shadow-black/30 px-4"
+                className="gap-2 h-9 text-xs font-bold bg-primary hover:bg-primary/90 active:bg-primary/90 text-white shadow-md shadow-black/30 px-4"
               >
                 <Printer className="w-4 h-4" />
                 <span>{isAr ? "طباعة / حفظ كـ PDF" : "Print / Save PDF"}</span>
@@ -280,7 +280,7 @@ export function ReportPrintStudioModal({
                   onClick={() => setOrientation("landscape")}
                   className={`h-7 px-2.5 text-xs rounded-sm ${
                     orientation === "landscape"
-                      ? "bg-[#2AA8AB] text-white font-bold"
+                      ? "bg-primary text-white font-bold"
                       : "text-slate-300 hover:text-white"
                   }`}
                 >
@@ -293,7 +293,7 @@ export function ReportPrintStudioModal({
                   onClick={() => setOrientation("portrait")}
                   className={`h-7 px-2.5 text-xs rounded-sm ${
                     orientation === "portrait"
-                      ? "bg-[#2AA8AB] text-white font-bold"
+                      ? "bg-primary text-white font-bold"
                       : "text-slate-300 hover:text-white"
                   }`}
                 >
@@ -383,7 +383,7 @@ export function ReportPrintStudioModal({
                     size="sm"
                     className="h-8 gap-1.5 border-slate-700 bg-slate-800/90 text-slate-200 hover:bg-slate-700 hover:text-white text-xs font-semibold"
                   >
-                    <Columns3 className="w-3.5 h-3.5 text-[#59B7A8]" />
+                    <Columns3 className="w-3.5 h-3.5 text-gold-muted" />
                     <span>
                       {isAr ? "الأعمدة" : "Columns"} ({activeColumns.length}/
                       {availableColumns.length})
@@ -402,7 +402,7 @@ export function ReportPrintStudioModal({
                       variant="ghost"
                       size="sm"
                       onClick={selectAllColumns}
-                      className="h-6 text-[11px] text-[#59B7A8] hover:text-white p-0"
+                      className="h-6 text-[11px] text-gold-muted hover:text-white p-0"
                     >
                       {isAr ? "تحديد الكل" : "Select All"}
                     </Button>
@@ -418,7 +418,7 @@ export function ReportPrintStudioModal({
                           <Checkbox
                             checked={isChecked}
                             onCheckedChange={() => toggleColumn(col.key)}
-                            className="border-slate-600 data-[state=checked]:bg-[#2AA8AB] data-[state=checked]:border-[#2AA8AB]"
+                            className="border-slate-600 data-[state=checked]:bg-primary data-[state=checked]:border-primary"
                           />
                           <span className="truncate">
                             {isAr ? col.headerAr || col.header : col.header}
@@ -438,7 +438,7 @@ export function ReportPrintStudioModal({
                   onClick={() => setShowKpis(!showKpis)}
                   className={`h-8 gap-1.5 border-slate-700 text-xs font-medium ${
                     showKpis
-                      ? "bg-slate-800 text-[#59B7A8] border-[#2AA8AB]/40"
+                      ? "bg-slate-800 text-gold-muted border-primary/40"
                       : "bg-slate-900/60 text-slate-400 hover:text-white"
                   }`}
                 >
@@ -454,7 +454,7 @@ export function ReportPrintStudioModal({
                 onClick={() => setShowSignatures(!showSignatures)}
                 className={`h-8 gap-1.5 border-slate-700 text-xs font-medium ${
                   showSignatures
-                    ? "bg-slate-800 text-[#59B7A8] border-[#2AA8AB]/40"
+                    ? "bg-slate-800 text-gold-muted border-primary/40"
                     : "bg-slate-900/60 text-slate-400 hover:text-white"
                 }`}
               >

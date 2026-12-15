@@ -111,20 +111,20 @@ export function ExportToolbar({
       {columnChooserElement}
 
       {/* Unified Excel Split Button (secondary, outlined) */}
-      <div className="inline-flex rounded-lg border border-[#2AA8AB]/40 overflow-hidden shrink-0">
+      <div className="inline-flex rounded-lg border border-primary/40 overflow-hidden shrink-0">
         <Button
           variant="default"
           size="sm"
           onClick={() => handleExcelClick("all")}
           disabled={isSmartExportingXlsx}
-          className="gap-2 bg-background hover:bg-[#2AA8AB]/10 text-[#1F7F81] dark:text-[#59B7A8] text-xs font-bold h-9 px-3.5 rounded-l-lg rtl:rounded-l-none rtl:rounded-r-lg rounded-r-none rtl:rounded-l-none border-0 transition-all cursor-pointer"
+          className="gap-2 bg-background hover:bg-primary/10 text-gold-muted text-xs font-bold h-9 px-3.5 rounded-l-lg rtl:rounded-l-none rtl:rounded-r-lg rounded-r-none rtl:rounded-l-none border-0 transition-all cursor-pointer"
           title={
             ar
               ? "تصدير جميع النتائج كملف Excel (الافتراضي)"
               : "Export all results to Excel (.xlsx)"
           }
         >
-          <FileSpreadsheet className="w-4 h-4 text-[#41645A] dark:text-[#59B7A8] shrink-0" />
+          <FileSpreadsheet className="w-4 h-4 text-gold-muted shrink-0" />
           <span>
             {isSmartExportingXlsx
               ? ar
@@ -141,7 +141,7 @@ export function ExportToolbar({
               variant="default"
               size="sm"
               disabled={isSmartExportingXlsx}
-              className="bg-background hover:bg-[#2AA8AB]/10 text-[#1F7F81] dark:text-[#59B7A8] h-9 px-1.5 rounded-r-lg rtl:rounded-r-none rtl:rounded-l-lg rounded-l-none rtl:rounded-r-none border-0 border-l rtl:border-l-0 rtl:border-r border-[#2AA8AB]/40 transition-all cursor-pointer"
+              className="bg-background hover:bg-primary/10 text-gold-muted h-9 px-1.5 rounded-r-lg rtl:rounded-r-none rtl:rounded-l-lg rounded-l-none rtl:rounded-r-none border-0 border-l rtl:border-l-0 rtl:border-r border-primary/40 transition-all cursor-pointer"
               title={ar ? "خيارات التصدير" : "Export options"}
             >
               <ChevronDown className="w-3.5 h-3.5" />
@@ -152,7 +152,7 @@ export function ExportToolbar({
               onClick={() => handleExcelClick("all")}
               className="text-xs font-medium cursor-pointer"
             >
-              <FileSpreadsheet className="w-4 h-4 mr-2 rtl:mr-0 rtl:ml-2 text-[#41645A]" />
+              <FileSpreadsheet className="w-4 h-4 mr-2 rtl:mr-0 rtl:ml-2 text-gold-muted" />
               <span>
                 {ar
                   ? "تصدير جميع النتائج (الافتراضي)"
@@ -163,7 +163,7 @@ export function ExportToolbar({
               onClick={() => handleExcelClick("page")}
               className="text-xs font-medium cursor-pointer"
             >
-              <FileSpreadsheet className="w-4 h-4 mr-2 rtl:mr-0 rtl:ml-2 text-[#41645A]" />
+              <FileSpreadsheet className="w-4 h-4 mr-2 rtl:mr-0 rtl:ml-2 text-gold-muted" />
               <span>
                 {ar ? "تصدير الصفحة الحالية فقط" : "Export Current Page Only"}
               </span>
@@ -179,7 +179,7 @@ export function ExportToolbar({
           size="sm"
           onClick={handleSmartExportCsv}
           disabled={isSmartExportingCsv}
-          className="gap-2 text-[#1F7F81] dark:text-[#59B7A8] border-[#2AA8AB]/40 hover:bg-[#2AA8AB]/10 text-xs font-semibold h-9 px-3 rounded-lg shrink-0 cursor-pointer"
+          className="gap-2 text-gold-muted border-primary/40 hover:bg-primary/10 text-xs font-semibold h-9 px-3 rounded-lg shrink-0 cursor-pointer"
           title={ar ? "تصدير كملف CSV" : "Export as CSV"}
         >
           <Download className="w-4 h-4 shrink-0" />
@@ -199,14 +199,14 @@ export function ExportToolbar({
           variant="default"
           size="sm"
           onClick={() => handlePdfClick("all")}
-          className="gap-2 bg-[#2AA8AB] hover:bg-[#1F7F81] active:bg-[#1F7F81] text-white text-xs font-bold h-9 px-3.5 rounded-l-lg rtl:rounded-l-none rtl:rounded-r-lg rounded-r-none rtl:rounded-l-none border-0 transition-all cursor-pointer"
+          className="gap-2 bg-primary hover:bg-primary/90 active:bg-primary/90 text-primary-foreground text-xs font-bold h-9 px-3.5 rounded-l-lg rtl:rounded-l-none rtl:rounded-r-lg rounded-r-none rtl:rounded-l-none border-0 transition-all cursor-pointer"
           title={
             ar
               ? "طباعة التقرير كاملاً بصيغة PDF (الافتراضي)"
               : "Print complete report as PDF"
           }
         >
-          <Printer className="w-4 h-4 text-white shrink-0" />
+          <Printer className="w-4 h-4 text-primary-foreground shrink-0" />
           <span>{ar ? "طباعة تقرير PDF" : "Print PDF Report"}</span>
         </Button>
         <DropdownMenu>
@@ -214,7 +214,7 @@ export function ExportToolbar({
             <Button
               variant="default"
               size="sm"
-              className="bg-[#1F7F81] hover:bg-[#196a6c] text-white h-9 px-1.5 rounded-r-lg rtl:rounded-r-none rtl:rounded-l-lg rounded-l-none rtl:rounded-r-none border-0 border-l rtl:border-l-0 rtl:border-r border-white/30 transition-all cursor-pointer"
+              className="bg-primary hover:bg-primary/90 text-primary-foreground h-9 px-1.5 rounded-r-lg rtl:rounded-r-none rtl:rounded-l-lg rounded-l-none rtl:rounded-r-none border-0 border-l rtl:border-l-0 rtl:border-r border-white/30 transition-all cursor-pointer"
               title={ar ? "خيارات الطباعة" : "Print options"}
             >
               <ChevronDown className="w-3.5 h-3.5" />
@@ -225,7 +225,7 @@ export function ExportToolbar({
               onClick={() => handlePdfClick("all")}
               className="text-xs font-medium cursor-pointer"
             >
-              <Printer className="w-4 h-4 mr-2 rtl:mr-0 rtl:ml-2 text-[#2AA8AB]" />
+              <Printer className="w-4 h-4 mr-2 rtl:mr-0 rtl:ml-2 text-gold-muted" />
               <span>
                 {ar
                   ? "طباعة جميع النتائج (الافتراضي)"
@@ -236,7 +236,7 @@ export function ExportToolbar({
               onClick={() => handlePdfClick("page")}
               className="text-xs font-medium cursor-pointer"
             >
-              <Printer className="w-4 h-4 mr-2 rtl:mr-0 rtl:ml-2 text-[#2AA8AB]" />
+              <Printer className="w-4 h-4 mr-2 rtl:mr-0 rtl:ml-2 text-gold-muted" />
               <span>
                 {ar ? "طباعة الصفحة الحالية فقط" : "Print Current Page Only"}
               </span>

@@ -798,30 +798,14 @@ export function HousingMapReportTab({
 
       {/* Screen Header & Action Toolbar */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 print:hidden">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
-              <Building2 className="w-5 h-5" />
-            </div>
-            <div>
-              <h2 className="text-xl sm:text-2xl font-black text-foreground tracking-tight flex items-center gap-2">
-                <span>
-                  {ar
-                    ? "خريطة وتفصيل السكن والمباني"
-                    : "Housing Map & Structure Report"}
-                </span>
-                {isRefetching && (
-                  <RefreshCw className="w-4 h-4 animate-spin text-muted-foreground" />
-                )}
-              </h2>
-              <p className="text-xs text-muted-foreground mt-0.5">
-                {ar
-                  ? "تقرير مرئي ومفصل لجميع المباني، الأدوار، الغرف، والأسرة مع تفاصيل المقيمين وحالات الإشغال"
-                  : "Comprehensive visual directory and detailed map of all buildings, floors, rooms, and bed slots"}
-              </p>
-            </div>
-          </div>
-        </div>
+        <p className="flex items-center gap-2 text-[13px] text-muted-foreground">
+          {ar
+            ? "تقرير مرئي ومفصل لجميع المباني، الأدوار، الغرف، والأسرة مع تفاصيل المقيمين وحالات الإشغال"
+            : "Comprehensive visual directory and detailed map of all buildings, floors, rooms, and bed slots"}
+          {isRefetching && (
+            <RefreshCw className="w-4 h-4 animate-spin text-muted-foreground" />
+          )}
+        </p>
 
         {/* Action Buttons: View Toggle + Export + Print */}
         <div className="flex flex-wrap items-center gap-2 self-start md:self-auto">

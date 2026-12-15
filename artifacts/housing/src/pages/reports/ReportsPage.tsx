@@ -392,7 +392,7 @@ export default function Reports() {
               <Button
                 variant="outline"
                 size="sm"
-                className="gap-2 border-[#2AA8AB]/40 text-[#1F7F81] dark:text-[#59B7A8] hover:bg-[#2AA8AB]/10"
+                className="gap-2 border-primary/40 text-gold-muted hover:bg-primary/10"
               >
                 <SlidersHorizontal className="w-4 h-4" />
                 <span>{ar ? "كستم ريبورت" : "Custom Reports"}</span>
@@ -649,13 +649,13 @@ export default function Reports() {
             )}
 
             {filters.activeTab === "housekeeping_sheet" && (
-              <div className="bg-[#2AA8AB]/5 border border-[#2AA8AB]/30 rounded-xl p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs text-foreground">
+              <div className="bg-primary/5 border border-primary/30 rounded-xl p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs text-foreground">
                 <div className="flex items-center gap-2.5">
-                  <div className="p-2 rounded-lg bg-[#2AA8AB]/15 text-[#1F7F81] dark:text-[#59B7A8] shrink-0">
+                  <div className="p-2 rounded-lg bg-primary/15 text-gold-muted shrink-0">
                     <ClipboardCheck className="w-5 h-5" />
                   </div>
                   <div>
-                    <h4 className="font-bold text-sm text-[#1F7F81] dark:text-[#59B7A8]">
+                    <h4 className="font-bold text-sm text-gold-muted">
                       {ar
                         ? "كشف مهام وتوزيع أعمال الهاوس كيبنج الميداني"
                         : "Room Attendant Daily Task Assignment Sheet"}
@@ -685,13 +685,13 @@ export default function Reports() {
             )}
 
             {filters.activeTab === "room_discrepancy" && (
-              <div className="bg-[#2AA8AB]/5 border border-[#2AA8AB]/30 rounded-xl p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs text-foreground">
+              <div className="bg-primary/5 border border-primary/30 rounded-xl p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs text-foreground">
                 <div className="flex items-center gap-2.5">
-                  <div className="p-2 rounded-lg bg-[#2AA8AB]/15 text-[#1F7F81] dark:text-[#59B7A8] shrink-0">
+                  <div className="p-2 rounded-lg bg-primary/15 text-gold-muted shrink-0">
                     <AlertOctagon className="w-5 h-5" />
                   </div>
                   <div>
-                    <h4 className="font-bold text-sm text-[#1F7F81] dark:text-[#59B7A8]">
+                    <h4 className="font-bold text-sm text-gold-muted">
                       {ar
                         ? "مركز تدقيق ومطابقة حالات الغرف والنزلاء"
                         : "Room Status Discrepancy & Audit Center"}
@@ -712,13 +712,13 @@ export default function Reports() {
             )}
 
             {filters.activeTab === "vacations" && (
-              <div className="bg-[#2AA8AB]/5 border border-[#2AA8AB]/30 rounded-xl p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs text-foreground">
+              <div className="bg-primary/5 border border-primary/30 rounded-xl p-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs text-foreground">
                 <div className="flex items-center gap-2.5">
-                  <div className="p-2 rounded-lg bg-[#2AA8AB]/15 text-[#1F7F81] dark:text-[#59B7A8] shrink-0">
+                  <div className="p-2 rounded-lg bg-primary/15 text-gold-muted shrink-0">
                     <Palmtree className="w-5 h-5" />
                   </div>
                   <div>
-                    <h4 className="font-bold text-sm text-[#1F7F81] dark:text-[#59B7A8]">
+                    <h4 className="font-bold text-sm text-gold-muted">
                       {ar
                         ? "تقرير الإجازات (استعلام زمني بالتاريخ)"
                         : "Vacations Report (Date Range Query)"}
