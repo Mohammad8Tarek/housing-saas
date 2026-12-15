@@ -201,7 +201,9 @@ router.post(
           .select()
           .from(storeLocationsTable)
           .where(eq(storeLocationsTable.id, body.locationId));
-        if (!item || !location) return { ok: false, error: "not_found" };
+        if (!item || !location) {
+          return { ok: false as const, error: "not_found" as const };
+        }
 
         // Out-going kinds take the sign from the kind, so the screen can just
         // ask "how many" and never think about minus signs.

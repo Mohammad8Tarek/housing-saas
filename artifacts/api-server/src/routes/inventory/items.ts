@@ -238,16 +238,16 @@ router.delete(
         return row ? { deleted: row } : { error: "not_found" as const };
       });
 
-      if ("error" in result) {
-        const map = {
-          in_use: [
-            409,
+      if ("error" in result && result.error === "in_use") {
+        res.status(409).json({
+          success: false,
+          message:
             "This store already has stock movements - deactivate it instead",
-          ],
-          not_found: [404, "Store not found"],
-        } as const;
-        const [status, message] = map[result.error];
-        res.status(status).json({ success: false, message });
+        });
+        return;
+      }
+      if ("error" in result) {
+        res.status(404).json({ success: false, message: "Store not found" });
         return;
       }
 
@@ -470,16 +470,18 @@ router.delete(
         return row ? { deleted: row } : { error: "not_found" as const };
       });
 
-      if ("error" in result) {
-        const map = {
-          in_use: [
-            409,
+      if ("error" in result && result.error === "in_use") {
+        res.status(409).json({
+          success: false,
+          message:
             "This item already has stock movements - deactivate it instead",
-          ],
-          not_found: [404, "Store item not found"],
-        } as const;
-        const [status, message] = map[result.error];
-        res.status(status).json({ success: false, message });
+        });
+        return;
+      }
+      if ("error" in result) {
+        res
+          .status(404)
+          .json({ success: false, message: "Store item not found" });
         return;
       }
 
