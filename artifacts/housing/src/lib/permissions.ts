@@ -670,6 +670,7 @@ export const MODULE_DESCRIPTIONS: Record<Module, { en: string; ar: string }> = {
 
 export const ACTION_LABELS: Record<Action, { en: string; ar: string }> = {
   receive: { en: "Receive goods", ar: "استلام الأصناف" },
+  settle: { en: "Settle & collect payment", ar: "التحصيل وإغلاق الفاتورة" },
   view: { en: "View & Browse", ar: "عرض واستعراض" },
   create: { en: "Create & Add", ar: "إضافة وإنشاء" },
   edit: { en: "Edit & Update", ar: "تعديل وتحديث" },
