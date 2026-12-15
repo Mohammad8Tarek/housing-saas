@@ -370,12 +370,10 @@ router.post(
       const activityId = Number(req.params.id);
       const body = req.body as Record<string, unknown>;
       if (!body.startTime || !body.endTime) {
-        res
-          .status(400)
-          .json({
-            success: false,
-            message: "startTime and endTime are required",
-          });
+        res.status(400).json({
+          success: false,
+          message: "startTime and endTime are required",
+        });
         return;
       }
 
@@ -453,21 +451,17 @@ router.post(
       const memberId = body.memberId ? Number(body.memberId) : null;
 
       if (participantKind === "member" && !memberId) {
-        res
-          .status(400)
-          .json({
-            success: false,
-            message: "memberId is required for a member",
-          });
+        res.status(400).json({
+          success: false,
+          message: "memberId is required for a member",
+        });
         return;
       }
       if (participantKind === "guest" && !body.guestName) {
-        res
-          .status(400)
-          .json({
-            success: false,
-            message: "guestName is required for a guest",
-          });
+        res.status(400).json({
+          success: false,
+          message: "guestName is required for a guest",
+        });
         return;
       }
 
