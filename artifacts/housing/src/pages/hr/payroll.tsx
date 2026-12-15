@@ -1,0 +1,297 @@
+/**
+ * HR · Payroll.
+ *
+ * One run per month. A draft is built from the active employees and their
+ * salaries; it is approved only when its lines add up to the totals it posts,
+ * and it is paid only after approval. The run keeps the name each employee was
+ * paid under, so a later rename never rewrites a month that has already been
+ * paid.
+ */
+import { useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { BadgeCheck, Plus, Wallet } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { EmptyState, TableShell } from "@/components/ui/data-table";
+import { PageHeader } from "@/components/ui/page-header";
+import { StatusChip } from "@/components/ui/status-chip";
+import { useLanguage } from "@/context/LanguageContext";
+import { usePermission } from "@/hooks/use-permission";
+import {
+  PAYROLL_STATUS,
+  apiGet,
+  apiSend,
+  money,
+  useActivePropertyId,
+} from "./shared";
+
+type Run = {
+  id: number;
+  period: string;
+  status: string;
+  employeeCount: number;
+  totalGross: string;
+  totalDeductions: string;
+  totalNet: string;
+  approvedBy: string;
+};
+
+type Line = {
+  id: number;
+  employeeName: string;
+  basicSalary: string;
+  allowances: string;
+  overtime: string;
+  deductions: string;
+  net: string;
+};
+
+export default function HrPayrollPage() {
+  const { language } = useLanguage();
+  const ar = language === "ar";
+  const propertyId = useActivePropertyId();
+  const queryClient = useQueryClient();
+  const { can } = usePermission();
+
+  const [period, setPeriod] = useState(new Date().toISOString().slice(0, 7));
+  const [openRunId, setOpenRunId] = useState<number | null>(null);
+
+  const runsQuery = useQuery({
+    queryKey: ["hr", "payroll", propertyId],
+    queryFn: () =>
+      apiGet<{ success: boolean; data: Run[] }>("/api/hr/payroll", propertyId),
+    enabled: Boolean(propertyId),
+  });
+
+  const runQuery = useQuery({
+    queryKey: ["hr", "payroll", "run", propertyId, openRunId],
+    queryFn: () =>
+      apiGet<{ success: boolean; data: { run: Run; lines: Line[] } }>(
+        `/api/hr/payroll/${openRunId}`,
+        propertyId,
+      ),
+    enabled: Boolean(propertyId && openRunId),
+  });
+
+  const runs = runsQuery.data?.data ?? [];
+  const detail = runQuery.data?.data;
+
+  const createMutation = useMutation({
+    mutationFn: () =>
+      apiSend("/api/hr/payroll", "POST", { period }, propertyId),
+    onSuccess: () => {
+      toast.success(ar ? "تم إنشاء مسودة الرواتب" : "Payroll draft created");
+      queryClient.invalidateQueries({ queryKey: ["hr"] });
+    },
+    onError: (err: Error) => toast.error(err.message),
+  });
+
+  const approveMutation = useMutation({
+    mutationFn: (id: number) =>
+      apiSend(`/api/hr/payroll/${id}/approve`, "POST", {}, propertyId),
+    onSuccess: () => {
+      toast.success(ar ? "تم اعتماد الكشف" : "Payroll approved");
+      queryClient.invalidateQueries({ queryKey: ["hr"] });
+    },
+    onError: (err: Error) => toast.error(err.message),
+  });
+
+  const payMutation = useMutation({
+    mutationFn: (id: number) =>
+      apiSend(`/api/hr/payroll/${id}/pay`, "POST", {}, propertyId),
+    onSuccess: () => {
+      toast.success(ar ? "تم تسجيل الصرف" : "Payroll marked paid");
+      queryClient.invalidateQueries({ queryKey: ["hr"] });
+    },
+    onError: (err: Error) => toast.error(err.message),
+  });
+
+  return (
+    <div className="space-y-6">
+      <PageHeader
+        title={ar ? "الرواتب" : "Payroll"}
+        subtitle={
+          ar
+            ? "كشف شهري من سطور الموظفين، لا يُعتمد إلا إذا طابق إجماليه."
+            : "A monthly run built from employee lines, approved only when it balances."
+        }
+        actions={
+          can("hr", "create") ? (
+            <div className="flex items-center gap-2">
+              <Input
+                type="month"
+                value={period}
+                onChange={(e) => setPeriod(e.target.value)}
+                className="w-40"
+              />
+              <Button
+                size="sm"
+                onClick={() => createMutation.mutate()}
+                disabled={createMutation.isPending}
+              >
+                <Plus className="me-2 h-4 w-4" />
+                {ar ? "كشف جديد" : "New run"}
+              </Button>
+            </div>
+          ) : null
+        }
+      />
+
+      <TableShell
+        loading={runsQuery.isLoading}
+        isEmpty={runs.length === 0}
+        empty={
+          <EmptyState
+            title={ar ? "لا توجد كشوف رواتب" : "No payroll runs yet"}
+            description={
+              ar
+                ? "أنشئ كشف الشهر ليُبنى تلقائياً من رواتب الموظفين النشطين."
+                : "Create the month's run and it is built from the active employees."
+            }
+          />
+        }
+      >
+        <table className="w-full text-[13px]">
+          <thead className="bg-muted/60 text-[10.5px] uppercase tracking-wide text-muted-foreground">
+            <tr>
+              <th className="p-3 text-start w-28">{ar ? "الشهر" : "Period"}</th>
+              <th className="p-3 text-start w-24">
+                {ar ? "الموظفون" : "Staff"}
+              </th>
+              <th className="p-3 text-start w-32">
+                {ar ? "الإجمالي" : "Gross"}
+              </th>
+              <th className="p-3 text-start w-32">
+                {ar ? "الاستقطاعات" : "Deductions"}
+              </th>
+              <th className="p-3 text-start w-32">{ar ? "الصافي" : "Net"}</th>
+              <th className="p-3 text-start w-28">
+                {ar ? "الحالة" : "Status"}
+              </th>
+              <th className="p-3 text-end w-48" />
+            </tr>
+          </thead>
+          <tbody>
+            {runs.map((run) => (
+              <tr
+                key={run.id}
+                className="border-t border-border hover:bg-muted/40"
+              >
+                <td className="p-3 font-mono text-[12px]">{run.period}</td>
+                <td className="p-3 tabular-nums">{run.employeeCount}</td>
+                <td className="p-3 tabular-nums">{money(run.totalGross)}</td>
+                <td className="p-3 tabular-nums">
+                  {money(run.totalDeductions)}
+                </td>
+                <td className="p-3 tabular-nums font-medium">
+                  {money(run.totalNet)}
+                </td>
+                <td className="p-3">
+                  <StatusChip
+                    status={run.status}
+                    label={
+                      ar
+                        ? (PAYROLL_STATUS[run.status]?.ar ?? run.status)
+                        : (PAYROLL_STATUS[run.status]?.en ?? run.status)
+                    }
+                  />
+                </td>
+                <td className="p-3 text-end">
+                  <div className="flex justify-end gap-1">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setOpenRunId(run.id)}
+                    >
+                      {ar ? "السطور" : "Lines"}
+                    </Button>
+                    {can("hr", "approve") && run.status === "draft" && (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => approveMutation.mutate(run.id)}
+                      >
+                        <BadgeCheck className="me-1 h-4 w-4" />
+                        {ar ? "اعتماد" : "Approve"}
+                      </Button>
+                    )}
+                    {can("hr", "approve") && run.status === "approved" && (
+                      <Button
+                        size="sm"
+                        onClick={() => payMutation.mutate(run.id)}
+                      >
+                        {ar ? "صرف" : "Pay"}
+                      </Button>
+                    )}
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </TableShell>
+
+      <Dialog
+        open={Boolean(openRunId)}
+        onOpenChange={(next) => !next && setOpenRunId(null)}
+      >
+        <DialogContent className="max-w-3xl">
+          <DialogHeader>
+            <DialogTitle>
+              {ar ? "سطور كشف" : "Payroll lines"} {detail?.run.period ?? ""}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="max-h-96 overflow-auto">
+            <table className="w-full text-[13px]">
+              <thead className="bg-muted/60 text-[10.5px] uppercase tracking-wide text-muted-foreground">
+                <tr>
+                  <th className="p-2 text-start">
+                    {ar ? "الموظف" : "Employee"}
+                  </th>
+                  <th className="p-2 text-start">{ar ? "الأساسي" : "Basic"}</th>
+                  <th className="p-2 text-start">
+                    {ar ? "البدلات" : "Allowances"}
+                  </th>
+                  <th className="p-2 text-start">
+                    {ar ? "إضافي" : "Overtime"}
+                  </th>
+                  <th className="p-2 text-start">
+                    {ar ? "استقطاع" : "Deductions"}
+                  </th>
+                  <th className="p-2 text-start">{ar ? "الصافي" : "Net"}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {(detail?.lines ?? []).map((line) => (
+                  <tr key={line.id} className="border-t border-border">
+                    <td className="p-2">{line.employeeName}</td>
+                    <td className="p-2 tabular-nums">
+                      {money(line.basicSalary)}
+                    </td>
+                    <td className="p-2 tabular-nums">
+                      {money(line.allowances)}
+                    </td>
+                    <td className="p-2 tabular-nums">{money(line.overtime)}</td>
+                    <td className="p-2 tabular-nums">
+                      {money(line.deductions)}
+                    </td>
+                    <td className="p-2 tabular-nums font-medium">
+                      {money(line.net)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
