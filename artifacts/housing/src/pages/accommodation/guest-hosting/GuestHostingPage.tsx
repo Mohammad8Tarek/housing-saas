@@ -22,6 +22,7 @@ import {
   TableSkeleton,
 } from "@/components/ui/page-states";
 import { PermissionGate } from "@/components/ui/permission-gate";
+import { PageHeader } from "@/components/ui/page-header";
 import { useGuestHostingState } from "./parts/useGuestHostingState";
 import { renderHostingBulkBar } from "./parts/HostingBulkBar";
 import { renderHostingsTable } from "./parts/HostingsTable";
@@ -66,11 +67,10 @@ export default function GuestHosting() {
   return (
     <div className="space-y-4">
       <div className="flex justify-between items-center gap-2 flex-wrap">
-        <div>
-          <h1 className="text-2xl font-bold">
-            {ar ? "استضافة الضيوف" : "Guest Hosting"}
-          </h1>
-        </div>
+        <PageHeader
+          breadcrumb={ar ? "الإقامة" : "Accommodation"}
+          title={ar ? "استضافة الضيوف" : "Guest Hosting"}
+        />
         <div className="flex items-center gap-2">
           <PermissionGate module="guest_hosting" action="export">
             <Button

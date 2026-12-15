@@ -21,6 +21,7 @@ import { useLocation } from "wouter";
 import { BedDouble } from "lucide-react";
 import { usePermission } from "@/hooks/use-permission";
 import { PermissionGate } from "@/components/ui/permission-gate";
+import { PageHeader } from "@/components/ui/page-header";
 import { generateHousingLetterPdf } from "@/lib/pdf-utils";
 import {
   usePrintLanguage,
@@ -795,16 +796,15 @@ export default function RoomAssignment() {
 
   return (
     <div className="space-y-5 max-w-3xl mx-auto">
-      <div>
-        <h1 className="text-2xl font-bold">
-          {ar ? "تعيين الغرف" : "Room Assignment"}
-        </h1>
-        <p className="text-sm text-muted-foreground mt-1">
-          {ar
+      <PageHeader
+        breadcrumb={ar ? "الإقامة" : "Accommodation"}
+        title={ar ? "تعيين الغرف" : "Room Assignment"}
+        subtitle={
+          ar
             ? "تعيين موظف لغرفة محددة مع تحديد السرير عند الحاجة"
-            : "Assign an profile to a specific room with optional bed selection"}
-        </p>
-      </div>
+            : "Assign a profile to a specific room with optional bed selection"
+        }
+      />
 
       {/* بطاقة الموظف */}
       <ProfileSearchCard
