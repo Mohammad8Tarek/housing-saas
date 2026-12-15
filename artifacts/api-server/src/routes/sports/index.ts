@@ -1,0 +1,756 @@
+/**
+ * Sports activities module — classes, courts and coaching.
+ *
+ * Mounted at /api/sports and property-scoped like the rest of the ERP. The
+ * shape the screens follow:
+ *   activity -> weekly sessions -> enrolments (member or walk-in) -> attendance
+ *
+ * Prices come from the activity: a member pays member_price, a walk-in pays
+ * non_member_price. Capacity is checked at enrolment time against the live
+ * enrolment count, so a class cannot be oversold by two receptionists at once
+ * more than a single request apart.
+ */
+import {
+  Router,
+  type Request,
+  type Response,
+  type NextFunction,
+} from "express";
+import {
+  withTenant,
+  sportActivitiesTable,
+  sportSessionsTable,
+  sportEnrollmentsTable,
+  sportAttendanceTable,
+  membersTable,
+} from "@workspace/db";
+import { and, count, desc, eq, sql } from "drizzle-orm";
+import { getTenantId } from "../../lib/request-utils.js";
+import {
+  requireAnyPermission,
+  requirePermission,
+} from "../../middlewares/permissions.js";
+import { logActivity } from "../../lib/activity-logger.js";
+import { actorOf } from "../procurement/shared.js";
+
+const router: Router = Router();
+
+function requireProperty(req: Request, res: Response): number | null {
+  const propertyId = getTenantId(req);
+  if (!propertyId) {
+    res.status(400).json({ success: false, message: "propertyId required" });
+    return null;
+  }
+  return propertyId;
+}
+
+const today = () => new Date().toISOString().slice(0, 10);
+
+// ─── Summary ──────────────────────────────────────────────────────────────
+
+router.get(
+  "/summary",
+  requirePermission("sports", "view"),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+
+      const data = await withTenant(propertyId, async (tenantDb) => {
+        const [activities] = await tenantDb
+          .select({
+            running:
+              sql<number>`count(*) filter (where ${sportActivitiesTable.status} = 'running')`.mapWith(
+                Number,
+              ),
+            total: count(),
+          })
+          .from(sportActivitiesTable);
+
+        const [sessions] = await tenantDb
+          .select({ total: count() })
+          .from(sportSessionsTable)
+          .where(eq(sportSessionsTable.isActive, true));
+
+        const [enrollments] = await tenantDb
+          .select({
+            active:
+              sql<number>`count(*) filter (where ${sportEnrollmentsTable.status} = 'enrolled')`.mapWith(
+                Number,
+              ),
+            collected:
+              sql<number>`coalesce(sum(${sportEnrollmentsTable.paidAmount}), 0)`.mapWith(
+                Number,
+              ),
+            booked:
+              sql<number>`coalesce(sum(${sportEnrollmentsTable.price}), 0)`.mapWith(
+                Number,
+              ),
+          })
+          .from(sportEnrollmentsTable);
+
+        const [attendance] = await tenantDb
+          .select({
+            todayMarked:
+              sql<number>`count(*) filter (where ${sportAttendanceTable.sessionDate} = current_date)`.mapWith(
+                Number,
+              ),
+            todayPresent:
+              sql<number>`count(*) filter (where ${sportAttendanceTable.sessionDate} = current_date and ${sportAttendanceTable.status} in ('present','late'))`.mapWith(
+                Number,
+              ),
+          })
+          .from(sportAttendanceTable);
+
+        return { activities, sessions, enrollments, attendance };
+      });
+
+      res.json({ success: true, data });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+// ─── Activities ───────────────────────────────────────────────────────────
+
+router.get(
+  "/activities",
+  requirePermission("sports", "view"),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+
+      const rows = await withTenant(propertyId, async (tenantDb) => {
+        const activities = await tenantDb
+          .select()
+          .from(sportActivitiesTable)
+          .orderBy(sportActivitiesTable.nameEn);
+
+        const counts = await tenantDb
+          .select({
+            activityId: sportEnrollmentsTable.activityId,
+            enrolled:
+              sql<number>`count(*) filter (where ${sportEnrollmentsTable.status} = 'enrolled')`.mapWith(
+                Number,
+              ),
+          })
+          .from(sportEnrollmentsTable)
+          .groupBy(sportEnrollmentsTable.activityId);
+
+        const sessionCounts = await tenantDb
+          .select({
+            activityId: sportSessionsTable.activityId,
+            sessions: count(),
+          })
+          .from(sportSessionsTable)
+          .groupBy(sportSessionsTable.activityId);
+
+        const enrolledBy = new Map(
+          counts.map((c) => [c.activityId, c.enrolled]),
+        );
+        const sessionsBy = new Map(
+          sessionCounts.map((c) => [c.activityId, Number(c.sessions)]),
+        );
+
+        return activities.map((a) => ({
+          ...a,
+          enrolled: enrolledBy.get(a.id) ?? 0,
+          sessions: sessionsBy.get(a.id) ?? 0,
+        }));
+      });
+
+      res.json({ success: true, data: rows });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+router.post(
+  "/activities",
+  requirePermission("sports", "create"),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+
+      const body = req.body as Record<string, unknown>;
+      if (!body.code || !body.nameAr || !body.nameEn) {
+        res.status(400).json({
+          success: false,
+          message: "code, nameAr and nameEn are required",
+        });
+        return;
+      }
+
+      const created = await withTenant(propertyId, async (tenantDb) => {
+        const [row] = await tenantDb
+          .insert(sportActivitiesTable)
+          .values({
+            code: String(body.code),
+            nameAr: String(body.nameAr),
+            nameEn: String(body.nameEn),
+            descriptionAr: String(body.descriptionAr ?? ""),
+            descriptionEn: String(body.descriptionEn ?? ""),
+            category: String(body.category ?? "fitness"),
+            coachName: String(body.coachName ?? ""),
+            venue: String(body.venue ?? ""),
+            capacity: Number(body.capacity ?? 0),
+            durationMinutes: Number(body.durationMinutes ?? 60),
+            memberPrice: String(body.memberPrice ?? "0"),
+            nonMemberPrice: String(body.nonMemberPrice ?? "0"),
+            includedInTiers: Boolean(body.includedInTiers ?? false),
+            status: String(body.status ?? "planned"),
+            isActive:
+              body.isActive === undefined ? true : Boolean(body.isActive),
+          })
+          .returning();
+        return row;
+      });
+
+      await logActivity({
+        req,
+        propertyId,
+        username: actorOf(req).name,
+        userId: actorOf(req).userId,
+        action: `Created activity ${created.code}`,
+        module: "sports",
+        entityType: "sport_activity",
+        entityId: created.id,
+      });
+
+      res.status(201).json({ success: true, data: created });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+router.patch(
+  "/activities/:id",
+  requirePermission("sports", "edit"),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+
+      const id = Number(req.params.id);
+      const body = req.body as Record<string, unknown>;
+
+      const updated = await withTenant(propertyId, async (tenantDb) => {
+        const patch: Record<string, unknown> = {};
+        if (body.nameAr !== undefined) patch.nameAr = String(body.nameAr);
+        if (body.nameEn !== undefined) patch.nameEn = String(body.nameEn);
+        if (body.descriptionAr !== undefined)
+          patch.descriptionAr = String(body.descriptionAr);
+        if (body.descriptionEn !== undefined)
+          patch.descriptionEn = String(body.descriptionEn);
+        if (body.category !== undefined) patch.category = String(body.category);
+        if (body.coachName !== undefined)
+          patch.coachName = String(body.coachName);
+        if (body.venue !== undefined) patch.venue = String(body.venue);
+        if (body.capacity !== undefined) patch.capacity = Number(body.capacity);
+        if (body.durationMinutes !== undefined)
+          patch.durationMinutes = Number(body.durationMinutes);
+        if (body.memberPrice !== undefined)
+          patch.memberPrice = String(body.memberPrice);
+        if (body.nonMemberPrice !== undefined)
+          patch.nonMemberPrice = String(body.nonMemberPrice);
+        if (body.includedInTiers !== undefined)
+          patch.includedInTiers = Boolean(body.includedInTiers);
+        if (body.status !== undefined) patch.status = String(body.status);
+        if (body.isActive !== undefined)
+          patch.isActive = Boolean(body.isActive);
+
+        const [row] = await tenantDb
+          .update(sportActivitiesTable)
+          .set(patch as never)
+          .where(eq(sportActivitiesTable.id, id))
+          .returning();
+        return row;
+      });
+
+      if (!updated) {
+        res.status(404).json({ success: false, message: "activity not found" });
+        return;
+      }
+
+      await logActivity({
+        req,
+        propertyId,
+        username: actorOf(req).name,
+        userId: actorOf(req).userId,
+        action: `Updated activity ${updated.code}`,
+        module: "sports",
+        entityType: "sport_activity",
+        entityId: updated.id,
+      });
+
+      res.json({ success: true, data: updated });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+router.get(
+  "/activities/:id",
+  requirePermission("sports", "view"),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+
+      const id = Number(req.params.id);
+
+      const data = await withTenant(propertyId, async (tenantDb) => {
+        const [activity] = await tenantDb
+          .select()
+          .from(sportActivitiesTable)
+          .where(eq(sportActivitiesTable.id, id));
+        if (!activity) return null;
+
+        const sessions = await tenantDb
+          .select()
+          .from(sportSessionsTable)
+          .where(eq(sportSessionsTable.activityId, id))
+          .orderBy(sportSessionsTable.dayOfWeek, sportSessionsTable.startTime);
+
+        const enrollments = await tenantDb
+          .select({
+            id: sportEnrollmentsTable.id,
+            memberId: sportEnrollmentsTable.memberId,
+            memberNumber: membersTable.memberNumber,
+            memberNameAr: membersTable.fullNameAr,
+            memberNameEn: membersTable.fullNameEn,
+            guestName: sportEnrollmentsTable.guestName,
+            guestPhone: sportEnrollmentsTable.guestPhone,
+            participantKind: sportEnrollmentsTable.participantKind,
+            status: sportEnrollmentsTable.status,
+            price: sportEnrollmentsTable.price,
+            paidAmount: sportEnrollmentsTable.paidAmount,
+            enrolledAt: sportEnrollmentsTable.enrolledAt,
+            notes: sportEnrollmentsTable.notes,
+          })
+          .from(sportEnrollmentsTable)
+          .leftJoin(
+            membersTable,
+            eq(membersTable.id, sportEnrollmentsTable.memberId),
+          )
+          .where(eq(sportEnrollmentsTable.activityId, id))
+          .orderBy(desc(sportEnrollmentsTable.createdAt));
+
+        return { activity, sessions, enrollments };
+      });
+
+      if (!data) {
+        res.status(404).json({ success: false, message: "activity not found" });
+        return;
+      }
+
+      res.json({ success: true, data });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+// ─── Sessions ─────────────────────────────────────────────────────────────
+
+router.post(
+  "/activities/:id/sessions",
+  requirePermission("sports", "edit"),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+
+      const activityId = Number(req.params.id);
+      const body = req.body as Record<string, unknown>;
+      if (!body.startTime || !body.endTime) {
+        res.status(400).json({
+          success: false,
+          message: "startTime and endTime are required",
+        });
+        return;
+      }
+
+      const created = await withTenant(propertyId, async (tenantDb) => {
+        const [row] = await tenantDb
+          .insert(sportSessionsTable)
+          .values({
+            activityId,
+            dayOfWeek: Number(body.dayOfWeek ?? 0),
+            startTime: String(body.startTime),
+            endTime: String(body.endTime),
+            venue: String(body.venue ?? ""),
+            coachName: String(body.coachName ?? ""),
+            capacity: Number(body.capacity ?? 0),
+            isActive:
+              body.isActive === undefined ? true : Boolean(body.isActive),
+          })
+          .returning();
+        return row;
+      });
+
+      await logActivity({
+        req,
+        propertyId,
+        username: actorOf(req).name,
+        userId: actorOf(req).userId,
+        action: `Added a session to activity #${activityId}`,
+        module: "sports",
+        entityType: "sport_session",
+        entityId: created.id,
+      });
+
+      res.status(201).json({ success: true, data: created });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+router.delete(
+  "/sessions/:id",
+  requirePermission("sports", "delete"),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+
+      const id = Number(req.params.id);
+      await withTenant(propertyId, async (tenantDb) => {
+        await tenantDb
+          .delete(sportSessionsTable)
+          .where(eq(sportSessionsTable.id, id));
+      });
+
+      res.json({ success: true });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+// ─── Enrolments ───────────────────────────────────────────────────────────
+
+router.post(
+  "/activities/:id/enrollments",
+  requirePermission("sports", "create"),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+
+      const activityId = Number(req.params.id);
+      const body = req.body as Record<string, unknown>;
+      const participantKind = String(body.participantKind ?? "member");
+      const memberId = body.memberId ? Number(body.memberId) : null;
+
+      if (participantKind === "member" && !memberId) {
+        res.status(400).json({
+          success: false,
+          message: "memberId is required for a member",
+        });
+        return;
+      }
+      if (participantKind === "guest" && !body.guestName) {
+        res.status(400).json({
+          success: false,
+          message: "guestName is required for a guest",
+        });
+        return;
+      }
+
+      const result = await withTenant(propertyId, async (tenantDb) => {
+        const [activity] = await tenantDb
+          .select()
+          .from(sportActivitiesTable)
+          .where(eq(sportActivitiesTable.id, activityId));
+        if (!activity) return { error: "activity not found" as const };
+
+        const [live] = await tenantDb
+          .select({ enrolled: count() })
+          .from(sportEnrollmentsTable)
+          .where(
+            and(
+              eq(sportEnrollmentsTable.activityId, activityId),
+              eq(sportEnrollmentsTable.status, "enrolled"),
+            ),
+          );
+
+        if (
+          activity.capacity > 0 &&
+          Number(live?.enrolled ?? 0) >= activity.capacity
+        ) {
+          return { error: "activity is full" as const };
+        }
+
+        const price =
+          body.price !== undefined
+            ? String(body.price)
+            : participantKind === "member"
+              ? String(activity.memberPrice)
+              : String(activity.nonMemberPrice);
+
+        const [row] = await tenantDb
+          .insert(sportEnrollmentsTable)
+          .values({
+            activityId,
+            memberId: participantKind === "member" ? memberId : null,
+            guestName: String(body.guestName ?? ""),
+            guestPhone: String(body.guestPhone ?? ""),
+            participantKind,
+            status: "enrolled",
+            price,
+            paidAmount: String(body.paidAmount ?? "0"),
+            enrolledAt: String(body.enrolledAt ?? today()),
+            notes: String(body.notes ?? ""),
+          })
+          .returning();
+
+        return { row };
+      });
+
+      if ("error" in result) {
+        res.status(result.error === "activity is full" ? 409 : 404).json({
+          success: false,
+          message: result.error,
+        });
+        return;
+      }
+
+      await logActivity({
+        req,
+        propertyId,
+        username: actorOf(req).name,
+        userId: actorOf(req).userId,
+        action: `Enrolled a ${participantKind} in activity #${activityId}`,
+        module: "sports",
+        entityType: "sport_enrollment",
+        entityId: result.row.id,
+      });
+
+      res.status(201).json({ success: true, data: result.row });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+router.patch(
+  "/enrollments/:id",
+  requirePermission("sports", "edit"),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+
+      const id = Number(req.params.id);
+      const body = req.body as Record<string, unknown>;
+
+      const updated = await withTenant(propertyId, async (tenantDb) => {
+        const patch: Record<string, unknown> = {};
+        if (body.status !== undefined) patch.status = String(body.status);
+        if (body.paidAmount !== undefined)
+          patch.paidAmount = String(body.paidAmount);
+        if (body.price !== undefined) patch.price = String(body.price);
+        if (body.notes !== undefined) patch.notes = String(body.notes);
+
+        const [row] = await tenantDb
+          .update(sportEnrollmentsTable)
+          .set(patch as never)
+          .where(eq(sportEnrollmentsTable.id, id))
+          .returning();
+        return row;
+      });
+
+      if (!updated) {
+        res
+          .status(404)
+          .json({ success: false, message: "enrolment not found" });
+        return;
+      }
+
+      res.json({ success: true, data: updated });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+// ─── Attendance ───────────────────────────────────────────────────────────
+
+router.get(
+  "/sessions/:id/attendance",
+  requirePermission("sports", "view"),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+
+      const sessionId = Number(req.params.id);
+      const sessionDate = String(req.query.date ?? today());
+
+      const data = await withTenant(propertyId, async (tenantDb) => {
+        const [session] = await tenantDb
+          .select()
+          .from(sportSessionsTable)
+          .where(eq(sportSessionsTable.id, sessionId));
+        if (!session) return null;
+
+        const roster = await tenantDb
+          .select({
+            enrollmentId: sportEnrollmentsTable.id,
+            memberNumber: membersTable.memberNumber,
+            memberNameAr: membersTable.fullNameAr,
+            memberNameEn: membersTable.fullNameEn,
+            guestName: sportEnrollmentsTable.guestName,
+            participantKind: sportEnrollmentsTable.participantKind,
+            enrollmentStatus: sportEnrollmentsTable.status,
+          })
+          .from(sportEnrollmentsTable)
+          .leftJoin(
+            membersTable,
+            eq(membersTable.id, sportEnrollmentsTable.memberId),
+          )
+          .where(
+            and(
+              eq(sportEnrollmentsTable.activityId, session.activityId),
+              eq(sportEnrollmentsTable.status, "enrolled"),
+            ),
+          );
+
+        const marks = await tenantDb
+          .select()
+          .from(sportAttendanceTable)
+          .where(
+            and(
+              eq(sportAttendanceTable.sessionId, sessionId),
+              eq(sportAttendanceTable.sessionDate, sessionDate),
+            ),
+          );
+
+        return { session, sessionDate, roster, marks };
+      });
+
+      if (!data) {
+        res.status(404).json({ success: false, message: "session not found" });
+        return;
+      }
+
+      res.json({ success: true, data });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+router.post(
+  "/sessions/:id/attendance",
+  requirePermission("sports", "assign"),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+
+      const sessionId = Number(req.params.id);
+      const body = req.body as {
+        date?: string;
+        rows?: { enrollmentId: number; status: string }[];
+      };
+      const sessionDate = String(body.date ?? today());
+      const rows = Array.isArray(body.rows) ? body.rows : [];
+
+      if (rows.length === 0) {
+        res.status(400).json({ success: false, message: "rows are required" });
+        return;
+      }
+
+      const marked = await withTenant(propertyId, async (tenantDb) => {
+        const actor = actorOf(req).name;
+        let saved = 0;
+        for (const row of rows) {
+          await tenantDb
+            .insert(sportAttendanceTable)
+            .values({
+              sessionId,
+              enrollmentId: Number(row.enrollmentId),
+              sessionDate,
+              status: String(row.status ?? "present"),
+              markedBy: actor,
+            })
+            .onConflictDoUpdate({
+              target: [
+                sportAttendanceTable.sessionId,
+                sportAttendanceTable.enrollmentId,
+                sportAttendanceTable.sessionDate,
+              ],
+              set: { status: String(row.status ?? "present"), markedBy: actor },
+            });
+          saved++;
+        }
+        return saved;
+      });
+
+      await logActivity({
+        req,
+        propertyId,
+        username: actorOf(req).name,
+        userId: actorOf(req).userId,
+        action: `Marked attendance for session #${sessionId} on ${sessionDate} (${marked} rows)`,
+        module: "sports",
+        entityType: "sport_attendance",
+        entityId: sessionId,
+      });
+
+      res.json({ success: true, data: { saved: marked } });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+// ─── Member lookup for the enrol dialog ───────────────────────────────────
+
+router.get(
+  "/members-lookup",
+  requireAnyPermission(["sports", "view"], ["memberships", "view"]),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+
+      const search = String(req.query.search ?? "").trim();
+
+      const rows = await withTenant(propertyId, async (tenantDb) =>
+        tenantDb
+          .select({
+            id: membersTable.id,
+            memberNumber: membersTable.memberNumber,
+            fullNameAr: membersTable.fullNameAr,
+            fullNameEn: membersTable.fullNameEn,
+            phone: membersTable.phone,
+            status: membersTable.status,
+          })
+          .from(membersTable)
+          .where(
+            search
+              ? sql`(${membersTable.fullNameEn} ILIKE ${"%" + search + "%"} OR ${membersTable.fullNameAr} ILIKE ${"%" + search + "%"} OR ${membersTable.phone} ILIKE ${"%" + search + "%"} OR ${membersTable.memberNumber} ILIKE ${"%" + search + "%"})`
+              : undefined,
+          )
+          .orderBy(membersTable.fullNameEn)
+          .limit(50),
+      );
+
+      res.json({ success: true, data: rows });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+export default router;

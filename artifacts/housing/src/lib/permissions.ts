@@ -28,6 +28,7 @@ export const MODULES = [
   "suppliers",
   "procurement",
   "memberships",
+  "sports",
 ] as const;
 
 export type Module = (typeof MODULES)[number];
@@ -107,6 +108,7 @@ export const MODULE_ACTIONS: Record<Module, Action[]> = {
     "export",
   ],
   memberships: ["view", "create", "edit", "delete", "export"],
+  sports: ["view", "create", "edit", "delete", "export", "assign"],
   housing: ["view", "create", "edit", "delete", "export"],
   housekeeping: ["view", "create", "edit", "assign", "delete", "export"],
   profiles: [
@@ -349,6 +351,8 @@ export const ROLE_DEFAULT_PERMISSIONS: Record<string, string[]> = {
     ...allModulePerms("gate"),
     // Memberships
     ...allModulePerms("memberships"),
+    // Sports activities
+    ...allModulePerms("sports"),
   ],
   receptionist: [
     "dashboard.view",
@@ -514,6 +518,10 @@ export const MODULE_LABELS: Record<Module, { en: string; ar: string }> = {
   },
   gate: { en: "Gate & Security Scanner", ar: "بوابة السكن والتحقق الأمني" },
   suppliers: { en: "Suppliers & Cost Centres", ar: "الموردون ومراكز التكلفة" },
+  sports: {
+    en: "Sports Activities",
+    ar: "الأنشطة الرياضية",
+  },
   memberships: {
     en: "Memberships & Club",
     ar: "العضويات والنادي",
@@ -525,6 +533,10 @@ export const MODULE_LABELS: Record<Module, { en: string; ar: string }> = {
 };
 
 export const MODULE_DESCRIPTIONS: Record<Module, { en: string; ar: string }> = {
+  sports: {
+    en: "Classes and coaching: weekly sessions, coaches, venues, enrolments, member and guest pricing, and attendance.",
+    ar: "الحصص والتدريب: مواعيد أسبوعية، مدربون، ملاعب، تسجيلات، سعر للعضو وللزائر، وحضور.",
+  },
   memberships: {
     en: "Membership tiers, members and their families, subscriptions, freezes, renewals and cards.",
     ar: "أنواع العضوية، الأعضاء وأسرهم، الاشتراكات والتجميد والتجديد والكارت.",

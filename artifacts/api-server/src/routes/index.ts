@@ -52,6 +52,7 @@ import licensingRouter from "./licensing.js";
 import suppliersRouter from "./suppliers/index.js";
 import procurementRouter from "./procurement/index.js";
 import membershipsRouter from "./memberships/index.js";
+import sportsRouter from "./sports/index.js";
 import inventoryRouter from "./inventory/index.js";
 import bridgeCredentialsRouter from "./bridge-credentials.js";
 import frontOfficeRouter from "./front-office.js";

@@ -33,6 +33,7 @@ export const PERMISSION_MODULES = [
   "suppliers",
   "procurement",
   "memberships",
+  "sports",
 ] as const;
 
 export const PERMISSION_ACTIONS = [
@@ -84,6 +85,7 @@ export const MODULE_ACTIONS: Record<PermissionModule, PermissionAction[]> = {
     "export",
   ],
   memberships: ["view", "create", "edit", "delete", "export"],
+  sports: ["view", "create", "edit", "delete", "export", "assign"],
   housing: ["view", "create", "edit", "delete", "export"],
   housekeeping: ["view", "create", "edit", "assign", "delete", "export"],
   profiles: [
