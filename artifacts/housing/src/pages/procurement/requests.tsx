@@ -8,7 +8,15 @@
  */
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus, RefreshCw, Search } from "lucide-react";
+import {
+  ClipboardList,
+  CheckCircle2,
+  PackageCheck,
+  Wallet,
+  Plus,
+  RefreshCw,
+  Search,
+} from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,7 +28,10 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { TableSkeleton } from "@/components/ui/page-states";
+import { EmptyState, TableShell } from "@/components/ui/data-table";
+import { KpiCard } from "@/components/ui/kpi-card";
+import { PageHeader } from "@/components/ui/page-header";
+import { StatusChip } from "@/components/ui/status-chip";
 import { useLanguage } from "@/context/LanguageContext";
 import { usePermission } from "@/hooks/use-permission";
 import { formatDate } from "@/lib/date-utils";
@@ -279,195 +290,194 @@ export default function PurchaseRequestsPage() {
 
   return (
     <div className="p-4 md:p-6 space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold">
-            {ar ? "طلبات الشراء" : "Purchase Requests"}
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            {ar
-              ? "من الطلب إلى الاعتماد إلى أمر الشراء، وكلها مرتبطة بالمورد والعقار."
-              : "From request to approval to purchase order, linked to the property."}
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={() => refresh()}>
-            <RefreshCw className="h-4 w-4 me-2" />
-            {ar ? "تحديث" : "Refresh"}
-          </Button>
-          {canCreate && (
-            <Button size="sm" onClick={() => setCreating(true)}>
-              <Plus className="h-4 w-4 me-2" />
-              {ar ? "طلب جديد" : "New request"}
+      <PageHeader
+        breadcrumb={ar ? "سلسلة التوريد" : "Supply chain"}
+        title={ar ? "طلبات الشراء" : "Purchase Requests"}
+        subtitle={
+          ar
+            ? "من الطلب إلى الاعتماد إلى أمر الشراء، وكلها مرتبطة بالمورد والعقار."
+            : "From request to approval to purchase order, linked to the property."
+        }
+        actions={
+          <>
+            <Button variant="outline" size="sm" onClick={() => refresh()}>
+              <RefreshCw className="h-4 w-4 me-2" />
+              {ar ? "تحديث" : "Refresh"}
             </Button>
-          )}
-        </div>
+            {canCreate && (
+              <Button size="sm" onClick={() => setCreating(true)}>
+                <Plus className="h-4 w-4 me-2" />
+                {ar ? "طلب جديد" : "New request"}
+              </Button>
+            )}
+          </>
+        }
+      />
+
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <KpiCard
+          label={ar ? "بانتظار الاعتماد" : "Awaiting approval"}
+          value={String(summary.data?.data?.requests?.pendingApprovals ?? 0)}
+          icon={ClipboardList}
+          tone="gold"
+        />
+        <KpiCard
+          label={ar ? "معتمد بدون أمر" : "Approved, no order"}
+          value={String(summary.data?.data?.requests?.approvedNotOrdered ?? 0)}
+          icon={CheckCircle2}
+        />
+        <KpiCard
+          label={ar ? "أوامر مفتوحة" : "Open orders"}
+          value={String(summary.data?.data?.orders?.openOrders ?? 0)}
+          icon={PackageCheck}
+        />
+        <KpiCard
+          label={ar ? "التزامات" : "Committed"}
+          value={money(summary.data?.data?.orders?.committedValue ?? 0)}
+          icon={Wallet}
+        />
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        {[
-          {
-            label: ar ? "بانتظار الاعتماد" : "Awaiting approval",
-            value: summary.data?.data?.requests?.pendingApprovals ?? 0,
-          },
-          {
-            label: ar ? "معتمد بدون أمر" : "Approved, no order",
-            value: summary.data?.data?.requests?.approvedNotOrdered ?? 0,
-          },
-          {
-            label: ar ? "أوامر مفتوحة" : "Open orders",
-            value: summary.data?.data?.orders?.openOrders ?? 0,
-          },
-          {
-            label: ar ? "التزامات" : "Committed",
-            value: money(summary.data?.data?.orders?.committedValue ?? 0),
-          },
-        ].map((kpi) => (
-          <div
-            key={kpi.label}
-            className="rounded-xl border bg-card p-4 shadow-sm"
-          >
-            <p className="text-xs text-muted-foreground">{kpi.label}</p>
-            <p className="text-xl font-bold mt-1">{kpi.value}</p>
-          </div>
-        ))}
-      </div>
-
-      <div className="flex flex-wrap items-center gap-2">
-        <div className="relative">
-          <Search className="absolute start-3 top-2.5 h-4 w-4 text-muted-foreground" />
-          <Input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder={
-              ar ? "ابحث برقم الطلب أو العنوان" : "Search number or title"
+      <TableShell
+        toolbar={
+          <>
+            <div className="relative">
+              <Search className="absolute start-3 top-2.5 h-4 w-4 text-muted-foreground" />
+              <Input
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder={
+                  ar ? "ابحث برقم الطلب أو العنوان" : "Search number or title"
+                }
+                className="ps-9 w-64"
+              />
+            </div>
+            <select
+              value={status}
+              onChange={(e) => setStatus(e.target.value)}
+              className="h-9 rounded-md border border-border bg-card px-3 text-[12.5px] text-muted-foreground"
+            >
+              <option value="all">{ar ? "كل الحالات" : "All statuses"}</option>
+              <option value="draft">{ar ? "مسودة" : "Draft"}</option>
+              <option value="submitted">
+                {ar ? "بانتظار الاعتماد" : "Submitted"}
+              </option>
+              <option value="approved">{ar ? "معتمد" : "Approved"}</option>
+              <option value="converted">
+                {ar ? "تحول لأمر" : "Converted"}
+              </option>
+              <option value="rejected">{ar ? "مرفوض" : "Rejected"}</option>
+            </select>
+            <span className="ms-auto text-[11.5px] text-muted-foreground">
+              {rows.length} {ar ? "سطر" : "rows"}
+            </span>
+          </>
+        }
+        loading={requests.isLoading}
+        isEmpty={rows.length === 0}
+        skeletonRows={6}
+        empty={
+          <EmptyState
+            title={ar ? "لا توجد طلبات بعد" : "No requests yet"}
+            description={
+              ar
+                ? "أنشئ طلباً من الإدارة المعنية، ثم أرسله للاعتماد ليصبح أمر شراء."
+                : "Raise one from the department that needs it, send it for approval, and it becomes a purchase order."
             }
-            className="ps-9 w-64"
           />
-        </div>
-        <select
-          value={status}
-          onChange={(e) => setStatus(e.target.value)}
-          className="h-9 rounded-md border bg-background px-3 text-sm"
-        >
-          <option value="all">{ar ? "كل الحالات" : "All statuses"}</option>
-          <option value="draft">{ar ? "مسودة" : "Draft"}</option>
-          <option value="submitted">
-            {ar ? "بانتظار الاعتماد" : "Submitted"}
-          </option>
-          <option value="approved">{ar ? "معتمد" : "Approved"}</option>
-          <option value="converted">{ar ? "تحول لأمر" : "Converted"}</option>
-          <option value="rejected">{ar ? "مرفوض" : "Rejected"}</option>
-        </select>
-      </div>
-
-      <div className="rounded-xl border bg-card overflow-hidden">
-        {requests.isLoading ? (
-          <TableSkeleton rows={6} />
-        ) : rows.length === 0 ? (
-          <p className="p-6 text-sm text-muted-foreground">
-            {ar ? "لا توجد طلبات بعد." : "No requests yet."}
-          </p>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm table-fixed">
-              <thead className="bg-muted/40 text-xs uppercase text-muted-foreground">
-                <tr>
-                  <th className="p-3 text-start w-32">
-                    {ar ? "الرقم" : "Number"}
-                  </th>
-                  <th className="p-3 text-start">{ar ? "العنوان" : "Title"}</th>
-                  <th className="p-3 text-start w-32">
-                    {ar ? "الإدارة" : "Dept"}
-                  </th>
-                  <th className="p-3 text-start w-32">
-                    {ar ? "مركز التكلفة" : "Cost centre"}
-                  </th>
-                  <th className="p-3 text-end w-28">
-                    {ar ? "الإجمالي" : "Total"}
-                  </th>
-                  <th className="p-3 text-start w-36">
-                    {ar ? "الحالة" : "Status"}
-                  </th>
-                  <th className="p-3 text-start w-56">
-                    {ar ? "إجراءات" : "Actions"}
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((row) => (
-                  <tr key={row.id} className="border-t hover:bg-muted/20">
-                    <td className="p-3 font-mono text-xs">
-                      {row.requestNumber ?? `#${row.id}`}
-                    </td>
-                    <td className="p-3">
-                      <button
-                        className="text-start hover:underline"
-                        onClick={() => setDetailFor(row.id)}
+        }
+      >
+        <table className="w-full table-fixed text-[13px]">
+          <thead className="bg-muted/60 text-[10.5px] uppercase tracking-wide text-muted-foreground">
+            <tr>
+              <th className="p-3 text-start w-32">{ar ? "الرقم" : "Number"}</th>
+              <th className="p-3 text-start">{ar ? "العنوان" : "Title"}</th>
+              <th className="p-3 text-start w-32">{ar ? "الإدارة" : "Dept"}</th>
+              <th className="p-3 text-start w-32">
+                {ar ? "مركز التكلفة" : "Cost centre"}
+              </th>
+              <th className="p-3 text-end w-28">{ar ? "الإجمالي" : "Total"}</th>
+              <th className="p-3 text-start w-36">
+                {ar ? "الحالة" : "Status"}
+              </th>
+              <th className="p-3 text-start w-56">
+                {ar ? "إجراءات" : "Actions"}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr
+                key={row.id}
+                className="border-t border-border/70 hover:bg-muted/40"
+              >
+                <td className="p-3 font-mono text-xs">
+                  {row.requestNumber ?? `#${row.id}`}
+                </td>
+                <td className="p-3">
+                  <button
+                    className="text-start hover:underline"
+                    onClick={() => setDetailFor(row.id)}
+                  >
+                    {row.title}
+                  </button>
+                  <div className="text-xs text-muted-foreground">
+                    {row.requestedByName} ·{" "}
+                    {row.createdAt ? formatDate(row.createdAt) : ""}
+                  </div>
+                </td>
+                <td className="p-3 truncate">{row.department || "—"}</td>
+                <td className="p-3 truncate">{row.costCenterName || "—"}</td>
+                <td className="p-3 text-end tabular-nums">
+                  {money(row.totalAmount, row.currency)}
+                </td>
+                <td className="p-3">
+                  <StatusChip status={row.status} label={row.status} />
+                </td>
+                <td className="p-3">
+                  <div className="flex flex-wrap gap-1">
+                    {canEdit && row.status === "draft" && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => submitMutation.mutate(row.id)}
                       >
-                        {row.title}
-                      </button>
-                      <div className="text-xs text-muted-foreground">
-                        {row.requestedByName} ·{" "}
-                        {row.createdAt ? formatDate(row.createdAt) : ""}
-                      </div>
-                    </td>
-                    <td className="p-3 truncate">{row.department || "—"}</td>
-                    <td className="p-3 truncate">
-                      {row.costCenterName || "—"}
-                    </td>
-                    <td className="p-3 text-end tabular-nums">
-                      {money(row.totalAmount, row.currency)}
-                    </td>
-                    <td className="p-3">
-                      <StatusBadge status={row.status} ar={ar} />
-                    </td>
-                    <td className="p-3">
-                      <div className="flex flex-wrap gap-1">
-                        {canEdit && row.status === "draft" && (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => submitMutation.mutate(row.id)}
-                          >
-                            {ar ? "إرسال" : "Submit"}
-                          </Button>
-                        )}
-                        {canApprove && row.status === "submitted" && (
-                          <>
-                            <Button
-                              size="sm"
-                              onClick={() => approveMutation.mutate(row.id)}
-                            >
-                              {ar ? "اعتماد" : "Approve"}
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => rejectMutation.mutate(row.id)}
-                            >
-                              {ar ? "رفض" : "Reject"}
-                            </Button>
-                          </>
-                        )}
-                        {canEdit && row.status === "approved" && (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => setConvertFor(row)}
-                          >
-                            {ar ? "أمر شراء" : "Make order"}
-                          </Button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+                        {ar ? "إرسال" : "Submit"}
+                      </Button>
+                    )}
+                    {canApprove && row.status === "submitted" && (
+                      <>
+                        <Button
+                          size="sm"
+                          onClick={() => approveMutation.mutate(row.id)}
+                        >
+                          {ar ? "اعتماد" : "Approve"}
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => rejectMutation.mutate(row.id)}
+                        >
+                          {ar ? "رفض" : "Reject"}
+                        </Button>
+                      </>
+                    )}
+                    {canEdit && row.status === "approved" && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => setConvertFor(row)}
+                      >
+                        {ar ? "أمر شراء" : "Make order"}
+                      </Button>
+                    )}
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </TableShell>
 
       {/* Create */}
       <Dialog open={creating} onOpenChange={setCreating}>
