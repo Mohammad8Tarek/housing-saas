@@ -819,12 +819,10 @@ router.post(
         return;
       }
       if ("notPosted" in result) {
-        res
-          .status(409)
-          .json({
-            success: false,
-            message: "only a posted entry can be reversed",
-          });
+        res.status(409).json({
+          success: false,
+          message: "only a posted entry can be reversed",
+        });
         return;
       }
 
