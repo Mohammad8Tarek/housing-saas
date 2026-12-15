@@ -1,0 +1,6 @@
+/* The app's own stylesheet, plus explicit sources: the design-review build has
+   a narrower root than the app, so Tailwind has to be told where the components
+   it should scan live. */
+@import "../src/index.css";
+@source "../src";
+@source "./";

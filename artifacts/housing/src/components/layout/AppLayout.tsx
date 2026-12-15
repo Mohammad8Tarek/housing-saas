@@ -4,6 +4,7 @@ import { Link, useLocation } from "wouter";
 import { useAuth } from "@/context/AuthContext";
 import { useProperty } from "@/context/PropertyContext";
 import { QuickSearch } from "./QuickSearch";
+import { AppSidebar, type SidebarSection } from "./app-sidebar";
 import { LicenseBanner } from "./LicenseBanner";
 import { useLanguage } from "@/context/LanguageContext";
 import { usePermission } from "@/hooks/use-permission";
@@ -224,6 +225,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const canSwitchOrViewProperties =
     isSuperAdmin || (properties && properties.length > 1);
   const [location, setLocation] = useLocation();
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const queryClient = useQueryClient();
   const { language, setLanguage, dir } = useLanguage();
   const { theme, setTheme } = useTheme();
@@ -761,6 +763,33 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     );
   };
 
+  // The path without the property prefix: what the sidebar marks as active.
+  const currentSubPath = (() => {
+    const clean = location.split("?")[0].replace(/\/$/, "");
+    return clean.replace(/^\/[^/]+/, "") || "/";
+  })();
+
+  // The nav config, reshaped into the sections the sidebar component takes.
+  const sidebarSections: SidebarSection[] = NAV_SECTIONS.map((section) => ({
+    id: section.id,
+    label: ar ? section.labelAr : section.labelEn,
+    items: visibleNavItems
+      .filter((item) => item.section === section.id)
+      .map((item) => {
+        const Icon = item.icon;
+        return {
+          id: item.href ?? item.label,
+          label: item.label,
+          href: item.href,
+          icon: Icon ? <Icon className="h-4 w-4" /> : undefined,
+          children: item.subItems?.map((sub) => ({
+            href: sub.href,
+            label: sub.label,
+          })),
+        };
+      }),
+  })).filter((section) => section.items.length > 0);
+
   const renderSidebar = () => (
     <div className="flex h-full flex-col bg-sidebar backdrop-blur-xl text-sidebar-foreground w-64 border-r border-white/10 shadow-[4px_0_24px_-10px_rgba(0,0,0,0.1)] dark:shadow-[4px_0_24px_-10px_rgba(0,0,0,0.5)]">
       <div className="px-6 py-5 flex flex-col items-center gap-3 border-b border-white/5 relative overflow-hidden">
@@ -947,7 +976,34 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         className="flex h-screen h-[100dvh] w-full bg-background overflow-hidden"
         dir={dir}
       >
-        <div className="hidden md:block flex-shrink-0">{renderSidebar()}</div>
+        <div className="hidden md:block flex-shrink-0">
+          <AppSidebar
+            sections={sidebarSections}
+            activePath={currentSubPath}
+            property={{
+              name: activeProperty
+                ? activeProperty.displayName || activeProperty.name
+                : ar
+                  ? "كل الفنادق"
+                  : "All properties",
+              sub: activeProperty?.code ?? (ar ? "تجميع" : "aggregate"),
+              initial: String(activeProperty?.code ?? "ALL")
+                .slice(0, 1)
+                .toUpperCase(),
+            }}
+            user={{
+              name: user?.username ?? "",
+              role: String((user as { roles?: string[] })?.roles?.[0] ?? ""),
+              initial: String(user?.username ?? "?")
+                .substring(0, 2)
+                .toUpperCase(),
+            }}
+            collapsed={sidebarCollapsed}
+            onToggleCollapsed={() => setSidebarCollapsed((value) => !value)}
+            onSelect={(href) => setLocation(buildNavHref(href))}
+            rtl={ar}
+          />
+        </div>
 
         <div className="flex-1 flex flex-col min-w-0">
           <header className="sticky top-0 z-50 h-14 border-b border-border bg-card flex items-center justify-between px-3 sm:px-6 shrink-0 shadow-sm">
