@@ -242,13 +242,13 @@ export default function MaintenanceDetails() {
 
   if (!ticket) {
     return (
-      <div className="min-h-screen bg-gray-50 p-6">
+      <div className="space-y-5">
         <div className="max-w-7xl mx-auto">
           <Button variant="ghost" onClick={() => goBack()} className="mb-4">
             <ArrowLeft className="w-4 h-4 mr-2" />
             {ar ? "عودة" : "Back"}
           </Button>
-          <div className="text-center text-gray-500 py-16">
+          <div className="text-center text-muted-foreground py-16">
             {isSingleLoading ? (
               <DetailSkeleton className="text-start" />
             ) : (
@@ -280,7 +280,7 @@ export default function MaintenanceDetails() {
       case "medium":
         return "bg-yellow-100 text-yellow-800";
       default:
-        return "bg-gray-100 text-gray-700";
+        return "bg-muted text-foreground";
     }
   };
 
@@ -293,9 +293,9 @@ export default function MaintenanceDetails() {
       case "resolved":
         return "bg-green-100 text-green-800";
       case "closed":
-        return "bg-gray-100 text-gray-600";
+        return "bg-muted text-muted-foreground";
       default:
-        return "bg-gray-100 text-gray-600";
+        return "bg-muted text-muted-foreground";
     }
   };
 
@@ -317,7 +317,7 @@ export default function MaintenanceDetails() {
       (ar ? "شاغرة (بدون نزيل)" : "Vacant");
 
   return (
-    <div className="min-h-screen bg-gray-50 p-6">
+    <div className="space-y-5">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="flex items-center justify-between mb-6">
@@ -326,7 +326,7 @@ export default function MaintenanceDetails() {
               <ArrowLeft className="w-4 h-4 mr-2" />
               {ar ? "عودة" : "Back"}
             </Button>
-            <h1 className="text-2xl font-bold text-gray-900">
+            <h1 className="text-2xl font-bold text-foreground">
               {ar ? "تفاصيل الطلب" : "Request Details"}{" "}
               {(ticket as any).ticketNo ?? `#${ticket.id}`}
             </h1>
@@ -337,7 +337,7 @@ export default function MaintenanceDetails() {
         <div className="grid grid-cols-3 gap-6">
           {/* Left: Photo Section */}
           <div className="col-span-1">
-            <div className="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+            <div className="bg-card rounded-lg shadow-sm border border-border overflow-hidden">
               {ticket.photoUrl ? (
                 <img
                   decoding="async"
@@ -347,8 +347,8 @@ export default function MaintenanceDetails() {
                   className="w-full h-80 object-cover"
                 />
               ) : (
-                <div className="w-full h-80 bg-gray-100 flex items-center justify-center">
-                  <span className="text-gray-400">
+                <div className="w-full h-80 bg-muted flex items-center justify-center">
+                  <span className="text-muted-foreground">
                     {ar ? "لا توجد صورة" : "No photo"}
                   </span>
                 </div>
@@ -359,16 +359,16 @@ export default function MaintenanceDetails() {
           {/* Right: Details and Actions */}
           <div className="col-span-2 space-y-6">
             {/* Details Card */}
-            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+            <div className="bg-card rounded-lg shadow-sm border border-border p-6">
               <h2 className="text-lg font-semibold mb-4">
                 {ar ? "التفاصيل" : "Details"}
               </h2>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <p className="text-xs text-gray-500 mb-1">
+                  <p className="text-xs text-muted-foreground mb-1">
                     {ar ? "رقم الغرفة والموقع" : "Room & Location"}
                   </p>
-                  <p className="text-sm font-bold text-gray-900 flex items-center gap-1.5">
+                  <p className="text-sm font-bold text-foreground flex items-center gap-1.5">
                     <DoorClosed className="w-4 h-4 text-primary shrink-0" />
                     <span>
                       {ar ? "غرفة" : "Room"}{" "}
@@ -398,20 +398,20 @@ export default function MaintenanceDetails() {
                 </div>
 
                 <div>
-                  <p className="text-xs text-gray-500 mb-1">
+                  <p className="text-xs text-muted-foreground mb-1">
                     {ar ? "مقدم الطلب" : "Requester"}
                   </p>
-                  <p className="text-sm font-medium text-gray-900 flex items-center gap-1.5">
+                  <p className="text-sm font-medium text-foreground flex items-center gap-1.5">
                     <User className="w-4 h-4 text-slate-500 shrink-0" />
                     <span>{requesterDisplay}</span>
                   </p>
                 </div>
 
                 <div>
-                  <p className="text-xs text-gray-500 mb-1">
+                  <p className="text-xs text-muted-foreground mb-1">
                     {ar ? "الفندق / السكن" : "Property / Housing"}
                   </p>
-                  <p className="text-sm font-medium text-gray-900 flex items-center gap-1.5">
+                  <p className="text-sm font-medium text-foreground flex items-center gap-1.5">
                     <Building2 className="w-4 h-4 text-primary shrink-0" />
                     <span>
                       {ticket.propertyName ||
@@ -421,10 +421,10 @@ export default function MaintenanceDetails() {
                 </div>
 
                 <div>
-                  <p className="text-xs text-gray-500 mb-1">
+                  <p className="text-xs text-muted-foreground mb-1">
                     {ar ? "المسند إليه" : "Assigned To"}
                   </p>
-                  <p className="text-sm font-medium text-gray-900">
+                  <p className="text-sm font-medium text-foreground">
                     {ticket.assignedToName ||
                       ticket.workerName ||
                       (ar ? "غير مسند" : "Unassigned")}
@@ -432,7 +432,7 @@ export default function MaintenanceDetails() {
                 </div>
 
                 <div>
-                  <p className="text-xs text-gray-500 mb-1">
+                  <p className="text-xs text-muted-foreground mb-1">
                     {ar ? "الحالة" : "Status"}
                   </p>
                   <div
@@ -448,7 +448,7 @@ export default function MaintenanceDetails() {
                   </div>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 mb-1">
+                  <p className="text-xs text-muted-foreground mb-1">
                     {ar ? "الأولوية" : "Priority"}
                   </p>
                   <div
@@ -462,7 +462,7 @@ export default function MaintenanceDetails() {
                   </div>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 mb-1">
+                  <p className="text-xs text-muted-foreground mb-1">
                     {ar ? "النوع" : "Type"}
                   </p>
                   <p className="text-sm font-medium">
@@ -476,7 +476,7 @@ export default function MaintenanceDetails() {
                   </p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 mb-1">
+                  <p className="text-xs text-muted-foreground mb-1">
                     {ar ? "نوع المشكلة" : "Problem Type"}
                   </p>
                   <p className="text-sm font-medium">
@@ -488,14 +488,16 @@ export default function MaintenanceDetails() {
                   </p>
                 </div>
                 <div className="col-span-2">
-                  <p className="text-xs text-gray-500 mb-1">
+                  <p className="text-xs text-muted-foreground mb-1">
                     {ar ? "الوصف" : "Description"}
                   </p>
-                  <p className="text-sm text-gray-700">{ticket.description}</p>
+                  <p className="text-sm text-foreground">
+                    {ticket.description}
+                  </p>
                 </div>
                 {ticket.notes && (
                   <div className="col-span-2 pt-3 border-t">
-                    <p className="text-xs text-gray-500 mb-1 font-semibold flex items-center gap-1.5">
+                    <p className="text-xs text-muted-foreground mb-1 font-semibold flex items-center gap-1.5">
                       <MessageSquare className="w-3.5 h-3.5 text-primary" />
                       <span>
                         {ar
@@ -512,13 +514,13 @@ export default function MaintenanceDetails() {
             </div>
 
             {/* Time Information */}
-            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+            <div className="bg-card rounded-lg shadow-sm border border-border p-6">
               <h2 className="text-lg font-semibold mb-4">
                 {ar ? "الوقت" : "Time Information"}
               </h2>
               <div className="space-y-3">
                 <div>
-                  <p className="text-xs text-gray-500 mb-1">
+                  <p className="text-xs text-muted-foreground mb-1">
                     {ar ? "الإبلاغ عن" : "Reported"}
                   </p>
                   <p className="text-sm font-medium">
@@ -527,7 +529,7 @@ export default function MaintenanceDetails() {
                 </div>
                 {ticket.startedAt && (
                   <div>
-                    <p className="text-xs text-gray-500 mb-1">
+                    <p className="text-xs text-muted-foreground mb-1">
                       {ar ? "بدأ" : "Started"}
                     </p>
                     <p className="text-sm font-medium">
@@ -537,7 +539,7 @@ export default function MaintenanceDetails() {
                 )}
                 {ticket.resolvedAt && (
                   <div>
-                    <p className="text-xs text-gray-500 mb-1">
+                    <p className="text-xs text-muted-foreground mb-1">
                       {ar ? "تم الحل" : "Resolved"}
                     </p>
                     <p className="text-sm font-medium">
@@ -546,7 +548,7 @@ export default function MaintenanceDetails() {
                   </div>
                 )}
                 <div>
-                  <p className="text-xs text-gray-500 mb-1">
+                  <p className="text-xs text-muted-foreground mb-1">
                     {ar ? "المدة الإجمالية" : "Total Duration"}
                   </p>
                   <p className="text-sm font-medium">
@@ -562,7 +564,7 @@ export default function MaintenanceDetails() {
             </div>
 
             {/* Service Quality Rating Section */}
-            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+            <div className="bg-card rounded-lg shadow-sm border border-border p-6">
               <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
                 <Star className="w-5 h-5 text-amber-500 fill-amber-500" />
                 <span>
@@ -582,7 +584,7 @@ export default function MaintenanceDetails() {
                           className={`w-6 h-6 ${
                             star <= ticket.rating
                               ? "text-amber-500 fill-amber-500"
-                              : "text-gray-300"
+                              : "text-muted-foreground/60"
                           }`}
                         />
                       ))}
@@ -614,13 +616,13 @@ export default function MaintenanceDetails() {
                   </div>
 
                   {ticket.ratingComment && (
-                    <div className="p-3 bg-gray-50 rounded-lg border">
-                      <p className="text-xs text-gray-500 mb-1 font-semibold">
+                    <div className="p-3 bg-muted/40 rounded-lg border">
+                      <p className="text-xs text-muted-foreground mb-1 font-semibold">
                         {ar
                           ? "ملاحظات وتعليق الموظف:"
                           : "Employee Feedback / Comment:"}
                       </p>
-                      <p className="text-sm text-gray-800 italic">
+                      <p className="text-sm text-foreground italic">
                         "{ticket.ratingComment}"
                       </p>
                     </div>
@@ -647,7 +649,7 @@ export default function MaintenanceDetails() {
                   </p>
                 </div>
               ) : (
-                <div className="p-4 bg-gray-50 rounded-xl text-center text-xs text-gray-500">
+                <div className="p-4 bg-muted/40 rounded-xl text-center text-xs text-muted-foreground">
                   {ar
                     ? "التقييم يصبح متاحاً للموظف فور إتمام الطلب وتغيير حالته إلى منجز أو مغلق."
                     : "Rating becomes available to the resident once the order status is resolved or closed."}
@@ -656,7 +658,7 @@ export default function MaintenanceDetails() {
             </div>
 
             {/* Actions Card */}
-            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+            <div className="bg-card rounded-lg shadow-sm border border-border p-6">
               <div className="flex items-center justify-between mb-4">
                 <h2 className="text-lg font-semibold">
                   {ar ? "الإجراءات" : "Actions"}
@@ -825,10 +827,10 @@ export default function MaintenanceDetails() {
               ) : (
                 <div className="space-y-3 text-sm">
                   <div className="flex justify-between items-center py-2 border-b">
-                    <span className="text-gray-500">
+                    <span className="text-muted-foreground">
                       {ar ? "المسند إليه:" : "Assigned To:"}
                     </span>
-                    <span className="font-semibold text-gray-900">
+                    <span className="font-semibold text-foreground">
                       {ticket.assignedTo
                         ? (() => {
                             const emp = empOptions.find(
