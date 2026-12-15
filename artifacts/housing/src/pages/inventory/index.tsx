@@ -11,8 +11,10 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { AlertTriangle, ArrowRight, Boxes, PackageSearch } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
-import { TableSkeleton } from "@/components/ui/page-states";
+import { KpiCard } from "@/components/ui/kpi-card";
+import { PageHeader } from "@/components/ui/page-header";
+import { EmptyState, TableShell } from "@/components/ui/data-table";
+import { StatusChip } from "@/components/ui/status-chip";
 import { useLanguage } from "@/context/LanguageContext";
 import { formatDate } from "@/lib/date-utils";
 import {
@@ -65,179 +67,169 @@ export default function InventoryOverviewPage() {
         label: ar ? "قيمة المخزون" : "Value on hand",
         value: money(data?.stockValue ?? 0),
         icon: Boxes,
+        tone: "gold" as const,
       },
       {
         label: ar ? "أصناف تحت الحد الأدنى" : "Items below minimum",
         value: String(data?.itemsBelowMin ?? 0),
         icon: AlertTriangle,
+        tone: "alert" as const,
       },
       {
         label: ar ? "حركات آخر ٣٠ يوم" : "Moves in 30 days",
         value: String(data?.ledger?.movesLast30 ?? 0),
         icon: PackageSearch,
+        tone: "default" as const,
       },
       {
         label: ar ? "صرف آخر ٣٠ يوم" : "Issued in 30 days",
         value: money(data?.ledger?.issuedLast30Value ?? 0),
         icon: ArrowRight,
+        tone: "default" as const,
       },
     ],
     [ar, data],
   );
 
-  return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">
-            {ar ? "مخزن الفندق" : "Hotel store"}
-          </h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            {ar
-              ? "المخزون بالحركة: كل استلام وصرف وتحويل وتسوية في سجل واحد."
-              : "Stock by movement: every receipt, issue, transfer and count lives in one ledger."}
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Link
-            href="/inventory/moves"
-            className="text-sm rounded-md border px-3 py-2 hover:bg-muted"
-          >
-            {ar ? "سجل الحركة" : "Stock ledger"}
-          </Link>
-          <Link
-            href="/inventory/items"
-            className="text-sm rounded-md border px-3 py-2 hover:bg-muted"
-          >
-            {ar ? "الأصناف" : "Items"}
-          </Link>
-          <Link
-            href="/inventory/locations"
-            className="text-sm rounded-md border px-3 py-2 hover:bg-muted"
-          >
-            {ar ? "المخازن" : "Stores"}
-          </Link>
-        </div>
-      </div>
+  const quickLinks = [
+    { href: "/inventory/moves", label: ar ? "سجل الحركة" : "Stock ledger" },
+    { href: "/inventory/items", label: ar ? "الأصناف" : "Items" },
+    { href: "/inventory/locations", label: ar ? "المخازن" : "Stores" },
+  ];
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
-        {cards.map((card) => (
-          <div
-            key={card.label}
-            className="rounded-xl border bg-card p-4 flex items-start gap-3"
+  return (
+    <div className="space-y-5">
+      <PageHeader
+        breadcrumb={ar ? "سلسلة التوريد / المخزن" : "Supply Chain / Inventory"}
+        title={ar ? "مخزن الفندق" : "Hotel store"}
+        subtitle={
+          ar
+            ? "المخزون بالحركة: كل استلام وصرف وتحويل وتسوية في سجل واحد."
+            : "Stock by movement: every receipt, issue, transfer and count lives in one ledger."
+        }
+        actions={quickLinks.map((link) => (
+          <Link
+            key={link.href}
+            href={link.href}
+            className="rounded-lg border border-border bg-card px-3 py-2 text-[12.5px] font-medium text-foreground hover:bg-muted"
           >
-            <div className="rounded-lg bg-primary/10 p-2">
-              <card.icon className="w-5 h-5 text-primary" />
-            </div>
-            <div className="min-w-0">
-              <p className="text-xs text-muted-foreground truncate">
-                {card.label}
-              </p>
-              <p className="text-xl font-semibold mt-1">{card.value}</p>
-            </div>
-          </div>
+            {link.label}
+          </Link>
+        ))}
+      />
+
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {cards.map((card) => (
+          <KpiCard
+            key={card.label}
+            label={card.label}
+            value={card.value}
+            icon={card.icon}
+            tone={card.tone}
+          />
         ))}
       </div>
 
-      <div className="rounded-xl border bg-card">
-        <div className="flex flex-wrap items-center gap-3 p-4 border-b">
-          <Input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder={ar ? "ابحث بالكود أو الاسم" : "Search by code or name"}
-            className="max-w-xs"
+      <TableShell
+        loading={stock.isLoading}
+        isEmpty={rows.length === 0}
+        empty={
+          <EmptyState
+            title={ar ? "لا يوجد رصيد بعد" : "No stock yet"}
+            description={
+              ar
+                ? "سجّل صنفاً واستلم بضاعة ليبدأ السجل."
+                : "Add an item and receive goods to start the ledger."
+            }
           />
-          <button
-            type="button"
-            onClick={() => setBelowMinOnly((v) => !v)}
-            className={`text-sm rounded-md border px-3 py-2 ${
-              belowMinOnly ? "bg-amber-50 border-amber-300 text-amber-800" : ""
-            }`}
-          >
-            {ar ? "تحت الحد الأدنى فقط" : "Below minimum only"}
-          </button>
-          <span className="text-xs text-muted-foreground ms-auto">
-            {rows.length} {ar ? "سطر" : "rows"}
-          </span>
-        </div>
-
-        {stock.isLoading ? (
-          <div className="p-4">
-            <TableSkeleton rows={6} />
-          </div>
-        ) : rows.length === 0 ? (
-          <div className="p-10 text-center text-sm text-muted-foreground">
-            {ar
-              ? "لا يوجد رصيد بعد. سجّل صنفاً واستلم بضاعة ليبدأ السجل."
-              : "No stock yet. Add an item and receive goods to start the ledger."}
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="bg-muted/40 text-xs uppercase text-muted-foreground">
-                <tr>
-                  <th className="text-start px-4 py-2">
-                    {ar ? "الصنف" : "Item"}
-                  </th>
-                  <th className="text-start px-4 py-2">
-                    {ar ? "المخزن" : "Store"}
-                  </th>
-                  <th className="text-end px-4 py-2">
-                    {ar ? "الرصيد" : "On hand"}
-                  </th>
-                  <th className="text-end px-4 py-2">
-                    {ar ? "الحد الأدنى" : "Min"}
-                  </th>
-                  <th className="text-end px-4 py-2">
-                    {ar ? "القيمة" : "Value"}
-                  </th>
-                  <th className="text-start px-4 py-2">
-                    {ar ? "آخر حركة" : "Last move"}
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((row) => (
-                  <tr
-                    key={`${row.itemId}-${row.locationId}`}
-                    className="border-t"
-                  >
-                    <td className="px-4 py-2">
-                      <div className="font-medium">
-                        {ar && row.itemNameAr ? row.itemNameAr : row.itemName}
-                      </div>
-                      <div className="text-xs text-muted-foreground">
-                        {row.itemCode} · {row.category}
-                      </div>
-                    </td>
-                    <td className="px-4 py-2">{row.locationName}</td>
-                    <td className="px-4 py-2 text-end font-mono">
-                      {row.onHand} {row.unit}
-                      {row.belowMin && (
-                        <Badge
-                          variant="outline"
-                          className="ms-2 border-amber-300 bg-amber-50 text-amber-800"
-                        >
-                          {ar ? "تحت الحد" : "low"}
-                        </Badge>
-                      )}
-                    </td>
-                    <td className="px-4 py-2 text-end font-mono">
-                      {row.minLevel || "-"}
-                    </td>
-                    <td className="px-4 py-2 text-end font-mono">
-                      {money(row.value)}
-                    </td>
-                    <td className="px-4 py-2 text-xs text-muted-foreground">
-                      {row.lastMoveAt ? formatDate(row.lastMoveAt) : "-"}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
+        }
+        toolbar={
+          <>
+            <Input
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder={
+                ar ? "ابحث بالكود أو الاسم" : "Search by code or name"
+              }
+              className="max-w-xs"
+            />
+            <button
+              type="button"
+              onClick={() => setBelowMinOnly((value) => !value)}
+              className={`rounded-lg border px-3 py-2 text-[12.5px] ${
+                belowMinOnly
+                  ? "border-status-low-text/30 bg-status-low-bg text-status-low-text"
+                  : "border-border bg-card text-muted-foreground hover:bg-muted"
+              }`}
+            >
+              {ar ? "تحت الحد الأدنى فقط" : "Below minimum only"}
+            </button>
+            <span className="ms-auto text-[11.5px] text-muted-foreground">
+              {rows.length} {ar ? "سطر" : "rows"}
+            </span>
+          </>
+        }
+      >
+        <table className="w-full text-[13px]">
+          <thead className="bg-muted/60 text-[10.5px] uppercase tracking-wide text-muted-foreground">
+            <tr>
+              <th className="px-4 py-2 text-start">{ar ? "الصنف" : "Item"}</th>
+              <th className="px-4 py-2 text-start">
+                {ar ? "المخزن" : "Store"}
+              </th>
+              <th className="px-4 py-2 text-end">
+                {ar ? "الرصيد" : "On hand"}
+              </th>
+              <th className="px-4 py-2 text-end">
+                {ar ? "الحد الأدنى" : "Min"}
+              </th>
+              <th className="px-4 py-2 text-end">{ar ? "القيمة" : "Value"}</th>
+              <th className="px-4 py-2 text-start">
+                {ar ? "آخر حركة" : "Last move"}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr
+                key={`${row.itemId}-${row.locationId}`}
+                className="border-t border-border/70 hover:bg-muted/40"
+              >
+                <td className="px-4 py-2">
+                  <div className="font-medium text-foreground">
+                    {ar && row.itemNameAr ? row.itemNameAr : row.itemName}
+                  </div>
+                  <div className="text-[11px] text-muted-foreground">
+                    {row.itemCode} · {row.category}
+                  </div>
+                </td>
+                <td className="px-4 py-2 text-muted-foreground">
+                  {row.locationName}
+                </td>
+                <td className="px-4 py-2 text-end font-medium tabular-nums">
+                  {row.onHand} {row.unit}
+                  {row.belowMin && (
+                    <StatusChip
+                      status="low"
+                      label={ar ? "تحت الحد" : "low"}
+                      className="ms-2"
+                    />
+                  )}
+                </td>
+                <td className="px-4 py-2 text-end tabular-nums text-muted-foreground">
+                  {row.minLevel || "-"}
+                </td>
+                <td className="px-4 py-2 text-end tabular-nums">
+                  {money(row.value)}
+                </td>
+                <td className="px-4 py-2 text-[11.5px] text-muted-foreground">
+                  {row.lastMoveAt ? formatDate(row.lastMoveAt) : "-"}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </TableShell>
     </div>
   );
 }
