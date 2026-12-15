@@ -43,7 +43,7 @@ export function OccupancyForecastCells(c: ReportRowCtx) {
     <>
       <TableCell>
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-violet-50 dark:bg-violet-950/40 border border-violet-200 dark:border-violet-800/50 flex flex-col items-center justify-center text-[10px] font-bold text-violet-700 dark:text-violet-300 shrink-0">
+          <div className="w-8 h-8 rounded-lg bg-primary/5 dark:bg-gold/10 border border-border border-gold/30 flex flex-col items-center justify-center text-[10px] font-bold text-gold-muted dark:text-gold shrink-0">
             <span>{row.dateDisplay?.slice(0, 2)}</span>
           </div>
           <div>

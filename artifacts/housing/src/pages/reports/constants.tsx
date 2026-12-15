@@ -66,7 +66,7 @@ export const TABS: TabConfig[] = [
     id: "occupancy_forecast",
     label: "Occupancy Forecast",
     labelAr: "توقعات الإشغال المستقبلية",
-    icon: <CalendarRange className="w-4 h-4 text-violet-500" />,
+    icon: <CalendarRange className="w-4 h-4 text-gold-muted" />,
   },
   {
     id: "analytics",
@@ -108,7 +108,7 @@ export const TABS: TabConfig[] = [
     id: "gate_logs",
     label: "Gate Security Logs",
     labelAr: "سجل البوابة والأمن",
-    icon: <ShieldCheck className="w-4 h-4 text-indigo-600" />,
+    icon: <ShieldCheck className="w-4 h-4 text-gold-muted" />,
   },
   {
     id: "police_report",
@@ -168,7 +168,7 @@ export const TABS: TabConfig[] = [
     id: "housing_map",
     label: "Housing Map & Structure",
     labelAr: "خريطة وتفصيل السكن والمباني",
-    icon: <Building2 className="w-4 h-4 text-indigo-500" />,
+    icon: <Building2 className="w-4 h-4 text-gold-muted" />,
   },
   {
     id: "room_roster",
@@ -234,7 +234,7 @@ export const TABS: TabConfig[] = [
     id: "stay_duration",
     label: "Length of Stay Distribution",
     labelAr: "توزيع مدة الإقامة",
-    icon: <Timer className="w-4 h-4 text-violet-600" />,
+    icon: <Timer className="w-4 h-4 text-gold-muted" />,
   },
   {
     id: "water_distribution",
@@ -264,7 +264,7 @@ export const TABS: TabConfig[] = [
     id: "room_moves",
     label: "Room Moves & Bed Transfers",
     labelAr: "حركات نقل وتغيير الغرف (Room Moves)",
-    icon: <ArrowLeftRight className="w-4 h-4 text-indigo-500" />,
+    icon: <ArrowLeftRight className="w-4 h-4 text-gold-muted" />,
   },
 ];
 

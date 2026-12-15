@@ -336,7 +336,7 @@ export function RoomMovesTab({
             <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
               {ar ? "إجمالي حركات النقل" : "Total Room Moves"}
             </span>
-            <div className="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-primary/10 text-gold-muted text-gold-muted flex items-center justify-center">
               <ArrowLeftRight className="w-5 h-5" />
             </div>
           </div>
@@ -345,7 +345,7 @@ export function RoomMovesTab({
               {stats.totalMoves}
             </div>
             <p className="text-xs text-muted-foreground mt-2 flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-indigo-500" />
+              <ShieldCheck className="w-3.5 h-3.5 text-gold-muted" />
               <span>
                 {ar
                   ? "سجل تدقيق كامل للغرف والأسرة"

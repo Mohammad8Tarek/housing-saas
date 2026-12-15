@@ -291,7 +291,7 @@ export function VacantRoomsOperationalMatrix({
       <div>
         <div className="flex items-center justify-between mb-2">
           <span className="text-xs font-bold text-muted-foreground flex items-center gap-1.5">
-            <Layers className="w-3.5 h-3.5 text-indigo-500" />
+            <Layers className="w-3.5 h-3.5 text-gold-muted" />
             {ar
               ? "توزيع الغرف والأسرة الشاغرة حسب سعة الغرفة (Room Capacity Breakdown):"
               : "Rooms and Vacant Beds by Capacity:"}

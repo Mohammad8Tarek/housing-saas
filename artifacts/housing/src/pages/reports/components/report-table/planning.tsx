@@ -205,7 +205,7 @@ export function StayDurationCells(c: ReportRowCtx) {
         <TableCell className="whitespace-nowrap px-3 py-2 text-center">
           <Badge
             variant="outline"
-            className="bg-violet-50 text-violet-700 border-violet-200 text-xs font-bold"
+            className="bg-primary/5 text-gold-muted border-border text-xs font-bold"
           >
             {row.count}
           </Badge>

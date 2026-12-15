@@ -901,7 +901,7 @@ export function HousingMapReportTab({
 
         {/* 2. Floors */}
         <div className="bg-card border border-border/70 rounded-2xl p-3.5 flex items-center gap-3 shadow-xs">
-          <div className="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-primary/10 text-gold-muted text-gold-muted flex items-center justify-center shrink-0">
             <Layers className="w-5 h-5" />
           </div>
           <div className="min-w-0">
@@ -1247,7 +1247,7 @@ export function HousingMapReportTab({
                             className="px-4 py-2.5 bg-muted/20 border-b border-border/40 flex items-center justify-between cursor-pointer hover:bg-muted/40 transition-colors select-none"
                           >
                             <div className="flex items-center gap-2">
-                              <Layers className="w-4 h-4 text-indigo-500" />
+                              <Layers className="w-4 h-4 text-gold-muted" />
                               <span className="text-xs font-bold text-foreground">
                                 {floor.name ||
                                   `${ar ? "الدور" : "Floor"} ${floor.floorNumber}`}
