@@ -27,8 +27,10 @@ import { useLanguage } from "@/context/LanguageContext";
 import { usePermission } from "@/hooks/use-permission";
 import { useProperty } from "@/context/PropertyContext";
 import {
+  ATTENDANCE_STATUS_LABELS,
   CATEGORIES,
   DAYS,
+  ENROLMENT_STATUS_LABELS,
   apiGet,
   apiSend,
   money,
@@ -463,7 +465,10 @@ export default function SportActivityPage() {
                 <td className="p-3">
                   <StatusChip
                     status={e.status === "enrolled" ? "active" : "inactive"}
-                    label={e.status}
+                    label={
+                      (ENROLMENT_STATUS_LABELS[e.status] ??
+                        ENROLMENT_STATUS_LABELS.enrolled)[ar ? "ar" : "en"]
+                    }
                   />
                 </td>
                 <td className="p-3">

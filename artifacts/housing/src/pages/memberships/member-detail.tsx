@@ -36,6 +36,7 @@ import { useLanguage } from "@/context/LanguageContext";
 import { usePermission } from "@/hooks/use-permission";
 import { useProperty } from "@/context/PropertyContext";
 import {
+  CARD_STATUS_LABELS,
   MEMBER_STATUS_LABELS,
   apiGet,
   apiSend,
@@ -553,7 +554,10 @@ export default function MemberDetailPage() {
                   <td className="p-3 w-24">
                     <StatusChip
                       status={c.status === "active" ? "active" : "inactive"}
-                      label={c.status}
+                      label={
+                        (CARD_STATUS_LABELS[c.status] ??
+                          CARD_STATUS_LABELS.active)[ar ? "ar" : "en"]
+                      }
                     />
                   </td>
                   <td className="p-3 w-24">

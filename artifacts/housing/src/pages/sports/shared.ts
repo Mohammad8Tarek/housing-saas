@@ -119,3 +119,43 @@ export type MemberLookup = {
   phone: string;
   status: string;
 };
+
+/** Activity standing, in the words a club manager uses. */
+export const ACTIVITY_STATUS_LABELS: Record<
+  string,
+  { en: string; ar: string }
+> = {
+  planned: { en: "Planned", ar: "مخطط" },
+  running: { en: "Running", ar: "جارٍ" },
+  paused: { en: "Paused", ar: "متوقف مؤقتاً" },
+  ended: { en: "Ended", ar: "منتهي" },
+};
+
+/** Enrolment standing. */
+export const ENROLMENT_STATUS_LABELS: Record<
+  string,
+  { en: string; ar: string }
+> = {
+  enrolled: { en: "Enrolled", ar: "مسجل" },
+  cancelled: { en: "Cancelled", ar: "ملغي" },
+  completed: { en: "Completed", ar: "مكتمل" },
+};
+
+/** Card standing on the member page. */
+export const CARD_STATUS_LABELS: Record<string, { en: string; ar: string }> = {
+  active: { en: "Active", ar: "سارية" },
+  blocked: { en: "Blocked", ar: "موقوفة" },
+  lost: { en: "Lost", ar: "مفقودة" },
+  replaced: { en: "Replaced", ar: "مستبدلة" },
+};
+
+/** Attendance marks on the sheet. */
+export const ATTENDANCE_STATUS_LABELS: Record<
+  string,
+  { en: string; ar: string }
+> = {
+  present: { en: "Present", ar: "حاضر" },
+  late: { en: "Late", ar: "متأخر" },
+  absent: { en: "Absent", ar: "غائب" },
+  excused: { en: "Excused", ar: "بعذر" },
+};

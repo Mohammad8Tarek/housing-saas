@@ -36,6 +36,7 @@ import { useLanguage } from "@/context/LanguageContext";
 import { usePermission } from "@/hooks/use-permission";
 import { useProperty } from "@/context/PropertyContext";
 import {
+  ACTIVITY_STATUS_LABELS,
   CATEGORIES,
   apiGet,
   apiSend,
@@ -295,7 +296,10 @@ export default function SportsPage() {
                 <td className="p-3">
                   <StatusChip
                     status={a.isActive ? "active" : "inactive"}
-                    label={a.status}
+                    label={
+                      (ACTIVITY_STATUS_LABELS[a.status] ??
+                        ACTIVITY_STATUS_LABELS.planned)[ar ? "ar" : "en"]
+                    }
                   />
                 </td>
               </tr>

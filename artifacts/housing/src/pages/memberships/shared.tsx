@@ -145,3 +145,11 @@ export const MEMBER_STATUS_LABELS: Record<string, { en: string; ar: string }> =
     expired: { en: "Expired", ar: "منتهي" },
     cancelled: { en: "Cancelled", ar: "ملغي" },
   };
+
+/** Card standing, in the words the front desk uses. */
+export const CARD_STATUS_LABELS: Record<string, { en: string; ar: string }> = {
+  active: { en: "Active", ar: "سارية" },
+  blocked: { en: "Blocked", ar: "موقوفة" },
+  lost: { en: "Lost", ar: "مفقودة" },
+  replaced: { en: "Replaced", ar: "مستبدلة" },
+};
