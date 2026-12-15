@@ -9,7 +9,12 @@
  *
  * Statuses: draft -> submitted -> approved | rejected, then approved -> converted.
  */
-import { Router, type Request, type Response, type NextFunction } from "express";
+import {
+  Router,
+  type Request,
+  type Response,
+  type NextFunction,
+} from "express";
 import {
   withTenant,
   purchaseRequestsTable,
@@ -410,7 +415,10 @@ router.post(
       if ("error" in result) {
         const map = {
           not_found: [404, "Purchase request not found"],
-          bad_status: [409, "Only a draft or rejected request can be submitted"],
+          bad_status: [
+            409,
+            "Only a draft or rejected request can be submitted",
+          ],
           no_lines: [400, "Add at least one line before submitting"],
         } as const;
         const [status, message] = map[result.error as keyof typeof map];
@@ -455,7 +463,8 @@ router.post(
           .from(purchaseRequestsTable)
           .where(eq(purchaseRequestsTable.id, id));
         if (!header) return { error: "not_found" as const };
-        if (header.status !== "submitted") return { error: "bad_status" as const };
+        if (header.status !== "submitted")
+          return { error: "bad_status" as const };
 
         // Segregation of duties: nobody approves the request they raised.
         // A system admin is the documented exception (single-owner properties).
@@ -531,7 +540,8 @@ router.post(
           .from(purchaseRequestsTable)
           .where(eq(purchaseRequestsTable.id, id));
         if (!header) return { error: "not_found" as const };
-        if (header.status !== "submitted") return { error: "bad_status" as const };
+        if (header.status !== "submitted")
+          return { error: "bad_status" as const };
 
         const [updated] = await tenantDb
           .update(purchaseRequestsTable)
@@ -596,7 +606,8 @@ router.post(
           .from(purchaseRequestsTable)
           .where(eq(purchaseRequestsTable.id, id));
         if (!header) return { error: "not_found" as const };
-        if (header.status !== "approved") return { error: "bad_status" as const };
+        if (header.status !== "approved")
+          return { error: "bad_status" as const };
 
         const [supplier] = await tenantDb
           .select()

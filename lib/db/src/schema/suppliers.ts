@@ -88,6 +88,5 @@ export const suppliersTable = pgTable(
   ],
 );
 
-
 export type CostCenter = typeof costCentersTable.$inferSelect;
 export type Supplier = typeof suppliersTable.$inferSelect;

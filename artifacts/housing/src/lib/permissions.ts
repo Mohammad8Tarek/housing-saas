@@ -95,6 +95,16 @@ export const ACTIONS: Action[] = [
 export const MODULE_ACTIONS: Record<Module, Action[]> = {
   dashboard: ["view"],
   front_office: ["view", "create", "edit", "delete", "close_day"],
+  suppliers: ["view", "create", "edit", "delete", "export"],
+  procurement: [
+    "view",
+    "create",
+    "edit",
+    "delete",
+    "approve",
+    "receive",
+    "export",
+  ],
   housing: ["view", "create", "edit", "delete", "export"],
   housekeeping: ["view", "create", "edit", "assign", "delete", "export"],
   profiles: [
@@ -499,6 +509,11 @@ export const MODULE_LABELS: Record<Module, { en: string; ar: string }> = {
     ar: "إشعارات وتنبيهات البوابة",
   },
   gate: { en: "Gate & Security Scanner", ar: "بوابة السكن والتحقق الأمني" },
+  suppliers: { en: "Suppliers & Cost Centres", ar: "الموردون ومراكز التكلفة" },
+  procurement: {
+    en: "Procurement & Purchasing",
+    ar: "المشتريات وأوامر الشراء",
+  },
 };
 
 export const MODULE_DESCRIPTIONS: Record<Module, { en: string; ar: string }> = {
@@ -606,9 +621,18 @@ export const MODULE_DESCRIPTIONS: Record<Module, { en: string; ar: string }> = {
     en: "Rate plans, guest folios with postings and payments, and the end-of-day close.",
     ar: "خطط الأسعار، حسابات المقيمين والحركات والمدفوعات، وإغلاق يوم العمل.",
   },
+  suppliers: {
+    en: "The supplier master and the cost centres spend is charged to.",
+    ar: "دليل الموردين ومراكز التكلفة التي تُحمَّل عليها المصروفات.",
+  },
+  procurement: {
+    en: "Purchase requests, approval, purchase orders, receiving, supplier invoices and payments.",
+    ar: "طلبات الشراء والاعتماد وأوامر الشراء والاستلام وفواتير الموردين والمدفوعات.",
+  },
 };
 
 export const ACTION_LABELS: Record<Action, { en: string; ar: string }> = {
+  receive: { en: "Receive goods", ar: "استلام الأصناف" },
   view: { en: "View & Browse", ar: "عرض واستعراض" },
   create: { en: "Create & Add", ar: "إضافة وإنشاء" },
   edit: { en: "Edit & Update", ar: "تعديل وتحديث" },

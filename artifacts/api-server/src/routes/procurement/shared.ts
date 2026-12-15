@@ -25,9 +25,12 @@ export function lineTotal(quantity: unknown, unitPrice: unknown): number {
 export function sumLines(
   lines: Array<{ quantity?: unknown; unitPrice?: unknown }>,
 ): number {
-  return Math.round(
-    lines.reduce((acc, l) => acc + lineTotal(l.quantity, l.unitPrice), 0) * 100,
-  ) / 100;
+  return (
+    Math.round(
+      lines.reduce((acc, l) => acc + lineTotal(l.quantity, l.unitPrice), 0) *
+        100,
+    ) / 100
+  );
 }
 
 /** PR-2026-0007 — prefix, current year, zero-padded row id. */

@@ -119,7 +119,9 @@ export default function PurchaseOrdersPage() {
 
   const refresh = () => {
     queryClient.invalidateQueries({ queryKey: ["/api/procurement"] });
-    queryClient.invalidateQueries({ queryKey: ["/api/procurement/orders/detail"] });
+    queryClient.invalidateQueries({
+      queryKey: ["/api/procurement/orders/detail"],
+    });
   };
 
   const issueMutation = useMutation({
@@ -197,7 +199,9 @@ export default function PurchaseOrdersPage() {
       refresh();
     },
     onError: (err: any) =>
-      toast.error(err?.message || (ar ? "تعذر تسجيل الفاتورة" : "Failed to record")),
+      toast.error(
+        err?.message || (ar ? "تعذر تسجيل الفاتورة" : "Failed to record"),
+      ),
   });
 
   const rows = orders.data?.data ?? [];
@@ -230,7 +234,9 @@ export default function PurchaseOrdersPage() {
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder={ar ? "ابحث برقم الأمر أو المورد" : "Search order or supplier"}
+            placeholder={
+              ar ? "ابحث برقم الأمر أو المورد" : "Search order or supplier"
+            }
             className="ps-9 w-64"
           />
         </div>
@@ -242,7 +248,9 @@ export default function PurchaseOrdersPage() {
           <option value="all">{ar ? "كل الحالات" : "All statuses"}</option>
           <option value="draft">{ar ? "مسودة" : "Draft"}</option>
           <option value="issued">{ar ? "صادر" : "Issued"}</option>
-          <option value="partially_received">{ar ? "استلام جزئي" : "Part received"}</option>
+          <option value="partially_received">
+            {ar ? "استلام جزئي" : "Part received"}
+          </option>
           <option value="received">{ar ? "تم الاستلام" : "Received"}</option>
           <option value="cancelled">{ar ? "ملغي" : "Cancelled"}</option>
         </select>
@@ -262,13 +270,27 @@ export default function PurchaseOrdersPage() {
             <table className="w-full text-sm table-fixed">
               <thead className="bg-muted/40 text-xs uppercase text-muted-foreground">
                 <tr>
-                  <th className="p-3 text-start w-32">{ar ? "الأمر" : "Order"}</th>
-                  <th className="p-3 text-start">{ar ? "المورد" : "Supplier"}</th>
-                  <th className="p-3 text-start w-28">{ar ? "الطلب" : "Request"}</th>
-                  <th className="p-3 text-end w-28">{ar ? "الإجمالي" : "Total"}</th>
-                  <th className="p-3 text-end w-28">{ar ? "المستلم" : "Received"}</th>
-                  <th className="p-3 text-start w-32">{ar ? "الحالة" : "Status"}</th>
-                  <th className="p-3 text-start w-60">{ar ? "إجراءات" : "Actions"}</th>
+                  <th className="p-3 text-start w-32">
+                    {ar ? "الأمر" : "Order"}
+                  </th>
+                  <th className="p-3 text-start">
+                    {ar ? "المورد" : "Supplier"}
+                  </th>
+                  <th className="p-3 text-start w-28">
+                    {ar ? "الطلب" : "Request"}
+                  </th>
+                  <th className="p-3 text-end w-28">
+                    {ar ? "الإجمالي" : "Total"}
+                  </th>
+                  <th className="p-3 text-end w-28">
+                    {ar ? "المستلم" : "Received"}
+                  </th>
+                  <th className="p-3 text-start w-32">
+                    {ar ? "الحالة" : "Status"}
+                  </th>
+                  <th className="p-3 text-start w-60">
+                    {ar ? "إجراءات" : "Actions"}
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -352,7 +374,8 @@ export default function PurchaseOrdersPage() {
                             </Button>
                           )}
                         {canEdit &&
-                          (row.status === "draft" || row.status === "issued") && (
+                          (row.status === "draft" ||
+                            row.status === "issued") && (
                             <Button
                               size="sm"
                               variant="ghost"
@@ -393,7 +416,10 @@ export default function PurchaseOrdersPage() {
               const remaining =
                 Number(item.quantity) - Number(item.receivedQuantity);
               return (
-                <div key={item.id} className="grid grid-cols-12 gap-2 items-center">
+                <div
+                  key={item.id}
+                  className="grid grid-cols-12 gap-2 items-center"
+                >
                   <div className="col-span-6 text-sm">{item.description}</div>
                   <div className="col-span-3 text-xs text-muted-foreground text-end">
                     {ar ? "متبقي" : "remaining"} {remaining} {item.unit}
@@ -508,10 +534,12 @@ export default function PurchaseOrdersPage() {
         <DialogContent className="max-w-2xl">
           <DialogHeader>
             <DialogTitle>
-              {detail.data?.data?.orderNumber} — {detail.data?.data?.supplierName}
+              {detail.data?.data?.orderNumber} —{" "}
+              {detail.data?.data?.supplierName}
             </DialogTitle>
             <DialogDescription>
-              {ar ? "الطلب" : "Request"}: {detail.data?.data?.requestNumber ?? "—"} ·{" "}
+              {ar ? "الطلب" : "Request"}:{" "}
+              {detail.data?.data?.requestNumber ?? "—"} ·{" "}
               {detail.data?.data?.issueDate
                 ? formatDate(detail.data.data.issueDate)
                 : ""}
@@ -520,7 +548,9 @@ export default function PurchaseOrdersPage() {
           <table className="w-full text-sm">
             <thead className="text-xs text-muted-foreground">
               <tr>
-                <th className="text-start p-2">{ar ? "الوصف" : "Description"}</th>
+                <th className="text-start p-2">
+                  {ar ? "الوصف" : "Description"}
+                </th>
                 <th className="text-end p-2">{ar ? "مطلوب" : "Ordered"}</th>
                 <th className="text-end p-2">{ar ? "مستلم" : "Received"}</th>
                 <th className="text-end p-2">{ar ? "السعر" : "Unit"}</th>
@@ -552,7 +582,9 @@ export default function PurchaseOrdersPage() {
             ))}
             {(detail.data?.data?.invoices ?? []).map((invoice) => (
               <p key={invoice.id} className="flex items-center gap-2">
-                <span className="font-mono text-xs">{invoice.invoiceNumber}</span>
+                <span className="font-mono text-xs">
+                  {invoice.invoiceNumber}
+                </span>
                 <span>{money(invoice.totalAmount)}</span>
                 <StatusBadge status={invoice.status} ar={ar} />
               </p>

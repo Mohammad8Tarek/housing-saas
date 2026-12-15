@@ -88,7 +88,9 @@ export default function SupplierInvoicesPage() {
       queryClient.invalidateQueries({ queryKey: ["/api/procurement"] });
     },
     onError: (err: any) =>
-      toast.error(err?.message || (ar ? "تعذر تسجيل الدفعة" : "Failed to record")),
+      toast.error(
+        err?.message || (ar ? "تعذر تسجيل الدفعة" : "Failed to record"),
+      ),
   });
 
   const rows = invoices.data?.data ?? [];
@@ -128,7 +130,9 @@ export default function SupplierInvoicesPage() {
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder={ar ? "ابحث برقم الفاتورة أو المورد" : "Search invoice or supplier"}
+            placeholder={
+              ar ? "ابحث برقم الفاتورة أو المورد" : "Search invoice or supplier"
+            }
             className="ps-9 w-64"
           />
         </div>
@@ -139,7 +143,9 @@ export default function SupplierInvoicesPage() {
         >
           <option value="all">{ar ? "كل الحالات" : "All statuses"}</option>
           <option value="recorded">{ar ? "مسجلة" : "Recorded"}</option>
-          <option value="partially_paid">{ar ? "مدفوعة جزئياً" : "Part paid"}</option>
+          <option value="partially_paid">
+            {ar ? "مدفوعة جزئياً" : "Part paid"}
+          </option>
           <option value="paid">{ar ? "مدفوعة" : "Paid"}</option>
         </select>
       </div>
@@ -158,13 +164,27 @@ export default function SupplierInvoicesPage() {
             <table className="w-full text-sm table-fixed">
               <thead className="bg-muted/40 text-xs uppercase text-muted-foreground">
                 <tr>
-                  <th className="p-3 text-start w-36">{ar ? "الفاتورة" : "Invoice"}</th>
-                  <th className="p-3 text-start">{ar ? "المورد" : "Supplier"}</th>
-                  <th className="p-3 text-start w-28">{ar ? "الأمر" : "Order"}</th>
-                  <th className="p-3 text-start w-28">{ar ? "التاريخ" : "Date"}</th>
-                  <th className="p-3 text-end w-28">{ar ? "الإجمالي" : "Total"}</th>
-                  <th className="p-3 text-end w-28">{ar ? "المتبقي" : "Balance"}</th>
-                  <th className="p-3 text-start w-32">{ar ? "الحالة" : "Status"}</th>
+                  <th className="p-3 text-start w-36">
+                    {ar ? "الفاتورة" : "Invoice"}
+                  </th>
+                  <th className="p-3 text-start">
+                    {ar ? "المورد" : "Supplier"}
+                  </th>
+                  <th className="p-3 text-start w-28">
+                    {ar ? "الأمر" : "Order"}
+                  </th>
+                  <th className="p-3 text-start w-28">
+                    {ar ? "التاريخ" : "Date"}
+                  </th>
+                  <th className="p-3 text-end w-28">
+                    {ar ? "الإجمالي" : "Total"}
+                  </th>
+                  <th className="p-3 text-end w-28">
+                    {ar ? "المتبقي" : "Balance"}
+                  </th>
+                  <th className="p-3 text-start w-32">
+                    {ar ? "الحالة" : "Status"}
+                  </th>
                   <th className="p-3 text-start w-32" />
                 </tr>
               </thead>
@@ -244,7 +264,9 @@ export default function SupplierInvoicesPage() {
                 onChange={(e) => setMethod(e.target.value)}
                 className="w-full h-9 rounded-md border bg-background px-3 text-sm"
               >
-                <option value="bank_transfer">{ar ? "تحويل بنكي" : "Bank transfer"}</option>
+                <option value="bank_transfer">
+                  {ar ? "تحويل بنكي" : "Bank transfer"}
+                </option>
                 <option value="cash">{ar ? "نقداً" : "Cash"}</option>
                 <option value="cheque">{ar ? "شيك" : "Cheque"}</option>
                 <option value="card">{ar ? "بطاقة" : "Card"}</option>

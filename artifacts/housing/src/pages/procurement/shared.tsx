@@ -27,10 +27,7 @@ function withProperty(path: string, propertyId?: number): string {
     : `${path}?propertyId=${propertyId}`;
 }
 
-export async function apiGet<T>(
-  path: string,
-  propertyId?: number,
-): Promise<T> {
+export async function apiGet<T>(path: string, propertyId?: number): Promise<T> {
   return customFetch<T>(withProperty(path, propertyId));
 }
 
@@ -72,13 +69,7 @@ const STATUS_STYLES: Record<string, string> = {
   inactive: "bg-slate-100 text-slate-500 border-slate-200",
 };
 
-export function StatusBadge({
-  status,
-  ar,
-}: {
-  status: string;
-  ar: boolean;
-}) {
+export function StatusBadge({ status, ar }: { status: string; ar: boolean }) {
   const labels: Record<string, [string, string]> = {
     draft: ["Draft", "مسودة"],
     submitted: ["Awaiting approval", "بانتظار الاعتماد"],

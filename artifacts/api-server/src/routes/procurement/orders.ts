@@ -7,7 +7,12 @@
  * (issued -> partially_received -> received). Invoices may only be recorded
  * against value that has actually been received.
  */
-import { Router, type Request, type Response, type NextFunction } from "express";
+import {
+  Router,
+  type Request,
+  type Response,
+  type NextFunction,
+} from "express";
 import {
   withTenant,
   purchaseOrdersTable,
@@ -19,7 +24,16 @@ import {
   goodsReceiptItemsTable,
   supplierInvoicesTable,
 } from "@workspace/db";
-import { and, count, desc, eq, ilike, inArray, or, type SQL } from "drizzle-orm";
+import {
+  and,
+  count,
+  desc,
+  eq,
+  ilike,
+  inArray,
+  or,
+  type SQL,
+} from "drizzle-orm";
 import { getTenantId } from "../../lib/request-utils.js";
 import { requirePermission } from "../../middlewares/permissions.js";
 import { validate } from "../../middlewares/validate.js";
@@ -484,10 +498,19 @@ router.post(
       if ("error" in result) {
         const map = {
           not_found: [404, "Purchase order not found"],
-          bad_status: [409, "Only an issued or partly received order can be received"],
+          bad_status: [
+            409,
+            "Only an issued or partly received order can be received",
+          ],
           unknown_line: [400, "One of the lines does not belong to this order"],
-          bad_quantity: [400, "Every received quantity must be greater than zero"],
-          over_receipt: [409, "Received quantity is more than what was ordered"],
+          bad_quantity: [
+            400,
+            "Every received quantity must be greater than zero",
+          ],
+          over_receipt: [
+            409,
+            "Received quantity is more than what was ordered",
+          ],
         } as const;
         const [status, message] = map[result.error as keyof typeof map];
         res.status(status).json({ success: false, message });

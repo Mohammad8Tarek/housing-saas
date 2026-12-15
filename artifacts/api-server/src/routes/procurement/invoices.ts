@@ -11,7 +11,12 @@
  * invoice -> order -> request -> cost centre, so the later accounting work has
  * something correct to stand on.
  */
-import { Router, type Request, type Response, type NextFunction } from "express";
+import {
+  Router,
+  type Request,
+  type Response,
+  type NextFunction,
+} from "express";
 import {
   withTenant,
   supplierInvoicesTable,

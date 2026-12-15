@@ -298,9 +298,7 @@ export const supplierInvoicePaymentsTable = pgTable(
     // cash | bank_transfer | cheque | card
     method: text("method").notNull().default("bank_transfer"),
     reference: text("reference").notNull().default(""),
-    paidAt: timestamp("paid_at", { withTimezone: true })
-      .notNull()
-      .defaultNow(),
+    paidAt: timestamp("paid_at", { withTimezone: true }).notNull().defaultNow(),
     notes: text("notes").notNull().default(""),
     paidByUserId: integer("paid_by_user_id"),
     paidByName: text("paid_by_name").notNull().default(""),
@@ -309,8 +307,7 @@ export const supplierInvoicePaymentsTable = pgTable(
 );
 
 export type PurchaseRequest = typeof purchaseRequestsTable.$inferSelect;
-export type PurchaseRequestItem =
-  typeof purchaseRequestItemsTable.$inferSelect;
+export type PurchaseRequestItem = typeof purchaseRequestItemsTable.$inferSelect;
 export type PurchaseOrder = typeof purchaseOrdersTable.$inferSelect;
 export type PurchaseOrderItem = typeof purchaseOrderItemsTable.$inferSelect;
 export type GoodsReceipt = typeof goodsReceiptsTable.$inferSelect;

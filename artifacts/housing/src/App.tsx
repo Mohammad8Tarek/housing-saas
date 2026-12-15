@@ -363,7 +363,11 @@ const APP_ROUTES: AppRouteDef[] = [
     module: "procurement",
     component: SupplierInvoicesPage,
   },
-  { path: "/procurement", module: "procurement", component: PurchaseRequestsPage },
+  {
+    path: "/procurement",
+    module: "procurement",
+    component: PurchaseRequestsPage,
+  },
   { path: "/portal", module: "portal_content", component: Portal },
   { path: "/settings", module: "settings", component: Settings },
   { path: "/activity-log", module: "activity_log", component: ActivityLog },

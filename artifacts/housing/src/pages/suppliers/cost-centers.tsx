@@ -101,14 +101,18 @@ export default function CostCentersPage() {
               <tr>
                 <th className="p-3 text-start w-32">{ar ? "الكود" : "Code"}</th>
                 <th className="p-3 text-start">{ar ? "الاسم" : "Name"}</th>
-                <th className="p-3 text-start w-24">{ar ? "الحالة" : "Status"}</th>
+                <th className="p-3 text-start w-24">
+                  {ar ? "الحالة" : "Status"}
+                </th>
               </tr>
             </thead>
             <tbody>
               {rows.map((cc) => (
                 <tr key={cc.id} className="border-t">
                   <td className="p-3 font-mono text-xs">{cc.code}</td>
-                  <td className="p-3">{ar && cc.nameAr ? cc.nameAr : cc.name}</td>
+                  <td className="p-3">
+                    {ar && cc.nameAr ? cc.nameAr : cc.name}
+                  </td>
                   <td className="p-3">
                     <StatusBadge status={cc.status} ar={ar} />
                   </td>
@@ -122,7 +126,9 @@ export default function CostCentersPage() {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{ar ? "مركز تكلفة جديد" : "New cost centre"}</DialogTitle>
+            <DialogTitle>
+              {ar ? "مركز تكلفة جديد" : "New cost centre"}
+            </DialogTitle>
             <DialogDescription>
               {ar
                 ? "مثال: MAINT / الصيانة."
@@ -140,7 +146,10 @@ export default function CostCentersPage() {
             </div>
             <div>
               <Label>{ar ? "الاسم بالعربية" : "Arabic name"}</Label>
-              <Input value={nameAr} onChange={(e) => setNameAr(e.target.value)} />
+              <Input
+                value={nameAr}
+                onChange={(e) => setNameAr(e.target.value)}
+              />
             </div>
           </div>
           <div className="flex justify-end gap-2 mt-2">
@@ -149,7 +158,9 @@ export default function CostCentersPage() {
             </Button>
             <Button
               onClick={() => createMutation.mutate()}
-              disabled={!code.trim() || !name.trim() || createMutation.isPending}
+              disabled={
+                !code.trim() || !name.trim() || createMutation.isPending
+              }
             >
               {ar ? "حفظ" : "Save"}
             </Button>

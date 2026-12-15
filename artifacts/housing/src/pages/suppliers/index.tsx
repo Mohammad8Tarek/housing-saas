@@ -149,7 +149,9 @@ export default function SuppliersPage() {
     <div className="p-4 md:p-6 space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">{ar ? "دليل الموردين" : "Supplier Directory"}</h1>
+          <h1 className="text-2xl font-bold">
+            {ar ? "دليل الموردين" : "Supplier Directory"}
+          </h1>
           <p className="text-sm text-muted-foreground">
             {ar
               ? "من نشتري منهم، وشروطهم، ومركز التكلفة المرتبط بكل مورد."
@@ -209,13 +211,25 @@ export default function SuppliersPage() {
             <table className="w-full text-sm table-fixed">
               <thead className="bg-muted/40 text-xs uppercase text-muted-foreground">
                 <tr>
-                  <th className="p-3 text-start w-28">{ar ? "الكود" : "Code"}</th>
+                  <th className="p-3 text-start w-28">
+                    {ar ? "الكود" : "Code"}
+                  </th>
                   <th className="p-3 text-start">{ar ? "الاسم" : "Name"}</th>
-                  <th className="p-3 text-start w-28">{ar ? "التصنيف" : "Category"}</th>
-                  <th className="p-3 text-start w-36">{ar ? "الاتصال" : "Contact"}</th>
-                  <th className="p-3 text-start w-32">{ar ? "الشروط" : "Terms"}</th>
-                  <th className="p-3 text-start w-32">{ar ? "مركز التكلفة" : "Cost centre"}</th>
-                  <th className="p-3 text-start w-24">{ar ? "الحالة" : "Status"}</th>
+                  <th className="p-3 text-start w-28">
+                    {ar ? "التصنيف" : "Category"}
+                  </th>
+                  <th className="p-3 text-start w-36">
+                    {ar ? "الاتصال" : "Contact"}
+                  </th>
+                  <th className="p-3 text-start w-32">
+                    {ar ? "الشروط" : "Terms"}
+                  </th>
+                  <th className="p-3 text-start w-32">
+                    {ar ? "مركز التكلفة" : "Cost centre"}
+                  </th>
+                  <th className="p-3 text-start w-24">
+                    {ar ? "الحالة" : "Status"}
+                  </th>
                   <th className="p-3 w-16" />
                 </tr>
               </thead>
@@ -309,8 +323,12 @@ export default function SuppliersPage() {
                 className="w-full h-9 rounded-md border bg-background px-3 text-sm"
               >
                 <option value="general">{ar ? "عام" : "General"}</option>
-                <option value="maintenance">{ar ? "صيانة" : "Maintenance"}</option>
-                <option value="housekeeping">{ar ? "نظافة" : "Housekeeping"}</option>
+                <option value="maintenance">
+                  {ar ? "صيانة" : "Maintenance"}
+                </option>
+                <option value="housekeeping">
+                  {ar ? "نظافة" : "Housekeeping"}
+                </option>
                 <option value="food">{ar ? "أغذية" : "Food"}</option>
                 <option value="services">{ar ? "خدمات" : "Services"}</option>
                 <option value="other">{ar ? "أخرى" : "Other"}</option>
@@ -320,7 +338,9 @@ export default function SuppliersPage() {
               <Label>{ar ? "مسؤول التواصل" : "Contact"}</Label>
               <Input
                 value={form.contactName}
-                onChange={(e) => setForm({ ...form, contactName: e.target.value })}
+                onChange={(e) =>
+                  setForm({ ...form, contactName: e.target.value })
+                }
               />
             </div>
             <div>
@@ -359,7 +379,9 @@ export default function SuppliersPage() {
               <Label>{ar ? "مركز التكلفة" : "Cost centre"}</Label>
               <select
                 value={form.costCenterId}
-                onChange={(e) => setForm({ ...form, costCenterId: e.target.value })}
+                onChange={(e) =>
+                  setForm({ ...form, costCenterId: e.target.value })
+                }
                 className="w-full h-9 rounded-md border bg-background px-3 text-sm"
               >
                 <option value="">{ar ? "بدون" : "None"}</option>
@@ -392,7 +414,9 @@ export default function SuppliersPage() {
             </Button>
             <Button
               onClick={() => saveMutation.mutate()}
-              disabled={!form.code.trim() || !form.name.trim() || saveMutation.isPending}
+              disabled={
+                !form.code.trim() || !form.name.trim() || saveMutation.isPending
+              }
             >
               {ar ? "حفظ" : "Save"}
             </Button>

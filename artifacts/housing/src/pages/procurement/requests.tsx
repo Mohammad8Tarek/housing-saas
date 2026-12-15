@@ -202,7 +202,12 @@ export default function PurchaseRequestsPage() {
   });
 
   const action = (id: number, path: string, body?: unknown) =>
-    apiSend(`/api/procurement/requests/${id}/${path}`, "POST", body ?? {}, propertyId);
+    apiSend(
+      `/api/procurement/requests/${id}/${path}`,
+      "POST",
+      body ?? {},
+      propertyId,
+    );
 
   const submitMutation = useMutation({
     mutationFn: (id: number) => action(id, "submit"),
@@ -253,7 +258,9 @@ export default function PurchaseRequestsPage() {
       refresh();
     },
     onError: (err: any) =>
-      toast.error(err?.message || (ar ? "تعذر إنشاء الأمر" : "Failed to create order")),
+      toast.error(
+        err?.message || (ar ? "تعذر إنشاء الأمر" : "Failed to create order"),
+      ),
   });
 
   const rows = requests.data?.data ?? [];
@@ -332,7 +339,9 @@ export default function PurchaseRequestsPage() {
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder={ar ? "ابحث برقم الطلب أو العنوان" : "Search number or title"}
+            placeholder={
+              ar ? "ابحث برقم الطلب أو العنوان" : "Search number or title"
+            }
             className="ps-9 w-64"
           />
         </div>
@@ -343,7 +352,9 @@ export default function PurchaseRequestsPage() {
         >
           <option value="all">{ar ? "كل الحالات" : "All statuses"}</option>
           <option value="draft">{ar ? "مسودة" : "Draft"}</option>
-          <option value="submitted">{ar ? "بانتظار الاعتماد" : "Submitted"}</option>
+          <option value="submitted">
+            {ar ? "بانتظار الاعتماد" : "Submitted"}
+          </option>
           <option value="approved">{ar ? "معتمد" : "Approved"}</option>
           <option value="converted">{ar ? "تحول لأمر" : "Converted"}</option>
           <option value="rejected">{ar ? "مرفوض" : "Rejected"}</option>
@@ -362,13 +373,25 @@ export default function PurchaseRequestsPage() {
             <table className="w-full text-sm table-fixed">
               <thead className="bg-muted/40 text-xs uppercase text-muted-foreground">
                 <tr>
-                  <th className="p-3 text-start w-32">{ar ? "الرقم" : "Number"}</th>
+                  <th className="p-3 text-start w-32">
+                    {ar ? "الرقم" : "Number"}
+                  </th>
                   <th className="p-3 text-start">{ar ? "العنوان" : "Title"}</th>
-                  <th className="p-3 text-start w-32">{ar ? "الإدارة" : "Dept"}</th>
-                  <th className="p-3 text-start w-32">{ar ? "مركز التكلفة" : "Cost centre"}</th>
-                  <th className="p-3 text-end w-28">{ar ? "الإجمالي" : "Total"}</th>
-                  <th className="p-3 text-start w-36">{ar ? "الحالة" : "Status"}</th>
-                  <th className="p-3 text-start w-56">{ar ? "إجراءات" : "Actions"}</th>
+                  <th className="p-3 text-start w-32">
+                    {ar ? "الإدارة" : "Dept"}
+                  </th>
+                  <th className="p-3 text-start w-32">
+                    {ar ? "مركز التكلفة" : "Cost centre"}
+                  </th>
+                  <th className="p-3 text-end w-28">
+                    {ar ? "الإجمالي" : "Total"}
+                  </th>
+                  <th className="p-3 text-start w-36">
+                    {ar ? "الحالة" : "Status"}
+                  </th>
+                  <th className="p-3 text-start w-56">
+                    {ar ? "إجراءات" : "Actions"}
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -390,7 +413,9 @@ export default function PurchaseRequestsPage() {
                       </div>
                     </td>
                     <td className="p-3 truncate">{row.department || "—"}</td>
-                    <td className="p-3 truncate">{row.costCenterName || "—"}</td>
+                    <td className="p-3 truncate">
+                      {row.costCenterName || "—"}
+                    </td>
                     <td className="p-3 text-end tabular-nums">
                       {money(row.totalAmount, row.currency)}
                     </td>
@@ -448,7 +473,9 @@ export default function PurchaseRequestsPage() {
       <Dialog open={creating} onOpenChange={setCreating}>
         <DialogContent className="max-w-3xl">
           <DialogHeader>
-            <DialogTitle>{ar ? "طلب شراء جديد" : "New purchase request"}</DialogTitle>
+            <DialogTitle>
+              {ar ? "طلب شراء جديد" : "New purchase request"}
+            </DialogTitle>
             <DialogDescription>
               {ar
                 ? "أضف الأصناف، ثم أرسل الطلب للاعتماد."
@@ -605,10 +632,15 @@ export default function PurchaseRequestsPage() {
       </Dialog>
 
       {/* Convert to purchase order */}
-      <Dialog open={!!convertFor} onOpenChange={(open) => !open && setConvertFor(null)}>
+      <Dialog
+        open={!!convertFor}
+        onOpenChange={(open) => !open && setConvertFor(null)}
+      >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{ar ? "تحويل إلى أمر شراء" : "Turn into a purchase order"}</DialogTitle>
+            <DialogTitle>
+              {ar ? "تحويل إلى أمر شراء" : "Turn into a purchase order"}
+            </DialogTitle>
             <DialogDescription>
               {convertFor?.requestNumber} — {convertFor?.title}
             </DialogDescription>
@@ -621,7 +653,9 @@ export default function PurchaseRequestsPage() {
                 onChange={(e) => setConvertSupplierId(e.target.value)}
                 className="w-full h-9 rounded-md border bg-background px-3 text-sm"
               >
-                <option value="">{ar ? "اختر مورداً" : "Choose a supplier"}</option>
+                <option value="">
+                  {ar ? "اختر مورداً" : "Choose a supplier"}
+                </option>
                 {(suppliers.data?.data ?? []).map((supplier) => (
                   <option key={supplier.id} value={supplier.id}>
                     {supplier.code} — {supplier.name}
@@ -655,11 +689,15 @@ export default function PurchaseRequestsPage() {
       </Dialog>
 
       {/* Detail */}
-      <Dialog open={!!detailFor} onOpenChange={(open) => !open && setDetailFor(null)}>
+      <Dialog
+        open={!!detailFor}
+        onOpenChange={(open) => !open && setDetailFor(null)}
+      >
         <DialogContent className="max-w-2xl">
           <DialogHeader>
             <DialogTitle>
-              {detail.data?.data?.requestNumber ?? ""} — {detail.data?.data?.title ?? ""}
+              {detail.data?.data?.requestNumber ?? ""} —{" "}
+              {detail.data?.data?.title ?? ""}
             </DialogTitle>
             <DialogDescription>
               {detail.data?.data?.requestedByName}{" "}
@@ -684,7 +722,9 @@ export default function PurchaseRequestsPage() {
             <table className="w-full text-sm">
               <thead className="text-xs text-muted-foreground">
                 <tr>
-                  <th className="text-start p-2">{ar ? "الوصف" : "Description"}</th>
+                  <th className="text-start p-2">
+                    {ar ? "الوصف" : "Description"}
+                  </th>
                   <th className="text-end p-2">{ar ? "الكمية" : "Qty"}</th>
                   <th className="text-end p-2">{ar ? "السعر" : "Unit"}</th>
                   <th className="text-end p-2">{ar ? "الإجمالي" : "Line"}</th>
@@ -709,7 +749,8 @@ export default function PurchaseRequestsPage() {
             </table>
             {detail.data?.data?.rejectionReason ? (
               <p className="text-sm text-rose-600">
-                {ar ? "سبب الرفض" : "Rejection"}: {detail.data.data.rejectionReason}
+                {ar ? "سبب الرفض" : "Rejection"}:{" "}
+                {detail.data.data.rejectionReason}
               </p>
             ) : null}
             {detail.data?.data?.notes ? (

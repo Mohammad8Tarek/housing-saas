@@ -9,7 +9,12 @@
  * The chain: request -> approval -> purchase order -> goods receipt -> invoice
  * -> payment. /summary is the one place that reads across the chain.
  */
-import { Router, type Request, type Response, type NextFunction } from "express";
+import {
+  Router,
+  type Request,
+  type Response,
+  type NextFunction,
+} from "express";
 import {
   withTenant,
   purchaseRequestsTable,
@@ -35,7 +40,9 @@ router.get(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId) {
-        res.status(400).json({ success: false, message: "propertyId required" });
+        res
+          .status(400)
+          .json({ success: false, message: "propertyId required" });
         return;
       }
 

@@ -1150,7 +1150,6 @@ export const LicenseStatusQuery = z
   .object({ propertyId: zOptionalId })
   .passthrough();
 
-
 // ─── procurement ───────────────────────────────────────────────────────────
 /** Money amount: 0..1e9, two decimals kept by the DB, not by zod. */
 const moneyAmount = z.coerce.number().min(0).max(1_000_000_000);

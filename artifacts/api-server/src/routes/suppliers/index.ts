@@ -9,7 +9,12 @@
  * The procurement module depends on this one and reuses its cost-centre list,
  * which is why the GET below also accepts `procurement.view`.
  */
-import { Router, type Request, type Response, type NextFunction } from "express";
+import {
+  Router,
+  type Request,
+  type Response,
+  type NextFunction,
+} from "express";
 import { withTenant, suppliersTable, costCentersTable } from "@workspace/db";
 import { and, count, desc, eq, ilike, or, type SQL } from "drizzle-orm";
 import { getTenantId } from "../../lib/request-utils.js";
