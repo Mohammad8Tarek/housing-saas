@@ -1971,4 +1971,108 @@ We wish you a safe trip and a pleasant stay! ✨';`,
     q: `ALTER TABLE purchase_order_items
         ADD COLUMN IF NOT EXISTS store_item_id INTEGER REFERENCES store_items(id) ON DELETE SET NULL;`,
   },
+  {
+    // Memberships: the hotel's own club. Tiers carry the price and the billing
+    // period; a member holds one subscription at a time; a card is issued
+    // against a subscription, not against the person, so a lost card is
+    // replaced rather than re-issued by hand. Freezes store both dates so the
+    // end date can be extended by the frozen days when the freeze is lifted.
+    name: "tenant.club.memberships",
+    q: `CREATE TABLE IF NOT EXISTS membership_tiers (
+        id SERIAL PRIMARY KEY,
+        code TEXT NOT NULL,
+        name_ar TEXT NOT NULL,
+        name_en TEXT NOT NULL,
+        description_ar TEXT NOT NULL DEFAULT '',
+        description_en TEXT NOT NULL DEFAULT '',
+        kind TEXT NOT NULL DEFAULT 'individual',
+        price NUMERIC(12,2) NOT NULL DEFAULT 0,
+        billing_period TEXT NOT NULL DEFAULT 'annual',
+        max_family_members INTEGER NOT NULL DEFAULT 0,
+        includes_activities BOOLEAN NOT NULL DEFAULT FALSE,
+        discount_percent NUMERIC(5,2) NOT NULL DEFAULT 0,
+        freeze_days_per_year INTEGER NOT NULL DEFAULT 0,
+        is_active BOOLEAN NOT NULL DEFAULT TRUE,
+        sort_order INTEGER NOT NULL DEFAULT 0,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE UNIQUE INDEX IF NOT EXISTS uq_membership_tiers_code ON membership_tiers (code);
+      CREATE INDEX IF NOT EXISTS idx_membership_tiers_active ON membership_tiers (is_active);
+
+      CREATE TABLE IF NOT EXISTS members (
+        id SERIAL PRIMARY KEY,
+        member_number TEXT,
+        full_name_ar TEXT NOT NULL,
+        full_name_en TEXT NOT NULL DEFAULT '',
+        member_kind TEXT NOT NULL DEFAULT 'individual',
+        phone TEXT NOT NULL DEFAULT '',
+        email TEXT NOT NULL DEFAULT '',
+        national_id TEXT NOT NULL DEFAULT '',
+        address TEXT NOT NULL DEFAULT '',
+        company_name TEXT NOT NULL DEFAULT '',
+        join_date DATE NOT NULL,
+        status TEXT NOT NULL DEFAULT 'active',
+        photo_url TEXT NOT NULL DEFAULT '',
+        notes TEXT NOT NULL DEFAULT '',
+        resident_profile_id INTEGER,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE UNIQUE INDEX IF NOT EXISTS uq_members_number ON members (member_number);
+      CREATE INDEX IF NOT EXISTS idx_members_status ON members (status);
+      CREATE INDEX IF NOT EXISTS idx_members_phone ON members (phone);
+      CREATE INDEX IF NOT EXISTS idx_members_name ON members (full_name_en);
+
+      CREATE TABLE IF NOT EXISTS member_family (
+        id SERIAL PRIMARY KEY,
+        member_id INTEGER NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+        full_name_ar TEXT NOT NULL,
+        full_name_en TEXT NOT NULL DEFAULT '',
+        relation TEXT NOT NULL DEFAULT 'other',
+        birth_date DATE,
+        national_id TEXT NOT NULL DEFAULT '',
+        is_active BOOLEAN NOT NULL DEFAULT TRUE,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE INDEX IF NOT EXISTS idx_member_family_member ON member_family (member_id);
+
+      CREATE TABLE IF NOT EXISTS member_subscriptions (
+        id SERIAL PRIMARY KEY,
+        subscription_number TEXT,
+        member_id INTEGER NOT NULL REFERENCES members(id) ON DELETE RESTRICT,
+        tier_id INTEGER NOT NULL REFERENCES membership_tiers(id) ON DELETE RESTRICT,
+        start_date DATE NOT NULL,
+        end_date DATE NOT NULL,
+        price NUMERIC(12,2) NOT NULL DEFAULT 0,
+        paid_amount NUMERIC(12,2) NOT NULL DEFAULT 0,
+        status TEXT NOT NULL DEFAULT 'active',
+        freeze_start DATE,
+        freeze_end DATE,
+        freeze_reason TEXT NOT NULL DEFAULT '',
+        frozen_days_used INTEGER NOT NULL DEFAULT 0,
+        renewed_from_id INTEGER,
+        notes TEXT NOT NULL DEFAULT '',
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE UNIQUE INDEX IF NOT EXISTS uq_member_subscriptions_number ON member_subscriptions (subscription_number);
+      CREATE INDEX IF NOT EXISTS idx_member_subscriptions_member ON member_subscriptions (member_id);
+      CREATE INDEX IF NOT EXISTS idx_member_subscriptions_tier ON member_subscriptions (tier_id);
+      CREATE INDEX IF NOT EXISTS idx_member_subscriptions_status ON member_subscriptions (status);
+      CREATE INDEX IF NOT EXISTS idx_member_subscriptions_end ON member_subscriptions (end_date);
+
+      CREATE TABLE IF NOT EXISTS membership_cards (
+        id SERIAL PRIMARY KEY,
+        card_number TEXT NOT NULL,
+        member_id INTEGER NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+        subscription_id INTEGER REFERENCES member_subscriptions(id) ON DELETE SET NULL,
+        issued_at DATE NOT NULL,
+        expires_at DATE NOT NULL,
+        status TEXT NOT NULL DEFAULT 'active',
+        replaced_by_card_id INTEGER,
+        notes TEXT NOT NULL DEFAULT '',
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE UNIQUE INDEX IF NOT EXISTS uq_membership_cards_number ON membership_cards (card_number);
+      CREATE INDEX IF NOT EXISTS idx_membership_cards_member ON membership_cards (member_id);
+      CREATE INDEX IF NOT EXISTS idx_membership_cards_status ON membership_cards (status);`,
+  },
 ];
