@@ -27,6 +27,7 @@ export const MODULES = [
   "front_office",
   "suppliers",
   "procurement",
+  "memberships",
 ] as const;
 
 export type Module = (typeof MODULES)[number];
@@ -105,6 +106,7 @@ export const MODULE_ACTIONS: Record<Module, Action[]> = {
     "receive",
     "export",
   ],
+  memberships: ["view", "create", "edit", "delete", "export"],
   housing: ["view", "create", "edit", "delete", "export"],
   housekeeping: ["view", "create", "edit", "assign", "delete", "export"],
   profiles: [
@@ -345,6 +347,8 @@ export const ROLE_DEFAULT_PERMISSIONS: Record<string, string[]> = {
     ...allModulePerms("portal_notifications"),
     // Gate Scanner
     ...allModulePerms("gate"),
+    // Memberships
+    ...allModulePerms("memberships"),
   ],
   receptionist: [
     "dashboard.view",
@@ -510,6 +514,10 @@ export const MODULE_LABELS: Record<Module, { en: string; ar: string }> = {
   },
   gate: { en: "Gate & Security Scanner", ar: "بوابة السكن والتحقق الأمني" },
   suppliers: { en: "Suppliers & Cost Centres", ar: "الموردون ومراكز التكلفة" },
+  memberships: {
+    en: "Memberships & Club",
+    ar: "العضويات والنادي",
+  },
   procurement: {
     en: "Procurement & Purchasing",
     ar: "المشتريات وأوامر الشراء",
@@ -517,6 +525,10 @@ export const MODULE_LABELS: Record<Module, { en: string; ar: string }> = {
 };
 
 export const MODULE_DESCRIPTIONS: Record<Module, { en: string; ar: string }> = {
+  memberships: {
+    en: "Membership tiers, members and their families, subscriptions, freezes, renewals and cards.",
+    ar: "أنواع العضوية، الأعضاء وأسرهم، الاشتراكات والتجميد والتجديد والكارت.",
+  },
   dashboard: {
     en: "Occupancy overview, live metrics, and operational KPI charts.",
     ar: "إحصائيات الإشغال العامة، بطاقات المؤشرات التشغيلية، والرسوم البيانية.",

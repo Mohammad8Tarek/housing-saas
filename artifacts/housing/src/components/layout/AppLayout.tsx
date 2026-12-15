@@ -54,6 +54,7 @@ import {
   Truck,
   ShoppingCart,
   Boxes,
+  CreditCard,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLogout, useGetSettings } from "@workspace/api-client-react";
@@ -107,6 +108,7 @@ const NAV_SECTIONS: { id: NavSectionId; labelEn: string; labelAr: string }[] = [
     labelEn: "Supply Chain",
     labelAr: "سلسلة التوريد",
   },
+  { id: "club", labelEn: "Club & Members", labelAr: "النادي والعضويات" },
   { id: "insights", labelEn: "Reports & Audit", labelAr: "التقارير والسجلات" },
   { id: "admin", labelEn: "Administration", labelAr: "الإدارة والنظام" },
 ];
@@ -117,6 +119,7 @@ type NavSectionId =
   | "accommodation"
   | "service"
   | "supply"
+  | "club"
   | "insights"
   | "admin";
 
@@ -572,6 +575,22 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       permissionModule: "gate",
     },
 
+    {
+      section: "club",
+      label: ar ? "العضويات" : "Memberships",
+      icon: CreditCard,
+      permissionModule: "memberships",
+      subItems: [
+        {
+          href: "/memberships",
+          label: ar ? "الأعضاء" : "Members",
+        },
+        {
+          href: "/memberships/tiers",
+          label: ar ? "أنواع العضوية" : "Membership Tiers",
+        },
+      ],
+    },
     {
       section: "supply",
       label: ar ? "الموردين" : "Suppliers",
