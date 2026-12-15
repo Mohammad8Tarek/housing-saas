@@ -152,7 +152,7 @@ const STYLES: Record<SidebarVariant, Style> = {
     collapsedWidth: 64,
   },
   navy: {
-    surface: "border-e border-white/10 bg-[#0F2A44] text-white",
+    surface: "border-e border-white/10 bg-[#0E1A2B] text-white",
     brandTitle: "text-[15px] font-extrabold tracking-tight text-white",
     brandSub: "text-[10px] uppercase tracking-[0.18em] text-[#d4b060]/80",
     logo: "bg-gradient-to-br from-[#e4c579] to-[#b8934a] text-[#12283d]",
@@ -167,7 +167,7 @@ const STYLES: Record<SidebarVariant, Style> = {
       "mx-1 border-b border-white/10 px-1 pb-1.5 pt-4 text-[9.5px] font-bold uppercase tracking-[0.16em] text-[#d4b060]",
     sectionWrap: "",
     item: "rounded-xl py-2 text-[14.5px] leading-6",
-    itemActive: "bg-[#d4b060]/18 font-semibold text-white",
+    itemActive: "bg-[#232C37] font-semibold text-white",
     itemIdle: "text-white/75 hover:bg-white/[0.06] hover:text-white",
     itemLabel: "",
     icon: "text-white/45",
