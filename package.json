@@ -13,7 +13,9 @@
     "test": "pnpm -r --filter \"./artifacts/**\" --if-present run test",
     "test:lifecycle": "node --test tests/e2e-room-lifecycle.test.mjs",
     "deadcode": "npx -y knip@5.88.1",
-    "test:portal": "node --test tests/e2e-portal-smoke.test.mjs"
+    "test:portal": "node --test tests/e2e-portal-smoke.test.mjs",
+    "demo:seed": "pnpm --filter @workspace/scripts run demo:seed",
+    "demo:clean": "pnpm --filter @workspace/scripts run demo:clean"
   },
   "private": true,
   "devDependencies": {

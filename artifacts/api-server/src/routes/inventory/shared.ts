@@ -49,6 +49,8 @@ export type StockMoveInput = {
   department?: string;
   costCenterId?: number | null;
   notes?: string;
+  /** When the movement happened, for back-dated postings (imports, demo data). */
+  movedAt?: Date;
   actor?: { userId: number | null; name: string };
 };
 
@@ -110,6 +112,7 @@ export async function postStockMove(
       department: input.department ?? "",
       costCenterId: input.costCenterId ?? null,
       notes: input.notes ?? "",
+      movedAt: input.movedAt ?? new Date(),
       createdByUserId: input.actor?.userId ?? null,
       createdByName: input.actor?.name ?? "system",
     })
