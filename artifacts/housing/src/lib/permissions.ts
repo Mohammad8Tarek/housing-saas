@@ -29,6 +29,7 @@ export const MODULES = [
   "procurement",
   "memberships",
   "sports",
+  "restaurant",
 ] as const;
 
 export type Module = (typeof MODULES)[number];
@@ -109,6 +110,7 @@ export const MODULE_ACTIONS: Record<Module, Action[]> = {
   ],
   memberships: ["view", "create", "edit", "delete", "export"],
   sports: ["view", "create", "edit", "delete", "export", "assign"],
+  restaurant: ["view", "create", "edit", "delete", "export", "settle"],
   housing: ["view", "create", "edit", "delete", "export"],
   housekeeping: ["view", "create", "edit", "assign", "delete", "export"],
   profiles: [
@@ -353,6 +355,8 @@ export const ROLE_DEFAULT_PERMISSIONS: Record<string, string[]> = {
     ...allModulePerms("memberships"),
     // Sports activities
     ...allModulePerms("sports"),
+    // Restaurant and POS
+    ...allModulePerms("restaurant"),
   ],
   receptionist: [
     "dashboard.view",
@@ -518,6 +522,10 @@ export const MODULE_LABELS: Record<Module, { en: string; ar: string }> = {
   },
   gate: { en: "Gate & Security Scanner", ar: "بوابة السكن والتحقق الأمني" },
   suppliers: { en: "Suppliers & Cost Centres", ar: "الموردون ومراكز التكلفة" },
+  restaurant: {
+    en: "Restaurant & POS",
+    ar: "المطعم ونقاط البيع",
+  },
   sports: {
     en: "Sports Activities",
     ar: "الأنشطة الرياضية",
@@ -533,6 +541,10 @@ export const MODULE_LABELS: Record<Module, { en: string; ar: string }> = {
 };
 
 export const MODULE_DESCRIPTIONS: Record<Module, { en: string; ar: string }> = {
+  restaurant: {
+    en: "Outlets, menus, tables and checks: open a check, add lines, settle it to cash, card, room charge or a member account.",
+    ar: "المنافذ والقوائم والطربيزات والفواتير: افتح فاتورة، أضف الأصناف، واحسمها نقداً أو بالكارت أو على الغرفة أو على حساب العضو.",
+  },
   sports: {
     en: "Classes and coaching: weekly sessions, coaches, venues, enrolments, member and guest pricing, and attendance.",
     ar: "الحصص والتدريب: مواعيد أسبوعية، مدربون، ملاعب، تسجيلات، سعر للعضو وللزائر، وحضور.",

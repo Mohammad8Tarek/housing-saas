@@ -2150,4 +2150,119 @@ We wish you a safe trip and a pleasant stay! ✨';`,
       CREATE UNIQUE INDEX IF NOT EXISTS uq_sport_attendance_slot ON sport_attendance (session_id, enrollment_id, session_date);
       CREATE INDEX IF NOT EXISTS idx_sport_attendance_date ON sport_attendance (session_date);`,
   },
+  {
+    // Restaurant and POS: outlets, their menus, their tables and the checks
+    // that run through them. A check copies the name and price of each line,
+    // so a bill reprinted next month reads exactly as it did the night it was
+    // opened, and the totals live on the check rather than being recomputed.
+    name: "tenant.fnb.restaurant",
+    q: `CREATE TABLE IF NOT EXISTS restaurant_outlets (
+        id SERIAL PRIMARY KEY,
+        code TEXT NOT NULL,
+        name_ar TEXT NOT NULL,
+        name_en TEXT NOT NULL,
+        kind TEXT NOT NULL DEFAULT 'restaurant',
+        revenue_centre TEXT NOT NULL DEFAULT 'fnb',
+        phone TEXT NOT NULL DEFAULT '',
+        opening_time TEXT NOT NULL DEFAULT '',
+        closing_time TEXT NOT NULL DEFAULT '',
+        service_charge_percent NUMERIC(5,2) NOT NULL DEFAULT 0,
+        tax_percent NUMERIC(5,2) NOT NULL DEFAULT 0,
+        is_active BOOLEAN NOT NULL DEFAULT TRUE,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE UNIQUE INDEX IF NOT EXISTS uq_restaurant_outlets_code ON restaurant_outlets (code);
+      CREATE INDEX IF NOT EXISTS idx_restaurant_outlets_kind ON restaurant_outlets (kind);
+
+      CREATE TABLE IF NOT EXISTS menu_categories (
+        id SERIAL PRIMARY KEY,
+        outlet_id INTEGER NOT NULL REFERENCES restaurant_outlets(id) ON DELETE CASCADE,
+        name_ar TEXT NOT NULL,
+        name_en TEXT NOT NULL,
+        sort_order INTEGER NOT NULL DEFAULT 0,
+        is_active BOOLEAN NOT NULL DEFAULT TRUE,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE INDEX IF NOT EXISTS idx_menu_categories_outlet ON menu_categories (outlet_id);
+
+      CREATE TABLE IF NOT EXISTS menu_items (
+        id SERIAL PRIMARY KEY,
+        outlet_id INTEGER NOT NULL REFERENCES restaurant_outlets(id) ON DELETE CASCADE,
+        category_id INTEGER REFERENCES menu_categories(id) ON DELETE SET NULL,
+        code TEXT NOT NULL,
+        name_ar TEXT NOT NULL,
+        name_en TEXT NOT NULL,
+        description_ar TEXT NOT NULL DEFAULT '',
+        description_en TEXT NOT NULL DEFAULT '',
+        price NUMERIC(12,2) NOT NULL DEFAULT 0,
+        cost NUMERIC(12,2) NOT NULL DEFAULT 0,
+        item_kind TEXT NOT NULL DEFAULT 'food',
+        store_item_id INTEGER,
+        is_available BOOLEAN NOT NULL DEFAULT TRUE,
+        is_active BOOLEAN NOT NULL DEFAULT TRUE,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE UNIQUE INDEX IF NOT EXISTS uq_menu_items_code ON menu_items (code);
+      CREATE INDEX IF NOT EXISTS idx_menu_items_outlet ON menu_items (outlet_id);
+      CREATE INDEX IF NOT EXISTS idx_menu_items_category ON menu_items (category_id);
+
+      CREATE TABLE IF NOT EXISTS restaurant_tables (
+        id SERIAL PRIMARY KEY,
+        outlet_id INTEGER NOT NULL REFERENCES restaurant_outlets(id) ON DELETE CASCADE,
+        code TEXT NOT NULL,
+        seats INTEGER NOT NULL DEFAULT 2,
+        status TEXT NOT NULL DEFAULT 'free',
+        is_active BOOLEAN NOT NULL DEFAULT TRUE,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE UNIQUE INDEX IF NOT EXISTS uq_restaurant_tables_code ON restaurant_tables (code);
+      CREATE INDEX IF NOT EXISTS idx_restaurant_tables_outlet ON restaurant_tables (outlet_id);
+      CREATE INDEX IF NOT EXISTS idx_restaurant_tables_status ON restaurant_tables (status);
+
+      CREATE TABLE IF NOT EXISTS restaurant_checks (
+        id SERIAL PRIMARY KEY,
+        check_number TEXT,
+        outlet_id INTEGER NOT NULL REFERENCES restaurant_outlets(id) ON DELETE RESTRICT,
+        table_id INTEGER REFERENCES restaurant_tables(id) ON DELETE SET NULL,
+        service_kind TEXT NOT NULL DEFAULT 'dine_in',
+        guests INTEGER NOT NULL DEFAULT 1,
+        member_id INTEGER REFERENCES members(id) ON DELETE SET NULL,
+        resident_profile_id INTEGER,
+        room_label TEXT NOT NULL DEFAULT '',
+        waiter_name TEXT NOT NULL DEFAULT '',
+        status TEXT NOT NULL DEFAULT 'open',
+        subtotal NUMERIC(12,2) NOT NULL DEFAULT 0,
+        discount_amount NUMERIC(12,2) NOT NULL DEFAULT 0,
+        service_charge NUMERIC(12,2) NOT NULL DEFAULT 0,
+        tax_amount NUMERIC(12,2) NOT NULL DEFAULT 0,
+        total NUMERIC(12,2) NOT NULL DEFAULT 0,
+        payment_method TEXT NOT NULL DEFAULT '',
+        paid_amount NUMERIC(12,2) NOT NULL DEFAULT 0,
+        opened_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        settled_at TIMESTAMPTZ,
+        notes TEXT NOT NULL DEFAULT '',
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE UNIQUE INDEX IF NOT EXISTS uq_restaurant_checks_number ON restaurant_checks (check_number);
+      CREATE INDEX IF NOT EXISTS idx_restaurant_checks_outlet ON restaurant_checks (outlet_id);
+      CREATE INDEX IF NOT EXISTS idx_restaurant_checks_status ON restaurant_checks (status);
+      CREATE INDEX IF NOT EXISTS idx_restaurant_checks_member ON restaurant_checks (member_id);
+      CREATE INDEX IF NOT EXISTS idx_restaurant_checks_opened ON restaurant_checks (opened_at);
+
+      CREATE TABLE IF NOT EXISTS restaurant_check_items (
+        id SERIAL PRIMARY KEY,
+        check_id INTEGER NOT NULL REFERENCES restaurant_checks(id) ON DELETE CASCADE,
+        menu_item_id INTEGER REFERENCES menu_items(id) ON DELETE SET NULL,
+        name_ar TEXT NOT NULL,
+        name_en TEXT NOT NULL,
+        quantity NUMERIC(12,3) NOT NULL DEFAULT 1,
+        unit_price NUMERIC(12,2) NOT NULL DEFAULT 0,
+        line_total NUMERIC(12,2) NOT NULL DEFAULT 0,
+        notes TEXT NOT NULL DEFAULT '',
+        status TEXT NOT NULL DEFAULT 'open',
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE INDEX IF NOT EXISTS idx_restaurant_check_items_check ON restaurant_check_items (check_id);
+      CREATE INDEX IF NOT EXISTS idx_restaurant_check_items_item ON restaurant_check_items (menu_item_id);`,
+  },
 ];

@@ -56,6 +56,7 @@ import {
   Boxes,
   CreditCard,
   Dumbbell,
+  UtensilsCrossed,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLogout, useGetSettings } from "@workspace/api-client-react";
@@ -110,6 +111,7 @@ const NAV_SECTIONS: { id: NavSectionId; labelEn: string; labelAr: string }[] = [
     labelAr: "سلسلة التوريد",
   },
   { id: "club", labelEn: "Club & Members", labelAr: "النادي والعضويات" },
+  { id: "fnb", labelEn: "Restaurant & POS", labelAr: "المطعم ونقاط البيع" },
   { id: "insights", labelEn: "Reports & Audit", labelAr: "التقارير والسجلات" },
   { id: "admin", labelEn: "Administration", labelAr: "الإدارة والنظام" },
 ];
@@ -121,6 +123,7 @@ type NavSectionId =
   | "service"
   | "supply"
   | "club"
+  | "fnb"
   | "insights"
   | "admin";
 
@@ -576,6 +579,22 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       permissionModule: "gate",
     },
 
+    {
+      section: "fnb",
+      label: ar ? "المطعم" : "Restaurant",
+      icon: UtensilsCrossed,
+      permissionModule: "restaurant",
+      subItems: [
+        {
+          href: "/restaurant",
+          label: ar ? "لوحة الصالة" : "POS Board",
+        },
+        {
+          href: "/restaurant/menu",
+          label: ar ? "القوائم والأسعار" : "Outlets & Menus",
+        },
+      ],
+    },
     {
       section: "club",
       label: ar ? "الأنشطة الرياضية" : "Sports Activities",
