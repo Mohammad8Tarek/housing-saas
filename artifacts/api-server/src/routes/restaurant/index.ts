@@ -35,8 +35,12 @@ import { getTenantId } from "../../lib/request-utils.js";
 import { requirePermission } from "../../middlewares/permissions.js";
 import { logActivity } from "../../lib/activity-logger.js";
 import { actorOf } from "../procurement/shared.js";
+import dataRouter from "./data.js";
 
 const router: Router = Router();
+
+// Import and export first: /menu/items/export.csv must not fall through to a :id route.
+router.use(dataRouter);
 
 function requireProperty(req: Request, res: Response): number | null {
   const propertyId = getTenantId(req);
