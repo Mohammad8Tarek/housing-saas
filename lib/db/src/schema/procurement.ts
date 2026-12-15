@@ -186,10 +186,14 @@ export const purchaseOrderItemsTable = pgTable(
     receivedQuantity: numeric("received_quantity", { precision: 12, scale: 2 })
       .notNull()
       .default("0"),
+    // The store item this line feeds. Optional: a line without it is received
+    // onto the order but not posted into the store ledger.
+    storeItemId: integer("store_item_id"),
     sortOrder: integer("sort_order").notNull().default(0),
   },
   (t) => [
     index("idx_purchase_order_items_order").on(t.orderId),
+    index("idx_purchase_order_items_store_item").on(t.storeItemId),
     index("idx_purchase_order_items_request_item").on(t.requestItemId),
   ],
 );

@@ -1,0 +1,514 @@
+/**
+ * Inventory · Stock ledger.
+ *
+ * One row per movement, with the balance it produced - a bank statement for the
+ * store. From here the storekeeper issues consumables to a department, returns
+ * what was not used, corrects the system after a count, and moves stock between
+ * stores. Receipts arrive here on their own: a goods receipt in procurement
+ * posts the lines that are linked to a store item.
+ */
+import { useMemo, useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ArrowLeftRight, Plus, RefreshCw } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { TableSkeleton } from "@/components/ui/page-states";
+import { useLanguage } from "@/context/LanguageContext";
+import { usePermission } from "@/hooks/use-permission";
+import { formatDate } from "@/lib/date-utils";
+import {
+  apiGet,
+  apiSend,
+  money,
+  MOVE_KIND_LABELS,
+  useActivePropertyId,
+  type StockMove,
+  type StoreItem,
+  type StoreLocation,
+} from "./shared";
+
+const MANUAL_KINDS = ["issue", "return", "adjustment", "receipt"] as const;
+
+export default function StockLedgerPage() {
+  const { language } = useLanguage();
+  const ar = language === "ar";
+  const propertyId = useActivePropertyId();
+  const { can } = usePermission();
+  const queryClient = useQueryClient();
+
+  const [kind, setKind] = useState("all");
+  const [open, setOpen] = useState(false);
+  const [transferOpen, setTransferOpen] = useState(false);
+
+  const [itemId, setItemId] = useState("");
+  const [locationId, setLocationId] = useState("");
+  const [moveKind, setMoveKind] = useState<string>("issue");
+  const [quantity, setQuantity] = useState("1");
+  const [department, setDepartment] = useState("");
+  const [notes, setNotes] = useState("");
+
+  const [toLocationId, setToLocationId] = useState("");
+
+  const moves = useQuery({
+    queryKey: ["/api/inventory/moves", propertyId, kind],
+    queryFn: () =>
+      apiGet<{ success: boolean; data: StockMove[] }>(
+        `/api/inventory/moves?limit=200${kind !== "all" ? `&kind=${kind}` : ""}`,
+        propertyId,
+      ),
+    enabled: !!propertyId,
+    staleTime: 15_000,
+    retry: false,
+  });
+
+  const items = useQuery({
+    queryKey: ["/api/inventory/items", propertyId, ""],
+    queryFn: () =>
+      apiGet<{ success: boolean; data: StoreItem[] }>(
+        "/api/inventory/items",
+        propertyId,
+      ),
+    enabled: !!propertyId,
+    staleTime: 60_000,
+    retry: false,
+  });
+
+  const locations = useQuery({
+    queryKey: ["/api/inventory/locations", propertyId],
+    queryFn: () =>
+      apiGet<{ success: boolean; data: StoreLocation[] }>(
+        "/api/inventory/locations",
+        propertyId,
+      ),
+    enabled: !!propertyId,
+    staleTime: 60_000,
+    retry: false,
+  });
+
+  const rows = moves.data?.data ?? [];
+  const itemList = items.data?.data ?? [];
+  const locationList = locations.data?.data ?? [];
+
+  const selectedItem = useMemo(
+    () => itemList.find((i) => String(i.id) === itemId),
+    [itemList, itemId],
+  );
+
+  function refresh() {
+    queryClient.invalidateQueries({ queryKey: ["/api/inventory/moves"] });
+    queryClient.invalidateQueries({ queryKey: ["/api/inventory/stock"] });
+    queryClient.invalidateQueries({ queryKey: ["/api/inventory/summary"] });
+  }
+
+  const post = useMutation({
+    mutationFn: () =>
+      apiSend(
+        "/api/inventory/moves",
+        "POST",
+        {
+          itemId: Number(itemId),
+          locationId: Number(locationId),
+          kind: moveKind,
+          quantity: Number(quantity) || 0,
+          department: department.trim(),
+          notes: notes.trim(),
+        },
+        propertyId,
+      ),
+    onSuccess: () => {
+      toast.success(ar ? "تم تسجيل الحركة" : "Movement posted");
+      setOpen(false);
+      setQuantity("1");
+      setNotes("");
+      refresh();
+    },
+    onError: (err: Error) => toast.error(err.message),
+  });
+
+  const transfer = useMutation({
+    mutationFn: () =>
+      apiSend(
+        "/api/inventory/transfers",
+        "POST",
+        {
+          itemId: Number(itemId),
+          fromLocationId: Number(locationId),
+          toLocationId: Number(toLocationId),
+          quantity: Number(quantity) || 0,
+          notes: notes.trim(),
+        },
+        propertyId,
+      ),
+    onSuccess: () => {
+      toast.success(ar ? "تم التحويل" : "Transfer posted");
+      setTransferOpen(false);
+      setQuantity("1");
+      setNotes("");
+      refresh();
+    },
+    onError: (err: Error) => toast.error(err.message),
+  });
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">
+            {ar ? "سجل حركة المخزن" : "Stock ledger"}
+          </h1>
+          <p className="text-sm text-muted-foreground mt-1">
+            {ar
+              ? "كل حركة في سطر، بالرصيد الناتج عنها."
+              : "Every movement on its own row, with the balance it produced."}
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant="outline"
+            onClick={() => moves.refetch()}
+            disabled={moves.isFetching}
+          >
+            <RefreshCw className="w-4 h-4 me-2" />
+            {ar ? "تحديث" : "Refresh"}
+          </Button>
+          {can("inventory", "create") && (
+            <>
+              <Button variant="outline" onClick={() => setTransferOpen(true)}>
+                <ArrowLeftRight className="w-4 h-4 me-2" />
+                {ar ? "تحويل بين مخازن" : "Transfer"}
+              </Button>
+              <Button onClick={() => setOpen(true)}>
+                <Plus className="w-4 h-4 me-2" />
+                {ar ? "حركة جديدة" : "New movement"}
+              </Button>
+            </>
+          )}
+        </div>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={() => setKind("all")}
+          className={`text-sm rounded-md border px-3 py-1.5 ${
+            kind === "all" ? "bg-primary/10 border-primary/40" : ""
+          }`}
+        >
+          {ar ? "الكل" : "All"}
+        </button>
+        {Object.entries(MOVE_KIND_LABELS).map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => setKind(key)}
+            className={`text-sm rounded-md border px-3 py-1.5 ${
+              kind === key ? "bg-primary/10 border-primary/40" : ""
+            }`}
+          >
+            {ar ? label.ar : label.en}
+          </button>
+        ))}
+      </div>
+
+      <div className="rounded-xl border bg-card overflow-x-auto">
+        {moves.isLoading ? (
+          <div className="p-4">
+            <TableSkeleton rows={8} />
+          </div>
+        ) : rows.length === 0 ? (
+          <div className="p-10 text-center text-sm text-muted-foreground">
+            {ar
+              ? "لا توجد حركات بعد. استلم بضاعة من أمر شراء أو سجّل صرفاً."
+              : "No movements yet. Receive goods on a purchase order, or post an issue."}
+          </div>
+        ) : (
+          <table className="w-full text-sm">
+            <thead className="bg-muted/40 text-xs uppercase text-muted-foreground">
+              <tr>
+                <th className="text-start px-4 py-2">{ar ? "الرقم" : "No."}</th>
+                <th className="text-start px-4 py-2">
+                  {ar ? "التاريخ" : "Date"}
+                </th>
+                <th className="text-start px-4 py-2">
+                  {ar ? "الصنف" : "Item"}
+                </th>
+                <th className="text-start px-4 py-2">
+                  {ar ? "المخزن" : "Store"}
+                </th>
+                <th className="text-start px-4 py-2">
+                  {ar ? "النوع" : "Kind"}
+                </th>
+                <th className="text-end px-4 py-2">{ar ? "الكمية" : "Qty"}</th>
+                <th className="text-end px-4 py-2">
+                  {ar ? "الرصيد" : "Balance"}
+                </th>
+                <th className="text-end px-4 py-2">
+                  {ar ? "القيمة" : "Value"}
+                </th>
+                <th className="text-start px-4 py-2">
+                  {ar ? "المستند" : "Document"}
+                </th>
+                <th className="text-start px-4 py-2">{ar ? "بواسطة" : "By"}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row) => {
+                const qty = Number(row.quantity);
+                return (
+                  <tr key={row.id} className="border-t">
+                    <td className="px-4 py-2 font-mono text-xs">
+                      {row.moveNumber ?? row.id}
+                    </td>
+                    <td className="px-4 py-2 text-xs text-muted-foreground">
+                      {formatDate(row.movedAt)}
+                    </td>
+                    <td className="px-4 py-2">
+                      <div className="font-medium">{row.itemName}</div>
+                      <div className="text-xs text-muted-foreground">
+                        {row.itemCode}
+                      </div>
+                    </td>
+                    <td className="px-4 py-2 text-xs">{row.locationName}</td>
+                    <td className="px-4 py-2 text-xs">
+                      {ar
+                        ? (MOVE_KIND_LABELS[row.kind]?.ar ?? row.kind)
+                        : (MOVE_KIND_LABELS[row.kind]?.en ?? row.kind)}
+                    </td>
+                    <td
+                      className={`px-4 py-2 text-end font-mono ${
+                        qty < 0 ? "text-rose-600" : "text-emerald-700"
+                      }`}
+                    >
+                      {qty > 0 ? "+" : ""}
+                      {qty} {row.unit}
+                    </td>
+                    <td className="px-4 py-2 text-end font-mono">
+                      {Number(row.balanceAfter)}
+                    </td>
+                    <td className="px-4 py-2 text-end font-mono">
+                      {money(row.value)}
+                    </td>
+                    <td className="px-4 py-2 text-xs">
+                      {row.referenceNumber || "-"}
+                    </td>
+                    <td className="px-4 py-2 text-xs">{row.createdByName}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        )}
+      </div>
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>{ar ? "حركة مخزون" : "Stock movement"}</DialogTitle>
+            <DialogDescription>
+              {ar
+                ? "الصرف والمرتجع يحتاجان رصيداً كافياً في المخزن."
+                : "An issue or a transfer needs enough stock in the store."}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="sm:col-span-2">
+              <Label>{ar ? "الصنف" : "Item"}</Label>
+              <select
+                value={itemId}
+                onChange={(e) => {
+                  setItemId(e.target.value);
+                  const item = itemList.find(
+                    (i) => String(i.id) === e.target.value,
+                  );
+                  if (item?.defaultLocationId) {
+                    setLocationId(String(item.defaultLocationId));
+                  }
+                }}
+                className="w-full rounded-md border bg-background px-3 py-2 text-sm"
+              >
+                <option value="">-</option>
+                {itemList.map((i) => (
+                  <option key={i.id} value={i.id}>
+                    {i.code} · {i.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <Label>{ar ? "المخزن" : "Store"}</Label>
+              <select
+                value={locationId}
+                onChange={(e) => setLocationId(e.target.value)}
+                className="w-full rounded-md border bg-background px-3 py-2 text-sm"
+              >
+                <option value="">-</option>
+                {locationList.map((l) => (
+                  <option key={l.id} value={l.id}>
+                    {l.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <Label>{ar ? "النوع" : "Kind"}</Label>
+              <select
+                value={moveKind}
+                onChange={(e) => setMoveKind(e.target.value)}
+                className="w-full rounded-md border bg-background px-3 py-2 text-sm"
+              >
+                {MANUAL_KINDS.map((k) => (
+                  <option key={k} value={k}>
+                    {ar ? MOVE_KIND_LABELS[k].ar : MOVE_KIND_LABELS[k].en}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <Label>
+                {ar ? "الكمية" : "Quantity"}
+                {selectedItem ? ` (${selectedItem.unit})` : ""}
+              </Label>
+              <Input
+                value={quantity}
+                onChange={(e) => setQuantity(e.target.value)}
+                inputMode="decimal"
+              />
+            </div>
+            <div>
+              <Label>{ar ? "الإدارة" : "Department"}</Label>
+              <Input
+                value={department}
+                onChange={(e) => setDepartment(e.target.value)}
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <Label>{ar ? "ملاحظات" : "Notes"}</Label>
+              <Input value={notes} onChange={(e) => setNotes(e.target.value)} />
+            </div>
+          </div>
+          <div className="flex justify-end gap-2 pt-2">
+            <Button variant="outline" onClick={() => setOpen(false)}>
+              {ar ? "إلغاء" : "Cancel"}
+            </Button>
+            <Button
+              onClick={() => post.mutate()}
+              disabled={
+                post.isPending || !itemId || !locationId || !Number(quantity)
+              }
+            >
+              {ar ? "تسجيل" : "Post"}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={transferOpen} onOpenChange={setTransferOpen}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>
+              {ar ? "تحويل بين مخازن" : "Transfer between stores"}
+            </DialogTitle>
+            <DialogDescription>
+              {ar
+                ? "يُسجَّل صادر من مخزن ووارد إلى آخر في نفس اللحظة."
+                : "Posts an out of one store and an in to the other in one go."}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="sm:col-span-2">
+              <Label>{ar ? "الصنف" : "Item"}</Label>
+              <select
+                value={itemId}
+                onChange={(e) => {
+                  setItemId(e.target.value);
+                  const item = itemList.find(
+                    (i) => String(i.id) === e.target.value,
+                  );
+                  if (item?.defaultLocationId) {
+                    setLocationId(String(item.defaultLocationId));
+                  }
+                }}
+                className="w-full rounded-md border bg-background px-3 py-2 text-sm"
+              >
+                <option value="">-</option>
+                {itemList.map((i) => (
+                  <option key={i.id} value={i.id}>
+                    {i.code} · {i.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <Label>{ar ? "من مخزن" : "From store"}</Label>
+              <select
+                value={locationId}
+                onChange={(e) => setLocationId(e.target.value)}
+                className="w-full rounded-md border bg-background px-3 py-2 text-sm"
+              >
+                <option value="">-</option>
+                {locationList.map((l) => (
+                  <option key={l.id} value={l.id}>
+                    {l.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <Label>{ar ? "إلى مخزن" : "To store"}</Label>
+              <select
+                value={toLocationId}
+                onChange={(e) => setToLocationId(e.target.value)}
+                className="w-full rounded-md border bg-background px-3 py-2 text-sm"
+              >
+                <option value="">-</option>
+                {locationList.map((l) => (
+                  <option key={l.id} value={l.id}>
+                    {l.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <Label>{ar ? "الكمية" : "Quantity"}</Label>
+              <Input
+                value={quantity}
+                onChange={(e) => setQuantity(e.target.value)}
+                inputMode="decimal"
+              />
+            </div>
+            <div>
+              <Label>{ar ? "ملاحظات" : "Notes"}</Label>
+              <Input value={notes} onChange={(e) => setNotes(e.target.value)} />
+            </div>
+          </div>
+          <div className="flex justify-end gap-2 pt-2">
+            <Button variant="outline" onClick={() => setTransferOpen(false)}>
+              {ar ? "إلغاء" : "Cancel"}
+            </Button>
+            <Button
+              onClick={() => transfer.mutate()}
+              disabled={
+                transfer.isPending ||
+                !itemId ||
+                !locationId ||
+                !toLocationId ||
+                !Number(quantity)
+              }
+            >
+              {ar ? "تحويل" : "Transfer"}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}

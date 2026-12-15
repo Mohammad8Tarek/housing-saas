@@ -52,6 +52,7 @@ import {
   QrCode,
   Truck,
   ShoppingCart,
+  Boxes,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLogout, useGetSettings } from "@workspace/api-client-react";
@@ -606,6 +607,30 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       ],
     },
     {
+      section: "supply",
+      label: ar ? "المخزن" : "Inventory",
+      icon: Boxes,
+      permissionModule: "inventory",
+      subItems: [
+        {
+          href: "/inventory",
+          label: ar ? "نظرة عامة" : "Store Overview",
+        },
+        {
+          href: "/inventory/items",
+          label: ar ? "الأصناف" : "Items",
+        },
+        {
+          href: "/inventory/locations",
+          label: ar ? "المخازن" : "Stores",
+        },
+        {
+          href: "/inventory/moves",
+          label: ar ? "سجل الحركة" : "Stock Ledger",
+        },
+      ],
+    },
+    {
       section: "admin",
       href: "/users",
       label: ar ? "المستخدمين" : "Users",
@@ -690,6 +715,45 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       cleanHref !== "/" &&
       (cleanLocation.startsWith(cleanFullHref + "/") ||
         currentSubPath.startsWith(cleanHref + "/"))
+    );
+  };
+
+  // Module sub-navigation.
+  //
+  // Every ERP module is a place of its own: it has a top-level route, and when
+  // it has more than one screen those screens are tabs at the top of the
+  // content area. That is what makes /inventory or /procurement a URL a person
+  // can be sent to and land inside the module, with its own navigation, rather
+  // than a page buried somewhere under one dashboard.
+  const activeModuleNav = visibleNavItems.find(
+    (item) =>
+      !!item.subItems &&
+      item.subItems.length > 1 &&
+      item.subItems.some((sub) => isActive(sub.href, true)),
+  );
+
+  const renderModuleTabs = () => {
+    const tabs = activeModuleNav?.subItems;
+    if (!tabs || tabs.length < 2) return null;
+    return (
+      <div className="mb-4 flex flex-wrap items-center gap-1 rounded-lg border bg-card/60 p-1">
+        {tabs.map((sub) => {
+          const active = isActive(sub.href, true);
+          return (
+            <Link
+              key={sub.href}
+              href={buildNavHref(sub.href)}
+              className={
+                active
+                  ? "rounded-md bg-primary/15 px-3 py-1.5 text-sm font-medium text-primary"
+                  : "rounded-md px-3 py-1.5 text-sm text-muted-foreground hover:bg-muted"
+              }
+            >
+              {sub.label}
+            </Link>
+          );
+        })}
+      </div>
     );
   };
 
@@ -1419,6 +1483,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                     </p>
                   </div>
                 )}
+              {renderModuleTabs()}
               {children}
             </div>
 

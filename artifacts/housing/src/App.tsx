@@ -31,6 +31,10 @@ const CostCentersPage = lazy(() => import("@/pages/suppliers/cost-centers"));
 const PurchaseRequestsPage = lazy(() => import("@/pages/procurement/requests"));
 const PurchaseOrdersPage = lazy(() => import("@/pages/procurement/orders"));
 const SupplierInvoicesPage = lazy(() => import("@/pages/procurement/invoices"));
+const InventoryOverviewPage = lazy(() => import("@/pages/inventory/index"));
+const StoreItemsPage = lazy(() => import("@/pages/inventory/items"));
+const StoreLocationsPage = lazy(() => import("@/pages/inventory/locations"));
+const StockLedgerPage = lazy(() => import("@/pages/inventory/moves"));
 const FrontOffice = lazy(() => import("@/pages/front-office"));
 const FrontOfficeBilling = lazy(() => import("@/pages/front-office/billing"));
 const DeskPages = {
@@ -368,6 +372,23 @@ const APP_ROUTES: AppRouteDef[] = [
     module: "procurement",
     component: PurchaseRequestsPage,
   },
+  // ERP · inventory module (the hotel store)
+  {
+    path: "/inventory/items",
+    module: "inventory",
+    component: StoreItemsPage,
+  },
+  {
+    path: "/inventory/locations",
+    module: "inventory",
+    component: StoreLocationsPage,
+  },
+  {
+    path: "/inventory/moves",
+    module: "inventory",
+    component: StockLedgerPage,
+  },
+  { path: "/inventory", module: "inventory", component: InventoryOverviewPage },
   { path: "/portal", module: "portal_content", component: Portal },
   { path: "/settings", module: "settings", component: Settings },
   { path: "/activity-log", module: "activity_log", component: ActivityLog },

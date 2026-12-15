@@ -51,6 +51,7 @@ import gateRouter from "./gate.js";
 import licensingRouter from "./licensing.js";
 import suppliersRouter from "./suppliers/index.js";
 import procurementRouter from "./procurement/index.js";
+import inventoryRouter from "./inventory/index.js";
 import bridgeCredentialsRouter from "./bridge-credentials.js";
 import frontOfficeRouter from "./front-office.js";
 import frontDeskRouter from "./front-desk.js";
@@ -171,6 +172,8 @@ router.use(licensingRouter);
 // ERP modules: the supplier master first, then procurement on top of it.
 router.use("/suppliers", suppliersRouter);
 router.use("/procurement", procurementRouter);
+// The hotel store: item master, stores and the stock ledger a receipt posts into.
+router.use("/inventory", inventoryRouter);
 router.use(bridgeCredentialsRouter);
 router.use(frontOfficeRouter);
 router.use(frontDeskRouter);

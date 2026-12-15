@@ -1,0 +1,557 @@
+/**
+ * Inventory · the stock ledger, the balances and the store's numbers.
+ *
+ * The ledger is the source of truth: `/moves` lists every movement with the
+ * balance it produced, `/stock` folds the same rows into an on-hand figure per
+ * item and store, and `/summary` is what the store landing page shows — value on
+ * hand, items below their minimum, moves in the last 30 days.
+ *
+ * Writing stock: an issue takes consumables to a department, a transfer moves
+ * them between stores (two ledger rows, out then in, so each store's history
+ * stays readable), an adjustment corrects the system after a count, and a
+ * return puts unused stock back.
+ */
+import {
+  Router,
+  type Request,
+  type Response,
+  type NextFunction,
+} from "express";
+import {
+  withTenant,
+  storeItemsTable,
+  storeLocationsTable,
+  stockMovesTable,
+} from "@workspace/db";
+import {
+  and,
+  count,
+  desc,
+  eq,
+  gte,
+  ilike,
+  lte,
+  or,
+  sql,
+  type SQL,
+} from "drizzle-orm";
+import { z } from "zod";
+import { getTenantId } from "../../lib/request-utils.js";
+import { requirePermission } from "../../middlewares/permissions.js";
+import { validate } from "../../middlewares/validate.js";
+import { logActivity } from "../../lib/activity-logger.js";
+import { actorOf, num } from "../procurement/shared.js";
+import {
+  MOVE_ERROR_MESSAGES,
+  MOVE_KINDS,
+  postStockMove,
+  type MoveKind,
+} from "./shared.js";
+
+const router: Router = Router();
+
+function requireProperty(req: Request, res: Response): number | null {
+  const propertyId = getTenantId(req);
+  if (!propertyId) {
+    res.status(400).json({ success: false, message: "propertyId required" });
+    return null;
+  }
+  return propertyId;
+}
+
+const optionalId = z
+  .union([z.coerce.number().int().positive(), z.literal(""), z.null()])
+  .optional()
+  .transform((v) => (v === "" || v === null ? undefined : v));
+
+const CreateMoveBody = z
+  .object({
+    itemId: z.coerce.number().int().positive(),
+    locationId: z.coerce.number().int().positive(),
+    // issue / adjustment / return / receipt / transfer_out are the manual ones;
+    // transfer_in is only ever written by the transfer endpoint.
+    kind: z.enum(["receipt", "issue", "transfer_out", "adjustment", "return"]),
+    quantity: z.coerce.number().min(-1_000_000).max(1_000_000),
+    unitCost: z.coerce.number().min(0).max(1_000_000_000).optional(),
+    department: z.string().trim().max(120).optional(),
+    costCenterId: optionalId,
+    notes: z.string().trim().max(1000).optional(),
+    movedAt: z.string().trim().max(40).optional(),
+  })
+  .passthrough();
+
+const CreateTransferBody = z
+  .object({
+    itemId: z.coerce.number().int().positive(),
+    fromLocationId: z.coerce.number().int().positive(),
+    toLocationId: z.coerce.number().int().positive(),
+    quantity: z.coerce.number().positive().max(1_000_000),
+    unitCost: z.coerce.number().min(0).max(1_000_000_000).optional(),
+    notes: z.string().trim().max(1000).optional(),
+  })
+  .passthrough();
+
+const ListMovesQuery = z
+  .object({
+    itemId: z.coerce.number().int().positive().optional(),
+    locationId: z.coerce.number().int().positive().optional(),
+    kind: z.string().trim().max(30).optional(),
+    from: z.string().trim().max(40).optional(),
+    to: z.string().trim().max(40).optional(),
+    limit: z.coerce.number().int().min(1).max(500).optional(),
+  })
+  .passthrough();
+
+const StockQuery = z
+  .object({
+    locationId: z.coerce.number().int().positive().optional(),
+    search: z.string().trim().max(120).optional(),
+    belowMin: z.enum(["true", "false"]).optional(),
+  })
+  .passthrough();
+
+// ─── Ledger ───────────────────────────────────────────────────────────────
+
+router.get(
+  "/moves",
+  requirePermission("inventory", "view"),
+  validate({ query: ListMovesQuery }),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+      const query = req.query as z.infer<typeof ListMovesQuery>;
+
+      const filters: SQL[] = [];
+      if (query.itemId) filters.push(eq(stockMovesTable.itemId, query.itemId));
+      if (query.locationId) {
+        filters.push(eq(stockMovesTable.locationId, query.locationId));
+      }
+      if (query.kind) filters.push(eq(stockMovesTable.kind, query.kind));
+      if (query.from) {
+        filters.push(gte(stockMovesTable.movedAt, new Date(query.from)));
+      }
+      if (query.to) {
+        filters.push(lte(stockMovesTable.movedAt, new Date(query.to)));
+      }
+
+      const rows = await withTenant(propertyId, async (tenantDb) =>
+        tenantDb
+          .select({
+            id: stockMovesTable.id,
+            moveNumber: stockMovesTable.moveNumber,
+            itemId: stockMovesTable.itemId,
+            itemCode: storeItemsTable.code,
+            itemName: storeItemsTable.name,
+            unit: storeItemsTable.unit,
+            locationId: stockMovesTable.locationId,
+            locationName: storeLocationsTable.name,
+            kind: stockMovesTable.kind,
+            quantity: stockMovesTable.quantity,
+            unitCost: stockMovesTable.unitCost,
+            value: stockMovesTable.value,
+            balanceAfter: stockMovesTable.balanceAfter,
+            referenceType: stockMovesTable.referenceType,
+            referenceId: stockMovesTable.referenceId,
+            referenceNumber: stockMovesTable.referenceNumber,
+            department: stockMovesTable.department,
+            notes: stockMovesTable.notes,
+            movedAt: stockMovesTable.movedAt,
+            createdByName: stockMovesTable.createdByName,
+          })
+          .from(stockMovesTable)
+          .innerJoin(
+            storeItemsTable,
+            eq(storeItemsTable.id, stockMovesTable.itemId),
+          )
+          .innerJoin(
+            storeLocationsTable,
+            eq(storeLocationsTable.id, stockMovesTable.locationId),
+          )
+          .where(filters.length ? and(...filters) : undefined)
+          .orderBy(desc(stockMovesTable.movedAt), desc(stockMovesTable.id))
+          .limit(query.limit ?? 200),
+      );
+
+      res.json({ success: true, data: rows });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+router.post(
+  "/moves",
+  requirePermission("inventory", "create"),
+  validate({ body: CreateMoveBody }),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+      const body = req.body as z.infer<typeof CreateMoveBody>;
+      const actor = actorOf(req);
+      const kind = body.kind as MoveKind;
+
+      const result = await withTenant(propertyId, async (tenantDb) => {
+        const [item] = await tenantDb
+          .select()
+          .from(storeItemsTable)
+          .where(eq(storeItemsTable.id, body.itemId));
+        const [location] = await tenantDb
+          .select()
+          .from(storeLocationsTable)
+          .where(eq(storeLocationsTable.id, body.locationId));
+        if (!item || !location) return { ok: false, error: "not_found" };
+
+        // Out-going kinds take the sign from the kind, so the screen can just
+        // ask "how many" and never think about minus signs.
+        const magnitude = Math.abs(num(body.quantity));
+        const signed =
+          kind === "issue" || kind === "transfer_out"
+            ? -magnitude
+            : kind === "adjustment"
+              ? num(body.quantity)
+              : magnitude;
+
+        return postStockMove(tenantDb, {
+          itemId: body.itemId,
+          locationId: body.locationId,
+          kind,
+          quantity: signed,
+          unitCost: body.unitCost ?? num(item.unitCost),
+          referenceType: "manual",
+          department: body.department ?? "",
+          costCenterId: body.costCenterId ?? item.costCenterId ?? null,
+          notes: body.notes ?? "",
+          actor,
+        });
+      });
+
+      if (!result.ok) {
+        const [status, message] =
+          MOVE_ERROR_MESSAGES[result.error] ?? MOVE_ERROR_MESSAGES.not_found;
+        res.status(status).json({ success: false, message });
+        return;
+      }
+
+      await logActivity({
+        req,
+        propertyId,
+        username: actor.name,
+        userId: actor.userId,
+        action: `Stock ${kind} ${result.move.moveNumber ?? ""}`.trim(),
+        module: "inventory",
+        entityType: "stock_move",
+        entityId: result.move.id,
+      });
+
+      res.status(201).json({ success: true, data: result.move });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+router.post(
+  "/transfers",
+  requirePermission("inventory", "create"),
+  validate({ body: CreateTransferBody }),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+      const body = req.body as z.infer<typeof CreateTransferBody>;
+      const actor = actorOf(req);
+
+      if (body.fromLocationId === body.toLocationId) {
+        res.status(400).json({
+          success: false,
+          message: "Source and destination store must be different",
+        });
+        return;
+      }
+
+      const result = await withTenant(propertyId, async (tenantDb) => {
+        const [item] = await tenantDb
+          .select()
+          .from(storeItemsTable)
+          .where(eq(storeItemsTable.id, body.itemId));
+        const locations = await tenantDb
+          .select()
+          .from(storeLocationsTable)
+          .where(
+            or(
+              eq(storeLocationsTable.id, body.fromLocationId),
+              eq(storeLocationsTable.id, body.toLocationId),
+            ),
+          );
+        if (!item || locations.length < 2) {
+          return { ok: false as const, error: "not_found" as const };
+        }
+
+        const unitCost = body.unitCost ?? num(item.unitCost);
+        const out = await postStockMove(tenantDb, {
+          itemId: body.itemId,
+          locationId: body.fromLocationId,
+          kind: "transfer_out",
+          quantity: -Math.abs(num(body.quantity)),
+          unitCost,
+          referenceType: "manual",
+          notes: body.notes ?? "",
+          actor,
+        });
+        if (!out.ok) return { ok: false as const, error: out.error };
+
+        const into = await postStockMove(tenantDb, {
+          itemId: body.itemId,
+          locationId: body.toLocationId,
+          kind: "transfer_in",
+          quantity: Math.abs(num(body.quantity)),
+          unitCost,
+          referenceType: "manual",
+          notes: body.notes ?? "",
+          actor,
+        });
+        if (!into.ok) return { ok: false as const, error: into.error };
+
+        return { ok: true as const, out: out.move, into: into.move };
+      });
+
+      if (!result.ok) {
+        const [status, message] =
+          MOVE_ERROR_MESSAGES[result.error] ?? MOVE_ERROR_MESSAGES.not_found;
+        res.status(status).json({ success: false, message });
+        return;
+      }
+
+      await logActivity({
+        req,
+        propertyId,
+        username: actor.name,
+        userId: actor.userId,
+        action: `Stock transfer ${result.out.moveNumber ?? ""}`.trim(),
+        module: "inventory",
+        entityType: "stock_move",
+        entityId: result.out.id,
+      });
+
+      res
+        .status(201)
+        .json({ success: true, data: { out: result.out, in: result.into } });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+// ─── Balances ─────────────────────────────────────────────────────────────
+
+router.get(
+  "/stock",
+  requirePermission("inventory", "view"),
+  validate({ query: StockQuery }),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+      const query = req.query as z.infer<typeof StockQuery>;
+
+      const filters: SQL[] = [];
+      if (query.locationId) {
+        filters.push(eq(stockMovesTable.locationId, query.locationId));
+      }
+
+      const rows = await withTenant(propertyId, async (tenantDb) => {
+        const balances = await tenantDb
+          .select({
+            itemId: stockMovesTable.itemId,
+            locationId: stockMovesTable.locationId,
+            onHand:
+              sql<number>`coalesce(sum(${stockMovesTable.quantity}), 0)`.mapWith(
+                Number,
+              ),
+            value:
+              sql<number>`coalesce(sum(${stockMovesTable.value}), 0)`.mapWith(
+                Number,
+              ),
+            lastMoveAt: sql<string>`max(${stockMovesTable.movedAt})`,
+          })
+          .from(stockMovesTable)
+          .where(filters.length ? and(...filters) : undefined)
+          .groupBy(stockMovesTable.itemId, stockMovesTable.locationId);
+
+        const items = await tenantDb
+          .select({
+            id: storeItemsTable.id,
+            code: storeItemsTable.code,
+            name: storeItemsTable.name,
+            nameAr: storeItemsTable.nameAr,
+            category: storeItemsTable.category,
+            unit: storeItemsTable.unit,
+            minLevel: storeItemsTable.minLevel,
+            unitCost: storeItemsTable.unitCost,
+            status: storeItemsTable.status,
+          })
+          .from(storeItemsTable);
+
+        const locations = await tenantDb
+          .select({
+            id: storeLocationsTable.id,
+            code: storeLocationsTable.code,
+            name: storeLocationsTable.name,
+          })
+          .from(storeLocationsTable);
+
+        const itemById = new Map(items.map((i) => [i.id, i]));
+        const locationById = new Map(locations.map((l) => [l.id, l]));
+
+        return balances
+          .map((b) => {
+            const item = itemById.get(b.itemId);
+            const location = locationById.get(b.locationId);
+            const onHand = num(b.onHand);
+            const minLevel = num(item?.minLevel);
+            return {
+              itemId: b.itemId,
+              itemCode: item?.code ?? "",
+              itemName: item?.name ?? "",
+              itemNameAr: item?.nameAr ?? "",
+              category: item?.category ?? "",
+              unit: item?.unit ?? "",
+              status: item?.status ?? "",
+              locationId: b.locationId,
+              locationName: location?.name ?? "",
+              onHand,
+              minLevel,
+              belowMin: minLevel > 0 && onHand < minLevel,
+              value: num(b.value),
+              lastMoveAt: b.lastMoveAt,
+            };
+          })
+          .filter((row) => {
+            if (query.search) {
+              const needle = query.search.toLowerCase();
+              const haystack =
+                `${row.itemCode} ${row.itemName} ${row.itemNameAr}`.toLowerCase();
+              if (!haystack.includes(needle)) return false;
+            }
+            if (query.belowMin === "true" && !row.belowMin) return false;
+            return true;
+          })
+          .sort((a, b) => a.itemCode.localeCompare(b.itemCode));
+      });
+
+      res.json({ success: true, data: rows });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+// ─── Overview numbers ─────────────────────────────────────────────────────
+
+router.get(
+  "/summary",
+  requirePermission("inventory", "view"),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+
+      const summary = await withTenant(propertyId, async (tenantDb) => {
+        const [items] = await tenantDb
+          .select({
+            activeItems:
+              sql<number>`count(*) filter (where ${storeItemsTable.status} = 'active')`.mapWith(
+                Number,
+              ),
+            totalItems: count(),
+          })
+          .from(storeItemsTable);
+
+        const [locations] = await tenantDb
+          .select({
+            activeLocations:
+              sql<number>`count(*) filter (where ${storeLocationsTable.status} = 'active')`.mapWith(
+                Number,
+              ),
+            totalLocations: count(),
+          })
+          .from(storeLocationsTable);
+
+        const [ledger] = await tenantDb
+          .select({
+            movesLast30:
+              sql<number>`count(*) filter (where ${stockMovesTable.movedAt} >= now() - interval '30 days')`.mapWith(
+                Number,
+              ),
+            issuedLast30Value:
+              sql<number>`coalesce(sum(abs(${stockMovesTable.value})) filter (where ${stockMovesTable.kind} = 'issue' and ${stockMovesTable.movedAt} >= now() - interval '30 days'), 0)`.mapWith(
+                Number,
+              ),
+            receiptsLast30Value:
+              sql<number>`coalesce(sum(${stockMovesTable.value}) filter (where ${stockMovesTable.kind} = 'receipt' and ${stockMovesTable.movedAt} >= now() - interval '30 days'), 0)`.mapWith(
+                Number,
+              ),
+          })
+          .from(stockMovesTable);
+
+        const balances = await tenantDb
+          .select({
+            itemId: stockMovesTable.itemId,
+            onHand:
+              sql<number>`coalesce(sum(${stockMovesTable.quantity}), 0)`.mapWith(
+                Number,
+              ),
+            value:
+              sql<number>`coalesce(sum(${stockMovesTable.value}), 0)`.mapWith(
+                Number,
+              ),
+          })
+          .from(stockMovesTable)
+          .groupBy(stockMovesTable.itemId);
+
+        const items_ = await tenantDb
+          .select({
+            id: storeItemsTable.id,
+            minLevel: storeItemsTable.minLevel,
+            status: storeItemsTable.status,
+          })
+          .from(storeItemsTable);
+        const minById = new Map(items_.map((i) => [i.id, num(i.minLevel)]));
+
+        let stockValue = 0;
+        let belowMin = 0;
+        for (const row of balances) {
+          stockValue += num(row.value);
+          const min = minById.get(row.itemId) ?? 0;
+          if (min > 0 && num(row.onHand) < min) belowMin += 1;
+        }
+
+        return {
+          items,
+          locations,
+          ledger,
+          stockValue: Math.round(stockValue * 100) / 100,
+          itemsBelowMin: belowMin,
+          generatedAt: new Date().toISOString(),
+        };
+      });
+
+      res.json({ success: true, data: summary });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+/** The kinds the UI offers, so the screen and the server agree. */
+router.get(
+  "/move-kinds",
+  requirePermission("inventory", "view"),
+  (_req: Request, res: Response): void => {
+    res.json({ success: true, data: MOVE_KINDS });
+  },
+);
+
+export default router;

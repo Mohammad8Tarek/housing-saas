@@ -23,6 +23,8 @@ import {
   goodsReceiptsTable,
   goodsReceiptItemsTable,
   supplierInvoicesTable,
+  storeItemsTable,
+  storeLocationsTable,
 } from "@workspace/db";
 import {
   and,
@@ -38,6 +40,7 @@ import { getTenantId } from "../../lib/request-utils.js";
 import { requirePermission } from "../../middlewares/permissions.js";
 import { validate } from "../../middlewares/validate.js";
 import { IdParams } from "../../validation/common.js";
+import { postStockMove } from "../inventory/shared.js";
 import {
   CancelPurchaseOrderBody,
   CreateGoodsReceiptBody,
@@ -464,6 +467,61 @@ router.post(
               ),
             })
             .where(eq(purchaseOrderItemsTable.id, item.id));
+        }
+
+        // Post the received lines into the hotel store's ledger.
+        //
+        // A receipt is where goods physically arrive, so this is the only place
+        // procurement writes stock: one `receipt` move per line that is linked
+        // to a store item, priced at the line's unit price, in the item's own
+        // store (or the property's first active store when the item has none).
+        // Lines the storekeeper did not map to an item are received onto the
+        // order alone - the receipt still stands, it just does not move stock.
+        const [fallbackStore] = await tenantDb
+          .select()
+          .from(storeLocationsTable)
+          .where(eq(storeLocationsTable.status, "active"))
+          .orderBy(storeLocationsTable.id)
+          .limit(1);
+
+        for (const line of body.items) {
+          const orderLine = byId.get(Number(line.orderItemId))!;
+          const chosenItemId = Number(
+            (line as { storeItemId?: number | string }).storeItemId ?? 0,
+          );
+          const storeItemId =
+            chosenItemId || Number(orderLine.storeItemId ?? 0);
+          if (!storeItemId) continue;
+
+          const [storeItem] = await tenantDb
+            .select()
+            .from(storeItemsTable)
+            .where(eq(storeItemsTable.id, storeItemId));
+          if (!storeItem) continue;
+
+          const locationId =
+            storeItem.defaultLocationId ?? fallbackStore?.id ?? null;
+          if (!locationId) continue;
+
+          if (!orderLine.storeItemId) {
+            await tenantDb
+              .update(purchaseOrderItemsTable)
+              .set({ storeItemId })
+              .where(eq(purchaseOrderItemsTable.id, orderLine.id));
+          }
+
+          await postStockMove(tenantDb, {
+            itemId: storeItem.id,
+            locationId,
+            kind: "receipt",
+            quantity: num(line.quantityReceived),
+            unitCost: num(orderLine.unitPrice),
+            referenceType: "goods_receipt",
+            referenceId: receipt.id,
+            referenceNumber: receiptNumber,
+            notes: `Received on ${order.orderNumber ?? "purchase order"}`,
+            actor,
+          });
         }
 
         const refreshed = await tenantDb
