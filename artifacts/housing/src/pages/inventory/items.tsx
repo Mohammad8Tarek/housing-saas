@@ -22,7 +22,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { TableSkeleton } from "@/components/ui/page-states";
+import { EmptyState, TableShell } from "@/components/ui/data-table";
+import { StatusChip } from "@/components/ui/status-chip";
 import { useLanguage } from "@/context/LanguageContext";
 import { usePermission } from "@/hooks/use-permission";
 import {
@@ -196,78 +197,89 @@ export default function StoreItemsPage() {
         className="max-w-sm"
       />
 
-      <div className="rounded-xl border bg-card overflow-x-auto">
-        {items.isLoading ? (
-          <div className="p-4">
-            <TableSkeleton rows={6} />
-          </div>
-        ) : rows.length === 0 ? (
-          <div className="p-10 text-center text-sm text-muted-foreground">
-            {ar ? "لا توجد أصناف بعد." : "No items yet."}
-          </div>
-        ) : (
-          <table className="w-full text-sm">
-            <thead className="bg-muted/40 text-xs uppercase text-muted-foreground">
-              <tr>
-                <th className="text-start px-4 py-2">
-                  {ar ? "الكود" : "Code"}
-                </th>
-                <th className="text-start px-4 py-2">
-                  {ar ? "الصنف" : "Item"}
-                </th>
-                <th className="text-start px-4 py-2">
-                  {ar ? "التصنيف" : "Category"}
-                </th>
-                <th className="text-start px-4 py-2">
-                  {ar ? "الوحدة" : "Unit"}
-                </th>
-                <th className="text-end px-4 py-2">
-                  {ar ? "الحد الأدنى" : "Min"}
-                </th>
-                <th className="text-end px-4 py-2">
-                  {ar ? "تكلفة الوحدة" : "Unit cost"}
-                </th>
-                <th className="text-start px-4 py-2">
-                  {ar ? "المخزن" : "Store"}
-                </th>
-                <th className="text-start px-4 py-2">
-                  {ar ? "الحالة" : "Status"}
-                </th>
+      <TableShell
+        loading={items.isLoading}
+        isEmpty={rows.length === 0}
+        skeletonRows={6}
+        empty={
+          <EmptyState
+            title={ar ? "لا توجد أصناف بعد" : "No items yet"}
+            description={
+              ar
+                ? "أضف الأصناف التي تُخزَّن وتُصرف، ليربطها أمر الشراء بالمخزن."
+                : "Add the items the store holds and issues, so purchase orders can link to them."
+            }
+          />
+        }
+      >
+        <table className="w-full text-[13px]">
+          <thead className="bg-muted/60 text-[10.5px] uppercase tracking-wide text-muted-foreground">
+            <tr>
+              <th className="text-start px-4 py-2">{ar ? "الكود" : "Code"}</th>
+              <th className="text-start px-4 py-2">{ar ? "الصنف" : "Item"}</th>
+              <th className="text-start px-4 py-2">
+                {ar ? "التصنيف" : "Category"}
+              </th>
+              <th className="text-start px-4 py-2">{ar ? "الوحدة" : "Unit"}</th>
+              <th className="text-end px-4 py-2">
+                {ar ? "الحد الأدنى" : "Min"}
+              </th>
+              <th className="text-end px-4 py-2">
+                {ar ? "تكلفة الوحدة" : "Unit cost"}
+              </th>
+              <th className="text-start px-4 py-2">
+                {ar ? "المخزن" : "Store"}
+              </th>
+              <th className="text-start px-4 py-2">
+                {ar ? "الحالة" : "Status"}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((item) => (
+              <tr
+                key={item.id}
+                className="cursor-pointer border-t border-border/70 hover:bg-muted/40"
+                onClick={() => can("inventory", "edit") && openEdit(item)}
+              >
+                <td className="px-4 py-2 font-mono text-xs">{item.code}</td>
+                <td className="px-4 py-2 font-medium">
+                  {ar && item.nameAr ? item.nameAr : item.name}
+                </td>
+                <td className="px-4 py-2 text-xs text-muted-foreground">
+                  {item.category}
+                </td>
+                <td className="px-4 py-2">{item.unit}</td>
+                <td className="px-4 py-2 text-end font-mono">
+                  {Number(item.minLevel) || "-"}
+                </td>
+                <td className="px-4 py-2 text-end font-mono">
+                  {money(item.unitCost)}
+                </td>
+                <td className="px-4 py-2 text-xs">
+                  {item.defaultLocationId
+                    ? (locationName.get(item.defaultLocationId) ?? "-")
+                    : "-"}
+                </td>
+                <td className="px-4 py-2">
+                  <StatusChip
+                    status={item.status}
+                    label={
+                      item.status === "active"
+                        ? ar
+                          ? "نشط"
+                          : "Active"
+                        : ar
+                          ? "موقوف"
+                          : "Inactive"
+                    }
+                  />
+                </td>
               </tr>
-            </thead>
-            <tbody>
-              {rows.map((item) => (
-                <tr
-                  key={item.id}
-                  className="border-t cursor-pointer hover:bg-muted/40"
-                  onClick={() => can("inventory", "edit") && openEdit(item)}
-                >
-                  <td className="px-4 py-2 font-mono text-xs">{item.code}</td>
-                  <td className="px-4 py-2 font-medium">
-                    {ar && item.nameAr ? item.nameAr : item.name}
-                  </td>
-                  <td className="px-4 py-2 text-xs text-muted-foreground">
-                    {item.category}
-                  </td>
-                  <td className="px-4 py-2">{item.unit}</td>
-                  <td className="px-4 py-2 text-end font-mono">
-                    {Number(item.minLevel) || "-"}
-                  </td>
-                  <td className="px-4 py-2 text-end font-mono">
-                    {money(item.unitCost)}
-                  </td>
-                  <td className="px-4 py-2 text-xs">
-                    {item.defaultLocationId
-                      ? (locationName.get(item.defaultLocationId) ?? "-")
-                      : "-"}
-                  </td>
-                  <td className="px-4 py-2 text-xs">{item.status}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </div>
+            ))}
+          </tbody>
+        </table>
+      </TableShell>
 
       <Dialog
         open={dialogOpen}
