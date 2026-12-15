@@ -1341,7 +1341,7 @@ router.post(
         action: `Marked attendance for ${saved.length} employee(s) on ${workDate}`,
         module: "hr",
         entityType: "hr_attendance",
-        entityId: null,
+        entityId: undefined,
       });
 
       res.json({ success: true, data: { saved: saved.length, workDate } });
@@ -1658,12 +1658,10 @@ router.post(
         return;
       }
       if ("notApproved" in result) {
-        res
-          .status(409)
-          .json({
-            success: false,
-            message: "approve the run before paying it",
-          });
+        res.status(409).json({
+          success: false,
+          message: "approve the run before paying it",
+        });
         return;
       }
 

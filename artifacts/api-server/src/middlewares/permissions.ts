@@ -90,6 +90,7 @@ export const MODULE_ACTIONS: Record<PermissionModule, PermissionAction[]> = {
   memberships: ["view", "create", "edit", "delete", "export"],
   sports: ["view", "create", "edit", "delete", "export", "assign"],
   restaurant: ["view", "create", "edit", "delete", "export", "settle"],
+  hr: ["view", "create", "edit", "delete", "export", "approve"],
   housing: ["view", "create", "edit", "delete", "export"],
   housekeeping: ["view", "create", "edit", "assign", "delete", "export"],
   profiles: [

@@ -495,7 +495,7 @@ router.post(
           action: `Imported employees: ${result.toCreate} created, ${result.toUpdate} updated`,
           module: "hr",
           entityType: "hr_employee",
-          entityId: null,
+          entityId: undefined,
         });
       }
 
