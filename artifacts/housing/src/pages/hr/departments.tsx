@@ -7,7 +7,7 @@
  */
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Building2, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -91,7 +91,6 @@ export default function HrDepartmentsPage() {
         isEmpty={departments.length === 0}
         empty={
           <EmptyState
-            icon={Building2}
             title={ar ? "لا توجد إدارات" : "No departments yet"}
             description={
               ar
