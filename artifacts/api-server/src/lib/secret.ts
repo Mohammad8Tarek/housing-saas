@@ -37,7 +37,8 @@ export function resolveSecret(
   cache.set(name, generated);
 
   if (!opts.quiet) {
-    const production = String(env["NODE_ENV"] ?? "").toLowerCase() === "production";
+    const production =
+      String(env["NODE_ENV"] ?? "").toLowerCase() === "production";
     const message =
       `${name} is not set. Generated a random secret for this process. ` +
       `Anything signed with it (sessions, tokens, passes) stops working when ` +

@@ -179,11 +179,21 @@ export default function Login() {
       const pts: Pt[] = [{ x: startX, y: startY }];
       pts.push({ x: c1.x - sx * R, y: c1.y });
       pts.push(
-        ...quad({ x: c1.x - sx * R, y: c1.y }, c1, { x: c1.x, y: c1.y + R }, 10),
+        ...quad(
+          { x: c1.x - sx * R, y: c1.y },
+          c1,
+          { x: c1.x, y: c1.y + R },
+          10,
+        ),
       );
       pts.push({ x: c2.x, y: c2.y - R });
       pts.push(
-        ...quad({ x: c2.x, y: c2.y - R }, c2, { x: c2.x + ex * R, y: c2.y }, 10),
+        ...quad(
+          { x: c2.x, y: c2.y - R },
+          c2,
+          { x: c2.x + ex * R, y: c2.y },
+          10,
+        ),
       );
       pts.push({ x: exitX, y: laneY });
       return pts;
@@ -339,7 +349,9 @@ export default function Login() {
       setRemainingAttempts(null);
       setLoginError(null);
       setPasswordError(
-        isAr ? "كلمة المرور غير صحيحة. حاول مرة أخرى." : "Wrong password. Try again.",
+        isAr
+          ? "كلمة المرور غير صحيحة. حاول مرة أخرى."
+          : "Wrong password. Try again.",
       );
       // Drop the rejected password and put the caret back in the empty field
       // so the next attempt can start typing straight away.
@@ -544,7 +556,11 @@ export default function Login() {
           <div>
             <p
               className="font-bold leading-none text-[#0F2A44]"
-              style={{ fontFamily: serif, fontSize: 26, letterSpacing: "-0.03em" }}
+              style={{
+                fontFamily: serif,
+                fontSize: 26,
+                letterSpacing: "-0.03em",
+              }}
               dir="ltr"
             >
               Bed<span className="text-[#A98E4F]">Ops</span>
@@ -593,9 +609,7 @@ export default function Login() {
 
         <div className="flex flex-1 items-center justify-center px-5 py-6 sm:px-8 lg:px-12">
           <div className="w-full max-w-[420px]">
-            <p
-              className="mb-5 px-1 text-[15px] leading-[1.7] text-[#55636F] lg:hidden"
-            >
+            <p className="mb-5 px-1 text-[15px] leading-[1.7] text-[#55636F] lg:hidden">
               {isAr
                 ? "كل عقاراتك، في شاشة واحدة: التسكين والصيانة والتقارير."
                 : "Every property, one calm screen: assignments, maintenance and reports."}
@@ -861,7 +875,9 @@ export default function Login() {
                         className="h-[18px] w-[18px] rounded-[5px] border-[#C9C1B1] data-[state=checked]:border-[#0F2A44] data-[state=checked]:bg-[#0F2A44]"
                       />
                       <span className="select-none text-[14px] font-medium text-[#55636F] transition-colors group-hover:text-[#0F2A44]">
-                        {isAr ? "تذكرني على هذا الجهاز" : "Remember me on this device"}
+                        {isAr
+                          ? "تذكرني على هذا الجهاز"
+                          : "Remember me on this device"}
                       </span>
                     </label>
 
@@ -872,7 +888,10 @@ export default function Login() {
                       disabled={loginMutation.isPending}
                     >
                       {loginMutation.isPending ? (
-                        <span className="flex items-center gap-2" aria-live="polite">
+                        <span
+                          className="flex items-center gap-2"
+                          aria-live="polite"
+                        >
                           <Loader className="h-4 w-4" />
                           {isAr ? "جاري الدخول..." : "Signing in..."}
                         </span>

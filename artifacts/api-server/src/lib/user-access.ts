@@ -92,12 +92,23 @@ export function userListScope(
  * no recorded owner is only readable by a system admin, never by everyone.
  */
 export function canAccessOwnJob(
-  sessionUser: { userId?: number | null; isSystemAdmin?: boolean; userRole?: string | null } | null | undefined,
+  sessionUser:
+    | {
+        userId?: number | null;
+        isSystemAdmin?: boolean;
+        userRole?: string | null;
+      }
+    | null
+    | undefined,
   jobUserId: number | null | undefined,
 ): boolean {
   if (!sessionUser) return false;
   const role = String(sessionUser.userRole ?? "").toLowerCase();
-  if (sessionUser.isSystemAdmin || role === "super_admin" || role === "system_admin") {
+  if (
+    sessionUser.isSystemAdmin ||
+    role === "super_admin" ||
+    role === "system_admin"
+  ) {
     return true;
   }
   if (jobUserId == null) return false;

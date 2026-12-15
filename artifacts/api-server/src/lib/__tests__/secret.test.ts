@@ -9,7 +9,10 @@ describe("resolveSecret", () => {
   it("uses the configured value when there is one", () => {
     expect(
       resolveSecret("SESSION_SECRET", {
-        env: env({ SESSION_SECRET: "configured-value", NODE_ENV: "production" }),
+        env: env({
+          SESSION_SECRET: "configured-value",
+          NODE_ENV: "production",
+        }),
         quiet: true,
       }),
     ).toBe("configured-value");

@@ -77,7 +77,6 @@ working.
 7. Every money figure is right-aligned and tabular; every label is bilingual
    (AR/EN) and the layout flips with `dir`.
 
-
 ## Front Desk and End of Day (built from the Opera screens)
 
 Five desk lists share one shell (`pages/front-office/desk-list.tsx`) and differ
@@ -86,13 +85,13 @@ the five parts of the Opera template: breadcrumb, title bar with Help and
 I Want To, a collapsible three-column search panel with Reset and Search, the
 result grid with Sort By / Columns / Show, and a per-row action.
 
-| Route | Screen | List | Per-row action |
-| --- | --- | --- | --- |
-| `/front-desk/arrivals` | Arrivals | guests due today, optional Checked In | Assign Room / Change Room |
-| `/front-desk/departures` | Departures | due out today, optional Checked Out | none |
-| `/front-desk/in-house` | In House | everyone checked in | none |
-| `/front-desk/room-assignment` | Room Assignment | arrivals with no room | Assign Room |
-| `/front-desk/manage-reservation` | Manage Reservation | any reservation, Advanced Search | none |
+| Route                            | Screen             | List                                  | Per-row action            |
+| -------------------------------- | ------------------ | ------------------------------------- | ------------------------- |
+| `/front-desk/arrivals`           | Arrivals           | guests due today, optional Checked In | Assign Room / Change Room |
+| `/front-desk/departures`         | Departures         | due out today, optional Checked Out   | none                      |
+| `/front-desk/in-house`           | In House           | everyone checked in                   | none                      |
+| `/front-desk/room-assignment`    | Room Assignment    | arrivals with no room                 | Assign Room               |
+| `/front-desk/manage-reservation` | Manage Reservation | any reservation, Advanced Search      | none                      |
 
 Deliberately fewer fields than Opera: five or six per screen instead of
 fifteen. After a search the panel collapses to chips with a Modify Search

@@ -218,8 +218,7 @@ export const changePasswordRateLimit = createRateLimiter({
 export const passwordResetRateLimit = createRateLimiter({
   windowMs: 15 * 60 * 1000,
   max: 5,
-  message:
-    "Too many password reset attempts. Try again after 15 minutes.",
+  message: "Too many password reset attempts. Try again after 15 minutes.",
   keyFn: (req) => loginAttemptKey("password_reset", req),
 });
 export const portalRateLimit = createRateLimiter({
