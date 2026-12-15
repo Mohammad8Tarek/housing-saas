@@ -13,6 +13,7 @@ import { Plus, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PageHeader } from "@/components/ui/page-header";
 import { Label } from "@/components/ui/label";
 import {
   Dialog,
@@ -155,39 +156,38 @@ export default function StoreItemsPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">
-            {ar ? "أصناف المخزن" : "Store items"}
-          </h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            {ar
-              ? "دليل الأصناف التي يحملها المخزن، بالوحدة والحد الأدنى."
-              : "The items the store carries, with their unit and minimum level."}
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <Button
-            variant="outline"
-            onClick={() => items.refetch()}
-            disabled={items.isFetching}
-          >
-            <RefreshCw className="w-4 h-4 me-2" />
-            {ar ? "تحديث" : "Refresh"}
-          </Button>
-          {can("inventory", "create") && (
+      <PageHeader
+        breadcrumb={ar ? "سلسلة التوريد / المخزن" : "Supply Chain / Inventory"}
+        title={ar ? "أصناف المخزن" : "Store items"}
+        subtitle={
+          ar
+            ? "دليل الأصناف التي يحملها المخزن، بالوحدة والحد الأدنى."
+            : "The items the store carries, with their unit and minimum level."
+        }
+        actions={
+          <>
             <Button
-              onClick={() => {
-                reset();
-                setCreating(true);
-              }}
+              variant="outline"
+              onClick={() => items.refetch()}
+              disabled={items.isFetching}
             >
-              <Plus className="w-4 h-4 me-2" />
-              {ar ? "صنف جديد" : "New item"}
+              <RefreshCw className="w-4 h-4 me-2" />
+              {ar ? "تحديث" : "Refresh"}
             </Button>
-          )}
-        </div>
-      </div>
+            {can("inventory", "create") && (
+              <Button
+                onClick={() => {
+                  reset();
+                  setCreating(true);
+                }}
+              >
+                <Plus className="w-4 h-4 me-2" />
+                {ar ? "صنف جديد" : "New item"}
+              </Button>
+            )}
+          </>
+        }
+      />
 
       <Input
         value={search}
