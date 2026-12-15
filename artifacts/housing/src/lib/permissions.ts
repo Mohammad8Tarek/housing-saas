@@ -31,6 +31,7 @@ export const MODULES = [
   "sports",
   "restaurant",
   "hr",
+  "accounting",
 ] as const;
 
 export type Module = (typeof MODULES)[number];
@@ -114,6 +115,7 @@ export const MODULE_ACTIONS: Record<Module, Action[]> = {
   sports: ["view", "create", "edit", "delete", "export", "assign"],
   restaurant: ["view", "create", "edit", "delete", "export", "settle"],
   hr: ["view", "create", "edit", "delete", "export", "approve"],
+  accounting: ["view", "create", "edit", "delete", "export", "approve"],
   housing: ["view", "create", "edit", "delete", "export"],
   housekeeping: ["view", "create", "edit", "assign", "delete", "export"],
   profiles: [
@@ -362,6 +364,8 @@ export const ROLE_DEFAULT_PERMISSIONS: Record<string, string[]> = {
     ...allModulePerms("restaurant"),
     // Human resources
     ...allModulePerms("hr"),
+    // Accounting and the ledger
+    ...allModulePerms("accounting"),
   ],
   receptionist: [
     "dashboard.view",
@@ -535,6 +539,10 @@ export const MODULE_LABELS: Record<Module, { en: string; ar: string }> = {
     en: "Human Resources",
     ar: "الموارد البشرية",
   },
+  accounting: {
+    en: "Accounting & Ledger",
+    ar: "الحسابات والأستاذ العام",
+  },
   sports: {
     en: "Sports Activities",
     ar: "الأنشطة الرياضية",
@@ -550,6 +558,10 @@ export const MODULE_LABELS: Record<Module, { en: string; ar: string }> = {
 };
 
 export const MODULE_DESCRIPTIONS: Record<Module, { en: string; ar: string }> = {
+  accounting: {
+    en: "Chart of accounts, journal entries that must balance before they post, a trial balance and a profit and loss, with the accounts importable from the hotel's own sheet.",
+    ar: "دليل الحسابات والقيود اليومية التي لا تُرحَّل إلا إذا توازن طرفاها، وميزان مراجعة وقائمة أرباح وخسائر، مع استيراد دليل الحسابات من ملف الإكسل.",
+  },
   hr: {
     en: "Departments, employees, contracts, leave, daily attendance and monthly payroll that balances before it is approved.",
     ar: "الإدارات والموظفون والعقود والإجازات والحضور اليومي ورواتب شهرية لا تُعتمد إلا إذا طابقت سطورها إجماليها.",

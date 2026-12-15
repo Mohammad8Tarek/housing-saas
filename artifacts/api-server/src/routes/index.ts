@@ -55,6 +55,7 @@ import membershipsRouter from "./memberships/index.js";
 import sportsRouter from "./sports/index.js";
 import restaurantRouter from "./restaurant/index.js";
 import hrRouter from "./hr/index.js";
+import accountingRouter from "./accounting/index.js";
 import inventoryRouter from "./inventory/index.js";
 import bridgeCredentialsRouter from "./bridge-credentials.js";
 import frontOfficeRouter from "./front-office.js";
@@ -184,6 +185,8 @@ router.use("/sports", sportsRouter);
 router.use("/restaurant", restaurantRouter);
 // The staff: departments, employees, contracts, leave, attendance and payroll.
 router.use("/hr", hrRouter);
+// The ledger: chart of accounts, journal entries, trial balance and P&L.
+router.use("/accounting", accountingRouter);
 // The hotel store: item master, stores and the stock ledger a receipt posts into.
 router.use("/inventory", inventoryRouter);
 router.use(bridgeCredentialsRouter);

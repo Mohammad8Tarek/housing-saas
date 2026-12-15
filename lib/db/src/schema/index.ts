@@ -48,6 +48,7 @@ export * from "./memberships";
 export * from "./sports";
 export * from "./restaurant";
 export * from "./hr";
+export * from "./accounting";
 export * from "./inventory";
 
 export * from "./app-config";
