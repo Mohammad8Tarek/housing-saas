@@ -63,7 +63,8 @@ export type Action =
   | "config"
   | "assign"
   | "close_day"
-  | "receive";
+  | "receive"
+  | "settle";
 
 export const ACTIONS: Action[] = [
   "view",

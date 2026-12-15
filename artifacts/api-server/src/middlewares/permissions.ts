@@ -67,6 +67,7 @@ export const PERMISSION_ACTIONS = [
   "config",
   "close_day",
   "receive",
+  "settle",
 ] as const;
 
 export type PermissionModule = (typeof PERMISSION_MODULES)[number];
