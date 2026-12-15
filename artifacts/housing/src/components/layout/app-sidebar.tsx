@@ -26,6 +26,7 @@ import {
   ChevronLeft,
   ChevronRight,
   PanelLeft,
+  Search,
 } from "lucide-react";
 import {
   Tooltip,
@@ -63,7 +64,7 @@ export type SidebarSection = {
 export type AppSidebarProps = {
   sections: SidebarSection[];
   activePath: string;
-  property: { name: string; sub: string; initial: string };
+  /** Property switching lives in the header; the sidebar does not repeat it. */
   user: { name: string; role: string; initial: string };
   collapsed?: boolean;
   onToggleCollapsed?: () => void;
@@ -275,7 +276,6 @@ function CountBadge({
 export function AppSidebar({
   sections,
   activePath,
-  property,
   user,
   collapsed = false,
   onToggleCollapsed,
@@ -357,12 +357,7 @@ export function AppSidebar({
           BO
         </div>
         {!collapsed && (
-          <div className="min-w-0">
-            <p className={`truncate ${style.brandTitle}`}>BedOps</p>
-            <p className={`truncate ${style.brandSub}`}>
-              {dense ? "Hotel PMS" : "Hotel operations"}
-            </p>
-          </div>
+          <p className={`min-w-0 truncate ${style.brandTitle}`}>BedOps</p>
         )}
         <button
           type="button"
@@ -376,37 +371,26 @@ export function AppSidebar({
         </button>
       </div>
 
-      {/* Property */}
-      <div className={dense ? "px-1.5 pb-1.5" : "px-2 pb-2"}>
-        <button
-          type="button"
-          onClick={onOpenSearch}
-          className={`flex w-full items-center gap-2 ${style.property} ${
-            dense ? "rounded-sm px-1.5 py-1" : "rounded-xl px-2.5 py-2"
-          }`}
-        >
-          <span
-            className={`grid shrink-0 place-items-center font-bold ${style.propertyInitial} ${
-              dense
-                ? "h-5 w-5 rounded-sm text-[10px]"
-                : "h-6 w-6 rounded-md text-[10px]"
-            }`}
-          >
-            {property.initial}
-          </span>
-          {!collapsed && (
-            <span className="min-w-0 flex-1 text-start">
-              <span className={`block truncate ${style.propertyName}`}>
-                {property.name}
-              </span>
-              <span className={`block truncate ${style.propertySub}`}>
-                {property.sub}
-              </span>
-            </span>
-          )}
-          {!collapsed && <ChevronDown className="h-3.5 w-3.5 opacity-50" />}
-        </button>
-      </div>
+      {/* Rail: the search row becomes one icon so the hint survives collapsing */}
+      {collapsed && onOpenSearch && (
+        <div className="px-2 pb-1 pt-1">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                type="button"
+                onClick={onOpenSearch}
+                aria-label="Search"
+                className={`grid w-full place-items-center rounded-lg border py-1.5 text-white/50 hover:bg-white/[0.07] hover:text-white/80 ${style.search}`}
+              >
+                <Search className="h-4 w-4" />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent side={rtl ? "left" : "right"}>
+              Search · Ctrl K
+            </TooltipContent>
+          </Tooltip>
+        </div>
+      )}
 
       {/* Search hint */}
       {!collapsed && onOpenSearch && (
@@ -421,7 +405,7 @@ export function AppSidebar({
         >
           <span className="flex-1 text-start">Search or jump to…</span>
           <kbd className="rounded border border-current px-1 py-0.5 text-[9px] opacity-70">
-            ⌘K
+            Ctrl K
           </kbd>
         </button>
       )}
@@ -573,9 +557,6 @@ export function AppSidebar({
             <span className="min-w-0 flex-1 text-start">
               <span className={`block truncate ${style.userName}`}>
                 {user.name}
-              </span>
-              <span className={`block truncate ${style.userRole}`}>
-                {user.role}
               </span>
             </span>
           )}

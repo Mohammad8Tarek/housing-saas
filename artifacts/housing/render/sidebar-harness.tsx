@@ -180,12 +180,6 @@ const sections: SidebarSection[] = [
   },
 ];
 
-const property = {
-  name: "Demo · Marina Hotel",
-  sub: "Alexandria · 250 beds",
-  initial: "M",
-};
-
 const user = { name: "Mohamed Tarek", role: "General Manager", initial: "MT" };
 
 function Panel({
@@ -280,8 +274,8 @@ function Harness() {
             <AppSidebar
               sections={sections}
               variant={variant}
+              onOpenSearch={() => {}}
               activePath="/procurement/requests"
-              property={property}
               user={user}
               onSelect={() => {}}
             />
@@ -294,11 +288,10 @@ function Harness() {
             <AppSidebar
               sections={sections}
               variant={variant}
+              onOpenSearch={() => {}}
               activePath="/procurement/requests"
-              property={property}
               user={user}
               collapsed
-              onToggleCollapsed={() => setCollapsed(!collapsed)}
               onSelect={() => {}}
             />
           </Panel>
@@ -310,13 +303,9 @@ function Harness() {
               sections={sections}
               variant={variant}
               activePath="/inventory/moves"
-              property={{
-                name: "ديمو · فندق المارينا",
-                sub: "الإسكندرية · ٢٥٠ سرير",
-                initial: "م",
-              }}
               user={{ name: "محمد طارق", role: "المدير العام", initial: "م ت" }}
               rtl
+              onOpenSearch={() => {}}
               onSelect={() => {}}
             />
             <Content title="سجل حركة المخزن" ar />

@@ -981,17 +981,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             sections={sidebarSections}
             variant="navy"
             activePath={currentSubPath}
-            property={{
-              name: activeProperty
-                ? activeProperty.displayName || activeProperty.name
-                : ar
-                  ? "كل الفنادق"
-                  : "All properties",
-              sub: activeProperty?.code ?? (ar ? "تجميع" : "aggregate"),
-              initial: String(activeProperty?.code ?? "ALL")
-                .slice(0, 1)
-                .toUpperCase(),
-            }}
             user={{
               name: user?.username ?? "",
               role: String((user as { roles?: string[] })?.roles?.[0] ?? ""),
@@ -1001,6 +990,15 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             }}
             collapsed={sidebarCollapsed}
             onToggleCollapsed={() => setSidebarCollapsed((value) => !value)}
+            onOpenSearch={() =>
+              window.dispatchEvent(
+                new KeyboardEvent("keydown", {
+                  key: "k",
+                  ctrlKey: true,
+                  bubbles: true,
+                }),
+              )
+            }
             onSelect={(href) => setLocation(buildNavHref(href))}
             rtl={ar}
           />
