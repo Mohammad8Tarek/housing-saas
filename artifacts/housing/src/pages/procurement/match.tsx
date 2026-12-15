@@ -10,6 +10,8 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { AlertTriangle, CheckCircle2, Clock, FileText } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { KpiCard } from "@/components/ui/kpi-card";
+import { StatusChip } from "@/components/ui/status-chip";
 import { TableSkeleton } from "@/components/ui/page-states";
 import { useLanguage } from "@/context/LanguageContext";
 import { apiGet, money, useActivePropertyId } from "./shared";
@@ -107,6 +109,7 @@ export default function ThreeWayMatchPage() {
       label: ar ? "مطابق" : "Matched",
       value: String(summary?.matched ?? 0),
       icon: CheckCircle2,
+      tone: "gold" as const,
     },
     {
       label: ar ? "بانتظار الاستلام" : "Awaiting receipt",
@@ -122,6 +125,7 @@ export default function ThreeWayMatchPage() {
       label: ar ? "فروق" : "Variances",
       value: money(summary?.varianceValue ?? 0),
       icon: AlertTriangle,
+      tone: "alert" as const,
     },
   ];
 
@@ -138,20 +142,15 @@ export default function ThreeWayMatchPage() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {cards.map((card) => (
-          <div
+          <KpiCard
             key={card.label}
-            className="rounded-xl border bg-card p-4 flex items-start gap-3"
-          >
-            <div className="rounded-lg bg-primary/10 p-2">
-              <card.icon className="w-5 h-5 text-primary" />
-            </div>
-            <div>
-              <p className="text-xs text-muted-foreground">{card.label}</p>
-              <p className="text-xl font-semibold mt-1">{card.value}</p>
-            </div>
-          </div>
+            label={card.label}
+            value={card.value}
+            icon={card.icon}
+            tone={card.tone}
+          />
         ))}
       </div>
 
@@ -257,15 +256,14 @@ export default function ThreeWayMatchPage() {
                         : money(row.variance, row.currency)}
                     </td>
                     <td className="px-4 py-2">
-                      <span
-                        className={`inline-flex rounded-full border px-2 py-0.5 text-xs ${
-                          label?.tone ?? "border-slate-200 bg-slate-50"
-                        }`}
-                      >
-                        {ar
-                          ? (label?.ar ?? row.matchStatus)
-                          : (label?.en ?? row.matchStatus)}
-                      </span>
+                      <StatusChip
+                        status={row.matchStatus}
+                        label={
+                          ar
+                            ? (label?.ar ?? row.matchStatus)
+                            : (label?.en ?? row.matchStatus)
+                        }
+                      />
                     </td>
                   </tr>
                 );
