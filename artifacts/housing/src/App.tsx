@@ -29,6 +29,8 @@ const Licenses = lazy(() => import("@/pages/licenses"));
 const SuppliersPage = lazy(() => import("@/pages/suppliers/index"));
 const MembersPage = lazy(() => import("@/pages/memberships/index"));
 const MembershipTiersPage = lazy(() => import("@/pages/memberships/tiers"));
+const SportsPage = lazy(() => import("@/pages/sports/index"));
+const SportActivityPage = lazy(() => import("@/pages/sports/activity-detail"));
 const MemberDetailPage = lazy(
   () => import("@/pages/memberships/member-detail"),
 );
@@ -374,6 +376,18 @@ const APP_ROUTES: AppRouteDef[] = [
     module: "memberships",
     action: "view",
     component: MemberDetailPage,
+  },
+  {
+    path: "/sports",
+    module: "sports",
+    action: "view",
+    component: SportsPage,
+  },
+  {
+    path: "/sports/:id",
+    module: "sports",
+    action: "view",
+    component: SportActivityPage,
   },
   // ERP · procurement module
   {

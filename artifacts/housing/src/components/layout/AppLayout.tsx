@@ -55,6 +55,7 @@ import {
   ShoppingCart,
   Boxes,
   CreditCard,
+  Dumbbell,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLogout, useGetSettings } from "@workspace/api-client-react";
@@ -575,6 +576,18 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       permissionModule: "gate",
     },
 
+    {
+      section: "club",
+      label: ar ? "الأنشطة الرياضية" : "Sports Activities",
+      icon: Dumbbell,
+      permissionModule: "sports",
+      subItems: [
+        {
+          href: "/sports",
+          label: ar ? "الأنشطة" : "Activities",
+        },
+      ],
+    },
     {
       section: "club",
       label: ar ? "العضويات" : "Memberships",

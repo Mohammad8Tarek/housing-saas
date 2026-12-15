@@ -2075,4 +2075,79 @@ We wish you a safe trip and a pleasant stay! ✨';`,
       CREATE INDEX IF NOT EXISTS idx_membership_cards_member ON membership_cards (member_id);
       CREATE INDEX IF NOT EXISTS idx_membership_cards_status ON membership_cards (status);`,
   },
+  {
+    // Sports activities: the class, the weekly slots it runs in, who is booked
+    // into it, and attendance per occurrence. Members and walk-ins are both
+    // participants; a walk-in carries their own name and phone instead of a
+    // member id, so the hotel can sell a class without inventing a membership.
+    name: "tenant.club.sports",
+    q: `CREATE TABLE IF NOT EXISTS sport_activities (
+        id SERIAL PRIMARY KEY,
+        code TEXT NOT NULL,
+        name_ar TEXT NOT NULL,
+        name_en TEXT NOT NULL,
+        description_ar TEXT NOT NULL DEFAULT '',
+        description_en TEXT NOT NULL DEFAULT '',
+        category TEXT NOT NULL DEFAULT 'fitness',
+        coach_name TEXT NOT NULL DEFAULT '',
+        coach_profile_id INTEGER,
+        venue TEXT NOT NULL DEFAULT '',
+        capacity INTEGER NOT NULL DEFAULT 0,
+        duration_minutes INTEGER NOT NULL DEFAULT 60,
+        member_price NUMERIC(12,2) NOT NULL DEFAULT 0,
+        non_member_price NUMERIC(12,2) NOT NULL DEFAULT 0,
+        included_in_tiers BOOLEAN NOT NULL DEFAULT FALSE,
+        status TEXT NOT NULL DEFAULT 'planned',
+        is_active BOOLEAN NOT NULL DEFAULT TRUE,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE UNIQUE INDEX IF NOT EXISTS uq_sport_activities_code ON sport_activities (code);
+      CREATE INDEX IF NOT EXISTS idx_sport_activities_status ON sport_activities (status);
+      CREATE INDEX IF NOT EXISTS idx_sport_activities_category ON sport_activities (category);
+
+      CREATE TABLE IF NOT EXISTS sport_sessions (
+        id SERIAL PRIMARY KEY,
+        activity_id INTEGER NOT NULL REFERENCES sport_activities(id) ON DELETE CASCADE,
+        day_of_week INTEGER NOT NULL,
+        start_time TEXT NOT NULL,
+        end_time TEXT NOT NULL,
+        venue TEXT NOT NULL DEFAULT '',
+        coach_name TEXT NOT NULL DEFAULT '',
+        capacity INTEGER NOT NULL DEFAULT 0,
+        is_active BOOLEAN NOT NULL DEFAULT TRUE,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE INDEX IF NOT EXISTS idx_sport_sessions_activity ON sport_sessions (activity_id);
+      CREATE INDEX IF NOT EXISTS idx_sport_sessions_day ON sport_sessions (day_of_week);
+
+      CREATE TABLE IF NOT EXISTS sport_enrollments (
+        id SERIAL PRIMARY KEY,
+        activity_id INTEGER NOT NULL REFERENCES sport_activities(id) ON DELETE CASCADE,
+        member_id INTEGER REFERENCES members(id) ON DELETE SET NULL,
+        guest_name TEXT NOT NULL DEFAULT '',
+        guest_phone TEXT NOT NULL DEFAULT '',
+        participant_kind TEXT NOT NULL DEFAULT 'member',
+        status TEXT NOT NULL DEFAULT 'enrolled',
+        price NUMERIC(12,2) NOT NULL DEFAULT 0,
+        paid_amount NUMERIC(12,2) NOT NULL DEFAULT 0,
+        enrolled_at DATE NOT NULL,
+        notes TEXT NOT NULL DEFAULT '',
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE INDEX IF NOT EXISTS idx_sport_enrollments_activity ON sport_enrollments (activity_id);
+      CREATE INDEX IF NOT EXISTS idx_sport_enrollments_member ON sport_enrollments (member_id);
+      CREATE INDEX IF NOT EXISTS idx_sport_enrollments_status ON sport_enrollments (status);
+
+      CREATE TABLE IF NOT EXISTS sport_attendance (
+        id SERIAL PRIMARY KEY,
+        session_id INTEGER NOT NULL REFERENCES sport_sessions(id) ON DELETE CASCADE,
+        enrollment_id INTEGER NOT NULL REFERENCES sport_enrollments(id) ON DELETE CASCADE,
+        session_date DATE NOT NULL,
+        status TEXT NOT NULL DEFAULT 'present',
+        marked_by TEXT NOT NULL DEFAULT '',
+        marked_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE UNIQUE INDEX IF NOT EXISTS uq_sport_attendance_slot ON sport_attendance (session_id, enrollment_id, session_date);
+      CREATE INDEX IF NOT EXISTS idx_sport_attendance_date ON sport_attendance (session_date);`,
+  },
 ];
