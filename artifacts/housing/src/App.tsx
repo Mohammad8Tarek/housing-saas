@@ -37,6 +37,10 @@ const RestaurantCheckPage = lazy(() => import("@/pages/restaurant/check"));
 const MemberDetailPage = lazy(
   () => import("@/pages/memberships/member-detail"),
 );
+const AccountingEntriesPage = lazy(() => import("@/pages/accounting/index"));
+const AccountingAccountsPage = lazy(
+  () => import("@/pages/accounting/accounts"),
+);
 const HrEmployeesPage = lazy(() => import("@/pages/hr/index"));
 const HrEmployeePage = lazy(() => import("@/pages/hr/employee-detail"));
 const HrDepartmentsPage = lazy(() => import("@/pages/hr/departments"));
@@ -414,6 +418,19 @@ const APP_ROUTES: AppRouteDef[] = [
     module: "restaurant",
     action: "view",
     component: RestaurantCheckPage,
+  },
+  // ERP · accounting module
+  {
+    path: "/accounting",
+    module: "accounting",
+    action: "view",
+    component: AccountingEntriesPage,
+  },
+  {
+    path: "/accounting/accounts",
+    module: "accounting",
+    action: "view",
+    component: AccountingAccountsPage,
   },
   // ERP · HR module
   {
