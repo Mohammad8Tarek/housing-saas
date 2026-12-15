@@ -21,7 +21,9 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { TableSkeleton } from "@/components/ui/page-states";
+import { EmptyState, TableShell } from "@/components/ui/data-table";
+import { PageHeader } from "@/components/ui/page-header";
+import { StatusChip } from "@/components/ui/status-chip";
 import { useLanguage } from "@/context/LanguageContext";
 import { usePermission } from "@/hooks/use-permission";
 import { formatDate } from "@/lib/date-utils";
@@ -160,47 +162,53 @@ export default function StockLedgerPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">
-            {ar ? "سجل حركة المخزن" : "Stock ledger"}
-          </h1>
-          <p className="text-sm text-muted-foreground mt-1">
-            {ar
-              ? "كل حركة في سطر، بالرصيد الناتج عنها."
-              : "Every movement on its own row, with the balance it produced."}
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <Button
-            variant="outline"
-            onClick={() => moves.refetch()}
-            disabled={moves.isFetching}
-          >
-            <RefreshCw className="w-4 h-4 me-2" />
-            {ar ? "تحديث" : "Refresh"}
-          </Button>
-          {can("inventory", "create") && (
-            <>
-              <Button variant="outline" onClick={() => setTransferOpen(true)}>
-                <ArrowLeftRight className="w-4 h-4 me-2" />
-                {ar ? "تحويل بين مخازن" : "Transfer"}
-              </Button>
-              <Button onClick={() => setOpen(true)}>
-                <Plus className="w-4 h-4 me-2" />
-                {ar ? "حركة جديدة" : "New movement"}
-              </Button>
-            </>
-          )}
-        </div>
-      </div>
+      <PageHeader
+        breadcrumb={ar ? "المخزن" : "Store"}
+        title={ar ? "سجل حركة المخزن" : "Stock ledger"}
+        subtitle={
+          ar
+            ? "كل حركة في سطر، بالرصيد الناتج عنها."
+            : "Every movement on its own row, with the balance it produced."
+        }
+        actions={
+          <>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => moves.refetch()}
+              disabled={moves.isFetching}
+            >
+              <RefreshCw className="w-4 h-4 me-2" />
+              {ar ? "تحديث" : "Refresh"}
+            </Button>
+            {can("inventory", "create") && (
+              <>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setTransferOpen(true)}
+                >
+                  <ArrowLeftRight className="w-4 h-4 me-2" />
+                  {ar ? "تحويل بين مخازن" : "Transfer"}
+                </Button>
+                <Button size="sm" onClick={() => setOpen(true)}>
+                  <Plus className="w-4 h-4 me-2" />
+                  {ar ? "حركة جديدة" : "New movement"}
+                </Button>
+              </>
+            )}
+          </>
+        }
+      />
 
       <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
           onClick={() => setKind("all")}
-          className={`text-sm rounded-md border px-3 py-1.5 ${
-            kind === "all" ? "bg-primary/10 border-primary/40" : ""
+          className={`rounded-lg border px-3 py-2 text-[12.5px] ${
+            kind === "all"
+              ? "border-primary/40 bg-primary/10 text-foreground"
+              : "border-border bg-card text-muted-foreground hover:bg-muted"
           }`}
         >
           {ar ? "الكل" : "All"}
@@ -210,8 +218,10 @@ export default function StockLedgerPage() {
             key={key}
             type="button"
             onClick={() => setKind(key)}
-            className={`text-sm rounded-md border px-3 py-1.5 ${
-              kind === key ? "bg-primary/10 border-primary/40" : ""
+            className={`rounded-lg border px-3 py-2 text-[12.5px] ${
+              kind === key
+                ? "border-primary/40 bg-primary/10 text-foreground"
+                : "border-border bg-card text-muted-foreground hover:bg-muted"
             }`}
           >
             {ar ? label.ar : label.en}
@@ -219,95 +229,91 @@ export default function StockLedgerPage() {
         ))}
       </div>
 
-      <div className="rounded-xl border bg-card overflow-x-auto">
-        {moves.isLoading ? (
-          <div className="p-4">
-            <TableSkeleton rows={8} />
-          </div>
-        ) : rows.length === 0 ? (
-          <div className="p-10 text-center text-sm text-muted-foreground">
-            {ar
-              ? "لا توجد حركات بعد. استلم بضاعة من أمر شراء أو سجّل صرفاً."
-              : "No movements yet. Receive goods on a purchase order, or post an issue."}
-          </div>
-        ) : (
-          <table className="w-full text-sm">
-            <thead className="bg-muted/40 text-xs uppercase text-muted-foreground">
-              <tr>
-                <th className="text-start px-4 py-2">{ar ? "الرقم" : "No."}</th>
-                <th className="text-start px-4 py-2">
-                  {ar ? "التاريخ" : "Date"}
-                </th>
-                <th className="text-start px-4 py-2">
-                  {ar ? "الصنف" : "Item"}
-                </th>
-                <th className="text-start px-4 py-2">
-                  {ar ? "المخزن" : "Store"}
-                </th>
-                <th className="text-start px-4 py-2">
-                  {ar ? "النوع" : "Kind"}
-                </th>
-                <th className="text-end px-4 py-2">{ar ? "الكمية" : "Qty"}</th>
-                <th className="text-end px-4 py-2">
-                  {ar ? "الرصيد" : "Balance"}
-                </th>
-                <th className="text-end px-4 py-2">
-                  {ar ? "القيمة" : "Value"}
-                </th>
-                <th className="text-start px-4 py-2">
-                  {ar ? "المستند" : "Document"}
-                </th>
-                <th className="text-start px-4 py-2">{ar ? "بواسطة" : "By"}</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((row) => {
-                const qty = Number(row.quantity);
-                return (
-                  <tr key={row.id} className="border-t">
-                    <td className="px-4 py-2 font-mono text-xs">
-                      {row.moveNumber ?? row.id}
-                    </td>
-                    <td className="px-4 py-2 text-xs text-muted-foreground">
-                      {formatDate(row.movedAt)}
-                    </td>
-                    <td className="px-4 py-2">
-                      <div className="font-medium">{row.itemName}</div>
-                      <div className="text-xs text-muted-foreground">
-                        {row.itemCode}
-                      </div>
-                    </td>
-                    <td className="px-4 py-2 text-xs">{row.locationName}</td>
-                    <td className="px-4 py-2 text-xs">
-                      {ar
-                        ? (MOVE_KIND_LABELS[row.kind]?.ar ?? row.kind)
-                        : (MOVE_KIND_LABELS[row.kind]?.en ?? row.kind)}
-                    </td>
-                    <td
-                      className={`px-4 py-2 text-end font-mono ${
-                        qty < 0 ? "text-rose-600" : "text-emerald-700"
-                      }`}
-                    >
-                      {qty > 0 ? "+" : ""}
-                      {qty} {row.unit}
-                    </td>
-                    <td className="px-4 py-2 text-end font-mono">
-                      {Number(row.balanceAfter)}
-                    </td>
-                    <td className="px-4 py-2 text-end font-mono">
-                      {money(row.value)}
-                    </td>
-                    <td className="px-4 py-2 text-xs">
-                      {row.referenceNumber || "-"}
-                    </td>
-                    <td className="px-4 py-2 text-xs">{row.createdByName}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        )}
-      </div>
+      <TableShell
+        loading={moves.isLoading}
+        isEmpty={rows.length === 0}
+        skeletonRows={8}
+        empty={
+          <EmptyState
+            title={ar ? "لا توجد حركات بعد" : "No movements yet"}
+            description={
+              ar
+                ? "استلم بضاعة من أمر شراء أو سجّل صرفاً ليظهر هنا."
+                : "Receive goods on a purchase order, or post an issue, and it appears here."
+            }
+          />
+        }
+      >
+        <table className="w-full text-[13px]">
+          <thead className="bg-muted/60 text-[10.5px] uppercase tracking-wide text-muted-foreground">
+            <tr>
+              <th className="text-start px-4 py-2">{ar ? "الرقم" : "No."}</th>
+              <th className="text-start px-4 py-2">
+                {ar ? "التاريخ" : "Date"}
+              </th>
+              <th className="text-start px-4 py-2">{ar ? "الصنف" : "Item"}</th>
+              <th className="text-start px-4 py-2">
+                {ar ? "المخزن" : "Store"}
+              </th>
+              <th className="text-start px-4 py-2">{ar ? "النوع" : "Kind"}</th>
+              <th className="text-end px-4 py-2">{ar ? "الكمية" : "Qty"}</th>
+              <th className="text-end px-4 py-2">
+                {ar ? "الرصيد" : "Balance"}
+              </th>
+              <th className="text-end px-4 py-2">{ar ? "القيمة" : "Value"}</th>
+              <th className="text-start px-4 py-2">
+                {ar ? "المستند" : "Document"}
+              </th>
+              <th className="text-start px-4 py-2">{ar ? "بواسطة" : "By"}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => {
+              const qty = Number(row.quantity);
+              return (
+                <tr key={row.id} className="border-t">
+                  <td className="px-4 py-2 font-mono text-xs">
+                    {row.moveNumber ?? row.id}
+                  </td>
+                  <td className="px-4 py-2 text-xs text-muted-foreground">
+                    {formatDate(row.movedAt)}
+                  </td>
+                  <td className="px-4 py-2">
+                    <div className="font-medium">{row.itemName}</div>
+                    <div className="text-xs text-muted-foreground">
+                      {row.itemCode}
+                    </div>
+                  </td>
+                  <td className="px-4 py-2 text-xs">{row.locationName}</td>
+                  <td className="px-4 py-2 text-xs">
+                    {ar
+                      ? (MOVE_KIND_LABELS[row.kind]?.ar ?? row.kind)
+                      : (MOVE_KIND_LABELS[row.kind]?.en ?? row.kind)}
+                  </td>
+                  <td
+                    className={`px-4 py-2 text-end font-mono ${
+                      qty < 0 ? "text-rose-600" : "text-emerald-700"
+                    }`}
+                  >
+                    {qty > 0 ? "+" : ""}
+                    {qty} {row.unit}
+                  </td>
+                  <td className="px-4 py-2 text-end font-mono">
+                    {Number(row.balanceAfter)}
+                  </td>
+                  <td className="px-4 py-2 text-end font-mono">
+                    {money(row.value)}
+                  </td>
+                  <td className="px-4 py-2 text-xs">
+                    {row.referenceNumber || "-"}
+                  </td>
+                  <td className="px-4 py-2 text-xs">{row.createdByName}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </TableShell>
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-lg">
