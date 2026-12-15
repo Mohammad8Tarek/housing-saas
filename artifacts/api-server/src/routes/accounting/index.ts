@@ -27,11 +27,13 @@ import { requirePermission } from "../../middlewares/permissions.js";
 import { logActivity } from "../../lib/activity-logger.js";
 import { actorOf } from "../procurement/shared.js";
 import dataRouter from "./data.js";
+import seedRouter from "./seed.js";
 
 const router: Router = Router();
 
 // Import and export first: /accounts/export.csv must not be read as /accounts/:id.
 router.use(dataRouter);
+router.use(seedRouter);
 
 function requireProperty(req: Request, res: Response): number | null {
   const propertyId = getTenantId(req);

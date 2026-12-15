@@ -119,6 +119,25 @@ export default function AccountingAccountsPage() {
     onError: (err: Error) => toast.error(err.message),
   });
 
+  const seedMutation = useMutation({
+    mutationFn: () =>
+      apiSend<{ success: boolean; data: { created: number } }>(
+        "/api/accounting/accounts/seed",
+        "POST",
+        {},
+        propertyId,
+      ),
+    onSuccess: (res) => {
+      toast.success(
+        ar
+          ? `تم تحميل دليل الحسابات القياسي (${res.data.created} حساب)`
+          : `Standard chart loaded (${res.data.created} accounts)`,
+      );
+      queryClient.invalidateQueries({ queryKey: ["accounting"] });
+    },
+    onError: (err: Error) => toast.error(err.message),
+  });
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -168,8 +187,18 @@ export default function AccountingAccountsPage() {
             title={ar ? "لا يوجد دليل حسابات بعد" : "No chart of accounts yet"}
             description={
               ar
-                ? "استورد دليل الحسابات من ملف، أو أضف الحسابات واحداً واحداً."
-                : "Import the chart from a sheet, or add accounts one by one."
+                ? "ابدأ بالدليل القياسي لفندق، ثم عدّله كما تحتاج. أو استورد دليلك من ملف."
+                : "Start from the standard hotel chart and adjust it, or import your own sheet."
+            }
+            action={
+              can("accounting", "create") ? (
+                <Button
+                  onClick={() => seedMutation.mutate()}
+                  disabled={seedMutation.isPending}
+                >
+                  {ar ? "تحميل الدليل القياسي" : "Load the standard chart"}
+                </Button>
+              ) : null
             }
           />
         }
