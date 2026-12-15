@@ -1,0 +1,506 @@
+/**
+ * Inventory · store items and store locations.
+ *
+ * Two masters that the ledger points at: the items a hotel store actually
+ * carries (amenities, cleaning chemicals, linen, engineering spares, F&B,
+ * stationery) and the stores themselves (main store, housekeeping, engineering,
+ * F&B). Neither holds a quantity — the quantity is the sum of the ledger's
+ * moves — but both carry the settings the ledger and the low-stock report need:
+ * unit, minimum level, unit cost and the store an item normally lives in.
+ *
+ * Items and locations that already have movements cannot be deleted: deleting
+ * them would leave ledger rows pointing at nothing, which is exactly the
+ * history a stock audit needs. They are deactivated instead.
+ */
+import {
+  Router,
+  type Request,
+  type Response,
+  type NextFunction,
+} from "express";
+import {
+  withTenant,
+  storeItemsTable,
+  storeLocationsTable,
+  stockMovesTable,
+} from "@workspace/db";
+import { and, count, desc, eq, ilike, or, type SQL } from "drizzle-orm";
+import { z } from "zod";
+import { getTenantId } from "../../lib/request-utils.js";
+import { requirePermission } from "../../middlewares/permissions.js";
+import { validate } from "../../middlewares/validate.js";
+import { IdParams } from "../../validation/common.js";
+import { logActivity } from "../../lib/activity-logger.js";
+import { actorOf, money } from "../procurement/shared.js";
+
+const router: Router = Router();
+
+function requireProperty(req: Request, res: Response): number | null {
+  const propertyId = getTenantId(req);
+  if (!propertyId) {
+    res.status(400).json({ success: false, message: "propertyId required" });
+    return null;
+  }
+  return propertyId;
+}
+
+const optionalId = z
+  .union([z.coerce.number().int().positive(), z.literal(""), z.null()])
+  .optional()
+  .transform((v) => (v === "" || v === null ? undefined : v));
+
+const StoreItemBody = z
+  .object({
+    code: z.string().trim().min(1).max(40),
+    name: z.string().trim().min(1).max(200),
+    nameAr: z.string().trim().max(200).optional(),
+    category: z.string().trim().max(60).optional(),
+    unit: z.string().trim().max(20).optional(),
+    minLevel: z.coerce.number().min(0).max(1_000_000).optional(),
+    maxLevel: z.coerce.number().min(0).max(1_000_000).optional(),
+    unitCost: z.coerce.number().min(0).max(1_000_000_000).optional(),
+    defaultLocationId: optionalId,
+    costCenterId: optionalId,
+    notes: z.string().trim().max(1000).optional(),
+  })
+  .passthrough();
+
+const UpdateStoreItemBody = StoreItemBody.partial()
+  .extend({ status: z.enum(["active", "inactive"]).optional() })
+  .passthrough();
+
+const StoreLocationBody = z
+  .object({
+    code: z.string().trim().min(1).max(40),
+    name: z.string().trim().min(1).max(200),
+    nameAr: z.string().trim().max(200).optional(),
+    kind: z
+      .enum([
+        "main",
+        "housekeeping",
+        "engineering",
+        "fnb",
+        "front_office",
+        "other",
+      ])
+      .optional(),
+    department: z.string().trim().max(120).optional(),
+    notes: z.string().trim().max(1000).optional(),
+  })
+  .passthrough();
+
+const UpdateStoreLocationBody = StoreLocationBody.partial()
+  .extend({ status: z.enum(["active", "inactive"]).optional() })
+  .passthrough();
+
+const ListItemsQuery = z
+  .object({
+    search: z.string().trim().max(120).optional(),
+    category: z.string().trim().max(60).optional(),
+    status: z.string().trim().max(20).optional(),
+  })
+  .passthrough();
+
+// ─── Store locations ──────────────────────────────────────────────────────
+
+router.get(
+  "/locations",
+  requirePermission("inventory", "view"),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+
+      const rows = await withTenant(propertyId, async (tenantDb) =>
+        tenantDb
+          .select()
+          .from(storeLocationsTable)
+          .orderBy(desc(storeLocationsTable.status), storeLocationsTable.code),
+      );
+
+      res.json({ success: true, data: rows });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+router.post(
+  "/locations",
+  requirePermission("inventory", "create"),
+  validate({ body: StoreLocationBody }),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+      const body = req.body as z.infer<typeof StoreLocationBody>;
+      const actor = actorOf(req);
+
+      const created = await withTenant(propertyId, async (tenantDb) => {
+        const [row] = await tenantDb
+          .insert(storeLocationsTable)
+          .values({
+            code: body.code,
+            name: body.name,
+            nameAr: body.nameAr ?? "",
+            kind: body.kind ?? "main",
+            department: body.department ?? "",
+            notes: body.notes ?? "",
+          })
+          .returning();
+        return row;
+      });
+
+      await logActivity({
+        req,
+        propertyId,
+        username: actor.name,
+        userId: actor.userId,
+        action: `Created store ${created.code}`,
+        module: "inventory",
+        entityType: "store_location",
+        entityId: created.id,
+      });
+
+      res.status(201).json({ success: true, data: created });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+router.patch(
+  "/locations/:id",
+  requirePermission("inventory", "edit"),
+  validate({ params: IdParams, body: UpdateStoreLocationBody }),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+      const id = Number(req.params.id);
+      const body = req.body as z.infer<typeof UpdateStoreLocationBody>;
+      const actor = actorOf(req);
+
+      const updated = await withTenant(propertyId, async (tenantDb) => {
+        const [row] = await tenantDb
+          .update(storeLocationsTable)
+          .set({ ...body, updatedAt: new Date() })
+          .where(eq(storeLocationsTable.id, id))
+          .returning();
+        return row;
+      });
+
+      if (!updated) {
+        res.status(404).json({ success: false, message: "Store not found" });
+        return;
+      }
+
+      await logActivity({
+        req,
+        propertyId,
+        username: actor.name,
+        userId: actor.userId,
+        action: `Updated store ${updated.code}`,
+        module: "inventory",
+        entityType: "store_location",
+        entityId: updated.id,
+      });
+
+      res.json({ success: true, data: updated });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+router.delete(
+  "/locations/:id",
+  requirePermission("inventory", "delete"),
+  validate({ params: IdParams }),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+      const id = Number(req.params.id);
+      const actor = actorOf(req);
+
+      const result = await withTenant(propertyId, async (tenantDb) => {
+        const [used] = await tenantDb
+          .select({ moves: count() })
+          .from(stockMovesTable)
+          .where(eq(stockMovesTable.locationId, id));
+        if (Number(used?.moves ?? 0) > 0) return { error: "in_use" as const };
+
+        const [row] = await tenantDb
+          .delete(storeLocationsTable)
+          .where(eq(storeLocationsTable.id, id))
+          .returning();
+        return row ? { deleted: row } : { error: "not_found" as const };
+      });
+
+      if ("error" in result && result.error === "in_use") {
+        res.status(409).json({
+          success: false,
+          message:
+            "This store already has stock movements - deactivate it instead",
+        });
+        return;
+      }
+      if ("error" in result) {
+        res.status(404).json({ success: false, message: "Store not found" });
+        return;
+      }
+
+      await logActivity({
+        req,
+        propertyId,
+        username: actor.name,
+        userId: actor.userId,
+        action: `Deleted store ${result.deleted.code}`,
+        module: "inventory",
+        entityType: "store_location",
+        entityId: result.deleted.id,
+      });
+
+      res.json({ success: true, data: { id } });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+// ─── Store items ──────────────────────────────────────────────────────────
+
+router.get(
+  "/items",
+  requirePermission("inventory", "view"),
+  validate({ query: ListItemsQuery }),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+      const query = req.query as z.infer<typeof ListItemsQuery>;
+
+      const filters: SQL[] = [];
+      if (query.search) {
+        const like = `%${query.search}%`;
+        const match = or(
+          ilike(storeItemsTable.name, like),
+          ilike(storeItemsTable.code, like),
+          ilike(storeItemsTable.nameAr, like),
+        );
+        if (match) filters.push(match);
+      }
+      if (query.category) {
+        filters.push(eq(storeItemsTable.category, query.category));
+      }
+      if (query.status) {
+        filters.push(eq(storeItemsTable.status, query.status));
+      }
+
+      const rows = await withTenant(propertyId, async (tenantDb) =>
+        tenantDb
+          .select({
+            id: storeItemsTable.id,
+            code: storeItemsTable.code,
+            name: storeItemsTable.name,
+            nameAr: storeItemsTable.nameAr,
+            category: storeItemsTable.category,
+            unit: storeItemsTable.unit,
+            minLevel: storeItemsTable.minLevel,
+            maxLevel: storeItemsTable.maxLevel,
+            unitCost: storeItemsTable.unitCost,
+            defaultLocationId: storeItemsTable.defaultLocationId,
+            costCenterId: storeItemsTable.costCenterId,
+            status: storeItemsTable.status,
+            notes: storeItemsTable.notes,
+            createdAt: storeItemsTable.createdAt,
+          })
+          .from(storeItemsTable)
+          .where(filters.length ? and(...filters) : undefined)
+          .orderBy(storeItemsTable.code),
+      );
+
+      res.json({ success: true, data: rows });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+router.post(
+  "/items",
+  requirePermission("inventory", "create"),
+  validate({ body: StoreItemBody }),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+      const body = req.body as z.infer<typeof StoreItemBody>;
+      const actor = actorOf(req);
+
+      const created = await withTenant(propertyId, async (tenantDb) => {
+        const [row] = await tenantDb
+          .insert(storeItemsTable)
+          .values({
+            code: body.code,
+            name: body.name,
+            nameAr: body.nameAr ?? "",
+            category: body.category ?? "other",
+            unit: body.unit ?? "pcs",
+            minLevel: money(body.minLevel ?? 0),
+            maxLevel: money(body.maxLevel ?? 0),
+            unitCost: money(body.unitCost ?? 0),
+            defaultLocationId: body.defaultLocationId ?? null,
+            costCenterId: body.costCenterId ?? null,
+            notes: body.notes ?? "",
+          })
+          .returning();
+        return row;
+      });
+
+      await logActivity({
+        req,
+        propertyId,
+        username: actor.name,
+        userId: actor.userId,
+        action: `Created store item ${created.code}`,
+        module: "inventory",
+        entityType: "store_item",
+        entityId: created.id,
+      });
+
+      res.status(201).json({ success: true, data: created });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+router.patch(
+  "/items/:id",
+  requirePermission("inventory", "edit"),
+  validate({ params: IdParams, body: UpdateStoreItemBody }),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+      const id = Number(req.params.id);
+      const body = req.body as z.infer<typeof UpdateStoreItemBody>;
+      const actor = actorOf(req);
+
+      const patch: Record<string, unknown> = { updatedAt: new Date() };
+      for (const key of [
+        "code",
+        "name",
+        "nameAr",
+        "category",
+        "unit",
+        "notes",
+        "status",
+      ] as const) {
+        if (body[key] !== undefined) patch[key] = body[key];
+      }
+      for (const key of ["minLevel", "maxLevel", "unitCost"] as const) {
+        if (body[key] !== undefined) patch[key] = money(body[key]);
+      }
+      if (body.defaultLocationId !== undefined) {
+        patch.defaultLocationId = body.defaultLocationId ?? null;
+      }
+      if (body.costCenterId !== undefined) {
+        patch.costCenterId = body.costCenterId ?? null;
+      }
+
+      const updated = await withTenant(propertyId, async (tenantDb) => {
+        const [row] = await tenantDb
+          .update(storeItemsTable)
+          .set(patch)
+          .where(eq(storeItemsTable.id, id))
+          .returning();
+        return row;
+      });
+
+      if (!updated) {
+        res
+          .status(404)
+          .json({ success: false, message: "Store item not found" });
+        return;
+      }
+
+      await logActivity({
+        req,
+        propertyId,
+        username: actor.name,
+        userId: actor.userId,
+        action: `Updated store item ${updated.code}`,
+        module: "inventory",
+        entityType: "store_item",
+        entityId: updated.id,
+      });
+
+      res.json({ success: true, data: updated });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+router.delete(
+  "/items/:id",
+  requirePermission("inventory", "delete"),
+  validate({ params: IdParams }),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+      const id = Number(req.params.id);
+      const actor = actorOf(req);
+
+      const result = await withTenant(propertyId, async (tenantDb) => {
+        const [used] = await tenantDb
+          .select({ moves: count() })
+          .from(stockMovesTable)
+          .where(eq(stockMovesTable.itemId, id));
+        if (Number(used?.moves ?? 0) > 0) return { error: "in_use" as const };
+
+        const [row] = await tenantDb
+          .delete(storeItemsTable)
+          .where(eq(storeItemsTable.id, id))
+          .returning();
+        return row ? { deleted: row } : { error: "not_found" as const };
+      });
+
+      if ("error" in result && result.error === "in_use") {
+        res.status(409).json({
+          success: false,
+          message:
+            "This item already has stock movements - deactivate it instead",
+        });
+        return;
+      }
+      if ("error" in result) {
+        res
+          .status(404)
+          .json({ success: false, message: "Store item not found" });
+        return;
+      }
+
+      await logActivity({
+        req,
+        propertyId,
+        username: actor.name,
+        userId: actor.userId,
+        action: `Deleted store item ${result.deleted.code}`,
+        module: "inventory",
+        entityType: "store_item",
+        entityId: result.deleted.id,
+      });
+
+      res.json({ success: true, data: { id } });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+export default router;

@@ -1887,4 +1887,88 @@ We wish you a safe trip and a pleasant stay! ✨';`,
       );
       CREATE INDEX IF NOT EXISTS idx_supplier_invoice_payments_invoice ON supplier_invoice_payments (invoice_id);`,
   },
+  // === ERP · inventory module (hotel store: locations, item master, ledger) ===
+  // The store is a ledger, not a quantity column: every movement is one row in
+  // stock_moves and the balance is the sum of them. Receipts from procurement
+  // post into it, so purchase_order_items carries the store item it feeds.
+  {
+    name: "tenant.erp.store_locations",
+    q: `CREATE TABLE IF NOT EXISTS store_locations (
+        id SERIAL PRIMARY KEY,
+        code TEXT NOT NULL,
+        name TEXT NOT NULL,
+        name_ar TEXT NOT NULL DEFAULT '',
+        kind TEXT NOT NULL DEFAULT 'main',
+        department TEXT NOT NULL DEFAULT '',
+        status TEXT NOT NULL DEFAULT 'active',
+        notes TEXT NOT NULL DEFAULT '',
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE UNIQUE INDEX IF NOT EXISTS uq_store_locations_code ON store_locations (code);
+      CREATE INDEX IF NOT EXISTS idx_store_locations_status ON store_locations (status);
+      CREATE INDEX IF NOT EXISTS idx_store_locations_kind ON store_locations (kind);`,
+  },
+  {
+    name: "tenant.erp.store_items",
+    q: `CREATE TABLE IF NOT EXISTS store_items (
+        id SERIAL PRIMARY KEY,
+        code TEXT NOT NULL,
+        name TEXT NOT NULL,
+        name_ar TEXT NOT NULL DEFAULT '',
+        category TEXT NOT NULL DEFAULT 'other',
+        unit TEXT NOT NULL DEFAULT 'pcs',
+        min_level NUMERIC(12,2) NOT NULL DEFAULT 0,
+        max_level NUMERIC(12,2) NOT NULL DEFAULT 0,
+        unit_cost NUMERIC(12,2) NOT NULL DEFAULT 0,
+        default_location_id INTEGER REFERENCES store_locations(id) ON DELETE SET NULL,
+        cost_center_id INTEGER REFERENCES cost_centers(id) ON DELETE SET NULL,
+        status TEXT NOT NULL DEFAULT 'active',
+        notes TEXT NOT NULL DEFAULT '',
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE UNIQUE INDEX IF NOT EXISTS uq_store_items_code ON store_items (code);
+      CREATE INDEX IF NOT EXISTS idx_store_items_status ON store_items (status);
+      CREATE INDEX IF NOT EXISTS idx_store_items_category ON store_items (category);
+      CREATE INDEX IF NOT EXISTS idx_store_items_location ON store_items (default_location_id);`,
+  },
+  {
+    name: "tenant.erp.stock_moves",
+    q: `CREATE TABLE IF NOT EXISTS stock_moves (
+        id SERIAL PRIMARY KEY,
+        move_number TEXT,
+        item_id INTEGER NOT NULL REFERENCES store_items(id) ON DELETE RESTRICT,
+        location_id INTEGER NOT NULL REFERENCES store_locations(id) ON DELETE RESTRICT,
+        kind TEXT NOT NULL,
+        quantity NUMERIC(12,2) NOT NULL,
+        unit_cost NUMERIC(12,2) NOT NULL DEFAULT 0,
+        value NUMERIC(12,2) NOT NULL DEFAULT 0,
+        balance_after NUMERIC(12,2) NOT NULL DEFAULT 0,
+        reference_type TEXT NOT NULL DEFAULT 'manual',
+        reference_id INTEGER,
+        reference_number TEXT NOT NULL DEFAULT '',
+        department TEXT NOT NULL DEFAULT '',
+        cost_center_id INTEGER REFERENCES cost_centers(id) ON DELETE SET NULL,
+        notes TEXT NOT NULL DEFAULT '',
+        moved_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        created_by_user_id INTEGER,
+        created_by_name TEXT NOT NULL DEFAULT '',
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE UNIQUE INDEX IF NOT EXISTS uq_stock_moves_number ON stock_moves (move_number);
+      CREATE INDEX IF NOT EXISTS idx_stock_moves_item ON stock_moves (item_id);
+      CREATE INDEX IF NOT EXISTS idx_stock_moves_location ON stock_moves (location_id);
+      CREATE INDEX IF NOT EXISTS idx_stock_moves_kind ON stock_moves (kind);
+      CREATE INDEX IF NOT EXISTS idx_stock_moves_moved_at ON stock_moves (moved_at);
+      CREATE INDEX IF NOT EXISTS idx_stock_moves_reference ON stock_moves (reference_type, reference_id);`,
+  },
+  {
+    // Which store item a purchase order line feeds, so a goods receipt can post
+    // into the ledger without anyone re-keying the item. Existing orders stay
+    // valid: the column is nullable and lines without it simply do not post.
+    name: "tenant.erp.purchase_order_items.store_item_id",
+    q: `ALTER TABLE purchase_order_items
+        ADD COLUMN IF NOT EXISTS store_item_id INTEGER REFERENCES store_items(id) ON DELETE SET NULL;`,
+  },
 ];

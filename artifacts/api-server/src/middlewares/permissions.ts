@@ -167,7 +167,7 @@ export const MODULE_ACTIONS: Record<PermissionModule, PermissionAction[]> = {
   activities: ["view", "create", "edit", "delete", "publish"],
   smart_locks: ["view", "create", "edit", "delete", "unlock"],
   whatsapp: ["view", "create", "edit", "export"],
-  inventory: ["view", "create", "edit", "delete", "export"],
+  inventory: ["view", "create", "edit", "delete", "export", "transfer"],
   workers: ["view", "create", "edit", "delete", "export"],
   hr_sync: ["view", "edit", "export"],
   portal_notifications: ["view", "create", "delete"],
