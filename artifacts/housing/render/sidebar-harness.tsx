@@ -23,6 +23,7 @@ import {
   AppSidebar,
   type SidebarSection,
 } from "@/components/layout/app-sidebar";
+import { StatusChip } from "@/components/ui/status-chip";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import "./harness.css";
 
@@ -218,6 +219,18 @@ function Content({ title, ar }: { title: string; ar?: string }) {
             <div className="mt-2 h-4 w-10 rounded bg-muted-foreground/20" />
           </div>
         ))}
+      </div>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <StatusChip status="approved" label={ar ? "معتمد" : "Approved"} />
+        <StatusChip
+          status="partially_received"
+          label={ar ? "استلام جزئي" : "Part received"}
+        />
+        <StatusChip
+          status="submitted"
+          label={ar ? "بانتظار الاعتماد" : "Awaiting approval"}
+        />
+        <StatusChip status="rejected" label={ar ? "مرفوض" : "Rejected"} />
       </div>
       <div className="mt-3 space-y-2 rounded-lg border p-3">
         {[1, 2, 3, 4, 5].map((n) => (
