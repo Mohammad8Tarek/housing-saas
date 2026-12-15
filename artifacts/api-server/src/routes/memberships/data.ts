@@ -1,0 +1,463 @@
+/**
+ * Memberships · import and export.
+ *
+ * The file is the module's own shape, not a generic dump: the columns are the
+ * ones the member screen shows, the headers are Arabic because the person
+ * filling the sheet works in Arabic, and a member number is the identity that
+ * decides whether a row is a new member or an update.
+ *
+ * Import is two steps by design. The first call parses and validates every row
+ * and returns a plan - how many will be created, how many updated, and every
+ * row that failed with its line number, column and reason. Nothing is written.
+ * The second call, with dryRun false, writes exactly the rows the plan listed.
+ * That is what stops a half-imported file.
+ */
+import {
+  Router,
+  type Request,
+  type Response,
+  type NextFunction,
+} from "express";
+import { withTenant, membersTable } from "@workspace/db";
+import { eq, sql } from "drizzle-orm";
+import { getTenantId } from "../../lib/request-utils.js";
+import { requirePermission } from "../../middlewares/permissions.js";
+import { logActivity } from "../../lib/activity-logger.js";
+import { actorOf } from "../procurement/shared.js";
+import {
+  csvTemplate,
+  issue,
+  missingColumns,
+  parseCsv,
+  toCsv,
+  type CsvColumn,
+  type ImportIssue,
+} from "../../lib/csv.js";
+
+const router: Router = Router();
+
+function requireProperty(req: Request, res: Response): number | null {
+  const propertyId = getTenantId(req);
+  if (!propertyId) {
+    res.status(400).json({ success: false, message: "propertyId required" });
+    return null;
+  }
+  return propertyId;
+}
+
+type MemberRow = {
+  memberNumber: string;
+  fullNameAr: string;
+  fullNameEn: string;
+  memberKind: string;
+  phone: string;
+  email: string;
+  nationalId: string;
+  companyName: string;
+  joinDate: string;
+  status: string;
+  notes: string;
+};
+
+const COLUMNS: CsvColumn<MemberRow>[] = [
+  {
+    key: "memberNumber",
+    headerAr: "رقم العضو",
+    headerEn: "Member number",
+    value: (r) => r.memberNumber,
+  },
+  {
+    key: "fullNameAr",
+    headerAr: "الاسم بالعربية",
+    headerEn: "Name (Arabic)",
+    value: (r) => r.fullNameAr,
+  },
+  {
+    key: "fullNameEn",
+    headerAr: "الاسم بالإنجليزية",
+    headerEn: "Name (English)",
+    value: (r) => r.fullNameEn,
+  },
+  {
+    key: "memberKind",
+    headerAr: "نوع العضوية",
+    headerEn: "Kind",
+    value: (r) => r.memberKind,
+  },
+  {
+    key: "phone",
+    headerAr: "الهاتف",
+    headerEn: "Phone",
+    value: (r) => r.phone,
+  },
+  {
+    key: "email",
+    headerAr: "البريد",
+    headerEn: "Email",
+    value: (r) => r.email,
+  },
+  {
+    key: "nationalId",
+    headerAr: "الرقم القومي",
+    headerEn: "National ID",
+    value: (r) => r.nationalId,
+  },
+  {
+    key: "companyName",
+    headerAr: "الشركة",
+    headerEn: "Company",
+    value: (r) => r.companyName,
+  },
+  {
+    key: "joinDate",
+    headerAr: "تاريخ الانضمام",
+    headerEn: "Join date",
+    value: (r) => r.joinDate,
+  },
+  {
+    key: "status",
+    headerAr: "الحالة",
+    headerEn: "Status",
+    value: (r) => r.status,
+  },
+  {
+    key: "notes",
+    headerAr: "ملاحظات",
+    headerEn: "Notes",
+    value: (r) => r.notes,
+  },
+];
+
+const KIND_BY_AR: Record<string, string> = {
+  فردي: "individual",
+  عائلي: "family",
+  شركات: "corporate",
+  individual: "individual",
+  family: "family",
+  corporate: "corporate",
+};
+
+const STATUS_BY_AR: Record<string, string> = {
+  نشط: "active",
+  مجمد: "frozen",
+  مجمّد: "frozen",
+  منتهي: "expired",
+  ملغي: "cancelled",
+  active: "active",
+  frozen: "frozen",
+  expired: "expired",
+  cancelled: "cancelled",
+};
+
+function isDate(value: string): boolean {
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value));
+}
+
+// ─── Export ───────────────────────────────────────────────────────────────
+
+router.get(
+  "/members/export.csv",
+  requirePermission("memberships", "export"),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+
+      const status = String(req.query.status ?? "all");
+      const search = String(req.query.search ?? "").trim();
+
+      const rows = await withTenant(propertyId, async (tenantDb) => {
+        const filters = [];
+        if (status !== "all") filters.push(eq(membersTable.status, status));
+        if (search) {
+          filters.push(
+            sql`(${membersTable.fullNameEn} ILIKE ${"%" + search + "%"} OR ${membersTable.fullNameAr} ILIKE ${"%" + search + "%"} OR ${membersTable.phone} ILIKE ${"%" + search + "%"} OR ${membersTable.memberNumber} ILIKE ${"%" + search + "%"})`,
+          );
+        }
+        return tenantDb
+          .select()
+          .from(membersTable)
+          .where(filters.length ? sql.join(filters, sql` AND `) : undefined)
+          .orderBy(membersTable.memberNumber);
+      });
+
+      const body = toCsv(
+        rows.map((m) => ({
+          memberNumber: m.memberNumber ?? "",
+          fullNameAr: m.fullNameAr,
+          fullNameEn: m.fullNameEn,
+          memberKind: m.memberKind,
+          phone: m.phone,
+          email: m.email,
+          nationalId: m.nationalId,
+          companyName: m.companyName,
+          joinDate: String(m.joinDate),
+          status: m.status,
+          notes: m.notes,
+        })),
+        COLUMNS,
+      );
+
+      res
+        .type("text/csv; charset=utf-8")
+        .attachment(`members-${new Date().toISOString().slice(0, 10)}.csv`)
+        .send(body);
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+router.get(
+  "/members/template.csv",
+  requirePermission("memberships", "view"),
+  (_req: Request, res: Response): void => {
+    const body = csvTemplate(COLUMNS, {
+      memberNumber: "",
+      fullNameAr: "محمد أحمد",
+      fullNameEn: "Mohamed Ahmed",
+      memberKind: "individual",
+      phone: "01000000000",
+      email: "member@example.com",
+      nationalId: "29001011234567",
+      companyName: "",
+      joinDate: new Date().toISOString().slice(0, 10),
+      status: "active",
+      notes: "سطر مثال — امسحه قبل الرفع",
+    });
+    res
+      .type("text/csv; charset=utf-8")
+      .attachment("members-template.csv")
+      .send(body);
+  },
+);
+
+// ─── Import ───────────────────────────────────────────────────────────────
+
+router.post(
+  "/members/import",
+  requirePermission("memberships", "create"),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+
+      const body = req.body as { csv?: string; dryRun?: boolean };
+      if (!body.csv || typeof body.csv !== "string") {
+        res.status(400).json({ success: false, message: "csv is required" });
+        return;
+      }
+      const dryRun = body.dryRun !== false;
+
+      const parsed = parseCsv(body.csv);
+      const missing = missingColumns(parsed.headers, [
+        { key: "fullNameAr", headerAr: "الاسم بالعربية" },
+        { key: "joinDate", headerAr: "تاريخ الانضمام" },
+      ]);
+      if (missing.length > 0) {
+        res.status(400).json({
+          success: false,
+          message: "missing columns",
+          data: {
+            missingColumns: missing,
+            issues: [
+              issue(
+                1,
+                missing.join(", "),
+                "The file is missing required columns.",
+                "الملف ناقص أعمدة مطلوبة.",
+              ),
+            ],
+          },
+        });
+        return;
+      }
+
+      const issues: ImportIssue[] = [];
+      const toCreate: MemberRow[] = [];
+      const toUpdate: { line: number; memberNumber: string; row: MemberRow }[] =
+        [];
+      const seenPhones = new Set<string>();
+
+      for (const { line, values } of parsed.rows) {
+        const row: MemberRow = {
+          memberNumber: values["رقم العضو"] ?? "",
+          fullNameAr: values["الاسم بالعربية"] ?? "",
+          fullNameEn: values["الاسم بالإنجليزية"] ?? "",
+          memberKind: values["نوع العضوية"] ?? "individual",
+          phone: values["الهاتف"] ?? "",
+          email: values["البريد"] ?? "",
+          nationalId: values["الرقم القومي"] ?? "",
+          companyName: values["الشركة"] ?? "",
+          joinDate: values["تاريخ الانضمام"] ?? "",
+          status: values["الحالة"] ?? "active",
+          notes: values["ملاحظات"] ?? "",
+        };
+
+        const kind = KIND_BY_AR[row.memberKind.trim()] ?? null;
+        if (!kind) {
+          issues.push(
+            issue(
+              line,
+              "نوع العضوية",
+              `Unknown kind "${row.memberKind}" - use individual, family or corporate.`,
+              `نوع العضوية "${row.memberKind}" غير معروف — استخدم فردي أو عائلي أو شركات.`,
+            ),
+          );
+        } else {
+          row.memberKind = kind;
+        }
+
+        const status = STATUS_BY_AR[row.status.trim()] ?? null;
+        if (!status) {
+          issues.push(
+            issue(
+              line,
+              "الحالة",
+              `Unknown status "${row.status}" - use active, frozen, expired or cancelled.`,
+              `الحالة "${row.status}" غير معروفة — استخدم نشط أو مجمّد أو منتهي أو ملغي.`,
+            ),
+          );
+        } else {
+          row.status = status;
+        }
+
+        if (!row.fullNameAr.trim()) {
+          issues.push(issue(line, "الاسم بالعربية", "Required.", "مطلوب."));
+        }
+        if (!isDate(row.joinDate)) {
+          issues.push(
+            issue(
+              line,
+              "تاريخ الانضمام",
+              "Use YYYY-MM-DD.",
+              "استخدم صيغة 2026-01-31.",
+            ),
+          );
+        }
+        if (row.phone) {
+          if (seenPhones.has(row.phone)) {
+            issues.push(
+              issue(
+                line,
+                "الهاتف",
+                "The same phone appears twice in the file.",
+                "نفس الهاتف مكرر في الملف.",
+              ),
+            );
+          }
+          seenPhones.add(row.phone);
+        }
+
+        if (row.memberNumber)
+          toUpdate.push({ line, memberNumber: row.memberNumber, row });
+        else toCreate.push(row);
+      }
+
+      const existing = await withTenant(propertyId, async (tenantDb) =>
+        tenantDb
+          .select({ memberNumber: membersTable.memberNumber })
+          .from(membersTable),
+      );
+      const existingNumbers = new Set(
+        existing.map((e) => e.memberNumber).filter(Boolean) as string[],
+      );
+
+      const updates = toUpdate.filter((u) =>
+        existingNumbers.has(u.memberNumber),
+      );
+      const unknownNumbers = toUpdate.filter(
+        (u) => !existingNumbers.has(u.memberNumber),
+      );
+      for (const u of unknownNumbers) {
+        issues.push(
+          issue(
+            u.line,
+            "رقم العضو",
+            `Member ${u.memberNumber} does not exist in this property.`,
+            `العضو ${u.memberNumber} غير موجود في هذا العقار.`,
+          ),
+        );
+      }
+
+      const plan = {
+        total: parsed.rows.length,
+        toCreate: toCreate.length,
+        toUpdate: updates.length,
+        issues,
+        dryRun,
+      };
+
+      if (dryRun || issues.length > 0) {
+        res.json({ success: true, data: plan });
+        return;
+      }
+
+      const result = await withTenant(propertyId, async (tenantDb) => {
+        let created = 0;
+        let updated = 0;
+
+        for (const row of toCreate) {
+          const [inserted] = await tenantDb
+            .insert(membersTable)
+            .values({
+              fullNameAr: row.fullNameAr,
+              fullNameEn: row.fullNameEn,
+              memberKind: row.memberKind,
+              phone: row.phone,
+              email: row.email,
+              nationalId: row.nationalId,
+              companyName: row.companyName,
+              joinDate: row.joinDate,
+              status: row.status,
+              notes: row.notes,
+            })
+            .returning();
+          const number = `MEM-${new Date().getFullYear()}-${String(inserted.id).padStart(4, "0")}`;
+          await tenantDb
+            .update(membersTable)
+            .set({ memberNumber: number })
+            .where(eq(membersTable.id, inserted.id));
+          created++;
+        }
+
+        for (const { memberNumber, row } of updates) {
+          await tenantDb
+            .update(membersTable)
+            .set({
+              fullNameAr: row.fullNameAr,
+              fullNameEn: row.fullNameEn,
+              memberKind: row.memberKind,
+              phone: row.phone,
+              email: row.email,
+              nationalId: row.nationalId,
+              companyName: row.companyName,
+              joinDate: row.joinDate,
+              status: row.status,
+              notes: row.notes,
+            })
+            .where(eq(membersTable.memberNumber, memberNumber));
+          updated++;
+        }
+
+        return { created, updated };
+      });
+
+      await logActivity({
+        req,
+        propertyId,
+        username: actorOf(req).name,
+        userId: actorOf(req).userId,
+        action: `Imported members from CSV: ${result.created} created, ${result.updated} updated`,
+        module: "memberships",
+        entityType: "member",
+      });
+
+      res.json({ success: true, data: { ...plan, ...result, dryRun: false } });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+export default router;
