@@ -110,6 +110,7 @@ const NAV_SECTIONS: { id: NavSectionId; labelEn: string; labelAr: string }[] = [
     labelEn: "Supply Chain",
     labelAr: "سلسلة التوريد",
   },
+  { id: "people", labelEn: "People & HR", labelAr: "الموارد البشرية" },
   { id: "club", labelEn: "Club & Members", labelAr: "النادي والعضويات" },
   { id: "fnb", labelEn: "Restaurant & POS", labelAr: "المطعم ونقاط البيع" },
   { id: "insights", labelEn: "Reports & Audit", labelAr: "التقارير والسجلات" },
@@ -122,6 +123,7 @@ type NavSectionId =
   | "accommodation"
   | "service"
   | "supply"
+  | "people"
   | "club"
   | "fnb"
   | "insights"
@@ -620,6 +622,30 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         {
           href: "/memberships/tiers",
           label: ar ? "أنواع العضوية" : "Membership Tiers",
+        },
+      ],
+    },
+    {
+      section: "people",
+      label: ar ? "الموارد البشرية" : "Human Resources",
+      icon: Users,
+      permissionModule: "hr",
+      subItems: [
+        {
+          href: "/hr",
+          label: ar ? "الموظفون" : "Employees",
+        },
+        {
+          href: "/hr/departments",
+          label: ar ? "الإدارات" : "Departments",
+        },
+        {
+          href: "/hr/attendance",
+          label: ar ? "الحضور والانصراف" : "Attendance",
+        },
+        {
+          href: "/hr/payroll",
+          label: ar ? "الرواتب" : "Payroll",
         },
       ],
     },

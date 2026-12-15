@@ -37,6 +37,11 @@ const RestaurantCheckPage = lazy(() => import("@/pages/restaurant/check"));
 const MemberDetailPage = lazy(
   () => import("@/pages/memberships/member-detail"),
 );
+const HrEmployeesPage = lazy(() => import("@/pages/hr/index"));
+const HrEmployeePage = lazy(() => import("@/pages/hr/employee-detail"));
+const HrDepartmentsPage = lazy(() => import("@/pages/hr/departments"));
+const HrAttendancePage = lazy(() => import("@/pages/hr/attendance"));
+const HrPayrollPage = lazy(() => import("@/pages/hr/payroll"));
 const CostCentersPage = lazy(() => import("@/pages/suppliers/cost-centers"));
 const PurchaseRequestsPage = lazy(() => import("@/pages/procurement/requests"));
 const PurchaseOrdersPage = lazy(() => import("@/pages/procurement/orders"));
@@ -409,6 +414,37 @@ const APP_ROUTES: AppRouteDef[] = [
     module: "restaurant",
     action: "view",
     component: RestaurantCheckPage,
+  },
+  // ERP · HR module
+  {
+    path: "/hr",
+    module: "hr",
+    action: "view",
+    component: HrEmployeesPage,
+  },
+  {
+    path: "/hr/employees/:id",
+    module: "hr",
+    action: "view",
+    component: HrEmployeePage,
+  },
+  {
+    path: "/hr/departments",
+    module: "hr",
+    action: "view",
+    component: HrDepartmentsPage,
+  },
+  {
+    path: "/hr/attendance",
+    module: "hr",
+    action: "view",
+    component: HrAttendancePage,
+  },
+  {
+    path: "/hr/payroll",
+    module: "hr",
+    action: "view",
+    component: HrPayrollPage,
   },
   // ERP · procurement module
   {
