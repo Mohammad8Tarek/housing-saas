@@ -265,7 +265,7 @@ router.patch(
 
         const [row] = await tenantDb
           .update(membershipTiersTable)
-          .set(patch)
+          .set(patch as never)
           .where(eq(membershipTiersTable.id, id))
           .returning();
         return row;
@@ -536,7 +536,7 @@ router.patch(
 
         const [row] = await tenantDb
           .update(membersTable)
-          .set(patch)
+          .set(patch as never)
           .where(eq(membersTable.id, id))
           .returning();
         return row;
@@ -786,7 +786,7 @@ router.patch(
 
         const [row] = await tenantDb
           .update(memberSubscriptionsTable)
-          .set(patch)
+          .set(patch as never)
           .where(eq(memberSubscriptionsTable.id, id))
           .returning();
 
@@ -928,7 +928,7 @@ router.patch(
 
         const [row] = await tenantDb
           .update(membershipCardsTable)
-          .set(patch)
+          .set(patch as never)
           .where(eq(membershipCardsTable.id, id))
           .returning();
         return row;
