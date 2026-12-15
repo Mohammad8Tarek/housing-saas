@@ -71,7 +71,7 @@ export default function HrDepartmentsPage() {
     <div className="space-y-6">
       <PageHeader
         title={ar ? "الإدارات" : "Departments"}
-        description={
+        subtitle={
           ar
             ? "الإدارات ومراكز التكلفة وعدد العاملين في كل إدارة."
             : "Departments, cost centres and the headcount in each one."

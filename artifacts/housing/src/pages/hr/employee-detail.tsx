@@ -183,7 +183,7 @@ export default function HrEmployeePage() {
         title={
           ar ? employee.fullNameAr : employee.fullNameEn || employee.fullNameAr
         }
-        description={[
+        subtitle={[
           employee.code,
           detail.department
             ? ar

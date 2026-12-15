@@ -117,7 +117,7 @@ export default function HrPayrollPage() {
     <div className="space-y-6">
       <PageHeader
         title={ar ? "الرواتب" : "Payroll"}
-        description={
+        subtitle={
           ar
             ? "كشف شهري من سطور الموظفين، لا يُعتمد إلا إذا طابق إجماليه."
             : "A monthly run built from employee lines, approved only when it balances."
@@ -149,7 +149,6 @@ export default function HrPayrollPage() {
         isEmpty={runs.length === 0}
         empty={
           <EmptyState
-            icon={Wallet}
             title={ar ? "لا توجد كشوف رواتب" : "No payroll runs yet"}
             description={
               ar

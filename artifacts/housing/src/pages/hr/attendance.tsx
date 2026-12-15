@@ -112,7 +112,7 @@ export default function HrAttendancePage() {
     <div className="space-y-6">
       <PageHeader
         title={ar ? "الحضور والانصراف" : "Attendance"}
-        description={
+        subtitle={
           ar
             ? "سجّل حضور اليوم لكل الموظفين مرة واحدة."
             : "Mark the whole staff for one day, then save once."
@@ -144,7 +144,6 @@ export default function HrAttendancePage() {
         isEmpty={rows.length === 0}
         empty={
           <EmptyState
-            icon={CalendarCheck}
             title={ar ? "لا يوجد موظفون نشطون" : "No active employees"}
             description={
               ar

@@ -256,7 +256,7 @@ export default function HrEmployeesPage() {
     <div className="space-y-6">
       <PageHeader
         title={ar ? "الموارد البشرية" : "Human Resources"}
-        description={
+        subtitle={
           ar
             ? "الإدارات والموظفون والعقود والإجازات والحضور والرواتب."
             : "Departments, employees, contracts, leave, attendance and payroll."
@@ -288,6 +288,17 @@ export default function HrEmployeesPage() {
           </div>
         }
       />
+
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {kpis.map((kpi) => (
+          <KpiCard
+            key={kpi.label}
+            label={kpi.label}
+            value={String(kpi.value)}
+            icon={kpi.icon}
+          />
+        ))}
+      </div>
 
       <TableShell
         toolbar={
@@ -350,7 +361,6 @@ export default function HrEmployeesPage() {
         isEmpty={employees.length === 0}
         empty={
           <EmptyState
-            icon={Users}
             title={ar ? "لا يوجد موظفون بعد" : "No employees yet"}
             description={
               ar
