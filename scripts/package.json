@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "demo:seed": "tsx ../../artifacts/api-server/src/scripts/demo-seed.ts --demo",
+    "demo:clean": "tsx ../../artifacts/api-server/src/scripts/demo-seed.ts --clean"
   },
   "devDependencies": {
     "@types/node": "catalog:",
