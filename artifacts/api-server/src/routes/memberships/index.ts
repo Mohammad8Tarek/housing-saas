@@ -1,0 +1,960 @@
+/**
+ * Memberships module — the hotel's own club.
+ *
+ * Mounted at /api/memberships and property-scoped like the rest of the ERP: the
+ * request carries the property id and every query runs inside withTenant(), so
+ * tiers, members, subscriptions and cards live in that property's own schema.
+ *
+ * The chain the screens follow, and the reason each record is reachable from
+ * the other rather than living on its own page:
+ *   tier -> member (+ family) -> subscription -> card
+ * A subscription is what a member actually holds, so renewals chain through
+ * renewed_from_id, a freeze stores both dates and extends the end date when it
+ * is lifted, and a card is issued against a subscription rather than against
+ * the person.
+ */
+import {
+  Router,
+  type Request,
+  type Response,
+  type NextFunction,
+} from "express";
+import {
+  withTenant,
+  membershipTiersTable,
+  membersTable,
+  memberFamilyTable,
+  memberSubscriptionsTable,
+  membershipCardsTable,
+} from "@workspace/db";
+import { and, count, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
+import { getTenantId } from "../../lib/request-utils.js";
+import { requirePermission } from "../../middlewares/permissions.js";
+import { logActivity } from "../../lib/activity-logger.js";
+import { actorOf } from "../procurement/shared.js";
+
+const router: Router = Router();
+
+function requireProperty(req: Request, res: Response): number | null {
+  const propertyId = getTenantId(req);
+  if (!propertyId) {
+    res.status(400).json({ success: false, message: "propertyId required" });
+    return null;
+  }
+  return propertyId;
+}
+
+const today = () => new Date().toISOString().slice(0, 10);
+
+function addPeriod(start: string, period: string): string {
+  const d = new Date(`${start}T00:00:00Z`);
+  const months =
+    period === "monthly"
+      ? 1
+      : period === "quarterly"
+        ? 3
+        : period === "semi_annual"
+          ? 6
+          : 12;
+  d.setUTCMonth(d.getUTCMonth() + months);
+  return d.toISOString().slice(0, 10);
+}
+
+function addDays(start: string, days: number): string {
+  const d = new Date(`${start}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
+// ─── Summary ──────────────────────────────────────────────────────────────
+
+router.get(
+  "/summary",
+  requirePermission("memberships", "view"),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+
+      const data = await withTenant(propertyId, async (tenantDb) => {
+        const [members] = await tenantDb
+          .select({
+            active:
+              sql<number>`count(*) filter (where ${membersTable.status} = 'active')`.mapWith(
+                Number,
+              ),
+            frozen:
+              sql<number>`count(*) filter (where ${membersTable.status} = 'frozen')`.mapWith(
+                Number,
+              ),
+            total: count(),
+          })
+          .from(membersTable);
+
+        const [subs] = await tenantDb
+          .select({
+            active:
+              sql<number>`count(*) filter (where ${memberSubscriptionsTable.status} = 'active')`.mapWith(
+                Number,
+              ),
+            expiringSoon:
+              sql<number>`count(*) filter (where ${memberSubscriptionsTable.status} = 'active' and ${memberSubscriptionsTable.endDate} <= (current_date + interval '30 days'))`.mapWith(
+                Number,
+              ),
+            collected:
+              sql<number>`coalesce(sum(${memberSubscriptionsTable.paidAmount}), 0)`.mapWith(
+                Number,
+              ),
+            billed:
+              sql<number>`coalesce(sum(${memberSubscriptionsTable.price}), 0)`.mapWith(
+                Number,
+              ),
+          })
+          .from(memberSubscriptionsTable);
+
+        const [cards] = await tenantDb
+          .select({
+            active:
+              sql<number>`count(*) filter (where ${membershipCardsTable.status} = 'active')`.mapWith(
+                Number,
+              ),
+            blocked:
+              sql<number>`count(*) filter (where ${membershipCardsTable.status} <> 'active')`.mapWith(
+                Number,
+              ),
+          })
+          .from(membershipCardsTable);
+
+        const [tiers] = await tenantDb
+          .select({
+            active:
+              sql<number>`count(*) filter (where ${membershipTiersTable.isActive})`.mapWith(
+                Number,
+              ),
+          })
+          .from(membershipTiersTable);
+
+        return { members, subscriptions: subs, cards, tiers };
+      });
+
+      res.json({ success: true, data });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+// ─── Tiers ────────────────────────────────────────────────────────────────
+
+router.get(
+  "/tiers",
+  requirePermission("memberships", "view"),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+
+      const rows = await withTenant(propertyId, async (tenantDb) =>
+        tenantDb
+          .select()
+          .from(membershipTiersTable)
+          .orderBy(membershipTiersTable.sortOrder, membershipTiersTable.code),
+      );
+
+      res.json({ success: true, data: rows });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+router.post(
+  "/tiers",
+  requirePermission("memberships", "create"),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+
+      const body = req.body as Record<string, unknown>;
+      if (!body.code || !body.nameAr || !body.nameEn) {
+        res.status(400).json({
+          success: false,
+          message: "code, nameAr and nameEn are required",
+        });
+        return;
+      }
+
+      const created = await withTenant(propertyId, async (tenantDb) => {
+        const [row] = await tenantDb
+          .insert(membershipTiersTable)
+          .values({
+            code: String(body.code),
+            nameAr: String(body.nameAr),
+            nameEn: String(body.nameEn),
+            descriptionAr: String(body.descriptionAr ?? ""),
+            descriptionEn: String(body.descriptionEn ?? ""),
+            kind: String(body.kind ?? "individual"),
+            price: String(body.price ?? "0"),
+            billingPeriod: String(body.billingPeriod ?? "annual"),
+            maxFamilyMembers: Number(body.maxFamilyMembers ?? 0),
+            includesActivities: Boolean(body.includesActivities ?? false),
+            discountPercent: String(body.discountPercent ?? "0"),
+            freezeDaysPerYear: Number(body.freezeDaysPerYear ?? 0),
+            isActive:
+              body.isActive === undefined ? true : Boolean(body.isActive),
+            sortOrder: Number(body.sortOrder ?? 0),
+          })
+          .returning();
+        return row;
+      });
+
+      await logActivity({
+        req,
+        propertyId,
+        username: actorOf(req).name,
+        userId: actorOf(req).userId,
+        action: `Created membership tier ${created.code}`,
+        module: "memberships",
+        entityType: "membership_tier",
+        entityId: created.id,
+      });
+
+      res.status(201).json({ success: true, data: created });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+router.patch(
+  "/tiers/:id",
+  requirePermission("memberships", "edit"),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+
+      const id = Number(req.params.id);
+      const body = req.body as Record<string, unknown>;
+
+      const updated = await withTenant(propertyId, async (tenantDb) => {
+        const patch: Record<string, unknown> = {};
+        if (body.nameAr !== undefined) patch.nameAr = String(body.nameAr);
+        if (body.nameEn !== undefined) patch.nameEn = String(body.nameEn);
+        if (body.descriptionAr !== undefined)
+          patch.descriptionAr = String(body.descriptionAr);
+        if (body.descriptionEn !== undefined)
+          patch.descriptionEn = String(body.descriptionEn);
+        if (body.kind !== undefined) patch.kind = String(body.kind);
+        if (body.price !== undefined) patch.price = String(body.price);
+        if (body.billingPeriod !== undefined)
+          patch.billingPeriod = String(body.billingPeriod);
+        if (body.maxFamilyMembers !== undefined)
+          patch.maxFamilyMembers = Number(body.maxFamilyMembers);
+        if (body.includesActivities !== undefined)
+          patch.includesActivities = Boolean(body.includesActivities);
+        if (body.discountPercent !== undefined)
+          patch.discountPercent = String(body.discountPercent);
+        if (body.freezeDaysPerYear !== undefined)
+          patch.freezeDaysPerYear = Number(body.freezeDaysPerYear);
+        if (body.isActive !== undefined)
+          patch.isActive = Boolean(body.isActive);
+        if (body.sortOrder !== undefined)
+          patch.sortOrder = Number(body.sortOrder);
+
+        const [row] = await tenantDb
+          .update(membershipTiersTable)
+          .set(patch as never)
+          .where(eq(membershipTiersTable.id, id))
+          .returning();
+        return row;
+      });
+
+      if (!updated) {
+        res.status(404).json({ success: false, message: "tier not found" });
+        return;
+      }
+
+      await logActivity({
+        req,
+        propertyId,
+        username: actorOf(req).name,
+        userId: actorOf(req).userId,
+        action: `Updated membership tier ${updated.code}`,
+        module: "memberships",
+        entityType: "membership_tier",
+        entityId: updated.id,
+      });
+
+      res.json({ success: true, data: updated });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+// ─── Members ──────────────────────────────────────────────────────────────
+
+router.get(
+  "/members",
+  requirePermission("memberships", "view"),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+
+      const search = String(req.query.search ?? "").trim();
+      const status = String(req.query.status ?? "all");
+      const limit = Math.min(Number(req.query.limit ?? 200), 500);
+
+      const filters: SQL[] = [];
+      if (status !== "all") filters.push(eq(membersTable.status, status));
+      if (search) {
+        const like = `%${search}%`;
+        filters.push(
+          or(
+            ilike(membersTable.fullNameEn, like),
+            ilike(membersTable.fullNameAr, like),
+            ilike(membersTable.phone, like),
+            ilike(membersTable.memberNumber, like),
+          ) as SQL,
+        );
+      }
+
+      const rows = await withTenant(propertyId, async (tenantDb) => {
+        const members = await tenantDb
+          .select()
+          .from(membersTable)
+          .where(filters.length ? and(...filters) : undefined)
+          .orderBy(desc(membersTable.createdAt))
+          .limit(limit);
+
+        // the newest subscription per member, so the list can show the tier and
+        // the expiry without a second screen
+        const subs = await tenantDb
+          .select({
+            memberId: memberSubscriptionsTable.memberId,
+            id: memberSubscriptionsTable.id,
+            status: memberSubscriptionsTable.status,
+            endDate: memberSubscriptionsTable.endDate,
+            price: memberSubscriptionsTable.price,
+            paidAmount: memberSubscriptionsTable.paidAmount,
+            tierId: memberSubscriptionsTable.tierId,
+            tierNameEn: membershipTiersTable.nameEn,
+            tierNameAr: membershipTiersTable.nameAr,
+          })
+          .from(memberSubscriptionsTable)
+          .innerJoin(
+            membershipTiersTable,
+            eq(membershipTiersTable.id, memberSubscriptionsTable.tierId),
+          )
+          .orderBy(desc(memberSubscriptionsTable.startDate));
+
+        const latest = new Map<number, (typeof subs)[number]>();
+        for (const s of subs)
+          if (!latest.has(s.memberId)) latest.set(s.memberId, s);
+
+        return members.map((m) => ({
+          ...m,
+          subscription: latest.get(m.id) ?? null,
+        }));
+      });
+
+      res.json({
+        success: true,
+        data: rows,
+        pagination: { total: rows.length },
+      });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+router.post(
+  "/members",
+  requirePermission("memberships", "create"),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+
+      const body = req.body as Record<string, unknown>;
+      if (!body.fullNameAr) {
+        res
+          .status(400)
+          .json({ success: false, message: "fullNameAr is required" });
+        return;
+      }
+
+      const created = await withTenant(propertyId, async (tenantDb) => {
+        const [row] = await tenantDb
+          .insert(membersTable)
+          .values({
+            fullNameAr: String(body.fullNameAr),
+            fullNameEn: String(body.fullNameEn ?? ""),
+            memberKind: String(body.memberKind ?? "individual"),
+            phone: String(body.phone ?? ""),
+            email: String(body.email ?? ""),
+            nationalId: String(body.nationalId ?? ""),
+            address: String(body.address ?? ""),
+            companyName: String(body.companyName ?? ""),
+            joinDate: String(body.joinDate ?? today()),
+            status: String(body.status ?? "active"),
+            photoUrl: String(body.photoUrl ?? ""),
+            notes: String(body.notes ?? ""),
+          })
+          .returning();
+
+        const number = `MEM-${new Date().getFullYear()}-${String(row.id).padStart(4, "0")}`;
+        const [numbered] = await tenantDb
+          .update(membersTable)
+          .set({ memberNumber: number })
+          .where(eq(membersTable.id, row.id))
+          .returning();
+        return numbered;
+      });
+
+      await logActivity({
+        req,
+        propertyId,
+        username: actorOf(req).name,
+        userId: actorOf(req).userId,
+        action: `Created member ${created.memberNumber}`,
+        module: "memberships",
+        entityType: "member",
+        entityId: created.id,
+      });
+
+      res.status(201).json({ success: true, data: created });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+router.get(
+  "/members/:id",
+  requirePermission("memberships", "view"),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+
+      const id = Number(req.params.id);
+
+      const data = await withTenant(propertyId, async (tenantDb) => {
+        const [member] = await tenantDb
+          .select()
+          .from(membersTable)
+          .where(eq(membersTable.id, id));
+        if (!member) return null;
+
+        const family = await tenantDb
+          .select()
+          .from(memberFamilyTable)
+          .where(eq(memberFamilyTable.memberId, id))
+          .orderBy(memberFamilyTable.id);
+
+        const subscriptions = await tenantDb
+          .select({
+            id: memberSubscriptionsTable.id,
+            subscriptionNumber: memberSubscriptionsTable.subscriptionNumber,
+            tierId: memberSubscriptionsTable.tierId,
+            tierNameEn: membershipTiersTable.nameEn,
+            tierNameAr: membershipTiersTable.nameAr,
+            startDate: memberSubscriptionsTable.startDate,
+            endDate: memberSubscriptionsTable.endDate,
+            price: memberSubscriptionsTable.price,
+            paidAmount: memberSubscriptionsTable.paidAmount,
+            status: memberSubscriptionsTable.status,
+            freezeStart: memberSubscriptionsTable.freezeStart,
+            freezeEnd: memberSubscriptionsTable.freezeEnd,
+            freezeReason: memberSubscriptionsTable.freezeReason,
+            frozenDaysUsed: memberSubscriptionsTable.frozenDaysUsed,
+            renewedFromId: memberSubscriptionsTable.renewedFromId,
+            createdAt: memberSubscriptionsTable.createdAt,
+          })
+          .from(memberSubscriptionsTable)
+          .innerJoin(
+            membershipTiersTable,
+            eq(membershipTiersTable.id, memberSubscriptionsTable.tierId),
+          )
+          .where(eq(memberSubscriptionsTable.memberId, id))
+          .orderBy(desc(memberSubscriptionsTable.startDate));
+
+        const cards = await tenantDb
+          .select()
+          .from(membershipCardsTable)
+          .where(eq(membershipCardsTable.memberId, id))
+          .orderBy(desc(membershipCardsTable.issuedAt));
+
+        return { member, family, subscriptions, cards };
+      });
+
+      if (!data) {
+        res.status(404).json({ success: false, message: "member not found" });
+        return;
+      }
+
+      res.json({ success: true, data });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+router.patch(
+  "/members/:id",
+  requirePermission("memberships", "edit"),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+
+      const id = Number(req.params.id);
+      const body = req.body as Record<string, unknown>;
+
+      const updated = await withTenant(propertyId, async (tenantDb) => {
+        const patch: Record<string, unknown> = {};
+        if (body.fullNameAr !== undefined)
+          patch.fullNameAr = String(body.fullNameAr);
+        if (body.fullNameEn !== undefined)
+          patch.fullNameEn = String(body.fullNameEn);
+        if (body.memberKind !== undefined)
+          patch.memberKind = String(body.memberKind);
+        if (body.phone !== undefined) patch.phone = String(body.phone);
+        if (body.email !== undefined) patch.email = String(body.email);
+        if (body.nationalId !== undefined)
+          patch.nationalId = String(body.nationalId);
+        if (body.address !== undefined) patch.address = String(body.address);
+        if (body.companyName !== undefined)
+          patch.companyName = String(body.companyName);
+        if (body.status !== undefined) patch.status = String(body.status);
+        if (body.notes !== undefined) patch.notes = String(body.notes);
+
+        const [row] = await tenantDb
+          .update(membersTable)
+          .set(patch as never)
+          .where(eq(membersTable.id, id))
+          .returning();
+        return row;
+      });
+
+      if (!updated) {
+        res.status(404).json({ success: false, message: "member not found" });
+        return;
+      }
+
+      await logActivity({
+        req,
+        propertyId,
+        username: actorOf(req).name,
+        userId: actorOf(req).userId,
+        action: `Updated member ${updated.memberNumber}`,
+        module: "memberships",
+        entityType: "member",
+        entityId: updated.id,
+      });
+
+      res.json({ success: true, data: updated });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+// ─── Family members ───────────────────────────────────────────────────────
+
+router.post(
+  "/members/:id/family",
+  requirePermission("memberships", "edit"),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+
+      const memberId = Number(req.params.id);
+      const body = req.body as Record<string, unknown>;
+      if (!body.fullNameAr) {
+        res
+          .status(400)
+          .json({ success: false, message: "fullNameAr is required" });
+        return;
+      }
+
+      const created = await withTenant(propertyId, async (tenantDb) => {
+        const [row] = await tenantDb
+          .insert(memberFamilyTable)
+          .values({
+            memberId,
+            fullNameAr: String(body.fullNameAr),
+            fullNameEn: String(body.fullNameEn ?? ""),
+            relation: String(body.relation ?? "other"),
+            birthDate: body.birthDate ? String(body.birthDate) : null,
+            nationalId: String(body.nationalId ?? ""),
+            isActive:
+              body.isActive === undefined ? true : Boolean(body.isActive),
+          })
+          .returning();
+        return row;
+      });
+
+      await logActivity({
+        req,
+        propertyId,
+        username: actorOf(req).name,
+        userId: actorOf(req).userId,
+        action: `Added family member to member #${memberId}`,
+        module: "memberships",
+        entityType: "member_family",
+        entityId: created.id,
+      });
+
+      res.status(201).json({ success: true, data: created });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+router.delete(
+  "/members/:id/family/:familyId",
+  requirePermission("memberships", "delete"),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+
+      const familyId = Number(req.params.familyId);
+      await withTenant(propertyId, async (tenantDb) => {
+        await tenantDb
+          .delete(memberFamilyTable)
+          .where(eq(memberFamilyTable.id, familyId));
+      });
+
+      res.json({ success: true });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+// ─── Subscriptions ────────────────────────────────────────────────────────
+
+router.post(
+  "/members/:id/subscriptions",
+  requirePermission("memberships", "create"),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+
+      const memberId = Number(req.params.id);
+      const body = req.body as Record<string, unknown>;
+      const tierId = Number(body.tierId);
+      if (!tierId) {
+        res.status(400).json({ success: false, message: "tierId is required" });
+        return;
+      }
+
+      const created = await withTenant(propertyId, async (tenantDb) => {
+        const [tier] = await tenantDb
+          .select()
+          .from(membershipTiersTable)
+          .where(eq(membershipTiersTable.id, tierId));
+        if (!tier) return null;
+
+        const startDate = String(body.startDate ?? today());
+        const endDate = body.endDate
+          ? String(body.endDate)
+          : addPeriod(startDate, tier.billingPeriod);
+
+        const [row] = await tenantDb
+          .insert(memberSubscriptionsTable)
+          .values({
+            memberId,
+            tierId,
+            startDate,
+            endDate,
+            price: String(body.price ?? tier.price),
+            paidAmount: String(body.paidAmount ?? "0"),
+            status: "active",
+            renewedFromId: body.renewedFromId
+              ? Number(body.renewedFromId)
+              : null,
+            notes: String(body.notes ?? ""),
+          })
+          .returning();
+
+        const number = `SUB-${new Date().getFullYear()}-${String(row.id).padStart(4, "0")}`;
+        const [numbered] = await tenantDb
+          .update(memberSubscriptionsTable)
+          .set({ subscriptionNumber: number })
+          .where(eq(memberSubscriptionsTable.id, row.id))
+          .returning();
+
+        await tenantDb
+          .update(membersTable)
+          .set({ status: "active" })
+          .where(eq(membersTable.id, memberId));
+
+        return numbered;
+      });
+
+      if (!created) {
+        res.status(404).json({ success: false, message: "tier not found" });
+        return;
+      }
+
+      await logActivity({
+        req,
+        propertyId,
+        username: actorOf(req).name,
+        userId: actorOf(req).userId,
+        action: `Started subscription ${created.subscriptionNumber}`,
+        module: "memberships",
+        entityType: "member_subscription",
+        entityId: created.id,
+      });
+
+      res.status(201).json({ success: true, data: created });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+router.patch(
+  "/subscriptions/:id",
+  requirePermission("memberships", "edit"),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+
+      const id = Number(req.params.id);
+      const body = req.body as Record<string, unknown>;
+      const action = String(body.action ?? "");
+
+      const updated = await withTenant(propertyId, async (tenantDb) => {
+        const [current] = await tenantDb
+          .select()
+          .from(memberSubscriptionsTable)
+          .where(eq(memberSubscriptionsTable.id, id));
+        if (!current) return null;
+
+        const patch: Record<string, unknown> = {};
+
+        if (action === "freeze") {
+          const start = String(body.freezeStart ?? today());
+          patch.status = "frozen";
+          patch.freezeStart = start;
+          patch.freezeEnd = body.freezeEnd ? String(body.freezeEnd) : null;
+          patch.freezeReason = String(body.freezeReason ?? "");
+          patch.frozenDaysUsed = current.frozenDaysUsed;
+        } else if (action === "resume") {
+          // the frozen days are added back onto the end date, which is why the
+          // freeze stores its own start rather than only flipping a status
+          const start = current.freezeStart ?? today();
+          const end = String(body.freezeEnd ?? today());
+          const days = Math.max(
+            0,
+            Math.round(
+              (new Date(`${end}T00:00:00Z`).getTime() -
+                new Date(`${start}T00:00:00Z`).getTime()) /
+                86_400_000,
+            ),
+          );
+          patch.status = "active";
+          patch.freezeEnd = end;
+          patch.frozenDaysUsed = current.frozenDaysUsed + days;
+          patch.endDate = addDays(String(current.endDate), days);
+        } else if (action === "cancel") {
+          patch.status = "cancelled";
+        } else if (body.status !== undefined) {
+          patch.status = String(body.status);
+        }
+
+        if (body.paidAmount !== undefined)
+          patch.paidAmount = String(body.paidAmount);
+        if (body.price !== undefined) patch.price = String(body.price);
+        if (body.endDate !== undefined && action !== "resume")
+          patch.endDate = String(body.endDate);
+        if (body.notes !== undefined) patch.notes = String(body.notes);
+
+        const [row] = await tenantDb
+          .update(memberSubscriptionsTable)
+          .set(patch as never)
+          .where(eq(memberSubscriptionsTable.id, id))
+          .returning();
+
+        if (row) {
+          const memberStatus =
+            row.status === "frozen"
+              ? "frozen"
+              : row.status === "cancelled"
+                ? "cancelled"
+                : "active";
+          await tenantDb
+            .update(membersTable)
+            .set({ status: memberStatus })
+            .where(eq(membersTable.id, row.memberId));
+        }
+
+        return row;
+      });
+
+      if (!updated) {
+        res
+          .status(404)
+          .json({ success: false, message: "subscription not found" });
+        return;
+      }
+
+      await logActivity({
+        req,
+        propertyId,
+        username: actorOf(req).name,
+        userId: actorOf(req).userId,
+        action: `${action || "Updated"} subscription ${updated.subscriptionNumber}`,
+        module: "memberships",
+        entityType: "member_subscription",
+        entityId: updated.id,
+      });
+
+      res.json({ success: true, data: updated });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+// ─── Cards ────────────────────────────────────────────────────────────────
+
+router.post(
+  "/members/:id/cards",
+  requirePermission("memberships", "create"),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+
+      const memberId = Number(req.params.id);
+      const body = req.body as Record<string, unknown>;
+
+      const created = await withTenant(propertyId, async (tenantDb) => {
+        const [member] = await tenantDb
+          .select()
+          .from(membersTable)
+          .where(eq(membersTable.id, memberId));
+        if (!member) return null;
+
+        const [activeSub] = await tenantDb
+          .select()
+          .from(memberSubscriptionsTable)
+          .where(
+            and(
+              eq(memberSubscriptionsTable.memberId, memberId),
+              eq(memberSubscriptionsTable.status, "active"),
+            ),
+          )
+          .orderBy(desc(memberSubscriptionsTable.startDate));
+
+        const issuedAt = String(body.issuedAt ?? today());
+        const expiresAt = String(
+          body.expiresAt ?? activeSub?.endDate ?? addDays(issuedAt, 365),
+        );
+
+        const [row] = await tenantDb
+          .insert(membershipCardsTable)
+          .values({
+            cardNumber: String(
+              body.cardNumber ??
+                `C-${memberId}-${Date.now().toString().slice(-6)}`,
+            ),
+            memberId,
+            subscriptionId: activeSub?.id ?? null,
+            issuedAt,
+            expiresAt,
+            status: "active",
+            notes: String(body.notes ?? ""),
+          })
+          .returning();
+        return row;
+      });
+
+      if (!created) {
+        res.status(404).json({ success: false, message: "member not found" });
+        return;
+      }
+
+      await logActivity({
+        req,
+        propertyId,
+        username: actorOf(req).name,
+        userId: actorOf(req).userId,
+        action: `Issued card ${created.cardNumber}`,
+        module: "memberships",
+        entityType: "membership_card",
+        entityId: created.id,
+      });
+
+      res.status(201).json({ success: true, data: created });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+router.patch(
+  "/cards/:id",
+  requirePermission("memberships", "edit"),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+
+      const id = Number(req.params.id);
+      const body = req.body as Record<string, unknown>;
+
+      const updated = await withTenant(propertyId, async (tenantDb) => {
+        const patch: Record<string, unknown> = {};
+        if (body.status !== undefined) patch.status = String(body.status);
+        if (body.notes !== undefined) patch.notes = String(body.notes);
+        if (body.expiresAt !== undefined)
+          patch.expiresAt = String(body.expiresAt);
+
+        const [row] = await tenantDb
+          .update(membershipCardsTable)
+          .set(patch as never)
+          .where(eq(membershipCardsTable.id, id))
+          .returning();
+        return row;
+      });
+
+      if (!updated) {
+        res.status(404).json({ success: false, message: "card not found" });
+        return;
+      }
+
+      await logActivity({
+        req,
+        propertyId,
+        username: actorOf(req).name,
+        userId: actorOf(req).userId,
+        action: `Updated card ${updated.cardNumber}`,
+        module: "memberships",
+        entityType: "membership_card",
+        entityId: updated.id,
+      });
+
+      res.json({ success: true, data: updated });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+export default router;

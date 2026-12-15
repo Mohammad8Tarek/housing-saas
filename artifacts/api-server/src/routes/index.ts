@@ -51,6 +51,7 @@ import gateRouter from "./gate.js";
 import licensingRouter from "./licensing.js";
 import suppliersRouter from "./suppliers/index.js";
 import procurementRouter from "./procurement/index.js";
+import membershipsRouter from "./memberships/index.js";
 import inventoryRouter from "./inventory/index.js";
 import bridgeCredentialsRouter from "./bridge-credentials.js";
 import frontOfficeRouter from "./front-office.js";
@@ -172,6 +173,8 @@ router.use(licensingRouter);
 // ERP modules: the supplier master first, then procurement on top of it.
 router.use("/suppliers", suppliersRouter);
 router.use("/procurement", procurementRouter);
+// The club: tiers, members, subscriptions and cards, on the same property scope.
+router.use("/memberships", membershipsRouter);
 // The hotel store: item master, stores and the stock ledger a receipt posts into.
 router.use("/inventory", inventoryRouter);
 router.use(bridgeCredentialsRouter);

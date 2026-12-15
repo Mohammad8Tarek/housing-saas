@@ -27,6 +27,11 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 const Properties = lazy(() => import("@/pages/properties"));
 const Licenses = lazy(() => import("@/pages/licenses"));
 const SuppliersPage = lazy(() => import("@/pages/suppliers/index"));
+const MembersPage = lazy(() => import("@/pages/memberships/index"));
+const MembershipTiersPage = lazy(() => import("@/pages/memberships/tiers"));
+const MemberDetailPage = lazy(
+  () => import("@/pages/memberships/member-detail"),
+);
 const CostCentersPage = lazy(() => import("@/pages/suppliers/cost-centers"));
 const PurchaseRequestsPage = lazy(() => import("@/pages/procurement/requests"));
 const PurchaseOrdersPage = lazy(() => import("@/pages/procurement/orders"));
@@ -352,6 +357,24 @@ const APP_ROUTES: AppRouteDef[] = [
     component: CostCentersPage,
   },
   { path: "/suppliers", module: "suppliers", component: SuppliersPage },
+  {
+    path: "/memberships",
+    module: "memberships",
+    action: "view",
+    component: MembersPage,
+  },
+  {
+    path: "/memberships/tiers",
+    module: "memberships",
+    action: "view",
+    component: MembershipTiersPage,
+  },
+  {
+    path: "/memberships/:id",
+    module: "memberships",
+    action: "view",
+    component: MemberDetailPage,
+  },
   // ERP · procurement module
   {
     path: "/procurement/requests",

@@ -44,6 +44,7 @@ export * from "./room_moves";
 
 export * from "./suppliers";
 export * from "./procurement";
+export * from "./memberships";
 export * from "./inventory";
 
 export * from "./app-config";
