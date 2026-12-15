@@ -177,6 +177,10 @@ router.use("/suppliers", suppliersRouter);
 router.use("/procurement", procurementRouter);
 // The club: tiers, members, subscriptions and cards, on the same property scope.
 router.use("/memberships", membershipsRouter);
+// The club: classes, courts and coaching on the same property scope.
+router.use("/sports", sportsRouter);
+// The restaurant: outlets, menus, tables and the POS.
+router.use("/restaurant", restaurantRouter);
 // The hotel store: item master, stores and the stock ledger a receipt posts into.
 router.use("/inventory", inventoryRouter);
 router.use(bridgeCredentialsRouter);
