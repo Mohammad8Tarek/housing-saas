@@ -292,7 +292,6 @@ function Harness() {
               activePath="/procurement/requests"
               user={user}
               collapsed
-              onToggleCollapsed={() => setCollapsed(!collapsed)}
               onSelect={() => {}}
             />
           </Panel>
@@ -306,6 +305,7 @@ function Harness() {
               activePath="/inventory/moves"
               user={{ name: "محمد طارق", role: "المدير العام", initial: "م ت" }}
               rtl
+              onOpenSearch={() => {}}
               onSelect={() => {}}
             />
             <Content title="سجل حركة المخزن" ar />

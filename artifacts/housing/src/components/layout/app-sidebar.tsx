@@ -26,6 +26,7 @@ import {
   ChevronLeft,
   ChevronRight,
   PanelLeft,
+  Search,
 } from "lucide-react";
 import {
   Tooltip,
@@ -373,6 +374,27 @@ export function AppSidebar({
           <PanelLeft className="h-4 w-4" />
         </button>
       </div>
+
+      {/* Rail: the search row becomes one icon so the hint survives collapsing */}
+      {collapsed && onOpenSearch && (
+        <div className="px-2 pb-1 pt-1">
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                type="button"
+                onClick={onOpenSearch}
+                aria-label="Search"
+                className={`grid w-full place-items-center rounded-lg border py-1.5 text-white/50 hover:bg-white/[0.07] hover:text-white/80 ${style.search}`}
+              >
+                <Search className="h-4 w-4" />
+              </button>
+            </TooltipTrigger>
+            <TooltipContent side={rtl ? "left" : "right"}>
+              Search · Ctrl K
+            </TooltipContent>
+          </Tooltip>
+        </div>
+      )}
 
       {/* Search hint */}
       {!collapsed && onOpenSearch && (
