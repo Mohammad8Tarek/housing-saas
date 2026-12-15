@@ -2265,4 +2265,145 @@ We wish you a safe trip and a pleasant stay! ✨';`,
       CREATE INDEX IF NOT EXISTS idx_restaurant_check_items_check ON restaurant_check_items (check_id);
       CREATE INDEX IF NOT EXISTS idx_restaurant_check_items_item ON restaurant_check_items (menu_item_id);`,
   },
+  {
+    // Human resources: the employment record behind a person, separate from the
+    // maintenance roster in `workers`. Departments hold the cost centre, an
+    // employee carries the salary the payroll run reads, a contract is what was
+    // signed, leave is what was asked for and decided, attendance is the day,
+    // and a payroll run keeps its own totals so it can refuse to post a month
+    // whose lines do not add up.
+    name: "tenant.hr.core",
+    q: `
+      CREATE TABLE IF NOT EXISTS hr_departments (
+        id SERIAL PRIMARY KEY,
+        code TEXT NOT NULL,
+        name_ar TEXT NOT NULL,
+        name_en TEXT NOT NULL DEFAULT '',
+        cost_center TEXT NOT NULL DEFAULT '',
+        manager_employee_id INTEGER,
+        description_ar TEXT NOT NULL DEFAULT '',
+        description_en TEXT NOT NULL DEFAULT '',
+        is_active BOOLEAN NOT NULL DEFAULT TRUE,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE UNIQUE INDEX IF NOT EXISTS uq_hr_departments_code ON hr_departments (code);
+      CREATE INDEX IF NOT EXISTS idx_hr_departments_active ON hr_departments (is_active);
+
+      CREATE TABLE IF NOT EXISTS hr_employees (
+        id SERIAL PRIMARY KEY,
+        code TEXT NOT NULL,
+        full_name_ar TEXT NOT NULL,
+        full_name_en TEXT NOT NULL DEFAULT '',
+        national_id TEXT NOT NULL DEFAULT '',
+        phone TEXT NOT NULL DEFAULT '',
+        email TEXT NOT NULL DEFAULT '',
+        address TEXT NOT NULL DEFAULT '',
+        department_id INTEGER REFERENCES hr_departments(id) ON DELETE SET NULL,
+        job_title_ar TEXT NOT NULL DEFAULT '',
+        job_title_en TEXT NOT NULL DEFAULT '',
+        employment_type TEXT NOT NULL DEFAULT 'full_time',
+        hire_date DATE NOT NULL,
+        end_date DATE,
+        base_salary NUMERIC(12,2) NOT NULL DEFAULT 0,
+        housing_allowance NUMERIC(12,2) NOT NULL DEFAULT 0,
+        transport_allowance NUMERIC(12,2) NOT NULL DEFAULT 0,
+        annual_leave_days INTEGER NOT NULL DEFAULT 21,
+        status TEXT NOT NULL DEFAULT 'active',
+        profile_id INTEGER,
+        notes TEXT NOT NULL DEFAULT '',
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE UNIQUE INDEX IF NOT EXISTS uq_hr_employees_code ON hr_employees (code);
+      CREATE INDEX IF NOT EXISTS idx_hr_employees_department ON hr_employees (department_id);
+      CREATE INDEX IF NOT EXISTS idx_hr_employees_status ON hr_employees (status);
+      CREATE INDEX IF NOT EXISTS idx_hr_employees_name ON hr_employees (full_name_ar);
+
+      CREATE TABLE IF NOT EXISTS hr_contracts (
+        id SERIAL PRIMARY KEY,
+        employee_id INTEGER NOT NULL REFERENCES hr_employees(id) ON DELETE CASCADE,
+        contract_no TEXT NOT NULL,
+        contract_type TEXT NOT NULL DEFAULT 'limited',
+        start_date DATE NOT NULL,
+        end_date DATE,
+        basic_salary NUMERIC(12,2) NOT NULL DEFAULT 0,
+        allowances NUMERIC(12,2) NOT NULL DEFAULT 0,
+        status TEXT NOT NULL DEFAULT 'active',
+        notes TEXT NOT NULL DEFAULT '',
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE UNIQUE INDEX IF NOT EXISTS uq_hr_contracts_no ON hr_contracts (contract_no);
+      CREATE INDEX IF NOT EXISTS idx_hr_contracts_employee ON hr_contracts (employee_id);
+      CREATE INDEX IF NOT EXISTS idx_hr_contracts_status ON hr_contracts (status);
+
+      CREATE TABLE IF NOT EXISTS hr_leave_requests (
+        id SERIAL PRIMARY KEY,
+        employee_id INTEGER NOT NULL REFERENCES hr_employees(id) ON DELETE CASCADE,
+        leave_type TEXT NOT NULL DEFAULT 'annual',
+        start_date DATE NOT NULL,
+        end_date DATE NOT NULL,
+        days INTEGER NOT NULL DEFAULT 0,
+        reason TEXT NOT NULL DEFAULT '',
+        status TEXT NOT NULL DEFAULT 'pending',
+        decided_by TEXT NOT NULL DEFAULT '',
+        decided_at TIMESTAMPTZ,
+        decision_note TEXT NOT NULL DEFAULT '',
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE INDEX IF NOT EXISTS idx_hr_leave_employee ON hr_leave_requests (employee_id);
+      CREATE INDEX IF NOT EXISTS idx_hr_leave_status ON hr_leave_requests (status);
+      CREATE INDEX IF NOT EXISTS idx_hr_leave_start ON hr_leave_requests (start_date);
+
+      CREATE TABLE IF NOT EXISTS hr_attendance (
+        id SERIAL PRIMARY KEY,
+        employee_id INTEGER NOT NULL REFERENCES hr_employees(id) ON DELETE CASCADE,
+        work_date DATE NOT NULL,
+        status TEXT NOT NULL DEFAULT 'present',
+        check_in TEXT NOT NULL DEFAULT '',
+        check_out TEXT NOT NULL DEFAULT '',
+        late_minutes INTEGER NOT NULL DEFAULT 0,
+        overtime_minutes INTEGER NOT NULL DEFAULT 0,
+        notes TEXT NOT NULL DEFAULT '',
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE UNIQUE INDEX IF NOT EXISTS uq_hr_attendance_employee_day ON hr_attendance (employee_id, work_date);
+      CREATE INDEX IF NOT EXISTS idx_hr_attendance_day ON hr_attendance (work_date);
+
+      CREATE TABLE IF NOT EXISTS hr_payroll_runs (
+        id SERIAL PRIMARY KEY,
+        period TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'draft',
+        employee_count INTEGER NOT NULL DEFAULT 0,
+        total_gross NUMERIC(14,2) NOT NULL DEFAULT 0,
+        total_deductions NUMERIC(14,2) NOT NULL DEFAULT 0,
+        total_net NUMERIC(14,2) NOT NULL DEFAULT 0,
+        approved_by TEXT NOT NULL DEFAULT '',
+        approved_at TIMESTAMPTZ,
+        paid_at TIMESTAMPTZ,
+        notes TEXT NOT NULL DEFAULT '',
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE UNIQUE INDEX IF NOT EXISTS uq_hr_payroll_period ON hr_payroll_runs (period);
+
+      CREATE TABLE IF NOT EXISTS hr_payroll_lines (
+        id SERIAL PRIMARY KEY,
+        run_id INTEGER NOT NULL REFERENCES hr_payroll_runs(id) ON DELETE CASCADE,
+        employee_id INTEGER NOT NULL REFERENCES hr_employees(id) ON DELETE RESTRICT,
+        employee_name TEXT NOT NULL DEFAULT '',
+        basic_salary NUMERIC(12,2) NOT NULL DEFAULT 0,
+        allowances NUMERIC(12,2) NOT NULL DEFAULT 0,
+        overtime NUMERIC(12,2) NOT NULL DEFAULT 0,
+        deductions NUMERIC(12,2) NOT NULL DEFAULT 0,
+        net NUMERIC(12,2) NOT NULL DEFAULT 0,
+        notes TEXT NOT NULL DEFAULT '',
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE UNIQUE INDEX IF NOT EXISTS uq_hr_payroll_line ON hr_payroll_lines (run_id, employee_id);
+      CREATE INDEX IF NOT EXISTS idx_hr_payroll_lines_run ON hr_payroll_lines (run_id);`,
+  },
 ];
