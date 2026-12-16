@@ -149,8 +149,18 @@ export default function RestaurantCheckPage() {
         { paymentMethod: method },
         propertyId,
       ),
-    onSuccess: () => {
+    onSuccess: (res: any) => {
       toast.success(ar ? "تم الحساب" : "Check settled");
+      // The check is settled either way, but if the ledger refused the posting
+      // the person has to know: a bill that never reached the books is worse
+      // than one that failed loudly.
+      if (res?.ledger && res.ledger.posted === false) {
+        toast.warning(
+          ar
+            ? `لم يُسجَّل القيد: ${res.ledger.reason}`
+            : `Not posted to the ledger: ${res.ledger.reason}`,
+        );
+      }
       setSettleOpen(false);
       invalidate();
     },
