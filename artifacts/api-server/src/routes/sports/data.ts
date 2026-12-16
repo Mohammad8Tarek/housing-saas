@@ -287,7 +287,21 @@ router.get(
 
 // ─── Enrolments export ────────────────────────────────────────────────────
 
-const ENROLLMENT_COLUMNS: CsvColumn<Record<string, string>>[] = [
+type EnrollmentExportRow = {
+  activityCode: string;
+  activityNameAr: string;
+  participantKind: string;
+  memberNumber: string;
+  participant: string;
+  phone: string;
+  enrolledAt: string;
+  price: string;
+  paidAmount: string;
+  status: string;
+  notes: string;
+};
+
+const ENROLLMENT_COLUMNS: CsvColumn<EnrollmentExportRow>[] = [
   {
     key: "activityCode",
     headerAr: "كود النشاط",
@@ -428,7 +442,9 @@ router.get(
             r.participantKind === "guest"
               ? r.guestName
               : r.memberNameAr || r.memberNameEn || "",
-          phone: r.participantKind === "guest" ? r.guestPhone : r.memberPhone,
+          phone:
+            (r.participantKind === "guest" ? r.guestPhone : r.memberPhone) ??
+            "",
           enrolledAt: String(r.enrolledAt),
           price: r.price,
           paidAmount: r.paidAmount,
