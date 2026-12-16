@@ -22,7 +22,17 @@ import {
   glLinesTable,
   glPeriodsTable,
 } from "@workspace/db";
-import { and, asc, count, desc, eq, sql, type SQL } from "drizzle-orm";
+import {
+  and,
+  asc,
+  count,
+  desc,
+  eq,
+  ilike,
+  or,
+  sql,
+  type SQL,
+} from "drizzle-orm";
 import { getTenantId } from "../../lib/request-utils.js";
 import { requirePermission } from "../../middlewares/permissions.js";
 import { logActivity } from "../../lib/activity-logger.js";
@@ -418,14 +428,28 @@ router.get(
       const period = String(req.query.period ?? "").trim();
       const status = String(req.query.status ?? "").trim();
       const sourceType = String(req.query.sourceType ?? "").trim();
-      const limit = Math.min(Number(req.query.limit ?? 200), 500);
+      const search = String(req.query.search ?? "").trim();
+      const page = Math.max(1, Number(req.query.page) || 1);
+      const limit = Math.min(500, Math.max(1, Number(req.query.limit) || 200));
+      const offset = (page - 1) * limit;
 
-      const rows = await withTenant(propertyId, async (tenantDb) => {
+      const { rows, total } = await withTenant(propertyId, async (tenantDb) => {
         const filters: SQL[] = [];
         if (period) filters.push(eq(glEntriesTable.period, period));
         if (status) filters.push(eq(glEntriesTable.status, status));
         if (sourceType) filters.push(eq(glEntriesTable.sourceType, sourceType));
-        return tenantDb
+        if (search) {
+          const like = `%${search}%`;
+          filters.push(
+            or(
+              ilike(glEntriesTable.entryNo, like),
+              ilike(glEntriesTable.descriptionAr, like),
+              ilike(glEntriesTable.descriptionEn, like),
+            ) as SQL,
+          );
+        }
+        const where = filters.length ? and(...filters) : undefined;
+        const items = await tenantDb
           .select({
             id: glEntriesTable.id,
             entryNo: glEntriesTable.entryNo,
@@ -446,12 +470,22 @@ router.get(
               ),
           })
           .from(glEntriesTable)
-          .where(filters.length ? and(...filters) : undefined)
+          .where(where)
           .orderBy(desc(glEntriesTable.entryDate), desc(glEntriesTable.id))
-          .limit(limit);
+          .limit(limit)
+          .offset(offset);
+        const [counted] = await tenantDb
+          .select({ total: count() })
+          .from(glEntriesTable)
+          .where(where);
+        return { rows: items, total: Number(counted?.total ?? 0) };
       });
 
-      res.json({ success: true, data: rows });
+      res.json({
+        success: true,
+        data: rows,
+        pagination: { total, page, limit },
+      });
     } catch (err) {
       next(err);
     }

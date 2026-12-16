@@ -6,7 +6,12 @@
  * because something was received against an order.
  */
 import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { Download, RefreshCw, Search } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -20,6 +25,9 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { EmptyState, TableShell } from "@/components/ui/data-table";
+import { DataPagination } from "@/components/DataPagination";
+import { useDebounce } from "@/hooks/use-debounce";
+import { usePager } from "@/hooks/use-pager";
 import { PageHeader } from "@/components/ui/page-header";
 import { getApiBaseUrl } from "@/lib/api-origin";
 import { StatusChip } from "@/components/ui/status-chip";
@@ -50,21 +58,38 @@ export default function SupplierInvoicesPage() {
 
   const [status, setStatus] = useState("all");
   const [search, setSearch] = useState("");
+  const debouncedSearch = useDebounce(search.trim(), 300);
+  const { page, setPage, pageSize, setPageSize } = usePager([
+    debouncedSearch,
+    status,
+  ]);
   const [payFor, setPayFor] = useState<InvoiceRow | null>(null);
   const [amount, setAmount] = useState("");
   const [method, setMethod] = useState("bank_transfer");
   const [reference, setReference] = useState("");
 
   const invoices = useQuery({
-    queryKey: ["/api/procurement/invoices", propertyId, status, search],
+    queryKey: [
+      "/api/procurement/invoices",
+      propertyId,
+      status,
+      debouncedSearch,
+      page,
+      pageSize,
+    ],
     queryFn: () =>
-      apiGet<{ success: boolean; data: InvoiceRow[] }>(
-        `/api/procurement/invoices?limit=100&status=${status}&search=${encodeURIComponent(
-          search,
+      apiGet<{
+        success: boolean;
+        data: InvoiceRow[];
+        pagination?: { total: number };
+      }>(
+        `/api/procurement/invoices?page=${page}&limit=${pageSize}&status=${status}&search=${encodeURIComponent(
+          debouncedSearch,
         )}`,
         propertyId,
       ),
     enabled: !!propertyId,
+    placeholderData: keepPreviousData,
     staleTime: 20_000,
     retry: false,
   });
@@ -98,6 +123,7 @@ export default function SupplierInvoicesPage() {
   });
 
   const rows = invoices.data?.data ?? [];
+  const total = invoices.data?.pagination?.total ?? rows.length;
   const canEdit = can("procurement", "edit");
 
   const downloadInvoices = async () => {
@@ -191,12 +217,21 @@ export default function SupplierInvoicesPage() {
               <option value="paid">{ar ? "مدفوعة" : "Paid"}</option>
             </select>
             <span className="ms-auto text-[11.5px] text-muted-foreground">
-              {rows.length} {ar ? "سطر" : "rows"}
+              {total} {ar ? "سطر" : "rows"}
             </span>
           </>
         }
         loading={invoices.isLoading}
         isEmpty={rows.length === 0}
+        footer={
+          <DataPagination
+            total={total}
+            pageSize={pageSize}
+            currentPage={page}
+            onPageChange={setPage}
+            onPageSizeChange={setPageSize}
+          />
+        }
         skeletonRows={6}
         empty={
           <EmptyState

@@ -7,7 +7,12 @@
  * `procurement.approve`, and the server refuses self-approval as well.
  */
 import { useMemo, useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import {
   ClipboardList,
   CheckCircle2,
@@ -30,6 +35,9 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { EmptyState, TableShell } from "@/components/ui/data-table";
+import { DataPagination } from "@/components/DataPagination";
+import { useDebounce } from "@/hooks/use-debounce";
+import { usePager } from "@/hooks/use-pager";
 import { KpiCard } from "@/components/ui/kpi-card";
 import { PageHeader } from "@/components/ui/page-header";
 import { StatusChip } from "@/components/ui/status-chip";
@@ -108,6 +116,11 @@ export default function PurchaseRequestsPage() {
 
   const [status, setStatus] = useState("all");
   const [search, setSearch] = useState("");
+  const debouncedSearch = useDebounce(search.trim(), 300);
+  const { page, setPage, pageSize, setPageSize } = usePager([
+    debouncedSearch,
+    status,
+  ]);
   const [creating, setCreating] = useState(false);
   const [detailFor, setDetailFor] = useState<number | null>(null);
   const [convertFor, setConvertFor] = useState<RequestRow | null>(null);
@@ -122,7 +135,14 @@ export default function PurchaseRequestsPage() {
   const [notes, setNotes] = useState("");
   const [lines, setLines] = useState<RequestLine[]>([{ ...emptyLine }]);
 
-  const listKey = ["/api/procurement/requests", propertyId, status, search];
+  const listKey = [
+    "/api/procurement/requests",
+    propertyId,
+    status,
+    debouncedSearch,
+    page,
+    pageSize,
+  ];
   const requests = useQuery({
     queryKey: listKey,
     queryFn: () =>
@@ -131,12 +151,13 @@ export default function PurchaseRequestsPage() {
         data: RequestRow[];
         pagination: { total: number };
       }>(
-        `/api/procurement/requests?limit=100&status=${status}&search=${encodeURIComponent(
-          search,
+        `/api/procurement/requests?page=${page}&limit=${pageSize}&status=${status}&search=${encodeURIComponent(
+          debouncedSearch,
         )}`,
         propertyId,
       ),
     enabled: !!propertyId,
+    placeholderData: keepPreviousData,
     staleTime: 20_000,
     retry: false,
   });
@@ -277,6 +298,7 @@ export default function PurchaseRequestsPage() {
   });
 
   const rows = requests.data?.data ?? [];
+  const total = requests.data?.pagination?.total ?? rows.length;
   const canApprove = can("procurement", "approve");
 
   const downloadCsv = async (path: string, filename: string) => {
@@ -404,12 +426,21 @@ export default function PurchaseRequestsPage() {
               <option value="rejected">{ar ? "مرفوض" : "Rejected"}</option>
             </select>
             <span className="ms-auto text-[11.5px] text-muted-foreground">
-              {rows.length} {ar ? "سطر" : "rows"}
+              {total} {ar ? "سطر" : "rows"}
             </span>
           </>
         }
         loading={requests.isLoading}
         isEmpty={rows.length === 0}
+        footer={
+          <DataPagination
+            total={total}
+            pageSize={pageSize}
+            currentPage={page}
+            onPageChange={setPage}
+            onPageSizeChange={setPageSize}
+          />
+        }
         skeletonRows={6}
         empty={
           <EmptyState

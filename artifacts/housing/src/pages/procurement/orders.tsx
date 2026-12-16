@@ -7,7 +7,12 @@
  * first one.
  */
 import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { Download, RefreshCw, Search } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -21,6 +26,9 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { EmptyState, TableShell } from "@/components/ui/data-table";
+import { DataPagination } from "@/components/DataPagination";
+import { useDebounce } from "@/hooks/use-debounce";
+import { usePager } from "@/hooks/use-pager";
 import { PageHeader } from "@/components/ui/page-header";
 import { StatusChip } from "@/components/ui/status-chip";
 import { useLanguage } from "@/context/LanguageContext";
@@ -86,6 +94,11 @@ export default function PurchaseOrdersPage() {
 
   const [status, setStatus] = useState("all");
   const [search, setSearch] = useState("");
+  const debouncedSearch = useDebounce(search.trim(), 300);
+  const { page, setPage, pageSize, setPageSize } = usePager([
+    debouncedSearch,
+    status,
+  ]);
   const [detailFor, setDetailFor] = useState<number | null>(null);
   const [receiveFor, setReceiveFor] = useState<OrderDetail | null>(null);
   const [receiveQty, setReceiveQty] = useState<Record<number, string>>({});
@@ -118,15 +131,27 @@ export default function PurchaseOrdersPage() {
   });
 
   const orders = useQuery({
-    queryKey: ["/api/procurement/orders", propertyId, status, search],
+    queryKey: [
+      "/api/procurement/orders",
+      propertyId,
+      status,
+      debouncedSearch,
+      page,
+      pageSize,
+    ],
     queryFn: () =>
-      apiGet<{ success: boolean; data: OrderRow[] }>(
-        `/api/procurement/orders?limit=100&status=${status}&search=${encodeURIComponent(
-          search,
+      apiGet<{
+        success: boolean;
+        data: OrderRow[];
+        pagination?: { total: number };
+      }>(
+        `/api/procurement/orders?page=${page}&limit=${pageSize}&status=${status}&search=${encodeURIComponent(
+          debouncedSearch,
         )}`,
         propertyId,
       ),
     enabled: !!propertyId,
+    placeholderData: keepPreviousData,
     staleTime: 20_000,
     retry: false,
   });
@@ -238,6 +263,7 @@ export default function PurchaseOrdersPage() {
   });
 
   const rows = orders.data?.data ?? [];
+  const total = orders.data?.pagination?.total ?? rows.length;
   const canEdit = can("procurement", "edit");
 
   const downloadCsv = async (path: string, filename: string) => {
@@ -326,12 +352,21 @@ export default function PurchaseOrdersPage() {
               <option value="cancelled">{ar ? "ملغي" : "Cancelled"}</option>
             </select>
             <span className="ms-auto text-[11.5px] text-muted-foreground">
-              {rows.length} {ar ? "سطر" : "rows"}
+              {total} {ar ? "سطر" : "rows"}
             </span>
           </>
         }
         loading={orders.isLoading}
         isEmpty={rows.length === 0}
+        footer={
+          <DataPagination
+            total={total}
+            pageSize={pageSize}
+            currentPage={page}
+            onPageChange={setPage}
+            onPageSizeChange={setPageSize}
+          />
+        }
         skeletonRows={6}
         empty={
           <EmptyState

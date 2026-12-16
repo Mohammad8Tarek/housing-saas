@@ -434,8 +434,14 @@ router.get(
       const departmentId = req.query.departmentId
         ? Number(req.query.departmentId)
         : null;
-      const limit = Math.min(Number(req.query.limit ?? 100), 500);
-      const offset = Number(req.query.offset ?? 0);
+      const limit = Math.min(500, Math.max(1, Number(req.query.limit) || 100));
+      // `page` is what the paged list sends; `offset` stays for older callers
+      const page = req.query.page
+        ? Math.max(1, Number(req.query.page) || 1)
+        : null;
+      const offset = page
+        ? (page - 1) * limit
+        : Math.max(0, Number(req.query.offset) || 0);
 
       const filters: SQL[] = [];
       if (q) {
@@ -491,7 +497,12 @@ router.get(
           .from(hrEmployeesTable)
           .where(where);
 
-        return { items: rows, total: total?.total ?? 0 };
+        return {
+          items: rows,
+          total: total?.total ?? 0,
+          page: page ?? Math.floor(offset / limit) + 1,
+          limit,
+        };
       });
 
       res.json({ success: true, data: result });

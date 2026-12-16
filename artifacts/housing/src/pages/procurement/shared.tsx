@@ -120,7 +120,7 @@ export function useSuppliers(propertyId?: number) {
         success: boolean;
         data: Supplier[];
         pagination: { total: number };
-      }>("/api/suppliers?limit=200&status=active", propertyId),
+      }>("/api/suppliers/suppliers?limit=200&status=active", propertyId),
     enabled: !!propertyId,
     staleTime: 60_000,
     retry: false,

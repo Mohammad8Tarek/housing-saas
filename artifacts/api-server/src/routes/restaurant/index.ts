@@ -30,7 +30,7 @@ import {
   memberSubscriptionsTable,
   membershipTiersTable,
 } from "@workspace/db";
-import { and, count, desc, eq, sql } from "drizzle-orm";
+import { and, count, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
 import { getTenantId } from "../../lib/request-utils.js";
 import { requirePermission } from "../../middlewares/permissions.js";
 import { logActivity } from "../../lib/activity-logger.js";
@@ -537,15 +537,30 @@ router.get(
       if (!propertyId) return;
       const status = String(req.query.status ?? "open");
       const outletId = req.query.outletId ? Number(req.query.outletId) : null;
+      const search = String(req.query.search ?? "").trim();
+      const page = Math.max(1, Number(req.query.page) || 1);
+      const limit = Math.min(500, Math.max(1, Number(req.query.limit) || 200));
+      const offset = (page - 1) * limit;
 
-      const rows = await withTenant(propertyId, async (tenantDb) => {
-        const filters = [];
+      const { rows, total } = await withTenant(propertyId, async (tenantDb) => {
+        const filters: SQL[] = [];
         if (status !== "all")
           filters.push(eq(restaurantChecksTable.status, status));
         if (outletId)
           filters.push(eq(restaurantChecksTable.outletId, outletId));
+        if (search) {
+          const like = `%${search}%`;
+          filters.push(
+            or(
+              ilike(restaurantChecksTable.checkNumber, like),
+              ilike(restaurantChecksTable.waiterName, like),
+              ilike(restaurantChecksTable.roomLabel, like),
+            ) as SQL,
+          );
+        }
+        const where = filters.length ? and(...filters) : undefined;
 
-        return tenantDb
+        const items = await tenantDb
           .select({
             id: restaurantChecksTable.id,
             checkNumber: restaurantChecksTable.checkNumber,
@@ -588,12 +603,25 @@ router.get(
             membersTable,
             eq(membersTable.id, restaurantChecksTable.memberId),
           )
-          .where(filters.length ? and(...filters) : undefined)
-          .orderBy(desc(restaurantChecksTable.openedAt))
-          .limit(200);
+          .where(where)
+          .orderBy(
+            desc(restaurantChecksTable.openedAt),
+            desc(restaurantChecksTable.id),
+          )
+          .limit(limit)
+          .offset(offset);
+        const [counted] = await tenantDb
+          .select({ total: count() })
+          .from(restaurantChecksTable)
+          .where(where);
+        return { rows: items, total: Number(counted?.total ?? 0) };
       });
 
-      res.json({ success: true, data: rows });
+      res.json({
+        success: true,
+        data: rows,
+        pagination: { total, page, limit },
+      });
     } catch (err) {
       next(err);
     }

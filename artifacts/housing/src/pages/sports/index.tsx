@@ -7,7 +7,12 @@
  * attendance live.
  */
 import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { Link } from "wouter";
 import {
   CalendarClock,
@@ -32,6 +37,9 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { EmptyState, TableShell } from "@/components/ui/data-table";
+import { DataPagination } from "@/components/DataPagination";
+import { useDebounce } from "@/hooks/use-debounce";
+import { usePager } from "@/hooks/use-pager";
 import { PageHeader } from "@/components/ui/page-header";
 import { KpiCard } from "@/components/ui/kpi-card";
 import { StatusChip } from "@/components/ui/status-chip";
@@ -74,6 +82,8 @@ export default function SportsPage() {
   const queryClient = useQueryClient();
 
   const [search, setSearch] = useState("");
+  const debouncedSearch = useDebounce(search.trim(), 300);
+  const { page, setPage, pageSize, setPageSize } = usePager([debouncedSearch]);
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ ...emptyForm });
 
@@ -134,13 +144,25 @@ export default function SportsPage() {
   });
 
   const activities = useQuery({
-    queryKey: ["/api/sports/activities", propertyId],
+    queryKey: [
+      "/api/sports/activities",
+      propertyId,
+      "list",
+      debouncedSearch,
+      page,
+      pageSize,
+    ],
     queryFn: () =>
-      apiGet<{ success: boolean; data: SportActivity[] }>(
-        "/api/sports/activities",
+      apiGet<{
+        success: boolean;
+        data: SportActivity[];
+        pagination?: { total: number };
+      }>(
+        `/api/sports/activities?page=${page}&limit=${pageSize}&search=${encodeURIComponent(debouncedSearch)}`,
         propertyId,
       ),
     enabled: !!propertyId,
+    placeholderData: keepPreviousData,
     staleTime: 20_000,
     retry: false,
   });
@@ -184,13 +206,8 @@ export default function SportsPage() {
       toast.error(err?.message || (ar ? "فشل الحفظ" : "Failed to save")),
   });
 
-  const rows = (activities.data?.data ?? []).filter((a) =>
-    search
-      ? `${a.nameAr} ${a.nameEn} ${a.code} ${a.coachName}`
-          .toLowerCase()
-          .includes(search.toLowerCase())
-      : true,
-  );
+  const rows = activities.data?.data ?? [];
+  const total = activities.data?.pagination?.total ?? rows.length;
   const s = summary.data?.data;
 
   return (
@@ -299,12 +316,21 @@ export default function SportsPage() {
               />
             </div>
             <span className="ms-auto text-[11.5px] text-muted-foreground">
-              {rows.length} {ar ? "نشاط" : "activities"}
+              {total} {ar ? "نشاط" : "activities"}
             </span>
           </>
         }
         loading={activities.isLoading}
         isEmpty={rows.length === 0}
+        footer={
+          <DataPagination
+            total={total}
+            pageSize={pageSize}
+            currentPage={page}
+            onPageChange={setPage}
+            onPageSizeChange={setPageSize}
+          />
+        }
         skeletonRows={5}
         empty={
           <EmptyState
