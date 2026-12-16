@@ -22,6 +22,8 @@ import {
   hrEmployeesTable,
   hrDepartmentsTable,
   hrAttendanceTable,
+  hrPayrollRunsTable,
+  hrPayrollLinesTable,
 } from "@workspace/db";
 import { and, eq, gte, lte } from "drizzle-orm";
 import { getTenantId } from "../../lib/request-utils.js";
@@ -1592,6 +1594,154 @@ router.post(
           issues: result.issues,
         },
       });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+// ─── Payroll register ─────────────────────────────────────────────────────
+
+type PayrollLineRow = {
+  period: string;
+  runStatus: string;
+  memberCode: string;
+  memberName: string;
+  basicSalary: string;
+  allowances: string;
+  overtime: string;
+  deductions: string;
+  net: string;
+};
+
+const PAYROLL_COLUMNS: CsvColumn<PayrollLineRow>[] = [
+  {
+    key: "period",
+    headerAr: "الفترة",
+    headerEn: "Period",
+    value: (r) => r.period,
+  },
+  {
+    key: "runStatus",
+    headerAr: "حالة الكشف",
+    headerEn: "Run status",
+    value: (r) => r.runStatus,
+  },
+  {
+    key: "memberCode",
+    headerAr: "كود المشترك",
+    headerEn: "Member code",
+    value: (r) => r.memberCode,
+  },
+  {
+    key: "memberName",
+    headerAr: "الاسم",
+    headerEn: "Name",
+    value: (r) => r.memberName,
+  },
+  {
+    key: "basicSalary",
+    headerAr: "الراتب الأساسي",
+    headerEn: "Basic",
+    value: (r) => r.basicSalary,
+  },
+  {
+    key: "allowances",
+    headerAr: "البدلات",
+    headerEn: "Allowances",
+    value: (r) => r.allowances,
+  },
+  {
+    key: "overtime",
+    headerAr: "أجر إضافي",
+    headerEn: "Overtime",
+    value: (r) => r.overtime,
+  },
+  {
+    key: "deductions",
+    headerAr: "استقطاعات",
+    headerEn: "Deductions",
+    value: (r) => r.deductions,
+  },
+  {
+    key: "net",
+    headerAr: "الصافي",
+    headerEn: "Net",
+    value: (r) => r.net,
+  },
+];
+
+const PAYROLL_STATUS_TO_AR: Record<string, string> = {
+  draft: "مسودة",
+  approved: "معتمد",
+  paid: "مدفوع",
+};
+
+/**
+ * The register: every payroll line, with the period and the state of its run.
+ * Export only - a run is built from the members who were active in the period,
+ * so importing one would be a way to type numbers the system is meant to
+ * compute from the member's own record.
+ */
+router.get(
+  "/payroll/export.csv",
+  requirePermission("hr", "export"),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+
+      const period = req.query.period ? String(req.query.period) : "";
+
+      const rows = await withTenant(propertyId, async (tenantDb) => {
+        const query = tenantDb
+          .select({
+            period: hrPayrollRunsTable.period,
+            runStatus: hrPayrollRunsTable.status,
+            memberCode: hrEmployeesTable.code,
+            memberName: hrPayrollLinesTable.employeeName,
+            basicSalary: hrPayrollLinesTable.basicSalary,
+            allowances: hrPayrollLinesTable.allowances,
+            overtime: hrPayrollLinesTable.overtime,
+            deductions: hrPayrollLinesTable.deductions,
+            net: hrPayrollLinesTable.net,
+          })
+          .from(hrPayrollLinesTable)
+          .innerJoin(
+            hrPayrollRunsTable,
+            eq(hrPayrollLinesTable.runId, hrPayrollRunsTable.id),
+          )
+          .leftJoin(
+            hrEmployeesTable,
+            eq(hrPayrollLinesTable.employeeId, hrEmployeesTable.id),
+          )
+          .orderBy(hrPayrollRunsTable.period, hrEmployeesTable.code);
+
+        return period
+          ? query.where(eq(hrPayrollRunsTable.period, period))
+          : query;
+      });
+
+      const body = toCsv(
+        rows.map((r) => ({
+          period: r.period,
+          runStatus: PAYROLL_STATUS_TO_AR[r.runStatus] ?? r.runStatus,
+          memberCode: r.memberCode ?? "",
+          memberName: r.memberName,
+          basicSalary: String(Number(r.basicSalary)),
+          allowances: String(Number(r.allowances)),
+          overtime: String(Number(r.overtime)),
+          deductions: String(Number(r.deductions)),
+          net: String(Number(r.net)),
+        })),
+        PAYROLL_COLUMNS,
+      );
+
+      const suffix = period || "all";
+      res
+        .type("text/csv; charset=utf-8")
+        .attachment(`payroll-register-${suffix}.csv`)
+        .send(body);
     } catch (err) {
       next(err);
     }

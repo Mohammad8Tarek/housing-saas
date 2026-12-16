@@ -9,10 +9,11 @@
  */
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { BadgeCheck, Plus, Wallet } from "lucide-react";
+import { BadgeCheck, Download, Plus, Wallet } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { getApiBaseUrl } from "@/lib/api-origin";
 import {
   Dialog,
   DialogContent,
@@ -59,6 +60,25 @@ export default function HrPayrollPage() {
   const ar = language === "ar";
   const propertyId = useActivePropertyId();
   const queryClient = useQueryClient();
+
+  const downloadRegister = async () => {
+    const base = getApiBaseUrl();
+    const response = await fetch(
+      `${base}/api/hr/payroll/export.csv?propertyId=${propertyId}`,
+      { credentials: "include" },
+    );
+    if (!response.ok) {
+      toast.error(ar ? "فشل التنزيل" : "Download failed");
+      return;
+    }
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "payroll-register.csv";
+    link.click();
+    URL.revokeObjectURL(url);
+  };
   const { can } = usePermission();
 
   const [period, setPeriod] = useState(new Date().toISOString().slice(0, 7));
@@ -275,24 +295,32 @@ export default function HrPayrollPage() {
             : "A monthly run built from member lines, approved only when it balances."
         }
         actions={
-          can("hr", "create") ? (
-            <div className="flex items-center gap-2">
-              <Input
-                type="month"
-                value={period}
-                onChange={(e) => setPeriod(e.target.value)}
-                className="w-40"
-              />
-              <Button
-                size="sm"
-                onClick={() => createMutation.mutate()}
-                disabled={createMutation.isPending}
-              >
-                <Plus className="me-2 h-4 w-4" />
-                {ar ? "كشف جديد" : "New run"}
+          <div className="flex items-center gap-2">
+            {can("hr", "export") && (
+              <Button variant="outline" size="sm" onClick={downloadRegister}>
+                <Download className="me-2 h-4 w-4" />
+                {ar ? "تصدير السجل" : "Export register"}
               </Button>
-            </div>
-          ) : null
+            )}
+            {can("hr", "create") && (
+              <>
+                <Input
+                  type="month"
+                  value={period}
+                  onChange={(e) => setPeriod(e.target.value)}
+                  className="w-40"
+                />
+                <Button
+                  size="sm"
+                  onClick={() => createMutation.mutate()}
+                  disabled={createMutation.isPending}
+                >
+                  <Plus className="me-2 h-4 w-4" />
+                  {ar ? "كشف جديد" : "New run"}
+                </Button>
+              </>
+            )}
+          </div>
         }
       />
 
