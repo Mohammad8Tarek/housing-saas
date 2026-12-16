@@ -1456,7 +1456,8 @@ export const CreateGlEntryBody = z
     descriptionEn: optText(2000),
     sourceType: optText(40),
     sourceId: erpRefId,
-    lines: z.array(GlLineBody).min(2).max(500),
+    // "at least two lines" is the handler's message; this only bounds the shape.
+    lines: z.array(GlLineBody).max(500).optional(),
   })
   .passthrough();
 
@@ -1468,9 +1469,10 @@ export const ClosePeriodBody = optionalBody(
   z.object({ notes: optText(1000) }).passthrough(),
 );
 
-export const ReopenPeriodBody = z
-  .object({ reason: zText(500).min(1) })
-  .passthrough();
+/** The handler asks for the reason in its own words when it is missing. */
+export const ReopenPeriodBody = optionalBody(
+  z.object({ reason: optText(500) }).passthrough(),
+);
 
 export const AccountsImportBody = erpCsvImportBody;
 
@@ -1614,7 +1616,7 @@ const HrAttendanceRowBody = z
 export const SaveHrAttendanceBody = z
   .object({
     workDate: erpDate,
-    rows: z.array(HrAttendanceRowBody).min(1).max(5_000),
+    rows: z.array(HrAttendanceRowBody).max(5_000).optional(),
   })
   .passthrough();
 
@@ -1637,10 +1639,12 @@ export const CreateHrDocumentBody = z
     fileName: optText(1000),
     mimeType: optText(200),
     byteSize: optInt(0, 1_000_000_000),
+    // The handler's own 8 MB check gives the precise message; this only
+    // stops anything past the JSON body limit.
     dataUrl: z
       .string()
       .min(1)
-      .max(12 * 1024 * 1024),
+      .max(50 * 1024 * 1024),
     notes: optText(2000),
   })
   .passthrough();
@@ -1932,8 +1936,8 @@ export const SaveSportAttendanceBody = z
     date: erpOptDate,
     rows: z
       .array(z.object({ enrollmentId: zId, status: optText(40) }).passthrough())
-      .min(1)
-      .max(5_000),
+      .max(5_000)
+      .optional(),
   })
   .passthrough();
 

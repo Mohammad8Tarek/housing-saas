@@ -27,6 +27,9 @@ import { getTenantId } from "../../lib/request-utils.js";
 import { requirePermission } from "../../middlewares/permissions.js";
 import { logActivity } from "../../lib/activity-logger.js";
 import { actorOf } from "../procurement/shared.js";
+import { validate } from "../../middlewares/validate.js";
+import { IdParams } from "../../validation/common.js";
+import { CreateHrDocumentBody, DocIdParams } from "../../validation/schemas.js";
 
 const router: Router = Router();
 
@@ -64,6 +67,7 @@ function clean(value: unknown, max = 180): string {
 router.get(
   "/employees/:id/documents",
   requirePermission("hr", "view"),
+  validate({ params: IdParams }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -100,6 +104,7 @@ router.get(
 router.get(
   "/documents/:docId",
   requirePermission("hr", "view"),
+  validate({ params: DocIdParams }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -128,6 +133,7 @@ router.get(
 router.post(
   "/employees/:id/documents",
   requirePermission("hr", "edit"),
+  validate({ params: IdParams, body: CreateHrDocumentBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -224,6 +230,7 @@ router.post(
 router.delete(
   "/documents/:docId",
   requirePermission("hr", "edit"),
+  validate({ params: DocIdParams }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);

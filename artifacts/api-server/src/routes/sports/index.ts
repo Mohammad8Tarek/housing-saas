@@ -34,6 +34,18 @@ import { logActivity } from "../../lib/activity-logger.js";
 import { actorOf } from "../procurement/shared.js";
 import { postToLedger } from "../../lib/ledger.js";
 import dataRouter from "./data.js";
+import { validate } from "../../middlewares/validate.js";
+import { IdParams } from "../../validation/common.js";
+import {
+  CreateSportActivityBody,
+  CreateSportEnrollmentBody,
+  CreateSportSessionBody,
+  SaveSportAttendanceBody,
+  SportsAttendanceQuery,
+  SportsListQuery,
+  UpdateSportActivityBody,
+  UpdateSportEnrollmentBody,
+} from "../../validation/schemas.js";
 
 const router: Router = Router();
 
@@ -122,6 +134,7 @@ router.get(
 router.get(
   "/activities",
   requirePermission("sports", "view"),
+  validate({ query: SportsListQuery }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -176,6 +189,7 @@ router.get(
 router.post(
   "/activities",
   requirePermission("sports", "create"),
+  validate({ body: CreateSportActivityBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -236,6 +250,7 @@ router.post(
 router.patch(
   "/activities/:id",
   requirePermission("sports", "edit"),
+  validate({ params: IdParams, body: UpdateSportActivityBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -303,6 +318,7 @@ router.patch(
 router.get(
   "/activities/:id",
   requirePermission("sports", "view"),
+  validate({ params: IdParams }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -367,6 +383,7 @@ router.get(
 router.post(
   "/activities/:id/sessions",
   requirePermission("sports", "edit"),
+  validate({ params: IdParams, body: CreateSportSessionBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -421,6 +438,7 @@ router.post(
 router.delete(
   "/sessions/:id",
   requirePermission("sports", "delete"),
+  validate({ params: IdParams }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -445,6 +463,7 @@ router.delete(
 router.post(
   "/activities/:id/enrollments",
   requirePermission("sports", "create"),
+  validate({ params: IdParams, body: CreateSportEnrollmentBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -576,6 +595,7 @@ router.post(
 router.patch(
   "/enrollments/:id",
   requirePermission("sports", "edit"),
+  validate({ params: IdParams, body: UpdateSportEnrollmentBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -619,6 +639,7 @@ router.patch(
 router.get(
   "/sessions/:id/attendance",
   requirePermission("sports", "view"),
+  validate({ params: IdParams, query: SportsAttendanceQuery }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -684,6 +705,7 @@ router.get(
 router.post(
   "/sessions/:id/attendance",
   requirePermission("sports", "assign"),
+  validate({ params: IdParams, body: SaveSportAttendanceBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -751,6 +773,7 @@ router.post(
 router.get(
   "/members-lookup",
   requireAnyPermission(["sports", "view"], ["memberships", "view"]),
+  validate({ query: SportsListQuery }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);

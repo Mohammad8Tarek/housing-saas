@@ -36,6 +36,11 @@ import {
   type CsvColumn,
   type ImportIssue,
 } from "../../lib/csv.js";
+import { validate } from "../../middlewares/validate.js";
+import {
+  HrEmployeesImportBody,
+  HrEmployeesQuery,
+} from "../../validation/schemas.js";
 
 const router: Router = Router();
 
@@ -358,6 +363,7 @@ const money = (value: string): string => {
 router.get(
   "/employees/export.csv",
   requirePermission("hr", "export"),
+  validate({ query: HrEmployeesQuery }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -529,6 +535,7 @@ router.get(
 router.post(
   "/employees/import",
   requirePermission("hr", "create"),
+  validate({ body: HrEmployeesImportBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);

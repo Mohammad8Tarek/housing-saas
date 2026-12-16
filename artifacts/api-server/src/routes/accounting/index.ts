@@ -30,6 +30,17 @@ import { actorOf } from "../procurement/shared.js";
 import dataRouter from "./data.js";
 import seedRouter from "./seed.js";
 import periodsRouter from "./periods.js";
+import { validate } from "../../middlewares/validate.js";
+import { IdParams } from "../../validation/common.js";
+import {
+  AccountingAccountsQuery,
+  AccountingEntriesQuery,
+  AccountingPeriodQuery,
+  CreateGlAccountBody,
+  CreateGlEntryBody,
+  ReverseGlEntryBody,
+  UpdateGlAccountBody,
+} from "../../validation/schemas.js";
 
 const router: Router = Router();
 
@@ -178,6 +189,7 @@ router.get(
 router.get(
   "/accounts",
   requirePermission("accounting", "view"),
+  validate({ query: AccountingAccountsQuery }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -228,6 +240,7 @@ router.get(
 router.post(
   "/accounts",
   requirePermission("accounting", "create"),
+  validate({ body: CreateGlAccountBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -292,6 +305,7 @@ router.post(
 router.patch(
   "/accounts/:id",
   requirePermission("accounting", "edit"),
+  validate({ params: IdParams, body: UpdateGlAccountBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -354,6 +368,7 @@ router.patch(
 router.delete(
   "/accounts/:id",
   requirePermission("accounting", "delete"),
+  validate({ params: IdParams }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -410,6 +425,7 @@ router.delete(
 router.get(
   "/entries",
   requirePermission("accounting", "view"),
+  validate({ query: AccountingEntriesQuery }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -461,6 +477,7 @@ router.get(
 router.get(
   "/entries/:id",
   requirePermission("accounting", "view"),
+  validate({ params: IdParams }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -498,6 +515,7 @@ router.get(
 router.post(
   "/entries",
   requirePermission("accounting", "create"),
+  validate({ body: CreateGlEntryBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -682,6 +700,7 @@ router.post(
 router.post(
   "/entries/:id/post",
   requirePermission("accounting", "approve"),
+  validate({ params: IdParams }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -783,6 +802,7 @@ router.post(
 router.post(
   "/entries/:id/reverse",
   requirePermission("accounting", "approve"),
+  validate({ params: IdParams, body: ReverseGlEntryBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -885,6 +905,7 @@ router.post(
 router.delete(
   "/entries/:id",
   requirePermission("accounting", "delete"),
+  validate({ params: IdParams }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -939,6 +960,7 @@ router.delete(
 router.get(
   "/trial-balance",
   requirePermission("accounting", "view"),
+  validate({ query: AccountingPeriodQuery }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -1007,6 +1029,7 @@ router.get(
 router.get(
   "/income-statement",
   requirePermission("accounting", "view"),
+  validate({ query: AccountingPeriodQuery }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);

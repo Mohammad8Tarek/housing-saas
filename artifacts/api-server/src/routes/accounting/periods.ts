@@ -28,6 +28,13 @@ import { getTenantId } from "../../lib/request-utils.js";
 import { requirePermission } from "../../middlewares/permissions.js";
 import { logActivity } from "../../lib/activity-logger.js";
 import { actorOf } from "../procurement/shared.js";
+import { validate } from "../../middlewares/validate.js";
+import {
+  AccountingPeriodQuery,
+  ClosePeriodBody,
+  PeriodParams,
+  ReopenPeriodBody,
+} from "../../validation/schemas.js";
 
 const router: Router = Router();
 
@@ -43,6 +50,7 @@ function requireProperty(req: Request, res: Response): number | null {
 router.get(
   "/periods",
   requirePermission("accounting", "view"),
+  validate({ query: AccountingPeriodQuery }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -93,6 +101,7 @@ router.get(
 router.post(
   "/periods/:period/close",
   requirePermission("accounting", "approve"),
+  validate({ params: PeriodParams, body: ClosePeriodBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -176,6 +185,7 @@ router.post(
 router.post(
   "/periods/:period/reopen",
   requirePermission("accounting", "approve"),
+  validate({ params: PeriodParams, body: ReopenPeriodBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -239,6 +249,7 @@ router.post(
 router.get(
   "/vat-return",
   requirePermission("accounting", "view"),
+  validate({ query: AccountingPeriodQuery }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);

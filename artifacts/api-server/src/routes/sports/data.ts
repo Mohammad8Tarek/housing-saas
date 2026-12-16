@@ -37,6 +37,12 @@ import {
   type CsvColumn,
   type ImportIssue,
 } from "../../lib/csv.js";
+import { validate } from "../../middlewares/validate.js";
+import {
+  SportActivitiesImportBody,
+  SportsEnrollmentsExportQuery,
+  SportsListQuery,
+} from "../../validation/schemas.js";
 
 const router: Router = Router();
 
@@ -209,6 +215,7 @@ const wholeNumber = (value: string): number | null => {
 router.get(
   "/activities/export.csv",
   requirePermission("sports", "export"),
+  validate({ query: SportsListQuery }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -384,6 +391,7 @@ const KIND_TO_AR: Record<string, string> = {
 router.get(
   "/enrollments/export.csv",
   requirePermission("sports", "export"),
+  validate({ query: SportsEnrollmentsExportQuery }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -471,6 +479,7 @@ router.get(
 router.post(
   "/activities/import",
   requirePermission("sports", "create"),
+  validate({ body: SportActivitiesImportBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);

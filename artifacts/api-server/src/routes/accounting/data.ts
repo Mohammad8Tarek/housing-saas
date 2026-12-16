@@ -28,6 +28,11 @@ import {
   type CsvColumn,
   type ImportIssue,
 } from "../../lib/csv.js";
+import { validate } from "../../middlewares/validate.js";
+import {
+  AccountingAccountsQuery,
+  AccountsImportBody,
+} from "../../validation/schemas.js";
 
 const router: Router = Router();
 
@@ -117,6 +122,7 @@ const yes = (value: string): boolean =>
 router.get(
   "/accounts/export.csv",
   requirePermission("accounting", "export"),
+  validate({ query: AccountingAccountsQuery }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -177,6 +183,7 @@ router.get(
 router.post(
   "/accounts/import",
   requirePermission("accounting", "create"),
+  validate({ body: AccountsImportBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);

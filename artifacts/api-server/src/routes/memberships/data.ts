@@ -33,6 +33,11 @@ import {
   type CsvColumn,
   type ImportIssue,
 } from "../../lib/csv.js";
+import { validate } from "../../middlewares/validate.js";
+import {
+  MembersImportBody,
+  MembershipsListQuery,
+} from "../../validation/schemas.js";
 
 const router: Router = Router();
 
@@ -158,6 +163,7 @@ function isDate(value: string): boolean {
 router.get(
   "/members/export.csv",
   requirePermission("memberships", "export"),
+  validate({ query: MembershipsListQuery }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -237,6 +243,7 @@ router.get(
 router.post(
   "/members/import",
   requirePermission("memberships", "create"),
+  validate({ body: MembersImportBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
