@@ -2475,4 +2475,24 @@ We wish you a safe trip and a pleasant stay! ✨';`,
       CREATE INDEX IF NOT EXISTS idx_gl_lines_account ON gl_lines (account_id);
       CREATE INDEX IF NOT EXISTS idx_gl_lines_cost_center ON gl_lines (cost_center);`,
   },
+  {
+    // Accounting periods: a closed month refuses new entries and refuses to post
+    // a draft, so "November is final" is a fact the database enforces rather
+    // than a note in someone's head.
+    name: "tenant.accounting.periods",
+    q: `
+      CREATE TABLE IF NOT EXISTS gl_periods (
+        id SERIAL PRIMARY KEY,
+        period TEXT NOT NULL,
+        status TEXT NOT NULL DEFAULT 'open',
+        closed_by TEXT NOT NULL DEFAULT '',
+        closed_at TIMESTAMPTZ,
+        reopened_by TEXT NOT NULL DEFAULT '',
+        reopened_at TIMESTAMPTZ,
+        notes TEXT NOT NULL DEFAULT '',
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE UNIQUE INDEX IF NOT EXISTS uq_gl_periods_period ON gl_periods (period);`,
+  },
 ];

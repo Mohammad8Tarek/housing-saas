@@ -140,3 +140,36 @@ export const glLinesTable = pgTable(
 export type GlAccount = typeof glAccountsTable.$inferSelect;
 export type GlEntry = typeof glEntriesTable.$inferSelect;
 export type GlLine = typeof glLinesTable.$inferSelect;
+
+/**
+ * Accounting periods — one row per month a property has closed.
+ *
+ * A closed month refuses new entries and refuses to post a draft, which is the
+ * only way "the books for November are final" means anything. Closing is
+ * recorded with who did it and when, and reopening is allowed but visible, so a
+ * reopened month never looks like it was never closed.
+ */
+export const glPeriodsTable = pgTable(
+  "gl_periods",
+  {
+    id: serial("id").primaryKey(),
+    period: text("period").notNull(),
+    // open | closed
+    status: text("status").notNull().default("open"),
+    closedBy: text("closed_by").notNull().default(""),
+    closedAt: timestamp("closed_at", { withTimezone: true }),
+    reopenedBy: text("reopened_by").notNull().default(""),
+    reopenedAt: timestamp("reopened_at", { withTimezone: true }),
+    notes: text("notes").notNull().default(""),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
+  },
+  (table) => [uniqueIndex("uq_gl_periods_period").on(table.period)],
+);
+
+export type GlPeriod = typeof glPeriodsTable.$inferSelect;
