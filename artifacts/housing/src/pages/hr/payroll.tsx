@@ -150,6 +150,46 @@ export default function HrPayrollPage() {
     onError: (err: Error) => toast.error(err.message),
   });
 
+  // One member's payslip, the paper they are actually handed: what they earned,
+  // what was taken, and what they take home for the period.
+  const printPayslip = (line: Line) => {
+    if (!detail) return;
+    const period = detail.run.period;
+    const html = `<!doctype html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8" />
+<title>إيصال راتب ${period} - ${line.employeeName}</title>
+<style>
+  body { font-family: "Cairo", "Segoe UI", Arial, sans-serif; padding: 28px; color: #111; }
+  h1 { font-size: 18px; margin: 0 0 2px; }
+  .meta { color: #555; font-size: 12px; margin-bottom: 18px; }
+  .person { font-size: 15px; font-weight: 700; margin-bottom: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  td { padding: 8px 10px; border-bottom: 1px solid #ddd; }
+  td.amount { text-align: left; font-variant-numeric: tabular-nums; }
+  tr.total td { border-top: 2px solid #333; border-bottom: none; font-weight: 700; font-size: 14px; }
+  .sign { margin-top: 48px; display: flex; justify-content: space-between; font-size: 12px; }
+  .sign div { width: 42%; border-top: 1px solid #333; padding-top: 6px; text-align: center; }
+</style>
+</head>
+<body>
+  <h1>إيصال راتب</h1>
+  <div class="meta">الفترة: ${period} · الحالة: ${PAYROLL_STATUS[detail.run.status]?.ar ?? detail.run.status}</div>
+  <div class="person">${line.employeeName}</div>
+  <table>
+    <tr><td>الراتب الأساسي</td><td class="amount">${money(line.basicSalary)}</td></tr>
+    <tr><td>البدلات</td><td class="amount">${money(line.allowances)}</td></tr>
+    <tr><td>أجر إضافي</td><td class="amount">${money(line.overtime)}</td></tr>
+    <tr><td>استقطاعات</td><td class="amount">-${money(line.deductions)}</td></tr>
+    <tr class="total"><td>الصافي المستحق</td><td class="amount">${money(line.net)}</td></tr>
+  </table>
+  <div class="sign"><div>توقيع المشترك</div><div>المحاسبة</div></div>
+</body>
+</html>`;
+    showPrintPreview(html);
+  };
+
   const printPayslips = () => {
     if (!detail) return;
     const rows = detail.lines
@@ -434,6 +474,13 @@ export default function HrPayrollPage() {
                       {money(line.net)}
                     </td>
                     <td className="p-2 text-end">
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => printPayslip(line)}
+                      >
+                        {ar ? "إيصال" : "Payslip"}
+                      </Button>
                       {editable &&
                         (editLine?.id === line.id ? (
                           <Button
