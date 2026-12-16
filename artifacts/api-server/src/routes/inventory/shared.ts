@@ -27,6 +27,13 @@ import { money, num } from "../procurement/shared.js";
  */
 export const signedMoveValue = sql`(case when ${stockMovesTable.quantity} < 0 then -${stockMovesTable.value} else ${stockMovesTable.value} end)`;
 
+/**
+ * The one aggregate every stock figure goes through: how much the store is
+ * holding, in money. Signed, so value on hand follows quantity on hand.
+ */
+export const stockValueAggregate =
+  sql<number>`coalesce(sum(${signedMoveValue}), 0)`.mapWith(Number);
+
 export type MoveKind =
   | "receipt"
   | "issue"
