@@ -46,6 +46,24 @@ type Detail = {
     housingAllowance: string;
     transportAllowance: string;
     annualLeaveDays: number;
+    nationalIdExpiry?: string | null;
+    birthDate?: string | null;
+    gender?: string;
+    nationality?: string;
+    maritalStatus?: string;
+    phoneSecondary?: string;
+    personalEmail?: string;
+    emergencyContactName?: string;
+    emergencyContactPhone?: string;
+    contractStartDate?: string | null;
+    contractEndDate?: string | null;
+    workPermitNumber?: string;
+    workPermitExpiry?: string | null;
+    residencyNumber?: string;
+    residencyExpiry?: string | null;
+    bankName?: string;
+    bankAccountNumber?: string;
+    bankIban?: string;
   };
   department: { nameAr: string; nameEn: string; costCenter: string } | null;
   contracts: {
@@ -260,6 +278,62 @@ export default function HrEmployeePage() {
                     })`
                 : employee.annualLeaveDays}
             </dd>
+          </dl>
+        </div>
+
+        <div className="rounded-xl border border-border bg-card p-4">
+          <h3 className="mb-3 text-sm font-semibold">
+            {ar ? "البيانات الشخصية والرسمية" : "Personnel file"}
+          </h3>
+          <dl className="grid gap-x-6 gap-y-2 text-[13px] sm:grid-cols-2">
+            {[
+              [ar ? "تاريخ الميلاد" : "Date of birth", employee.birthDate],
+              [ar ? "النوع" : "Gender", employee.gender],
+              [ar ? "الجنسية" : "Nationality", employee.nationality],
+              [
+                ar ? "الحالة الاجتماعية" : "Marital status",
+                employee.maritalStatus,
+              ],
+              [ar ? "انتهاء البطاقة" : "ID expiry", employee.nationalIdExpiry],
+              [ar ? "هاتف إضافي" : "Second phone", employee.phoneSecondary],
+              [ar ? "بريد شخصي" : "Personal email", employee.personalEmail],
+              [
+                ar ? "جهة الاتصال للطوارئ" : "Emergency contact",
+                employee.emergencyContactName,
+              ],
+              [
+                ar ? "هاتف الطوارئ" : "Emergency phone",
+                employee.emergencyContactPhone,
+              ],
+              [
+                ar ? "بداية العقد" : "Contract start",
+                employee.contractStartDate,
+              ],
+              [ar ? "نهاية العقد" : "Contract end", employee.contractEndDate],
+              [ar ? "تصريح العمل" : "Work permit", employee.workPermitNumber],
+              [
+                ar ? "انتهاء تصريح العمل" : "Work permit expiry",
+                employee.workPermitExpiry,
+              ],
+              [ar ? "رقم الإقامة" : "Residency no.", employee.residencyNumber],
+              [
+                ar ? "انتهاء الإقامة" : "Residency expiry",
+                employee.residencyExpiry,
+              ],
+              [ar ? "البنك" : "Bank", employee.bankName],
+              [
+                ar ? "رقم الحساب" : "Account number",
+                employee.bankAccountNumber,
+              ],
+              ["IBAN", employee.bankIban],
+            ]
+              .filter(([, value]) => value)
+              .map(([label, value]) => (
+                <div key={String(label)} className="flex justify-between gap-4">
+                  <dt className="text-muted-foreground">{label}</dt>
+                  <dd>{String(value)}</dd>
+                </div>
+              ))}
           </dl>
         </div>
 

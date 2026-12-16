@@ -114,6 +114,28 @@ export type Employee = {
   housingAllowance: string;
   transportAllowance: string;
   annualLeaveDays: number;
+  email?: string;
+  address?: string;
+  // the personnel file
+  nationalIdExpiry?: string | null;
+  birthDate?: string | null;
+  gender?: string;
+  nationality?: string;
+  maritalStatus?: string;
+  phoneSecondary?: string;
+  personalEmail?: string;
+  emergencyContactName?: string;
+  emergencyContactPhone?: string;
+  managerId?: number | null;
+  contractStartDate?: string | null;
+  contractEndDate?: string | null;
+  workPermitNumber?: string;
+  workPermitExpiry?: string | null;
+  residencyNumber?: string;
+  residencyExpiry?: string | null;
+  bankName?: string;
+  bankAccountNumber?: string;
+  bankIban?: string;
 };
 
 export type Department = {

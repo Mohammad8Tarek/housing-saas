@@ -2320,6 +2320,42 @@ We wish you a safe trip and a pleasant stay! ✨';`,
       CREATE INDEX IF NOT EXISTS idx_hr_employees_status ON hr_employees (status);
       CREATE INDEX IF NOT EXISTS idx_hr_employees_name ON hr_employees (full_name_ar);
 
+      -- the personnel file: everything an institution keeps about a person
+      ALTER TABLE hr_employees ADD COLUMN IF NOT EXISTS national_id_expiry DATE;
+      ALTER TABLE hr_employees ADD COLUMN IF NOT EXISTS birth_date DATE;
+      ALTER TABLE hr_employees ADD COLUMN IF NOT EXISTS gender TEXT NOT NULL DEFAULT '';
+      ALTER TABLE hr_employees ADD COLUMN IF NOT EXISTS nationality TEXT NOT NULL DEFAULT '';
+      ALTER TABLE hr_employees ADD COLUMN IF NOT EXISTS marital_status TEXT NOT NULL DEFAULT '';
+      ALTER TABLE hr_employees ADD COLUMN IF NOT EXISTS phone_secondary TEXT NOT NULL DEFAULT '';
+      ALTER TABLE hr_employees ADD COLUMN IF NOT EXISTS personal_email TEXT NOT NULL DEFAULT '';
+      ALTER TABLE hr_employees ADD COLUMN IF NOT EXISTS emergency_contact_name TEXT NOT NULL DEFAULT '';
+      ALTER TABLE hr_employees ADD COLUMN IF NOT EXISTS emergency_contact_phone TEXT NOT NULL DEFAULT '';
+      ALTER TABLE hr_employees ADD COLUMN IF NOT EXISTS manager_id INTEGER;
+      ALTER TABLE hr_employees ADD COLUMN IF NOT EXISTS contract_start_date DATE;
+      ALTER TABLE hr_employees ADD COLUMN IF NOT EXISTS contract_end_date DATE;
+      ALTER TABLE hr_employees ADD COLUMN IF NOT EXISTS work_permit_number TEXT NOT NULL DEFAULT '';
+      ALTER TABLE hr_employees ADD COLUMN IF NOT EXISTS work_permit_expiry DATE;
+      ALTER TABLE hr_employees ADD COLUMN IF NOT EXISTS residency_number TEXT NOT NULL DEFAULT '';
+      ALTER TABLE hr_employees ADD COLUMN IF NOT EXISTS residency_expiry DATE;
+      ALTER TABLE hr_employees ADD COLUMN IF NOT EXISTS bank_name TEXT NOT NULL DEFAULT '';
+      ALTER TABLE hr_employees ADD COLUMN IF NOT EXISTS bank_account_number TEXT NOT NULL DEFAULT '';
+      ALTER TABLE hr_employees ADD COLUMN IF NOT EXISTS bank_iban TEXT NOT NULL DEFAULT '';
+      CREATE INDEX IF NOT EXISTS idx_hr_employees_manager ON hr_employees (manager_id);
+
+      CREATE TABLE IF NOT EXISTS hr_member_documents (
+        id SERIAL PRIMARY KEY,
+        employee_id INTEGER NOT NULL REFERENCES hr_employees(id) ON DELETE CASCADE,
+        kind TEXT NOT NULL DEFAULT 'other',
+        file_name TEXT NOT NULL DEFAULT '',
+        mime_type TEXT NOT NULL DEFAULT '',
+        byte_size INTEGER NOT NULL DEFAULT 0,
+        data_url TEXT NOT NULL,
+        notes TEXT NOT NULL DEFAULT '',
+        uploaded_by_name TEXT NOT NULL DEFAULT '',
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE INDEX IF NOT EXISTS idx_hr_member_documents_employee ON hr_member_documents (employee_id);
+
       CREATE TABLE IF NOT EXISTS hr_contracts (
         id SERIAL PRIMARY KEY,
         employee_id INTEGER NOT NULL REFERENCES hr_employees(id) ON DELETE CASCADE,

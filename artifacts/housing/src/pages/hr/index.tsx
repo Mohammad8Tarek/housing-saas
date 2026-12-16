@@ -72,6 +72,7 @@ const emptyForm = {
   nationalId: "",
   phone: "",
   email: "",
+  address: "",
   departmentId: "",
   jobTitleAr: "",
   employmentType: "full_time",
@@ -82,7 +83,87 @@ const emptyForm = {
   annualLeaveDays: "21",
   status: "active",
   notes: "",
+  // the personnel file
+  nationalIdExpiry: "",
+  birthDate: "",
+  gender: "",
+  nationality: "",
+  maritalStatus: "",
+  phoneSecondary: "",
+  personalEmail: "",
+  emergencyContactName: "",
+  emergencyContactPhone: "",
+  managerId: "",
+  contractStartDate: "",
+  contractEndDate: "",
+  workPermitNumber: "",
+  workPermitExpiry: "",
+  residencyNumber: "",
+  residencyExpiry: "",
+  bankName: "",
+  bankAccountNumber: "",
+  bankIban: "",
 };
+
+// The personnel file is long, so the fields are declared once and rendered in
+// groups instead of twenty hand-written blocks that drift apart.
+type FormKey = keyof typeof emptyForm;
+type FieldSpec = { key: FormKey; type?: "date"; ar: string; en: string };
+
+const PERSONAL_FIELDS: FieldSpec[] = [
+  { key: "birthDate", type: "date", ar: "تاريخ الميلاد", en: "Date of birth" },
+  {
+    key: "nationalIdExpiry",
+    type: "date",
+    ar: "انتهاء البطاقة",
+    en: "ID expiry",
+  },
+  { key: "nationality", ar: "الجنسية", en: "Nationality" },
+  { key: "phoneSecondary", ar: "هاتف إضافي", en: "Second phone" },
+  { key: "personalEmail", ar: "بريد شخصي", en: "Personal email" },
+  { key: "address", ar: "العنوان", en: "Address" },
+  {
+    key: "emergencyContactName",
+    ar: "اسم جهة الاتصال للطوارئ",
+    en: "Emergency contact",
+  },
+  { key: "emergencyContactPhone", ar: "هاتف الطوارئ", en: "Emergency phone" },
+];
+
+const CONTRACT_FIELDS: FieldSpec[] = [
+  {
+    key: "contractStartDate",
+    type: "date",
+    ar: "بداية العقد",
+    en: "Contract start",
+  },
+  {
+    key: "contractEndDate",
+    type: "date",
+    ar: "نهاية العقد",
+    en: "Contract end",
+  },
+  { key: "workPermitNumber", ar: "رقم تصريح العمل", en: "Work permit no." },
+  {
+    key: "workPermitExpiry",
+    type: "date",
+    ar: "انتهاء تصريح العمل",
+    en: "Work permit expiry",
+  },
+  { key: "residencyNumber", ar: "رقم الإقامة", en: "Residency no." },
+  {
+    key: "residencyExpiry",
+    type: "date",
+    ar: "انتهاء الإقامة",
+    en: "Residency expiry",
+  },
+] as const;
+
+const BANK_FIELDS: FieldSpec[] = [
+  { key: "bankName", ar: "البنك", en: "Bank" },
+  { key: "bankAccountNumber", ar: "رقم الحساب", en: "Account number" },
+  { key: "bankIban", ar: "IBAN", en: "IBAN" },
+];
 
 export default function HrEmployeesPage() {
   const { language } = useLanguage();
@@ -149,6 +230,7 @@ export default function HrEmployeesPage() {
       const payload = {
         ...form,
         departmentId: form.departmentId ? Number(form.departmentId) : null,
+        managerId: form.managerId ? Number(form.managerId) : null,
         annualLeaveDays: Number(form.annualLeaveDays || 0),
       };
       return editing
@@ -209,7 +291,8 @@ export default function HrEmployeesPage() {
       fullNameEn: employee.fullNameEn,
       nationalId: employee.nationalId,
       phone: employee.phone,
-      email: "",
+      email: employee.email ?? "",
+      address: employee.address ?? "",
       departmentId: employee.departmentId ? String(employee.departmentId) : "",
       jobTitleAr: employee.jobTitleAr,
       employmentType: employee.employmentType,
@@ -218,6 +301,25 @@ export default function HrEmployeesPage() {
       housingAllowance: employee.housingAllowance,
       transportAllowance: employee.transportAllowance,
       annualLeaveDays: String(employee.annualLeaveDays ?? 21),
+      nationalIdExpiry: employee.nationalIdExpiry ?? "",
+      birthDate: employee.birthDate ?? "",
+      gender: employee.gender ?? "",
+      nationality: employee.nationality ?? "",
+      maritalStatus: employee.maritalStatus ?? "",
+      phoneSecondary: employee.phoneSecondary ?? "",
+      personalEmail: employee.personalEmail ?? "",
+      emergencyContactName: employee.emergencyContactName ?? "",
+      emergencyContactPhone: employee.emergencyContactPhone ?? "",
+      managerId: employee.managerId ? String(employee.managerId) : "",
+      contractStartDate: employee.contractStartDate ?? "",
+      contractEndDate: employee.contractEndDate ?? "",
+      workPermitNumber: employee.workPermitNumber ?? "",
+      workPermitExpiry: employee.workPermitExpiry ?? "",
+      residencyNumber: employee.residencyNumber ?? "",
+      residencyExpiry: employee.residencyExpiry ?? "",
+      bankName: employee.bankName ?? "",
+      bankAccountNumber: employee.bankAccountNumber ?? "",
+      bankIban: employee.bankIban ?? "",
       status: employee.status,
       notes: "",
     });
@@ -613,6 +715,119 @@ export default function HrEmployeesPage() {
               </select>
             </div>
           </div>
+          <div className="mt-4 space-y-4 border-t border-border pt-4">
+            <div>
+              <h3 className="mb-2 text-[13px] font-semibold">
+                {ar ? "البيانات الشخصية" : "Personal details"}
+              </h3>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {PERSONAL_FIELDS.map((field) => (
+                  <div key={field.key}>
+                    <Label>{ar ? field.ar : field.en}</Label>
+                    <Input
+                      type={field.type ?? "text"}
+                      value={form[field.key]}
+                      onChange={(e) =>
+                        setForm({ ...form, [field.key]: e.target.value })
+                      }
+                    />
+                  </div>
+                ))}
+                <div>
+                  <Label>{ar ? "النوع" : "Gender"}</Label>
+                  <select
+                    value={form.gender}
+                    onChange={(e) =>
+                      setForm({ ...form, gender: e.target.value })
+                    }
+                    className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+                  >
+                    <option value="">{ar ? "غير محدد" : "Not set"}</option>
+                    <option value="male">{ar ? "ذكر" : "Male"}</option>
+                    <option value="female">{ar ? "أنثى" : "Female"}</option>
+                  </select>
+                </div>
+                <div>
+                  <Label>{ar ? "الحالة الاجتماعية" : "Marital status"}</Label>
+                  <select
+                    value={form.maritalStatus}
+                    onChange={(e) =>
+                      setForm({ ...form, maritalStatus: e.target.value })
+                    }
+                    className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+                  >
+                    <option value="">{ar ? "غير محدد" : "Not set"}</option>
+                    <option value="single">{ar ? "أعزب" : "Single"}</option>
+                    <option value="married">{ar ? "متزوج" : "Married"}</option>
+                    <option value="divorced">{ar ? "مطلق" : "Divorced"}</option>
+                    <option value="widowed">{ar ? "أرمل" : "Widowed"}</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <h3 className="mb-2 text-[13px] font-semibold">
+                {ar ? "العقد والأوراق الرسمية" : "Contract and official papers"}
+              </h3>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {CONTRACT_FIELDS.map((field) => (
+                  <div key={field.key}>
+                    <Label>{ar ? field.ar : field.en}</Label>
+                    <Input
+                      type={field.type ?? "text"}
+                      value={form[field.key]}
+                      onChange={(e) =>
+                        setForm({ ...form, [field.key]: e.target.value })
+                      }
+                    />
+                  </div>
+                ))}
+                <div>
+                  <Label>{ar ? "المدير المباشر" : "Reports to"}</Label>
+                  <select
+                    value={form.managerId}
+                    onChange={(e) =>
+                      setForm({ ...form, managerId: e.target.value })
+                    }
+                    className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+                  >
+                    <option value="">{ar ? "بدون" : "None"}</option>
+                    {employees
+                      .filter((row) => row.id !== editing?.id)
+                      .map((row) => (
+                        <option key={row.id} value={String(row.id)}>
+                          {row.code} ·{" "}
+                          {ar
+                            ? row.fullNameAr
+                            : row.fullNameEn || row.fullNameAr}
+                        </option>
+                      ))}
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <h3 className="mb-2 text-[13px] font-semibold">
+                {ar ? "بيانات البنك للراتب" : "Bank details for payroll"}
+              </h3>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {BANK_FIELDS.map((field) => (
+                  <div key={field.key}>
+                    <Label>{ar ? field.ar : field.en}</Label>
+                    <Input
+                      value={form[field.key]}
+                      onChange={(e) =>
+                        setForm({ ...form, [field.key]: e.target.value })
+                      }
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
           <div className="flex justify-end gap-2 pt-2">
             <Button variant="ghost" onClick={() => setFormOpen(false)}>
               {ar ? "إلغاء" : "Cancel"}
