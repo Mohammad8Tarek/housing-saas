@@ -743,9 +743,7 @@ router.post(
               nationalIdExpiry: item.row.nationalIdExpiry
                 ? item.row.nationalIdExpiry
                 : null,
-              gender: item.row.gender,
               nationality: item.row.nationality,
-              maritalStatus: item.row.maritalStatus,
               phoneSecondary: item.row.phoneSecondary,
               personalEmail: item.row.personalEmail,
               emergencyContactName: item.row.emergencyContactName,
