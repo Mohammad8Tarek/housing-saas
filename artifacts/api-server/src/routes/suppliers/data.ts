@@ -24,6 +24,8 @@ import { getTenantId } from "../../lib/request-utils.js";
 import { requirePermission } from "../../middlewares/permissions.js";
 import { logActivity } from "../../lib/activity-logger.js";
 import { actorOf } from "../procurement/shared.js";
+import { validate } from "../../middlewares/validate.js";
+import { CostCentersImportBody } from "../../validation/schemas.js";
 import {
   csvTemplate,
   issue,
@@ -512,6 +514,266 @@ router.post(
           action: `Imported suppliers: ${result.toCreate} created, ${result.toUpdate} updated`,
           module: "suppliers",
           entityType: "supplier",
+          entityId: undefined,
+        });
+      }
+
+      res.json({
+        success: true,
+        data: {
+          dryRun,
+          total: result.total,
+          toCreate: result.toCreate,
+          toUpdate: result.toUpdate,
+          issues: result.issues,
+        },
+      });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+// ─── Cost centres ─────────────────────────────────────────────────────────
+
+type CostCenterRow = {
+  code: string;
+  name: string;
+  nameAr: string;
+  status: string;
+  notes: string;
+};
+
+const CENTER_COLUMNS: CsvColumn<CostCenterRow>[] = [
+  {
+    key: "code",
+    headerAr: "كود المركز",
+    headerEn: "Code",
+    value: (r) => r.code,
+  },
+  { key: "name", headerAr: "الاسم", headerEn: "Name", value: (r) => r.name },
+  {
+    key: "nameAr",
+    headerAr: "الاسم بالعربية",
+    headerEn: "Arabic name",
+    value: (r) => r.nameAr,
+  },
+  {
+    key: "status",
+    headerAr: "الحالة",
+    headerEn: "Status",
+    value: (r) => r.status,
+  },
+  {
+    key: "notes",
+    headerAr: "ملاحظات",
+    headerEn: "Notes",
+    value: (r) => r.notes,
+  },
+];
+
+router.get(
+  "/cost-centers/export.csv",
+  requirePermission("suppliers", "export"),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+
+      const rows = await withTenant(propertyId, async (tenantDb) =>
+        tenantDb.select().from(costCentersTable).orderBy(costCentersTable.code),
+      );
+
+      const body = toCsv(
+        rows.map((r) => ({
+          code: r.code,
+          name: r.name,
+          nameAr: r.nameAr,
+          status: STATUS_TO_AR[r.status] ?? r.status,
+          notes: r.notes,
+        })),
+        CENTER_COLUMNS,
+      );
+
+      res
+        .type("text/csv; charset=utf-8")
+        .attachment(`cost-centres-${new Date().toISOString().slice(0, 10)}.csv`)
+        .send(body);
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+router.get(
+  "/cost-centers/template.csv",
+  requirePermission("suppliers", "view"),
+  (_req: Request, res: Response): void => {
+    const body = csvTemplate(CENTER_COLUMNS, {
+      code: "CC-001",
+      name: "Housekeeping",
+      nameAr: "التدبير المنزلي",
+      status: "نشط",
+      notes: "سطر مثال — امسحه قبل الرفع",
+    });
+    res
+      .type("text/csv; charset=utf-8")
+      .attachment("cost-centres-template.csv")
+      .send(body);
+  },
+);
+
+router.post(
+  "/cost-centers/import",
+  requirePermission("suppliers", "create"),
+  validate({ body: CostCentersImportBody }),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+
+      const body = req.body as { csv?: string; dryRun?: boolean };
+      if (!body.csv || typeof body.csv !== "string") {
+        res.status(400).json({ success: false, message: "csv is required" });
+        return;
+      }
+      const dryRun = body.dryRun !== false;
+
+      const parsed = parseCsv(body.csv);
+      const missing = missingColumns(parsed.headers, [
+        { key: "code", headerAr: "كود المركز" },
+        { key: "name", headerAr: "الاسم" },
+      ]);
+      if (missing.length > 0) {
+        res.status(400).json({
+          success: false,
+          message: "missing columns",
+          data: {
+            missingColumns: missing,
+            issues: [
+              issue(
+                1,
+                missing.join(", "),
+                "The file is missing required columns.",
+                "الملف ناقص أعمدة مطلوبة.",
+              ),
+            ],
+          },
+        });
+        return;
+      }
+
+      const actor = actorOf(req);
+
+      const result = await withTenant(propertyId, async (tenantDb) => {
+        const existing = await tenantDb
+          .select({ id: costCentersTable.id, code: costCentersTable.code })
+          .from(costCentersTable);
+        const idByCode = new Map(existing.map((c) => [c.code, c.id]));
+
+        const issues: ImportIssue[] = [];
+        const accepted: { line: number; row: CostCenterRow; id?: number }[] =
+          [];
+        const seenCodes = new Set<string>();
+
+        for (const { line, values } of parsed.rows) {
+          const row: CostCenterRow = {
+            code: (values["كود المركز"] ?? "").trim(),
+            name: (values["الاسم"] ?? "").trim(),
+            nameAr: (values["الاسم بالعربية"] ?? "").trim(),
+            status: (values["الحالة"] ?? "").trim(),
+            notes: (values["ملاحظات"] ?? "").trim(),
+          };
+
+          let rowOk = true;
+          if (!row.code) {
+            issues.push(
+              issue(line, "كود المركز", "Code is required.", "الكود مطلوب."),
+            );
+            rowOk = false;
+          } else if (seenCodes.has(row.code)) {
+            issues.push(
+              issue(
+                line,
+                "كود المركز",
+                "This code appears twice in the file.",
+                "الكود مكرر داخل الملف.",
+              ),
+            );
+            rowOk = false;
+          } else {
+            seenCodes.add(row.code);
+          }
+
+          if (!row.name) {
+            issues.push(
+              issue(line, "الاسم", "Name is required.", "الاسم مطلوب."),
+            );
+            rowOk = false;
+          }
+
+          if (row.status && !STATUS_BY_AR[row.status]) {
+            issues.push(
+              issue(
+                line,
+                "الحالة",
+                `Unknown status "${row.status}". Use one of: ${Object.keys(
+                  STATUS_BY_AR,
+                ).join(", ")}.`,
+                `حالة غير معروفة: ${row.status}. استخدم: ${Object.keys(
+                  STATUS_BY_AR,
+                ).join("، ")}.`,
+              ),
+            );
+            rowOk = false;
+          }
+
+          if (rowOk) {
+            accepted.push({ line, row, id: idByCode.get(row.code) });
+          }
+        }
+
+        const toCreate = accepted.filter((a) => a.id === undefined);
+        const toUpdate = accepted.filter((a) => a.id !== undefined);
+
+        if (!dryRun) {
+          for (const item of accepted) {
+            const values = {
+              code: item.row.code,
+              name: item.row.name,
+              nameAr: item.row.nameAr,
+              status: STATUS_BY_AR[item.row.status] ?? "active",
+              notes: item.row.notes,
+              updatedAt: new Date(),
+            };
+            if (item.id) {
+              await tenantDb
+                .update(costCentersTable)
+                .set(values)
+                .where(eq(costCentersTable.id, item.id));
+            } else {
+              await tenantDb.insert(costCentersTable).values(values);
+            }
+          }
+        }
+
+        return {
+          total: parsed.rows.length,
+          toCreate: toCreate.length,
+          toUpdate: toUpdate.length,
+          issues,
+        };
+      });
+
+      if (!dryRun && result.toCreate + result.toUpdate > 0) {
+        await logActivity({
+          req,
+          propertyId,
+          username: actor.name,
+          userId: actor.userId,
+          action: `Imported cost centres: ${result.toCreate} created, ${result.toUpdate} updated`,
+          module: "suppliers",
+          entityType: "cost_center",
           entityId: undefined,
         });
       }
