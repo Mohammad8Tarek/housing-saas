@@ -30,6 +30,7 @@ import { Label } from "@/components/ui/label";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -93,6 +94,9 @@ export default function AccountingEntriesPage() {
     period,
     debouncedSearch,
   ]);
+  // reopening a closed period asks why, in the app rather than in a browser prompt
+  const [reopenTarget, setReopenTarget] = useState<string | null>(null);
+  const [reopenReason, setReopenReason] = useState("");
   const [entryDate, setEntryDate] = useState(
     new Date().toISOString().slice(0, 10),
   );
@@ -233,23 +237,17 @@ export default function AccountingEntriesPage() {
   });
 
   const reopenPeriod = useMutation({
-    mutationFn: (target: string) => {
-      const reason = window.prompt(
-        ar ? "سبب إعادة الفتح؟" : "Why reopen this period?",
-      );
-      if (!reason)
-        return Promise.reject(
-          new Error(ar ? "مطلوب سبب" : "A reason is required"),
-        );
-      return apiSend(
-        `/api/accounting/periods/${target}/reopen`,
+    mutationFn: (input: { period: string; reason: string }) =>
+      apiSend(
+        `/api/accounting/periods/${input.period}/reopen`,
         "POST",
-        { reason },
+        { reason: input.reason },
         propertyId,
-      );
-    },
+      ),
     onSuccess: () => {
       toast.success(ar ? "تم إعادة فتح الفترة" : "Period reopened");
+      setReopenTarget(null);
+      setReopenReason("");
       queryClient.invalidateQueries({ queryKey: ["accounting"] });
     },
     onError: (err: Error) => toast.error(err.message),
@@ -730,7 +728,10 @@ export default function AccountingEntriesPage() {
                           <Button
                             size="sm"
                             variant="ghost"
-                            onClick={() => reopenPeriod.mutate(row.period)}
+                            onClick={() => {
+                              setReopenTarget(row.period);
+                              setReopenReason("");
+                            }}
                           >
                             {ar ? "إعادة فتح" : "Reopen"}
                           </Button>
@@ -751,6 +752,66 @@ export default function AccountingEntriesPage() {
           </TableShell>
         </div>
       )}
+
+      <Dialog
+        open={reopenTarget !== null}
+        onOpenChange={(next) => {
+          if (!next) {
+            setReopenTarget(null);
+            setReopenReason("");
+          }
+        }}
+      >
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>
+              {ar
+                ? `إعادة فتح الفترة ${reopenTarget ?? ""}`
+                : `Reopen period ${reopenTarget ?? ""}`}
+            </DialogTitle>
+            <DialogDescription>
+              {ar
+                ? "الفترة المغلقة تمنع أي قيد جديد. اكتب سبب إعادة الفتح ليُسجَّل في سجل الحركة."
+                : "A closed period refuses new entries. Say why it is being reopened; the reason is kept in the activity log."}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-1">
+            <Label>{ar ? "السبب" : "Reason"}</Label>
+            <Input
+              value={reopenReason}
+              onChange={(e) => setReopenReason(e.target.value)}
+              placeholder={
+                ar
+                  ? "مثال: فاتورة مورد وصلت متأخرة"
+                  : "e.g. a supplier invoice arrived late"
+              }
+            />
+          </div>
+          <div className="flex justify-end gap-2 pt-2">
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setReopenTarget(null);
+                setReopenReason("");
+              }}
+            >
+              {ar ? "إلغاء" : "Cancel"}
+            </Button>
+            <Button
+              disabled={!reopenReason.trim() || reopenPeriod.isPending}
+              onClick={() =>
+                reopenTarget &&
+                reopenPeriod.mutate({
+                  period: reopenTarget,
+                  reason: reopenReason.trim(),
+                })
+              }
+            >
+              {ar ? "إعادة الفتح" : "Reopen period"}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-w-3xl">
