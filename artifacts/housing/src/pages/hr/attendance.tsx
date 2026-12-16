@@ -114,7 +114,6 @@ export default function HrAttendancePage() {
         setImportFileName("");
         setImportPlan(null);
         queryClient.invalidateQueries({ queryKey: ["hr", "attendance"] });
-        attendanceQuery.refetch();
       }
     },
     onError: (err: any) =>
