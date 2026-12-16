@@ -134,6 +134,18 @@ export const UNIT_LABELS: Record<string, { ar: string; en: string }> = {
   pack: { ar: "باكيت", en: "Pack" },
 };
 
+export const KIND_LABELS: Record<string, { ar: string; en: string }> = {
+  main: { ar: "المخزن الرئيسي", en: "Main store" },
+  housekeeping: { ar: "التدبير المنزلي", en: "Housekeeping" },
+  engineering: { ar: "الصيانة", en: "Engineering" },
+  fnb: { ar: "الأغذية والمشروبات", en: "Food & beverage" },
+  front_office: { ar: "المكتب الأمامي", en: "Front office" },
+  other: { ar: "أخرى", en: "Other" },
+};
+
+export const kindLabel = (key: string, ar: boolean): string =>
+  KIND_LABELS[key] ? (ar ? KIND_LABELS[key].ar : KIND_LABELS[key].en) : key;
+
 export const categoryLabel = (key: string, ar: boolean): string =>
   CATEGORY_LABELS[key]
     ? ar
