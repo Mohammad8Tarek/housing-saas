@@ -45,11 +45,13 @@ import { logActivity } from "../../lib/activity-logger.js";
 import { actorOf } from "../procurement/shared.js";
 import { postToLedger } from "../../lib/ledger.js";
 import dataRouter from "./data.js";
+import documentsRouter from "./documents.js";
 
 const router: Router = Router();
 
 // Import and export come first: /employees/export.csv must not be read as /employees/:id.
 router.use(dataRouter);
+router.use(documentsRouter);
 
 function requireProperty(req: Request, res: Response): number | null {
   const propertyId = getTenantId(req);

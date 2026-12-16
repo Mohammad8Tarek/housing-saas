@@ -160,6 +160,91 @@ export default function HrEmployeePage() {
     onError: (err: Error) => toast.error(err.message),
   });
 
+  const documentsQuery = useQuery({
+    queryKey: ["hr", "documents", propertyId, employeeId],
+    queryFn: () =>
+      apiGet<{
+        success: boolean;
+        data: {
+          id: number;
+          kind: string;
+          fileName: string;
+          mimeType: string;
+          byteSize: number;
+          notes: string;
+          uploadedByName: string;
+          createdAt: string;
+        }[];
+      }>(`/api/hr/employees/${employeeId}/documents`, propertyId),
+    enabled: !!propertyId && Number.isFinite(employeeId),
+    retry: false,
+  });
+
+  const uploadDocument = useMutation({
+    mutationFn: async (input: { kind: string; file: File }) => {
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result ?? ""));
+        reader.onerror = () => reject(new Error("read failed"));
+        reader.readAsDataURL(input.file);
+      });
+      return apiSend(
+        `/api/hr/employees/${employeeId}/documents`,
+        "POST",
+        {
+          kind: input.kind,
+          fileName: input.file.name,
+          mimeType: input.file.type,
+          byteSize: input.file.size,
+          dataUrl,
+        },
+        propertyId,
+      );
+    },
+    onSuccess: () => {
+      toast.success(ar ? "تم حفظ المستند" : "Document filed");
+      queryClient.invalidateQueries({ queryKey: ["hr", "documents"] });
+    },
+    onError: (err: Error) => toast.error(err.message),
+  });
+
+  const deleteDocument = useMutation({
+    mutationFn: (docId: number) =>
+      apiSend(`/api/hr/documents/${docId}`, "DELETE", {}, propertyId),
+    onSuccess: () => {
+      toast.success(ar ? "تم حذف المستند" : "Document removed");
+      queryClient.invalidateQueries({ queryKey: ["hr", "documents"] });
+    },
+    onError: (err: Error) => toast.error(err.message),
+  });
+
+  const openDocument = async (docId: number) => {
+    const response = await apiGet<{
+      success: boolean;
+      data: { dataUrl: string; mimeType: string; fileName: string };
+    }>(`/api/hr/documents/${docId}`, propertyId);
+    const row = response?.data;
+    if (!row?.dataUrl) {
+      toast.error(ar ? "تعذر فتح المستند" : "Could not open the document");
+      return;
+    }
+    const [meta, base64] = row.dataUrl.split(",");
+    const binary = atob(base64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+    const blob = new Blob([bytes], { type: row.mimeType });
+    window.open(URL.createObjectURL(blob), "_blank");
+  };
+
+  const DOCUMENT_KINDS: { key: string; ar: string; en: string }[] = [
+    { key: "photo", ar: "صورة شخصية", en: "Photo" },
+    { key: "id_front", ar: "البطاقة (أمام)", en: "ID card (front)" },
+    { key: "id_back", ar: "البطاقة (خلف)", en: "ID card (back)" },
+    { key: "contract", ar: "العقد", en: "Contract" },
+    { key: "certificate", ar: "شهادات", en: "Certificates" },
+    { key: "other", ar: "مستندات أخرى", en: "Other documents" },
+  ];
+
   const leaveMutation = useMutation({
     mutationFn: () =>
       apiSend("/api/hr/leave", "POST", { ...leave, employeeId }, propertyId),
@@ -279,6 +364,92 @@ export default function HrEmployeePage() {
                 : employee.annualLeaveDays}
             </dd>
           </dl>
+        </div>
+
+        <div className="rounded-xl border border-border bg-card p-4">
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <h3 className="text-sm font-semibold">
+              {ar ? "المستندات" : "Documents"}
+            </h3>
+            {can("hr", "edit") && (
+              <div className="flex flex-wrap gap-2">
+                {DOCUMENT_KINDS.map((kind) => (
+                  <label
+                    key={kind.key}
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-border px-2 py-1 text-[11.5px] hover:bg-muted"
+                  >
+                    {ar ? kind.ar : kind.en}
+                    <input
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp,application/pdf"
+                      className="hidden"
+                      onChange={(event) => {
+                        const file = event.target.files?.[0];
+                        if (file)
+                          uploadDocument.mutate({ kind: kind.key, file });
+                        event.target.value = "";
+                      }}
+                    />
+                  </label>
+                ))}
+              </div>
+            )}
+          </div>
+          {(documentsQuery.data?.data ?? []).length === 0 ? (
+            <p className="text-[12.5px] text-muted-foreground">
+              {ar
+                ? "لا مستندات بعد. صورة شخصية وبطاقة أمام وخلف وعقد وشهادات."
+                : "No documents yet. Photo, ID card front and back, contract, certificates."}
+            </p>
+          ) : (
+            <table className="w-full text-[12.5px]">
+              <thead className="text-[10.5px] uppercase tracking-wide text-muted-foreground">
+                <tr>
+                  <th className="p-2 text-start">{ar ? "النوع" : "Kind"}</th>
+                  <th className="p-2 text-start">{ar ? "الملف" : "File"}</th>
+                  <th className="p-2 text-start">{ar ? "الحجم" : "Size"}</th>
+                  <th className="p-2 text-start">{ar ? "رفعه" : "Filed by"}</th>
+                  <th className="p-2 text-start" />
+                </tr>
+              </thead>
+              <tbody>
+                {(documentsQuery.data?.data ?? []).map((doc) => (
+                  <tr key={doc.id} className="border-t border-border">
+                    <td className="p-2">
+                      {ar
+                        ? (DOCUMENT_KINDS.find((k) => k.key === doc.kind)?.ar ??
+                          doc.kind)
+                        : (DOCUMENT_KINDS.find((k) => k.key === doc.kind)?.en ??
+                          doc.kind)}
+                    </td>
+                    <td className="p-2">{doc.fileName}</td>
+                    <td className="p-2 tabular-nums">
+                      {Math.max(1, Math.round(doc.byteSize / 1024))} KB
+                    </td>
+                    <td className="p-2">{doc.uploadedByName || "—"}</td>
+                    <td className="p-2 text-end">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => openDocument(doc.id)}
+                      >
+                        {ar ? "فتح" : "Open"}
+                      </Button>
+                      {can("hr", "edit") && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => deleteDocument.mutate(doc.id)}
+                        >
+                          {ar ? "حذف" : "Remove"}
+                        </Button>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
         </div>
 
         <div className="rounded-xl border border-border bg-card p-4">
