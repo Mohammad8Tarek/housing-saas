@@ -1527,6 +1527,142 @@ router.get(
   },
 );
 
+router.patch(
+  "/payroll/:id/lines/:lineId",
+  requirePermission("hr", "edit"),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+
+      const id = Number(req.params.id);
+      const lineId = Number(req.params.lineId);
+      const body = req.body as Record<string, unknown>;
+
+      const result = await withTenant(propertyId, async (tenantDb) => {
+        const [run] = await tenantDb
+          .select()
+          .from(hrPayrollRunsTable)
+          .where(eq(hrPayrollRunsTable.id, id))
+          .limit(1);
+        if (!run) return { missing: true as const };
+        if (run.status !== "draft") return { locked: true as const };
+
+        const [line] = await tenantDb
+          .select()
+          .from(hrPayrollLinesTable)
+          .where(
+            and(
+              eq(hrPayrollLinesTable.id, lineId),
+              eq(hrPayrollLinesTable.runId, id),
+            ),
+          )
+          .limit(1);
+        if (!line) return { noLine: true as const };
+
+        const overtime = money(body.overtime, line.overtime);
+        const deductions = money(body.deductions, line.deductions);
+        if (
+          Number(deductions) >
+          Number(line.basicSalary) + Number(line.allowances) + Number(overtime)
+        ) {
+          return { tooMuch: true as const };
+        }
+        const net = (
+          Number(line.basicSalary) +
+          Number(line.allowances) +
+          Number(overtime) -
+          Number(deductions)
+        ).toFixed(2);
+
+        const [updatedLine] = await tenantDb
+          .update(hrPayrollLinesTable)
+          .set({
+            overtime,
+            deductions,
+            net,
+            notes: body.notes === undefined ? line.notes : String(body.notes),
+          })
+          .where(eq(hrPayrollLinesTable.id, lineId))
+          .returning();
+
+        // The run totals are recomputed from the lines every time one changes,
+        // so the numbers the approval check reads are always the lines' own.
+        const lines = await tenantDb
+          .select()
+          .from(hrPayrollLinesTable)
+          .where(eq(hrPayrollLinesTable.runId, id));
+        const gross = lines.reduce(
+          (sum, row) =>
+            sum +
+            Number(row.basicSalary) +
+            Number(row.allowances) +
+            Number(row.overtime),
+          0,
+        );
+        const deductionTotal = lines.reduce(
+          (sum, row) => sum + Number(row.deductions),
+          0,
+        );
+        const netTotal = lines.reduce((sum, row) => sum + Number(row.net), 0);
+
+        const [updatedRun] = await tenantDb
+          .update(hrPayrollRunsTable)
+          .set({
+            employeeCount: lines.length,
+            totalGross: gross.toFixed(2),
+            totalDeductions: deductionTotal.toFixed(2),
+            totalNet: netTotal.toFixed(2),
+          })
+          .where(eq(hrPayrollRunsTable.id, id))
+          .returning();
+
+        return { line: updatedLine, run: updatedRun };
+      });
+
+      if ("missing" in result) {
+        res
+          .status(404)
+          .json({ success: false, message: "payroll run not found" });
+        return;
+      }
+      if ("locked" in result) {
+        res.status(409).json({
+          success: false,
+          message: "this run is no longer a draft; its lines are fixed",
+        });
+        return;
+      }
+      if ("noLine" in result) {
+        res.status(404).json({ success: false, message: "line not found" });
+        return;
+      }
+      if ("tooMuch" in result) {
+        res.status(400).json({
+          success: false,
+          message: "the deduction is larger than the line's pay",
+        });
+        return;
+      }
+
+      await logActivity({
+        req,
+        propertyId,
+        username: actorOf(req).name,
+        userId: actorOf(req).userId,
+        action: `Adjusted payroll line #${lineId} on run ${result.run.period}: net ${result.line.net}`,
+        module: "hr",
+        entityType: "hr_payroll_line",
+        entityId: result.line.id,
+      });
+
+      res.json({ success: true, data: { line: result.line, run: result.run } });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
 router.post(
   "/payroll/:id/approve",
   requirePermission("hr", "approve"),
