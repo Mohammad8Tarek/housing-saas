@@ -9,7 +9,7 @@
     "build": "node ../../scripts/verify-jsx-imports.mjs && tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
     "@capacitor/android": "^8.4.3",
