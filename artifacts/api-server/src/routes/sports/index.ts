@@ -33,8 +33,12 @@ import {
 import { logActivity } from "../../lib/activity-logger.js";
 import { actorOf } from "../procurement/shared.js";
 import { postToLedger } from "../../lib/ledger.js";
+import dataRouter from "./data.js";
 
 const router: Router = Router();
+
+// the activity sheet: export, template and two-step import
+router.use(dataRouter);
 
 function requireProperty(req: Request, res: Response): number | null {
   const propertyId = getTenantId(req);
