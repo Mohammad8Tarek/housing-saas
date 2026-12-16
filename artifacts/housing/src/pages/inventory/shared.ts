@@ -112,6 +112,38 @@ export const CATEGORIES = [
 
 export const UNITS = ["pcs", "kg", "l", "box", "set", "roll", "pack"];
 
+/** The category and unit in the words a person reads, not the API's key. */
+export const CATEGORY_LABELS: Record<string, { ar: string; en: string }> = {
+  amenities: { ar: "مستلزمات الغرف", en: "Amenities" },
+  cleaning: { ar: "نظافة", en: "Cleaning" },
+  linen: { ar: "بياضات", en: "Linen" },
+  engineering_spares: { ar: "قطع غيار", en: "Engineering spares" },
+  fnb: { ar: "أغذية ومشروبات", en: "Food & beverage" },
+  stationery: { ar: "قرطاسية", en: "Stationery" },
+  safety: { ar: "سلامة", en: "Safety" },
+  other: { ar: "أخرى", en: "Other" },
+};
+
+export const UNIT_LABELS: Record<string, { ar: string; en: string }> = {
+  pcs: { ar: "قطعة", en: "Piece" },
+  kg: { ar: "كجم", en: "Kg" },
+  l: { ar: "لتر", en: "Litre" },
+  box: { ar: "علبة", en: "Box" },
+  set: { ar: "طقم", en: "Set" },
+  roll: { ar: "لفة", en: "Roll" },
+  pack: { ar: "باكيت", en: "Pack" },
+};
+
+export const categoryLabel = (key: string, ar: boolean): string =>
+  CATEGORY_LABELS[key]
+    ? ar
+      ? CATEGORY_LABELS[key].ar
+      : CATEGORY_LABELS[key].en
+    : key;
+
+export const unitLabel = (key: string, ar: boolean): string =>
+  UNIT_LABELS[key] ? (ar ? UNIT_LABELS[key].ar : UNIT_LABELS[key].en) : key;
+
 export const LOCATION_KINDS = [
   "main",
   "housekeeping",

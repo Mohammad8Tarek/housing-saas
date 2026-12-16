@@ -26,6 +26,7 @@ import {
 import { sql } from "drizzle-orm";
 import { getTenantId } from "../../lib/request-utils.js";
 import { requirePermission } from "../../middlewares/permissions.js";
+import dataRouter from "./data.js";
 import itemsRouter from "./items.js";
 import movesRouter from "./moves.js";
 
@@ -94,6 +95,8 @@ router.get(
   },
 );
 
+// Import and export come first: /items/export.csv must not be read as /items/:id.
+router.use(dataRouter);
 router.use(itemsRouter);
 router.use(movesRouter);
 
