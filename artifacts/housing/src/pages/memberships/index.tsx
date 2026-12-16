@@ -200,7 +200,7 @@ export default function MembersPage() {
     <div className="p-4 md:p-6 space-y-5">
       <PageHeader
         breadcrumb={ar ? "النادي والعضويات" : "Club & Memberships"}
-        title={ar ? "الأعضاء" : "Members"}
+        title={ar ? "الأعضاء" : "Club members"}
         subtitle={
           ar
             ? "سجل النادي: العضو، ونوع عضويته، وتاريخ الانتهاء، وحالة الاشتراك."

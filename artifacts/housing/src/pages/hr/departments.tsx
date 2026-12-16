@@ -94,8 +94,8 @@ export default function HrDepartmentsPage() {
             title={ar ? "لا توجد إدارات" : "No departments yet"}
             description={
               ar
-                ? "أضف الإدارات أولاً لتربط كل موظف بإدارته."
-                : "Add departments first so every employee can be attached to one."
+                ? "أضف الإدارات أولاً لتربط كل مشترك بإدارته."
+                : "Add departments first so every member can be attached to one."
             }
           />
         }

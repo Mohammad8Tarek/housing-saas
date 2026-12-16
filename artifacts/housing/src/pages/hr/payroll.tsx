@@ -186,7 +186,7 @@ export default function HrPayrollPage() {
 <body>
   <h1>كشف رواتب ${detail.run.period}</h1>
   <div class="meta">
-    عدد الموظفين: ${detail.run.employeeCount} ·
+    عدد المشتركين: ${detail.run.employeeCount} ·
     الحالة: ${PAYROLL_STATUS[detail.run.status]?.ar ?? detail.run.status}
     ${detail.run.approvedBy ? ` · اعتمده: ${detail.run.approvedBy}` : ""}
   </div>
@@ -194,7 +194,7 @@ export default function HrPayrollPage() {
     <thead>
       <tr>
         <th style="width:40px">م</th>
-        <th>الموظف</th>
+        <th>المشترك</th>
         <th>الأساسي</th>
         <th>البدلات</th>
         <th>إضافي</th>
@@ -231,8 +231,8 @@ export default function HrPayrollPage() {
         title={ar ? "الرواتب" : "Payroll"}
         subtitle={
           ar
-            ? "كشف شهري من سطور الموظفين، لا يُعتمد إلا إذا طابق إجماليه."
-            : "A monthly run built from employee lines, approved only when it balances."
+            ? "كشف شهري من سطور المشتركين، لا يُعتمد إلا إذا طابق إجماليه."
+            : "A monthly run built from member lines, approved only when it balances."
         }
         actions={
           can("hr", "create") ? (
@@ -264,8 +264,8 @@ export default function HrPayrollPage() {
             title={ar ? "لا توجد كشوف رواتب" : "No payroll runs yet"}
             description={
               ar
-                ? "أنشئ كشف الشهر ليُبنى تلقائياً من رواتب الموظفين النشطين."
-                : "Create the month's run and it is built from the active employees."
+                ? "أنشئ كشف الشهر ليُبنى تلقائياً من رواتب المشتركين النشطين."
+                : "Create the month's run and it is built from the active members."
             }
           />
         }
@@ -275,7 +275,7 @@ export default function HrPayrollPage() {
             <tr>
               <th className="p-3 text-start w-28">{ar ? "الشهر" : "Period"}</th>
               <th className="p-3 text-start w-24">
-                {ar ? "الموظفون" : "Staff"}
+                {ar ? "المشتركون" : "Members"}
               </th>
               <th className="p-3 text-start w-32">
                 {ar ? "الإجمالي" : "Gross"}
@@ -370,7 +370,7 @@ export default function HrPayrollPage() {
               <thead className="bg-muted/60 text-[10.5px] uppercase tracking-wide text-muted-foreground">
                 <tr>
                   <th className="p-2 text-start">
-                    {ar ? "الموظف" : "Employee"}
+                    {ar ? "المشترك" : "Member"}
                   </th>
                   <th className="p-2 text-start">{ar ? "الأساسي" : "Basic"}</th>
                   <th className="p-2 text-start">

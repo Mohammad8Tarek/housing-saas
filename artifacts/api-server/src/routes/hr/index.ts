@@ -388,7 +388,7 @@ router.delete(
         res.status(409).json({
           success: false,
           message:
-            "this department still has employees; move them before deleting it",
+            "this department still has members; move them before deleting it",
         });
         return;
       }
@@ -671,7 +671,7 @@ router.get(
       });
 
       if (!data) {
-        res.status(404).json({ success: false, message: "employee not found" });
+        res.status(404).json({ success: false, message: "member not found" });
         return;
       }
 
@@ -740,7 +740,7 @@ router.patch(
       });
 
       if (!updated) {
-        res.status(404).json({ success: false, message: "employee not found" });
+        res.status(404).json({ success: false, message: "member not found" });
         return;
       }
 
@@ -789,12 +789,12 @@ router.delete(
         res.status(409).json({
           success: false,
           message:
-            "this employee appears in a payroll run; set them to terminated instead of deleting",
+            "this member appears in a payroll run; set them to terminated instead of deleting",
         });
         return;
       }
       if (!result.row) {
-        res.status(404).json({ success: false, message: "employee not found" });
+        res.status(404).json({ success: false, message: "member not found" });
         return;
       }
 
@@ -910,7 +910,7 @@ router.post(
       });
 
       if (!created) {
-        res.status(404).json({ success: false, message: "employee not found" });
+        res.status(404).json({ success: false, message: "member not found" });
         return;
       }
 
@@ -1138,7 +1138,7 @@ router.post(
       });
 
       if (!created) {
-        res.status(404).json({ success: false, message: "employee not found" });
+        res.status(404).json({ success: false, message: "member not found" });
         return;
       }
 
@@ -1498,7 +1498,7 @@ router.post(
       if ("empty" in result) {
         res.status(400).json({
           success: false,
-          message: "no active employees to run payroll for",
+          message: "no active members to run payroll for",
         });
         return;
       }
