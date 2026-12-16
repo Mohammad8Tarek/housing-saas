@@ -37,6 +37,7 @@ import {
 } from "../../validation/schemas.js";
 import { logActivity } from "../../lib/activity-logger.js";
 import { actorOf, money, num, today } from "./shared.js";
+import { postToLedger } from "../../lib/ledger.js";
 
 const router: Router = Router();
 
@@ -239,7 +240,41 @@ router.post(
           })
           .returning();
 
-        return { invoice };
+        // A recorded supplier invoice is a cost the hotel now owes: the goods
+        // or services, the input VAT the supplier charged, and the payable.
+        // The account the purchase lands in is the body's expenseAccountCode,
+        // so a food invoice and a maintenance invoice do not have to share one.
+        const expenseCode = String(body.expenseAccountCode ?? "5010");
+        const ledgerLines = [
+          {
+            accountCode: expenseCode,
+            debit: money(subtotal),
+            description: `Invoice ${invoice.invoiceNumber}`,
+          },
+          {
+            accountCode: "2010",
+            credit: money(total),
+            description: `Invoice ${invoice.invoiceNumber} payable`,
+          },
+        ];
+        if (taxAmount > 0) {
+          ledgerLines.push({
+            accountCode: "1070",
+            debit: money(taxAmount),
+            description: `Invoice ${invoice.invoiceNumber} input VAT`,
+          });
+        }
+
+        const ledger = await postToLedger(tenantDb, {
+          entryDate: String(body.invoiceDate || today()),
+          descriptionAr: `فاتورة مورد ${invoice.invoiceNumber}`,
+          descriptionEn: `Supplier invoice ${invoice.invoiceNumber}`,
+          sourceType: "procurement",
+          sourceId: invoice.id,
+          lines: ledgerLines,
+        });
+
+        return { invoice, ledger };
       });
 
       if ("error" in result) {
@@ -272,7 +307,9 @@ router.post(
         entityId: result.invoice.id,
       });
 
-      res.status(201).json({ success: true, data: result.invoice });
+      res
+        .status(201)
+        .json({ success: true, data: result.invoice, ledger: result.ledger });
     } catch (err) {
       next(err);
     }
@@ -337,7 +374,31 @@ router.post(
           .where(eq(supplierInvoicesTable.id, id))
           .returning();
 
-        return { payment, invoice: updated };
+        // Paying the supplier settles the payable: cash if it was paid from the
+        // drawer, the bank otherwise.
+        const creditCode =
+          String(body.method ?? "bank_transfer") === "cash" ? "1010" : "1020";
+        const ledger = await postToLedger(tenantDb, {
+          entryDate: today(),
+          descriptionAr: `سداد فاتورة ${updated.invoiceNumber}`,
+          descriptionEn: `Payment on invoice ${updated.invoiceNumber}`,
+          sourceType: "procurement",
+          sourceId: updated.id,
+          lines: [
+            {
+              accountCode: "2010",
+              debit: money(amount),
+              description: `Payment on ${updated.invoiceNumber}`,
+            },
+            {
+              accountCode: creditCode,
+              credit: money(amount),
+              description: `Payment on ${updated.invoiceNumber}`,
+            },
+          ],
+        });
+
+        return { payment, invoice: updated, ledger };
       });
 
       if ("error" in result) {
@@ -363,7 +424,9 @@ router.post(
         entityId: id,
       });
 
-      res.status(201).json({ success: true, data: result });
+      res
+        .status(201)
+        .json({ success: true, data: result, ledger: result.ledger });
     } catch (err) {
       next(err);
     }
