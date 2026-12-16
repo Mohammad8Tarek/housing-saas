@@ -64,6 +64,25 @@ type EmployeeRow = {
   transportAllowance: string;
   status: string;
   notes: string;
+  // the personnel file
+  birthDate: string;
+  nationalIdExpiry: string;
+  gender: string;
+  nationality: string;
+  maritalStatus: string;
+  phoneSecondary: string;
+  personalEmail: string;
+  emergencyContactName: string;
+  emergencyContactPhone: string;
+  contractStartDate: string;
+  contractEndDate: string;
+  workPermitNumber: string;
+  workPermitExpiry: string;
+  residencyNumber: string;
+  residencyExpiry: string;
+  bankName: string;
+  bankAccountNumber: string;
+  bankIban: string;
 };
 
 const COLUMNS: CsvColumn<EmployeeRow>[] = [
@@ -157,6 +176,114 @@ const COLUMNS: CsvColumn<EmployeeRow>[] = [
     headerEn: "Notes",
     value: (r) => r.notes,
   },
+  {
+    key: "birthDate",
+    headerAr: "تاريخ الميلاد",
+    headerEn: "Date of birth",
+    value: (r) => r.birthDate,
+  },
+  {
+    key: "nationalIdExpiry",
+    headerAr: "انتهاء البطاقة",
+    headerEn: "ID expiry",
+    value: (r) => r.nationalIdExpiry,
+  },
+  {
+    key: "gender",
+    headerAr: "النوع",
+    headerEn: "Gender",
+    value: (r) => r.gender,
+  },
+  {
+    key: "nationality",
+    headerAr: "الجنسية",
+    headerEn: "Nationality",
+    value: (r) => r.nationality,
+  },
+  {
+    key: "maritalStatus",
+    headerAr: "الحالة الاجتماعية",
+    headerEn: "Marital status",
+    value: (r) => r.maritalStatus,
+  },
+  {
+    key: "phoneSecondary",
+    headerAr: "هاتف إضافي",
+    headerEn: "Second phone",
+    value: (r) => r.phoneSecondary,
+  },
+  {
+    key: "personalEmail",
+    headerAr: "بريد شخصي",
+    headerEn: "Personal email",
+    value: (r) => r.personalEmail,
+  },
+  {
+    key: "emergencyContactName",
+    headerAr: "اسم جهة الاتصال للطوارئ",
+    headerEn: "Emergency contact",
+    value: (r) => r.emergencyContactName,
+  },
+  {
+    key: "emergencyContactPhone",
+    headerAr: "هاتف الطوارئ",
+    headerEn: "Emergency phone",
+    value: (r) => r.emergencyContactPhone,
+  },
+  {
+    key: "contractStartDate",
+    headerAr: "بداية العقد",
+    headerEn: "Contract start",
+    value: (r) => r.contractStartDate,
+  },
+  {
+    key: "contractEndDate",
+    headerAr: "نهاية العقد",
+    headerEn: "Contract end",
+    value: (r) => r.contractEndDate,
+  },
+  {
+    key: "workPermitNumber",
+    headerAr: "رقم تصريح العمل",
+    headerEn: "Work permit no.",
+    value: (r) => r.workPermitNumber,
+  },
+  {
+    key: "workPermitExpiry",
+    headerAr: "انتهاء تصريح العمل",
+    headerEn: "Work permit expiry",
+    value: (r) => r.workPermitExpiry,
+  },
+  {
+    key: "residencyNumber",
+    headerAr: "رقم الإقامة",
+    headerEn: "Residency no.",
+    value: (r) => r.residencyNumber,
+  },
+  {
+    key: "residencyExpiry",
+    headerAr: "انتهاء الإقامة",
+    headerEn: "Residency expiry",
+    value: (r) => r.residencyExpiry,
+  },
+  {
+    key: "bankName",
+    headerAr: "البنك",
+    headerEn: "Bank",
+    value: (r) => r.bankName,
+  },
+  {
+    key: "bankAccountNumber",
+    headerAr: "رقم الحساب",
+    headerEn: "Account number",
+    value: (r) => r.bankAccountNumber,
+  },
+  {
+    key: "bankIban",
+    headerAr: "IBAN",
+    headerEn: "IBAN",
+    value: (r) => r.bankIban,
+  },
 ];
 
 const TYPE_BY_AR: Record<string, string> = {
@@ -171,6 +298,36 @@ const TYPE_TO_AR: Record<string, string> = {
   part_time: "دوام جزئي",
   contract: "بعقد",
   seasonal: "موسمي",
+};
+
+const GENDER_BY_AR: Record<string, string> = {
+  ذكر: "male",
+  أنثى: "female",
+  male: "male",
+  female: "female",
+};
+
+const MARITAL_BY_AR: Record<string, string> = {
+  أعزب: "single",
+  متزوج: "married",
+  مطلق: "divorced",
+  أرمل: "widowed",
+  single: "single",
+  married: "married",
+  divorced: "divorced",
+  widowed: "widowed",
+};
+
+const GENDER_TO_AR: Record<string, string> = {
+  male: "ذكر",
+  female: "أنثى",
+};
+
+const MARITAL_TO_AR: Record<string, string> = {
+  single: "أعزب",
+  married: "متزوج",
+  divorced: "مطلق",
+  widowed: "أرمل",
 };
 
 const STATUS_BY_AR: Record<string, string> = {
@@ -226,6 +383,24 @@ router.get(
             transportAllowance: hrEmployeesTable.transportAllowance,
             status: hrEmployeesTable.status,
             notes: hrEmployeesTable.notes,
+            birthDate: hrEmployeesTable.birthDate,
+            nationalIdExpiry: hrEmployeesTable.nationalIdExpiry,
+            gender: hrEmployeesTable.gender,
+            nationality: hrEmployeesTable.nationality,
+            maritalStatus: hrEmployeesTable.maritalStatus,
+            phoneSecondary: hrEmployeesTable.phoneSecondary,
+            personalEmail: hrEmployeesTable.personalEmail,
+            emergencyContactName: hrEmployeesTable.emergencyContactName,
+            emergencyContactPhone: hrEmployeesTable.emergencyContactPhone,
+            contractStartDate: hrEmployeesTable.contractStartDate,
+            contractEndDate: hrEmployeesTable.contractEndDate,
+            workPermitNumber: hrEmployeesTable.workPermitNumber,
+            workPermitExpiry: hrEmployeesTable.workPermitExpiry,
+            residencyNumber: hrEmployeesTable.residencyNumber,
+            residencyExpiry: hrEmployeesTable.residencyExpiry,
+            bankName: hrEmployeesTable.bankName,
+            bankAccountNumber: hrEmployeesTable.bankAccountNumber,
+            bankIban: hrEmployeesTable.bankIban,
           })
           .from(hrEmployeesTable)
           .leftJoin(
@@ -255,6 +430,40 @@ router.get(
           transportAllowance: r.transportAllowance,
           status: STATUS_TO_AR[r.status] ?? r.status,
           notes: r.notes,
+          birthDate: r.birthDate ? String(r.birthDate) : "",
+          genderAr: GENDER_TO_AR[r.gender] ?? r.gender,
+          maritalStatusAr: MARITAL_TO_AR[r.maritalStatus] ?? r.maritalStatus,
+          nationalIdExpiry: r.nationalIdExpiry
+            ? String(r.nationalIdExpiry)
+            : "",
+          gender: GENDER_TO_AR[r.gender] ?? r.gender,
+          nationality: r.nationality ? String(r.nationality) : "",
+          maritalStatus: MARITAL_TO_AR[r.maritalStatus] ?? r.maritalStatus,
+          phoneSecondary: r.phoneSecondary ? String(r.phoneSecondary) : "",
+          personalEmail: r.personalEmail ? String(r.personalEmail) : "",
+          emergencyContactName: r.emergencyContactName
+            ? String(r.emergencyContactName)
+            : "",
+          emergencyContactPhone: r.emergencyContactPhone
+            ? String(r.emergencyContactPhone)
+            : "",
+          contractStartDate: r.contractStartDate
+            ? String(r.contractStartDate)
+            : "",
+          contractEndDate: r.contractEndDate ? String(r.contractEndDate) : "",
+          workPermitNumber: r.workPermitNumber
+            ? String(r.workPermitNumber)
+            : "",
+          workPermitExpiry: r.workPermitExpiry
+            ? String(r.workPermitExpiry)
+            : "",
+          residencyNumber: r.residencyNumber ? String(r.residencyNumber) : "",
+          residencyExpiry: r.residencyExpiry ? String(r.residencyExpiry) : "",
+          bankName: r.bankName ? String(r.bankName) : "",
+          bankAccountNumber: r.bankAccountNumber
+            ? String(r.bankAccountNumber)
+            : "",
+          bankIban: r.bankIban ? String(r.bankIban) : "",
         })),
         COLUMNS,
       );
@@ -289,6 +498,24 @@ router.get(
       transportAllowance: "300",
       status: "نشط",
       notes: "سطر مثال — امسحه قبل الرفع",
+      birthDate: "1990-01-01",
+      nationalIdExpiry: "2030-01-01",
+      gender: "ذكر",
+      nationality: "مصري",
+      maritalStatus: "متزوج",
+      phoneSecondary: "",
+      personalEmail: "",
+      emergencyContactName: "",
+      emergencyContactPhone: "",
+      contractStartDate: "",
+      contractEndDate: "",
+      workPermitNumber: "",
+      workPermitExpiry: "",
+      residencyNumber: "",
+      residencyExpiry: "",
+      bankName: "",
+      bankAccountNumber: "",
+      bankIban: "",
     });
     res
       .type("text/csv; charset=utf-8")
@@ -376,6 +603,26 @@ router.post(
             transportAllowance: (values["بدل الانتقال"] ?? "").trim(),
             status: (values["الحالة"] ?? "").trim(),
             notes: (values["ملاحظات"] ?? "").trim(),
+            birthDate: (values["تاريخ الميلاد"] ?? "").trim(),
+            nationalIdExpiry: (values["انتهاء البطاقة"] ?? "").trim(),
+            gender: (values["النوع"] ?? "").trim(),
+            nationality: (values["الجنسية"] ?? "").trim(),
+            maritalStatus: (values["الحالة الاجتماعية"] ?? "").trim(),
+            phoneSecondary: (values["هاتف إضافي"] ?? "").trim(),
+            personalEmail: (values["بريد شخصي"] ?? "").trim(),
+            emergencyContactName: (
+              values["اسم جهة الاتصال للطوارئ"] ?? ""
+            ).trim(),
+            emergencyContactPhone: (values["هاتف الطوارئ"] ?? "").trim(),
+            contractStartDate: (values["بداية العقد"] ?? "").trim(),
+            contractEndDate: (values["نهاية العقد"] ?? "").trim(),
+            workPermitNumber: (values["رقم تصريح العمل"] ?? "").trim(),
+            workPermitExpiry: (values["انتهاء تصريح العمل"] ?? "").trim(),
+            residencyNumber: (values["رقم الإقامة"] ?? "").trim(),
+            residencyExpiry: (values["انتهاء الإقامة"] ?? "").trim(),
+            bankName: (values["البنك"] ?? "").trim(),
+            bankAccountNumber: (values["رقم الحساب"] ?? "").trim(),
+            bankIban: (values["IBAN"] ?? "").trim(),
           };
 
           let rowOk = true;
@@ -408,6 +655,30 @@ router.post(
               ),
             );
             rowOk = false;
+          }
+
+          // the personnel-file dates, same rule: empty or YYYY-MM-DD
+          const dateChecks: { key: keyof EmployeeRow; headerAr: string }[] = [
+            { key: "birthDate", headerAr: "تاريخ الميلاد" },
+            { key: "nationalIdExpiry", headerAr: "انتهاء البطاقة" },
+            { key: "contractStartDate", headerAr: "بداية العقد" },
+            { key: "contractEndDate", headerAr: "نهاية العقد" },
+            { key: "workPermitExpiry", headerAr: "انتهاء تصريح العمل" },
+            { key: "residencyExpiry", headerAr: "انتهاء الإقامة" },
+          ];
+          for (const check of dateChecks) {
+            const value = String(row[check.key] ?? "");
+            if (value && !isDate(value)) {
+              issues.push(
+                issue(
+                  line,
+                  check.headerAr,
+                  "Use YYYY-MM-DD.",
+                  "اكتب التاريخ بصيغة سنة-شهر-يوم.",
+                ),
+              );
+              rowOk = false;
+            }
           }
 
           if (!isDate(row.hireDate)) {
@@ -464,8 +735,36 @@ router.post(
               baseSalary: money(item.row.baseSalary || "0"),
               housingAllowance: money(item.row.housingAllowance || "0"),
               transportAllowance: money(item.row.transportAllowance || "0"),
+              gender: GENDER_BY_AR[item.row.gender] ?? "",
+              maritalStatus: MARITAL_BY_AR[item.row.maritalStatus] ?? "",
               status: STATUS_BY_AR[item.row.status] ?? "active",
               notes: item.row.notes,
+              birthDate: item.row.birthDate ? item.row.birthDate : null,
+              nationalIdExpiry: item.row.nationalIdExpiry
+                ? item.row.nationalIdExpiry
+                : null,
+              nationality: item.row.nationality,
+              phoneSecondary: item.row.phoneSecondary,
+              personalEmail: item.row.personalEmail,
+              emergencyContactName: item.row.emergencyContactName,
+              emergencyContactPhone: item.row.emergencyContactPhone,
+              contractStartDate: item.row.contractStartDate
+                ? item.row.contractStartDate
+                : null,
+              contractEndDate: item.row.contractEndDate
+                ? item.row.contractEndDate
+                : null,
+              workPermitNumber: item.row.workPermitNumber,
+              workPermitExpiry: item.row.workPermitExpiry
+                ? item.row.workPermitExpiry
+                : null,
+              residencyNumber: item.row.residencyNumber,
+              residencyExpiry: item.row.residencyExpiry
+                ? item.row.residencyExpiry
+                : null,
+              bankName: item.row.bankName,
+              bankAccountNumber: item.row.bankAccountNumber,
+              bankIban: item.row.bankIban,
             };
             if (item.id) {
               await tenantDb
