@@ -1760,6 +1760,8 @@ export const UpdateMemberCardBody = z
 
 export const MembersImportBody = erpCsvImportBody;
 
+export const MembershipTiersImportBody = erpCsvImportBody;
+
 // ─── restaurant ────────────────────────────────────────────────────────────
 export const CheckItemParams = z.object({ id: zId, itemId: zId });
 
