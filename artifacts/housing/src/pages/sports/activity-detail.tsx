@@ -14,6 +14,7 @@ import {
   Check,
   Download,
   Plus,
+  Upload,
   RefreshCw,
   UserPlus,
   X,
@@ -85,9 +86,64 @@ export default function SportActivityPage() {
     link.click();
     URL.revokeObjectURL(url);
   };
+  const downloadSessions = async () => {
+    const code = detail.data?.data?.activity?.code ?? "";
+    const query = new URLSearchParams();
+    if (propertyId) query.set("propertyId", String(propertyId));
+    query.set("activityCode", code);
+    const response = await fetch(
+      `${getApiBaseUrl()}/api/sports/sessions/export.csv?${query.toString()}`,
+      { credentials: "include" },
+    );
+    if (!response.ok) {
+      toast.error(ar ? "فشل التنزيل" : "Download failed");
+      return;
+    }
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `sport-sessions-${code || "activity"}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
   const { propertySlug } = useProperty() as { propertySlug?: string };
   const { can } = usePermission();
   const queryClient = useQueryClient();
+
+  const [slotImportOpen, setSlotImportOpen] = useState(false);
+  const [slotCsv, setSlotCsv] = useState("");
+  const [slotFileName, setSlotFileName] = useState("");
+  const [slotPlan, setSlotPlan] = useState<any>(null);
+
+  const runSlotImport = useMutation({
+    mutationFn: (dryRun: boolean) =>
+      apiSend<{ success: boolean; data: any }>(
+        "/api/sports/sessions/import",
+        "POST",
+        { csv: slotCsv, dryRun },
+        propertyId,
+      ),
+    onSuccess: (result: any, dryRun: boolean) => {
+      const plan = result?.data ?? null;
+      setSlotPlan({ ...(plan ?? {}), dryRun });
+      if (!dryRun) {
+        toast.success(
+          ar
+            ? `تم الاستيراد: ${plan?.toCreate ?? 0} جديد، ${plan?.toUpdate ?? 0} تحديث`
+            : `Imported: ${plan?.toCreate ?? 0} new, ${plan?.toUpdate ?? 0} updated`,
+        );
+        setSlotImportOpen(false);
+        setSlotCsv("");
+        setSlotFileName("");
+        setSlotPlan(null);
+        queryClient.invalidateQueries({ queryKey: ["/api/sports"] });
+      }
+    },
+    onError: (err: any) =>
+      toast.error(err?.message || (ar ? "فشل الاستيراد" : "Import failed")),
+  });
 
   const [sessionOpen, setSessionOpen] = useState(false);
   const [sessionForm, setSessionForm] = useState({
@@ -352,16 +408,37 @@ export default function SportActivityPage() {
                 : "Each slot opens its own attendance sheet for the date you pick."}
             </p>
           </div>
-          {can("sports", "edit") && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setSessionOpen(true)}
-            >
-              <Plus className="h-4 w-4 me-2" />
-              {ar ? "موعد جديد" : "Add slot"}
-            </Button>
-          )}
+          <div className="flex items-center gap-2">
+            {can("sports", "export") && (
+              <Button variant="outline" size="sm" onClick={downloadSessions}>
+                <Download className="h-4 w-4 me-2" />
+                {ar ? "تصدير المواعيد" : "Export slots"}
+              </Button>
+            )}
+            {can("sports", "create") && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setSlotPlan(null);
+                  setSlotImportOpen(true);
+                }}
+              >
+                <Upload className="h-4 w-4 me-2" />
+                {ar ? "استيراد المواعيد" : "Import slots"}
+              </Button>
+            )}
+            {can("sports", "edit") && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setSessionOpen(true)}
+              >
+                <Plus className="h-4 w-4 me-2" />
+                {ar ? "موعد جديد" : "Add slot"}
+              </Button>
+            )}
+          </div>
         </div>
         <table className="w-full text-[13px]">
           <tbody>
@@ -835,6 +912,143 @@ export default function SportActivityPage() {
               disabled={roster.length === 0 || saveAttendance.isPending}
             >
               {ar ? "حفظ الحضور" : "Save attendance"}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={slotImportOpen} onOpenChange={setSlotImportOpen}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>
+              {ar ? "استيراد المواعيد" : "Import weekly slots"}
+            </DialogTitle>
+            <DialogDescription>
+              {ar
+                ? "نزّل القالب، املأه، ثم ارفعه. المعاينة تعرض كل صف فيه مشكلة قبل أي حفظ."
+                : "Download the template, fill it in, then upload it. The preview lists every bad row before anything is written."}
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={async () => {
+                  const query = new URLSearchParams();
+                  if (propertyId) query.set("propertyId", String(propertyId));
+                  const response = await fetch(
+                    `${getApiBaseUrl()}/api/sports/sessions/template.csv?${query.toString()}`,
+                    { credentials: "include" },
+                  );
+                  if (!response.ok) {
+                    toast.error(ar ? "فشل التنزيل" : "Download failed");
+                    return;
+                  }
+                  const blob = await response.blob();
+                  const url = URL.createObjectURL(blob);
+                  const link = document.createElement("a");
+                  link.href = url;
+                  link.download = "sport-sessions-template.csv";
+                  link.click();
+                  URL.revokeObjectURL(url);
+                }}
+              >
+                <Download className="h-4 w-4 me-2" />
+                {ar ? "تنزيل القالب" : "Download template"}
+              </Button>
+              <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-border px-3 py-2 text-[12.5px]">
+                <Upload className="h-4 w-4" />
+                {slotFileName || (ar ? "اختر ملف CSV" : "Choose a CSV file")}
+                <input
+                  type="file"
+                  accept=".csv,text/csv"
+                  className="hidden"
+                  onChange={async (event) => {
+                    const file = event.target.files?.[0];
+                    if (!file) return;
+                    setSlotFileName(file.name);
+                    setSlotCsv(await file.text());
+                    setSlotPlan(null);
+                  }}
+                />
+              </label>
+            </div>
+
+            {slotPlan && (
+              <div className="rounded-md border border-border p-3 text-[12.5px]">
+                <div className="flex flex-wrap gap-4">
+                  <span>
+                    {ar ? "صفوف الملف" : "Rows"}: <b>{slotPlan.total}</b>
+                  </span>
+                  <span>
+                    {ar ? "جديد" : "New"}: <b>{slotPlan.toCreate}</b>
+                  </span>
+                  <span>
+                    {ar ? "تحديث" : "Update"}: <b>{slotPlan.toUpdate}</b>
+                  </span>
+                  <span>
+                    {ar ? "أخطاء" : "Errors"}:{" "}
+                    <b>{slotPlan.issues?.length ?? 0}</b>
+                  </span>
+                </div>
+                {(slotPlan.issues?.length ?? 0) > 0 && (
+                  <div className="mt-2 max-h-48 overflow-y-auto">
+                    <table className="w-full text-[12px]">
+                      <thead className="text-muted-foreground">
+                        <tr>
+                          <th className="w-12 p-1 text-start">
+                            {ar ? "سطر" : "Line"}
+                          </th>
+                          <th className="w-32 p-1 text-start">
+                            {ar ? "العمود" : "Column"}
+                          </th>
+                          <th className="p-1 text-start">
+                            {ar ? "السبب" : "Reason"}
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {slotPlan.issues.map((row: any, index: number) => (
+                          <tr key={index} className="border-t border-border">
+                            <td className="p-1 tabular-nums">{row.line}</td>
+                            <td className="p-1">{row.column}</td>
+                            <td className="p-1">
+                              {ar ? row.messageAr : row.message}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          <div className="flex justify-end gap-2 pt-2">
+            <Button variant="ghost" onClick={() => setSlotImportOpen(false)}>
+              {ar ? "إغلاق" : "Close"}
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => runSlotImport.mutate(true)}
+              disabled={!slotCsv || runSlotImport.isPending}
+            >
+              {ar ? "معاينة" : "Preview"}
+            </Button>
+            <Button
+              onClick={() => runSlotImport.mutate(false)}
+              disabled={
+                !slotCsv ||
+                runSlotImport.isPending ||
+                !slotPlan ||
+                slotPlan.dryRun === false ||
+                (slotPlan.issues?.length ?? 0) > 0
+              }
+            >
+              {ar ? "تنفيذ الاستيراد" : "Commit import"}
             </Button>
           </div>
         </DialogContent>
