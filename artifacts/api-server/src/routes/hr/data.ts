@@ -21,8 +21,9 @@ import {
   withTenant,
   hrEmployeesTable,
   hrDepartmentsTable,
+  hrAttendanceTable,
 } from "@workspace/db";
-import { eq } from "drizzle-orm";
+import { and, eq, gte, lte } from "drizzle-orm";
 import { getTenantId } from "../../lib/request-utils.js";
 import { requirePermission } from "../../middlewares/permissions.js";
 import { logActivity } from "../../lib/activity-logger.js";
@@ -38,6 +39,7 @@ import {
 } from "../../lib/csv.js";
 import { validate } from "../../middlewares/validate.js";
 import {
+  HrAttendanceImportBody,
   HrDepartmentsImportBody,
   HrEmployeesImportBody,
   HrEmployeesQuery,
@@ -1147,6 +1149,435 @@ router.post(
           action: `Imported departments: ${result.toCreate} created, ${result.toUpdate} updated`,
           module: "hr",
           entityType: "hr_department",
+          entityId: undefined,
+        });
+      }
+
+      res.json({
+        success: true,
+        data: {
+          dryRun,
+          total: result.total,
+          toCreate: result.toCreate,
+          toUpdate: result.toUpdate,
+          issues: result.issues,
+        },
+      });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+// ─── Attendance ───────────────────────────────────────────────────────────
+
+type AttendanceRow = {
+  memberCode: string;
+  workDate: string;
+  status: string;
+  checkIn: string;
+  checkOut: string;
+  lateMinutes: string;
+  overtimeMinutes: string;
+  notes: string;
+};
+
+const ATTENDANCE_COLUMNS: CsvColumn<AttendanceRow>[] = [
+  {
+    key: "memberCode",
+    headerAr: "كود المشترك",
+    headerEn: "Member code",
+    value: (r) => r.memberCode,
+  },
+  {
+    key: "workDate",
+    headerAr: "التاريخ",
+    headerEn: "Date",
+    value: (r) => r.workDate,
+  },
+  {
+    key: "status",
+    headerAr: "الحالة",
+    headerEn: "Status",
+    value: (r) => r.status,
+  },
+  {
+    key: "checkIn",
+    headerAr: "الحضور",
+    headerEn: "Check in",
+    value: (r) => r.checkIn,
+  },
+  {
+    key: "checkOut",
+    headerAr: "الانصراف",
+    headerEn: "Check out",
+    value: (r) => r.checkOut,
+  },
+  {
+    key: "lateMinutes",
+    headerAr: "دقائق التأخير",
+    headerEn: "Late minutes",
+    value: (r) => r.lateMinutes,
+  },
+  {
+    key: "overtimeMinutes",
+    headerAr: "دقائق إضافي",
+    headerEn: "Overtime minutes",
+    value: (r) => r.overtimeMinutes,
+  },
+  {
+    key: "notes",
+    headerAr: "ملاحظات",
+    headerEn: "Notes",
+    value: (r) => r.notes,
+  },
+];
+
+const ATTENDANCE_BY_AR: Record<string, string> = {
+  حاضر: "present",
+  غائب: "absent",
+  متأخر: "late",
+  إجازة: "leave",
+  عطلة: "holiday",
+  "عن بعد": "remote",
+  present: "present",
+  absent: "absent",
+  late: "late",
+  leave: "leave",
+  holiday: "holiday",
+  remote: "remote",
+};
+
+const ATTENDANCE_TO_AR: Record<string, string> = {
+  present: "حاضر",
+  absent: "غائب",
+  late: "متأخر",
+  leave: "إجازة",
+  holiday: "عطلة",
+  remote: "عن بعد",
+};
+
+const isIsoDate = (value: string): boolean =>
+  /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value));
+
+const isClock = (value: string): boolean =>
+  value === "" || /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
+
+const minutes = (value: string): number | null => {
+  const text = value.replace(/,/g, "").trim();
+  if (!text) return 0;
+  const n = Number(text);
+  return Number.isInteger(n) && n >= 0 ? n : null;
+};
+
+router.get(
+  "/attendance/export.csv",
+  requirePermission("hr", "export"),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+
+      const today = new Date().toISOString().slice(0, 10);
+      const from = String(req.query.from ?? `${today.slice(0, 7)}-01`);
+      const to = String(req.query.to ?? today);
+
+      const rows = await withTenant(propertyId, async (tenantDb) =>
+        tenantDb
+          .select({
+            memberCode: hrEmployeesTable.code,
+            workDate: hrAttendanceTable.workDate,
+            status: hrAttendanceTable.status,
+            checkIn: hrAttendanceTable.checkIn,
+            checkOut: hrAttendanceTable.checkOut,
+            lateMinutes: hrAttendanceTable.lateMinutes,
+            overtimeMinutes: hrAttendanceTable.overtimeMinutes,
+            notes: hrAttendanceTable.notes,
+          })
+          .from(hrAttendanceTable)
+          .innerJoin(
+            hrEmployeesTable,
+            eq(hrAttendanceTable.employeeId, hrEmployeesTable.id),
+          )
+          .where(
+            and(
+              gte(hrAttendanceTable.workDate, from),
+              lte(hrAttendanceTable.workDate, to),
+            ),
+          )
+          .orderBy(hrAttendanceTable.workDate, hrEmployeesTable.code),
+      );
+
+      const body = toCsv(
+        rows.map((r) => ({
+          memberCode: r.memberCode,
+          workDate: String(r.workDate),
+          status: ATTENDANCE_TO_AR[r.status] ?? r.status,
+          checkIn: r.checkIn,
+          checkOut: r.checkOut,
+          lateMinutes: String(r.lateMinutes),
+          overtimeMinutes: String(r.overtimeMinutes),
+          notes: r.notes,
+        })),
+        ATTENDANCE_COLUMNS,
+      );
+
+      res
+        .type("text/csv; charset=utf-8")
+        .attachment(`hr-attendance-${from}-to-${to}.csv`)
+        .send(body);
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+router.get(
+  "/attendance/template.csv",
+  requirePermission("hr", "view"),
+  (_req: Request, res: Response): void => {
+    const body = csvTemplate(ATTENDANCE_COLUMNS, {
+      memberCode: "EMP-001",
+      workDate: new Date().toISOString().slice(0, 10),
+      status: "حاضر",
+      checkIn: "08:00",
+      checkOut: "16:00",
+      lateMinutes: "0",
+      overtimeMinutes: "0",
+      notes: "سطر مثال — امسحه قبل الرفع",
+    });
+    res
+      .type("text/csv; charset=utf-8")
+      .attachment("hr-attendance-template.csv")
+      .send(body);
+  },
+);
+
+router.post(
+  "/attendance/import",
+  requirePermission("hr", "edit"),
+  validate({ body: HrAttendanceImportBody }),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+
+      const body = req.body as { csv?: string; dryRun?: boolean };
+      if (!body.csv || typeof body.csv !== "string") {
+        res.status(400).json({ success: false, message: "csv is required" });
+        return;
+      }
+      const dryRun = body.dryRun !== false;
+
+      const parsed = parseCsv(body.csv);
+      const missing = missingColumns(parsed.headers, [
+        { key: "memberCode", headerAr: "كود المشترك" },
+        { key: "workDate", headerAr: "التاريخ" },
+      ]);
+      if (missing.length > 0) {
+        res.status(400).json({
+          success: false,
+          message: "missing columns",
+          data: {
+            missingColumns: missing,
+            issues: [
+              issue(
+                1,
+                missing.join(", "),
+                "The file is missing required columns.",
+                "الملف ناقص أعمدة مطلوبة.",
+              ),
+            ],
+          },
+        });
+        return;
+      }
+
+      const actor = actorOf(req);
+
+      const result = await withTenant(propertyId, async (tenantDb) => {
+        const members = await tenantDb
+          .select({ id: hrEmployeesTable.id, code: hrEmployeesTable.code })
+          .from(hrEmployeesTable);
+        const memberIdByCode = new Map(members.map((m) => [m.code, m.id]));
+
+        const existing = await tenantDb
+          .select({
+            employeeId: hrAttendanceTable.employeeId,
+            workDate: hrAttendanceTable.workDate,
+          })
+          .from(hrAttendanceTable);
+        const alreadyThere = new Set(
+          existing.map((r) => `${r.employeeId}|${String(r.workDate)}`),
+        );
+
+        const issues: ImportIssue[] = [];
+        const accepted: { line: number; row: AttendanceRow; id: number }[] = [];
+        const seen = new Set<string>();
+
+        for (const { line, values } of parsed.rows) {
+          const row: AttendanceRow = {
+            memberCode: (values["كود المشترك"] ?? "").trim(),
+            workDate: (values["التاريخ"] ?? "").trim(),
+            status: (values["الحالة"] ?? "").trim(),
+            checkIn: (values["الحضور"] ?? "").trim(),
+            checkOut: (values["الانصراف"] ?? "").trim(),
+            lateMinutes: (values["دقائق التأخير"] ?? "").trim(),
+            overtimeMinutes: (values["دقائق إضافي"] ?? "").trim(),
+            notes: (values["ملاحظات"] ?? "").trim(),
+          };
+
+          let rowOk = true;
+          const employeeId = memberIdByCode.get(row.memberCode);
+          if (!row.memberCode) {
+            issues.push(
+              issue(
+                line,
+                "كود المشترك",
+                "Member code is required.",
+                "كود المشترك مطلوب.",
+              ),
+            );
+            rowOk = false;
+          } else if (!employeeId) {
+            issues.push(
+              issue(
+                line,
+                "كود المشترك",
+                `No member with code "${row.memberCode}".`,
+                `لا يوجد مشترك بهذا الكود: ${row.memberCode}.`,
+              ),
+            );
+            rowOk = false;
+          }
+
+          if (!isIsoDate(row.workDate)) {
+            issues.push(
+              issue(
+                line,
+                "التاريخ",
+                "The date must be YYYY-MM-DD.",
+                "التاريخ لازم يكون بصيغة YYYY-MM-DD.",
+              ),
+            );
+            rowOk = false;
+          }
+
+          if (row.status && !ATTENDANCE_BY_AR[row.status]) {
+            issues.push(
+              issue(
+                line,
+                "الحالة",
+                `Unknown status "${row.status}". Use one of: حاضر, غائب, متأخر, إجازة, عطلة, عن بعد.`,
+                `حالة غير معروفة: ${row.status}. استخدم: حاضر، غائب، متأخر، إجازة، عطلة، عن بعد.`,
+              ),
+            );
+            rowOk = false;
+          }
+
+          if (!isClock(row.checkIn) || !isClock(row.checkOut)) {
+            issues.push(
+              issue(
+                line,
+                "الحضور",
+                "Times must be HH:MM or empty.",
+                "الوقت لازم يكون HH:MM أو فارغًا.",
+              ),
+            );
+            rowOk = false;
+          }
+
+          for (const [column, value] of [
+            ["دقائق التأخير", row.lateMinutes],
+            ["دقائق إضافي", row.overtimeMinutes],
+          ] as const) {
+            if (minutes(value) === null) {
+              issues.push(
+                issue(
+                  line,
+                  column,
+                  "This must be a whole number of minutes.",
+                  "لازم يكون عدد دقائق صحيحًا.",
+                ),
+              );
+              rowOk = false;
+            }
+          }
+
+          const key = `${employeeId}|${row.workDate}`;
+          if (employeeId && isIsoDate(row.workDate) && seen.has(key)) {
+            issues.push(
+              issue(
+                line,
+                "التاريخ",
+                "This member already has a row for this date in the file.",
+                "هذا المشترك مكرر لنفس التاريخ داخل الملف.",
+              ),
+            );
+            rowOk = false;
+          }
+
+          if (rowOk && employeeId) {
+            seen.add(key);
+            accepted.push({ line, row, id: employeeId });
+          }
+        }
+
+        const toUpdate = accepted.filter((a) =>
+          alreadyThere.has(`${a.id}|${a.row.workDate}`),
+        );
+        const toCreate = accepted.filter(
+          (a) => !alreadyThere.has(`${a.id}|${a.row.workDate}`),
+        );
+
+        if (!dryRun) {
+          for (const item of accepted) {
+            await tenantDb
+              .insert(hrAttendanceTable)
+              .values({
+                employeeId: item.id,
+                workDate: item.row.workDate,
+                status: ATTENDANCE_BY_AR[item.row.status] ?? "present",
+                checkIn: item.row.checkIn,
+                checkOut: item.row.checkOut,
+                lateMinutes: minutes(item.row.lateMinutes) ?? 0,
+                overtimeMinutes: minutes(item.row.overtimeMinutes) ?? 0,
+                notes: item.row.notes,
+              })
+              .onConflictDoUpdate({
+                target: [
+                  hrAttendanceTable.employeeId,
+                  hrAttendanceTable.workDate,
+                ],
+                set: {
+                  status: ATTENDANCE_BY_AR[item.row.status] ?? "present",
+                  checkIn: item.row.checkIn,
+                  checkOut: item.row.checkOut,
+                  lateMinutes: minutes(item.row.lateMinutes) ?? 0,
+                  overtimeMinutes: minutes(item.row.overtimeMinutes) ?? 0,
+                  notes: item.row.notes,
+                },
+              });
+          }
+        }
+
+        return {
+          total: parsed.rows.length,
+          toCreate: toCreate.length,
+          toUpdate: toUpdate.length,
+          issues,
+        };
+      });
+
+      if (!dryRun && result.toCreate + result.toUpdate > 0) {
+        await logActivity({
+          req,
+          propertyId,
+          username: actor.name,
+          userId: actor.userId,
+          action: `Imported attendance: ${result.toCreate} new day(s), ${result.toUpdate} updated`,
+          module: "hr",
+          entityType: "hr_attendance",
           entityId: undefined,
         });
       }
