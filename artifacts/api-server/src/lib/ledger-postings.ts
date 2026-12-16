@@ -12,6 +12,10 @@
  *   supplier payment      Dr 2010 payables       Cr 1010 cash / 1020 bank
  *   membership dues paid  Dr 1010 cash           Cr 4030 membership revenue
  *   sports enrolment paid Dr 1010 cash           Cr 4040 sports revenue
+ *   folio charge          Dr 1030 guest due      Cr 4010 room revenue
+ *   folio tax             Dr 1030 guest due      Cr 2020 VAT payable
+ *   folio payment         Dr 1010/1020 cash      Cr 1030 guest due
+ *   folio void            the same lines, swapped
  */
 import type { LedgerLine, LedgerRequest } from "./ledger.js";
 import { money } from "../routes/procurement/shared.js";
@@ -266,4 +270,103 @@ export function sportsEnrolmentPosting(
       },
     ],
   };
+}
+
+/**
+ * The front desk is where most of a hotel's money actually moves, and until now
+ * it moved outside the books: a folio took payments and charges and the ledger
+ * never heard about it. A folio is a running account with one guest, so every
+ * line on it has a double entry:
+ *
+ *   a charge or a rate night puts the guest in debt to the house
+ *       Dr 1030 guest receivables   Cr 4010 room revenue
+ *   the tax on that night is the tax authority's, not the hotel's
+ *       Dr 1030 guest receivables   Cr 2020 VAT payable
+ *   a payment clears the debt into the drawer or the bank
+ *       Dr 1010 cash / 1020 bank    Cr 1030 guest receivables
+ *
+ * Postings are stored signed - charges positive, payments negative - so the
+ * sign decides which side of the entry the guest account lands on. A negative
+ * adjustment (a discount) simply reverses the pair.
+ *
+ * Returns null when there is nothing to post: a zero amount, or a posting with
+ * no money in it at all. The caller treats null as "no entry" and carries on.
+ */
+export function folioPostingEntry(posting: {
+  id: number;
+  folioId: number;
+  businessDate: string;
+  kind: string;
+  source?: string | null;
+  amount: Money;
+  method?: string | null;
+  description?: string | null;
+}): LedgerRequest | null {
+  const amount = Number(posting.amount);
+  if (!Number.isFinite(amount) || amount === 0) return null;
+
+  const label = posting.description?.trim()
+    ? posting.description.trim()
+    : `Folio ${posting.folioId} #${posting.id}`;
+  const value = Math.abs(amount);
+
+  let debitCode: string;
+  let creditCode: string;
+
+  if (posting.kind === "payment") {
+    // money arriving: the drawer or the bank gains, the guest owes less
+    const cashCode = posting.method === "cash" ? "1010" : "1020";
+    const moneyIn = amount < 0;
+    debitCode = moneyIn ? cashCode : "1030";
+    creditCode = moneyIn ? "1030" : cashCode;
+  } else {
+    const revenueCode = folioRevenueCode(posting.source);
+    const guestOwes = amount > 0;
+    debitCode = guestOwes ? "1030" : revenueCode;
+    creditCode = guestOwes ? revenueCode : "1030";
+  }
+
+  return {
+    entryDate: posting.businessDate,
+    descriptionAr: `حساب نزيل ${posting.folioId}: ${label}`,
+    descriptionEn: `Guest folio ${posting.folioId}: ${label}`,
+    sourceType: "front_office",
+    sourceId: posting.id,
+    lines: [
+      { accountCode: debitCode, debit: value, description: label },
+      { accountCode: creditCode, credit: value, description: label },
+    ],
+  };
+}
+
+/**
+ * A void is not a deletion. The posting happened, someone saw it on a bill, so
+ * the books get the same entry backwards and both halves stay readable.
+ */
+export function folioVoidEntry(
+  posting: Parameters<typeof folioPostingEntry>[0],
+): LedgerRequest | null {
+  const original = folioPostingEntry(posting);
+  if (!original) return null;
+  return {
+    ...original,
+    descriptionAr: `إلغاء ${original.descriptionAr}`,
+    descriptionEn: `Void ${original.descriptionEn}`,
+    lines: original.lines.map((line) => ({
+      ...line,
+      debit: line.credit,
+      credit: line.debit,
+    })),
+  };
+}
+
+/**
+ * Which revenue account a folio line belongs to. The nightly rate is room
+ * revenue, the tax line is a liability, and anything a receptionist typed by
+ * hand is other revenue rather than pretending to be a room night.
+ */
+function folioRevenueCode(source?: string | null): string {
+  if (source === "tax") return "2020";
+  if (source === "rate") return "4010";
+  return "4050";
 }
