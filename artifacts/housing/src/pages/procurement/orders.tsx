@@ -8,7 +8,7 @@
  */
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { RefreshCw, Search } from "lucide-react";
+import { Download, RefreshCw, Search } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -25,6 +25,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { StatusChip } from "@/components/ui/status-chip";
 import { useLanguage } from "@/context/LanguageContext";
 import { usePermission } from "@/hooks/use-permission";
+import { getApiBaseUrl } from "@/lib/api-origin";
 import { formatDate } from "@/lib/date-utils";
 import {
   apiGet,
@@ -238,6 +239,24 @@ export default function PurchaseOrdersPage() {
 
   const rows = orders.data?.data ?? [];
   const canEdit = can("procurement", "edit");
+
+  const downloadCsv = async (path: string, filename: string) => {
+    const url = propertyId
+      ? `${getApiBaseUrl()}${path}${path.includes("?") ? "&" : "?"}propertyId=${propertyId}`
+      : `${getApiBaseUrl()}${path}`;
+    const response = await fetch(url, { credentials: "include" });
+    if (!response.ok) {
+      toast.error(ar ? "فشل التنزيل" : "Download failed");
+      return;
+    }
+    const blob = await response.blob();
+    const objectUrl = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = objectUrl;
+    link.download = filename;
+    link.click();
+    URL.revokeObjectURL(objectUrl);
+  };
   const canReceive = can("procurement", "receive");
   const canCreate = can("procurement", "create");
 
@@ -252,10 +271,27 @@ export default function PurchaseOrdersPage() {
             : "Each order links back to its request and supplier; receiving moves the numbers."
         }
         actions={
-          <Button variant="outline" size="sm" onClick={() => refresh()}>
-            <RefreshCw className="h-4 w-4 me-2" />
-            {ar ? "تحديث" : "Refresh"}
-          </Button>
+          <>
+            <Button variant="outline" size="sm" onClick={() => refresh()}>
+              <RefreshCw className="h-4 w-4 me-2" />
+              {ar ? "تحديث" : "Refresh"}
+            </Button>
+            {can("procurement", "export") && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  downloadCsv(
+                    "/api/procurement/orders/export.csv",
+                    `purchase-orders-${new Date().toISOString().slice(0, 10)}.csv`,
+                  )
+                }
+              >
+                <Download className="h-4 w-4 me-2" />
+                {ar ? "تصدير" : "Export"}
+              </Button>
+            )}
+          </>
         }
       />
 
