@@ -19,6 +19,75 @@ import { requireAnyPermission } from "../middlewares/permissions.js";
 import { assertPropertyAccess, getTenantId, su } from "../lib/request-utils.js";
 import { logActivity } from "../lib/activity-logger.js";
 import { logger } from "../lib/logger.js";
+import { postToLedger } from "../lib/ledger.js";
+import { folioPostingEntry, folioVoidEntry } from "../lib/ledger-postings.js";
+
+/**
+ * A folio line and its journal entry are two records of one event, so the line
+ * is written first and the books are told second. A refusal from the ledger - a
+ * closed month, a missing account - must never undo the guest's bill: the front
+ * desk cannot stop taking money because an accountant closed November. The
+ * refusal travels back with the response instead, and the same line never posts
+ * twice, because the entry remembers which posting it came from.
+ */
+type FolioLineRow = {
+  id: number;
+  folioId: number;
+  businessDate: string;
+  kind: string;
+  source: string | null;
+  amount: string | number;
+  method: string | null;
+  description: string | null;
+};
+
+type LedgerOutcome = { posted: boolean; reason?: string; entryNo?: string };
+
+/** The same call, fed straight from an INSERT ... RETURNING row. */
+async function postInsertedLine(
+  tenantDb: any,
+  folio: Row,
+  inserted: any,
+): Promise<void> {
+  const line = (inserted?.rows ?? [])[0] as Row | undefined;
+  if (!line) return;
+  await postFolioLine(tenantDb, {
+    id: Number(line.id),
+    folioId: Number(folio.id),
+    businessDate: String(line.business_date),
+    kind: String(line.kind),
+    source: line.source ? String(line.source) : null,
+    amount: String(line.amount),
+    method: line.method ? String(line.method) : null,
+    description: line.description ? String(line.description) : null,
+  });
+}
+
+async function postFolioLine(
+  tenantDb: any,
+  line: FolioLineRow,
+  voided = false,
+): Promise<LedgerOutcome | null> {
+  const entry = voided ? folioVoidEntry(line) : folioPostingEntry(line);
+  if (!entry) return null;
+  try {
+    const seen = await tenantDb.execute(
+      sql`SELECT 1 FROM gl_entries
+           WHERE source_type = ${entry.sourceType}
+             AND source_id = ${entry.sourceId ?? null}
+             AND description_ar = ${entry.descriptionAr}
+           LIMIT 1`,
+    );
+    if ((seen.rows ?? []).length > 0) return null;
+    const result = await postToLedger(tenantDb, entry);
+    return result.posted
+      ? { posted: true, entryNo: result.entryNo }
+      : { posted: false, reason: result.reason };
+  } catch (err) {
+    logger.warn({ err }, "folio posting did not reach the ledger");
+    return { posted: false, reason: "the ledger could not be reached" };
+  }
+}
 import {
   addDays,
   computeStayRate,
@@ -240,25 +309,29 @@ async function postNightsUpTo(
   for (const line of rate.lines) {
     if (line.date > businessDate) continue;
     if (posted.has(`${line.date}|ROOM`)) continue;
-    await tenantDb.execute(
+    const roomRow = await tenantDb.execute(
       sql`INSERT INTO folio_postings
             (folio_id, business_date, kind, code, description, quantity,
              unit_amount, amount, source, created_by)
           VALUES (${folio.id}, ${line.date}, 'charge', 'ROOM',
                   ${`Nightly rate ${line.date}${line.seasonName ? ` (${line.seasonName})` : ""}`},
-                  1, ${line.amount}, ${line.amount}, 'rate', ${actor})`,
+                  1, ${line.amount}, ${line.amount}, 'rate', ${actor})
+          RETURNING id, business_date, kind, source, amount, method, description`,
     );
+    await postInsertedLine(tenantDb, folio, roomRow);
     postedNow += 1;
 
     const tax = round2((line.amount * toAmount(loaded.plan.taxPercent)) / 100);
     if (tax > 0 && !posted.has(`${line.date}|TAX`)) {
-      await tenantDb.execute(
+      const taxRow = await tenantDb.execute(
         sql`INSERT INTO folio_postings
               (folio_id, business_date, kind, code, description, quantity,
                unit_amount, amount, source, created_by)
             VALUES (${folio.id}, ${line.date}, 'charge', 'TAX',
-                    ${`Tax ${line.date}`}, 1, ${tax}, ${tax}, 'tax', ${actor})`,
+                    ${`Tax ${line.date}`}, 1, ${tax}, ${tax}, 'tax', ${actor})
+            RETURNING id, business_date, kind, source, amount, method, description`,
       );
+      await postInsertedLine(tenantDb, folio, taxRow);
       postedNow += 1;
     }
   }
@@ -794,17 +867,31 @@ async function addPosting(req: any, res: any, forcedKind?: string) {
           : body.kind === "adjustment"
             ? "ADJ"
             : "MISC");
-      await tenantDb.execute(
+      const inserted = await tenantDb.execute(
         sql`INSERT INTO folio_postings
               (folio_id, business_date, kind, code, description, quantity,
                unit_amount, amount, method, reference, source, created_by)
             VALUES (${folioId}, ${businessDate}, ${body.kind}, ${code},
                     ${body.description ?? ""}, ${valid.quantity}, ${valid.unitAmount},
                     ${amount}, ${body.method ?? null}, ${body.reference ?? null},
-                    ${body.kind}, ${actor.username})`,
+                    ${body.kind}, ${actor.username})
+            RETURNING id, business_date, kind, source, amount, method, description`,
       );
+      const line = (inserted.rows ?? [])[0] as Row | undefined;
+      const ledger = line
+        ? await postFolioLine(tenantDb, {
+            id: Number(line.id),
+            folioId,
+            businessDate: String(line.business_date),
+            kind: String(line.kind),
+            source: line.source ? String(line.source) : null,
+            amount: String(line.amount),
+            method: line.method ? String(line.method) : null,
+            description: line.description ? String(line.description) : null,
+          })
+        : null;
       const postings = await folioPostings(tenantDb, folioId);
-      return { folio: shapeFolio(folio, postings), businessDate };
+      return { folio: shapeFolio(folio, postings), businessDate, ledger };
     });
     if ("error" in out) {
       res.status(out.error).json({ error: out.message });
@@ -860,16 +947,32 @@ router.post(
           sql`UPDATE folio_postings
                  SET voided_at = NOW(), voided_by = ${actor.username}
                WHERE id = ${postingId} AND folio_id = ${folioId} AND voided_at IS NULL
-               RETURNING id`,
+               RETURNING id, business_date, kind, source, amount, method, description`,
         );
-        if (!(voided.rows ?? []).length) {
+        const line = (voided.rows ?? [])[0] as Row | undefined;
+        if (!line) {
           return {
             error: 404 as const,
             message: "Posting not found or already voided",
           };
         }
+        // The books get the entry backwards; nothing is deleted.
+        const ledger = await postFolioLine(
+          tenantDb,
+          {
+            id: Number(line.id),
+            folioId,
+            businessDate: String(line.business_date),
+            kind: String(line.kind),
+            source: line.source ? String(line.source) : null,
+            amount: String(line.amount),
+            method: line.method ? String(line.method) : null,
+            description: line.description ? String(line.description) : null,
+          },
+          true,
+        );
         const postings = await folioPostings(tenantDb, folioId);
-        return { folio: shapeFolio(folio, postings) };
+        return { folio: shapeFolio(folio, postings), ledger };
       });
       if ("error" in out) {
         res.status(Number(out.error) || 500).json({ error: out.message });
