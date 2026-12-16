@@ -106,7 +106,10 @@ const emptyForm = {
 
 // The personnel file is long, so the fields are declared once and rendered in
 // groups instead of twenty hand-written blocks that drift apart.
-const PERSONAL_FIELDS = [
+type FormKey = keyof typeof emptyForm;
+type FieldSpec = { key: FormKey; type?: "date"; ar: string; en: string };
+
+const PERSONAL_FIELDS: FieldSpec[] = [
   { key: "birthDate", type: "date", ar: "تاريخ الميلاد", en: "Date of birth" },
   {
     key: "nationalIdExpiry",
@@ -124,9 +127,9 @@ const PERSONAL_FIELDS = [
     en: "Emergency contact",
   },
   { key: "emergencyContactPhone", ar: "هاتف الطوارئ", en: "Emergency phone" },
-] as const;
+];
 
-const CONTRACT_FIELDS = [
+const CONTRACT_FIELDS: FieldSpec[] = [
   {
     key: "contractStartDate",
     type: "date",
@@ -155,11 +158,11 @@ const CONTRACT_FIELDS = [
   },
 ] as const;
 
-const BANK_FIELDS = [
+const BANK_FIELDS: FieldSpec[] = [
   { key: "bankName", ar: "البنك", en: "Bank" },
   { key: "bankAccountNumber", ar: "رقم الحساب", en: "Account number" },
   { key: "bankIban", ar: "IBAN", en: "IBAN" },
-] as const;
+];
 
 export default function HrEmployeesPage() {
   const { language } = useLanguage();
@@ -720,7 +723,7 @@ export default function HrEmployeesPage() {
                   <div key={field.key}>
                     <Label>{ar ? field.ar : field.en}</Label>
                     <Input
-                      type={"type" in field ? field.type : "text"}
+                      type={field.type ?? "text"}
                       value={form[field.key]}
                       onChange={(e) =>
                         setForm({ ...form, [field.key]: e.target.value })
@@ -770,7 +773,7 @@ export default function HrEmployeesPage() {
                   <div key={field.key}>
                     <Label>{ar ? field.ar : field.en}</Label>
                     <Input
-                      type={"type" in field ? field.type : "text"}
+                      type={field.type ?? "text"}
                       value={form[field.key]}
                       onChange={(e) =>
                         setForm({ ...form, [field.key]: e.target.value })
