@@ -17,8 +17,13 @@ import {
   type Response,
   type NextFunction,
 } from "express";
-import { withTenant, sportActivitiesTable } from "@workspace/db";
-import { eq } from "drizzle-orm";
+import {
+  withTenant,
+  sportActivitiesTable,
+  sportEnrollmentsTable,
+  membersTable,
+} from "@workspace/db";
+import { and, eq, sql, type SQL } from "drizzle-orm";
 import { getTenantId } from "../../lib/request-utils.js";
 import { requirePermission } from "../../middlewares/permissions.js";
 import { logActivity } from "../../lib/activity-logger.js";
@@ -277,6 +282,171 @@ router.get(
       .type("text/csv; charset=utf-8")
       .attachment("sports-activities-template.csv")
       .send(body);
+  },
+);
+
+// ─── Enrolments export ────────────────────────────────────────────────────
+
+const ENROLLMENT_COLUMNS: CsvColumn<Record<string, string>>[] = [
+  {
+    key: "activityCode",
+    headerAr: "كود النشاط",
+    headerEn: "Activity code",
+    value: (r) => r.activityCode,
+  },
+  {
+    key: "activityNameAr",
+    headerAr: "النشاط",
+    headerEn: "Activity",
+    value: (r) => r.activityNameAr,
+  },
+  {
+    key: "participantKind",
+    headerAr: "نوع المشارك",
+    headerEn: "Kind",
+    value: (r) => r.participantKind,
+  },
+  {
+    key: "memberNumber",
+    headerAr: "رقم العضوية",
+    headerEn: "Member number",
+    value: (r) => r.memberNumber,
+  },
+  {
+    key: "participant",
+    headerAr: "المشارك",
+    headerEn: "Participant",
+    value: (r) => r.participant,
+  },
+  {
+    key: "phone",
+    headerAr: "الهاتف",
+    headerEn: "Phone",
+    value: (r) => r.phone,
+  },
+  {
+    key: "enrolledAt",
+    headerAr: "تاريخ التسجيل",
+    headerEn: "Enrolled on",
+    value: (r) => r.enrolledAt,
+  },
+  { key: "price", headerAr: "السعر", headerEn: "Price", value: (r) => r.price },
+  {
+    key: "paidAmount",
+    headerAr: "المحصّل",
+    headerEn: "Paid",
+    value: (r) => r.paidAmount,
+  },
+  {
+    key: "status",
+    headerAr: "الحالة",
+    headerEn: "Status",
+    value: (r) => r.status,
+  },
+  {
+    key: "notes",
+    headerAr: "ملاحظات",
+    headerEn: "Notes",
+    value: (r) => r.notes,
+  },
+];
+
+const ENROLLMENT_STATUS_TO_AR: Record<string, string> = {
+  enrolled: "مسجل",
+  cancelled: "ملغي",
+  completed: "منتهي",
+};
+
+const KIND_TO_AR: Record<string, string> = {
+  member: "عضو",
+  guest: "زائر",
+};
+
+/**
+ * The roster: who is enrolled in which class, what they were charged and what
+ * has been collected. The coach prints it and reception reconciles against it,
+ * which is why it is the whole activity, not just the active enrolments.
+ */
+router.get(
+  "/enrollments/export.csv",
+  requirePermission("sports", "export"),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+
+      const activityId = Number(req.query.activityId ?? 0);
+      const status = String(req.query.status ?? "all");
+
+      const rows = await withTenant(propertyId, async (tenantDb) => {
+        const filters: SQL[] = [];
+        if (Number.isFinite(activityId) && activityId > 0) {
+          filters.push(eq(sportEnrollmentsTable.activityId, activityId));
+        }
+        if (status !== "all") {
+          filters.push(eq(sportEnrollmentsTable.status, status));
+        }
+        return tenantDb
+          .select({
+            activityCode: sportActivitiesTable.code,
+            activityNameAr: sportActivitiesTable.nameAr,
+            participantKind: sportEnrollmentsTable.participantKind,
+            memberNumber: membersTable.memberNumber,
+            memberNameAr: membersTable.fullNameAr,
+            memberNameEn: membersTable.fullNameEn,
+            memberPhone: membersTable.phone,
+            guestName: sportEnrollmentsTable.guestName,
+            guestPhone: sportEnrollmentsTable.guestPhone,
+            enrolledAt: sportEnrollmentsTable.enrolledAt,
+            price: sportEnrollmentsTable.price,
+            paidAmount: sportEnrollmentsTable.paidAmount,
+            status: sportEnrollmentsTable.status,
+            notes: sportEnrollmentsTable.notes,
+          })
+          .from(sportEnrollmentsTable)
+          .leftJoin(
+            sportActivitiesTable,
+            eq(sportEnrollmentsTable.activityId, sportActivitiesTable.id),
+          )
+          .leftJoin(
+            membersTable,
+            eq(sportEnrollmentsTable.memberId, membersTable.id),
+          )
+          .where(filters.length ? and(...filters) : undefined)
+          .orderBy(
+            sql`${sportActivitiesTable.code} asc, ${sportEnrollmentsTable.enrolledAt} asc`,
+          );
+      });
+
+      const body = toCsv(
+        rows.map((r) => ({
+          activityCode: r.activityCode ?? "",
+          activityNameAr: r.activityNameAr ?? "",
+          participantKind: KIND_TO_AR[r.participantKind] ?? r.participantKind,
+          memberNumber: r.memberNumber ?? "",
+          participant:
+            r.participantKind === "guest"
+              ? r.guestName
+              : r.memberNameAr || r.memberNameEn || "",
+          phone: r.participantKind === "guest" ? r.guestPhone : r.memberPhone,
+          enrolledAt: String(r.enrolledAt),
+          price: r.price,
+          paidAmount: r.paidAmount,
+          status: ENROLLMENT_STATUS_TO_AR[r.status] ?? r.status,
+          notes: r.notes,
+        })),
+        ENROLLMENT_COLUMNS,
+      );
+
+      res
+        .type("text/csv; charset=utf-8")
+        .attachment(
+          `sports-enrollments-${new Date().toISOString().slice(0, 10)}.csv`,
+        )
+        .send(body);
+    } catch (err) {
+      next(err);
+    }
   },
 );
 

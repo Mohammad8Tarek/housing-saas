@@ -9,8 +9,17 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useParams } from "wouter";
-import { ArrowLeft, Check, Plus, RefreshCw, UserPlus, X } from "lucide-react";
+import {
+  ArrowLeft,
+  Check,
+  Download,
+  Plus,
+  RefreshCw,
+  UserPlus,
+  X,
+} from "lucide-react";
 import { toast } from "sonner";
+import { getApiBaseUrl } from "@/lib/api-origin";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -55,6 +64,27 @@ export default function SportActivityPage() {
   const { language } = useLanguage();
   const ar = language === "ar";
   const propertyId = useActivePropertyId();
+
+  const downloadEnrollments = async () => {
+    const query = new URLSearchParams();
+    if (propertyId) query.set("propertyId", String(propertyId));
+    query.set("activityId", String(activityId));
+    const response = await fetch(
+      `${getApiBaseUrl()}/api/sports/enrollments/export.csv?${query.toString()}`,
+      { credentials: "include" },
+    );
+    if (!response.ok) {
+      toast.error(ar ? "فشل التنزيل" : "Download failed");
+      return;
+    }
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `sports-enrollments-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
   const { propertySlug } = useProperty() as { propertySlug?: string };
   const { can } = usePermission();
   const queryClient = useQueryClient();
@@ -398,15 +428,27 @@ export default function SportActivityPage() {
 
       {/* Enrolments */}
       <div className="rounded-xl border border-border bg-card">
-        <div className="border-b border-border p-4">
-          <h2 className="text-[14px] font-semibold">
-            {ar ? "المسجلون" : "Enrolled"}
-          </h2>
-          <p className="text-[11.5px] text-muted-foreground">
-            {ar
-              ? `السعة ${a.capacity || "مفتوحة"} · ${data.enrollments.filter((e) => e.status === "enrolled").length} مسجل`
-              : `Capacity ${a.capacity || "open"} · ${data.enrollments.filter((e) => e.status === "enrolled").length} enrolled`}
-          </p>
+        <div className="flex items-start justify-between gap-3 border-b border-border p-4">
+          <div>
+            <h2 className="text-[14px] font-semibold">
+              {ar ? "المسجلون" : "Enrolled"}
+            </h2>
+            <p className="text-[11.5px] text-muted-foreground">
+              {ar
+                ? `السعة ${a.capacity || "مفتوحة"} · ${data.enrollments.filter((e) => e.status === "enrolled").length} مسجل`
+                : `Capacity ${a.capacity || "open"} · ${data.enrollments.filter((e) => e.status === "enrolled").length} enrolled`}
+            </p>
+          </div>
+          {can("sports", "export") && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => downloadEnrollments()}
+            >
+              <Download className="h-4 w-4 me-2" />
+              {ar ? "تصدير الكشف" : "Export roster"}
+            </Button>
+          )}
         </div>
         <table className="w-full text-[13px]">
           <thead className="bg-muted/60 text-[10.5px] uppercase tracking-wide text-muted-foreground">
