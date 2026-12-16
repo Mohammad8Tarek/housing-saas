@@ -199,23 +199,23 @@ router.post(
               acc + num(item.receivedQuantity) * num(item.unitPrice),
             0,
           );
-          const orderSubtotal = num(order.subtotal);
-          const taxShare =
-            orderSubtotal > 0
-              ? (num(order.taxAmount) * receivedValue) / orderSubtotal
-              : 0;
-
           const existing = await tenantDb
-            .select({ totalAmount: supplierInvoicesTable.totalAmount })
+            .select({ subtotal: supplierInvoicesTable.subtotal })
             .from(supplierInvoicesTable)
             .where(eq(supplierInvoicesTable.orderId, order.id));
-          const invoicedSoFar = existing.reduce(
-            (acc, row) => acc + num(row.totalAmount),
+          const invoicedNetSoFar = existing.reduce(
+            (acc, row) => acc + num(row.subtotal),
             0,
           );
 
-          const allowed = receivedValue + taxShare - invoicedSoFar;
-          if (total - allowed > 0.01) {
+          // The check is net against net: the value received on the order
+          // against what has already been invoiced on it. Tax the supplier
+          // charged is not part of that comparison, because an order raised
+          // without VAT still gets an invoice that carries it, and rejecting
+          // that invoice only because the order had no tax line would stop the
+          // hotel recording a bill it genuinely owes.
+          const allowed = receivedValue - invoicedNetSoFar;
+          if (subtotal - allowed > 0.01) {
             return { error: "over_invoice" as const, allowed };
           }
         }
