@@ -1762,6 +1762,8 @@ export const MembersImportBody = erpCsvImportBody;
 
 export const MembershipTiersImportBody = erpCsvImportBody;
 
+export const CostCentersImportBody = erpCsvImportBody;
+
 // ─── restaurant ────────────────────────────────────────────────────────────
 export const CheckItemParams = z.object({ id: zId, itemId: zId });
 
