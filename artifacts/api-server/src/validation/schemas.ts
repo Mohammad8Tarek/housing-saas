@@ -1942,3 +1942,5 @@ export const SaveSportAttendanceBody = z
   .passthrough();
 
 export const SportActivitiesImportBody = erpCsvImportBody;
+
+export const StoreItemsImportBody = erpCsvImportBody;
