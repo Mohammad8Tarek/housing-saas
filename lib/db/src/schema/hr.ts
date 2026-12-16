@@ -101,6 +101,31 @@ export const hrEmployeesTable = pgTable(
     profileId: integer("profile_id").references(() => profilesTable.id, {
       onDelete: "set null",
     }),
+    // ── the personnel file ────────────────────────────────────────────────
+    nationalIdExpiry: date("national_id_expiry"),
+    birthDate: date("birth_date"),
+    // male | female | ''
+    gender: text("gender").notNull().default(""),
+    nationality: text("nationality").notNull().default(""),
+    // single | married | divorced | widowed | ''
+    maritalStatus: text("marital_status").notNull().default(""),
+    phoneSecondary: text("phone_secondary").notNull().default(""),
+    personalEmail: text("personal_email").notNull().default(""),
+    emergencyContactName: text("emergency_contact_name").notNull().default(""),
+    emergencyContactPhone: text("emergency_contact_phone")
+      .notNull()
+      .default(""),
+    // the person this one reports to, in the same property
+    managerId: integer("manager_id"),
+    contractStartDate: date("contract_start_date"),
+    contractEndDate: date("contract_end_date"),
+    workPermitNumber: text("work_permit_number").notNull().default(""),
+    workPermitExpiry: date("work_permit_expiry"),
+    residencyNumber: text("residency_number").notNull().default(""),
+    residencyExpiry: date("residency_expiry"),
+    bankName: text("bank_name").notNull().default(""),
+    bankAccountNumber: text("bank_account_number").notNull().default(""),
+    bankIban: text("bank_iban").notNull().default(""),
     notes: text("notes").notNull().default(""),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
@@ -298,3 +323,31 @@ export type HrLeaveRequest = typeof hrLeaveRequestsTable.$inferSelect;
 export type HrAttendance = typeof hrAttendanceTable.$inferSelect;
 export type HrPayrollRun = typeof hrPayrollRunsTable.$inferSelect;
 export type HrPayrollLine = typeof hrPayrollLinesTable.$inferSelect;
+
+/**
+ * The papers that belong to one person: photo, ID card front and back, the
+ * signed contract, certificates, and anything else filed against them. Stored
+ * the way the portal already stores a document - a data URL with its type and
+ * size - so a file is viewable on the person's page and survives a redeploy.
+ */
+export const hrMemberDocumentsTable = pgTable(
+  "hr_member_documents",
+  {
+    id: serial("id").primaryKey(),
+    employeeId: integer("employee_id")
+      .notNull()
+      .references(() => hrEmployeesTable.id, { onDelete: "cascade" }),
+    // photo | id_front | id_back | contract | certificate | other
+    kind: text("kind").notNull().default("other"),
+    fileName: text("file_name").notNull().default(""),
+    mimeType: text("mime_type").notNull().default(""),
+    byteSize: integer("byte_size").notNull().default(0),
+    dataUrl: text("data_url").notNull(),
+    notes: text("notes").notNull().default(""),
+    uploadedByName: text("uploaded_by_name").notNull().default(""),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [index("idx_hr_member_documents_employee").on(t.employeeId)],
+);

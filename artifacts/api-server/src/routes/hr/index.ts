@@ -539,6 +539,35 @@ router.post(
             annualLeaveDays: Number(body.annualLeaveDays ?? 21),
             status: String(body.status ?? "active"),
             profileId: body.profileId ? Number(body.profileId) : null,
+            managerId: body.managerId ? Number(body.managerId) : null,
+            gender: String(body.gender ?? ""),
+            nationality: String(body.nationality ?? ""),
+            maritalStatus: String(body.maritalStatus ?? ""),
+            phoneSecondary: String(body.phoneSecondary ?? ""),
+            personalEmail: String(body.personalEmail ?? ""),
+            emergencyContactName: String(body.emergencyContactName ?? ""),
+            emergencyContactPhone: String(body.emergencyContactPhone ?? ""),
+            workPermitNumber: String(body.workPermitNumber ?? ""),
+            residencyNumber: String(body.residencyNumber ?? ""),
+            bankName: String(body.bankName ?? ""),
+            bankAccountNumber: String(body.bankAccountNumber ?? ""),
+            bankIban: String(body.bankIban ?? ""),
+            nationalIdExpiry: body.nationalIdExpiry
+              ? String(body.nationalIdExpiry)
+              : null,
+            birthDate: body.birthDate ? String(body.birthDate) : null,
+            contractStartDate: body.contractStartDate
+              ? String(body.contractStartDate)
+              : null,
+            contractEndDate: body.contractEndDate
+              ? String(body.contractEndDate)
+              : null,
+            workPermitExpiry: body.workPermitExpiry
+              ? String(body.workPermitExpiry)
+              : null,
+            residencyExpiry: body.residencyExpiry
+              ? String(body.residencyExpiry)
+              : null,
             notes: String(body.notes ?? ""),
           })
           .returning();
@@ -705,6 +734,18 @@ router.patch(
         "employmentType",
         "status",
         "notes",
+        "gender",
+        "nationality",
+        "maritalStatus",
+        "phoneSecondary",
+        "personalEmail",
+        "emergencyContactName",
+        "emergencyContactPhone",
+        "workPermitNumber",
+        "residencyNumber",
+        "bankName",
+        "bankAccountNumber",
+        "bankIban",
       ] as const;
       for (const key of text) {
         if (body[key] !== undefined) patch[key] = String(body[key]);
@@ -724,6 +765,30 @@ router.patch(
         patch.transportAllowance = money(body.transportAllowance);
       if (body.annualLeaveDays !== undefined)
         patch.annualLeaveDays = Number(body.annualLeaveDays);
+      if (body.managerId !== undefined)
+        patch.managerId = body.managerId ? Number(body.managerId) : null;
+      if (body.nationalIdExpiry !== undefined)
+        patch.nationalIdExpiry = body.nationalIdExpiry
+          ? String(body.nationalIdExpiry)
+          : null;
+      if (body.birthDate !== undefined)
+        patch.birthDate = body.birthDate ? String(body.birthDate) : null;
+      if (body.contractStartDate !== undefined)
+        patch.contractStartDate = body.contractStartDate
+          ? String(body.contractStartDate)
+          : null;
+      if (body.contractEndDate !== undefined)
+        patch.contractEndDate = body.contractEndDate
+          ? String(body.contractEndDate)
+          : null;
+      if (body.workPermitExpiry !== undefined)
+        patch.workPermitExpiry = body.workPermitExpiry
+          ? String(body.workPermitExpiry)
+          : null;
+      if (body.residencyExpiry !== undefined)
+        patch.residencyExpiry = body.residencyExpiry
+          ? String(body.residencyExpiry)
+          : null;
 
       if (Object.keys(patch).length === 0) {
         res.status(400).json({ success: false, message: "nothing to update" });
