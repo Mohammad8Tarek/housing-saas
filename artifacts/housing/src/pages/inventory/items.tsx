@@ -239,10 +239,7 @@ export default function StoreItemsPage() {
               <Button
                 variant="outline"
                 onClick={() =>
-                  download(
-                    "/api/inventory/items/export.csv",
-                    "store-items.csv",
-                  )
+                  download("/api/inventory/items/export.csv", "store-items.csv")
                 }
               >
                 <Download className="w-4 h-4 me-2" />

@@ -68,7 +68,12 @@ type ItemRow = {
 };
 
 const COLUMNS: CsvColumn<ItemRow>[] = [
-  { key: "code", headerAr: "كود الصنف", headerEn: "Code", value: (r) => r.code },
+  {
+    key: "code",
+    headerAr: "كود الصنف",
+    headerEn: "Code",
+    value: (r) => r.code,
+  },
   { key: "name", headerAr: "الاسم", headerEn: "Name", value: (r) => r.name },
   {
     key: "nameAr",
@@ -227,9 +232,7 @@ router.get(
             eq(storeItemsTable.costCenterId, costCentersTable.id),
           )
           .where(
-            status === "all"
-              ? undefined
-              : eq(storeItemsTable.status, status),
+            status === "all" ? undefined : eq(storeItemsTable.status, status),
           )
           .orderBy(storeItemsTable.code);
       });
@@ -488,10 +491,7 @@ router.post(
             rowOk = false;
           }
 
-          if (
-            row.costCenterName &&
-            !centerByName.has(row.costCenterName)
-          ) {
+          if (row.costCenterName && !centerByName.has(row.costCenterName)) {
             issues.push(
               issue(
                 line,

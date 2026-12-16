@@ -135,7 +135,11 @@ export const UNIT_LABELS: Record<string, { ar: string; en: string }> = {
 };
 
 export const categoryLabel = (key: string, ar: boolean): string =>
-  CATEGORY_LABELS[key] ? (ar ? CATEGORY_LABELS[key].ar : CATEGORY_LABELS[key].en) : key;
+  CATEGORY_LABELS[key]
+    ? ar
+      ? CATEGORY_LABELS[key].ar
+      : CATEGORY_LABELS[key].en
+    : key;
 
 export const unitLabel = (key: string, ar: boolean): string =>
   UNIT_LABELS[key] ? (ar ? UNIT_LABELS[key].ar : UNIT_LABELS[key].en) : key;
