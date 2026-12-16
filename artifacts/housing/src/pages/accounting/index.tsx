@@ -74,7 +74,9 @@ export default function AccountingEntriesPage() {
   const { can } = usePermission();
 
   const [period, setPeriod] = useState(new Date().toISOString().slice(0, 7));
-  const [tab, setTab] = useState<"entries" | "trial" | "pnl">("entries");
+  const [tab, setTab] = useState<"entries" | "trial" | "pnl" | "periods">(
+    "entries",
+  );
   const [open, setOpen] = useState(false);
   const [entryDate, setEntryDate] = useState(
     new Date().toISOString().slice(0, 10),
@@ -153,6 +155,76 @@ export default function AccountingEntriesPage() {
         };
       }>(`/api/accounting/income-statement?period=${period}`, propertyId),
     enabled: Boolean(propertyId) && tab === "pnl",
+  });
+
+  const periodsQuery = useQuery({
+    queryKey: ["accounting", "periods", propertyId],
+    queryFn: () =>
+      apiGet<{
+        success: boolean;
+        data: {
+          period: string;
+          entries: number;
+          drafts: number;
+          status: string;
+          closedBy: string;
+          closedAt: string | null;
+        }[];
+      }>("/api/accounting/periods", propertyId),
+    enabled: Boolean(propertyId) && tab === "periods",
+  });
+
+  const vatQuery = useQuery({
+    queryKey: ["accounting", "vat", propertyId, period],
+    queryFn: () =>
+      apiGet<{
+        success: boolean;
+        data: {
+          outputVat: number;
+          inputVat: number;
+          net: number;
+          due: boolean;
+        };
+      }>(`/api/accounting/vat-return?period=${period}`, propertyId),
+    enabled: Boolean(propertyId) && tab === "periods",
+  });
+
+  const closePeriod = useMutation({
+    mutationFn: (target: string) =>
+      apiSend(
+        `/api/accounting/periods/${target}/close`,
+        "POST",
+        {},
+        propertyId,
+      ),
+    onSuccess: () => {
+      toast.success(ar ? "تم إغلاق الفترة" : "Period closed");
+      queryClient.invalidateQueries({ queryKey: ["accounting"] });
+    },
+    onError: (err: Error) => toast.error(err.message),
+  });
+
+  const reopenPeriod = useMutation({
+    mutationFn: (target: string) => {
+      const reason = window.prompt(
+        ar ? "سبب إعادة الفتح؟" : "Why reopen this period?",
+      );
+      if (!reason)
+        return Promise.reject(
+          new Error(ar ? "مطلوب سبب" : "A reason is required"),
+        );
+      return apiSend(
+        `/api/accounting/periods/${target}/reopen`,
+        "POST",
+        { reason },
+        propertyId,
+      );
+    },
+    onSuccess: () => {
+      toast.success(ar ? "تم إعادة فتح الفترة" : "Period reopened");
+      queryClient.invalidateQueries({ queryKey: ["accounting"] });
+    },
+    onError: (err: Error) => toast.error(err.message),
   });
 
   const summary = summaryQuery.data?.data;
@@ -281,6 +353,7 @@ export default function AccountingEntriesPage() {
             ["entries", ar ? "القيود" : "Entries"],
             ["trial", ar ? "ميزان المراجعة" : "Trial balance"],
             ["pnl", ar ? "الأرباح والخسائر" : "Profit & loss"],
+            ["periods", ar ? "الفترات والضريبة" : "Periods & VAT"],
           ] as const
         ).map(([key, label]) => (
           <Button
@@ -498,6 +571,121 @@ export default function AccountingEntriesPage() {
             </tbody>
           </table>
         </TableShell>
+      )}
+
+      {tab === "periods" && (
+        <div className="space-y-4">
+          <div className="grid gap-3 sm:grid-cols-3">
+            <KpiCard
+              label={ar ? "ضريبة المخرجات" : "Output VAT"}
+              value={money(vatQuery.data?.data.outputVat ?? 0)}
+              icon={TrendingUp}
+            />
+            <KpiCard
+              label={ar ? "ضريبة المدخلات" : "Input VAT"}
+              value={money(vatQuery.data?.data.inputVat ?? 0)}
+              icon={Scale}
+            />
+            <KpiCard
+              label={
+                vatQuery.data?.data.due
+                  ? ar
+                    ? "مستحق للمصلحة"
+                    : "Due to the authority"
+                  : ar
+                    ? "مستحق الاسترداد"
+                    : "Reclaimable"
+              }
+              value={money(Math.abs(vatQuery.data?.data.net ?? 0))}
+              icon={BadgeCheck}
+              tone={vatQuery.data?.data.due ? "alert" : "default"}
+            />
+          </div>
+
+          <TableShell
+            loading={periodsQuery.isLoading}
+            isEmpty={(periodsQuery.data?.data ?? []).length === 0}
+            empty={
+              <EmptyState
+                title={ar ? "لا توجد فترات بعد" : "No periods yet"}
+                description={
+                  ar
+                    ? "تظهر الفترة هنا بعد أول قيد مسجّل فيها."
+                    : "A month appears here once it has an entry."
+                }
+              />
+            }
+          >
+            <table className="w-full text-[13px]">
+              <thead className="bg-muted/60 text-[10.5px] uppercase tracking-wide text-muted-foreground">
+                <tr>
+                  <th className="p-3 text-start w-28">
+                    {ar ? "الفترة" : "Period"}
+                  </th>
+                  <th className="p-3 text-start w-24">
+                    {ar ? "القيود" : "Entries"}
+                  </th>
+                  <th className="p-3 text-start w-24">
+                    {ar ? "مسودات" : "Drafts"}
+                  </th>
+                  <th className="p-3 text-start w-24">
+                    {ar ? "الحالة" : "Status"}
+                  </th>
+                  <th className="p-3 text-start">
+                    {ar ? "أغلقتها" : "Closed by"}
+                  </th>
+                  <th className="p-3 text-end w-40" />
+                </tr>
+              </thead>
+              <tbody>
+                {(periodsQuery.data?.data ?? []).map((row) => (
+                  <tr key={row.period} className="border-t border-border">
+                    <td className="p-3 font-mono text-[12px]">{row.period}</td>
+                    <td className="p-3 tabular-nums">{row.entries}</td>
+                    <td className="p-3 tabular-nums">{row.drafts}</td>
+                    <td className="p-3">
+                      <StatusChip
+                        status={
+                          row.status === "closed" ? "approved" : "pending"
+                        }
+                        label={
+                          row.status === "closed"
+                            ? ar
+                              ? "مغلقة"
+                              : "Closed"
+                            : ar
+                              ? "مفتوحة"
+                              : "Open"
+                        }
+                      />
+                    </td>
+                    <td className="p-3 text-sm">{row.closedBy || "—"}</td>
+                    <td className="p-3 text-end">
+                      {can("accounting", "approve") &&
+                        (row.status === "closed" ? (
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() => reopenPeriod.mutate(row.period)}
+                          >
+                            {ar ? "إعادة فتح" : "Reopen"}
+                          </Button>
+                        ) : (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => closePeriod.mutate(row.period)}
+                          >
+                            {ar ? "إغلاق" : "Close"}
+                          </Button>
+                        ))}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </TableShell>
+        </div>
       )}
 
       <Dialog open={open} onOpenChange={setOpen}>

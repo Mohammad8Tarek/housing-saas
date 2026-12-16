@@ -20,6 +20,7 @@ import {
   glAccountsTable,
   glEntriesTable,
   glLinesTable,
+  glPeriodsTable,
 } from "@workspace/db";
 import { and, asc, count, desc, eq, sql, type SQL } from "drizzle-orm";
 import { getTenantId } from "../../lib/request-utils.js";
@@ -28,12 +29,14 @@ import { logActivity } from "../../lib/activity-logger.js";
 import { actorOf } from "../procurement/shared.js";
 import dataRouter from "./data.js";
 import seedRouter from "./seed.js";
+import periodsRouter from "./periods.js";
 
 const router: Router = Router();
 
 // Import and export first: /accounts/export.csv must not be read as /accounts/:id.
 router.use(dataRouter);
 router.use(seedRouter);
+router.use(periodsRouter);
 
 function requireProperty(req: Request, res: Response): number | null {
   const propertyId = getTenantId(req);
@@ -52,6 +55,19 @@ const money = (value: unknown, fallback = "0"): string => {
 
 const cents = (value: string | number): number =>
   Math.round(Number(value) * 100);
+
+/** A closed month refuses new entries and refuses to post a draft. */
+async function periodIsClosed(
+  tenantDb: Parameters<Parameters<typeof withTenant>[1]>[0],
+  period: string,
+): Promise<boolean> {
+  const [row] = await tenantDb
+    .select({ status: glPeriodsTable.status })
+    .from(glPeriodsTable)
+    .where(eq(glPeriodsTable.period, period))
+    .limit(1);
+  return row?.status === "closed";
+}
 
 type LineInput = {
   accountId?: unknown;
@@ -509,6 +525,9 @@ router.post(
       const period = entryDate.slice(0, 7);
 
       const result = await withTenant(propertyId, async (tenantDb) => {
+        if (await periodIsClosed(tenantDb, period)) {
+          return { closed: true as const };
+        }
         const accounts = await tenantDb
           .select({
             id: glAccountsTable.id,
@@ -598,6 +617,13 @@ router.post(
         return { entry };
       });
 
+      if ("closed" in result) {
+        res.status(409).json({
+          success: false,
+          message: `the period ${period} is closed; reopen it before posting into it`,
+        });
+        return;
+      }
       if ("badAccount" in result) {
         res.status(400).json({
           success: false,
@@ -671,6 +697,9 @@ router.post(
           .limit(1);
         if (!entry) return { missing: true as const };
         if (entry.status !== "draft") return { settled: true as const };
+        if (await periodIsClosed(tenantDb, entry.period)) {
+          return { closed: true as const };
+        }
 
         const [sums] = await tenantDb
           .select({
@@ -715,6 +744,13 @@ router.post(
         res
           .status(409)
           .json({ success: false, message: "this entry is not a draft" });
+        return;
+      }
+      if ("closed" in result) {
+        res.status(409).json({
+          success: false,
+          message: "the period of this entry is closed; reopen it first",
+        });
         return;
       }
       if ("unbalanced" in result) {
