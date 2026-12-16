@@ -11,6 +11,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ClipboardList,
   CheckCircle2,
+  Download,
   PackageCheck,
   Wallet,
   Plus,
@@ -34,6 +35,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { StatusChip } from "@/components/ui/status-chip";
 import { useLanguage } from "@/context/LanguageContext";
 import { usePermission } from "@/hooks/use-permission";
+import { getApiBaseUrl } from "@/lib/api-origin";
 import { formatDate } from "@/lib/date-utils";
 import {
   apiGet,
@@ -276,6 +278,24 @@ export default function PurchaseRequestsPage() {
 
   const rows = requests.data?.data ?? [];
   const canApprove = can("procurement", "approve");
+
+  const downloadCsv = async (path: string, filename: string) => {
+    const url = propertyId
+      ? `${getApiBaseUrl()}${path}${path.includes("?") ? "&" : "?"}propertyId=${propertyId}`
+      : `${getApiBaseUrl()}${path}`;
+    const response = await fetch(url, { credentials: "include" });
+    if (!response.ok) {
+      toast.error(ar ? "فشل التنزيل" : "Download failed");
+      return;
+    }
+    const blob = await response.blob();
+    const objectUrl = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = objectUrl;
+    link.download = filename;
+    link.click();
+    URL.revokeObjectURL(objectUrl);
+  };
   const canCreate = can("procurement", "create");
   const canEdit = can("procurement", "edit");
 
@@ -304,6 +324,21 @@ export default function PurchaseRequestsPage() {
               <RefreshCw className="h-4 w-4 me-2" />
               {ar ? "تحديث" : "Refresh"}
             </Button>
+            {can("procurement", "export") && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  downloadCsv(
+                    "/api/procurement/requests/export.csv",
+                    `purchase-requests-${new Date().toISOString().slice(0, 10)}.csv`,
+                  )
+                }
+              >
+                <Download className="h-4 w-4 me-2" />
+                {ar ? "تصدير" : "Export"}
+              </Button>
+            )}
             {canCreate && (
               <Button size="sm" onClick={() => setCreating(true)}>
                 <Plus className="h-4 w-4 me-2" />

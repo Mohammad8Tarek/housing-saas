@@ -38,6 +38,7 @@ import {
   UpdatePurchaseRequestBody,
 } from "../../validation/schemas.js";
 import { logActivity } from "../../lib/activity-logger.js";
+import { toCsv } from "../../lib/csv.js";
 import {
   actorOf,
   documentNumber,
@@ -49,6 +50,167 @@ import {
 } from "./shared.js";
 
 const router: Router = Router();
+
+// ─── Export ───────────────────────────────────────────────────────────────
+
+const REQUEST_STATUS_TO_AR: Record<string, string> = {
+  draft: "مسودة",
+  submitted: "مقدم",
+  approved: "معتمد",
+  rejected: "مرفوض",
+  converted: "محوّل لأمر شراء",
+  cancelled: "ملغى",
+};
+
+const PRIORITY_TO_AR: Record<string, string> = {
+  low: "منخفضة",
+  normal: "عادية",
+  high: "عالية",
+  urgent: "عاجلة",
+};
+
+/** The request book: what was asked for, by which department, and where it got to. */
+router.get(
+  "/export.csv",
+  requirePermission("procurement", "export"),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+
+      const status = String(req.query.status ?? "all");
+
+      const rows = await withTenant(propertyId, async (tenantDb) => {
+        return tenantDb
+          .select({
+            requestNumber: purchaseRequestsTable.requestNumber,
+            title: purchaseRequestsTable.title,
+            department: purchaseRequestsTable.department,
+            costCenterName: costCentersTable.nameAr,
+            status: purchaseRequestsTable.status,
+            priority: purchaseRequestsTable.priority,
+            neededByDate: purchaseRequestsTable.neededByDate,
+            currency: purchaseRequestsTable.currency,
+            totalAmount: purchaseRequestsTable.totalAmount,
+            requestedByName: purchaseRequestsTable.requestedByName,
+            approvedByName: purchaseRequestsTable.approvedByName,
+            rejectionReason: purchaseRequestsTable.rejectionReason,
+          })
+          .from(purchaseRequestsTable)
+          .leftJoin(
+            costCentersTable,
+            eq(purchaseRequestsTable.costCenterId, costCentersTable.id),
+          )
+          .where(
+            status === "all"
+              ? undefined
+              : eq(purchaseRequestsTable.status, status),
+          )
+          .orderBy(purchaseRequestsTable.requestNumber);
+      });
+
+      const body = toCsv(
+        rows.map((r) => ({
+          requestNumber: r.requestNumber ?? "",
+          title: r.title,
+          department: r.department,
+          costCenter: r.costCenterName ?? "",
+          status: REQUEST_STATUS_TO_AR[r.status] ?? r.status,
+          priority: PRIORITY_TO_AR[r.priority] ?? r.priority,
+          neededByDate: r.neededByDate,
+          currency: r.currency,
+          totalAmount: r.totalAmount,
+          requestedByName: r.requestedByName,
+          approvedByName: r.approvedByName,
+          rejectionReason: r.rejectionReason,
+        })),
+        [
+          {
+            key: "requestNumber",
+            headerAr: "رقم الطلب",
+            headerEn: "Request number",
+            value: (r: any) => r.requestNumber,
+          },
+          {
+            key: "title",
+            headerAr: "البيان",
+            headerEn: "Title",
+            value: (r: any) => r.title,
+          },
+          {
+            key: "department",
+            headerAr: "الإدارة",
+            headerEn: "Department",
+            value: (r: any) => r.department,
+          },
+          {
+            key: "costCenter",
+            headerAr: "مركز التكلفة",
+            headerEn: "Cost centre",
+            value: (r: any) => r.costCenter,
+          },
+          {
+            key: "status",
+            headerAr: "الحالة",
+            headerEn: "Status",
+            value: (r: any) => r.status,
+          },
+          {
+            key: "priority",
+            headerAr: "الأولوية",
+            headerEn: "Priority",
+            value: (r: any) => r.priority,
+          },
+          {
+            key: "neededByDate",
+            headerAr: "مطلوب بحلول",
+            headerEn: "Needed by",
+            value: (r: any) => r.neededByDate,
+          },
+          {
+            key: "currency",
+            headerAr: "العملة",
+            headerEn: "Currency",
+            value: (r: any) => r.currency,
+          },
+          {
+            key: "totalAmount",
+            headerAr: "الإجمالي",
+            headerEn: "Total",
+            value: (r: any) => r.totalAmount,
+          },
+          {
+            key: "requestedByName",
+            headerAr: "طلبه",
+            headerEn: "Requested by",
+            value: (r: any) => r.requestedByName,
+          },
+          {
+            key: "approvedByName",
+            headerAr: "اعتمده",
+            headerEn: "Approved by",
+            value: (r: any) => r.approvedByName,
+          },
+          {
+            key: "rejectionReason",
+            headerAr: "سبب الرفض",
+            headerEn: "Rejection reason",
+            value: (r: any) => r.rejectionReason,
+          },
+        ],
+      );
+
+      res
+        .type("text/csv; charset=utf-8")
+        .attachment(
+          `purchase-requests-${new Date().toISOString().slice(0, 10)}.csv`,
+        )
+        .send(body);
+    } catch (err) {
+      next(err);
+    }
+  },
+);
 
 function requireProperty(req: Request, res: Response): number | null {
   const propertyId = getTenantId(req);

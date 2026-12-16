@@ -41,6 +41,7 @@ import { requirePermission } from "../../middlewares/permissions.js";
 import { validate } from "../../middlewares/validate.js";
 import { IdParams } from "../../validation/common.js";
 import { postStockMove } from "../inventory/shared.js";
+import { toCsv } from "../../lib/csv.js";
 import {
   CancelPurchaseOrderBody,
   CreateGoodsReceiptBody,
@@ -50,6 +51,179 @@ import { logActivity } from "../../lib/activity-logger.js";
 import { actorOf, documentNumber, money, num, today } from "./shared.js";
 
 const router: Router = Router();
+
+// ─── Export ───────────────────────────────────────────────────────────────
+
+const ORDER_STATUS_TO_AR: Record<string, string> = {
+  draft: "مسودة",
+  issued: "صادر",
+  partially_received: "مستلم جزئياً",
+  received: "مستلم",
+  cancelled: "ملغى",
+};
+
+/**
+ * The order book: every purchase order with its supplier, the request it came
+ * from, what was ordered, what has actually been received and where it stands.
+ */
+router.get(
+  "/export.csv",
+  requirePermission("procurement", "export"),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+
+      const status = String(req.query.status ?? "all");
+
+      const rows = await withTenant(propertyId, async (tenantDb) => {
+        return tenantDb
+          .select({
+            orderNumber: purchaseOrdersTable.orderNumber,
+            supplierName: suppliersTable.name,
+            supplierNameAr: suppliersTable.nameAr,
+            requestNumber: purchaseRequestsTable.requestNumber,
+            costCenterName: costCentersTable.nameAr,
+            issueDate: purchaseOrdersTable.issueDate,
+            expectedDate: purchaseOrdersTable.expectedDate,
+            currency: purchaseOrdersTable.currency,
+            subtotal: purchaseOrdersTable.subtotal,
+            taxAmount: purchaseOrdersTable.taxAmount,
+            totalAmount: purchaseOrdersTable.totalAmount,
+            receivedAmount: purchaseOrdersTable.receivedAmount,
+            status: purchaseOrdersTable.status,
+            createdByName: purchaseOrdersTable.createdByName,
+          })
+          .from(purchaseOrdersTable)
+          .leftJoin(
+            suppliersTable,
+            eq(purchaseOrdersTable.supplierId, suppliersTable.id),
+          )
+          .leftJoin(
+            purchaseRequestsTable,
+            eq(purchaseOrdersTable.requestId, purchaseRequestsTable.id),
+          )
+          .leftJoin(
+            costCentersTable,
+            eq(purchaseOrdersTable.costCenterId, costCentersTable.id),
+          )
+          .where(
+            status === "all"
+              ? undefined
+              : eq(purchaseOrdersTable.status, status),
+          )
+          .orderBy(purchaseOrdersTable.orderNumber);
+      });
+
+      const body = toCsv(
+        rows.map((r) => ({
+          orderNumber: r.orderNumber ?? "",
+          supplier: r.supplierNameAr || r.supplierName || "",
+          requestNumber: r.requestNumber ?? "",
+          costCenter: r.costCenterName ?? "",
+          issueDate: r.issueDate,
+          expectedDate: r.expectedDate,
+          currency: r.currency,
+          subtotal: r.subtotal,
+          taxAmount: r.taxAmount,
+          totalAmount: r.totalAmount,
+          receivedAmount: r.receivedAmount,
+          status: ORDER_STATUS_TO_AR[r.status] ?? r.status,
+          createdByName: r.createdByName,
+        })),
+        [
+          {
+            key: "orderNumber",
+            headerAr: "رقم أمر الشراء",
+            headerEn: "Order number",
+            value: (r: any) => r.orderNumber,
+          },
+          {
+            key: "supplier",
+            headerAr: "المورد",
+            headerEn: "Supplier",
+            value: (r: any) => r.supplier,
+          },
+          {
+            key: "requestNumber",
+            headerAr: "طلب الشراء",
+            headerEn: "Request",
+            value: (r: any) => r.requestNumber,
+          },
+          {
+            key: "costCenter",
+            headerAr: "مركز التكلفة",
+            headerEn: "Cost centre",
+            value: (r: any) => r.costCenter,
+          },
+          {
+            key: "issueDate",
+            headerAr: "تاريخ الإصدار",
+            headerEn: "Issue date",
+            value: (r: any) => r.issueDate,
+          },
+          {
+            key: "expectedDate",
+            headerAr: "التاريخ المتوقع",
+            headerEn: "Expected date",
+            value: (r: any) => r.expectedDate,
+          },
+          {
+            key: "currency",
+            headerAr: "العملة",
+            headerEn: "Currency",
+            value: (r: any) => r.currency,
+          },
+          {
+            key: "subtotal",
+            headerAr: "قبل الضريبة",
+            headerEn: "Subtotal",
+            value: (r: any) => r.subtotal,
+          },
+          {
+            key: "taxAmount",
+            headerAr: "الضريبة",
+            headerEn: "Tax",
+            value: (r: any) => r.taxAmount,
+          },
+          {
+            key: "totalAmount",
+            headerAr: "الإجمالي",
+            headerEn: "Total",
+            value: (r: any) => r.totalAmount,
+          },
+          {
+            key: "receivedAmount",
+            headerAr: "المستلم",
+            headerEn: "Received",
+            value: (r: any) => r.receivedAmount,
+          },
+          {
+            key: "status",
+            headerAr: "الحالة",
+            headerEn: "Status",
+            value: (r: any) => r.status,
+          },
+          {
+            key: "createdByName",
+            headerAr: "أنشأه",
+            headerEn: "Created by",
+            value: (r: any) => r.createdByName,
+          },
+        ],
+      );
+
+      res
+        .type("text/csv; charset=utf-8")
+        .attachment(
+          `purchase-orders-${new Date().toISOString().slice(0, 10)}.csv`,
+        )
+        .send(body);
+    } catch (err) {
+      next(err);
+    }
+  },
+);
 
 function requireProperty(req: Request, res: Response): number | null {
   const propertyId = getTenantId(req);
