@@ -35,6 +35,7 @@ import { getTenantId } from "../../lib/request-utils.js";
 import { requirePermission } from "../../middlewares/permissions.js";
 import { logActivity } from "../../lib/activity-logger.js";
 import { actorOf } from "../procurement/shared.js";
+import { postToLedger } from "../../lib/ledger.js";
 import dataRouter from "./data.js";
 
 const router: Router = Router();
@@ -855,7 +856,55 @@ router.post(
             .where(eq(restaurantTablesTable.id, check.tableId));
         }
 
-        return row;
+        // A settled check is money the hotel has earned: cash or a card lands
+        // in cash, a room charge becomes a guest receivable, and the revenue
+        // and its VAT are recognised in the same entry.
+        const debitCode =
+          method === "room_charge"
+            ? "1030"
+            : method === "member_account"
+              ? "1030"
+              : "1010";
+        const taxAmount = Number(row.taxAmount ?? 0);
+        const serviceCharge = Number(row.serviceCharge ?? 0);
+        const netRevenue = Math.max(0, Number(row.total ?? 0) - taxAmount);
+
+        const ledgerLines = [
+          {
+            accountCode: debitCode,
+            debit: row.total,
+            description: `Check ${row.checkNumber}`,
+          },
+          {
+            accountCode: "4020",
+            credit: netRevenue.toFixed(2),
+            description: `Check ${row.checkNumber} revenue`,
+          },
+        ];
+        if (taxAmount > 0) {
+          ledgerLines.push({
+            accountCode: "2020",
+            credit: taxAmount.toFixed(2),
+            description: `Check ${row.checkNumber} VAT`,
+          });
+        }
+        if (serviceCharge > 0) {
+          ledgerLines.push({
+            accountCode: "4020",
+            credit: serviceCharge.toFixed(2),
+            description: `Check ${row.checkNumber} service charge`,
+          });
+        }
+
+        const ledger = await postToLedger(tenantDb, {
+          descriptionAr: `فاتورة ${row.checkNumber ?? row.id}`,
+          descriptionEn: `Restaurant check ${row.checkNumber ?? row.id}`,
+          sourceType: "restaurant",
+          sourceId: row.id,
+          lines: ledgerLines,
+        });
+
+        return { row, ledger };
       });
 
       if (!settled) {
@@ -868,13 +917,13 @@ router.post(
         propertyId,
         username: actorOf(req).name,
         userId: actorOf(req).userId,
-        action: `Settled check ${settled.checkNumber} by ${method}`,
+        action: `Settled check ${settled.row.checkNumber} by ${method}`,
         module: "restaurant",
         entityType: "restaurant_check",
-        entityId: settled.id,
+        entityId: settled.row.id,
       });
 
-      res.json({ success: true, data: settled });
+      res.json({ success: true, data: settled.row, ledger: settled.ledger });
     } catch (err) {
       next(err);
     }
