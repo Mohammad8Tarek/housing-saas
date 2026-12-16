@@ -33,6 +33,7 @@ import {
 import { logActivity } from "../../lib/activity-logger.js";
 import { actorOf } from "../procurement/shared.js";
 import { postToLedger } from "../../lib/ledger.js";
+import { sportsEnrolmentPosting } from "../../lib/ledger-postings.js";
 import dataRouter from "./data.js";
 
 const router: Router = Router();
@@ -520,27 +521,8 @@ router.post(
         // An enrolment paid at the desk is sports revenue the hotel has earned;
         // one enrolled on account posts nothing until the money arrives.
         let ledger: { posted: boolean; reason?: string } | null = null;
-        if (Number(row.paidAmount) > 0) {
-          ledger = await postToLedger(tenantDb, {
-            entryDate: String(row.enrolledAt ?? today()),
-            descriptionAr: `اشتراك نشاط رياضي #${row.id}`,
-            descriptionEn: `Sports enrolment #${row.id}`,
-            sourceType: "membership",
-            sourceId: row.id,
-            lines: [
-              {
-                accountCode: "1010",
-                debit: row.paidAmount,
-                description: `Sports enrolment #${row.id}`,
-              },
-              {
-                accountCode: "4040",
-                credit: row.paidAmount,
-                description: `Sports enrolment #${row.id}`,
-              },
-            ],
-          });
-        }
+        const enrolment = sportsEnrolmentPosting(row, today());
+        if (enrolment) ledger = await postToLedger(tenantDb, enrolment);
 
         return { row, ledger };
       });
