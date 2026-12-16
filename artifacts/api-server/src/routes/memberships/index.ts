@@ -32,6 +32,7 @@ import { getTenantId } from "../../lib/request-utils.js";
 import { requirePermission } from "../../middlewares/permissions.js";
 import { logActivity } from "../../lib/activity-logger.js";
 import { actorOf } from "../procurement/shared.js";
+import { postToLedger } from "../../lib/ledger.js";
 import dataRouter from "./data.js";
 
 const router: Router = Router();
@@ -704,7 +705,37 @@ router.post(
           .set({ status: "active" })
           .where(eq(membersTable.id, memberId));
 
-        return numbered;
+        // Money actually taken at the desk is revenue the hotel has earned. A
+        // subscription started on account (paidAmount 0) posts nothing, because
+        // nothing was received.
+        let ledger: {
+          posted: boolean;
+          reason?: string;
+          entryNo?: string;
+        } | null = null;
+        if (Number(numbered.paidAmount) > 0) {
+          ledger = await postToLedger(tenantDb, {
+            entryDate: startDate,
+            descriptionAr: `اشتراك عضوية ${numbered.subscriptionNumber ?? numbered.id}`,
+            descriptionEn: `Membership subscription ${numbered.subscriptionNumber ?? numbered.id}`,
+            sourceType: "membership",
+            sourceId: numbered.id,
+            lines: [
+              {
+                accountCode: "1010",
+                debit: numbered.paidAmount,
+                description: `Membership ${numbered.subscriptionNumber ?? numbered.id}`,
+              },
+              {
+                accountCode: "4030",
+                credit: numbered.paidAmount,
+                description: `Membership ${numbered.subscriptionNumber ?? numbered.id}`,
+              },
+            ],
+          });
+        }
+
+        return { subscription: numbered, ledger };
       });
 
       if (!created) {
@@ -717,13 +748,17 @@ router.post(
         propertyId,
         username: actorOf(req).name,
         userId: actorOf(req).userId,
-        action: `Started subscription ${created.subscriptionNumber}`,
+        action: `Started subscription ${created.subscription.subscriptionNumber}`,
         module: "memberships",
         entityType: "member_subscription",
-        entityId: created.id,
+        entityId: created.subscription.id,
       });
 
-      res.status(201).json({ success: true, data: created });
+      res.status(201).json({
+        success: true,
+        data: created.subscription,
+        ledger: created.ledger,
+      });
     } catch (err) {
       next(err);
     }
