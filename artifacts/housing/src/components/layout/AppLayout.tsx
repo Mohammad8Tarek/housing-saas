@@ -650,7 +650,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       subItems: [
         {
           href: "/hr",
-          label: ar ? "الموظفون" : "Employees",
+          label: ar ? "المشتركون" : "Members",
         },
         {
           href: "/hr/departments",
