@@ -77,10 +77,21 @@ describe("the inventory routes sum the signed value, never the raw one", () => {
       expect(source, `${file} should use stockValueAggregate`).toContain(
         "stockValueAggregate",
       );
-      expect(
-        source,
-        `${file} must not sum the unsigned value column`,
-      ).not.toMatch(/sum\(\$\{stockMovesTable\.value\}\)/);
+
+      // A raw sum is only honest where the query already filters to one
+      // direction - the 30-day receipts figure does exactly that. Anything
+      // else must go through the signed aggregate.
+      const rawSums = [
+        ...source.matchAll(
+          /sum\(\$\{stockMovesTable\.value\}\)([\s\S]{0,120})/g,
+        ),
+      ];
+      for (const match of rawSums) {
+        expect(
+          match[1],
+          `${file} must not sum the unsigned value column outside a one-direction filter`,
+        ).toContain("= 'receipt'");
+      }
     }
   });
 });
