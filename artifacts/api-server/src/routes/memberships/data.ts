@@ -18,7 +18,7 @@ import {
   type Response,
   type NextFunction,
 } from "express";
-import { withTenant, membersTable } from "@workspace/db";
+import { withTenant, membersTable, membershipTiersTable } from "@workspace/db";
 import { eq, sql } from "drizzle-orm";
 import { getTenantId } from "../../lib/request-utils.js";
 import { requirePermission } from "../../middlewares/permissions.js";
@@ -37,6 +37,7 @@ import { validate } from "../../middlewares/validate.js";
 import {
   MembersImportBody,
   MembershipsListQuery,
+  MembershipTiersImportBody,
 } from "../../validation/schemas.js";
 
 const router: Router = Router();
@@ -461,6 +462,482 @@ router.post(
       });
 
       res.json({ success: true, data: { ...plan, ...result, dryRun: false } });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+// ─── Membership tiers ─────────────────────────────────────────────────────
+
+type TierRow = {
+  code: string;
+  nameAr: string;
+  nameEn: string;
+  descriptionAr: string;
+  descriptionEn: string;
+  kind: string;
+  price: string;
+  billingPeriod: string;
+  maxFamilyMembers: string;
+  includesActivities: string;
+  discountPercent: string;
+  freezeDaysPerYear: string;
+  sortOrder: string;
+  isActive: string;
+};
+
+const TIER_COLUMNS: CsvColumn<TierRow>[] = [
+  {
+    key: "code",
+    headerAr: "كود الفئة",
+    headerEn: "Code",
+    value: (r) => r.code,
+  },
+  {
+    key: "nameAr",
+    headerAr: "الاسم بالعربية",
+    headerEn: "Arabic name",
+    value: (r) => r.nameAr,
+  },
+  {
+    key: "nameEn",
+    headerAr: "الاسم بالإنجليزية",
+    headerEn: "English name",
+    value: (r) => r.nameEn,
+  },
+  {
+    key: "descriptionAr",
+    headerAr: "الوصف بالعربية",
+    headerEn: "Arabic description",
+    value: (r) => r.descriptionAr,
+  },
+  {
+    key: "descriptionEn",
+    headerAr: "الوصف بالإنجليزية",
+    headerEn: "English description",
+    value: (r) => r.descriptionEn,
+  },
+  { key: "kind", headerAr: "النوع", headerEn: "Kind", value: (r) => r.kind },
+  { key: "price", headerAr: "السعر", headerEn: "Price", value: (r) => r.price },
+  {
+    key: "billingPeriod",
+    headerAr: "دورة السداد",
+    headerEn: "Billing period",
+    value: (r) => r.billingPeriod,
+  },
+  {
+    key: "maxFamilyMembers",
+    headerAr: "عدد أفراد الأسرة",
+    headerEn: "Family members",
+    value: (r) => r.maxFamilyMembers,
+  },
+  {
+    key: "includesActivities",
+    headerAr: "يشمل الأنشطة",
+    headerEn: "Includes activities",
+    value: (r) => r.includesActivities,
+  },
+  {
+    key: "discountPercent",
+    headerAr: "نسبة الخصم",
+    headerEn: "Discount %",
+    value: (r) => r.discountPercent,
+  },
+  {
+    key: "freezeDaysPerYear",
+    headerAr: "أيام التجميد سنوياً",
+    headerEn: "Freeze days per year",
+    value: (r) => r.freezeDaysPerYear,
+  },
+  {
+    key: "sortOrder",
+    headerAr: "الترتيب",
+    headerEn: "Order",
+    value: (r) => r.sortOrder,
+  },
+  {
+    key: "isActive",
+    headerAr: "الحالة",
+    headerEn: "Status",
+    value: (r) => r.isActive,
+  },
+];
+
+const TIER_KIND_BY_AR: Record<string, string> = {
+  فردي: "individual",
+  عائلي: "family",
+  شركات: "corporate",
+  individual: "individual",
+  family: "family",
+  corporate: "corporate",
+};
+
+const TIER_KIND_TO_AR: Record<string, string> = {
+  individual: "فردي",
+  family: "عائلي",
+  corporate: "شركات",
+};
+
+const BILLING_BY_AR: Record<string, string> = {
+  شهري: "monthly",
+  "ربع سنوي": "quarterly",
+  "نصف سنوي": "semi_annual",
+  سنوي: "annual",
+  monthly: "monthly",
+  quarterly: "quarterly",
+  semi_annual: "semi_annual",
+  annual: "annual",
+};
+
+const BILLING_TO_AR: Record<string, string> = {
+  monthly: "شهري",
+  quarterly: "ربع سنوي",
+  semi_annual: "نصف سنوي",
+  annual: "سنوي",
+};
+
+const TIER_ACTIVE_BY_AR: Record<string, boolean> = {
+  نشط: true,
+  موقوف: false,
+  yes: true,
+  no: false,
+  نعم: true,
+  لا: false,
+};
+
+const tierNumber = (value: string): number | null => {
+  const text = value.replace(/,/g, "").trim();
+  if (!text) return 0;
+  const n = Number(text);
+  return Number.isFinite(n) && n >= 0 ? n : null;
+};
+
+router.get(
+  "/tiers/export.csv",
+  requirePermission("memberships", "export"),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+
+      const rows = await withTenant(propertyId, async (tenantDb) =>
+        tenantDb
+          .select()
+          .from(membershipTiersTable)
+          .orderBy(membershipTiersTable.sortOrder, membershipTiersTable.code),
+      );
+
+      const body = toCsv(
+        rows.map((r) => ({
+          code: r.code,
+          nameAr: r.nameAr,
+          nameEn: r.nameEn,
+          descriptionAr: r.descriptionAr,
+          descriptionEn: r.descriptionEn,
+          kind: TIER_KIND_TO_AR[r.kind] ?? r.kind,
+          price: String(Number(r.price)),
+          billingPeriod: BILLING_TO_AR[r.billingPeriod] ?? r.billingPeriod,
+          maxFamilyMembers: String(r.maxFamilyMembers),
+          includesActivities: r.includesActivities ? "نعم" : "لا",
+          discountPercent: String(Number(r.discountPercent)),
+          freezeDaysPerYear: String(r.freezeDaysPerYear),
+          sortOrder: String(r.sortOrder),
+          isActive: r.isActive ? "نشط" : "موقوف",
+        })),
+        TIER_COLUMNS,
+      );
+
+      res
+        .type("text/csv; charset=utf-8")
+        .attachment(
+          `membership-tiers-${new Date().toISOString().slice(0, 10)}.csv`,
+        )
+        .send(body);
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+router.get(
+  "/tiers/template.csv",
+  requirePermission("memberships", "view"),
+  (_req: Request, res: Response): void => {
+    const body = csvTemplate(TIER_COLUMNS, {
+      code: "GOLD",
+      nameAr: "ذهبي",
+      nameEn: "Gold",
+      descriptionAr: "عضوية سنوية تشمل الأنشطة",
+      descriptionEn: "Annual membership that includes activities",
+      kind: "فردي",
+      price: "1200",
+      billingPeriod: "سنوي",
+      maxFamilyMembers: "0",
+      includesActivities: "نعم",
+      discountPercent: "10",
+      freezeDaysPerYear: "30",
+      sortOrder: "1",
+      isActive: "نشط",
+    });
+    res
+      .type("text/csv; charset=utf-8")
+      .attachment("membership-tiers-template.csv")
+      .send(body);
+  },
+);
+
+router.post(
+  "/tiers/import",
+  requirePermission("memberships", "create"),
+  validate({ body: MembershipTiersImportBody }),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+
+      const body = req.body as { csv?: string; dryRun?: boolean };
+      if (!body.csv || typeof body.csv !== "string") {
+        res.status(400).json({ success: false, message: "csv is required" });
+        return;
+      }
+      const dryRun = body.dryRun !== false;
+
+      const parsed = parseCsv(body.csv);
+      const missing = missingColumns(parsed.headers, [
+        { key: "code", headerAr: "كود الفئة" },
+        { key: "nameAr", headerAr: "الاسم بالعربية" },
+      ]);
+      if (missing.length > 0) {
+        res.status(400).json({
+          success: false,
+          message: "missing columns",
+          data: {
+            missingColumns: missing,
+            issues: [
+              issue(
+                1,
+                missing.join(", "),
+                "The file is missing required columns.",
+                "الملف ناقص أعمدة مطلوبة.",
+              ),
+            ],
+          },
+        });
+        return;
+      }
+
+      const actor = actorOf(req);
+
+      const result = await withTenant(propertyId, async (tenantDb) => {
+        const existing = await tenantDb
+          .select({
+            id: membershipTiersTable.id,
+            code: membershipTiersTable.code,
+          })
+          .from(membershipTiersTable);
+        const idByCode = new Map(existing.map((t) => [t.code, t.id]));
+
+        const issues: ImportIssue[] = [];
+        const accepted: { line: number; row: TierRow; id?: number }[] = [];
+        const seenCodes = new Set<string>();
+
+        for (const { line, values } of parsed.rows) {
+          const row: TierRow = {
+            code: (values["كود الفئة"] ?? "").trim(),
+            nameAr: (values["الاسم بالعربية"] ?? "").trim(),
+            nameEn: (values["الاسم بالإنجليزية"] ?? "").trim(),
+            descriptionAr: (values["الوصف بالعربية"] ?? "").trim(),
+            descriptionEn: (values["الوصف بالإنجليزية"] ?? "").trim(),
+            kind: (values["النوع"] ?? "").trim(),
+            price: (values["السعر"] ?? "").trim(),
+            billingPeriod: (values["دورة السداد"] ?? "").trim(),
+            maxFamilyMembers: (values["عدد أفراد الأسرة"] ?? "").trim(),
+            includesActivities: (values["يشمل الأنشطة"] ?? "").trim(),
+            discountPercent: (values["نسبة الخصم"] ?? "").trim(),
+            freezeDaysPerYear: (values["أيام التجميد سنوياً"] ?? "").trim(),
+            sortOrder: (values["الترتيب"] ?? "").trim(),
+            isActive: (values["الحالة"] ?? "").trim(),
+          };
+
+          let rowOk = true;
+          if (!row.code) {
+            issues.push(
+              issue(line, "كود الفئة", "Code is required.", "الكود مطلوب."),
+            );
+            rowOk = false;
+          } else if (seenCodes.has(row.code)) {
+            issues.push(
+              issue(
+                line,
+                "كود الفئة",
+                "This code appears twice in the file.",
+                "الكود مكرر داخل الملف.",
+              ),
+            );
+            rowOk = false;
+          } else {
+            seenCodes.add(row.code);
+          }
+
+          if (!row.nameAr) {
+            issues.push(
+              issue(
+                line,
+                "الاسم بالعربية",
+                "The Arabic name is required.",
+                "الاسم بالعربية مطلوب.",
+              ),
+            );
+            rowOk = false;
+          }
+
+          if (row.kind && !TIER_KIND_BY_AR[row.kind]) {
+            issues.push(
+              issue(
+                line,
+                "النوع",
+                `Unknown kind "${row.kind}". Use one of: فردي, عائلي, شركات.`,
+                `نوع غير معروف: ${row.kind}. استخدم: فردي، عائلي، شركات.`,
+              ),
+            );
+            rowOk = false;
+          }
+
+          if (row.billingPeriod && !BILLING_BY_AR[row.billingPeriod]) {
+            issues.push(
+              issue(
+                line,
+                "دورة السداد",
+                `Unknown billing period "${row.billingPeriod}". Use one of: شهري, ربع سنوي, نصف سنوي, سنوي.`,
+                `دورة سداد غير معروفة: ${row.billingPeriod}. استخدم: شهري، ربع سنوي، نصف سنوي، سنوي.`,
+              ),
+            );
+            rowOk = false;
+          }
+
+          if (row.isActive && TIER_ACTIVE_BY_AR[row.isActive] === undefined) {
+            issues.push(
+              issue(
+                line,
+                "الحالة",
+                `Unknown status "${row.isActive}". Use نشط or موقوف.`,
+                `حالة غير معروفة: ${row.isActive}. استخدم نشط أو موقوف.`,
+              ),
+            );
+            rowOk = false;
+          }
+
+          if (
+            row.includesActivities &&
+            TIER_ACTIVE_BY_AR[row.includesActivities] === undefined
+          ) {
+            issues.push(
+              issue(
+                line,
+                "يشمل الأنشطة",
+                `Unknown value "${row.includesActivities}". Use نعم or لا.`,
+                `قيمة غير معروفة: ${row.includesActivities}. استخدم نعم أو لا.`,
+              ),
+            );
+            rowOk = false;
+          }
+
+          for (const [column, value] of [
+            ["السعر", row.price],
+            ["عدد أفراد الأسرة", row.maxFamilyMembers],
+            ["نسبة الخصم", row.discountPercent],
+            ["أيام التجميد سنوياً", row.freezeDaysPerYear],
+            ["الترتيب", row.sortOrder],
+          ] as const) {
+            if (tierNumber(value) === null) {
+              issues.push(
+                issue(
+                  line,
+                  column,
+                  "This must be a number, zero or more.",
+                  "لازم يكون رقمًا صفرًا أو أكثر.",
+                ),
+              );
+              rowOk = false;
+            }
+          }
+
+          if (rowOk) {
+            accepted.push({ line, row, id: idByCode.get(row.code) });
+          }
+        }
+
+        const toCreate = accepted.filter((a) => a.id === undefined);
+        const toUpdate = accepted.filter((a) => a.id !== undefined);
+
+        if (!dryRun) {
+          for (const item of accepted) {
+            const values = {
+              code: item.row.code,
+              nameAr: item.row.nameAr,
+              nameEn: item.row.nameEn,
+              descriptionAr: item.row.descriptionAr,
+              descriptionEn: item.row.descriptionEn,
+              kind: TIER_KIND_BY_AR[item.row.kind] ?? "individual",
+              price: String(tierNumber(item.row.price) ?? 0),
+              billingPeriod: BILLING_BY_AR[item.row.billingPeriod] ?? "annual",
+              maxFamilyMembers: Math.round(
+                tierNumber(item.row.maxFamilyMembers) ?? 0,
+              ),
+              includesActivities:
+                TIER_ACTIVE_BY_AR[item.row.includesActivities] ?? false,
+              discountPercent: String(
+                tierNumber(item.row.discountPercent) ?? 0,
+              ),
+              freezeDaysPerYear: Math.round(
+                tierNumber(item.row.freezeDaysPerYear) ?? 0,
+              ),
+              sortOrder: Math.round(tierNumber(item.row.sortOrder) ?? 0),
+              isActive: TIER_ACTIVE_BY_AR[item.row.isActive] ?? true,
+            };
+            if (item.id) {
+              await tenantDb
+                .update(membershipTiersTable)
+                .set(values)
+                .where(eq(membershipTiersTable.id, item.id));
+            } else {
+              await tenantDb.insert(membershipTiersTable).values(values);
+            }
+          }
+        }
+
+        return {
+          total: parsed.rows.length,
+          toCreate: toCreate.length,
+          toUpdate: toUpdate.length,
+          issues,
+        };
+      });
+
+      if (!dryRun && result.toCreate + result.toUpdate > 0) {
+        await logActivity({
+          req,
+          propertyId,
+          username: actor.name,
+          userId: actor.userId,
+          action: `Imported membership tiers: ${result.toCreate} created, ${result.toUpdate} updated`,
+          module: "memberships",
+          entityType: "membership_tier",
+          entityId: undefined,
+        });
+      }
+
+      res.json({
+        success: true,
+        data: {
+          dryRun,
+          total: result.total,
+          toCreate: result.toCreate,
+          toUpdate: result.toUpdate,
+          issues: result.issues,
+        },
+      });
     } catch (err) {
       next(err);
     }
