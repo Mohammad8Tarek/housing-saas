@@ -281,6 +281,21 @@ export default function MembersPage() {
                 {ar ? "استيراد" : "Import"}
               </Button>
             )}
+            {can("memberships", "export") && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() =>
+                  download(
+                    "/api/memberships/members/subscriptions/export.csv",
+                    `member-subscriptions-${new Date().toISOString().slice(0, 10)}.csv`,
+                  )
+                }
+              >
+                <Download className="h-4 w-4 me-2" />
+                {ar ? "تصدير الاشتراكات" : "Export subscriptions"}
+              </Button>
+            )}
             {can("memberships", "create") && (
               <Button size="sm" onClick={() => setOpen(true)}>
                 <Plus className="h-4 w-4 me-2" />

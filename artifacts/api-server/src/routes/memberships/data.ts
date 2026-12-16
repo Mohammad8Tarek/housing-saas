@@ -18,7 +18,12 @@ import {
   type Response,
   type NextFunction,
 } from "express";
-import { withTenant, membersTable, membershipTiersTable } from "@workspace/db";
+import {
+  withTenant,
+  membersTable,
+  membershipTiersTable,
+  memberSubscriptionsTable,
+} from "@workspace/db";
 import { eq, sql } from "drizzle-orm";
 import { getTenantId } from "../../lib/request-utils.js";
 import { requirePermission } from "../../middlewares/permissions.js";
@@ -938,6 +943,174 @@ router.post(
           issues: result.issues,
         },
       });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+// ─── Subscriptions ────────────────────────────────────────────────────────
+
+type SubscriptionRow = {
+  subscriptionNumber: string;
+  memberNumber: string;
+  memberName: string;
+  tierName: string;
+  startDate: string;
+  endDate: string;
+  price: string;
+  paidAmount: string;
+  status: string;
+  frozenDaysUsed: string;
+  freezeReason: string;
+};
+
+const SUBSCRIPTION_COLUMNS: CsvColumn<SubscriptionRow>[] = [
+  {
+    key: "subscriptionNumber",
+    headerAr: "رقم الاشتراك",
+    headerEn: "Subscription",
+    value: (r) => r.subscriptionNumber,
+  },
+  {
+    key: "memberNumber",
+    headerAr: "رقم العضو",
+    headerEn: "Member no.",
+    value: (r) => r.memberNumber,
+  },
+  {
+    key: "memberName",
+    headerAr: "الاسم",
+    headerEn: "Name",
+    value: (r) => r.memberName,
+  },
+  {
+    key: "tierName",
+    headerAr: "الفئة",
+    headerEn: "Tier",
+    value: (r) => r.tierName,
+  },
+  {
+    key: "startDate",
+    headerAr: "من",
+    headerEn: "From",
+    value: (r) => r.startDate,
+  },
+  {
+    key: "endDate",
+    headerAr: "إلى",
+    headerEn: "To",
+    value: (r) => r.endDate,
+  },
+  {
+    key: "price",
+    headerAr: "السعر",
+    headerEn: "Price",
+    value: (r) => r.price,
+  },
+  {
+    key: "paidAmount",
+    headerAr: "المدفوع",
+    headerEn: "Paid",
+    value: (r) => r.paidAmount,
+  },
+  {
+    key: "status",
+    headerAr: "الحالة",
+    headerEn: "Status",
+    value: (r) => r.status,
+  },
+  {
+    key: "frozenDaysUsed",
+    headerAr: "أيام التجميد المستخدمة",
+    headerEn: "Frozen days used",
+    value: (r) => r.frozenDaysUsed,
+  },
+  {
+    key: "freezeReason",
+    headerAr: "سبب التجميد",
+    headerEn: "Freeze reason",
+    value: (r) => r.freezeReason,
+  },
+];
+
+const SUBSCRIPTION_STATUS_TO_AR: Record<string, string> = {
+  active: "نشط",
+  frozen: "مجمد",
+  expired: "منتهي",
+  cancelled: "ملغي",
+};
+
+/**
+ * The club's live subscriptions, one row each. Export only: starting a
+ * subscription takes money and posts the dues to the ledger, so it belongs on
+ * the member's page where the payment is recorded - not in a file that could
+ * create paid subscriptions with nothing collected behind them.
+ */
+router.get(
+  "/members/subscriptions/export.csv",
+  requirePermission("memberships", "export"),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+
+      const status = req.query.status ? String(req.query.status) : "all";
+
+      const rows = await withTenant(propertyId, async (tenantDb) => {
+        const query = tenantDb
+          .select({
+            subscriptionNumber: memberSubscriptionsTable.subscriptionNumber,
+            memberNumber: membersTable.memberNumber,
+            memberName: membersTable.fullNameAr,
+            tierName: membershipTiersTable.nameAr,
+            startDate: memberSubscriptionsTable.startDate,
+            endDate: memberSubscriptionsTable.endDate,
+            price: memberSubscriptionsTable.price,
+            paidAmount: memberSubscriptionsTable.paidAmount,
+            status: memberSubscriptionsTable.status,
+            frozenDaysUsed: memberSubscriptionsTable.frozenDaysUsed,
+            freezeReason: memberSubscriptionsTable.freezeReason,
+          })
+          .from(memberSubscriptionsTable)
+          .innerJoin(
+            membersTable,
+            eq(memberSubscriptionsTable.memberId, membersTable.id),
+          )
+          .innerJoin(
+            membershipTiersTable,
+            eq(memberSubscriptionsTable.tierId, membershipTiersTable.id),
+          )
+          .orderBy(memberSubscriptionsTable.startDate);
+
+        return status === "all"
+          ? query
+          : query.where(eq(memberSubscriptionsTable.status, status));
+      });
+
+      const body = toCsv(
+        rows.map((r) => ({
+          subscriptionNumber: r.subscriptionNumber ?? "",
+          memberNumber: r.memberNumber ?? "",
+          memberName: r.memberName,
+          tierName: r.tierName,
+          startDate: String(r.startDate),
+          endDate: String(r.endDate),
+          price: String(Number(r.price)),
+          paidAmount: String(Number(r.paidAmount)),
+          status: SUBSCRIPTION_STATUS_TO_AR[r.status] ?? r.status,
+          frozenDaysUsed: String(r.frozenDaysUsed),
+          freezeReason: r.freezeReason,
+        })),
+        SUBSCRIPTION_COLUMNS,
+      );
+
+      res
+        .type("text/csv; charset=utf-8")
+        .attachment(
+          `member-subscriptions-${new Date().toISOString().slice(0, 10)}.csv`,
+        )
+        .send(body);
     } catch (err) {
       next(err);
     }
