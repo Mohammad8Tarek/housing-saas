@@ -38,6 +38,7 @@ import {
 import { logActivity } from "../../lib/activity-logger.js";
 import { actorOf, money, num, today } from "./shared.js";
 import { postToLedger } from "../../lib/ledger.js";
+import { toCsv, type CsvColumn } from "../../lib/csv.js";
 
 const router: Router = Router();
 
@@ -137,6 +138,183 @@ router.get(
           totalPages: Math.max(1, Math.ceil(total / limit)),
         },
       });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+// ─── Export ───────────────────────────────────────────────────────────────
+
+type InvoiceExportRow = {
+  invoiceNumber: string;
+  supplier: string;
+  orderNumber: string;
+  invoiceDate: string;
+  dueDate: string;
+  currency: string;
+  subtotal: string;
+  taxAmount: string;
+  totalAmount: string;
+  paidAmount: string;
+  balance: string;
+  status: string;
+};
+
+const INVOICE_STATUS_TO_AR: Record<string, string> = {
+  recorded: "مسجلة",
+  partially_paid: "مدفوعة جزئياً",
+  paid: "مدفوعة",
+  void: "ملغاة",
+};
+
+const INVOICE_COLUMNS: CsvColumn<InvoiceExportRow>[] = [
+  {
+    key: "invoiceNumber",
+    headerAr: "رقم الفاتورة",
+    headerEn: "Invoice number",
+    value: (r) => r.invoiceNumber,
+  },
+  {
+    key: "supplier",
+    headerAr: "المورد",
+    headerEn: "Supplier",
+    value: (r) => r.supplier,
+  },
+  {
+    key: "orderNumber",
+    headerAr: "أمر الشراء",
+    headerEn: "Purchase order",
+    value: (r) => r.orderNumber,
+  },
+  {
+    key: "invoiceDate",
+    headerAr: "تاريخ الفاتورة",
+    headerEn: "Invoice date",
+    value: (r) => r.invoiceDate,
+  },
+  {
+    key: "dueDate",
+    headerAr: "تاريخ الاستحقاق",
+    headerEn: "Due date",
+    value: (r) => r.dueDate,
+  },
+  {
+    key: "currency",
+    headerAr: "العملة",
+    headerEn: "Currency",
+    value: (r) => r.currency,
+  },
+  {
+    key: "subtotal",
+    headerAr: "قبل الضريبة",
+    headerEn: "Subtotal",
+    value: (r) => r.subtotal,
+  },
+  {
+    key: "taxAmount",
+    headerAr: "الضريبة",
+    headerEn: "Tax",
+    value: (r) => r.taxAmount,
+  },
+  {
+    key: "totalAmount",
+    headerAr: "الإجمالي",
+    headerEn: "Total",
+    value: (r) => r.totalAmount,
+  },
+  {
+    key: "paidAmount",
+    headerAr: "المدفوع",
+    headerEn: "Paid",
+    value: (r) => r.paidAmount,
+  },
+  {
+    key: "balance",
+    headerAr: "المتبقي",
+    headerEn: "Balance",
+    value: (r) => r.balance,
+  },
+  {
+    key: "status",
+    headerAr: "الحالة",
+    headerEn: "Status",
+    value: (r) => r.status,
+  },
+];
+
+/**
+ * The payables sheet: every supplier invoice with what has been paid against it
+ * and what is still owed. The balance is computed here, not read from the row,
+ * so the file always adds up even after a partial payment.
+ */
+router.get(
+  "/export.csv",
+  requirePermission("procurement", "export"),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+
+      const status = String(req.query.status ?? "all");
+
+      const rows = await withTenant(propertyId, async (tenantDb) => {
+        return tenantDb
+          .select({
+            invoiceNumber: supplierInvoicesTable.invoiceNumber,
+            supplierName: suppliersTable.name,
+            supplierNameAr: suppliersTable.nameAr,
+            orderNumber: purchaseOrdersTable.orderNumber,
+            invoiceDate: supplierInvoicesTable.invoiceDate,
+            dueDate: supplierInvoicesTable.dueDate,
+            currency: supplierInvoicesTable.currency,
+            subtotal: supplierInvoicesTable.subtotal,
+            taxAmount: supplierInvoicesTable.taxAmount,
+            totalAmount: supplierInvoicesTable.totalAmount,
+            paidAmount: supplierInvoicesTable.paidAmount,
+            status: supplierInvoicesTable.status,
+          })
+          .from(supplierInvoicesTable)
+          .leftJoin(
+            suppliersTable,
+            eq(supplierInvoicesTable.supplierId, suppliersTable.id),
+          )
+          .leftJoin(
+            purchaseOrdersTable,
+            eq(supplierInvoicesTable.orderId, purchaseOrdersTable.id),
+          )
+          .where(
+            status === "all"
+              ? undefined
+              : eq(supplierInvoicesTable.status, status),
+          )
+          .orderBy(supplierInvoicesTable.invoiceDate);
+      });
+
+      const body = toCsv(
+        rows.map((r) => ({
+          invoiceNumber: r.invoiceNumber,
+          supplier: r.supplierNameAr || r.supplierName || "",
+          orderNumber: r.orderNumber ?? "",
+          invoiceDate: r.invoiceDate,
+          dueDate: r.dueDate,
+          currency: r.currency,
+          subtotal: r.subtotal,
+          taxAmount: r.taxAmount,
+          totalAmount: r.totalAmount,
+          paidAmount: r.paidAmount,
+          balance: (Number(r.totalAmount) - Number(r.paidAmount)).toFixed(2),
+          status: INVOICE_STATUS_TO_AR[r.status] ?? r.status,
+        })),
+        INVOICE_COLUMNS,
+      );
+
+      res
+        .type("text/csv; charset=utf-8")
+        .attachment(
+          `supplier-invoices-${new Date().toISOString().slice(0, 10)}.csv`,
+        )
+        .send(body);
     } catch (err) {
       next(err);
     }

@@ -7,7 +7,7 @@
  */
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { RefreshCw, Search } from "lucide-react";
+import { Download, RefreshCw, Search } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/dialog";
 import { EmptyState, TableShell } from "@/components/ui/data-table";
 import { PageHeader } from "@/components/ui/page-header";
+import { getApiBaseUrl } from "@/lib/api-origin";
 import { StatusChip } from "@/components/ui/status-chip";
 import { useLanguage } from "@/context/LanguageContext";
 import { usePermission } from "@/hooks/use-permission";
@@ -99,6 +100,27 @@ export default function SupplierInvoicesPage() {
   const rows = invoices.data?.data ?? [];
   const canEdit = can("procurement", "edit");
 
+  const downloadInvoices = async () => {
+    const query = new URLSearchParams();
+    if (propertyId) query.set("propertyId", String(propertyId));
+    query.set("status", status);
+    const response = await fetch(
+      `${getApiBaseUrl()}/api/procurement/invoices/export.csv?${query.toString()}`,
+      { credentials: "include" },
+    );
+    if (!response.ok) {
+      toast.error(ar ? "فشل التنزيل" : "Download failed");
+      return;
+    }
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `supplier-invoices-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+
   const balance = (row: InvoiceRow) =>
     Number(row.totalAmount) - Number(row.paidAmount);
 
@@ -113,16 +135,30 @@ export default function SupplierInvoicesPage() {
             : "What each supplier is owed, what has been paid, linked to the order."
         }
         actions={
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() =>
-              queryClient.invalidateQueries({ queryKey: ["/api/procurement"] })
-            }
-          >
-            <RefreshCw className="h-4 w-4 me-2" />
-            {ar ? "تحديث" : "Refresh"}
-          </Button>
+          <>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() =>
+                queryClient.invalidateQueries({
+                  queryKey: ["/api/procurement"],
+                })
+              }
+            >
+              <RefreshCw className="h-4 w-4 me-2" />
+              {ar ? "تحديث" : "Refresh"}
+            </Button>
+            {can("procurement", "export") && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => downloadInvoices()}
+              >
+                <Download className="h-4 w-4 me-2" />
+                {ar ? "تصدير" : "Export"}
+              </Button>
+            )}
+          </>
         }
       />
 
