@@ -32,8 +32,13 @@ import {
 } from "../../validation/schemas.js";
 import { logActivity } from "../../lib/activity-logger.js";
 import { actorOf } from "../procurement/shared.js";
+import dataRouter from "./data.js";
 
 const router: Router = Router();
+
+// the supplier sheet: export, template and two-step import. Registered before
+// /suppliers/:id so "export.csv" is never read as an id.
+router.use(dataRouter);
 
 function requireProperty(req: Request, res: Response): number | null {
   const propertyId = getTenantId(req);
