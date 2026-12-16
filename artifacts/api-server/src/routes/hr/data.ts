@@ -38,6 +38,7 @@ import {
 } from "../../lib/csv.js";
 import { validate } from "../../middlewares/validate.js";
 import {
+  HrDepartmentsImportBody,
   HrEmployeesImportBody,
   HrEmployeesQuery,
 } from "../../validation/schemas.js";
@@ -801,6 +802,351 @@ router.post(
           action: `Imported employees: ${result.toCreate} created, ${result.toUpdate} updated`,
           module: "hr",
           entityType: "hr_employee",
+          entityId: undefined,
+        });
+      }
+
+      res.json({
+        success: true,
+        data: {
+          dryRun,
+          total: result.total,
+          toCreate: result.toCreate,
+          toUpdate: result.toUpdate,
+          issues: result.issues,
+        },
+      });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+// ─── Departments ──────────────────────────────────────────────────────────
+
+type DepartmentRow = {
+  code: string;
+  nameAr: string;
+  nameEn: string;
+  costCenter: string;
+  managerCode: string;
+  descriptionAr: string;
+  descriptionEn: string;
+  isActive: string;
+};
+
+const DEPARTMENT_COLUMNS: CsvColumn<DepartmentRow>[] = [
+  {
+    key: "code",
+    headerAr: "كود الإدارة",
+    headerEn: "Code",
+    value: (r) => r.code,
+  },
+  {
+    key: "nameAr",
+    headerAr: "الاسم بالعربية",
+    headerEn: "Arabic name",
+    value: (r) => r.nameAr,
+  },
+  {
+    key: "nameEn",
+    headerAr: "الاسم بالإنجليزية",
+    headerEn: "English name",
+    value: (r) => r.nameEn,
+  },
+  {
+    key: "costCenter",
+    headerAr: "مركز التكلفة",
+    headerEn: "Cost centre",
+    value: (r) => r.costCenter,
+  },
+  {
+    key: "managerCode",
+    headerAr: "مدير الإدارة (كود المشترك)",
+    headerEn: "Manager (member code)",
+    value: (r) => r.managerCode,
+  },
+  {
+    key: "descriptionAr",
+    headerAr: "الوصف بالعربية",
+    headerEn: "Arabic description",
+    value: (r) => r.descriptionAr,
+  },
+  {
+    key: "descriptionEn",
+    headerAr: "الوصف بالإنجليزية",
+    headerEn: "English description",
+    value: (r) => r.descriptionEn,
+  },
+  {
+    key: "isActive",
+    headerAr: "الحالة",
+    headerEn: "Status",
+    value: (r) => r.isActive,
+  },
+];
+
+const DEPT_ACTIVE_BY_AR: Record<string, boolean> = {
+  نشط: true,
+  موقوف: false,
+  نعم: true,
+  لا: false,
+};
+
+const deptActiveToAr = (value: boolean): string => (value ? "نشط" : "موقوف");
+
+router.get(
+  "/departments/export.csv",
+  requirePermission("hr", "export"),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+
+      const rows = await withTenant(propertyId, async (tenantDb) => {
+        const departments = await tenantDb
+          .select()
+          .from(hrDepartmentsTable)
+          .orderBy(hrDepartmentsTable.code);
+        const members = await tenantDb
+          .select({
+            id: hrEmployeesTable.id,
+            code: hrEmployeesTable.code,
+          })
+          .from(hrEmployeesTable);
+        const codeById = new Map(members.map((m) => [m.id, m.code]));
+        return departments.map((d) => ({
+          ...d,
+          managerCode: d.managerEmployeeId
+            ? (codeById.get(d.managerEmployeeId) ?? "")
+            : "",
+        }));
+      });
+
+      const body = toCsv(
+        rows.map((r) => ({
+          code: r.code,
+          nameAr: r.nameAr,
+          nameEn: r.nameEn,
+          costCenter: r.costCenter,
+          managerCode: r.managerCode,
+          descriptionAr: r.descriptionAr,
+          descriptionEn: r.descriptionEn,
+          isActive: deptActiveToAr(r.isActive),
+        })),
+        DEPARTMENT_COLUMNS,
+      );
+
+      res
+        .type("text/csv; charset=utf-8")
+        .attachment(
+          `hr-departments-${new Date().toISOString().slice(0, 10)}.csv`,
+        )
+        .send(body);
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+router.get(
+  "/departments/template.csv",
+  requirePermission("hr", "view"),
+  (_req: Request, res: Response): void => {
+    const body = csvTemplate(DEPARTMENT_COLUMNS, {
+      code: "HK",
+      nameAr: "التدبير المنزلي",
+      nameEn: "Housekeeping",
+      costCenter: "CC-001",
+      managerCode: "EMP-001",
+      descriptionAr: "الغرف والبياضات والنظافة",
+      descriptionEn: "Rooms, linen and cleaning",
+      isActive: "نشط",
+    });
+    res
+      .type("text/csv; charset=utf-8")
+      .attachment("hr-departments-template.csv")
+      .send(body);
+  },
+);
+
+router.post(
+  "/departments/import",
+  requirePermission("hr", "create"),
+  validate({ body: HrDepartmentsImportBody }),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+
+      const body = req.body as { csv?: string; dryRun?: boolean };
+      if (!body.csv || typeof body.csv !== "string") {
+        res.status(400).json({ success: false, message: "csv is required" });
+        return;
+      }
+      const dryRun = body.dryRun !== false;
+
+      const parsed = parseCsv(body.csv);
+      const missing = missingColumns(parsed.headers, [
+        { key: "code", headerAr: "كود الإدارة" },
+        { key: "nameAr", headerAr: "الاسم بالعربية" },
+      ]);
+      if (missing.length > 0) {
+        res.status(400).json({
+          success: false,
+          message: "missing columns",
+          data: {
+            missingColumns: missing,
+            issues: [
+              issue(
+                1,
+                missing.join(", "),
+                "The file is missing required columns.",
+                "الملف ناقص أعمدة مطلوبة.",
+              ),
+            ],
+          },
+        });
+        return;
+      }
+
+      const actor = actorOf(req);
+
+      const result = await withTenant(propertyId, async (tenantDb) => {
+        const existing = await tenantDb
+          .select({ id: hrDepartmentsTable.id, code: hrDepartmentsTable.code })
+          .from(hrDepartmentsTable);
+        const idByCode = new Map(existing.map((d) => [d.code, d.id]));
+
+        const members = await tenantDb
+          .select({ id: hrEmployeesTable.id, code: hrEmployeesTable.code })
+          .from(hrEmployeesTable);
+        const memberIdByCode = new Map(members.map((m) => [m.code, m.id]));
+
+        const issues: ImportIssue[] = [];
+        const accepted: { line: number; row: DepartmentRow; id?: number }[] =
+          [];
+        const seenCodes = new Set<string>();
+
+        for (const { line, values } of parsed.rows) {
+          const row: DepartmentRow = {
+            code: (values["كود الإدارة"] ?? "").trim(),
+            nameAr: (values["الاسم بالعربية"] ?? "").trim(),
+            nameEn: (values["الاسم بالإنجليزية"] ?? "").trim(),
+            costCenter: (values["مركز التكلفة"] ?? "").trim(),
+            managerCode: (values["مدير الإدارة (كود المشترك)"] ?? "").trim(),
+            descriptionAr: (values["الوصف بالعربية"] ?? "").trim(),
+            descriptionEn: (values["الوصف بالإنجليزية"] ?? "").trim(),
+            isActive: (values["الحالة"] ?? "").trim(),
+          };
+
+          let rowOk = true;
+          if (!row.code) {
+            issues.push(
+              issue(line, "كود الإدارة", "Code is required.", "الكود مطلوب."),
+            );
+            rowOk = false;
+          } else if (seenCodes.has(row.code)) {
+            issues.push(
+              issue(
+                line,
+                "كود الإدارة",
+                "This code appears twice in the file.",
+                "الكود مكرر داخل الملف.",
+              ),
+            );
+            rowOk = false;
+          } else {
+            seenCodes.add(row.code);
+          }
+
+          if (!row.nameAr) {
+            issues.push(
+              issue(
+                line,
+                "الاسم بالعربية",
+                "The Arabic name is required.",
+                "الاسم بالعربية مطلوب.",
+              ),
+            );
+            rowOk = false;
+          }
+
+          if (row.isActive && DEPT_ACTIVE_BY_AR[row.isActive] === undefined) {
+            issues.push(
+              issue(
+                line,
+                "الحالة",
+                `Unknown status "${row.isActive}". Use نشط or موقوف.`,
+                `حالة غير معروفة: ${row.isActive}. استخدم نشط أو موقوف.`,
+              ),
+            );
+            rowOk = false;
+          }
+
+          if (row.managerCode && !memberIdByCode.has(row.managerCode)) {
+            issues.push(
+              issue(
+                line,
+                "مدير الإدارة (كود المشترك)",
+                `No member with code "${row.managerCode}".`,
+                `لا يوجد مشترك بهذا الكود: ${row.managerCode}.`,
+              ),
+            );
+            rowOk = false;
+          }
+
+          if (rowOk) {
+            accepted.push({ line, row, id: idByCode.get(row.code) });
+          }
+        }
+
+        const toCreate = accepted.filter((a) => a.id === undefined);
+        const toUpdate = accepted.filter((a) => a.id !== undefined);
+
+        if (!dryRun) {
+          for (const item of accepted) {
+            const values = {
+              code: item.row.code,
+              nameAr: item.row.nameAr,
+              nameEn: item.row.nameEn,
+              costCenter: item.row.costCenter,
+              managerEmployeeId: item.row.managerCode
+                ? (memberIdByCode.get(item.row.managerCode) ?? null)
+                : null,
+              descriptionAr: item.row.descriptionAr,
+              descriptionEn: item.row.descriptionEn,
+              isActive: DEPT_ACTIVE_BY_AR[item.row.isActive] ?? true,
+              updatedAt: new Date(),
+            };
+            if (item.id) {
+              await tenantDb
+                .update(hrDepartmentsTable)
+                .set(values)
+                .where(eq(hrDepartmentsTable.id, item.id));
+            } else {
+              await tenantDb.insert(hrDepartmentsTable).values(values);
+            }
+          }
+        }
+
+        return {
+          total: parsed.rows.length,
+          toCreate: toCreate.length,
+          toUpdate: toUpdate.length,
+          issues,
+        };
+      });
+
+      if (!dryRun && result.toCreate + result.toUpdate > 0) {
+        await logActivity({
+          req,
+          propertyId,
+          username: actor.name,
+          userId: actor.userId,
+          action: `Imported departments: ${result.toCreate} created, ${result.toUpdate} updated`,
+          module: "hr",
+          entityType: "hr_department",
           entityId: undefined,
         });
       }
