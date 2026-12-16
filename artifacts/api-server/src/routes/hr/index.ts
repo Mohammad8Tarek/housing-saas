@@ -43,6 +43,7 @@ import { getTenantId } from "../../lib/request-utils.js";
 import { requirePermission } from "../../middlewares/permissions.js";
 import { logActivity } from "../../lib/activity-logger.js";
 import { actorOf } from "../procurement/shared.js";
+import { postToLedger } from "../../lib/ledger.js";
 import dataRouter from "./data.js";
 
 const router: Router = Router();
@@ -1582,7 +1583,32 @@ router.post(
           })
           .where(eq(hrPayrollRunsTable.id, id))
           .returning();
-        return { run: updated };
+
+        // An approved payroll is a cost the hotel now owes its staff, so it
+        // posts to the ledger in the same breath. If the chart has no salary
+        // account the run stays approved but the response says why nothing
+        // posted, rather than pretending the books moved.
+        const ledger = await postToLedger(tenantDb, {
+          entryDate: new Date().toISOString().slice(0, 10),
+          descriptionAr: `رواتب ${updated.period}`,
+          descriptionEn: `Payroll ${updated.period}`,
+          sourceType: "payroll",
+          sourceId: updated.id,
+          lines: [
+            {
+              accountCode: "5020",
+              debit: updated.totalGross,
+              description: `Payroll ${updated.period}`,
+            },
+            {
+              accountCode: "2030",
+              credit: updated.totalGross,
+              description: `Payroll ${updated.period} accrued (net ${updated.totalNet})`,
+            },
+          ],
+        });
+
+        return { run: updated, ledger };
       });
 
       if ("missing" in result) {
@@ -1618,7 +1644,7 @@ router.post(
         entityId: result.run.id,
       });
 
-      res.json({ success: true, data: result.run });
+      res.json({ success: true, data: result.run, ledger: result.ledger });
     } catch (err) {
       next(err);
     }

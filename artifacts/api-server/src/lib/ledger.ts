@@ -1,0 +1,145 @@
+/**
+ * Posting into the general ledger from another module.
+ *
+ * The rule the ledger keeps: nothing posts unless debits equal credits, and an
+ * entry says which module it came from. A module that wants to post - payroll,
+ * a settled restaurant check, a supplier invoice - calls this with account codes
+ * and amounts, and gets back either the entry number or a reason it did not
+ * post. A missing account is never silently skipped: the caller is told, and it
+ * is the caller's job to show that to the person who pressed the button.
+ */
+import { glAccountsTable, glEntriesTable, glLinesTable } from "@workspace/db";
+import { count, eq } from "drizzle-orm";
+
+type TenantDb = Parameters<
+  Parameters<typeof import("@workspace/db").withTenant>[1]
+>[0];
+
+export type LedgerLine = {
+  /** the account code as it appears in the chart, e.g. "5020" */
+  accountCode: string;
+  debit?: string | number;
+  credit?: string | number;
+  costCenter?: string;
+  description?: string;
+};
+
+export type LedgerRequest = {
+  entryDate?: string;
+  descriptionAr: string;
+  descriptionEn?: string;
+  sourceType:
+    | "manual"
+    | "restaurant"
+    | "procurement"
+    | "payroll"
+    | "membership";
+  sourceId?: number | null;
+  lines: LedgerLine[];
+};
+
+export type LedgerResult =
+  | { posted: true; entryId: number; entryNo: string }
+  | { posted: false; reason: string };
+
+const cents = (value: string | number | undefined): number =>
+  Math.round(Number(value ?? 0) * 100);
+
+const fixed = (value: string | number | undefined): string =>
+  (cents(value) / 100).toFixed(2);
+
+export async function postToLedger(
+  tenantDb: TenantDb,
+  request: LedgerRequest,
+): Promise<LedgerResult> {
+  const codes = [...new Set(request.lines.map((line) => line.accountCode))];
+  if (codes.length === 0) return { posted: false, reason: "no lines" };
+
+  const accounts = await tenantDb
+    .select({
+      id: glAccountsTable.id,
+      code: glAccountsTable.code,
+      nameAr: glAccountsTable.nameAr,
+      costCenter: glAccountsTable.costCenter,
+      isPostable: glAccountsTable.isPostable,
+    })
+    .from(glAccountsTable);
+
+  const byCode = new Map(accounts.map((account) => [account.code, account]));
+  const missing = codes.filter((code) => !byCode.has(code));
+  if (missing.length > 0) {
+    return {
+      posted: false,
+      reason: `the chart of accounts has no ${missing.join(", ")}; load the standard chart or add the account`,
+    };
+  }
+  const headings = codes.filter((code) => !byCode.get(code)?.isPostable);
+  if (headings.length > 0) {
+    return {
+      posted: false,
+      reason: `${headings.join(", ")} is a heading, not a postable account`,
+    };
+  }
+
+  let debitTotal = 0;
+  let creditTotal = 0;
+  const rows = request.lines.map((line) => {
+    const account = byCode.get(line.accountCode)!;
+    const debit = cents(line.debit);
+    const credit = cents(line.credit);
+    debitTotal += debit;
+    creditTotal += credit;
+    return {
+      accountId: account.id,
+      accountCode: account.code,
+      accountNameAr: account.nameAr,
+      costCenter: line.costCenter ?? account.costCenter ?? "",
+      description: line.description ?? "",
+      debit: fixed(debit / 100),
+      credit: fixed(credit / 100),
+    };
+  });
+
+  if (debitTotal !== creditTotal) {
+    return {
+      posted: false,
+      reason: `debits ${fixed(debitTotal / 100)} do not equal credits ${fixed(creditTotal / 100)}`,
+    };
+  }
+  if (debitTotal === 0) {
+    return { posted: false, reason: "the entry is zero on both sides" };
+  }
+
+  const entryDate = request.entryDate ?? new Date().toISOString().slice(0, 10);
+  const period = entryDate.slice(0, 7);
+
+  const [seq] = await tenantDb
+    .select({ total: count() })
+    .from(glEntriesTable)
+    .where(eq(glEntriesTable.period, period));
+  const entryNo = `JE-${period.replace("-", "")}-${String((seq?.total ?? 0) + 1).padStart(4, "0")}`;
+
+  const [entry] = await tenantDb
+    .insert(glEntriesTable)
+    .values({
+      entryNo,
+      entryDate,
+      period,
+      descriptionAr: request.descriptionAr,
+      descriptionEn: request.descriptionEn ?? "",
+      sourceType: request.sourceType,
+      sourceId: request.sourceId ?? null,
+      status: "posted",
+      totalDebit: fixed(debitTotal / 100),
+      totalCredit: fixed(creditTotal / 100),
+      postedBy: `system:${request.sourceType}`,
+      postedAt: new Date(),
+    })
+    .returning();
+
+  await tenantDb
+    .insert(glLinesTable)
+    .values(rows.map((row) => ({ ...row, entryId: entry.id })));
+
+  return { posted: true, entryId: entry.id, entryNo };
+}
