@@ -114,6 +114,8 @@ export type Employee = {
   housingAllowance: string;
   transportAllowance: string;
   annualLeaveDays: number;
+  email?: string;
+  address?: string;
   // the personnel file
   nationalIdExpiry?: string | null;
   birthDate?: string | null;
