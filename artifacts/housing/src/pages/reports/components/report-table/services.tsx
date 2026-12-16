@@ -522,7 +522,7 @@ export function WaterDistributionHeader(c: ReportTableCtx) {
   const { ar, H, isVis } = c;
   return (
     <>
-      {isVis("profileCode") && H("profileCode", ar ? "كود الموظف" : "Code")}
+      {isVis("profileCode") && H("profileCode", ar ? "كود الساكن" : "Code")}
       {isVis("fullName") && H("fullName", ar ? "الاسم بالكامل" : "Full Name")}
       {isVis("department") && H("department", ar ? "القسم" : "Department")}
       {isVis("buildingName") && H("buildingName", ar ? "المبنى" : "Building")}

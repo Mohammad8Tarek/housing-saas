@@ -463,7 +463,7 @@ export default function HostingRequestDetail() {
       <div style="font-family: inherit; color: #1e293b;">
         <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 20px; background: #f8fafc; padding: 16px; border-radius: 8px; border: 1px solid #e2e8f0;">
           <div>
-            <div style="font-size: 11px; color: #64748b; margin-bottom: 2px;">${ar ? "اسم الموظف المستضيف" : "Hosting Employee"}</div>
+            <div style="font-size: 11px; color: #64748b; margin-bottom: 2px;">${ar ? "اسم الساكن المستضيف" : "Hosting Resident"}</div>
             <div style="font-size: 14px; font-weight: bold; color: #0f172a;">${escapeHtml(request.profileName || request.user_id || "-")}</div>
           </div>
           <div>
@@ -657,7 +657,7 @@ export default function HostingRequestDetail() {
             <CardHeader className="pb-0">
               <CardTitle className="text-xl font-bold flex items-center gap-2">
                 <Users className="w-5 h-5 text-primary" />
-                {ar ? "بيانات الموظف والضيوف" : "Profile & Guest Information"}
+                {ar ? "بيانات الساكن والضيوف" : "Profile & Guest Information"}
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-6 pt-4">
@@ -923,7 +923,7 @@ export default function HostingRequestDetail() {
               ) : (
                 <p className="text-sm text-muted-foreground text-center py-4">
                   {ar
-                    ? "لا توجد استضافات سابقة لهذا الموظف"
+                    ? "لا توجد استضافات سابقة لهذا الساكن"
                     : "No previous hosting records for this profile"}
                 </p>
               )}

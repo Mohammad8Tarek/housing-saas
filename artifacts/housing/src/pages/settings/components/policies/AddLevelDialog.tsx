@@ -172,7 +172,7 @@ export function renderAddLevelDialog(s: PoliciesSectionState) {
               </Label>
               <span className="text-[11px] text-muted-foreground block">
                 {ar
-                  ? "السماح للموظف بحجز غرفة بمفرده حتى لو كانت متعددة الأسرة"
+                  ? "السماح للساكن بحجز غرفة بمفرده حتى لو كانت متعددة الأسرة"
                   : "Allow booking an entire room exclusively for this level"}
               </span>
             </div>

@@ -57,7 +57,7 @@ export default function ProfileDetail() {
   if (!profile)
     return (
       <div className="p-8 text-muted-foreground">
-        {ar ? "الموظف غير موجود" : "Profile not found"}
+        {ar ? "الساكن غير موجود" : "Profile not found"}
       </div>
     );
   const v = buildProfileDetailView(s, profileId, profile);
@@ -68,7 +68,7 @@ export default function ProfileDetail() {
       <Link href="/profiles">
         <Button variant="ghost" size="sm" className="text-muted-foreground">
           <ArrowLeft className="w-4 h-4 mr-1 rtl:rotate-180" />
-          {ar ? "العودة للموظفين" : "Back to Profiles"}
+          {ar ? "العودة للسكان" : "Back to Profiles"}
         </Button>
       </Link>
 
@@ -97,7 +97,7 @@ export default function ProfileDetail() {
             </AlertDialogTitle>
             <AlertDialogDescription>
               {ar
-                ? "سيؤدي هذا إلى إنشاء كلمة مرور مؤقتة جديدة وإجبار الموظف على تغييرها عند تسجيل الدخول التالي."
+                ? "سيؤدي هذا إلى إنشاء كلمة مرور مؤقتة جديدة وإجبار الساكن على تغييرها عند تسجيل الدخول التالي."
                 : "This will generate a new temporary password and force the profile to change it on next login."}
             </AlertDialogDescription>
           </AlertDialogHeader>

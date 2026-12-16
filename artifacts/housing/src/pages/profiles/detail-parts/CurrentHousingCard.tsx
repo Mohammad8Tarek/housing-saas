@@ -153,8 +153,8 @@ export function renderCurrentHousingCard(
             <Home className="w-8 h-8 mx-auto opacity-30" />
             <p>
               {ar
-                ? "لا يوجد تسكين نشط حالياً لهذا الموظف"
-                : "No active housing assignment for this employee"}
+                ? "لا يوجد تسكين نشط حالياً لهذا الساكن"
+                : "No active housing assignment for this resident"}
             </p>
             <Link
               href={`/accommodation/room-assignment?profileId=${profileId}`}
@@ -164,7 +164,7 @@ export function renderCurrentHousingCard(
                 className="gap-1.5 mt-1 bg-primary text-primary-foreground hover:bg-primary/90"
               >
                 <BedDouble className="w-4 h-4" />
-                {ar ? "تسكين الموظف الآن" : "Assign Room Now"}
+                {ar ? "تسكين الساكن الآن" : "Assign Room Now"}
               </Button>
             </Link>
           </div>

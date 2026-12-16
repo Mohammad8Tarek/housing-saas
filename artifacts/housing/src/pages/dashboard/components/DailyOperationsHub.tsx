@@ -404,7 +404,7 @@ export function DailyOperationsHub({
                         </p>
                         <p className="text-[11px] text-muted-foreground truncate">
                           {c.department ? `${c.department} · ` : ""}
-                          {c.jobTitle || (ar ? "موظف" : "Staff")}
+                          {c.jobTitle || (ar ? "ساكن" : "Staff")}
                         </p>
                       </div>
                     </div>
@@ -437,7 +437,7 @@ export function DailyOperationsHub({
                 <p className="font-medium text-purple-600 dark:text-purple-400">
                   {ar
                     ? "لا عقود تنتهي خلال الـ 30 يوماً القادمة"
-                    : "No employee contracts expiring in next 30 days"}
+                    : "No resident contracts expiring in next 30 days"}
                 </p>
               </div>
             )}

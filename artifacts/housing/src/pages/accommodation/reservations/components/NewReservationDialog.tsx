@@ -48,7 +48,7 @@ export function NewReservationDialog({
             {step === 2 &&
               personMode === "existing" &&
               (ar
-                ? "الخطوة 2: البحث عن الموظف المسجل مسبقاً"
+                ? "الخطوة 2: البحث عن الساكن المسجل مسبقاً"
                 : "Step 2: Search existing registered profile")}
             {step === 2 &&
               personMode === "new" &&

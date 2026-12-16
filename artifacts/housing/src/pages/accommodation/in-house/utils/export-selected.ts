@@ -67,7 +67,7 @@ export function exportSelectedExcel({
 
     if (ar) {
       return {
-        "كود الموظف": code,
+        "كود الساكن": code,
         الاسم: fullName,
         "رقم الغرفة": rNum,
         المبنى: bName,
@@ -151,7 +151,7 @@ export async function exportSelectedPdf({
     const nat = formatNationality(a.profileNationality || emp?.nationality, ar);
 
     return {
-      [ar ? "كود الموظف" : "Code"]: code,
+      [ar ? "كود الساكن" : "Code"]: code,
       [ar ? "الاسم" : "Name"]: fullName,
       [ar ? "رقم الغرفة" : "Room"]: rNum,
       [ar ? "المبنى" : "Building"]: bName,
@@ -187,7 +187,7 @@ export async function exportSelectedPdf({
   await printLuxuryReport({
     activeTab: "assignments",
     title: ar
-      ? "كشف المقيمين بالسكن — الموظفون المحددون"
+      ? "كشف المقيمين بالسكن — السكان المحددون"
       : "In-House Selected Residents Report",
     language: ar ? "ar" : "en",
     properties: allProperties,

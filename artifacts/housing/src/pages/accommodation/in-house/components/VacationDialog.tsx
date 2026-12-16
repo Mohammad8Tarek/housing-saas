@@ -56,12 +56,12 @@ export function VacationDialog({
     >
       <DialogContent
         className="max-w-md"
-        srTitle={ar ? "تسجيل إجازة موظف" : "Record Employee Vacation"}
+        srTitle={ar ? "تسجيل إجازة ساكن" : "Record Resident Vacation"}
       >
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-amber-600">
             <Palmtree className="w-5 h-5" />
-            {ar ? "تسجيل خروج في إجازة" : "Set Employee on Vacation"}
+            {ar ? "تسجيل خروج في إجازة" : "Set Resident on Vacation"}
           </DialogTitle>
         </DialogHeader>
 
@@ -142,8 +142,8 @@ export function VacationDialog({
             <p>
               •{" "}
               {ar
-                ? "سيتحول الموظف إلى حالة 'في إجازة' مع حفظ التواريخ."
-                : "Employee status will change to Vacation with dates saved."}
+                ? "سيتحول الساكن إلى حالة 'في إجازة' مع حفظ التواريخ."
+                : "Resident status will change to Vacation with dates saved."}
             </p>
             <p>
               •{" "}

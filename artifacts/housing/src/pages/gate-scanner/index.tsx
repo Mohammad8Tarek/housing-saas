@@ -312,7 +312,7 @@ export default function GateScannerPage() {
       "الوقت والتاريخ": new Date(l.scannedAt).toLocaleString("ar-EG"),
       الاتجاه: l.direction === "IN" ? "دخول (IN)" : "خروج (OUT)",
       الحالة: l.status === "GRANTED" ? "مقبول" : "مرفوض",
-      "رقم الموظف": l.employeeId,
+      "رقم الساكن": l.employeeId,
       "الاسم الكامل": l.fullName,
       القسم: l.department || "—",
       المبنى: l.buildingName || "—",
@@ -618,7 +618,7 @@ export default function GateScannerPage() {
                         <Keyboard className="w-3.5 h-3.5 text-primary" />
                         <span>
                           {isAr
-                            ? "أو أدخل رقم الموظف يدوياً / قارئ الباركود السلكي"
+                            ? "أو أدخل رقم الساكن يدوياً / قارئ الباركود السلكي"
                             : "Or enter staff ID manually / USB barcode gun"}
                         </span>
                       </summary>
@@ -631,7 +631,7 @@ export default function GateScannerPage() {
                           onKeyDown={handleKeyDown}
                           placeholder={
                             isAr
-                              ? "اكتب رقم الموظف (مثال: 203) ثم اضغط Enter..."
+                              ? "اكتب رقم الساكن (مثال: 203) ثم اضغط Enter..."
                               : "Type Staff ID (e.g. 203) and hit Enter..."
                           }
                           className="h-10 rounded-xl text-xs font-mono"
@@ -654,7 +654,7 @@ export default function GateScannerPage() {
                   <div>
                     <label className="text-xs font-bold text-muted-foreground block mb-2">
                       {isAr
-                        ? "مسح الـ QR أو إدخال كود الموظف:"
+                        ? "مسح الـ QR أو إدخال كود الساكن:"
                         : "Scan QR / Enter Staff ID:"}
                     </label>
                     <div className="flex gap-2">
@@ -668,7 +668,7 @@ export default function GateScannerPage() {
                           onKeyDown={handleKeyDown}
                           placeholder={
                             isAr
-                              ? "وجّه القارئ أو اكتب رقم الموظف (مثال: 203) ثم اضغط Enter..."
+                              ? "وجّه القارئ أو اكتب رقم الساكن (مثال: 203) ثم اضغط Enter..."
                               : "Scan QR or type Staff ID (e.g. 203) and hit Enter..."
                           }
                           className="ps-11 h-12 rounded-2xl text-sm font-mono"
@@ -888,7 +888,7 @@ export default function GateScannerPage() {
               ) : (
                 <div className="pt-4 text-center py-6 text-muted-foreground text-xs">
                   {isAr
-                    ? "الرمز غير مسجل بقاعدة بيانات موظفي السكن."
+                    ? "الرمز غير مسجل بقاعدة بيانات ساكني السكن."
                     : "No resident record associated with this identifier."}
                 </div>
               )}

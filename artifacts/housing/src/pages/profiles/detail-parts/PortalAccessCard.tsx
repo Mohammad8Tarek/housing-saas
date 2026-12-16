@@ -34,7 +34,7 @@ export function renderPortalAccessCard(
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="text-sm text-muted-foreground">
             {ar
-              ? "يمكن للمسؤولين تعديل صلاحيات البوابة وإدارة كلمة مرور الموظف من هنا."
+              ? "يمكن للمسؤولين تعديل صلاحيات البوابة وإدارة كلمة مرور الساكن من هنا."
               : "Admins can edit portal access and manage the profile password from here."}
           </div>
           <Badge
@@ -61,7 +61,7 @@ export function renderPortalAccessCard(
             </p>
             <p className="text-xs text-muted-foreground">
               {ar
-                ? "تفعيل أو تعطيل دخول هذا الموظف للبوابة."
+                ? "تفعيل أو تعطيل دخول هذا الساكن للبوابة."
                 : "Enable or disable this profile's portal login."}
             </p>
           </div>

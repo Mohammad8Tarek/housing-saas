@@ -173,7 +173,7 @@ export default function GuestHosting() {
                   <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
                     <div>
                       <p className="text-xs font-semibold uppercase text-muted-foreground">
-                        {ar ? "الموظف المستضيف" : "Host Profile"}
+                        {ar ? "الساكن المستضيف" : "Host Profile"}
                       </p>
                       <p className="text-sm font-bold">
                         {getHostName(hosting)}

@@ -201,7 +201,7 @@ export function InHouseGroupedRoomsView({
                   </div>
                   <p className="text-xs text-muted-foreground mt-0.5">
                     {ar
-                      ? `سعة الغرفة: ${capacity} أسرة • النزلاء المسكنون حالياً: ${occupiedCount} موظف`
+                      ? `سعة الغرفة: ${capacity} أسرة • النزلاء المسكنون حالياً: ${occupiedCount} ساكن`
                       : `Capacity: ${capacity} beds • Current In-House Occupants: ${occupiedCount} staff`}
                   </p>
                 </div>
@@ -255,7 +255,7 @@ export function InHouseGroupedRoomsView({
                         </p>
                         <p className="text-[11px] text-muted-foreground mt-0.5">
                           {ar
-                            ? "يمكن تسكين موظف جديد في هذا السرير"
+                            ? "يمكن تسكين ساكن جديد في هذا السرير"
                             : "Ready for check-in or transfer"}
                         </p>
                       </div>

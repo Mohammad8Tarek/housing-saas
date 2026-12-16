@@ -12,7 +12,7 @@ export function PolicyExceptionsHeader(c: ReportTableCtx) {
       {isVis("profileName") &&
         H("profileName", ar ? "اسم المقيم" : "Resident Name")}
       {isVis("profileCode") &&
-        H("profileCode", ar ? "كود الموظف" : "Employee Code")}
+        H("profileCode", ar ? "كود الساكن" : "Resident Code")}
       {isVis("nationalId") &&
         H("nationalId", ar ? "الرقم القومي" : "National ID")}
       {isVis("jobLevel") && H("jobLevel", ar ? "الدرجة الوظيفية" : "Job Level")}

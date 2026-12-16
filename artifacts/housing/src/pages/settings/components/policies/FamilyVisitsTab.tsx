@@ -66,7 +66,7 @@ export function renderFamilyVisitsTab(s: PoliciesSectionState) {
           </CardTitle>
           <CardDescription>
             {ar
-              ? "ضوابط استحقاق مدد واستضافات عائلات الموظفين والاشتراطات الرسمية"
+              ? "ضوابط استحقاق مدد واستضافات عائلات السكان والاشتراطات الرسمية"
               : "Eligibility criteria, maximum duration, cooldown, and identity rules for family visits"}
           </CardDescription>
         </CardHeader>

@@ -92,7 +92,7 @@ export default function PortalAnalyticsDashboard({
           </h2>
           <p className="text-sm text-muted-foreground mt-1">
             {ar
-              ? "مراقبة مؤشرات التفاعل ونشاط الموظفين والفعاليات في البوابة"
+              ? "مراقبة مؤشرات التفاعل ونشاط السكان والفعاليات في البوابة"
               : "Monitor staff portal interaction, event enrollments, and content reach"}
           </p>
         </div>
@@ -188,9 +188,7 @@ export default function PortalAnalyticsDashboard({
           title={ar ? "الانخراط والمشاركة" : "Total Engagement"}
           value={analytics?.overview?.totalEngagement || 0}
           sub={
-            ar
-              ? "تفاعلات الموظفين الإجمالية"
-              : "Total staff content interactions"
+            ar ? "تفاعلات السكان الإجمالية" : "Total staff content interactions"
           }
           icon={Users}
           color="text-purple-600 dark:text-purple-400"
@@ -221,7 +219,7 @@ export default function PortalAnalyticsDashboard({
             </CardTitle>
             <CardDescription className="text-xs">
               {ar
-                ? "متوسط تقييمات الموظفين لمرافق السكن"
+                ? "متوسط تقييمات السكان لمرافق السكن"
                 : "Staff satisfaction distribution across housing services"}
             </CardDescription>
           </CardHeader>
@@ -283,7 +281,7 @@ export default function PortalAnalyticsDashboard({
             <CardDescription className="text-xs">
               {ar
                 ? "توزيع الأنشطة الرياضية والاجتماعية والترفيهية"
-                : "Categorical spread of employee events"}
+                : "Categorical spread of resident events"}
             </CardDescription>
           </CardHeader>
           <CardContent>

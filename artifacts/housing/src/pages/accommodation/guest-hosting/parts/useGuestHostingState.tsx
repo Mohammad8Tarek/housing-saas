@@ -466,7 +466,7 @@ export function useGuestHostingState() {
 
   const onSubmit = () => {
     if (!selectedProfile) {
-      toast.error(ar ? "الرجاء اختيار موظف" : "Please select an profile");
+      toast.error(ar ? "الرجاء اختيار ساكن" : "Please select an profile");
       return;
     }
     if (!form.expectedFrom || !form.expectedTo) {
@@ -550,7 +550,7 @@ export function useGuestHostingState() {
     if (existingActive) {
       toast.error(
         ar
-          ? `يوجد طلب استضافة نشط لهذا الموظف في نفس الفترة (طلب #${existingActive.id})`
+          ? `يوجد طلب استضافة نشط لهذا الساكن في نفس الفترة (طلب #${existingActive.id})`
           : `Active hosting already exists for this profile in the same period (Hosting #${existingActive.id})`,
       );
       return;
@@ -714,13 +714,13 @@ export function useGuestHostingState() {
     {
       key: "host",
       label: "Host Profile",
-      labelAr: "الموظف المستضيف",
+      labelAr: "الساكن المستضيف",
       defaultVisible: true,
     },
     {
       key: "profileCode",
       label: "Profile Code",
-      labelAr: "كود الموظف",
+      labelAr: "كود الساكن",
       defaultVisible: false,
     },
     {
@@ -886,7 +886,7 @@ export function useGuestHostingState() {
     const infoGridHtml = `
       <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; background: #fafbfc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px 16px;">
         <div>
-          <div style="font-size: 7.5pt; color: #64748b; font-weight: 700;">${ar ? "الموظف المستضيف" : "Host Employee"}</div>
+          <div style="font-size: 7.5pt; color: #64748b; font-weight: 700;">${ar ? "الساكن المستضيف" : "Host Resident"}</div>
           <div style="font-size: 9pt; font-weight: 800; color: #0f2a44;">${escapeHtml(empName)} (${escapeHtml(hostProfile?.profileId || "—")})</div>
         </div>
         <div>

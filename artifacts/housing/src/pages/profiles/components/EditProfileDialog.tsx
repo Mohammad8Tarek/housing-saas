@@ -378,7 +378,7 @@ export function EditProfileDialog({
     }
     if (!form.profileId?.trim()) {
       toast.error(
-        ar ? "كود الموظف مطلوب" : "Profile ID / Clock Number is required",
+        ar ? "كود الساكن مطلوب" : "Profile ID / Clock Number is required",
       );
       return;
     }
@@ -521,8 +521,8 @@ export function EditProfileDialog({
                   <Building className="w-4 h-4 text-blue-600" />
                   <span className="font-semibold">
                     {ar
-                      ? "تعيين داخلي (موظف فندق)"
-                      : "Internal (Hotel Employee)"}
+                      ? "تعيين داخلي (ساكن فندق)"
+                      : "Internal (Hotel Resident)"}
                   </span>
                 </button>
                 <button
@@ -567,7 +567,7 @@ export function EditProfileDialog({
                 <FormRow
                   label={
                     ar
-                      ? "كود الموظف / رقم الساعة (Clock Number / ID) *"
+                      ? "كود الساكن / رقم الساعة (Clock Number / ID) *"
                       : "Profile ID / Clock Number *"
                   }
                 >
@@ -591,7 +591,7 @@ export function EditProfileDialog({
                       <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                       <span>
                         {ar
-                          ? `كود الموظف مسجل مسبقاً باسم: ${duplicates.profileId.name}`
+                          ? `كود الساكن مسجل مسبقاً باسم: ${duplicates.profileId.name}`
                           : `Code already registered to: ${duplicates.profileId.name}`}
                       </span>
                     </div>
@@ -605,8 +605,8 @@ export function EditProfileDialog({
                   <span className="text-xs font-bold text-foreground flex items-center gap-1.5">
                     <Languages className="w-3.5 h-3.5 text-primary" />
                     {ar
-                      ? "اسم الموظف باللغتين (English & العربية)"
-                      : "Employee Name (English & Arabic)"}
+                      ? "اسم الساكن باللغتين (English & العربية)"
+                      : "Resident Name (English & Arabic)"}
                   </span>
                   <Button
                     type="button"
@@ -798,7 +798,7 @@ export function EditProfileDialog({
                       <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                       <span>
                         {ar
-                          ? `رقم الهوية مسجل مسبقاً للموظف: ${duplicates.nationalId.name} (كود: ${duplicates.nationalId.profileId})`
+                          ? `رقم الهوية مسجل مسبقاً للساكن: ${duplicates.nationalId.name} (كود: ${duplicates.nationalId.profileId})`
                           : `ID already registered to: ${duplicates.nationalId.name} (Code: ${duplicates.nationalId.profileId})`}
                       </span>
                     </div>
@@ -830,7 +830,7 @@ export function EditProfileDialog({
                       <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                       <span>
                         {ar
-                          ? `رقم الهاتف مسجل مسبقاً للموظف: ${duplicates.phone.name} (كود: ${duplicates.phone.profileId})`
+                          ? `رقم الهاتف مسجل مسبقاً للساكن: ${duplicates.phone.name} (كود: ${duplicates.phone.profileId})`
                           : `Phone already registered to: ${duplicates.phone.name} (Code: ${duplicates.phone.profileId})`}
                       </span>
                     </div>
@@ -932,7 +932,7 @@ export function EditProfileDialog({
                         onChange={(e) => set("companyName", e.target.value)}
                         placeholder={
                           ar
-                            ? "اسم الفندق التابع له الموظف..."
+                            ? "اسم الفندق التابع له الساكن..."
                             : "Enter hotel or workplace..."
                         }
                       />
@@ -951,8 +951,8 @@ export function EditProfileDialog({
                       <Label className="text-xs font-semibold text-amber-900 dark:text-amber-200 flex items-center gap-1.5">
                         <Calendar className="w-3.5 h-3.5 text-amber-600" />
                         {ar
-                          ? "تاريخ انتهاء العقد (خاص بالموظفين الداخليين)"
-                          : "Contract End Date (Internal Employee)"}
+                          ? "تاريخ انتهاء العقد (خاص بالسكان الداخليين)"
+                          : "Contract End Date (Internal Resident)"}
                       </Label>
                       <DateInput
                         value={form.contractEndDate || ""}
@@ -1201,7 +1201,7 @@ export function EditProfileDialog({
                             }
                           }}
                           placeholder={
-                            ar ? "مثال: موظف استقبال" : "e.g. موظف استقبال"
+                            ar ? "مثال: ساكن استقبال" : "e.g. ساكن استقبال"
                           }
                           dir="rtl"
                           className="h-9"

@@ -554,8 +554,8 @@ export function ProfilesPage() {
       setIsExporting(true);
       toast.loading(
         ar
-          ? "جاري تجهيز وتصدير ملف الموظفين الشامل..."
-          : "Preparing full employee profiles export...",
+          ? "جاري تجهيز وتصدير ملف السكان الشامل..."
+          : "Preparing full resident profiles export...",
         { id: "export-profiles" },
       );
 
@@ -573,7 +573,7 @@ export function ProfilesPage() {
 
       if (targetList.length === 0) {
         toast.error(
-          ar ? "لا توجد ملفات موظفين لتصديرها" : "No profiles found to export",
+          ar ? "لا توجد ملفات ساكنين لتصديرها" : "No profiles found to export",
           { id: "export-profiles" },
         );
         return;
@@ -635,7 +635,7 @@ export function ProfilesPage() {
 
         if (ar) {
           return {
-            "كود الموظف": e.profileId ?? "",
+            "كود الساكن": e.profileId ?? "",
             "الاسم بالكامل (عربي)":
               [e.firstNameAr, e.lastNameAr, e.thirdNameAr, e.fourthNameAr]
                 .filter(Boolean)
@@ -664,7 +664,7 @@ export function ProfilesPage() {
             "نوع التوظيف":
               e.employmentType === "THIRD_PARTY"
                 ? "طرف ثالث (عمالة خارجية)"
-                : "موظف داخلي",
+                : "ساكن داخلي",
             "الشركة / مقاول الباطن": e.companyName || "",
             "تاريخ التعيين": formatDate(e.hireDate, ""),
             "انتهاء العقد": formatDate(e.contractEndDate, ""),
@@ -681,7 +681,7 @@ export function ProfilesPage() {
         }
 
         return {
-          "Profile / Employee Code": e.profileId ?? "",
+          "Profile / Resident Code": e.profileId ?? "",
           "Full Name":
             [e.firstName, e.lastName, e.thirdName, e.fourthName]
               .filter(Boolean)
@@ -721,21 +721,21 @@ export function ProfilesPage() {
         };
       });
 
-      exportExcel(ar ? "سجل_الموظفين_الشامل" : "Profiles_Complete", rows, {
-        sheetName: ar ? "دليل الموظفين الشامل" : "Profiles",
+      exportExcel(ar ? "سجل_السكان_الشامل" : "Profiles_Complete", rows, {
+        sheetName: ar ? "دليل السكان الشامل" : "Profiles",
         orientation: "landscape",
       });
 
       toast.success(
         ar
-          ? `تم تصدير بيانات ${rows.length} موظف بنجاح!`
-          : `Successfully exported ${rows.length} employee profiles!`,
+          ? `تم تصدير بيانات ${rows.length} ساكن بنجاح!`
+          : `Successfully exported ${rows.length} resident profiles!`,
         { id: "export-profiles" },
       );
     } catch (err: any) {
       toast.error(
         ar
-          ? `فشل تصدير الموظفين: ${err.message}`
+          ? `فشل تصدير السكان: ${err.message}`
           : `Export failed: ${err.message}`,
         { id: "export-profiles" },
       );
@@ -788,8 +788,8 @@ export function ProfilesPage() {
               className="gap-1.5 text-xs font-semibold h-9 shadow-xs"
               title={
                 ar
-                  ? "تصدير كافة الموظفين بكل البيانات إلى ملف Excel"
-                  : "Export all employee profiles to Excel"
+                  ? "تصدير كافة السكان بكل البيانات إلى ملف Excel"
+                  : "Export all resident profiles to Excel"
               }
             >
               <FileDown className="w-4 h-4 text-emerald-600" />
@@ -911,7 +911,7 @@ export function ProfilesPage() {
                 if (housedList.length > 0) {
                   toast.error(
                     ar
-                      ? `لا يمكن حذف السجلات المحددة: يوجد ${housedList.length} موظف مقيم حالياً في غرف سكنية (${housedList
+                      ? `لا يمكن حذف السجلات المحددة: يوجد ${housedList.length} ساكن مقيم حالياً في غرف سكنية (${housedList
                           .map((p: any) => p.firstName)
                           .slice(0, 3)
                           .join(
@@ -1204,7 +1204,7 @@ export function ProfilesPage() {
                               className="bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 font-bold px-2 py-0 text-[11px] w-fit shadow-2xs"
                             >
                               <span className="w-1.5 h-1.5 rounded-full bg-blue-600 inline-block mr-1 rtl:ml-1 rtl:mr-0" />
-                              {ar ? "موظف داخلي" : "Internal"}
+                              {ar ? "ساكن داخلي" : "Internal"}
                             </Badge>
                             <span
                               className="text-xs font-medium text-foreground truncate max-w-[160px]"
@@ -1654,14 +1654,14 @@ export function ProfilesPage() {
                     </p>
                     <p className="leading-relaxed">
                       {ar
-                        ? `الموظف (${targetProfile?.firstName || ""} ${targetProfile?.lastName || ""}) مسكن حالياً في ${targetProfile?.currentRoom ? `الغرفة ${targetProfile.currentRoom}` : "غرفة سكنية"}. يجب إجراء تسجيل مغادرة (Check-out) أولاً قبل التمكن من حذف الملف الشخصي.`
-                        : `Employee (${targetProfile?.firstName || ""} ${targetProfile?.lastName || ""}) is currently housed in ${targetProfile?.currentRoom ? `room ${targetProfile.currentRoom}` : "a room"}. You must check them out first before deleting.`}
+                        ? `الساكن (${targetProfile?.firstName || ""} ${targetProfile?.lastName || ""}) مسكن حالياً في ${targetProfile?.currentRoom ? `الغرفة ${targetProfile.currentRoom}` : "غرفة سكنية"}. يجب إجراء تسجيل مغادرة (Check-out) أولاً قبل التمكن من حذف الملف الشخصي.`
+                        : `Resident (${targetProfile?.firstName || ""} ${targetProfile?.lastName || ""}) is currently housed in ${targetProfile?.currentRoom ? `room ${targetProfile.currentRoom}` : "a room"}. You must check them out first before deleting.`}
                     </p>
                   </div>
                 ) : (
                   <p>
                     {ar
-                      ? `هل أنت متأكد من حذف الملف الشخصي للموظف (${targetProfile?.firstName || ""} ${targetProfile?.lastName || ""})؟ لا يمكن التراجع عن هذا الإجراء.`
+                      ? `هل أنت متأكد من حذف الملف الشخصي للساكن (${targetProfile?.firstName || ""} ${targetProfile?.lastName || ""})؟ لا يمكن التراجع عن هذا الإجراء.`
                       : `Are you sure you want to delete profile (${targetProfile?.firstName || ""} ${targetProfile?.lastName || ""})? This action cannot be undone.`}
                   </p>
                 )}

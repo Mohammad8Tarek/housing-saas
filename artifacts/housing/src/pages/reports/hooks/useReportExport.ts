@@ -78,7 +78,7 @@ export function useReportExport({
       case "arrivals_manifest":
         return data.map((r: any) => ({
           [ar ? "اسم النزيل" : "Guest Name"]: r.profileName,
-          [ar ? "رقم الموظف / الهوية" : "Profile / ID"]: r.profileId,
+          [ar ? "رقم الساكن / الهوية" : "Profile / ID"]: r.profileId,
           [ar ? "الرقم القومي" : "National ID"]: r.nationalId,
           [ar ? "الهاتف" : "Phone"]: r.phone,
           [ar ? "القسم" : "Department"]: r.department,
@@ -97,8 +97,8 @@ export function useReportExport({
 
       case "departures_manifest":
         return data.map((d: any) => ({
-          [ar ? "اسم الموظف" : "Employee Name"]: d.profileName,
-          [ar ? "كود الموظف" : "Profile ID"]: d.profileId,
+          [ar ? "اسم الساكن" : "Resident Name"]: d.profileName,
+          [ar ? "كود الساكن" : "Profile ID"]: d.profileId,
           [ar ? "القسم" : "Department"]: d.department,
           [ar ? "الوظيفة" : "Job Title"]: d.jobTitle,
           [ar ? "المبنى" : "Building"]: d.buildingName,
@@ -163,7 +163,7 @@ export function useReportExport({
 
       case "assignments":
         return data.map((a: any) => ({
-          [ar ? "كود الموظف" : "Employee Code"]: a.profileCode,
+          [ar ? "كود الساكن" : "Resident Code"]: a.profileCode,
           [ar ? "الاسم بالكامل" : "Full Name"]: a.fullName,
           [ar ? "نوع التوظيف" : "Employment Type"]:
             a.employmentType === "THIRD_PARTY"
@@ -248,7 +248,7 @@ export function useReportExport({
 
       case "profiles":
         return data.map((e: any) => ({
-          [ar ? "كود الموظف" : "Employee Code"]: e.profileCode,
+          [ar ? "كود الساكن" : "Resident Code"]: e.profileCode,
           [ar ? "الاسم بالكامل" : "Full Name"]: e.fullName,
           [ar ? "نوع التوظيف" : "Employment Type"]:
             e.employmentType === "THIRD_PARTY"
@@ -296,8 +296,8 @@ export function useReportExport({
 
       case "expiring_contracts":
         return data.map((c: any) => ({
-          [ar ? "كود الموظف" : "Employee Code"]: c.profileCode,
-          [ar ? "اسم الموظف" : "Employee Name"]: c.fullName,
+          [ar ? "كود الساكن" : "Resident Code"]: c.profileCode,
+          [ar ? "اسم الساكن" : "Resident Name"]: c.fullName,
           [ar ? "القسم" : "Department"]: c.department,
           [ar ? "الوظيفة" : "Job Title"]: c.jobTitle,
           [ar ? "السكن الحالي" : "Current Housing"]: c.assignedRoom,
@@ -324,7 +324,7 @@ export function useReportExport({
 
       case "hostings":
         return data.map((h: any) => ({
-          [ar ? "الموظف المستضيف" : "Host Employee"]: h.hostEmployee,
+          [ar ? "الساكن المستضيف" : "Host Resident"]: h.hostEmployee,
           [ar ? "القسم" : "Department"]: h.hostDept,
           [ar ? "اسم الضيف" : "Guest Name"]: h.guestName,
           [ar ? "صلة القرابة" : "Relationship"]: translateHostingRelation(
@@ -440,7 +440,7 @@ export function useReportExport({
           [ar ? "نوع الحركة" : "Movement Type"]: m.movementType,
           [ar ? "التاريخ والوقت" : "Date / Time"]: m.date,
           [ar ? "المقيم / النزيل" : "Resident / Profile"]: m.profileName,
-          [ar ? "كود الموظف" : "Code"]: m.profileCode,
+          [ar ? "كود الساكن" : "Code"]: m.profileCode,
           [ar ? "القسم" : "Department"]: m.department,
           [ar ? "المبنى" : "Building"]: m.buildingName,
           [ar ? "الغرفة" : "Room No"]: m.roomNumber,
@@ -465,7 +465,7 @@ export function useReportExport({
           [ar ? "وقت المسح" : "Scan Time"]: g.scannedAt,
           [ar ? "الحركة (دخول/خروج)" : "Direction / Action"]: g.action,
           [ar ? "الاسم" : "Person Name"]: g.profileName,
-          [ar ? "كود الموظف" : "ID / Code"]: g.profileCode,
+          [ar ? "كود الساكن" : "ID / Code"]: g.profileCode,
           [ar ? "القسم" : "Department"]: g.department,
           [ar ? "المبنى" : "Building"]: g.buildingName,
           [ar ? "الغرفة" : "Room No"]: g.roomNumber,
@@ -476,7 +476,7 @@ export function useReportExport({
 
       case "police_report":
         return data.map((p: any) => ({
-          [ar ? "كود الموظف" : "Employee Code"]: p.profileCode,
+          [ar ? "كود الساكن" : "Resident Code"]: p.profileCode,
           [ar ? "الاسم بالكامل" : "Full Name"]: p.fullName,
           [ar ? "الرقم القومي" : "National ID"]: p.nationalId,
           [ar ? "الجنسية" : "Nationality"]: ar
@@ -535,7 +535,7 @@ export function useReportExport({
 
       case "water_distribution":
         return data.map((w: any) => ({
-          [ar ? "كود الموظف" : "Employee Code"]: w.profileCode,
+          [ar ? "كود الساكن" : "Resident Code"]: w.profileCode,
           [ar ? "الاسم بالكامل" : "Full Name"]: w.fullName,
           [ar ? "القسم" : "Department"]: w.department,
           [ar ? "المبنى" : "Building"]: w.buildingName,
@@ -550,7 +550,7 @@ export function useReportExport({
       case "policy_exceptions":
         return data.map((ex: any) => ({
           [ar ? "اسم المقيم" : "Resident Name"]: ex.profileName,
-          [ar ? "كود الموظف" : "Employee Code"]: ex.profileCode,
+          [ar ? "كود الساكن" : "Resident Code"]: ex.profileCode,
           [ar ? "الرقم القومي" : "National ID"]: ex.nationalId,
           [ar ? "الدرجة الوظيفية" : "Job Level"]: ex.jobLevel,
           [ar ? "القسم" : "Department"]: ex.department,
@@ -575,8 +575,8 @@ export function useReportExport({
 
       case "vacations":
         return data.map((v: any) => ({
-          [ar ? "كود الموظف" : "Employee Code"]: v.profileCode,
-          [ar ? "الاسم بالكامل" : "Employee Name"]: v.fullName,
+          [ar ? "كود الساكن" : "Resident Code"]: v.profileCode,
+          [ar ? "الاسم بالكامل" : "Resident Name"]: v.fullName,
           [ar ? "القسم" : "Department"]: v.department,
           [ar ? "الوظيفة" : "Job Title"]: v.jobTitle,
           [ar ? "المبنى" : "Building"]: v.buildingName,
@@ -636,7 +636,7 @@ export function useReportExport({
 
       case "birthdays":
         return data.map((b: any) => ({
-          [ar ? "كود الموظف" : "Employee Code"]: b.profileCode,
+          [ar ? "كود الساكن" : "Resident Code"]: b.profileCode,
           [ar ? "الاسم بالكامل" : "Full Name"]: b.fullName,
           [ar ? "القسم" : "Department"]: b.department,
           [ar ? "الوظيفة" : "Job Title"]: b.jobTitle,

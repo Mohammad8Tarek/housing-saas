@@ -256,11 +256,11 @@ export function EvaluationsSection({
           <div className="flex justify-between items-center">
             <div>
               <h3 className="text-lg font-bold">
-                {ar ? "استبيانات الموظفين المخصصة" : "Custom Profile Surveys"}
+                {ar ? "استبيانات السكان المخصصة" : "Custom Profile Surveys"}
               </h3>
               <p className="text-xs text-muted-foreground">
                 {ar
-                  ? "إنشاء استبيانات وتقييمات مخصصة للأقسام يشارك فيها الموظفون"
+                  ? "إنشاء استبيانات وتقييمات مخصصة للأقسام يشارك فيها السكان"
                   : "Create custom department surveys and evaluations for profiles to rate"}
               </p>
             </div>
@@ -522,7 +522,7 @@ export function EvaluationsSection({
                   />
                   <p className="text-[10px] text-muted-foreground">
                     {ar
-                      ? "بعد هذا التاريخ لن يرى الموظفون هذا التقييم"
+                      ? "بعد هذا التاريخ لن يرى السكان هذا التقييم"
                       : "After this date, profiles will no longer see this evaluation"}
                   </p>
                 </div>
@@ -547,7 +547,7 @@ export function EvaluationsSection({
                   {items.length === 0 && (
                     <p className="text-xs text-muted-foreground text-center py-4 border-2 border-dashed rounded-lg">
                       {ar
-                        ? "لم تتم إضافة أسئلة بعد. الموظفون سيرون تقييم عام فقط."
+                        ? "لم تتم إضافة أسئلة بعد. السكان سيرون تقييم عام فقط."
                         : "No questions added yet. Profiles will see a general rating only."}
                     </p>
                   )}

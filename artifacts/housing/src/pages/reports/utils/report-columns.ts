@@ -474,7 +474,7 @@ export function getOperaColumnStyle(
     norm.includes("clock") ||
     norm.includes("profile id") ||
     norm.includes("profile / id") ||
-    norm.includes("رقم الموظف")
+    norm.includes("رقم الساكن")
   ) {
     const endPad = isArabic
       ? "padding-left: 2px !important;"
@@ -533,7 +533,7 @@ export function getOperaColumnStyle(
     norm.includes("guest name") ||
     norm.includes("profile name") ||
     norm.includes("اسم النزيل") ||
-    norm.includes("اسم الموظف") ||
+    norm.includes("اسم الساكن") ||
     norm.includes("الاسم بالكامل") ||
     (norm.includes("الاسم") &&
       !norm.includes("مبنى") &&

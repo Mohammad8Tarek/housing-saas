@@ -316,7 +316,7 @@ export function renderTemplateEditorCard(s: WhatsAppSettingsSectionState) {
               <span className="text-[11px] text-muted-foreground mt-2">
                 {ar
                   ? templateCategory === "checkin"
-                    ? "معاينة حية لشاشة هاتف الموظف فور التسكين"
+                    ? "معاينة حية لشاشة هاتف الساكن فور التسكين"
                     : "معاينة حية لرسالة تأكيد الحجز المسبق"
                   : templateCategory === "checkin"
                     ? "Live mobile preview upon check-in"

@@ -531,8 +531,8 @@ export function HousingMapReportTab({
             [ar ? "رقم السرير" : "Bed #"]: ar
               ? `سرير ${info.bedNum}`
               : `Bed ${info.bedNum}`,
-            [ar ? "اسم الموظف / المقيم" : "Resident Name"]: info.name,
-            [ar ? "كود الموظف" : "Employee Code"]: info.code,
+            [ar ? "اسم الساكن / المقيم" : "Resident Name"]: info.name,
+            [ar ? "كود الساكن" : "Resident Code"]: info.code,
             [ar ? "القسم" : "Department"]: info.dept,
             [ar ? "المسمى الوظيفي" : "Job Title"]: info.job,
             [ar ? "النوع" : "Gender"]: info.gender,
@@ -563,10 +563,10 @@ export function HousingMapReportTab({
           [ar ? "الأسرة المشغولة" : "Occupied Beds"]: 0,
           [ar ? "الأسرة الشاغرة" : "Available Beds"]: r.capacity,
           [ar ? "رقم السرير" : "Bed #"]: "—",
-          [ar ? "اسم الموظف / المقيم" : "Resident Name"]: ar
+          [ar ? "اسم الساكن / المقيم" : "Resident Name"]: ar
             ? "شاغر (لا يوجد مقيم)"
             : "Vacant",
-          [ar ? "كود الموظف" : "Employee Code"]: "—",
+          [ar ? "كود الساكن" : "Resident Code"]: "—",
           [ar ? "القسم" : "Department"]: "—",
           [ar ? "المسمى الوظيفي" : "Job Title"]: "—",
           [ar ? "النوع" : "Gender"]: "—",
@@ -995,7 +995,7 @@ export function HousingMapReportTab({
               type="text"
               placeholder={
                 ar
-                  ? "ابحث برقم الغرفة، اسم الموظف، القسم..."
+                  ? "ابحث برقم الغرفة، اسم الساكن، القسم..."
                   : "Search room, resident, department..."
               }
               value={searchQuery}

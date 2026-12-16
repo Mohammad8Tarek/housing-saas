@@ -486,7 +486,7 @@ export const MODULE_LABELS: Record<Module, { en: string; ar: string }> = {
   dashboard: { en: "Dashboard & KPIs", ar: "لوحة القيادة والمؤشرات" },
   housing: { en: "Housing & Rooms", ar: "الإسكان والغرف والمباني" },
   housekeeping: { en: "Housekeeping & Cleaning", ar: "نظافة وجاهزية الغرف" },
-  profiles: { en: "Profiles & Employees", ar: "دليل الموظفين والنزلاء" },
+  profiles: { en: "Profiles & Residents", ar: "دليل السكان والنزلاء" },
   accommodation: { en: "In-House Residents", ar: "المقيمون حالياً بالسكن" },
   reservations: { en: "Advance Reservations", ar: "الحجوزات المسبقة والتسكين" },
   hosting_requests: { en: "Hosting Requests", ar: "طلبات استضافة الزوار" },
@@ -563,8 +563,8 @@ export const MODULE_DESCRIPTIONS: Record<Module, { en: string; ar: string }> = {
     ar: "دليل الحسابات والقيود اليومية التي لا تُرحَّل إلا إذا توازن طرفاها، وميزان مراجعة وقائمة أرباح وخسائر، مع استيراد دليل الحسابات من ملف الإكسل.",
   },
   hr: {
-    en: "Departments, employees, contracts, leave, daily attendance and monthly payroll that balances before it is approved.",
-    ar: "الإدارات والموظفون والعقود والإجازات والحضور اليومي ورواتب شهرية لا تُعتمد إلا إذا طابقت سطورها إجماليها.",
+    en: "Departments, residents, contracts, leave, daily attendance and monthly payroll that balances before it is approved.",
+    ar: "الإدارات والساكنون والعقود والإجازات والحضور اليومي ورواتب شهرية لا تُعتمد إلا إذا طابقت سطورها إجماليها.",
   },
   restaurant: {
     en: "Outlets, menus, tables and checks: open a check, add lines, settle it to cash, card, room charge or a member account.",
@@ -592,7 +592,7 @@ export const MODULE_DESCRIPTIONS: Record<Module, { en: string; ar: string }> = {
   },
   profiles: {
     en: "Staff and resident profiles, national IDs, documents, and portal accounts.",
-    ar: "بيانات الموظفين والنزلاء، أرقام الهوية، المستندات، وحسابات البوابة.",
+    ar: "بيانات السكان والنزلاء، أرقام الهوية، المستندات، وحسابات البوابة.",
   },
   accommodation: {
     en: "Active in-house residents, check-outs, room transfers, and stay duration.",
@@ -648,7 +648,7 @@ export const MODULE_DESCRIPTIONS: Record<Module, { en: string; ar: string }> = {
   },
   activities: {
     en: "Recreational activities, sports events, tournaments, and portal publishing.",
-    ar: "الأنشطة الترفيهية والفعاليات المنظمة للموظفين ونشرها في البوابة.",
+    ar: "الأنشطة الترفيهية والفعاليات المنظمة للسكان ونشرها في البوابة.",
   },
   smart_locks: {
     en: "Hotek electronic door lock encoders, RFID keycards, and remote unlocking.",
@@ -667,8 +667,8 @@ export const MODULE_DESCRIPTIONS: Record<Module, { en: string; ar: string }> = {
     ar: "دليل الفنيين والعمال والمقاولين، تسجيل التخصصات، وتكليف المهام.",
   },
   hr_sync: {
-    en: "Webhook endpoints, API integration, and automated employee data imports.",
-    ar: "إعدادات الربط مع نظام HR، استيراد بيانات الموظفين، ومزامنة الإجازات والمغادرات.",
+    en: "Webhook endpoints, API integration, and automated resident data imports.",
+    ar: "إعدادات الربط مع نظام HR، استيراد بيانات السكان، ومزامنة الإجازات والمغادرات.",
   },
   portal_notifications: {
     en: "Broadcast alerts and mobile push notifications to residents.",
@@ -731,7 +731,7 @@ export const ACTION_LABELS: Record<Action, { en: string; ar: string }> = {
   },
   override_vacation: {
     en: "Temporary Substitute in a Bed on Vacation",
-    ar: "تسكين بديل مؤقت على سرير موظف في إجازة",
+    ar: "تسكين بديل مؤقت على سرير ساكن في إجازة",
   },
   approve_policy_exception: {
     en: "Approve Housing-Policy Exceptions",
@@ -771,7 +771,7 @@ export const ACTION_LABELS: Record<Action, { en: string; ar: string }> = {
   },
   assign: {
     en: "Assign to Technician / Staff",
-    ar: "تعيين الطلب لفني أو موظف",
+    ar: "تعيين الطلب لفني أو ساكن",
   },
   close_day: { en: "Close the business day", ar: "إغلاق يوم العمل" },
 };
@@ -809,7 +809,7 @@ export const PERMISSION_GROUPS: Array<{
     labelAr: "مسار التسكين والإقامة",
     description: {
       en: "Profiles, in-house assignments, reservations, hosting, sign-offs, and gate scanner.",
-      ar: "الموظفون والتسكين والمقيمون والحجوزات وطلبات الاستضافة وأمن البوابة.",
+      ar: "السكان والتسكين والمقيمون والحجوزات وطلبات الاستضافة وأمن البوابة.",
     },
     modules: [
       "profiles",

@@ -48,12 +48,12 @@ export function WizardStepMode({
             </div>
             <div className="text-center">
               <p className="font-semibold text-sm">
-                {ar ? "ملف موظف داخلي" : "Internal Profile"}
+                {ar ? "ملف ساكن داخلي" : "Internal Profile"}
               </p>
               <p className="text-xs text-muted-foreground mt-0.5">
                 {ar
-                  ? "البحث عن موظف مسجل مسبقاً في النظام"
-                  : "Search existing registered employee"}
+                  ? "البحث عن ساكن مسجل مسبقاً في النظام"
+                  : "Search existing registered resident"}
               </p>
             </div>
           </button>

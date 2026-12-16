@@ -125,7 +125,7 @@ export function renderEvaluationSections(
         {section.mostActive && section.mostActive.length > 0 && (
           <div className="mb-4">
             <p className="text-sm font-medium mb-2">
-              {ar ? "الموظفون الأكثر نشاطاً" : "Most Active Profiles"}
+              {ar ? "السكان الأكثر نشاطاً" : "Most Active Profiles"}
             </p>
             <div className="space-y-1.5">
               {section.mostActive.map((emp: any, j: number) => (

@@ -210,7 +210,7 @@ export function HousingPulseSection() {
     onSuccess: (data) => {
       toast.success(
         ar
-          ? `تم إرسال الاستطلاع فوراً إلى ${data.activeResidentsCount || 0} موظف مقيم بالسكن!`
+          ? `تم إرسال الاستطلاع فوراً إلى ${data.activeResidentsCount || 0} ساكن مقيم بالسكن!`
           : `Survey pushed immediately to ${data.activeResidentsCount || 0} active in-house residents!`,
       );
       queryClient.invalidateQueries({
@@ -310,7 +310,7 @@ export function HousingPulseSection() {
         ? "تقرير استطلاع جودة السكن الدوري (سري تماماً)"
         : "Housing Quality Pulse Report (Anonymous)",
       subtitle: ar
-        ? `نتائج قياس رضا الموظفين الدوري عن جودة السكن والخدمات - ${currentPropName}`
+        ? `نتائج قياس رضا السكان الدوري عن جودة السكن والخدمات - ${currentPropName}`
         : `Periodic accommodation satisfaction metrics & anonymous feedback - ${currentPropName}`,
       language: ar ? "ar" : "en",
       properties,
@@ -402,7 +402,7 @@ export function HousingPulseSection() {
               </h2>
               <p className="text-xs text-muted-foreground">
                 {ar
-                  ? "قياس دوري ومجهول الهوية لرضا الموظفين المقيمين، مع إمكانية البوش الفوري وتعديل نمط الإجابة والأسئلة"
+                  ? "قياس دوري ومجهول الهوية لرضا السكان المقيمين، مع إمكانية البوش الفوري وتعديل نمط الإجابة والأسئلة"
                   : "Periodic anonymous pulse for resident satisfaction with instant push and customizable rating mode"}
               </p>
             </div>
@@ -813,8 +813,8 @@ export function HousingPulseSection() {
             <Lock className="w-3 h-3 text-emerald-600" />
             <span>
               {ar
-                ? "السرية التامة: لا يتم تسجيل اسم أو رقم الموظف نهائياً"
-                : "Fully Anonymous: No employee IDs logged"}
+                ? "السرية التامة: لا يتم تسجيل اسم أو رقم الساكن نهائياً"
+                : "Fully Anonymous: No resident IDs logged"}
             </span>
           </div>
         </div>
@@ -968,7 +968,7 @@ export function HousingPulseSection() {
                 </Label>
                 <p className="text-[10px] text-muted-foreground mt-0.5">
                   {ar
-                    ? "عرض الاستطلاع دورياً للموظفين المقيمين عند فتح البوابة"
+                    ? "عرض الاستطلاع دورياً للسكان المقيمين عند فتح البوابة"
                     : "Display pulse periodically to residents when logging into the portal"}
                 </p>
               </div>
@@ -1056,7 +1056,7 @@ export function HousingPulseSection() {
                   </Label>
                   <p className="text-[9px] text-muted-foreground">
                     {ar
-                      ? "إلزام الموظف بكتابة سبب"
+                      ? "إلزام الساكن بكتابة سبب"
                       : "Require written explanation"}
                   </p>
                 </div>
@@ -1092,8 +1092,8 @@ export function HousingPulseSection() {
               />
               <p className="text-[10px] text-muted-foreground">
                 {ar
-                  ? "المدة الفاصلة بين استطلاعات الموظف نفسه (الافتراضي 7 أيام)"
-                  : "Days before an employee can rate again (default 7 days)"}
+                  ? "المدة الفاصلة بين استطلاعات الساكن نفسه (الافتراضي 7 أيام)"
+                  : "Days before an resident can rate again (default 7 days)"}
               </p>
             </div>
 
@@ -1196,7 +1196,7 @@ export function HousingPulseSection() {
             </DialogTitle>
             <DialogDescription className="text-xs">
               {ar
-                ? "سيتم إرسال إشعار فوري وتفعيل بطاقة التقييم لجميع الموظفين المقيمين حالياً بالسكن دون انتظار انقضاء الـ 7 أيام."
+                ? "سيتم إرسال إشعار فوري وتفعيل بطاقة التقييم لجميع السكان المقيمين حالياً بالسكن دون انتظار انقضاء الـ 7 أيام."
                 : "This will immediately display the survey on the portal homepage for all current in-house residents without waiting for the cooldown."}
             </DialogDescription>
           </DialogHeader>
@@ -1210,7 +1210,7 @@ export function HousingPulseSection() {
             <ul className="list-disc list-inside text-[11px] text-muted-foreground space-y-1">
               <li>
                 {ar
-                  ? "يظهر كارت الاستبيان على الفور في واجهة البوابة لكل موظف مقيم."
+                  ? "يظهر كارت الاستبيان على الفور في واجهة البوابة لكل ساكن مقيم."
                   : "The rating prompt immediately renders on each resident's portal."}
               </li>
               <li>
@@ -1220,7 +1220,7 @@ export function HousingPulseSection() {
               </li>
               <li>
                 {ar
-                  ? "التقييمات تظل سرية ومجهولة الهوية 100% لحماية خصوصية الموظفين."
+                  ? "التقييمات تظل سرية ومجهولة الهوية 100% لحماية خصوصية السكان."
                   : "Ratings remain 100% anonymous."}
               </li>
             </ul>

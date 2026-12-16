@@ -356,7 +356,7 @@ export function RoomsTab({
       if (data.skippedCount > 0) {
         toast.warning(ar ? "تنبيه الحذف" : "Bulk Delete Notice", {
           description: ar
-            ? `تم حذف ${data.deletedCount} غرفة، وتخطي ${data.skippedCount} غرفة لوجود موظفين مسكنين بها.`
+            ? `تم حذف ${data.deletedCount} غرفة، وتخطي ${data.skippedCount} غرفة لوجود ساكنين مسكنين بها.`
             : `Deleted ${data.deletedCount} rooms, skipped ${data.skippedCount} with active residents.`,
         });
       } else {
@@ -663,7 +663,7 @@ export function RoomsTab({
             </AlertDialogTitle>
             <AlertDialogDescription>
               {ar
-                ? `هل أنت متأكد من حذف ${selectedRoomIds.size} غرفة محددة؟ سيتم حذف الغرف الشاغرة فقط ولن يتم حذف أي غرفة مسكن بها موظفون حالياً.`
+                ? `هل أنت متأكد من حذف ${selectedRoomIds.size} غرفة محددة؟ سيتم حذف الغرف الشاغرة فقط ولن يتم حذف أي غرفة مسكن بها سكان حالياً.`
                 : `Are you sure you want to delete ${selectedRoomIds.size} selected rooms? Only vacant rooms will be deleted; occupied rooms will be skipped.`}
             </AlertDialogDescription>
           </AlertDialogHeader>

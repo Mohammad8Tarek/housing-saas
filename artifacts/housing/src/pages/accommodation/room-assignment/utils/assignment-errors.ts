@@ -23,13 +23,13 @@ export function describeAssignmentError(
     );
   } else if (body?.code === "PROFILE_ALREADY_ASSIGNED") {
     return ar
-      ? `الموظف مسكّن بالفعل في غرفة رقم ${body.existingRoomId}. يجب تسجيل الخروج أولاً.`
+      ? `الساكن مسكّن بالفعل في غرفة رقم ${body.existingRoomId}. يجب تسجيل الخروج أولاً.`
       : `Profile already assigned to room ${body.existingRoomId}. Please check out first.`;
   } else if (body?.code === "ROOM_ENTIRE_OCCUPIED") {
     return (
       body.error ||
       (ar
-        ? "هذه الغرفة مخصصة بالكامل لموظف آخر (استخدام فردي) ولا يمكن تسكين أي شخص إضافي عليها."
+        ? "هذه الغرفة مخصصة بالكامل لساكن آخر (استخدام فردي) ولا يمكن تسكين أي شخص إضافي عليها."
         : "This room is reserved as an entire room for another resident.")
     );
   } else if (body?.code === "ROOM_NOT_EMPTY_FOR_ENTIRE") {

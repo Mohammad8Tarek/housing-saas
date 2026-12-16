@@ -451,7 +451,7 @@ export function usePoliciesSectionState({
         "Value (YES/NO/Number)": values.policyDepartmentClustering
           ? "YES"
           : "NO",
-        Description: "تفضيل جمع موظفي القسم الواحد في غرف واحدة",
+        Description: "تفضيل جمع ساكني القسم الواحد في غرف واحدة",
       },
       {
         "Setting Key": "policyStrictDepartmentSegregation",
@@ -478,10 +478,10 @@ export function usePoliciesSectionState({
       },
       {
         "Setting Key": "visitMinServiceMonths",
-        "Policy Name (Ar)": "الحد الأدنى لخدمة الموظف (بالشهور)",
+        "Policy Name (Ar)": "الحد الأدنى لخدمة الساكن (بالشهور)",
         "Policy Name (En)": "Min Service Months for Visit Eligibility",
         "Value (YES/NO/Number)": values.visitMinServiceMonths ?? 6,
-        Description: "الحد الأدنى لأقدمية الموظف لاستحقاق الزيارة",
+        Description: "الحد الأدنى لأقدمية الساكن لاستحقاق الزيارة",
       },
       {
         "Setting Key": "visitCooldownDays",
@@ -768,7 +768,7 @@ export function usePoliciesSectionState({
               ${
                 ar
                   ? "لائحة مرجعية ملزمة إدارياً وقانونياً لكافة النزلاء والمقيمين بالسكن والعاملين والشركات والمتعاقدين والضيوف المصرح لهم بالإقامة."
-                  : "Official reference document binding for all housing residents, employees, contractors, and authorized visitors."
+                  : "Official reference document binding for all housing residents, residents, contractors, and authorized visitors."
               }
             </div>
           </div>

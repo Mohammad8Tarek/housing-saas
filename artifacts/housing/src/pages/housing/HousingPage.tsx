@@ -393,8 +393,8 @@ export function HousingPage() {
                   : isVac
                     ? "مقيم (في إجازة)"
                     : "مشغول",
-                "كود الموظف المقيم": occCode,
-                "اسم الموظف المقيم": occName,
+                "كود الساكن المقيم": occCode,
+                "اسم الساكن المقيم": occName,
                 "المسمى الوظيفي":
                   emp?.jobTitle || emp?.jobTitleAr || asgn?.jobTitle || "",
                 القسم:

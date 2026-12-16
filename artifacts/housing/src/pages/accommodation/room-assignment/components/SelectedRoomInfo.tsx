@@ -92,7 +92,7 @@ export function SelectedRoomInfo({
           <AlertTriangle className="w-4 h-4 flex-shrink-0" />
           <p className="text-sm font-medium">
             {ar
-              ? "هذه الغرفة محجوزة بالكامل لموظف آخر (استخدام فردي/غرفة خاصة). لا يمكن تسكين أي شخص آخر عليها."
+              ? "هذه الغرفة محجوزة بالكامل لساكن آخر (استخدام فردي/غرفة خاصة). لا يمكن تسكين أي شخص آخر عليها."
               : "This room is reserved exclusively for another resident. No additional assignments are permitted."}
           </p>
         </div>

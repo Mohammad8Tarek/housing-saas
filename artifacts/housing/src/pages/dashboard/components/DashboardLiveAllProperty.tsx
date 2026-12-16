@@ -452,7 +452,7 @@ export function DashboardLiveAllProperty({
                     {ar ? "إشغال الغرف" : "Room Occupancy"}
                   </th>
                   <th className="text-center py-3 px-3">
-                    {ar ? "الموظفون" : "Staff"}
+                    {ar ? "السكان" : "Staff"}
                   </th>
                   <th className="text-center py-3 px-3">
                     {ar ? "الأسرة (مشغول/إجمالي)" : "Beds (Occ/Tot)"}
@@ -727,7 +727,7 @@ export function DashboardLiveAllProperty({
                         {dept.name}
                       </span>
                       <span className="font-mono text-muted-foreground text-[11px]">
-                        {count} {ar ? "موظف" : "staff"} ({percent}%)
+                        {count} {ar ? "ساكن" : "staff"} ({percent}%)
                       </span>
                     </div>
                     <Progress value={percent} className="h-1.5" />

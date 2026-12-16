@@ -167,7 +167,7 @@ export function ManagerFlashTab({
     const deptRows = departmentBreakdown.map((dept, idx) => ({
       [ar ? "الترتيب" : "Rank"]: idx + 1,
       [ar ? "الإدارة / القسم" : "Department"]: dept.name,
-      [ar ? "عدد الموظفين المقيمين" : "Staff Count"]: dept.count,
+      [ar ? "عدد السكان المقيمين" : "Staff Count"]: dept.count,
       [ar ? "نسبة الإشغال من السكن" : "Occupancy Share"]: `${dept.percent}%`,
     }));
     const wsDept = XLSX.utils.json_to_sheet(deptRows);
@@ -765,7 +765,7 @@ export function ManagerFlashTab({
                   : "Top Occupying Departments"}
               </span>
               <Badge variant="secondary" className="text-xs">
-                {metrics.totalProfiles} {ar ? "موظف" : "Staff"}
+                {metrics.totalProfiles} {ar ? "ساكن" : "Staff"}
               </Badge>
             </CardTitle>
           </CardHeader>

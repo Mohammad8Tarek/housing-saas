@@ -241,7 +241,7 @@ export function ReservationsTable({
                             >
                               <span className="w-1.5 h-1.5 rounded-full bg-blue-600 inline-block mr-1 rtl:ml-1 rtl:mr-0 flex-shrink-0" />
                               <span className="truncate">
-                                {ar ? "موظف داخلي" : "Internal"}
+                                {ar ? "ساكن داخلي" : "Internal"}
                               </span>
                             </Badge>
                           )}
@@ -372,7 +372,7 @@ export function ReservationsTable({
                           variant="outline"
                           className="bg-blue-50 text-blue-700 border-blue-200 text-xs font-semibold"
                         >
-                          {ar ? "موظف داخلي" : "Internal"}
+                          {ar ? "ساكن داخلي" : "Internal"}
                         </Badge>
                       )}
                     </TableCell>

@@ -215,8 +215,8 @@ export function useUserDetailPageState() {
           let s = String(p).trim().toLowerCase();
           if (s.startsWith("employees."))
             s = s.replace("employees.", "profiles.");
-          if (s.startsWith("employees:"))
-            s = s.replace("employees:", "profiles:");
+          if (s.startsWith("residents:"))
+            s = s.replace("residents:", "profiles:");
           return s;
         });
       const allowed = canGrantAnything
@@ -238,8 +238,8 @@ export function useUserDetailPageState() {
         let s = String(p).trim().toLowerCase();
         if (s.startsWith("employees."))
           s = s.replace("employees.", "profiles.");
-        if (s.startsWith("employees:"))
-          s = s.replace("employees:", "profiles:");
+        if (s.startsWith("residents:"))
+          s = s.replace("residents:", "profiles:");
         return s;
       });
     setDenied(new Set(normalizedDenied));
@@ -395,8 +395,8 @@ export function useUserDetailPageState() {
           let s = String(p).trim().toLowerCase();
           if (s.startsWith("employees."))
             s = s.replace("employees.", "profiles.");
-          if (s.startsWith("employees:"))
-            s = s.replace("employees:", "profiles:");
+          if (s.startsWith("residents:"))
+            s = s.replace("residents:", "profiles:");
           return s;
         });
       setPerms(new Set(normalized));

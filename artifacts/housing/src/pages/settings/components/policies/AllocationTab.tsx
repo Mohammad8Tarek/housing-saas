@@ -265,8 +265,8 @@ export function renderAllocationTab(s: PoliciesSectionState) {
                     </FormLabel>
                     <FormDescription className="text-[11px]">
                       {ar
-                        ? "منع تسكين أي موظف في غرفة بها موظف من قسم آخر وظهور استثناء للمشرف"
-                        : "Disallow mixing employees of different departments in the same room"}
+                        ? "منع تسكين أي ساكن في غرفة بها ساكن من قسم آخر وظهور استثناء للمشرف"
+                        : "Disallow mixing residents of different departments in the same room"}
                     </FormDescription>
                   </div>
                   <FormControl>
@@ -293,7 +293,7 @@ export function renderAllocationTab(s: PoliciesSectionState) {
                     </FormLabel>
                     <FormDescription className="text-[11px] text-pink-950/70 dark:text-pink-300/70">
                       {ar
-                        ? "منع منعاً باتاً تسكين موظف وموظفة في نفس الغرفة المشتركة أو حجز غرفة مخصصة للجنس الآخر"
+                        ? "منع منعاً باتاً تسكين ساكن وساكنة في نفس الغرفة المشتركة أو حجز غرفة مخصصة للجنس الآخر"
                         : "Strictly prohibit mixed-gender shared accommodation or cross-gender wing allocation"}
                     </FormDescription>
                   </div>
@@ -321,7 +321,7 @@ export function renderAllocationTab(s: PoliciesSectionState) {
                     </FormLabel>
                     <FormDescription className="text-[11px] text-indigo-950/70 dark:text-indigo-300/70">
                       {ar
-                        ? "حظر تسكين الموظفين العزاب في أجنحة العائلات، وحظر تسكين عائلة في غرفة مشتركة مع عزاب إلا باستثناء معتمد"
+                        ? "حظر تسكين السكان العزاب في أجنحة العائلات، وحظر تسكين عائلة في غرفة مشتركة مع عزاب إلا باستثناء معتمد"
                         : "Strictly reserve family suites for families; bachelors require approved exception"}
                     </FormDescription>
                   </div>

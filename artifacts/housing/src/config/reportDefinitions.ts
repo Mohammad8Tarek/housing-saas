@@ -512,7 +512,7 @@ export const ROOM_DISCREPANCY_COLUMNS: ReportColumnDef[] = [
 // Orientation: LANDSCAPE — master staff list
 export const PROFILES_DIRECTORY_COLUMNS: ReportColumnDef[] = [
   { key: "index", header: "#", headerAr: "#", type: "index" },
-  { key: "staffId", header: "Staff ID", headerAr: "كود الموظف", type: "id" },
+  { key: "staffId", header: "Staff ID", headerAr: "كود الساكن", type: "id" },
   {
     key: "fullName",
     header: "Full Name",
@@ -553,7 +553,7 @@ export const PROFILES_DIRECTORY_COLUMNS: ReportColumnDef[] = [
 //   < 30 days → red cell  |  30–90 days → amber  |  > 90 days → green
 export const CONTRACT_EXPIRATIONS_COLUMNS: ReportColumnDef[] = [
   { key: "index", header: "#", headerAr: "#", type: "index" },
-  { key: "staffId", header: "Staff ID", headerAr: "كود الموظف", type: "id" },
+  { key: "staffId", header: "Staff ID", headerAr: "كود الساكن", type: "id" },
   {
     key: "fullName",
     header: "Full Name",
@@ -594,7 +594,7 @@ export const CONTRACT_EXPIRATIONS_COLUMNS: ReportColumnDef[] = [
 // Orientation: LANDSCAPE — leave management
 export const STAFF_VACATIONS_COLUMNS: ReportColumnDef[] = [
   { key: "index", header: "#", headerAr: "#", type: "index" },
-  { key: "staffId", header: "Staff ID", headerAr: "كود الموظف", type: "id" },
+  { key: "staffId", header: "Staff ID", headerAr: "كود الساكن", type: "id" },
   {
     key: "fullName",
     header: "Full Name",
@@ -682,7 +682,7 @@ export const DEPARTMENT_OCCUPANCY_COLUMNS: ReportColumnDef[] = [
 // Orientation: LANDSCAPE — all check-ins, check-outs, transfers
 export const DAILY_MOVEMENT_COLUMNS: ReportColumnDef[] = [
   { key: "index", header: "#", headerAr: "#", type: "index" },
-  { key: "staffId", header: "Staff ID", headerAr: "كود الموظف", type: "id" },
+  { key: "staffId", header: "Staff ID", headerAr: "كود الساكن", type: "id" },
   { key: "fullName", header: "Name", headerAr: "الاسم", type: "text" },
   {
     key: "building",
@@ -846,8 +846,8 @@ export const POLICY_EXCEPTIONS_COLUMNS: ReportColumnDef[] = [
   },
   {
     key: "profileCode",
-    header: "Employee Code",
-    headerAr: "كود الموظف",
+    header: "Resident Code",
+    headerAr: "كود الساكن",
     type: "id",
   },
   {
@@ -1046,7 +1046,7 @@ export const WATER_DISTRIBUTION_COLUMNS: ReportColumnDef[] = [
   {
     key: "profileCode",
     header: "Staff ID",
-    headerAr: "كود الموظف",
+    headerAr: "كود الساكن",
     type: "id",
   },
   {
@@ -1153,7 +1153,7 @@ export const GUEST_HOSTINGS_COLUMNS: ReportColumnDef[] = [
     headerAr: "رقم الاستضافة",
     type: "id",
   },
-  { key: "hostName", header: "Host", headerAr: "الموظف المضيف", type: "text" },
+  { key: "hostName", header: "Host", headerAr: "الساكن المضيف", type: "text" },
   { key: "guestName", header: "Guest", headerAr: "اسم الضيف", type: "text" },
   {
     key: "building",
@@ -1266,10 +1266,10 @@ export const ROOM_MOVES_COLUMNS: ReportColumnDef[] = [
   {
     key: "residentName",
     header: "Resident",
-    headerAr: "اسم الموظف",
+    headerAr: "اسم الساكن",
     type: "text",
   },
-  { key: "employeeId", header: "Staff ID", headerAr: "كود الموظف", type: "id" },
+  { key: "employeeId", header: "Staff ID", headerAr: "كود الساكن", type: "id" },
   {
     key: "department",
     header: "Department",
@@ -1382,8 +1382,8 @@ export const BIRTHDAYS_COLUMNS: ReportColumnDef[] = [
   { key: "index", header: "#", headerAr: "#", type: "index" },
   {
     key: "profileCode",
-    header: "Employee Code",
-    headerAr: "كود الموظف",
+    header: "Resident Code",
+    headerAr: "كود الساكن",
     type: "id",
   },
   { key: "fullName", header: "Full Name", headerAr: "الاسم", type: "text" },
@@ -1482,7 +1482,7 @@ export const SMART_REPORT_TABS: Record<
   profiles: {
     columns: PROFILES_DIRECTORY_COLUMNS,
     title: "Profiles Directory",
-    titleAr: "دليل الموظفين",
+    titleAr: "دليل السكان",
   },
   expiring_contracts: {
     columns: CONTRACT_EXPIRATIONS_COLUMNS,
@@ -1511,8 +1511,8 @@ export const SMART_REPORT_TABS: Record<
   },
   birthdays: {
     columns: BIRTHDAYS_COLUMNS,
-    title: "Employee Birthdays",
-    titleAr: "أعياد ميلاد الموظفين",
+    title: "Resident Birthdays",
+    titleAr: "أعياد ميلاد السكان",
   },
   housekeeping: {
     columns: HOUSEKEEPING_COLUMNS,
@@ -1587,8 +1587,8 @@ export const SMART_REPORT_TABS: Record<
   },
   awaiting_housing: {
     columns: [],
-    title: "Employees Awaiting Housing",
-    titleAr: "الموظفون بدون سكن",
+    title: "Residents Awaiting Housing",
+    titleAr: "السكان بدون سكن",
   },
   available_beds: {
     columns: [],
@@ -1598,7 +1598,7 @@ export const SMART_REPORT_TABS: Record<
   monthly_movement: {
     columns: [],
     title: "Monthly Movement (Check-ins / Check-outs)",
-    titleAr: "حركة الموظفين الشهرية",
+    titleAr: "حركة السكان الشهرية",
   },
   stay_duration: {
     columns: [],

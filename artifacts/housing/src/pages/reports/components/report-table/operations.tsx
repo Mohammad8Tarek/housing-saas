@@ -159,7 +159,7 @@ export function DeparturesManifestHeader(c: ReportTableCtx) {
   const { ar, H } = c;
   return (
     <>
-      {H("profileName", ar ? "الموظف / النزيل" : "Resident / Profile")}
+      {H("profileName", ar ? "الساكن / النزيل" : "Resident / Profile")}
       {H("department", ar ? "القسم والمسمى" : "Dept & Title")}
       {H("buildingName", ar ? "المبنى والدور" : "Building & Floor")}
       {H("roomNumber", ar ? "الغرفة والسرير" : "Room & Bed")}

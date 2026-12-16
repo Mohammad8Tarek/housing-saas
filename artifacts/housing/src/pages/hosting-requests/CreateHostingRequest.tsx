@@ -349,7 +349,7 @@ export default function CreateHostingRequest() {
     if (hasDateConflict) {
       toast.error(
         ar
-          ? `يوجد طلب مكرر للموظف في نفس الفترة (طلب رقم ${hasDateConflict.requestNumber})`
+          ? `يوجد طلب مكرر للساكن في نفس الفترة (طلب رقم ${hasDateConflict.requestNumber})`
           : `Duplicate request exists for this profile in the same period (Request ${hasDateConflict.requestNumber})`,
       );
       return;
@@ -447,7 +447,7 @@ export default function CreateHostingRequest() {
             </div>
             <div className="flex-1">
               <CardTitle className="text-lg flex items-center gap-2">
-                {ar ? "بيانات الموظف" : "Profile Data"}
+                {ar ? "بيانات الساكن" : "Profile Data"}
                 <span className="px-2 py-0.5 text-[10px] uppercase font-semibold bg-blue-100 text-blue-700 rounded-full">
                   {ar ? "تعبئة تلقائية" : "Auto-filled"}
                 </span>
@@ -480,7 +480,7 @@ export default function CreateHostingRequest() {
               {form.clockNumber.length >= 2 && !isSearchingEmp && !profile && (
                 <p className="text-xs text-rose-500">
                   {ar
-                    ? "لم يُعثر على موظف بهذا الرقم"
+                    ? "لم يُعثر على ساكن بهذا الرقم"
                     : "No profile found with this ID"}
                 </p>
               )}
@@ -615,7 +615,7 @@ export default function CreateHostingRequest() {
                   <History className="w-8 h-8 opacity-30" />
                   <p className="text-sm">
                     {ar
-                      ? "لا توجد استضافات سابقة لهذا الموظف"
+                      ? "لا توجد استضافات سابقة لهذا الساكن"
                       : "No previous hosting records for this profile"}
                   </p>
                 </div>
@@ -634,7 +634,7 @@ export default function CreateHostingRequest() {
               </p>
               <p className="text-sm mt-0.5 opacity-80">
                 {ar
-                  ? `يوجد طلب ${hasDateConflict.status === "approved" ? "معتمد" : "قيد المراجعة"} رقم ${hasDateConflict.requestNumber} للموظف في نفس الفترة الزمنية.`
+                  ? `يوجد طلب ${hasDateConflict.status === "approved" ? "معتمد" : "قيد المراجعة"} رقم ${hasDateConflict.requestNumber} للساكن في نفس الفترة الزمنية.`
                   : `A ${hasDateConflict.status === "approved" ? "approved" : "pending"} request (${hasDateConflict.requestNumber}) already exists for this profile covering the same dates.`}
               </p>
             </div>

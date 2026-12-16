@@ -765,7 +765,7 @@ export default function RoomServiceLandingPage() {
                         {ar ? "اسمك (مقدم الطلب):" : "Your Name:"}
                       </label>
                       <Input
-                        placeholder={ar ? "اسم الموظف أو النزيل" : "Your name"}
+                        placeholder={ar ? "اسم الساكن أو النزيل" : "Your name"}
                         value={reporterName}
                         onChange={(e) => setReporterName(e.target.value)}
                         className="h-9 text-xs"

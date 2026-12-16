@@ -418,8 +418,8 @@ export function HrSyncSection({ propertyId, language }: HrSyncSectionProps) {
     if (toNum - fromNum + 1 > 2000) {
       toast.error(
         ar
-          ? "الحد الأقصى للنطاق في المرة الواحدة هو 2000 موظف"
-          : "Maximum range is 2000 employees per run",
+          ? "الحد الأقصى للنطاق في المرة الواحدة هو 2000 ساكن"
+          : "Maximum range is 2000 residents per run",
       );
       return;
     }
@@ -450,8 +450,8 @@ export function HrSyncSection({ propertyId, language }: HrSyncSectionProps) {
       setRangeSyncResult(data);
       toast.success(
         ar
-          ? `اكتمل استيراد النطاق لفندق "${targetHotel?.name || ""}" بنجاح! تم العثور على ${data.foundCount} موظف (إنشاء ${data.stats?.created || 0}، وتحديث ${data.stats?.updated || 0})`
-          : `Range sync complete for ${targetHotel?.name || ""}! Found ${data.foundCount} employees`,
+          ? `اكتمل استيراد النطاق لفندق "${targetHotel?.name || ""}" بنجاح! تم العثور على ${data.foundCount} ساكن (إنشاء ${data.stats?.created || 0}، وتحديث ${data.stats?.updated || 0})`
+          : `Range sync complete for ${targetHotel?.name || ""}! Found ${data.foundCount} residents`,
       );
       queryClient.invalidateQueries({ queryKey: ["profiles"] });
       queryClient.invalidateQueries({ queryKey: ["lookup_values"] });
@@ -491,7 +491,7 @@ export function HrSyncSection({ propertyId, language }: HrSyncSectionProps) {
       setBatchRefreshResult(data);
       toast.success(
         ar
-          ? `اكتمل التحديث الشامل لفندق "${currentHotel?.name || ""}"! تم فحص ${data.totalChecked} وتحديث ${data.updatedCount} موظف`
+          ? `اكتمل التحديث الشامل لفندق "${currentHotel?.name || ""}"! تم فحص ${data.totalChecked} وتحديث ${data.updatedCount} ساكن`
           : `Batch refresh complete for ${currentHotel?.name || ""}: ${data.updatedCount} profiles updated`,
       );
       queryClient.invalidateQueries({ queryKey: ["profiles"] });
@@ -500,7 +500,7 @@ export function HrSyncSection({ propertyId, language }: HrSyncSectionProps) {
     } catch (err: any) {
       toast.error(
         err?.message ||
-          (ar ? "حدث خطأ أثناء تحديث بيانات الموظفين" : "Batch refresh error"),
+          (ar ? "حدث خطأ أثناء تحديث بيانات السكان" : "Batch refresh error"),
       );
     } finally {
       setIsBatchRefreshing(false);
@@ -605,7 +605,7 @@ export function HrSyncSection({ propertyId, language }: HrSyncSectionProps) {
               </span>
               <p className="text-xs text-muted-foreground">
                 {ar
-                  ? "تحديث حالة الغرفة عند خروج/عودة الموظف"
+                  ? "تحديث حالة الغرفة عند خروج/عودة الساكن"
                   : "Sync vacation room status"}
               </p>
             </div>
@@ -752,7 +752,7 @@ export function HrSyncSection({ propertyId, language }: HrSyncSectionProps) {
                   </h4>
                   <p className="text-[11px] text-muted-foreground">
                     {ar
-                      ? "فحص واستيراد/تحديث الموظفين من كود معين إلى كود معين"
+                      ? "فحص واستيراد/تحديث السكان من كود معين إلى كود معين"
                       : "Scan & import/update employees between two clock numbers"}
                   </p>
                 </div>
@@ -894,7 +894,7 @@ export function HrSyncSection({ propertyId, language }: HrSyncSectionProps) {
                 <div>
                   <h4 className="text-xs font-bold text-foreground">
                     {ar
-                      ? "تحديث وتصحيح بيانات الموظفين الحاليين:"
+                      ? "تحديث وتصحيح بيانات السكان الحاليين:"
                       : "Batch Refresh Existing Residents:"}
                   </h4>
                   <p className="text-[11px] text-muted-foreground">
@@ -958,7 +958,7 @@ export function HrSyncSection({ propertyId, language }: HrSyncSectionProps) {
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
                       <span>
                         {ar
-                          ? "جارٍ التحديث الشامل لكافة الموظفين..."
+                          ? "جارٍ التحديث الشامل لكافة السكان..."
                           : "Batch Refreshing..."}
                       </span>
                     </>
@@ -967,7 +967,7 @@ export function HrSyncSection({ propertyId, language }: HrSyncSectionProps) {
                       <RefreshCw className="w-3.5 h-3.5" />
                       <span>
                         {ar
-                          ? "فحص وتحديث بيانات موظفي السكن الحاليين"
+                          ? "فحص وتحديث بيانات ساكني السكن الحاليين"
                           : "Refresh All Existing Profiles"}
                       </span>
                     </>
@@ -1068,8 +1068,8 @@ export function HrSyncSection({ propertyId, language }: HrSyncSectionProps) {
                 </div>
                 <p className="text-muted-foreground text-[11px] leading-relaxed">
                   {ar
-                    ? "عندما يبدأ الموظف بكود مؤقت (Casual مثل CAS-1042) ثم يتعين برقم وظيفي جديد (مثل EMP-8802)، يقوم النظام تلقائياً بالمطابقة بالرقم القومي (National ID). يتم تحديث رقم الموظف وحفظ رقمه السابق، مع الحفاظ الكامل على تسكينه وسريره الحالي وسجل إقامته دون أي انقطاع أو إخلاء!"
-                    : "When an employee transitions from a casual worker code to a permanent ID with the same National ID, the system preserves their active room and bed assignment with zero interruption."}
+                    ? "عندما يبدأ الساكن بكود مؤقت (Casual مثل CAS-1042) ثم يتعين برقم وظيفي جديد (مثل EMP-8802)، يقوم النظام تلقائياً بالمطابقة بالرقم القومي (National ID). يتم تحديث رقم الساكن وحفظ رقمه السابق، مع الحفاظ الكامل على تسكينه وسريره الحالي وسجل إقامته دون أي انقطاع أو إخلاء!"
+                    : "When an resident transitions from a casual worker code to a permanent ID with the same National ID, the system preserves their active room and bed assignment with zero interruption."}
                 </p>
               </div>
 
@@ -1113,8 +1113,8 @@ export function HrSyncSection({ propertyId, language }: HrSyncSectionProps) {
                   </div>
                   <p className="text-muted-foreground text-[11px] leading-relaxed">
                     {ar
-                      ? "إرسال حزمة الموظفين بالكامل، مع صور البطاقات والأقسام."
-                      : "Push employee profiles array with documents and jobs."}
+                      ? "إرسال حزمة السكان بالكامل، مع صور البطاقات والأقسام."
+                      : "Push resident profiles array with documents and jobs."}
                   </p>
                 </div>
 
@@ -1414,12 +1414,12 @@ export function HrSyncSection({ propertyId, language }: HrSyncSectionProps) {
             <DialogTitle className="flex items-center gap-2 text-amber-600">
               <AlertTriangle className="w-5 h-5" />
               {ar
-                ? "تأكيد التحديث الشامل لبيانات الموظفين"
+                ? "تأكيد التحديث الشامل لبيانات السكان"
                 : "Confirm Batch Profile Refresh"}
             </DialogTitle>
             <DialogDescription className="text-xs pt-2 leading-relaxed">
               {ar
-                ? "سيقوم النظام بالاتصال بسيرفر الموارد البشرية (Sunrise e-Signature)، وتمرير كافة الأرقام الوظيفية للموظفين المسكنين حالياً وتحديث بياناتهم الرسمية (الأسماء، الوظائف، الأقسام، الهواتف، انتهاء العقود) وتصحيح أي بيانات غير دقيقة. هل تريد المتابعة؟"
+                ? "سيقوم النظام بالاتصال بسيرفر الموارد البشرية (Sunrise e-Signature)، وتمرير كافة الأرقام الوظيفية للسكان المسكنين حالياً وتحديث بياناتهم الرسمية (الأسماء، الوظائف، الأقسام، الهواتف، انتهاء العقود) وتصحيح أي بيانات غير دقيقة. هل تريد المتابعة؟"
                 : "The system will query Sunrise e-Signature HR API for all current residents and refresh/correct their details without affecting existing bed assignments. Proceed?"}
             </DialogDescription>
           </DialogHeader>

@@ -479,7 +479,7 @@ export function ReportFilters({
           inputClassName="h-10 bg-background"
           placeholder={
             ar
-              ? "بحث شامل (بالاسم، كود الموظف، رقم الغرفة، الهوية، الهاتف، المبنى...)"
+              ? "بحث شامل (بالاسم، كود الساكن، رقم الغرفة، الهوية، الهاتف، المبنى...)"
               : "Live search across all fields (name, ID, room #, phone, building...)"
           }
           value={search}
@@ -677,7 +677,7 @@ export function ReportFilters({
                   {ar ? "كافة الفئات" : "All Types"}
                 </SelectItem>
                 <SelectItem value="INTERNAL">
-                  {ar ? "موظف داخلي" : "Internal Staff"}
+                  {ar ? "ساكن داخلي" : "Internal Staff"}
                 </SelectItem>
                 <SelectItem value="THIRD_PARTY">
                   {ar ? "طرف ثالث" : "Third-Party"}

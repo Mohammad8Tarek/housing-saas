@@ -463,15 +463,15 @@ export default function HistoryPage() {
   const studioColumns: ReportColumnConfig[] = [
     {
       key: "empName",
-      header: "Employee Name",
-      headerAr: "اسم الموظف",
+      header: "Resident Name",
+      headerAr: "اسم الساكن",
       type: "text",
       align: "right",
     },
     {
       key: "empCode",
       header: "Code",
-      headerAr: "كود الموظف",
+      headerAr: "كود الساكن",
       type: "badge",
       align: "center",
       width: "85px",
@@ -642,7 +642,7 @@ export default function HistoryPage() {
     {
       key: "profile",
       label: "Profile",
-      labelAr: "الموظف",
+      labelAr: "الساكن",
       defaultVisible: true,
     },
     { key: "code", label: "Code", labelAr: "الكود", defaultVisible: true },
@@ -833,7 +833,7 @@ export default function HistoryPage() {
                 </TableHead>
                 {isHistVisible("profile") && (
                   <TableHead className="font-semibold">
-                    {ar ? "الموظف" : "Profile"}
+                    {ar ? "الساكن" : "Profile"}
                   </TableHead>
                 )}
                 {isHistVisible("code") && (
@@ -1189,10 +1189,10 @@ export default function HistoryPage() {
         titleAr="سجل التسكين وحركات الإقامة التاريخية"
         subtitle={
           ar
-            ? "سجل تاريخي بكافة تسكينات ومغادرات الموظفين"
+            ? "سجل تاريخي بكافة تسكينات ومغادرات السكان"
             : "Historical record of staff stays, movements and departures"
         }
-        subtitleAr="سجل تاريخي بكافة تسكينات ومغادرات الموظفين"
+        subtitleAr="سجل تاريخي بكافة تسكينات ومغادرات السكان"
         propertyName={
           activePropObj?.displayName || activePropObj?.name || undefined
         }

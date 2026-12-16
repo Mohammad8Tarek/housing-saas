@@ -42,7 +42,7 @@ export function FullLockToggle({
             <div className="flex items-center gap-2 flex-wrap">
               <span className="font-bold text-sm text-foreground">
                 {ar
-                  ? "قفل الغرفة بالكامل (Full Lock / غرفة خاصة لموظف واحد)"
+                  ? "قفل الغرفة بالكامل (Full Lock / غرفة خاصة لساكن واحد)"
                   : "Full Lock / Private Room (Single Resident)"}
               </span>
               {isEntireRoom && (
@@ -58,11 +58,11 @@ export function FullLockToggle({
                   : "Cannot apply Full Lock: room already has active occupants."
                 : isEntireRoom
                   ? ar
-                    ? `تم حجز كافة أسِرّة الغرفة (${selectedRoom.capacity} سرير) بالكامل لهذا الموظف. لن تظهر الغرفة كشاغرة ولن يُسمح بتسكين أي شخص آخر عليها نهائياً.`
+                    ? `تم حجز كافة أسِرّة الغرفة (${selectedRoom.capacity} سرير) بالكامل لهذا الساكن. لن تظهر الغرفة كشاغرة ولن يُسمح بتسكين أي شخص آخر عليها نهائياً.`
                     : `All ${selectedRoom.capacity} beds are locked for this resident. No one else can be assigned.`
                   : ar
-                    ? "هل تريد قفل هذه الغرفة بالكامل لهذا الموظف كغرفة خاصة مستقلة؟ (يمنع تسكين أي نزيل آخر معه في نفس الغرفة)."
-                    : "Check this to lock the entire room exclusively for this employee (prevents sharing)."}
+                    ? "هل تريد قفل هذه الغرفة بالكامل لهذا الساكن كغرفة خاصة مستقلة؟ (يمنع تسكين أي نزيل آخر معه في نفس الغرفة)."
+                    : "Check this to lock the entire room exclusively for this resident (prevents sharing)."}
             </p>
           </div>
         </div>

@@ -421,8 +421,8 @@ export default function RoomAssignment() {
         toast.success(
           isCrossProperty
             ? ar
-              ? "تم تسكين الموظف ونقل بياناته بنجاح بين الفنادق"
-              : "Employee accommodated and synchronized successfully across properties"
+              ? "تم تسكين الساكن ونقل بياناته بنجاح بين الفنادق"
+              : "Resident accommodated and synchronized successfully across properties"
             : ar
               ? "تم التسكين بنجاح"
               : "Assignment created successfully",
@@ -454,7 +454,7 @@ export default function RoomAssignment() {
             setVacationPromptData({
               occupantName:
                 body.occupantName ||
-                (ar ? "الموظف الأصلي" : "Original Occupant"),
+                (ar ? "الساكن الأصلي" : "Original Occupant"),
               vacationEndDate: body.vacationEndDate,
             });
             return;
@@ -531,7 +531,7 @@ export default function RoomAssignment() {
 
   const handleSubmit = () => {
     if (!selectedProfile) {
-      toast.error(ar ? "الرجاء اختيار موظف" : "Please select an profile");
+      toast.error(ar ? "الرجاء اختيار ساكن" : "Please select an profile");
       return;
     }
     if (!selectedRoomId) {
@@ -552,7 +552,7 @@ export default function RoomAssignment() {
     ) {
       toast.error(
         ar
-          ? "الرجاء تحديد السرير الذي سيسكن فيه الموظف"
+          ? "الرجاء تحديد السرير الذي سيسكن فيه الساكن"
           : "Please select bed number",
       );
       return;
@@ -801,12 +801,12 @@ export default function RoomAssignment() {
         title={ar ? "تعيين الغرف" : "Room Assignment"}
         subtitle={
           ar
-            ? "تعيين موظف لغرفة محددة مع تحديد السرير عند الحاجة"
+            ? "تعيين ساكن لغرفة محددة مع تحديد السرير عند الحاجة"
             : "Assign a profile to a specific room with optional bed selection"
         }
       />
 
-      {/* بطاقة الموظف */}
+      {/* بطاقة الساكن */}
       <ProfileSearchCard
         ar={ar}
         allProperties={allProperties}
@@ -1084,7 +1084,7 @@ export default function RoomAssignment() {
         onConfirm={handleConfirmVacationOverride}
       />
 
-      {/* ── نافذة تأكيد وسؤال نقل الموظف عبر الفنادق (Cross-Property Transfer Modal) ── */}
+      {/* ── نافذة تأكيد وسؤال نقل الساكن عبر الفنادق (Cross-Property Transfer Modal) ── */}
       <CrossPropertyConfirmDialog
         ar={ar}
         open={crossPropertyModalOpen}

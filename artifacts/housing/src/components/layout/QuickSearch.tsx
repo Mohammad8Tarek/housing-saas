@@ -192,7 +192,7 @@ export function QuickSearch({
           : "Not housed";
       people.push({
         key: `profile:${p.id}`,
-        group: ar ? "الموظفين" : "Employees",
+        group: ar ? "السكان" : "Residents",
         icon: UserCircle2,
         title: ar ? nameAr || nameEn : nameEn,
         subtitle: [
@@ -339,8 +339,8 @@ export function QuickSearch({
               onKeyDown={onKeyDown}
               placeholder={
                 ar
-                  ? "اسم موظف، رقم غرفة، رقم بلاغ (MNT-2026-0012)، صفحة…"
-                  : "Employee, room number, ticket (MNT-2026-0012), page…"
+                  ? "اسم ساكن، رقم غرفة، رقم بلاغ (MNT-2026-0012)، صفحة…"
+                  : "Resident, room number, ticket (MNT-2026-0012), page…"
               }
               className="h-12 flex-1 bg-transparent outline-none text-sm placeholder:text-muted-foreground"
             />

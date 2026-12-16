@@ -47,21 +47,21 @@ export const SYSTEM_ROLE_PRESETS: SystemRolePreset[] = [
   {
     value: "receptionist",
     labelEn: "Receptionist",
-    labelAr: "موظف استقبال",
+    labelAr: "ساكن استقبال",
     badgeClass:
       "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300 border-emerald-300",
   },
   {
     value: "maintenance_staff",
     labelEn: "Maintenance Staff",
-    labelAr: "موظف صيانة فنية",
+    labelAr: "ساكن صيانة فنية",
     badgeClass:
       "bg-orange-100 text-orange-800 dark:bg-orange-900/40 dark:text-orange-300 border-orange-300",
   },
   {
     value: "housekeeping_staff",
     labelEn: "Housekeeping Staff",
-    labelAr: "موظف خدمات ونظافة",
+    labelAr: "ساكن خدمات ونظافة",
     badgeClass:
       "bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300 border-sky-300",
   },
@@ -82,7 +82,7 @@ export const SYSTEM_ROLE_PRESETS: SystemRolePreset[] = [
   {
     value: "security_staff",
     labelEn: "Security Staff",
-    labelAr: "موظف أمن",
+    labelAr: "ساكن أمن",
     badgeClass:
       "bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 border-amber-300",
   },

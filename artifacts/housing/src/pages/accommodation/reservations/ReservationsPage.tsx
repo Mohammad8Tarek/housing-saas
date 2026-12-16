@@ -637,7 +637,7 @@ export default function ReservationsPage() {
             msg = ar ? "هذا السرير مشغول بالفعل." : "Bed is taken.";
           else if (b?.code === "PROFILE_ALREADY_ASSIGNED")
             msg = ar
-              ? "الموظف مسكّن بالفعل في غرفة أخرى."
+              ? "الساكن مسكّن بالفعل في غرفة أخرى."
               : "Already assigned.";
           else if (b?.code === "ROOM_FULL")
             msg = ar ? "الغرفة ممتلئة بالكامل." : "Room is full.";
@@ -839,8 +839,8 @@ export default function ReservationsPage() {
     ) {
       toast.error(
         ar
-          ? `الموظف (${selectedProfile.firstName} ${selectedProfile.lastName}) مقيم بالفعل بالسكن في غرفة #${selectedProfile.accommodationRoom}. لا يمكن تسكينه مرتين؛ استخدم خيار (نقل الغرفة) لنقله.`
-          : `Employee is already residing in Room #${selectedProfile.accommodationRoom}. Use Room Move instead.`,
+          ? `الساكن (${selectedProfile.firstName} ${selectedProfile.lastName}) مقيم بالفعل بالسكن في غرفة #${selectedProfile.accommodationRoom}. لا يمكن تسكينه مرتين؛ استخدم خيار (نقل الغرفة) لنقله.`
+          : `Resident is already residing in Room #${selectedProfile.accommodationRoom}. Use Room Move instead.`,
       );
       return;
     }

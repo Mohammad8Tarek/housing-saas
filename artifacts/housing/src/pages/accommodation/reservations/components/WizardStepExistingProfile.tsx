@@ -218,7 +218,7 @@ export function WizardStepExistingProfile({
                 variant="outline"
                 className="ml-auto rtl:ml-0 rtl:mr-auto bg-blue-50 text-blue-700 text-xs font-semibold"
               >
-                {ar ? "موظف داخلي" : "Internal Employee"}
+                {ar ? "ساكن داخلي" : "Internal Resident"}
               </Badge>
             )}
           </div>
@@ -228,12 +228,12 @@ export function WizardStepExistingProfile({
               <div>
                 <p className="font-bold">
                   {ar
-                    ? `تنبيه: هذا الموظف مقيم بالفعل بالسكن في غرفة رقم #${selectedProfile.accommodationRoom} ${selectedProfile.accommodationBuilding ? `(${selectedProfile.accommodationBuilding})` : ""}`
-                    : `Warning: This employee is already residing in Room #${selectedProfile.accommodationRoom}`}
+                    ? `تنبيه: هذا الساكن مقيم بالفعل بالسكن في غرفة رقم #${selectedProfile.accommodationRoom} ${selectedProfile.accommodationBuilding ? `(${selectedProfile.accommodationBuilding})` : ""}`
+                    : `Warning: This resident is already residing in Room #${selectedProfile.accommodationRoom}`}
                 </p>
                 <p className="mt-1 text-red-700 dark:text-red-400">
                   {ar
-                    ? "لا يمكن تسكينه مرتين في نفس الفندق. لنقل الموظف لغرفة أخرى، يرجى استخدام خيار (نقل لغرفة أخرى) من صفحة المقيمين بالسكن."
+                    ? "لا يمكن تسكينه مرتين في نفس الفندق. لنقل الساكن لغرفة أخرى، يرجى استخدام خيار (نقل لغرفة أخرى) من صفحة المقيمين بالسكن."
                     : "Cannot be double-assigned in same hotel. Use 'Room Move' from In-House page instead."}
                 </p>
               </div>
@@ -251,8 +251,8 @@ export function WizardStepExistingProfile({
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-bold text-xs text-foreground">
                       {ar
-                        ? "تسكين موظف من فندق آخر (Cross-Property Transfer)"
-                        : "Cross-Property Employee Assignment"}
+                        ? "تسكين ساكن من فندق آخر (Cross-Property Transfer)"
+                        : "Cross-Property Resident Assignment"}
                     </span>
                     <Badge
                       variant="outline"
@@ -267,7 +267,7 @@ export function WizardStepExistingProfile({
                   </div>
                   <p className="text-[11px] text-muted-foreground mt-0.5 leading-relaxed">
                     {ar
-                      ? `الموظف مسجل حالياً في (${selectedProfile.propertyName}). سيتم مزامنة بياناته ونقله إلى هذا الفندق فور إتمام التسكين.`
+                      ? `الساكن مسجل حالياً في (${selectedProfile.propertyName}). سيتم مزامنة بياناته ونقله إلى هذا الفندق فور إتمام التسكين.`
                       : `Resident belongs to (${selectedProfile.propertyName}). Data will be synchronized upon assignment.`}
                   </p>
                 </div>
@@ -280,7 +280,7 @@ export function WizardStepExistingProfile({
                   <div>
                     <p className="font-bold text-[11px]">
                       {ar
-                        ? `تنبيه: الموظف مقيم حالياً في ${selectedProfile.propertyName} - غرفة رقم ${selectedProfile.accommodationRoom}!`
+                        ? `تنبيه: الساكن مقيم حالياً في ${selectedProfile.propertyName} - غرفة رقم ${selectedProfile.accommodationRoom}!`
                         : `Notice: Resident is housed in ${selectedProfile.propertyName} - Room ${selectedProfile.accommodationRoom}!`}
                     </p>
                     <p className="text-[10.5px] text-muted-foreground dark:text-amber-200/90 leading-relaxed mt-0.5">
@@ -296,7 +296,7 @@ export function WizardStepExistingProfile({
               <div className="space-y-1.5 pt-0.5">
                 <label className="text-xs font-bold text-foreground block">
                   {ar
-                    ? `سؤال: ماذا تريد أن تفعل بملف الموظف في الفندق القديم (${selectedProfile.propertyName})؟`
+                    ? `سؤال: ماذا تريد أن تفعل بملف الساكن في الفندق القديم (${selectedProfile.propertyName})؟`
                     : `What should happen to the profile in (${selectedProfile.propertyName})?`}
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">

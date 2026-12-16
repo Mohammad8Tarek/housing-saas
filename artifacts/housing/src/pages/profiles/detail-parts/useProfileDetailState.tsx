@@ -127,7 +127,7 @@ export function useProfileDetailState() {
       if (!res.ok) throw new Error();
       toast.success(
         ar
-          ? "تم تسجيل خروج الموظف في إجازة بنجاح"
+          ? "تم تسجيل خروج الساكن في إجازة بنجاح"
           : "Vacation recorded successfully",
       );
       setVacationModalOpen(false);
@@ -169,7 +169,7 @@ export function useProfileDetailState() {
       if (!res.ok) throw new Error();
       toast.success(
         ar
-          ? "تم تسجيل عودة الموظف من الإجازة بنجاح (مقيم بالسكن)"
+          ? "تم تسجيل عودة الساكن من الإجازة بنجاح (مقيم بالسكن)"
           : "Returned from vacation",
       );
       queryClient.invalidateQueries({
@@ -657,7 +657,7 @@ export function buildProfileDetailView(
 
   const resetPortalPassword = async () => {
     if (!portalProfileId || !portalPropertyId) {
-      toast.error(ar ? "بيانات الموظف مفقودة" : "Profile data missing");
+      toast.error(ar ? "بيانات الساكن مفقودة" : "Profile data missing");
       return;
     }
     try {
@@ -693,7 +693,7 @@ export function buildProfileDetailView(
 
   const setPortalPassword = async () => {
     if (!portalProfileId || !portalPropertyId) {
-      toast.error(ar ? "بيانات الموظف مفقودة" : "Profile data missing");
+      toast.error(ar ? "بيانات الساكن مفقودة" : "Profile data missing");
       return;
     }
     if (pwForm.password.length < 6) {
@@ -734,7 +734,7 @@ export function buildProfileDetailView(
 
   const togglePortalAccess = async (isActive: boolean) => {
     if (!portalProfileId || !portalPropertyId) {
-      toast.error(ar ? "بيانات الموظف مفقودة" : "Profile data missing");
+      toast.error(ar ? "بيانات الساكن مفقودة" : "Profile data missing");
       return;
     }
     try {

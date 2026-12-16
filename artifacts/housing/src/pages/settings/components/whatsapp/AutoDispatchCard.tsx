@@ -50,8 +50,8 @@ export function renderAutoDispatchCard(s: WhatsAppSettingsSectionState) {
             </div>
             <div className="text-xs text-muted-foreground">
               {ar
-                ? "بمجرد حفظ التسكين لأي موظف يملك رقم هاتف، يصله فوراً إشعار الغرفة والسرير في الخلفية"
-                : "Dispatches room and bed details directly to employee's WhatsApp right after assignment"}
+                ? "بمجرد حفظ التسكين لأي ساكن يملك رقم هاتف، يصله فوراً إشعار الغرفة والسرير في الخلفية"
+                : "Dispatches room and bed details directly to resident's WhatsApp right after assignment"}
             </div>
           </div>
           <Switch

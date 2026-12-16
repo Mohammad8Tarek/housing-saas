@@ -16,7 +16,7 @@ export function renderMostActiveProfiles(
     reportData.mostActive &&
     reportData.mostActive.length > 0 && (
       <CollapsibleSection
-        title={ar ? "الموظفون الأكثر نشاطاً" : "Most Active Profiles"}
+        title={ar ? "السكان الأكثر نشاطاً" : "Most Active Profiles"}
         icon={<Users className="w-4 h-4" />}
         expanded={expandedSections.mostActive !== false}
         onToggle={() => toggleSection("mostActive")}

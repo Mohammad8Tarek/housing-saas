@@ -229,7 +229,7 @@ export default function InHouse() {
     if (!whatsAppPhone.trim()) {
       toast.error(
         ar
-          ? "يرجى إدخال رقم هاتف الواتساب للموظف"
+          ? "يرجى إدخال رقم هاتف الواتساب للساكن"
           : "Please enter a valid WhatsApp phone number",
       );
       return;
@@ -696,7 +696,7 @@ export default function InHouse() {
         toast.success(
           isCross
             ? ar
-              ? "تم نقل الموظف بنجاح إلى الفندق والغرفة الجديدة"
+              ? "تم نقل الساكن بنجاح إلى الفندق والغرفة الجديدة"
               : "Resident successfully transferred to the new hotel & room"
             : ar
               ? "تم نقل الغرفة بنجاح"
@@ -1229,7 +1229,7 @@ export default function InHouse() {
         onOpenChange={(open) =>
           setTransferPolicyModal((prev) => ({ ...prev, open }))
         }
-        titleAr="اعتماد استثناء لنقل الموظف لغرفة تخالف السياسات"
+        titleAr="اعتماد استثناء لنقل الساكن لغرفة تخالف السياسات"
         titleEn="Approve Policy Exception for Room Move"
         violations={transferPolicyModal.violations}
         isLoading={transferMutation.isPending}

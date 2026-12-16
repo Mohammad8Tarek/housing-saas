@@ -554,7 +554,7 @@ export function EmailSettingsSection({
               />
               <p className="text-[11px] text-muted-foreground">
                 {ar
-                  ? "الاسم الذي يظهر للموظف عند استلام الإيميل"
+                  ? "الاسم الذي يظهر للساكن عند استلام الإيميل"
                   : "The display name and sender email shown in recipient inbox"}
               </p>
             </div>

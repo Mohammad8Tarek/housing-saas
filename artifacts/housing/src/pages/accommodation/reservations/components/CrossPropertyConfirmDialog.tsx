@@ -48,7 +48,7 @@ export function CrossPropertyConfirmDialog({
             <ArrowRightLeft className="w-5 h-5 text-amber-600" />
             <span>
               {ar
-                ? "تأكيد نقل وتسكين موظف من فندق آخر"
+                ? "تأكيد نقل وتسكين ساكن من فندق آخر"
                 : "Confirm Cross-Property Assignment"}
             </span>
           </DialogTitle>
@@ -56,7 +56,7 @@ export function CrossPropertyConfirmDialog({
 
         {selectedProfile && (
           <div className="space-y-4 pt-1">
-            {/* ملخص الموظف والفرعين */}
+            {/* ملخص الساكن والفرعين */}
             <div className="p-3.5 rounded-xl border bg-muted/30 space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-sm font-bold text-foreground">
@@ -70,7 +70,7 @@ export function CrossPropertyConfirmDialog({
                 <span className="font-medium text-foreground">
                   {selectedProfile.jobTitle ||
                     selectedProfile.department ||
-                    (ar ? "موظف" : "Employee")}
+                    (ar ? "ساكن" : "Resident")}
                 </span>
                 <span>•</span>
                 <span>
@@ -94,7 +94,7 @@ export function CrossPropertyConfirmDialog({
                 <div className="text-xs space-y-0.5">
                   <p className="font-bold">
                     {ar
-                      ? `تنبيه: الموظف مقيم حالياً في ${selectedProfile.propertyName} - غرفة رقم ${selectedProfile.accommodationRoom}!`
+                      ? `تنبيه: الساكن مقيم حالياً في ${selectedProfile.propertyName} - غرفة رقم ${selectedProfile.accommodationRoom}!`
                       : `Notice: Resident is currently housed in ${selectedProfile.propertyName} - Room ${selectedProfile.accommodationRoom}!`}
                   </p>
                   <p className="text-muted-foreground dark:text-amber-200/90 leading-relaxed">
@@ -106,11 +106,11 @@ export function CrossPropertyConfirmDialog({
               </div>
             )}
 
-            {/* السؤال الصريح: ماذا تريد أن تفعل بملف الموظف في الفندق القديم؟ */}
+            {/* السؤال الصريح: ماذا تريد أن تفعل بملف الساكن في الفندق القديم؟ */}
             <div className="space-y-2 pt-1">
               <label className="text-sm font-bold text-foreground block">
                 {ar
-                  ? `سؤال: ماذا تريد أن تفعل بملف الموظف في الفندق القديم (${selectedProfile.propertyName})؟`
+                  ? `سؤال: ماذا تريد أن تفعل بملف الساكن في الفندق القديم (${selectedProfile.propertyName})؟`
                   : `What should happen to the profile in (${selectedProfile.propertyName})?`}
               </label>
 
@@ -155,8 +155,8 @@ export function CrossPropertyConfirmDialog({
                   </div>
                   <p className="text-[11px] text-muted-foreground mt-1.5 ms-6 leading-relaxed">
                     {ar
-                      ? "يتم نقل الموظف لهذا الفندق وأرشفة ملفه القديم لعدم تكرار اسمه في القوائم النشطة، مع بقاء كل سجلات الإقامة وسجل الغرف القديمة 100% دون مساس."
-                      : "Permanently move employee, archiving old profile while fully preserving past room stay logs."}
+                      ? "يتم نقل الساكن لهذا الفندق وأرشفة ملفه القديم لعدم تكرار اسمه في القوائم النشطة، مع بقاء كل سجلات الإقامة وسجل الغرف القديمة 100% دون مساس."
+                      : "Permanently move resident, archiving old profile while fully preserving past room stay logs."}
                   </p>
                 </button>
 
@@ -200,7 +200,7 @@ export function CrossPropertyConfirmDialog({
                   </div>
                   <p className="text-[11px] text-muted-foreground mt-1.5 ms-6 leading-relaxed">
                     {ar
-                      ? "تسكين الموظف هنا مع إبقاء ملفه الشخصي متاحاً ونشطاً في الفندق القديم أيضاً (مناسب للانتداب أو العمل المشترك بالفرعين)."
+                      ? "تسكين الساكن هنا مع إبقاء ملفه الشخصي متاحاً ونشطاً في الفندق القديم أيضاً (مناسب للانتداب أو العمل المشترك بالفرعين)."
                       : "Assign resident here while keeping profile active in the source property (for Task Force / dual work)."}
                   </p>
                 </button>

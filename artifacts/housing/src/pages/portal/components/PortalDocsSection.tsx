@@ -16,7 +16,7 @@ export function PortalDocsSection() {
         </h3>
         <p className="text-xs text-muted-foreground mt-1">
           {ar
-            ? "إدارة المستندات التي تظهر للموظفين في البوابة"
+            ? "إدارة المستندات التي تظهر للسكان في البوابة"
             : "Manage documents visible to profiles in the portal"}
         </p>
       </div>

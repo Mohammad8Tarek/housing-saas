@@ -69,7 +69,7 @@ export function InHouseTable({
             </TableHead>
             {isIHVisible("profile") && (
               <TableHead className="font-semibold text-xs text-muted-foreground uppercase tracking-wider min-w-[200px]">
-                {ar ? "الموظف" : "Resident"}
+                {ar ? "الساكن" : "Resident"}
               </TableHead>
             )}
             {isIHVisible("building") && (

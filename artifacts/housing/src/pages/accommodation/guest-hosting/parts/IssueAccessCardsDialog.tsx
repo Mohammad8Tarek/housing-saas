@@ -57,7 +57,7 @@ export function renderIssueAccessCardsDialog(s: GuestHostingState) {
             <div className="mb-4">
               <Label className="text-xs mb-1 block">
                 {ar
-                  ? "اختر الغرفة المخصصة (غرفة الموظف)"
+                  ? "اختر الغرفة المخصصة (غرفة الساكن)"
                   : "Select assigned room (Profile's Room)"}
               </Label>
               <Select
