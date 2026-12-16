@@ -21,6 +21,7 @@ import {
   withTenant,
   sportActivitiesTable,
   sportEnrollmentsTable,
+  sportSessionsTable,
   membersTable,
 } from "@workspace/db";
 import { and, eq, sql, type SQL } from "drizzle-orm";
@@ -40,6 +41,7 @@ import {
 import { validate } from "../../middlewares/validate.js";
 import {
   SportActivitiesImportBody,
+  SportSessionsImportBody,
   SportsEnrollmentsExportQuery,
   SportsListQuery,
 } from "../../validation/schemas.js";
@@ -728,6 +730,449 @@ router.post(
           action: `Imported sports activities: ${result.toCreate} created, ${result.toUpdate} updated`,
           module: "sports",
           entityType: "sport_activity",
+          entityId: undefined,
+        });
+      }
+
+      res.json({
+        success: true,
+        data: {
+          dryRun,
+          total: result.total,
+          toCreate: result.toCreate,
+          toUpdate: result.toUpdate,
+          issues: result.issues,
+        },
+      });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+// ─── Weekly sessions ──────────────────────────────────────────────────────
+
+type SessionRow = {
+  activityCode: string;
+  day: string;
+  startTime: string;
+  endTime: string;
+  venue: string;
+  coachName: string;
+  capacity: string;
+  isActive: string;
+};
+
+const SESSION_COLUMNS: CsvColumn<SessionRow>[] = [
+  {
+    key: "activityCode",
+    headerAr: "كود النشاط",
+    headerEn: "Activity code",
+    value: (r) => r.activityCode,
+  },
+  { key: "day", headerAr: "اليوم", headerEn: "Day", value: (r) => r.day },
+  {
+    key: "startTime",
+    headerAr: "من",
+    headerEn: "From",
+    value: (r) => r.startTime,
+  },
+  {
+    key: "endTime",
+    headerAr: "إلى",
+    headerEn: "To",
+    value: (r) => r.endTime,
+  },
+  {
+    key: "venue",
+    headerAr: "المكان",
+    headerEn: "Venue",
+    value: (r) => r.venue,
+  },
+  {
+    key: "coachName",
+    headerAr: "المدرب",
+    headerEn: "Coach",
+    value: (r) => r.coachName,
+  },
+  {
+    key: "capacity",
+    headerAr: "السعة",
+    headerEn: "Capacity",
+    value: (r) => r.capacity,
+  },
+  {
+    key: "isActive",
+    headerAr: "الحالة",
+    headerEn: "Status",
+    value: (r) => r.isActive,
+  },
+];
+
+const DAYS = [
+  "الأحد",
+  "الاثنين",
+  "الثلاثاء",
+  "الأربعاء",
+  "الخميس",
+  "الجمعة",
+  "السبت",
+];
+
+const DAY_BY_AR: Record<string, number> = {
+  الأحد: 0,
+  الاثنين: 1,
+  الثلاثاء: 2,
+  الأربعاء: 3,
+  الخميس: 4,
+  الجمعة: 5,
+  السبت: 6,
+};
+
+const sessionClock = (value: string): boolean =>
+  value === "" || /^([01]\d|2[0-3]):[0-5]\d$/.test(value);
+
+const sessionCapacity = (value: string): number | null => {
+  const text = value.replace(/,/g, "").trim();
+  if (!text) return 0;
+  const n = Number(text);
+  return Number.isInteger(n) && n >= 0 ? n : null;
+};
+
+router.get(
+  "/sessions/export.csv",
+  requirePermission("sports", "export"),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+
+      const activityCode = req.query.activityCode
+        ? String(req.query.activityCode)
+        : "";
+
+      const rows = await withTenant(propertyId, async (tenantDb) => {
+        const query = tenantDb
+          .select({
+            activityCode: sportActivitiesTable.code,
+            dayOfWeek: sportSessionsTable.dayOfWeek,
+            startTime: sportSessionsTable.startTime,
+            endTime: sportSessionsTable.endTime,
+            venue: sportSessionsTable.venue,
+            coachName: sportSessionsTable.coachName,
+            capacity: sportSessionsTable.capacity,
+            isActive: sportSessionsTable.isActive,
+          })
+          .from(sportSessionsTable)
+          .innerJoin(
+            sportActivitiesTable,
+            eq(sportSessionsTable.activityId, sportActivitiesTable.id),
+          )
+          .orderBy(
+            sportActivitiesTable.code,
+            sportSessionsTable.dayOfWeek,
+            sportSessionsTable.startTime,
+          );
+
+        return activityCode
+          ? query.where(eq(sportActivitiesTable.code, activityCode))
+          : query;
+      });
+
+      const body = toCsv(
+        rows.map((r) => ({
+          activityCode: r.activityCode,
+          day: DAYS[r.dayOfWeek] ?? String(r.dayOfWeek),
+          startTime: r.startTime,
+          endTime: r.endTime,
+          venue: r.venue,
+          coachName: r.coachName,
+          capacity: String(r.capacity),
+          isActive: r.isActive ? "نشط" : "موقوف",
+        })),
+        SESSION_COLUMNS,
+      );
+
+      res
+        .type("text/csv; charset=utf-8")
+        .attachment(
+          `sport-sessions-${new Date().toISOString().slice(0, 10)}.csv`,
+        )
+        .send(body);
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+router.get(
+  "/sessions/template.csv",
+  requirePermission("sports", "view"),
+  (_req: Request, res: Response): void => {
+    const body = csvTemplate(SESSION_COLUMNS, {
+      activityCode: "AQUA",
+      day: "الاثنين",
+      startTime: "18:00",
+      endTime: "19:00",
+      venue: "المسبح الرئيسي",
+      coachName: "مدرب الاختبار",
+      capacity: "15",
+      isActive: "نشط",
+    });
+    res
+      .type("text/csv; charset=utf-8")
+      .attachment("sport-sessions-template.csv")
+      .send(body);
+  },
+);
+
+router.post(
+  "/sessions/import",
+  requirePermission("sports", "create"),
+  validate({ body: SportSessionsImportBody }),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+
+      const body = req.body as { csv?: string; dryRun?: boolean };
+      if (!body.csv || typeof body.csv !== "string") {
+        res.status(400).json({ success: false, message: "csv is required" });
+        return;
+      }
+      const dryRun = body.dryRun !== false;
+
+      const parsed = parseCsv(body.csv);
+      const missing = missingColumns(parsed.headers, [
+        { key: "activityCode", headerAr: "كود النشاط" },
+        { key: "day", headerAr: "اليوم" },
+        { key: "startTime", headerAr: "من" },
+      ]);
+      if (missing.length > 0) {
+        res.status(400).json({
+          success: false,
+          message: "missing columns",
+          data: {
+            missingColumns: missing,
+            issues: [
+              issue(
+                1,
+                missing.join(", "),
+                "The file is missing required columns.",
+                "الملف ناقص أعمدة مطلوبة.",
+              ),
+            ],
+          },
+        });
+        return;
+      }
+
+      const actor = actorOf(req);
+
+      const result = await withTenant(propertyId, async (tenantDb) => {
+        const activities = await tenantDb
+          .select({
+            id: sportActivitiesTable.id,
+            code: sportActivitiesTable.code,
+          })
+          .from(sportActivitiesTable);
+        const activityIdByCode = new Map(activities.map((a) => [a.code, a.id]));
+
+        const existing = await tenantDb
+          .select({
+            id: sportSessionsTable.id,
+            activityId: sportSessionsTable.activityId,
+            dayOfWeek: sportSessionsTable.dayOfWeek,
+            startTime: sportSessionsTable.startTime,
+          })
+          .from(sportSessionsTable);
+        const idBySlot = new Map(
+          existing.map((s) => [
+            `${s.activityId}|${s.dayOfWeek}|${s.startTime}`,
+            s.id,
+          ]),
+        );
+
+        const issues: ImportIssue[] = [];
+        const accepted: {
+          line: number;
+          row: SessionRow;
+          activityId: number;
+          id?: number;
+        }[] = [];
+        const seen = new Set<string>();
+
+        for (const { line, values } of parsed.rows) {
+          const row: SessionRow = {
+            activityCode: (values["كود النشاط"] ?? "").trim(),
+            day: (values["اليوم"] ?? "").trim(),
+            startTime: (values["من"] ?? "").trim(),
+            endTime: (values["إلى"] ?? "").trim(),
+            venue: (values["المكان"] ?? "").trim(),
+            coachName: (values["المدرب"] ?? "").trim(),
+            capacity: (values["السعة"] ?? "").trim(),
+            isActive: (values["الحالة"] ?? "").trim(),
+          };
+
+          let rowOk = true;
+          const activityId = activityIdByCode.get(row.activityCode);
+          if (!row.activityCode) {
+            issues.push(
+              issue(
+                line,
+                "كود النشاط",
+                "The activity code is required.",
+                "كود النشاط مطلوب.",
+              ),
+            );
+            rowOk = false;
+          } else if (!activityId) {
+            issues.push(
+              issue(
+                line,
+                "كود النشاط",
+                `No activity with code "${row.activityCode}".`,
+                `لا يوجد نشاط بهذا الكود: ${row.activityCode}.`,
+              ),
+            );
+            rowOk = false;
+          }
+
+          if (DAY_BY_AR[row.day] === undefined) {
+            issues.push(
+              issue(
+                line,
+                "اليوم",
+                `Unknown day "${row.day}". Use one of: ${DAYS.join(", ")}.`,
+                `يوم غير معروف: ${row.day}. استخدم: ${DAYS.join("، ")}.`,
+              ),
+            );
+            rowOk = false;
+          }
+
+          if (!sessionClock(row.startTime) || !row.startTime) {
+            issues.push(
+              issue(
+                line,
+                "من",
+                "The start time must be HH:MM.",
+                "وقت البداية لازم يكون HH:MM.",
+              ),
+            );
+            rowOk = false;
+          }
+
+          if (!sessionClock(row.endTime)) {
+            issues.push(
+              issue(
+                line,
+                "إلى",
+                "The end time must be HH:MM or empty.",
+                "وقت النهاية لازم يكون HH:MM أو فارغًا.",
+              ),
+            );
+            rowOk = false;
+          }
+
+          if (sessionCapacity(row.capacity) === null) {
+            issues.push(
+              issue(
+                line,
+                "السعة",
+                "The capacity must be a whole number.",
+                "السعة لازم تكون رقمًا صحيحًا.",
+              ),
+            );
+            rowOk = false;
+          }
+
+          if (
+            row.isActive &&
+            row.isActive !== "نشط" &&
+            row.isActive !== "موقوف"
+          ) {
+            issues.push(
+              issue(
+                line,
+                "الحالة",
+                `Unknown status "${row.isActive}". Use نشط or موقوف.`,
+                `حالة غير معروفة: ${row.isActive}. استخدم نشط أو موقوف.`,
+              ),
+            );
+            rowOk = false;
+          }
+
+          if (activityId && DAY_BY_AR[row.day] !== undefined) {
+            const key = `${activityId}|${DAY_BY_AR[row.day]}|${row.startTime}`;
+            if (seen.has(key)) {
+              issues.push(
+                issue(
+                  line,
+                  "من",
+                  "This activity already has a session at that day and time in the file.",
+                  "هذا النشاط مكرر في نفس اليوم والوقت داخل الملف.",
+                ),
+              );
+              rowOk = false;
+            }
+            if (rowOk) seen.add(key);
+          }
+
+          if (rowOk && activityId) {
+            accepted.push({
+              line,
+              row,
+              activityId,
+              id: idBySlot.get(
+                `${activityId}|${DAY_BY_AR[row.day]}|${row.startTime}`,
+              ),
+            });
+          }
+        }
+
+        const toCreate = accepted.filter((a) => a.id === undefined);
+        const toUpdate = accepted.filter((a) => a.id !== undefined);
+
+        if (!dryRun) {
+          for (const item of accepted) {
+            const values = {
+              activityId: item.activityId,
+              dayOfWeek: DAY_BY_AR[item.row.day] ?? 0,
+              startTime: item.row.startTime,
+              endTime: item.row.endTime,
+              venue: item.row.venue,
+              coachName: item.row.coachName,
+              capacity: sessionCapacity(item.row.capacity) ?? 0,
+              isActive: item.row.isActive === "موقوف" ? false : true,
+            };
+            if (item.id) {
+              await tenantDb
+                .update(sportSessionsTable)
+                .set(values)
+                .where(eq(sportSessionsTable.id, item.id));
+            } else {
+              await tenantDb.insert(sportSessionsTable).values(values);
+            }
+          }
+        }
+
+        return {
+          total: parsed.rows.length,
+          toCreate: toCreate.length,
+          toUpdate: toUpdate.length,
+          issues,
+        };
+      });
+
+      if (!dryRun && result.toCreate + result.toUpdate > 0) {
+        await logActivity({
+          req,
+          propertyId,
+          username: actor.name,
+          userId: actor.userId,
+          action: `Imported sport sessions: ${result.toCreate} created, ${result.toUpdate} updated`,
+          module: "sports",
+          entityType: "sport_session",
           entityId: undefined,
         });
       }

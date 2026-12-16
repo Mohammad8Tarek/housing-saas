@@ -1951,4 +1951,6 @@ export const SaveSportAttendanceBody = z
 
 export const SportActivitiesImportBody = erpCsvImportBody;
 
+export const SportSessionsImportBody = erpCsvImportBody;
+
 export const StoreItemsImportBody = erpCsvImportBody;
