@@ -69,8 +69,8 @@ type EmployeeRow = {
 const COLUMNS: CsvColumn<EmployeeRow>[] = [
   {
     key: "code",
-    headerAr: "كود الموظف",
-    headerEn: "Employee code",
+    headerAr: "كود المشترك",
+    headerEn: "Member code",
     value: (r) => r.code,
   },
   {
@@ -279,7 +279,7 @@ router.get(
       fullNameEn: "Mohamed Ahmed",
       nationalId: "29001011234567",
       phone: "01000000000",
-      email: "employee@example.com",
+      email: "member@example.com",
       departmentNameAr: "التدبير المنزلي",
       jobTitleAr: "عامل نظافة",
       employmentType: "دوام كامل",
@@ -292,7 +292,7 @@ router.get(
     });
     res
       .type("text/csv; charset=utf-8")
-      .attachment("employees-template.csv")
+      .attachment("members-template.csv")
       .send(body);
   },
 );
@@ -316,7 +316,7 @@ router.post(
 
       const parsed = parseCsv(body.csv);
       const missing = missingColumns(parsed.headers, [
-        { key: "code", headerAr: "كود الموظف" },
+        { key: "code", headerAr: "كود المشترك" },
         { key: "fullNameAr", headerAr: "الاسم بالعربية" },
         { key: "hireDate", headerAr: "تاريخ التعيين" },
       ]);
@@ -361,7 +361,7 @@ router.post(
 
         for (const { line, values } of parsed.rows) {
           const row: EmployeeRow = {
-            code: (values["كود الموظف"] ?? "").trim(),
+            code: (values["كود المشترك"] ?? "").trim(),
             fullNameAr: (values["الاسم بالعربية"] ?? "").trim(),
             fullNameEn: (values["الاسم بالإنجليزية"] ?? "").trim(),
             nationalId: (values["الرقم القومي"] ?? "").trim(),
@@ -381,14 +381,14 @@ router.post(
           let rowOk = true;
           if (!row.code) {
             issues.push(
-              issue(line, "كود الموظف", "Code is required.", "الكود مطلوب."),
+              issue(line, "كود المشترك", "Code is required.", "الكود مطلوب."),
             );
             rowOk = false;
           } else if (seenCodes.has(row.code)) {
             issues.push(
               issue(
                 line,
-                "كود الموظف",
+                "كود المشترك",
                 "This code appears twice in the file.",
                 "الكود مكرر داخل الملف.",
               ),

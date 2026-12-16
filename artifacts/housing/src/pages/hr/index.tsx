@@ -1,5 +1,5 @@
 /**
- * HR · Employees.
+ * HR · Members.
  *
  * The staff register: who works here, which department they sit in, what they
  * are paid and whether they are active. A row opens the employee page, where the
@@ -124,7 +124,7 @@ export default function HrEmployeesPage() {
   });
 
   const employeesQuery = useQuery({
-    queryKey: ["hr", "employees", propertyId, search, status, departmentId],
+    queryKey: ["hr", "members", propertyId, search, status, departmentId],
     queryFn: () => {
       const params = new URLSearchParams();
       if (search.trim()) params.set("q", search.trim());
@@ -227,7 +227,7 @@ export default function HrEmployeesPage() {
   const kpis = useMemo(
     () => [
       {
-        label: ar ? "الموظفون النشطون" : "Active employees",
+        label: ar ? "المشتركون النشطون" : "Active members",
         value: summary?.employees.active ?? 0,
         icon: UserCheck,
       },
@@ -255,11 +255,11 @@ export default function HrEmployeesPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title={ar ? "الموارد البشرية" : "Human Resources"}
+        title={ar ? "المشتركون" : "Members"}
         subtitle={
           ar
-            ? "الإدارات والموظفون والعقود والإجازات والحضور والرواتب."
-            : "Departments, employees, contracts, leave, attendance and payroll."
+            ? "الإدارات والمشتركون والعقود والإجازات والحضور والرواتب."
+            : "Departments, members, contracts, leave, attendance and payroll."
         }
         actions={
           <div className="flex flex-wrap items-center gap-2">
@@ -282,7 +282,7 @@ export default function HrEmployeesPage() {
             {can("hr", "create") && (
               <Button size="sm" onClick={openCreate}>
                 <Plus className="me-2 h-4 w-4" />
-                {ar ? "موظف جديد" : "New employee"}
+                {ar ? "مشترك جديد" : "New member"}
               </Button>
             )}
           </div>
@@ -353,7 +353,7 @@ export default function HrEmployeesPage() {
               {ar ? "تحديث" : "Refresh"}
             </Button>
             <span className="ms-auto text-xs text-muted-foreground">
-              {ar ? `${total} موظف` : `${total} employees`}
+              {ar ? `${total} مشترك` : `${total} members`}
             </span>
           </>
         }
@@ -361,11 +361,11 @@ export default function HrEmployeesPage() {
         isEmpty={employees.length === 0}
         empty={
           <EmptyState
-            title={ar ? "لا يوجد موظفون بعد" : "No employees yet"}
+            title={ar ? "لا يوجد مشتركون بعد" : "No members yet"}
             description={
               ar
-                ? "أضف أول موظف أو ارفع ملف الموظفين."
-                : "Add the first employee, or import the staff sheet."
+                ? "أضف أول مشترك أو ارفع ملف المشتركين."
+                : "Add the first member, or import the members sheet."
             }
           />
         }
@@ -462,11 +462,11 @@ export default function HrEmployeesPage() {
             <DialogTitle>
               {editing
                 ? ar
-                  ? "تعديل موظف"
-                  : "Edit employee"
+                  ? "تعديل مشترك"
+                  : "Edit member"
                 : ar
-                  ? "موظف جديد"
-                  : "New employee"}
+                  ? "مشترك جديد"
+                  : "New member"}
             </DialogTitle>
             <DialogDescription>
               {ar
@@ -631,7 +631,7 @@ export default function HrEmployeesPage() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>
-              {ar ? "استيراد الموظفين" : "Import employees"}
+              {ar ? "استيراد المشتركين" : "Import members"}
             </DialogTitle>
             <DialogDescription>
               {ar

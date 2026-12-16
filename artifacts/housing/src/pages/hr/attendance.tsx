@@ -114,8 +114,8 @@ export default function HrAttendancePage() {
         title={ar ? "الحضور والانصراف" : "Attendance"}
         subtitle={
           ar
-            ? "سجّل حضور اليوم لكل الموظفين مرة واحدة."
-            : "Mark the whole staff for one day, then save once."
+            ? "سجّل حضور اليوم لكل المشتركين مرة واحدة."
+            : "Mark every member for one day, then save once."
         }
         actions={
           <div className="flex items-center gap-2">
@@ -144,11 +144,11 @@ export default function HrAttendancePage() {
         isEmpty={rows.length === 0}
         empty={
           <EmptyState
-            title={ar ? "لا يوجد موظفون نشطون" : "No active employees"}
+            title={ar ? "لا يوجد مشتركون نشطون" : "No active members"}
             description={
               ar
-                ? "أضف الموظفين أولاً ليظهروا في كشف الحضور."
-                : "Add employees first and they will appear here."
+                ? "أضف المشتركين أولاً ليظهروا في كشف الحضور."
+                : "Add members first and they will appear here."
             }
           />
         }

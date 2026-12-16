@@ -175,8 +175,8 @@ export default function HrEmployeePage() {
             ? "جارٍ التحميل…"
             : "Loading…"
           : ar
-            ? "الموظف غير موجود."
-            : "Employee not found."}
+            ? "المشترك غير موجود."
+            : "Member not found."}
       </div>
     );
   }
