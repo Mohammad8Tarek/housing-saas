@@ -32,6 +32,7 @@ import {
 } from "../../middlewares/permissions.js";
 import { logActivity } from "../../lib/activity-logger.js";
 import { actorOf } from "../procurement/shared.js";
+import { postToLedger } from "../../lib/ledger.js";
 
 const router: Router = Router();
 
@@ -512,7 +513,32 @@ router.post(
           })
           .returning();
 
-        return { row };
+        // An enrolment paid at the desk is sports revenue the hotel has earned;
+        // one enrolled on account posts nothing until the money arrives.
+        let ledger: { posted: boolean; reason?: string } | null = null;
+        if (Number(row.paidAmount) > 0) {
+          ledger = await postToLedger(tenantDb, {
+            entryDate: String(row.enrolledAt ?? today()),
+            descriptionAr: `اشتراك نشاط رياضي #${row.id}`,
+            descriptionEn: `Sports enrolment #${row.id}`,
+            sourceType: "membership",
+            sourceId: row.id,
+            lines: [
+              {
+                accountCode: "1010",
+                debit: row.paidAmount,
+                description: `Sports enrolment #${row.id}`,
+              },
+              {
+                accountCode: "4040",
+                credit: row.paidAmount,
+                description: `Sports enrolment #${row.id}`,
+              },
+            ],
+          });
+        }
+
+        return { row, ledger };
       });
 
       if ("error" in result) {
@@ -534,7 +560,9 @@ router.post(
         entityId: result.row.id,
       });
 
-      res.status(201).json({ success: true, data: result.row });
+      res
+        .status(201)
+        .json({ success: true, data: result.row, ledger: result.ledger });
     } catch (err) {
       next(err);
     }
