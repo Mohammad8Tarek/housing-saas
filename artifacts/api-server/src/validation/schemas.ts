@@ -1651,6 +1651,8 @@ export const CreateHrDocumentBody = z
 
 export const HrEmployeesImportBody = erpCsvImportBody;
 
+export const HrDepartmentsImportBody = erpCsvImportBody;
+
 // ─── memberships ───────────────────────────────────────────────────────────
 export const FamilyMemberParams = z.object({ id: zId, familyId: zId });
 
