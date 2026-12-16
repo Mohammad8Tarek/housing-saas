@@ -30,12 +30,14 @@ import {
   memberSubscriptionsTable,
   membershipTiersTable,
 } from "@workspace/db";
-import { and, count, desc, eq, sql } from "drizzle-orm";
+import { and, count, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
 import { getTenantId } from "../../lib/request-utils.js";
 import { requirePermission } from "../../middlewares/permissions.js";
 import { logActivity } from "../../lib/activity-logger.js";
 import { actorOf } from "../procurement/shared.js";
 import { postToLedger } from "../../lib/ledger.js";
+import { restaurantCheckPosting } from "../../lib/ledger-postings.js";
+import { checkTotals, isEmptyCheck } from "../../lib/restaurant-check.js";
 import dataRouter from "./data.js";
 import { validate } from "../../middlewares/validate.js";
 import { IdParams } from "../../validation/common.js";
@@ -116,23 +118,16 @@ async function recalcCheck(tenantDb: any, checkId: number) {
     discountPercent = Number(memberTier?.discountPercent ?? 0);
   }
 
-  const discountAmount = (subtotal * discountPercent) / 100;
-  const afterDiscount = subtotal - discountAmount;
-  const serviceCharge =
-    (afterDiscount * Number(outlet?.serviceChargePercent ?? 0)) / 100;
-  const taxAmount =
-    ((afterDiscount + serviceCharge) * Number(outlet?.taxPercent ?? 0)) / 100;
-  const total = afterDiscount + serviceCharge + taxAmount;
-
   const [updated] = await tenantDb
     .update(restaurantChecksTable)
-    .set({
-      subtotal: money(subtotal),
-      discountAmount: money(discountAmount),
-      serviceCharge: money(serviceCharge),
-      taxAmount: money(taxAmount),
-      total: money(total),
-    })
+    .set(
+      checkTotals({
+        subtotal,
+        discountPercent,
+        serviceChargePercent: Number(outlet?.serviceChargePercent ?? 0),
+        taxPercent: Number(outlet?.taxPercent ?? 0),
+      }),
+    )
     .where(eq(restaurantChecksTable.id, checkId))
     .returning();
 
@@ -565,15 +560,30 @@ router.get(
       if (!propertyId) return;
       const status = String(req.query.status ?? "open");
       const outletId = req.query.outletId ? Number(req.query.outletId) : null;
+      const search = String(req.query.search ?? "").trim();
+      const page = Math.max(1, Number(req.query.page) || 1);
+      const limit = Math.min(500, Math.max(1, Number(req.query.limit) || 200));
+      const offset = (page - 1) * limit;
 
-      const rows = await withTenant(propertyId, async (tenantDb) => {
-        const filters = [];
+      const { rows, total } = await withTenant(propertyId, async (tenantDb) => {
+        const filters: SQL[] = [];
         if (status !== "all")
           filters.push(eq(restaurantChecksTable.status, status));
         if (outletId)
           filters.push(eq(restaurantChecksTable.outletId, outletId));
+        if (search) {
+          const like = `%${search}%`;
+          filters.push(
+            or(
+              ilike(restaurantChecksTable.checkNumber, like),
+              ilike(restaurantChecksTable.waiterName, like),
+              ilike(restaurantChecksTable.roomLabel, like),
+            ) as SQL,
+          );
+        }
+        const where = filters.length ? and(...filters) : undefined;
 
-        return tenantDb
+        const items = await tenantDb
           .select({
             id: restaurantChecksTable.id,
             checkNumber: restaurantChecksTable.checkNumber,
@@ -616,12 +626,25 @@ router.get(
             membersTable,
             eq(membersTable.id, restaurantChecksTable.memberId),
           )
-          .where(filters.length ? and(...filters) : undefined)
-          .orderBy(desc(restaurantChecksTable.openedAt))
-          .limit(200);
+          .where(where)
+          .orderBy(
+            desc(restaurantChecksTable.openedAt),
+            desc(restaurantChecksTable.id),
+          )
+          .limit(limit)
+          .offset(offset);
+        const [counted] = await tenantDb
+          .select({ total: count() })
+          .from(restaurantChecksTable)
+          .where(where);
+        return { rows: items, total: Number(counted?.total ?? 0) };
       });
 
-      res.json({ success: true, data: rows });
+      res.json({
+        success: true,
+        data: rows,
+        pagination: { total, page, limit },
+      });
     } catch (err) {
       next(err);
     }
@@ -872,7 +895,7 @@ router.post(
         const recalculated = await recalcCheck(tenantDb, checkId);
         // A check with nothing on it is not a sale: settling it would move a
         // table to cleaning and post nothing, which reads as a lost bill.
-        if (!recalculated || Number(recalculated.total) <= 0) {
+        if (!recalculated || isEmptyCheck(recalculated)) {
           return { empty: true as const };
         }
 
@@ -894,53 +917,12 @@ router.post(
             .where(eq(restaurantTablesTable.id, check.tableId));
         }
 
-        // A settled check is money the hotel has earned: cash or a card lands
-        // in cash, a room charge becomes a guest receivable, and the revenue
-        // and its VAT are recognised in the same entry.
-        const debitCode =
-          method === "room_charge"
-            ? "1030"
-            : method === "member_account"
-              ? "1030"
-              : "1010";
-        const taxAmount = Number(row.taxAmount ?? 0);
-        const serviceCharge = Number(row.serviceCharge ?? 0);
-        const netRevenue = Math.max(0, Number(row.total ?? 0) - taxAmount);
-
-        const ledgerLines = [
-          {
-            accountCode: debitCode,
-            debit: row.total,
-            description: `Check ${row.checkNumber}`,
-          },
-          {
-            accountCode: "4020",
-            credit: netRevenue.toFixed(2),
-            description: `Check ${row.checkNumber} revenue`,
-          },
-        ];
-        if (taxAmount > 0) {
-          ledgerLines.push({
-            accountCode: "2020",
-            credit: taxAmount.toFixed(2),
-            description: `Check ${row.checkNumber} VAT`,
-          });
-        }
-        if (serviceCharge > 0) {
-          ledgerLines.push({
-            accountCode: "4020",
-            credit: serviceCharge.toFixed(2),
-            description: `Check ${row.checkNumber} service charge`,
-          });
-        }
-
-        const ledger = await postToLedger(tenantDb, {
-          descriptionAr: `فاتورة ${row.checkNumber ?? row.id}`,
-          descriptionEn: `Restaurant check ${row.checkNumber ?? row.id}`,
-          sourceType: "restaurant",
-          sourceId: row.id,
-          lines: ledgerLines,
-        });
+        // A settled check is money the hotel has earned: the accounts it
+        // touches are in restaurantCheckPosting.
+        const ledger = await postToLedger(
+          tenantDb,
+          restaurantCheckPosting(row, method),
+        );
 
         return { row, ledger };
       });

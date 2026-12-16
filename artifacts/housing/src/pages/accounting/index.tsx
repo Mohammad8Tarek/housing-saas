@@ -8,13 +8,19 @@
  * while typing, because an entry that does not balance cannot be posted.
  */
 import { useMemo, useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import {
   BadgeCheck,
   BookOpen,
   Plus,
   RotateCcw,
   Scale,
+  Search,
   TrendingUp,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -28,11 +34,14 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { EmptyState, TableShell } from "@/components/ui/data-table";
+import { DataPagination } from "@/components/DataPagination";
 import { PageHeader } from "@/components/ui/page-header";
 import { KpiCard } from "@/components/ui/kpi-card";
 import { StatusChip } from "@/components/ui/status-chip";
 import { useLanguage } from "@/context/LanguageContext";
 import { usePermission } from "@/hooks/use-permission";
+import { useDebounce } from "@/hooks/use-debounce";
+import { usePager } from "@/hooks/use-pager";
 import {
   ACCOUNT_TYPES,
   ENTRY_STATUS,
@@ -78,6 +87,12 @@ export default function AccountingEntriesPage() {
     "entries",
   );
   const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState("");
+  const debouncedSearch = useDebounce(search.trim(), 300);
+  const { page, setPage, pageSize, setPageSize } = usePager([
+    period,
+    debouncedSearch,
+  ]);
   const [entryDate, setEntryDate] = useState(
     new Date().toISOString().slice(0, 10),
   );
@@ -108,13 +123,26 @@ export default function AccountingEntriesPage() {
   });
 
   const entriesQuery = useQuery({
-    queryKey: ["accounting", "entries", propertyId, period],
+    queryKey: [
+      "accounting",
+      "entries",
+      propertyId,
+      period,
+      debouncedSearch,
+      page,
+      pageSize,
+    ],
     queryFn: () =>
-      apiGet<{ success: boolean; data: Entry[] }>(
-        `/api/accounting/entries?period=${period}`,
+      apiGet<{
+        success: boolean;
+        data: Entry[];
+        pagination?: { total: number };
+      }>(
+        `/api/accounting/entries?period=${period}&search=${encodeURIComponent(debouncedSearch)}&page=${page}&limit=${pageSize}`,
         propertyId,
       ),
     enabled: Boolean(propertyId),
+    placeholderData: keepPreviousData,
   });
 
   const trialQuery = useQuery({
@@ -231,6 +259,7 @@ export default function AccountingEntriesPage() {
   const accounts = accountsQuery.data?.data ?? [];
   const postable = accounts.filter((a) => a.isPostable);
   const entries = entriesQuery.data?.data ?? [];
+  const entriesTotal = entriesQuery.data?.pagination?.total ?? entries.length;
 
   const difference = useMemo(() => {
     const debit = lines.reduce(
@@ -369,12 +398,47 @@ export default function AccountingEntriesPage() {
 
       {tab === "entries" && (
         <TableShell
+          toolbar={
+            <>
+              <div className="relative">
+                <Search className="pointer-events-none absolute start-2 top-2.5 h-4 w-4 text-muted-foreground" />
+                <Input
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder={
+                    ar
+                      ? "ابحث برقم القيد أو البيان"
+                      : "Search entry no. or description"
+                  }
+                  className="w-64 ps-8"
+                />
+              </div>
+              <span className="ms-auto text-xs text-muted-foreground">
+                {ar ? `${entriesTotal} قيد` : `${entriesTotal} entries`}
+              </span>
+            </>
+          }
           loading={entriesQuery.isLoading}
           isEmpty={entries.length === 0}
+          footer={
+            <DataPagination
+              total={entriesTotal}
+              pageSize={pageSize}
+              currentPage={page}
+              onPageChange={setPage}
+              onPageSizeChange={setPageSize}
+            />
+          }
           empty={
             <EmptyState
               title={
-                ar ? "لا توجد قيود في هذا الشهر" : "No entries in this month"
+                debouncedSearch
+                  ? ar
+                    ? "لا توجد قيود مطابقة"
+                    : "No matching entries"
+                  : ar
+                    ? "لا توجد قيود في هذا الشهر"
+                    : "No entries in this month"
               }
               description={
                 ar

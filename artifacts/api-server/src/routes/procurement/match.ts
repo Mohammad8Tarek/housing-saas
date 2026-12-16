@@ -26,34 +26,9 @@ import { eq, sql } from "drizzle-orm";
 import { getTenantId } from "../../lib/request-utils.js";
 import { requirePermission } from "../../middlewares/permissions.js";
 import { num } from "./shared.js";
+import { classifyMatch } from "../../lib/procurement-match.js";
 
 const router: Router = Router();
-
-/** A tolerance of one piastre: rounding must never raise a variance. */
-const TOLERANCE = 0.01;
-
-type MatchStatus =
-  | "matched"
-  | "awaiting_receipt"
-  | "awaiting_invoice"
-  | "variance"
-  | "over_invoiced"
-  | "over_received";
-
-function classify(
-  ordered: number,
-  received: number,
-  invoiced: number,
-): MatchStatus {
-  if (received + TOLERANCE < ordered && invoiced === 0) {
-    return "awaiting_receipt";
-  }
-  if (received > 0 && invoiced === 0) return "awaiting_invoice";
-  if (invoiced > received + TOLERANCE) return "over_invoiced";
-  if (received > ordered + TOLERANCE) return "over_received";
-  if (Math.abs(invoiced - received) > TOLERANCE) return "variance";
-  return "matched";
-}
 
 router.get(
   "/",
@@ -118,7 +93,7 @@ router.get(
           const invoice = invoicedByOrder.get(order.id);
           const invoiced = num(invoice?.invoiced);
           const paid = num(invoice?.paid);
-          const matchStatus = classify(ordered, received, invoiced);
+          const matchStatus = classifyMatch(ordered, received, invoiced);
 
           return {
             orderId: order.id,

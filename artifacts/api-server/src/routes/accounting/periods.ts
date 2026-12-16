@@ -28,6 +28,7 @@ import { getTenantId } from "../../lib/request-utils.js";
 import { requirePermission } from "../../middlewares/permissions.js";
 import { logActivity } from "../../lib/activity-logger.js";
 import { actorOf } from "../procurement/shared.js";
+import { vatReturnFrom } from "../../lib/vat-return.js";
 import { validate } from "../../middlewares/validate.js";
 import {
   AccountingPeriodQuery,
@@ -288,23 +289,7 @@ router.get(
           )
           .groupBy(glAccountsTable.code, glAccountsTable.nameAr);
 
-        const output = rows.find((row) => row.code === "2020");
-        const input = rows.find((row) => row.code === "1070");
-        const outputVat =
-          Math.round(((output?.credit ?? 0) - (output?.debit ?? 0)) * 100) /
-          100;
-        const inputVat =
-          Math.round(((input?.debit ?? 0) - (input?.credit ?? 0)) * 100) / 100;
-        const net = Math.round((outputVat - inputVat) * 100) / 100;
-
-        return {
-          period: period || "all",
-          outputVat,
-          inputVat,
-          net,
-          // positive net is owed to the tax authority, negative is reclaimable
-          due: net > 0,
-        };
+        return vatReturnFrom(rows, period);
       });
 
       res.json({ success: true, data });

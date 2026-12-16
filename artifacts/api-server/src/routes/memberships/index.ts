@@ -27,12 +27,23 @@ import {
   memberSubscriptionsTable,
   membershipCardsTable,
 } from "@workspace/db";
-import { and, count, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
+import {
+  and,
+  count,
+  desc,
+  eq,
+  ilike,
+  inArray,
+  or,
+  sql,
+  type SQL,
+} from "drizzle-orm";
 import { getTenantId } from "../../lib/request-utils.js";
 import { requirePermission } from "../../middlewares/permissions.js";
 import { logActivity } from "../../lib/activity-logger.js";
 import { actorOf } from "../procurement/shared.js";
 import { postToLedger } from "../../lib/ledger.js";
+import { membershipDuesPosting } from "../../lib/ledger-postings.js";
 import dataRouter from "./data.js";
 import { validate } from "../../middlewares/validate.js";
 import { IdParams } from "../../validation/common.js";
@@ -330,7 +341,9 @@ router.get(
 
       const search = String(req.query.search ?? "").trim();
       const status = String(req.query.status ?? "all");
-      const limit = Math.min(Number(req.query.limit ?? 200), 500);
+      const page = Math.max(1, Number(req.query.page) || 1);
+      const limit = Math.min(500, Math.max(1, Number(req.query.limit) || 200));
+      const offset = (page - 1) * limit;
 
       const filters: SQL[] = [];
       if (status !== "all") filters.push(eq(membersTable.status, status));
@@ -346,13 +359,21 @@ router.get(
         );
       }
 
-      const rows = await withTenant(propertyId, async (tenantDb) => {
+      const where = filters.length ? and(...filters) : undefined;
+      const { rows, total } = await withTenant(propertyId, async (tenantDb) => {
         const members = await tenantDb
           .select()
           .from(membersTable)
-          .where(filters.length ? and(...filters) : undefined)
-          .orderBy(desc(membersTable.createdAt))
-          .limit(limit);
+          .where(where)
+          .orderBy(desc(membersTable.createdAt), desc(membersTable.id))
+          .limit(limit)
+          .offset(offset);
+        const [counted] = await tenantDb
+          .select({ total: count() })
+          .from(membersTable)
+          .where(where);
+        if (members.length === 0)
+          return { rows: [], total: Number(counted?.total ?? 0) };
 
         // the newest subscription per member, so the list can show the tier and
         // the expiry without a second screen
@@ -373,22 +394,31 @@ router.get(
             membershipTiersTable,
             eq(membershipTiersTable.id, memberSubscriptionsTable.tierId),
           )
+          .where(
+            inArray(
+              memberSubscriptionsTable.memberId,
+              members.map((m) => m.id),
+            ),
+          )
           .orderBy(desc(memberSubscriptionsTable.startDate));
 
         const latest = new Map<number, (typeof subs)[number]>();
         for (const s of subs)
           if (!latest.has(s.memberId)) latest.set(s.memberId, s);
 
-        return members.map((m) => ({
-          ...m,
-          subscription: latest.get(m.id) ?? null,
-        }));
+        return {
+          rows: members.map((m) => ({
+            ...m,
+            subscription: latest.get(m.id) ?? null,
+          })),
+          total: Number(counted?.total ?? 0),
+        };
       });
 
       res.json({
         success: true,
         data: rows,
-        pagination: { total: rows.length },
+        pagination: { total, page, limit },
       });
     } catch (err) {
       next(err);
@@ -738,27 +768,8 @@ router.post(
           reason?: string;
           entryNo?: string;
         } | null = null;
-        if (Number(numbered.paidAmount) > 0) {
-          ledger = await postToLedger(tenantDb, {
-            entryDate: startDate,
-            descriptionAr: `اشتراك عضوية ${numbered.subscriptionNumber ?? numbered.id}`,
-            descriptionEn: `Membership subscription ${numbered.subscriptionNumber ?? numbered.id}`,
-            sourceType: "membership",
-            sourceId: numbered.id,
-            lines: [
-              {
-                accountCode: "1010",
-                debit: numbered.paidAmount,
-                description: `Membership ${numbered.subscriptionNumber ?? numbered.id}`,
-              },
-              {
-                accountCode: "4030",
-                credit: numbered.paidAmount,
-                description: `Membership ${numbered.subscriptionNumber ?? numbered.id}`,
-              },
-            ],
-          });
-        }
+        const dues = membershipDuesPosting(numbered, startDate);
+        if (dues) ledger = await postToLedger(tenantDb, dues);
 
         return { subscription: numbered, ledger };
       });

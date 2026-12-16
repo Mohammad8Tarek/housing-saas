@@ -38,6 +38,11 @@ import {
 import { logActivity } from "../../lib/activity-logger.js";
 import { actorOf, money, num, today } from "./shared.js";
 import { postToLedger } from "../../lib/ledger.js";
+import {
+  supplierInvoicePosting,
+  supplierPaymentPosting,
+} from "../../lib/ledger-postings.js";
+import { invoiceCap } from "../../lib/procurement-match.js";
 import { toCsv, type CsvColumn } from "../../lib/csv.js";
 
 const router: Router = Router();
@@ -392,9 +397,9 @@ router.post(
           // without VAT still gets an invoice that carries it, and rejecting
           // that invoice only because the order had no tax line would stop the
           // hotel recording a bill it genuinely owes.
-          const allowed = receivedValue - invoicedNetSoFar;
-          if (subtotal - allowed > 0.01) {
-            return { error: "over_invoice" as const, allowed };
+          const cap = invoiceCap(subtotal, receivedValue, invoicedNetSoFar);
+          if (cap.over) {
+            return { error: "over_invoice" as const, allowed: cap.allowed };
           }
         }
 
@@ -422,35 +427,18 @@ router.post(
         // or services, the input VAT the supplier charged, and the payable.
         // The account the purchase lands in is the body's expenseAccountCode,
         // so a food invoice and a maintenance invoice do not have to share one.
-        const expenseCode = String(body.expenseAccountCode ?? "5010");
-        const ledgerLines = [
-          {
-            accountCode: expenseCode,
-            debit: money(subtotal),
-            description: `Invoice ${invoice.invoiceNumber}`,
-          },
-          {
-            accountCode: "2010",
-            credit: money(total),
-            description: `Invoice ${invoice.invoiceNumber} payable`,
-          },
-        ];
-        if (taxAmount > 0) {
-          ledgerLines.push({
-            accountCode: "1070",
-            debit: money(taxAmount),
-            description: `Invoice ${invoice.invoiceNumber} input VAT`,
-          });
-        }
-
-        const ledger = await postToLedger(tenantDb, {
-          entryDate: String(body.invoiceDate || today()),
-          descriptionAr: `فاتورة مورد ${invoice.invoiceNumber}`,
-          descriptionEn: `Supplier invoice ${invoice.invoiceNumber}`,
-          sourceType: "procurement",
-          sourceId: invoice.id,
-          lines: ledgerLines,
-        });
+        const ledger = await postToLedger(
+          tenantDb,
+          supplierInvoicePosting({
+            id: invoice.id,
+            invoiceNumber: invoice.invoiceNumber,
+            entryDate: String(body.invoiceDate || today()),
+            expenseAccountCode: String(body.expenseAccountCode ?? "5010"),
+            subtotal,
+            taxAmount,
+            total,
+          }),
+        );
 
         return { invoice, ledger };
       });
@@ -554,27 +542,16 @@ router.post(
 
         // Paying the supplier settles the payable: cash if it was paid from the
         // drawer, the bank otherwise.
-        const creditCode =
-          String(body.method ?? "bank_transfer") === "cash" ? "1010" : "1020";
-        const ledger = await postToLedger(tenantDb, {
-          entryDate: today(),
-          descriptionAr: `سداد فاتورة ${updated.invoiceNumber}`,
-          descriptionEn: `Payment on invoice ${updated.invoiceNumber}`,
-          sourceType: "procurement",
-          sourceId: updated.id,
-          lines: [
-            {
-              accountCode: "2010",
-              debit: money(amount),
-              description: `Payment on ${updated.invoiceNumber}`,
-            },
-            {
-              accountCode: creditCode,
-              credit: money(amount),
-              description: `Payment on ${updated.invoiceNumber}`,
-            },
-          ],
-        });
+        const ledger = await postToLedger(
+          tenantDb,
+          supplierPaymentPosting({
+            invoiceId: updated.id,
+            invoiceNumber: updated.invoiceNumber,
+            entryDate: today(),
+            method: String(body.method ?? "bank_transfer"),
+            amount,
+          }),
+        );
 
         return { payment, invoice: updated, ledger };
       });
