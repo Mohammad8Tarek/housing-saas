@@ -39,6 +39,24 @@ import { postToLedger } from "../../lib/ledger.js";
 import { restaurantCheckPosting } from "../../lib/ledger-postings.js";
 import { checkTotals, isEmptyCheck } from "../../lib/restaurant-check.js";
 import dataRouter from "./data.js";
+import { validate } from "../../middlewares/validate.js";
+import { IdParams } from "../../validation/common.js";
+import {
+  AddCheckItemBody,
+  CheckItemParams,
+  CreateDiningTableBody,
+  CreateMenuCategoryBody,
+  CreateMenuItemBody,
+  CreateOutletBody,
+  OpenCheckBody,
+  RestaurantListQuery,
+  RestaurantOutletQuery,
+  SettleCheckBody,
+  UpdateCheckItemBody,
+  UpdateDiningTableBody,
+  UpdateMenuItemBody,
+  UpdateOutletBody,
+} from "../../validation/schemas.js";
 
 const router: Router = Router();
 
@@ -181,6 +199,7 @@ router.get(
 router.get(
   "/outlets",
   requirePermission("restaurant", "view"),
+  validate({ query: RestaurantListQuery }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -201,6 +220,7 @@ router.get(
 router.post(
   "/outlets",
   requirePermission("restaurant", "create"),
+  validate({ body: CreateOutletBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -253,6 +273,7 @@ router.post(
 router.patch(
   "/outlets/:id",
   requirePermission("restaurant", "edit"),
+  validate({ params: IdParams, body: UpdateOutletBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -299,6 +320,7 @@ router.patch(
 router.get(
   "/menu",
   requirePermission("restaurant", "view"),
+  validate({ query: RestaurantOutletQuery }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -333,6 +355,7 @@ router.get(
 router.post(
   "/menu/categories",
   requirePermission("restaurant", "create"),
+  validate({ body: CreateMenuCategoryBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -367,6 +390,7 @@ router.post(
 router.post(
   "/menu/items",
   requirePermission("restaurant", "create"),
+  validate({ body: CreateMenuItemBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -419,6 +443,7 @@ router.post(
 router.patch(
   "/menu/items/:id",
   requirePermission("restaurant", "edit"),
+  validate({ params: IdParams, body: UpdateMenuItemBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -467,6 +492,7 @@ router.patch(
 router.get(
   "/tables",
   requirePermission("restaurant", "view"),
+  validate({ query: RestaurantOutletQuery }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -491,6 +517,7 @@ router.get(
 router.post(
   "/tables",
   requirePermission("restaurant", "create"),
+  validate({ body: CreateDiningTableBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -526,6 +553,7 @@ router.post(
 router.get(
   "/checks",
   requirePermission("restaurant", "view"),
+  validate({ query: RestaurantOutletQuery }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -626,6 +654,7 @@ router.get(
 router.post(
   "/checks",
   requirePermission("restaurant", "create"),
+  validate({ body: OpenCheckBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -695,6 +724,7 @@ router.post(
 router.get(
   "/checks/:id",
   requirePermission("restaurant", "view"),
+  validate({ params: IdParams }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -736,6 +766,7 @@ router.get(
 router.post(
   "/checks/:id/items",
   requirePermission("restaurant", "create"),
+  validate({ params: IdParams, body: AddCheckItemBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -799,6 +830,7 @@ router.post(
 router.patch(
   "/checks/:id/items/:itemId",
   requirePermission("restaurant", "edit"),
+  validate({ params: CheckItemParams, body: UpdateCheckItemBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -843,6 +875,7 @@ router.patch(
 router.post(
   "/checks/:id/settle",
   requirePermission("restaurant", "settle"),
+  validate({ params: IdParams, body: SettleCheckBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -928,6 +961,7 @@ router.post(
 router.post(
   "/checks/:id/void",
   requirePermission("restaurant", "delete"),
+  validate({ params: IdParams }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -983,6 +1017,7 @@ router.post(
 router.patch(
   "/tables/:id",
   requirePermission("restaurant", "edit"),
+  validate({ params: IdParams, body: UpdateDiningTableBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);

@@ -35,6 +35,11 @@ import {
   type CsvColumn,
   type ImportIssue,
 } from "../../lib/csv.js";
+import { validate } from "../../middlewares/validate.js";
+import {
+  MenuItemsImportBody,
+  RestaurantOutletQuery,
+} from "../../validation/schemas.js";
 
 const router: Router = Router();
 
@@ -113,6 +118,7 @@ const NO = ["لا", "no", "false", "0", "n"];
 router.get(
   "/menu/items/export.csv",
   requirePermission("restaurant", "export"),
+  validate({ query: RestaurantOutletQuery }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -187,6 +193,7 @@ router.get(
 router.post(
   "/menu/items/import",
   requirePermission("restaurant", "create"),
+  validate({ body: MenuItemsImportBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -412,6 +419,7 @@ router.post(
 router.get(
   "/checks/export.csv",
   requirePermission("restaurant", "export"),
+  validate({ query: RestaurantOutletQuery }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);

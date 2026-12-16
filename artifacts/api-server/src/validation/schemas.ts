@@ -1300,3 +1300,645 @@ export const CreateSupplierInvoicePaymentBody = z
     notes: optText(500),
   })
   .passthrough();
+
+// ─── ERP modules: shared pieces ────────────────────────────────────────────
+// Accounting, HR, memberships, restaurant and sports. The handlers still format
+// what they store (String(), money(), Number()), so money, nullable ids and
+// optional dates are checked here but passed on as sent: an empty string or
+// null keeps meaning "not given" / "clear it" exactly as it did before.
+
+/** List/report query: tolerates the paging and filter keys every list may get. */
+const erpListQuery = <T extends z.ZodRawShape>(shape: T = {} as T) =>
+  z
+    .object({
+      page: optInt(1, 100_000),
+      limit: optInt(1, 5_000),
+      offset: optInt(0, 10_000_000),
+      search: zText(200).optional(),
+      q: zText(200).optional(),
+      status: zText(40).optional(),
+      ...shape,
+    })
+    .passthrough();
+
+/** Calendar date as the forms send it (date inputs give YYYY-MM-DD). */
+const erpDate = z
+  .string()
+  .trim()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "must be a date (YYYY-MM-DD)");
+
+/** Optional date; "" and null pass through (handlers treat them as "none"). */
+const erpOptDate = z
+  .union([z.literal(""), erpDate])
+  .nullable()
+  .optional();
+
+/** Optional date in a query string; an empty value falls back to the default. */
+const erpQueryDate = z.preprocess(
+  (v) => (v === "" ? undefined : v),
+  erpDate.optional(),
+);
+
+/** Accounting / payroll month, e.g. 2026-12. */
+const erpPeriod = z
+  .string()
+  .trim()
+  .regex(/^\d{4}-(0[1-9]|1[0-2])$/, "must be a month (YYYY-MM)");
+
+const erpPeriodQuery = z.union([z.literal(""), erpPeriod]).optional();
+
+/** Non-negative amount as a number or numeric string, left as sent. */
+const erpAmount = (max: number) =>
+  z
+    .union([z.number(), z.string().trim()])
+    .refine(
+      (v) =>
+        v === "" ||
+        (Number.isFinite(Number(v)) && Number(v) >= 0 && Number(v) <= max),
+      `must be an amount between 0 and ${max}`,
+    )
+    .nullable()
+    .optional();
+
+const erpMoney = erpAmount(1_000_000_000);
+const erpPercent = erpAmount(100);
+
+/** Optional reference id; "", 0 and null all mean "none" to the handlers. */
+const erpRefId = z
+  .union([z.literal(""), z.literal(0), z.null(), zId])
+  .optional();
+
+const erpBool = zBool.nullable().optional();
+
+/** Clock time from a time input: HH:MM, seconds optional. */
+const erpTime = z
+  .string()
+  .trim()
+  .regex(/^([01]?\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/, "must be a time (HH:MM)");
+
+/** Quantity on a line: positive, decimals allowed. */
+const erpQuantity = z.coerce.number().positive().max(1_000_000);
+
+/** Two-step CSV import: the first call is a dry run unless dryRun is false. */
+const erpCsvImportBody = z
+  .object({
+    csv: z.string().min(1).max(20_000_000),
+    dryRun: zBool.optional(),
+  })
+  .passthrough();
+
+// ─── accounting ────────────────────────────────────────────────────────────
+const glAccountType = z.enum([
+  "asset",
+  "liability",
+  "equity",
+  "revenue",
+  "expense",
+]);
+
+export const PeriodParams = z.object({ period: erpPeriod });
+
+export const AccountingAccountsQuery = erpListQuery({
+  type: z.union([z.literal(""), glAccountType]).optional(),
+});
+
+export const AccountingEntriesQuery = erpListQuery({
+  period: erpPeriodQuery,
+  sourceType: zText(40).optional(),
+});
+
+/** Trial balance, income statement, VAT return, period list. */
+export const AccountingPeriodQuery = erpListQuery({ period: erpPeriodQuery });
+
+export const CreateGlAccountBody = z
+  .object({
+    code: zText(40).min(1),
+    nameAr: zText(200).min(1),
+    nameEn: optText(200),
+    accountType: glAccountType,
+    parentId: erpRefId,
+    isPostable: erpBool,
+    normalBalance: z.enum(["debit", "credit"]).nullable().optional(),
+    costCenter: optText(60),
+    descriptionAr: optText(2000),
+    descriptionEn: optText(2000),
+    isActive: erpBool,
+  })
+  .passthrough();
+
+export const UpdateGlAccountBody = z
+  .object({
+    nameAr: zText(200).min(1).optional(),
+    nameEn: optText(200),
+    costCenter: optText(60),
+    descriptionAr: optText(2000),
+    descriptionEn: optText(2000),
+    isActive: erpBool,
+    isPostable: erpBool,
+    parentId: erpRefId,
+  })
+  .passthrough();
+
+const GlLineBody = z
+  .object({
+    accountId: zId,
+    costCenter: optText(60),
+    description: optText(500),
+    debit: erpMoney,
+    credit: erpMoney,
+  })
+  .passthrough();
+
+export const CreateGlEntryBody = z
+  .object({
+    entryDate: erpDate,
+    descriptionAr: optText(2000),
+    descriptionEn: optText(2000),
+    sourceType: optText(40),
+    sourceId: erpRefId,
+    // "at least two lines" is the handler's message; this only bounds the shape.
+    lines: z.array(GlLineBody).max(500).optional(),
+  })
+  .passthrough();
+
+export const ReverseGlEntryBody = optionalBody(
+  z.object({ reason: optText(500) }).passthrough(),
+);
+
+export const ClosePeriodBody = optionalBody(
+  z.object({ notes: optText(1000) }).passthrough(),
+);
+
+/** The handler asks for the reason in its own words when it is missing. */
+export const ReopenPeriodBody = optionalBody(
+  z.object({ reason: optText(500) }).passthrough(),
+);
+
+export const AccountsImportBody = erpCsvImportBody;
+
+// ─── hr ────────────────────────────────────────────────────────────────────
+export const DocIdParams = z.object({ docId: zId });
+export const PayrollLineParams = z.object({ id: zId, lineId: zId });
+
+export const HrListQuery = erpListQuery();
+
+export const HrEmployeesQuery = erpListQuery({ departmentId: zOptionalId });
+
+/** Contracts and leave lists filter by employee. */
+export const HrEmployeeFilterQuery = erpListQuery({ employeeId: zOptionalId });
+
+export const HrAttendanceQuery = erpListQuery({ date: erpQueryDate });
+
+export const CreateHrDepartmentBody = z
+  .object({
+    code: zText(40).min(1),
+    nameAr: zText(200).min(1),
+    nameEn: optText(200),
+    costCenter: optText(60),
+    managerEmployeeId: erpRefId,
+    descriptionAr: optText(2000),
+    descriptionEn: optText(2000),
+    isActive: erpBool,
+  })
+  .passthrough();
+
+export const UpdateHrDepartmentBody =
+  CreateHrDepartmentBody.partial().passthrough();
+
+const hrEmployeeFields = {
+  fullNameEn: optText(200),
+  nationalId: optText(60),
+  phone: optText(100),
+  email: optText(200),
+  address: optText(1000),
+  departmentId: erpRefId,
+  jobTitleAr: optText(200),
+  jobTitleEn: optText(200),
+  employmentType: optText(40),
+  endDate: erpOptDate,
+  baseSalary: erpMoney,
+  housingAllowance: erpMoney,
+  transportAllowance: erpMoney,
+  annualLeaveDays: optInt(0, 366),
+  status: optText(40),
+  profileId: erpRefId,
+  managerId: erpRefId,
+  gender: optText(40),
+  nationality: optText(100),
+  maritalStatus: optText(40),
+  phoneSecondary: optText(100),
+  personalEmail: optText(200),
+  emergencyContactName: optText(200),
+  emergencyContactPhone: optText(100),
+  workPermitNumber: optText(100),
+  residencyNumber: optText(100),
+  bankName: optText(200),
+  bankAccountNumber: optText(100),
+  bankIban: optText(100),
+  nationalIdExpiry: erpOptDate,
+  birthDate: erpOptDate,
+  contractStartDate: erpOptDate,
+  contractEndDate: erpOptDate,
+  workPermitExpiry: erpOptDate,
+  residencyExpiry: erpOptDate,
+  notes: optText(5000),
+};
+
+export const CreateHrEmployeeBody = z
+  .object({
+    code: zText(60).min(1),
+    fullNameAr: zText(200).min(1),
+    hireDate: erpDate,
+    ...hrEmployeeFields,
+  })
+  .passthrough();
+
+export const UpdateHrEmployeeBody = z
+  .object({
+    code: zText(60).optional(),
+    fullNameAr: zText(200).min(1).optional(),
+    hireDate: erpDate.optional(),
+    ...hrEmployeeFields,
+  })
+  .passthrough();
+
+const hrContractFields = {
+  contractType: optText(40),
+  endDate: erpOptDate,
+  basicSalary: erpMoney,
+  allowances: erpMoney,
+  status: optText(40),
+  notes: optText(5000),
+};
+
+export const CreateHrContractBody = z
+  .object({
+    employeeId: zId,
+    contractNo: zText(80).min(1),
+    startDate: erpDate,
+    ...hrContractFields,
+  })
+  .passthrough();
+
+export const UpdateHrContractBody = z
+  .object({ startDate: erpDate.optional(), ...hrContractFields })
+  .passthrough();
+
+export const CreateHrLeaveBody = z
+  .object({
+    employeeId: zId,
+    startDate: erpDate,
+    endDate: erpDate,
+    leaveType: optText(40),
+    reason: optText(2000),
+  })
+  .passthrough();
+
+export const DecideHrLeaveBody = z
+  .object({
+    decision: z.enum(["approved", "rejected"]),
+    note: optText(2000),
+  })
+  .passthrough();
+
+const HrAttendanceRowBody = z
+  .object({
+    employeeId: zId,
+    status: optText(40),
+    checkIn: optText(20),
+    checkOut: optText(20),
+    lateMinutes: optInt(0, 100_000),
+    overtimeMinutes: optInt(0, 100_000),
+    notes: optText(1000),
+  })
+  .passthrough();
+
+export const SaveHrAttendanceBody = z
+  .object({
+    workDate: erpDate,
+    rows: z.array(HrAttendanceRowBody).max(5_000).optional(),
+  })
+  .passthrough();
+
+export const CreatePayrollRunBody = z
+  .object({ period: erpPeriod })
+  .passthrough();
+
+export const UpdatePayrollLineBody = z
+  .object({
+    overtime: erpMoney,
+    deductions: erpMoney,
+    notes: optText(2000),
+  })
+  .passthrough();
+
+/** Size and type are checked by the handler, which has the precise messages. */
+export const CreateHrDocumentBody = z
+  .object({
+    kind: optText(40),
+    fileName: optText(1000),
+    mimeType: optText(200),
+    byteSize: optInt(0, 1_000_000_000),
+    // The handler's own 8 MB check gives the precise message; this only
+    // stops anything past the JSON body limit.
+    dataUrl: z
+      .string()
+      .min(1)
+      .max(50 * 1024 * 1024),
+    notes: optText(2000),
+  })
+  .passthrough();
+
+export const HrEmployeesImportBody = erpCsvImportBody;
+
+// ─── memberships ───────────────────────────────────────────────────────────
+export const FamilyMemberParams = z.object({ id: zId, familyId: zId });
+
+export const MembershipsListQuery = erpListQuery();
+
+export const CreateMembershipTierBody = z
+  .object({
+    code: zText(40).min(1),
+    nameAr: zText(200).min(1),
+    nameEn: zText(200).min(1),
+    descriptionAr: optText(2000),
+    descriptionEn: optText(2000),
+    kind: optText(40),
+    price: erpMoney,
+    billingPeriod: optText(40),
+    maxFamilyMembers: optInt(0, 1_000),
+    includesActivities: erpBool,
+    discountPercent: erpPercent,
+    freezeDaysPerYear: optInt(0, 366),
+    isActive: erpBool,
+    sortOrder: optInt(-100_000, 100_000),
+  })
+  .passthrough();
+
+export const UpdateMembershipTierBody =
+  CreateMembershipTierBody.partial().passthrough();
+
+export const CreateMemberBody = z
+  .object({
+    fullNameAr: zText(200).min(1),
+    fullNameEn: optText(200),
+    memberKind: optText(40),
+    phone: optText(100),
+    email: optText(200),
+    nationalId: optText(60),
+    address: optText(1000),
+    companyName: optText(200),
+    joinDate: erpOptDate,
+    status: optText(40),
+    photoUrl: z
+      .string()
+      .max(20 * 1024 * 1024)
+      .nullable()
+      .optional(),
+    notes: optText(5000),
+  })
+  .passthrough();
+
+export const UpdateMemberBody = CreateMemberBody.partial().passthrough();
+
+export const CreateFamilyMemberBody = z
+  .object({
+    fullNameAr: zText(200).min(1),
+    fullNameEn: optText(200),
+    relation: optText(40),
+    birthDate: erpOptDate,
+    nationalId: optText(60),
+    isActive: erpBool,
+  })
+  .passthrough();
+
+export const CreateSubscriptionBody = z
+  .object({
+    tierId: zId,
+    startDate: erpOptDate,
+    endDate: erpOptDate,
+    price: erpMoney,
+    paidAmount: erpMoney,
+    renewedFromId: erpRefId,
+    notes: optText(2000),
+  })
+  .passthrough();
+
+/** freeze / resume / cancel, or a plain edit when no action is given. */
+export const UpdateSubscriptionBody = z
+  .object({
+    action: z.enum(["", "freeze", "resume", "cancel"]).nullable().optional(),
+    freezeStart: erpOptDate,
+    freezeEnd: erpOptDate,
+    freezeReason: optText(500),
+    status: optText(40),
+    paidAmount: erpMoney,
+    price: erpMoney,
+    endDate: erpOptDate,
+    notes: optText(2000),
+  })
+  .passthrough();
+
+export const IssueMemberCardBody = optionalBody(
+  z
+    .object({
+      issuedAt: erpOptDate,
+      expiresAt: erpOptDate,
+      cardNumber: optText(60),
+      notes: optText(2000),
+    })
+    .passthrough(),
+);
+
+export const UpdateMemberCardBody = z
+  .object({
+    status: optText(40),
+    notes: optText(2000),
+    expiresAt: erpOptDate,
+  })
+  .passthrough();
+
+export const MembersImportBody = erpCsvImportBody;
+
+// ─── restaurant ────────────────────────────────────────────────────────────
+export const CheckItemParams = z.object({ id: zId, itemId: zId });
+
+export const RestaurantListQuery = erpListQuery();
+
+/** Menu, tables, checks and the menu export filter by outlet. */
+export const RestaurantOutletQuery = erpListQuery({ outletId: zOptionalId });
+
+export const CreateOutletBody = z
+  .object({
+    code: zText(40).min(1),
+    nameAr: zText(200).min(1),
+    nameEn: zText(200).min(1),
+    kind: optText(40),
+    revenueCentre: optText(40),
+    phone: optText(100),
+    openingTime: optText(10),
+    closingTime: optText(10),
+    serviceChargePercent: erpPercent,
+    taxPercent: erpPercent,
+    isActive: erpBool,
+  })
+  .passthrough();
+
+export const UpdateOutletBody = CreateOutletBody.partial().passthrough();
+
+export const CreateMenuCategoryBody = z
+  .object({
+    outletId: zId,
+    nameAr: zText(200).min(1),
+    nameEn: zText(200).min(1),
+    sortOrder: optInt(-100_000, 100_000),
+  })
+  .passthrough();
+
+export const CreateMenuItemBody = z
+  .object({
+    outletId: zId,
+    categoryId: erpRefId,
+    code: zText(40).min(1),
+    nameAr: zText(200).min(1),
+    nameEn: zText(200).min(1),
+    descriptionAr: optText(2000),
+    descriptionEn: optText(2000),
+    price: erpMoney,
+    cost: erpMoney,
+    itemKind: optText(40),
+    isAvailable: erpBool,
+    isActive: erpBool,
+  })
+  .passthrough();
+
+export const UpdateMenuItemBody = CreateMenuItemBody.partial().passthrough();
+
+export const CreateDiningTableBody = z
+  .object({
+    outletId: zId,
+    code: zText(40).min(1),
+    seats: optInt(0, 1_000),
+    status: optText(40),
+  })
+  .passthrough();
+
+export const UpdateDiningTableBody = z
+  .object({ status: optText(40), seats: optInt(0, 1_000) })
+  .passthrough();
+
+export const OpenCheckBody = z
+  .object({
+    outletId: zId,
+    tableId: erpRefId,
+    serviceKind: optText(40),
+    guests: optInt(0, 1_000),
+    memberId: erpRefId,
+    residentProfileId: erpRefId,
+    roomLabel: optText(60),
+    waiterName: optText(200),
+    notes: optText(2000),
+  })
+  .passthrough();
+
+export const AddCheckItemBody = z
+  .object({
+    menuItemId: zId,
+    quantity: erpQuantity.optional(),
+    notes: optText(500),
+  })
+  .passthrough();
+
+export const UpdateCheckItemBody = z
+  .object({
+    status: optText(40),
+    quantity: erpQuantity.optional(),
+    notes: optText(500),
+  })
+  .passthrough();
+
+export const SettleCheckBody = optionalBody(
+  z.object({ paymentMethod: optText(40) }).passthrough(),
+);
+
+export const MenuItemsImportBody = erpCsvImportBody
+  .extend({ outletId: zId })
+  .passthrough();
+
+// ─── sports ────────────────────────────────────────────────────────────────
+export const SportsListQuery = erpListQuery();
+
+export const SportsEnrollmentsExportQuery = erpListQuery({
+  activityId: zOptionalId,
+});
+
+export const SportsAttendanceQuery = erpListQuery({ date: erpQueryDate });
+
+export const CreateSportActivityBody = z
+  .object({
+    code: zText(40).min(1),
+    nameAr: zText(200).min(1),
+    nameEn: zText(200).min(1),
+    descriptionAr: optText(2000),
+    descriptionEn: optText(2000),
+    category: optText(60),
+    coachName: optText(200),
+    venue: optText(200),
+    capacity: optInt(0, 100_000),
+    durationMinutes: optInt(0, 10_000),
+    memberPrice: erpMoney,
+    nonMemberPrice: erpMoney,
+    includedInTiers: erpBool,
+    status: optText(40),
+    isActive: erpBool,
+  })
+  .passthrough();
+
+export const UpdateSportActivityBody =
+  CreateSportActivityBody.partial().passthrough();
+
+export const CreateSportSessionBody = z
+  .object({
+    dayOfWeek: optInt(0, 6),
+    startTime: erpTime,
+    endTime: erpTime,
+    venue: optText(200),
+    coachName: optText(200),
+    capacity: optInt(0, 100_000),
+    isActive: erpBool,
+  })
+  .passthrough();
+
+export const CreateSportEnrollmentBody = z
+  .object({
+    participantKind: optText(20),
+    memberId: erpRefId,
+    guestName: optText(200),
+    guestPhone: optText(100),
+    price: erpMoney,
+    paidAmount: erpMoney,
+    enrolledAt: erpOptDate,
+    notes: optText(2000),
+  })
+  .passthrough();
+
+export const UpdateSportEnrollmentBody = z
+  .object({
+    status: optText(40),
+    paidAmount: erpMoney,
+    price: erpMoney,
+    notes: optText(2000),
+  })
+  .passthrough();
+
+export const SaveSportAttendanceBody = z
+  .object({
+    date: erpOptDate,
+    rows: z
+      .array(z.object({ enrollmentId: zId, status: optText(40) }).passthrough())
+      .max(5_000)
+      .optional(),
+  })
+  .passthrough();
+
+export const SportActivitiesImportBody = erpCsvImportBody;

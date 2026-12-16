@@ -54,6 +54,26 @@ import {
 } from "../../lib/payroll-math.js";
 import dataRouter from "./data.js";
 import documentsRouter from "./documents.js";
+import { validate } from "../../middlewares/validate.js";
+import { IdParams } from "../../validation/common.js";
+import {
+  CreateHrContractBody,
+  CreateHrDepartmentBody,
+  CreateHrEmployeeBody,
+  CreateHrLeaveBody,
+  CreatePayrollRunBody,
+  DecideHrLeaveBody,
+  HrAttendanceQuery,
+  HrEmployeeFilterQuery,
+  HrEmployeesQuery,
+  HrListQuery,
+  PayrollLineParams,
+  SaveHrAttendanceBody,
+  UpdateHrContractBody,
+  UpdateHrDepartmentBody,
+  UpdateHrEmployeeBody,
+  UpdatePayrollLineBody,
+} from "../../validation/schemas.js";
 
 const router: Router = Router();
 
@@ -211,6 +231,7 @@ router.get(
 router.get(
   "/departments",
   requirePermission("hr", "view"),
+  validate({ query: HrListQuery }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -250,6 +271,7 @@ router.get(
 router.post(
   "/departments",
   requirePermission("hr", "create"),
+  validate({ body: CreateHrDepartmentBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -304,6 +326,7 @@ router.post(
 router.patch(
   "/departments/:id",
   requirePermission("hr", "edit"),
+  validate({ params: IdParams, body: UpdateHrDepartmentBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -368,6 +391,7 @@ router.patch(
 router.delete(
   "/departments/:id",
   requirePermission("hr", "delete"),
+  validate({ params: IdParams }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -426,6 +450,7 @@ router.delete(
 router.get(
   "/employees",
   requirePermission("hr", "view"),
+  validate({ query: HrEmployeesQuery }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -517,6 +542,7 @@ router.get(
 router.post(
   "/employees",
   requirePermission("hr", "create"),
+  validate({ body: CreateHrEmployeeBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -610,6 +636,7 @@ router.post(
 router.get(
   "/employees/:id",
   requirePermission("hr", "view"),
+  validate({ params: IdParams }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -729,6 +756,7 @@ router.get(
 router.patch(
   "/employees/:id",
   requirePermission("hr", "edit"),
+  validate({ params: IdParams, body: UpdateHrEmployeeBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -845,6 +873,7 @@ router.patch(
 router.delete(
   "/employees/:id",
   requirePermission("hr", "delete"),
+  validate({ params: IdParams }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -901,6 +930,7 @@ router.delete(
 router.get(
   "/contracts",
   requirePermission("hr", "view"),
+  validate({ query: HrEmployeeFilterQuery }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -949,6 +979,7 @@ router.get(
 router.post(
   "/contracts",
   requirePermission("hr", "create"),
+  validate({ body: CreateHrContractBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -1015,6 +1046,7 @@ router.post(
 router.patch(
   "/contracts/:id",
   requirePermission("hr", "edit"),
+  validate({ params: IdParams, body: UpdateHrContractBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -1076,6 +1108,7 @@ router.patch(
 router.delete(
   "/contracts/:id",
   requirePermission("hr", "delete"),
+  validate({ params: IdParams }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -1118,6 +1151,7 @@ router.delete(
 router.get(
   "/leave",
   requirePermission("hr", "view"),
+  validate({ query: HrEmployeeFilterQuery }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -1169,6 +1203,7 @@ router.get(
 router.post(
   "/leave",
   requirePermission("hr", "create"),
+  validate({ body: CreateHrLeaveBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -1243,6 +1278,7 @@ router.post(
 router.post(
   "/leave/:id/decide",
   requirePermission("hr", "approve"),
+  validate({ params: IdParams, body: DecideHrLeaveBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -1339,6 +1375,7 @@ router.post(
 router.get(
   "/attendance",
   requirePermission("hr", "view"),
+  validate({ query: HrAttendanceQuery }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -1391,6 +1428,7 @@ router.get(
 router.post(
   "/attendance",
   requirePermission("hr", "edit"),
+  validate({ body: SaveHrAttendanceBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -1470,6 +1508,7 @@ router.post(
 router.get(
   "/payroll",
   requirePermission("hr", "view"),
+  validate({ query: HrListQuery }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -1492,6 +1531,7 @@ router.get(
 router.post(
   "/payroll",
   requirePermission("hr", "create"),
+  validate({ body: CreatePayrollRunBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -1585,6 +1625,7 @@ router.post(
 router.get(
   "/payroll/:id",
   requirePermission("hr", "view"),
+  validate({ params: IdParams }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -1624,6 +1665,7 @@ router.get(
 router.patch(
   "/payroll/:id/lines/:lineId",
   requirePermission("hr", "edit"),
+  validate({ params: PayrollLineParams, body: UpdatePayrollLineBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -1732,6 +1774,7 @@ router.patch(
 router.post(
   "/payroll/:id/approve",
   requirePermission("hr", "approve"),
+  validate({ params: IdParams }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -1831,6 +1874,7 @@ router.post(
 router.post(
   "/payroll/:id/pay",
   requirePermission("hr", "approve"),
+  validate({ params: IdParams }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);

@@ -45,6 +45,21 @@ import { actorOf } from "../procurement/shared.js";
 import { postToLedger } from "../../lib/ledger.js";
 import { membershipDuesPosting } from "../../lib/ledger-postings.js";
 import dataRouter from "./data.js";
+import { validate } from "../../middlewares/validate.js";
+import { IdParams } from "../../validation/common.js";
+import {
+  CreateFamilyMemberBody,
+  CreateMemberBody,
+  CreateMembershipTierBody,
+  CreateSubscriptionBody,
+  FamilyMemberParams,
+  IssueMemberCardBody,
+  MembershipsListQuery,
+  UpdateMemberBody,
+  UpdateMemberCardBody,
+  UpdateMembershipTierBody,
+  UpdateSubscriptionBody,
+} from "../../validation/schemas.js";
 
 const router: Router = Router();
 
@@ -165,6 +180,7 @@ router.get(
 router.get(
   "/tiers",
   requirePermission("memberships", "view"),
+  validate({ query: MembershipsListQuery }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -187,6 +203,7 @@ router.get(
 router.post(
   "/tiers",
   requirePermission("memberships", "create"),
+  validate({ body: CreateMembershipTierBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -246,6 +263,7 @@ router.post(
 router.patch(
   "/tiers/:id",
   requirePermission("memberships", "edit"),
+  validate({ params: IdParams, body: UpdateMembershipTierBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -315,6 +333,7 @@ router.patch(
 router.get(
   "/members",
   requirePermission("memberships", "view"),
+  validate({ query: MembershipsListQuery }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -410,6 +429,7 @@ router.get(
 router.post(
   "/members",
   requirePermission("memberships", "create"),
+  validate({ body: CreateMemberBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -472,6 +492,7 @@ router.post(
 router.get(
   "/members/:id",
   requirePermission("memberships", "view"),
+  validate({ params: IdParams }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -543,6 +564,7 @@ router.get(
 router.patch(
   "/members/:id",
   requirePermission("memberships", "edit"),
+  validate({ params: IdParams, body: UpdateMemberBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -605,6 +627,7 @@ router.patch(
 router.post(
   "/members/:id/family",
   requirePermission("memberships", "edit"),
+  validate({ params: IdParams, body: CreateFamilyMemberBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -657,6 +680,7 @@ router.post(
 router.delete(
   "/members/:id/family/:familyId",
   requirePermission("memberships", "delete"),
+  validate({ params: FamilyMemberParams }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -681,6 +705,7 @@ router.delete(
 router.post(
   "/members/:id/subscriptions",
   requirePermission("memberships", "create"),
+  validate({ params: IdParams, body: CreateSubscriptionBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -779,6 +804,7 @@ router.post(
 router.patch(
   "/subscriptions/:id",
   requirePermission("memberships", "edit"),
+  validate({ params: IdParams, body: UpdateSubscriptionBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -886,6 +912,7 @@ router.patch(
 router.post(
   "/members/:id/cards",
   requirePermission("memberships", "create"),
+  validate({ params: IdParams, body: IssueMemberCardBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -961,6 +988,7 @@ router.post(
 router.patch(
   "/cards/:id",
   requirePermission("memberships", "edit"),
+  validate({ params: IdParams, body: UpdateMemberCardBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
