@@ -837,6 +837,11 @@ router.post(
         if (check.status !== "open") return null;
 
         const recalculated = await recalcCheck(tenantDb, checkId);
+        // A check with nothing on it is not a sale: settling it would move a
+        // table to cleaning and post nothing, which reads as a lost bill.
+        if (!recalculated || Number(recalculated.total) <= 0) {
+          return { empty: true as const };
+        }
 
         const [row] = await tenantDb
           .update(restaurantChecksTable)
@@ -909,6 +914,14 @@ router.post(
 
       if (!settled) {
         res.status(400).json({ success: false, message: "check is not open" });
+        return;
+      }
+      if ("empty" in settled) {
+        res.status(400).json({
+          success: false,
+          message:
+            "this check has no items; add what was consumed before settling it",
+        });
         return;
       }
 
