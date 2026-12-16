@@ -7,7 +7,12 @@
  * place you edit those, because they are history rather than a field.
  */
 import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { Link } from "wouter";
 import {
   CreditCard,
@@ -33,11 +38,14 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { EmptyState, TableShell } from "@/components/ui/data-table";
+import { DataPagination } from "@/components/DataPagination";
 import { PageHeader } from "@/components/ui/page-header";
 import { KpiCard } from "@/components/ui/kpi-card";
 import { StatusChip } from "@/components/ui/status-chip";
 import { useLanguage } from "@/context/LanguageContext";
 import { usePermission } from "@/hooks/use-permission";
+import { useDebounce } from "@/hooks/use-debounce";
+import { usePager } from "@/hooks/use-pager";
 import { useProperty } from "@/context/PropertyContext";
 import { getApiBaseUrl } from "@/lib/api-origin";
 import {
@@ -92,6 +100,11 @@ export default function MembersPage() {
   const [importPlan, setImportPlan] = useState<any>(null);
   const [importFileName, setImportFileName] = useState("");
   const [form, setForm] = useState({ ...emptyForm });
+  const debouncedSearch = useDebounce(search.trim(), 300);
+  const { page, setPage, pageSize, setPageSize } = usePager([
+    debouncedSearch,
+    status,
+  ]);
 
   const summary = useQuery({
     queryKey: ["/api/memberships/summary", propertyId],
@@ -106,13 +119,25 @@ export default function MembersPage() {
   });
 
   const members = useQuery({
-    queryKey: ["/api/memberships/members", propertyId, search, status],
+    queryKey: [
+      "/api/memberships/members",
+      propertyId,
+      debouncedSearch,
+      status,
+      page,
+      pageSize,
+    ],
     queryFn: () =>
-      apiGet<{ success: boolean; data: Member[] }>(
-        `/api/memberships/members?status=${status}&search=${encodeURIComponent(search)}`,
+      apiGet<{
+        success: boolean;
+        data: Member[];
+        pagination?: { total: number };
+      }>(
+        `/api/memberships/members?status=${status}&search=${encodeURIComponent(debouncedSearch)}&page=${page}&limit=${pageSize}`,
         propertyId,
       ),
     enabled: !!propertyId,
+    placeholderData: keepPreviousData,
     staleTime: 20_000,
     retry: false,
   });
@@ -194,6 +219,7 @@ export default function MembersPage() {
   });
 
   const rows = members.data?.data ?? [];
+  const total = members.data?.pagination?.total ?? rows.length;
   const s = summary.data?.data;
 
   return (
@@ -330,12 +356,21 @@ export default function MembersPage() {
               <option value="cancelled">{ar ? "ملغي" : "Cancelled"}</option>
             </select>
             <span className="ms-auto text-[11.5px] text-muted-foreground">
-              {rows.length} {ar ? "عضو" : "members"}
+              {total} {ar ? "عضو" : "members"}
             </span>
           </>
         }
         loading={members.isLoading}
         isEmpty={rows.length === 0}
+        footer={
+          <DataPagination
+            total={total}
+            pageSize={pageSize}
+            currentPage={page}
+            onPageChange={setPage}
+            onPageSizeChange={setPageSize}
+          />
+        }
         skeletonRows={6}
         empty={
           <EmptyState

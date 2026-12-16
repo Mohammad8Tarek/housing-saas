@@ -7,7 +7,12 @@
  * register, not a place to edit history.
  */
 import { useMemo, useRef, useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { Link } from "wouter";
 import {
   Building2,
@@ -33,11 +38,14 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { EmptyState, TableShell } from "@/components/ui/data-table";
+import { DataPagination } from "@/components/DataPagination";
 import { PageHeader } from "@/components/ui/page-header";
 import { KpiCard } from "@/components/ui/kpi-card";
 import { StatusChip } from "@/components/ui/status-chip";
 import { useLanguage } from "@/context/LanguageContext";
 import { usePermission } from "@/hooks/use-permission";
+import { useDebounce } from "@/hooks/use-debounce";
+import { usePager } from "@/hooks/use-pager";
 import { useProperty } from "@/context/PropertyContext";
 import { getApiBaseUrl } from "@/lib/api-origin";
 import {
@@ -183,6 +191,12 @@ export default function HrEmployeesPage() {
   const [plan, setPlan] = useState<ImportPlan | null>(null);
   const [csvText, setCsvText] = useState("");
   const fileRef = useRef<HTMLInputElement>(null);
+  const debouncedSearch = useDebounce(search.trim(), 300);
+  const { page, setPage, pageSize, setPageSize } = usePager([
+    debouncedSearch,
+    status,
+    departmentId,
+  ]);
 
   const summaryQuery = useQuery({
     queryKey: ["hr", "summary", propertyId],
@@ -205,10 +219,22 @@ export default function HrEmployeesPage() {
   });
 
   const employeesQuery = useQuery({
-    queryKey: ["hr", "members", propertyId, search, status, departmentId],
+    queryKey: [
+      "hr",
+      "members",
+      propertyId,
+      debouncedSearch,
+      status,
+      departmentId,
+      page,
+      pageSize,
+    ],
     queryFn: () => {
-      const params = new URLSearchParams();
-      if (search.trim()) params.set("q", search.trim());
+      const params = new URLSearchParams({
+        page: String(page),
+        limit: String(pageSize),
+      });
+      if (debouncedSearch) params.set("q", debouncedSearch);
       if (status !== "all") params.set("status", status);
       if (departmentId) params.set("departmentId", departmentId);
       const qs = params.toString();
@@ -218,12 +244,26 @@ export default function HrEmployeesPage() {
       }>(`/api/hr/employees${qs ? `?${qs}` : ""}`, propertyId);
     },
     enabled: Boolean(propertyId),
+    placeholderData: keepPreviousData,
+  });
+
+  // the "reports to" picker needs everyone, not just the page on screen
+  const managersQuery = useQuery({
+    queryKey: ["hr", "members", "lookup", propertyId],
+    queryFn: () =>
+      apiGet<{
+        success: boolean;
+        data: { items: Employee[]; total: number };
+      }>("/api/hr/employees?limit=500", propertyId),
+    enabled: Boolean(propertyId) && formOpen,
+    staleTime: 60_000,
   });
 
   const summary = summaryQuery.data?.data;
   const departments = departmentsQuery.data?.data ?? [];
   const employees = employeesQuery.data?.data.items ?? [];
   const total = employeesQuery.data?.data.total ?? 0;
+  const managers = managersQuery.data?.data.items ?? [];
 
   const saveMutation = useMutation({
     mutationFn: async () => {
@@ -461,6 +501,15 @@ export default function HrEmployeesPage() {
         }
         loading={employeesQuery.isLoading}
         isEmpty={employees.length === 0}
+        footer={
+          <DataPagination
+            total={total}
+            pageSize={pageSize}
+            currentPage={page}
+            onPageChange={setPage}
+            onPageSizeChange={setPageSize}
+          />
+        }
         empty={
           <EmptyState
             title={ar ? "لا يوجد مشتركون بعد" : "No members yet"}
@@ -793,7 +842,7 @@ export default function HrEmployeesPage() {
                     className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
                   >
                     <option value="">{ar ? "بدون" : "None"}</option>
-                    {employees
+                    {managers
                       .filter((row) => row.id !== editing?.id)
                       .map((row) => (
                         <option key={row.id} value={String(row.id)}>

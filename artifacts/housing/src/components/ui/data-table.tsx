@@ -15,6 +15,7 @@ export function TableShell({
   empty,
   isEmpty,
   skeletonRows = 6,
+  footer,
 }: {
   toolbar?: ReactNode;
   children: ReactNode;
@@ -22,6 +23,8 @@ export function TableShell({
   empty?: ReactNode;
   isEmpty?: boolean;
   skeletonRows?: number;
+  /** Shown under the rows (or the empty state) once loaded - the pager. */
+  footer?: ReactNode;
 }) {
   return (
     <div className="overflow-hidden rounded-xl border border-border bg-card">
@@ -39,6 +42,7 @@ export function TableShell({
       ) : (
         <div className="overflow-x-auto">{children}</div>
       )}
+      {!loading && footer}
     </div>
   );
 }

@@ -6,7 +6,12 @@
  * reads this list when an approved request becomes a purchase order.
  */
 import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import {
   Download,
   Pencil,
@@ -28,10 +33,13 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { EmptyState, TableShell } from "@/components/ui/data-table";
+import { DataPagination } from "@/components/DataPagination";
 import { PageHeader } from "@/components/ui/page-header";
 import { StatusChip } from "@/components/ui/status-chip";
 import { useLanguage } from "@/context/LanguageContext";
 import { usePermission } from "@/hooks/use-permission";
+import { useDebounce } from "@/hooks/use-debounce";
+import { usePager } from "@/hooks/use-pager";
 import {
   apiGet,
   apiSend,
@@ -68,6 +76,11 @@ export default function SuppliersPage() {
 
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("all");
+  const debouncedSearch = useDebounce(search.trim(), 300);
+  const { page, setPage, pageSize, setPageSize } = usePager([
+    debouncedSearch,
+    status,
+  ]);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [form, setForm] = useState<FormState>({ ...emptyForm });
@@ -129,19 +142,27 @@ export default function SuppliersPage() {
   });
 
   const suppliers = useQuery({
-    queryKey: ["/api/suppliers/list", propertyId, search, status],
+    queryKey: [
+      "/api/suppliers/list",
+      propertyId,
+      debouncedSearch,
+      status,
+      page,
+      pageSize,
+    ],
     queryFn: () =>
       apiGet<{
         success: boolean;
         data: Supplier[];
         pagination: { total: number };
       }>(
-        `/api/suppliers/suppliers?limit=200&status=${status}&search=${encodeURIComponent(
-          search,
+        `/api/suppliers/suppliers?page=${page}&limit=${pageSize}&status=${status}&search=${encodeURIComponent(
+          debouncedSearch,
         )}`,
         propertyId,
       ),
     enabled: !!propertyId,
+    placeholderData: keepPreviousData,
     staleTime: 20_000,
     retry: false,
   });
@@ -214,6 +235,7 @@ export default function SuppliersPage() {
   };
 
   const rows = suppliers.data?.data ?? [];
+  const total = suppliers.data?.pagination?.total ?? rows.length;
 
   return (
     <div className="p-4 md:p-6 space-y-5">
@@ -296,12 +318,21 @@ export default function SuppliersPage() {
               <option value="inactive">{ar ? "موقوف" : "Inactive"}</option>
             </select>
             <span className="ms-auto text-[11.5px] text-muted-foreground">
-              {rows.length} {ar ? "سطر" : "rows"}
+              {total} {ar ? "سطر" : "rows"}
             </span>
           </>
         }
         loading={suppliers.isLoading}
         isEmpty={rows.length === 0}
+        footer={
+          <DataPagination
+            total={total}
+            pageSize={pageSize}
+            currentPage={page}
+            onPageChange={setPage}
+            onPageSizeChange={setPageSize}
+          />
+        }
         skeletonRows={6}
         empty={
           <EmptyState

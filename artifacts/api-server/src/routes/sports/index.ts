@@ -24,7 +24,17 @@ import {
   sportAttendanceTable,
   membersTable,
 } from "@workspace/db";
-import { and, count, desc, eq, sql } from "drizzle-orm";
+import {
+  and,
+  count,
+  desc,
+  eq,
+  ilike,
+  inArray,
+  or,
+  sql,
+  type SQL,
+} from "drizzle-orm";
 import { getTenantId } from "../../lib/request-utils.js";
 import {
   requireAnyPermission,
@@ -128,11 +138,41 @@ router.get(
       const propertyId = requireProperty(req, res);
       if (!propertyId) return;
 
-      const rows = await withTenant(propertyId, async (tenantDb) => {
-        const activities = await tenantDb
+      // the list screen pages with `page`; without it every activity comes back
+      const search = String(req.query.search ?? "").trim();
+      const page = req.query.page
+        ? Math.max(1, Number(req.query.page) || 1)
+        : null;
+      const limit = Math.min(500, Math.max(1, Number(req.query.limit) || 25));
+
+      const { rows, total } = await withTenant(propertyId, async (tenantDb) => {
+        let where: SQL | undefined;
+        if (search) {
+          const like = `%${search}%`;
+          where = or(
+            ilike(sportActivitiesTable.nameAr, like),
+            ilike(sportActivitiesTable.nameEn, like),
+            ilike(sportActivitiesTable.code, like),
+            ilike(sportActivitiesTable.coachName, like),
+          ) as SQL;
+        }
+        const base = tenantDb
           .select()
           .from(sportActivitiesTable)
-          .orderBy(sportActivitiesTable.nameEn);
+          .where(where)
+          .orderBy(sportActivitiesTable.nameEn, sportActivitiesTable.id);
+        const activities = page
+          ? await base.limit(limit).offset((page - 1) * limit)
+          : await base;
+        const [counted] = page
+          ? await tenantDb
+              .select({ total: count() })
+              .from(sportActivitiesTable)
+              .where(where)
+          : [{ total: activities.length }];
+        if (activities.length === 0)
+          return { rows: [], total: Number(counted?.total ?? 0) };
+        const ids = activities.map((a) => a.id);
 
         const counts = await tenantDb
           .select({
@@ -143,6 +183,7 @@ router.get(
               ),
           })
           .from(sportEnrollmentsTable)
+          .where(inArray(sportEnrollmentsTable.activityId, ids))
           .groupBy(sportEnrollmentsTable.activityId);
 
         const sessionCounts = await tenantDb
@@ -151,6 +192,7 @@ router.get(
             sessions: count(),
           })
           .from(sportSessionsTable)
+          .where(inArray(sportSessionsTable.activityId, ids))
           .groupBy(sportSessionsTable.activityId);
 
         const enrolledBy = new Map(
@@ -160,14 +202,21 @@ router.get(
           sessionCounts.map((c) => [c.activityId, Number(c.sessions)]),
         );
 
-        return activities.map((a) => ({
-          ...a,
-          enrolled: enrolledBy.get(a.id) ?? 0,
-          sessions: sessionsBy.get(a.id) ?? 0,
-        }));
+        return {
+          rows: activities.map((a) => ({
+            ...a,
+            enrolled: enrolledBy.get(a.id) ?? 0,
+            sessions: sessionsBy.get(a.id) ?? 0,
+          })),
+          total: Number(counted?.total ?? 0),
+        };
       });
 
-      res.json({ success: true, data: rows });
+      res.json({
+        success: true,
+        data: rows,
+        pagination: { total, page: page ?? 1, limit: page ? limit : total },
+      });
     } catch (err) {
       next(err);
     }
