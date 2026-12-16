@@ -129,8 +129,8 @@ export function WizardStepRoomSelection({
               <FileText className="w-3.5 h-3.5 shrink-0 text-amber-600" />
               <span>
                 {ar
-                  ? "مرتبط تلقائياً بتاريخ انتهاء عقد الموظف الداخلي"
-                  : "Auto-filled from employee's Contract End Date"}
+                  ? "مرتبط تلقائياً بتاريخ انتهاء عقد الساكن الداخلي"
+                  : "Auto-filled from resident's Contract End Date"}
               </span>
             </p>
           )}

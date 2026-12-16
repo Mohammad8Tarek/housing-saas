@@ -32,7 +32,7 @@ export const IH_COLS = [
   {
     key: "profile",
     label: "Resident",
-    labelAr: "الموظف",
+    labelAr: "الساكن",
     defaultVisible: true,
     fixed: true,
   },

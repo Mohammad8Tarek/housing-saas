@@ -130,7 +130,7 @@ export function PortalContactsSection() {
           </h3>
           <p className="text-xs text-muted-foreground mt-1">
             {ar
-              ? "أضف عدة جهات اتصال تظهر للموظفين في البوابة (مشرف سكن، موارد بشرية، إلخ)"
+              ? "أضف عدة جهات اتصال تظهر للسكان في البوابة (مشرف سكن، موارد بشرية، إلخ)"
               : "Add multiple contacts visible to profiles (Housing Supervisor, HR, etc.)"}
           </p>
         </div>

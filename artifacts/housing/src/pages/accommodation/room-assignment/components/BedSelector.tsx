@@ -37,7 +37,7 @@ export function BedSelector({
           <span>
             {ar
               ? "هتسكن في أنهي سرير؟ (اختر رقم السرير)"
-              : "Where will the employee sleep? (Select Bed)"}
+              : "Where will the resident sleep? (Select Bed)"}
           </span>
           <span className="text-red-500 font-bold">*</span>
         </label>
@@ -156,7 +156,7 @@ export function BedSelector({
           <Info className="w-3.5 h-3.5 shrink-0" />
           <span>
             {ar
-              ? "تم تفعيل Full Lock: تم تخصيص السرير 1 للموظف وقفل باقي أسرة الغرفة بالكامل."
+              ? "تم تفعيل Full Lock: تم تخصيص السرير 1 للساكن وقفل باقي أسرة الغرفة بالكامل."
               : "Full Lock active: Bed 1 assigned and all other beds locked for this occupant."}
           </span>
         </p>
@@ -174,8 +174,8 @@ export function BedSelector({
           <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
           <span>
             {ar
-              ? "يرجى النقر على رقم السرير المطلوب من الأزرار أعلاه لتسكين الموظف عليه."
-              : "Please click on the desired bed button above to assign the employee."}
+              ? "يرجى النقر على رقم السرير المطلوب من الأزرار أعلاه لتسكين الساكن عليه."
+              : "Please click on the desired bed button above to assign the resident."}
           </span>
         </p>
       )}

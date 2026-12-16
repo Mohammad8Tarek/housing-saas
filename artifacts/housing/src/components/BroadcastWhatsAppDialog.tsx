@@ -88,22 +88,22 @@ Thank you for your cooperation.
 {property} Housing Management`,
   },
   {
-    titleAr: "تعريف ببوابة الموظفين",
-    titleEn: "Employee Portal Onboarding",
+    titleAr: "تعريف ببوابة السكان",
+    titleEn: "Resident Portal Onboarding",
     textAr: `مرحباً {name}
-أهلاً بك في بوابة موظفي سكن {property}.
+أهلاً بك في بوابة ساكني سكن {property}.
 من خلالها تقدر تطلب صيانة لغرفتك ({building} - غرفة {room})، وتتابع طلباتك وإشعاراتك.
 
 رابط البوابة: {portal_url}
-معرّف الدخول (كود الموظف): {login_id}
+معرّف الدخول (كود الساكن): {login_id}
 
 أول دخول:
 1) افتح الرابط من المتصفح
 2) اضغط "نسيت كلمة المرور" وأدخل رقمك القومي وتاريخ ميلادك لتعيين كلمة مرور
-3) ادخل بكود الموظف {login_id} وكلمة المرور الجديدة
+3) ادخل بكود الساكن {login_id} وكلمة المرور الجديدة
 إدارة سكن {property}`,
     textEn: `Hello {name}
-Welcome to the {property} Employee Portal, where you can request maintenance for your room ({building} - Room {room}) and track your requests and notifications.
+Welcome to the {property} Resident Portal, where you can request maintenance for your room ({building} - Room {room}) and track your requests and notifications.
 
 Portal link: {portal_url}
 Your login ID: {login_id}

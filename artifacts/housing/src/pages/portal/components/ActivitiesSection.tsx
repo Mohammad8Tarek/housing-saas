@@ -253,7 +253,7 @@ export function ActivitiesSection({
       <div className="flex justify-between items-center">
         <div>
           <h3 className="text-lg font-bold">
-            {ar ? "فعاليات الموظفين" : "Staff Activities"}
+            {ar ? "فعاليات السكان" : "Staff Activities"}
           </h3>
           <p className="text-xs text-muted-foreground">
             {ar

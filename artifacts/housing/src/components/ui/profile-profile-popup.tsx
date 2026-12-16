@@ -272,7 +272,7 @@ export function ProfileProfilePopup({
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <User className="w-5 h-5 text-primary" />
-              {ar ? "بطاقة الموظف" : "Profile Profile"}
+              {ar ? "بطاقة الساكن" : "Profile Profile"}
             </DialogTitle>
           </DialogHeader>
 
@@ -548,7 +548,7 @@ export function ProfileProfilePopup({
               <div className="rounded-xl border p-3 space-y-2">
                 <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-1.5">
                   <Users className="w-3.5 h-3.5" />
-                  {ar ? "ضيوف الموظف" : "Guest Hosting"} (
+                  {ar ? "ضيوف الساكن" : "Guest Hosting"} (
                   {profileHostings.length})
                 </p>
                 {profileHostings.length > 0 ? (
@@ -654,7 +654,7 @@ export function ProfileProfilePopup({
                   <div className="py-3 text-center text-sm text-muted-foreground">
                     <Users className="w-6 h-6 mx-auto mb-1 opacity-30" />
                     {ar
-                      ? "لا توجد استضافات ضيوف لهذا الموظف"
+                      ? "لا توجد استضافات ضيوف لهذا الساكن"
                       : "No guest hostings for this profile"}
                   </div>
                 )}
@@ -724,7 +724,7 @@ export function ProfileProfilePopup({
             </div>
           ) : (
             <p className="text-muted-foreground text-center py-4">
-              {ar ? "الموظف غير موجود" : "Profile not found"}
+              {ar ? "الساكن غير موجود" : "Profile not found"}
             </p>
           )}
         </DialogContent>

@@ -35,7 +35,7 @@ export function renderKpiCards(s: PortalReportsState, v: PortalReportsView) {
               value={summary.totalResponses ?? 0}
               sub={
                 ar
-                  ? `${summary.uniqueRespondents ?? 0} موظف`
+                  ? `${summary.uniqueRespondents ?? 0} ساكن`
                   : `${summary.uniqueRespondents ?? 0} profiles`
               }
               color="text-blue-500"
@@ -46,7 +46,7 @@ export function renderKpiCards(s: PortalReportsState, v: PortalReportsView) {
               value={`${summary.responseRate ?? 0}%`}
               sub={
                 ar
-                  ? `من ${summary.totalProfiles ?? 0} موظف`
+                  ? `من ${summary.totalProfiles ?? 0} ساكن`
                   : `of ${summary.totalProfiles ?? 0} profiles`
               }
               color="text-green-500"
@@ -99,7 +99,7 @@ export function renderKpiCards(s: PortalReportsState, v: PortalReportsView) {
             />
             <KPICard
               icon={Users}
-              label={ar ? "الموظفون النشطون" : "Engaged"}
+              label={ar ? "السكان النشطون" : "Engaged"}
               value={summary.engagedProfiles ?? 0}
               sub={
                 ar

@@ -257,7 +257,7 @@ export function RoomSpaceViewTab({
             <Input
               placeholder={
                 ar
-                  ? "ابحث برقم الغرفة، اسم النزيل، كود الموظف، أو القسم..."
+                  ? "ابحث برقم الغرفة، اسم النزيل، كود الساكن، أو القسم..."
                   : "Search room, occupant, code..."
               }
               value={search}
@@ -318,7 +318,7 @@ export function RoomSpaceViewTab({
               className="gap-2 bg-gradient-to-r from-primary to-indigo-600 text-white font-semibold shadow-md"
             >
               <UserPlus className="w-4 h-4" />
-              {ar ? "تسكين موظف" : "Assign Room"}
+              {ar ? "تسكين ساكن" : "Assign Room"}
             </Button>
           </div>
         </div>
@@ -620,8 +620,8 @@ export function RoomSpaceViewTab({
                             ? getProfileDisplayName(profile, ar)
                             : occ.profileName ||
                               (ar
-                                ? `موظف #${occ.profileId}`
-                                : `Employee #${occ.profileId}`);
+                                ? `ساكن #${occ.profileId}`
+                                : `Resident #${occ.profileId}`);
                           const displaySubtitle = profile
                             ? `${profile.profileId || profile.employeeId || ""} ${profile.jobTitle ? `• ${profile.jobTitle}` : ""}`.trim()
                             : occ.jobTitle ||

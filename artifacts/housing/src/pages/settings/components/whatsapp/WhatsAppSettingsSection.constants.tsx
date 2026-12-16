@@ -94,11 +94,11 @@ Important: Please save this contact as "Accommodation Management" to receive not
 We wish you a safe trip and a pleasant stay!`;
 
 export const VARIABLE_TAGS = [
-  { tag: "{employee_name}", labelAr: "اسم الموظف", labelEn: "Employee Name" },
+  { tag: "{employee_name}", labelAr: "اسم الساكن", labelEn: "Resident Name" },
   {
     tag: "{profile_id}",
-    labelAr: "الرقم الوظيفي / كود الموظف",
-    labelEn: "Employee / Profile ID",
+    labelAr: "الرقم الوظيفي / كود الساكن",
+    labelEn: "Resident / Profile ID",
   },
   {
     tag: "{property_name}",

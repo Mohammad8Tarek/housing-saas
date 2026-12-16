@@ -621,8 +621,8 @@ export default function MaintenanceDetails() {
                     <div className="p-3 bg-muted/40 rounded-lg border">
                       <p className="text-xs text-muted-foreground mb-1 font-semibold">
                         {ar
-                          ? "ملاحظات وتعليق الموظف:"
-                          : "Employee Feedback / Comment:"}
+                          ? "ملاحظات وتعليق الساكن:"
+                          : "Resident Feedback / Comment:"}
                       </p>
                       <p className="text-sm text-foreground italic">
                         "{ticket.ratingComment}"
@@ -641,19 +641,19 @@ export default function MaintenanceDetails() {
                 <div className="p-4 bg-amber-50/50 rounded-xl border border-dashed border-amber-300 text-center">
                   <p className="text-sm font-semibold text-amber-800 mb-1">
                     {ar
-                      ? "بانتظار تقييم الموظف من البوابة"
-                      : "Awaiting Employee Rating from Resident Portal"}
+                      ? "بانتظار تقييم الساكن من البوابة"
+                      : "Awaiting Resident Rating from Resident Portal"}
                   </p>
                   <p className="text-xs text-amber-700/80">
                     {ar
-                      ? "تم إنجاز الطلب ويظهر للموظف تنبيه في بوابته لتقييم جودة الخدمة وسرعة الاستجابة."
-                      : "The request has been completed. The employee will see an attention banner in their portal to rate the service."}
+                      ? "تم إنجاز الطلب ويظهر للساكن تنبيه في بوابته لتقييم جودة الخدمة وسرعة الاستجابة."
+                      : "The request has been completed. The resident will see an attention banner in their portal to rate the service."}
                   </p>
                 </div>
               ) : (
                 <div className="p-4 bg-muted/40 rounded-xl text-center text-xs text-muted-foreground">
                   {ar
-                    ? "التقييم يصبح متاحاً للموظف فور إتمام الطلب وتغيير حالته إلى منجز أو مغلق."
+                    ? "التقييم يصبح متاحاً للساكن فور إتمام الطلب وتغيير حالته إلى منجز أو مغلق."
                     : "Rating becomes available to the resident once the order status is resolved or closed."}
                 </div>
               )}

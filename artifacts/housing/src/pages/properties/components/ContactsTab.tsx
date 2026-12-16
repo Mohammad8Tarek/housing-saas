@@ -13,7 +13,7 @@ export function renderContactsTab(s: PropertiesState) {
         <Users className="w-5 h-5 text-primary shrink-0" />
         <span className="leading-relaxed">
           {ar
-            ? "تسجيل وتعديل بيانات إدارة الموارد البشرية وإدارة السكن (مدير الموارد البشرية، مساعد مدير الموارد البشرية، مدير السكن، مساعد مدير السكن). تظهر هذه البيانات تلقائياً في بوابة الموظفين والتواصل السريع."
+            ? "تسجيل وتعديل بيانات إدارة الموارد البشرية وإدارة السكن (مدير الموارد البشرية، مساعد مدير الموارد البشرية، مدير السكن، مساعد مدير السكن). تظهر هذه البيانات تلقائياً في بوابة السكان والتواصل السريع."
             : "Official HR & Housing Management contacts (HR Manager, Assistant HR Manager, Housing Manager, Assistant Housing Manager). These contacts are automatically displayed in the Resident Portal for instant resident support."}
         </span>
       </div>

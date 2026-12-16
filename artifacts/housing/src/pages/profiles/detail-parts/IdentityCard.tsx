@@ -104,7 +104,7 @@ export function renderIdentityCard(
                       variant="outline"
                       className="bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 font-semibold text-xs"
                     >
-                      {ar ? "موظف داخلي" : "Internal Employee"}
+                      {ar ? "ساكن داخلي" : "Internal Resident"}
                       {emp.companyName ? ` • ${emp.companyName}` : ""}
                     </Badge>
                   )}

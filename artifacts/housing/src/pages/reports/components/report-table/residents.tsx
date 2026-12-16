@@ -10,8 +10,8 @@ export function ProfilesHeader(c: ReportTableCtx) {
   return (
     <>
       {isVis("profileCode") &&
-        H("profileCode", ar ? "كود الموظف" : "Employee Code")}
-      {isVis("fullName") && H("fullName", ar ? "اسم الموظف" : "Employee Name")}
+        H("profileCode", ar ? "كود الساكن" : "Resident Code")}
+      {isVis("fullName") && H("fullName", ar ? "اسم الساكن" : "Resident Name")}
       {isVis("department") && H("department", ar ? "القسم" : "Department")}
       {isVis("jobTitle") && H("jobTitle", ar ? "الوظيفة" : "Job Title")}
       {isVis("level") && H("level", ar ? "الدرجة" : "Level", "text-center")}
@@ -203,7 +203,7 @@ export function ExpiringContractsHeader(c: ReportTableCtx) {
   const { ar, H } = c;
   return (
     <>
-      {H("fullName", ar ? "الموظف" : "Employee")}
+      {H("fullName", ar ? "الساكن" : "Resident")}
       {H("department", ar ? "القسم والوظيفة" : "Dept & Title")}
       {H("assignedRoom", ar ? "السكن الحالي" : "Current Housing")}
       {H("phone", ar ? "الهاتف" : "Phone")}
@@ -327,7 +327,7 @@ export function HostingsHeader(c: ReportTableCtx) {
   const { ar, H } = c;
   return (
     <>
-      {H("hostEmployee", ar ? "الموظف المستضيف" : "Host Employee")}
+      {H("hostEmployee", ar ? "الساكن المستضيف" : "Host Resident")}
       {H("guestName", ar ? "اسم الضيف والصلة" : "Guest & Relation")}
       {H("roomNumber", ar ? "رقم الغرفة" : "Room No")}
       {H("checkInDate", ar ? "من تاريخ" : "Check-In")}
@@ -375,9 +375,9 @@ export function VacationsHeader(c: ReportTableCtx) {
   const { ar, H, isVis } = c;
   return (
     <>
-      {isVis("profileCode") && H("profileCode", ar ? "كود الموظف" : "Code")}
+      {isVis("profileCode") && H("profileCode", ar ? "كود الساكن" : "Code")}
       {isVis("fullName") &&
-        H("fullName", ar ? "الاسم بالكامل" : "Employee Name")}
+        H("fullName", ar ? "الاسم بالكامل" : "Resident Name")}
       {isVis("department") && H("department", ar ? "القسم" : "Department")}
       {isVis("jobTitle") && H("jobTitle", ar ? "الوظيفة" : "Job Title")}
       {isVis("buildingName") && H("buildingName", ar ? "المبنى" : "Building")}
@@ -498,7 +498,7 @@ export function BirthdaysHeader(c: ReportTableCtx) {
   const { ar, H } = c;
   return (
     <>
-      {H("fullName", ar ? "الموظف" : "Employee")}
+      {H("fullName", ar ? "الساكن" : "Resident")}
       {H("department", ar ? "القسم والوظيفة" : "Dept & Title")}
       {H("phone", ar ? "الهاتف" : "Phone")}
       {H("dateOfBirth", ar ? "تاريخ الميلاد" : "Date of Birth")}

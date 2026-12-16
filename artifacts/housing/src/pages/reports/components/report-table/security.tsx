@@ -9,7 +9,7 @@ export function GateLogsHeader(c: ReportTableCtx) {
     <>
       {H("scannedAt", ar ? "وقت المسح" : "Scan Time")}
       {H("action", ar ? "الحركة" : "Action / Direction", "text-center")}
-      {H("profileName", ar ? "الموظف / النزيل" : "Name & ID")}
+      {H("profileName", ar ? "الساكن / النزيل" : "Name & ID")}
       {H("department", ar ? "القسم" : "Department")}
       {H("roomNumber", ar ? "الغرفة والمبنى" : "Room & Building")}
       {H("guardName", ar ? "مسؤول الأمن" : "Security Officer")}
@@ -83,7 +83,7 @@ export function PoliceReportHeader(c: ReportTableCtx) {
       {isVis("profileCode") &&
         H(
           "profileCode",
-          ar ? "كود الموظف" : "Code",
+          ar ? "كود الساكن" : "Code",
           "min-w-[100px] text-center whitespace-nowrap",
         )}
       {isVis("fullName") &&

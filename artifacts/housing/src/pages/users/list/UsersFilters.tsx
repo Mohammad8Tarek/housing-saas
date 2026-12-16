@@ -164,7 +164,7 @@ export function renderUsersFilters(s: UsersPageState) {
           {[
             ar ? "التشغيل اليومي" : "Daily operations",
             ar ? "مسار التسكين" : "Accommodation flow",
-            ar ? "بوابة الموظف" : "Employee portal",
+            ar ? "بوابة الساكن" : "Resident portal",
             ar ? "الإدارة" : "Management",
             ar ? "الأمان والتدقيق" : "Security & audit",
           ].map((label) => (

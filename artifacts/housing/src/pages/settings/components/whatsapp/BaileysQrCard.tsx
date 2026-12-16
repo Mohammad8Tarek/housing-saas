@@ -204,7 +204,7 @@ export function renderBaileysQrCard(s: WhatsAppSettingsSectionState) {
             <li>
               <strong>{ar ? "حفظ الرقم في الهاتف:" : "Save Contact:"}</strong>{" "}
               {ar
-                ? "إذا حفظ الموظف رقم السكن يختفي زر الإبلاغ عن إزعاج نهائياً."
+                ? "إذا حفظ الساكن رقم السكن يختفي زر الإبلاغ عن إزعاج نهائياً."
                 : "Recipient saving the contact removes the Report Spam button."}
             </li>
             <li>

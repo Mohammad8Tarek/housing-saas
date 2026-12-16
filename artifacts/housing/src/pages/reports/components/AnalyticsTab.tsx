@@ -767,7 +767,7 @@ export function AnalyticsTab({
                             <strong className="text-foreground">
                               {d.count}
                             </strong>{" "}
-                            {ar ? "موظف" : "staff"}
+                            {ar ? "ساكن" : "staff"}
                           </span>
                         </div>
                         <div className="w-full h-1 bg-muted rounded-full overflow-hidden">

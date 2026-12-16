@@ -174,7 +174,7 @@ export function ServiceRatingsTab({
       [ar ? "نوع المشكلة" : "Problem Type"]: t.problemType,
       [ar ? "الفني المعين" : "Worker"]: t.workerName || "—",
       [ar ? "التقييم النجوم" : "Rating (Stars)"]: `${t.rating} / 5`,
-      [ar ? "ملاحظات الموظف" : "Resident Comment"]: t.ratingComment || "—",
+      [ar ? "ملاحظات الساكن" : "Resident Comment"]: t.ratingComment || "—",
       [ar ? "تاريخ الإبلاغ" : "Reported At"]: t.reportedAt
         ? formatDateTime(t.reportedAt)
         : "—",
@@ -221,7 +221,7 @@ export function ServiceRatingsTab({
           {
             key: "comment",
             header: "Resident Comment",
-            headerAr: "ملاحظات الموظف",
+            headerAr: "ملاحظات الساكن",
           },
           {
             key: "ratedAt",
@@ -335,7 +335,7 @@ export function ServiceRatingsTab({
             <p className="text-xs text-muted-foreground">
               {ar
                 ? "متابعة أداء الصيانة والنظافة الميدانية، ومعدلات رضا النزلاء عن الخدمات المنجزة"
-                : "Monitor operational maintenance & housekeeping quality and employee satisfaction metrics"}
+                : "Monitor operational maintenance & housekeeping quality and resident satisfaction metrics"}
             </p>
           </div>
         </div>
@@ -691,7 +691,7 @@ export function ServiceRatingsTab({
             </h3>
             <p className="text-xs text-muted-foreground">
               {ar
-                ? "عرض كافة الطلبات المقيمة مع تعليقات وملاحظات الموظفين"
+                ? "عرض كافة الطلبات المقيمة مع تعليقات وملاحظات السكان"
                 : "All rated orders with resident comments and evaluation timestamps"}
             </p>
           </div>
@@ -736,7 +736,7 @@ export function ServiceRatingsTab({
                   {ar ? "التقييم" : "Rating"}
                 </TableHead>
                 <TableHead className="font-semibold text-xs min-w-[200px]">
-                  {ar ? "ملاحظات وتعليق الموظف" : "Resident Feedback"}
+                  {ar ? "ملاحظات وتعليق الساكن" : "Resident Feedback"}
                 </TableHead>
                 <TableHead className="font-semibold text-xs text-end">
                   {ar ? "تاريخ التقييم" : "Rated Date"}

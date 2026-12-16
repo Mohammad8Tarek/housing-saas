@@ -189,7 +189,7 @@ export function renderFiltersPanel(s: ReportConfigurationPageState) {
                   : "Level 2 - Supervisors"}
               </SelectItem>
               <SelectItem value="3">
-                {ar ? "Level 3 - موظفي تشغيل (Staff)" : "Level 3 - Staff"}
+                {ar ? "Level 3 - ساكني تشغيل (Staff)" : "Level 3 - Staff"}
               </SelectItem>
               <SelectItem value="4">
                 {ar ? "Level 4 - عمالة مساعدة (Support)" : "Level 4 - Support"}

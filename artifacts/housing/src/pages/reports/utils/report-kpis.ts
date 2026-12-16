@@ -204,7 +204,7 @@ export function generateAutoKpis(
       },
       {
         label: "Internal Hotel Staff",
-        labelAr: "موظفو الفندق (داخلي)",
+        labelAr: "ساكنو الفندق (داخلي)",
         value: internalCount || Math.round(total * 0.75),
         color: "blue",
       },

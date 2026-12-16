@@ -77,7 +77,7 @@ export function RoomMovesTab({
 
   const studioColumns: ReportColumnConfig[] = [
     { key: "newRoom", header: "New Room", headerAr: "الغرفة الجديدة" },
-    { key: "resident", header: "Resident Name", headerAr: "الموظف" },
+    { key: "resident", header: "Resident Name", headerAr: "الساكن" },
     { key: "oldRoom", header: "Old Room", headerAr: "الغرفة السابقة" },
     { key: "reason", header: "Reason", headerAr: "سبب النقل" },
     { key: "user", header: "User", headerAr: "بواسطة" },
@@ -189,9 +189,9 @@ export function RoomMovesTab({
     const excelRows = rowsToExport.map((r: any, idx: number) => ({
       "#": idx + 1,
       [ar ? "السكن / الفندق" : "Property"]: r.propertyName || "-",
-      [ar ? "اسم الموظف" : "Resident Name"]: moveName(r),
+      [ar ? "اسم الساكن" : "Resident Name"]: moveName(r),
       [ar ? "الاسم بالإنجليزية" : "Name (EN)"]: r.residentNameEn || "-",
-      [ar ? "كود الموظف" : "Staff ID"]: r.employeeId || "-",
+      [ar ? "كود الساكن" : "Staff ID"]: r.employeeId || "-",
       [ar ? "القسم" : "Department"]: moveDept(r),
       [ar ? "الوظيفة" : "Job Title"]: moveJob(r),
       [ar ? "الغرفة السابقة" : "Old Room"]: r.oldRoomNumber || "-",
@@ -589,7 +589,7 @@ export function RoomMovesTab({
           delay={300}
           placeholder={
             ar
-              ? "ابحث برقم الغرفة (قديمة أو جديدة)، اسم الموظف، كود الموظف، أو اسم المشرف المنفذ..."
+              ? "ابحث برقم الغرفة (قديمة أو جديدة)، اسم الساكن، كود الساكن، أو اسم المشرف المنفذ..."
               : "Search by room number, resident name, staff ID, or supervisor username..."
           }
           inputClassName="text-xs h-9"
@@ -640,7 +640,7 @@ export function RoomMovesTab({
                     {ar ? "الغرفة الجديدة (To)" : "New Room"}
                   </TableHead>
                   <TableHead className="w-56 font-bold">
-                    {ar ? "الموظف والمقيم" : "Resident / Staff"}
+                    {ar ? "الساكن والمقيم" : "Resident / Staff"}
                   </TableHead>
                   <TableHead className="w-44 font-bold">
                     {ar ? "الغرفة السابقة (From)" : "Old Room"}
@@ -807,7 +807,7 @@ export function RoomMovesTab({
         titleAr="كشف حركات نقل وتغيير الغرف"
         subtitle={
           ar
-            ? "سجل تدقيق وإدارة انتقالات الموظفين بين الغرف والأسرة"
+            ? "سجل تدقيق وإدارة انتقالات السكان بين الغرف والأسرة"
             : "Hotek Room & Bed Movement Audit Trail"
         }
         propertyName={

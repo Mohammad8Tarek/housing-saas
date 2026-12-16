@@ -53,7 +53,7 @@ export function renderRulesTab(s: PoliciesSectionState) {
                     </FormLabel>
                     <FormDescription className="text-[11px]">
                       {ar
-                        ? "تسجيل تنبيه عند دخول الموظفين بعد الموعد المحدد"
+                        ? "تسجيل تنبيه عند دخول السكان بعد الموعد المحدد"
                         : "Trigger alerts for residents arriving after curfew"}
                     </FormDescription>
                   </div>

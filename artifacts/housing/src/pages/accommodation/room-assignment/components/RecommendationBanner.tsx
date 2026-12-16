@@ -20,8 +20,8 @@ export function RecommendationBanner({
           <div className="flex items-center gap-2 flex-wrap">
             <span className="font-extrabold text-sm text-foreground">
               {ar
-                ? "أفضل غرفة مقترحة تلقائياً للموظف:"
-                : "Best Recommended Room for Employee:"}
+                ? "أفضل غرفة مقترحة تلقائياً للساكن:"
+                : "Best Recommended Room for Resident:"}
             </span>
             <span className="px-2 py-0.5 rounded-full text-xs font-black bg-amber-500 text-white shadow-sm">
               {ar

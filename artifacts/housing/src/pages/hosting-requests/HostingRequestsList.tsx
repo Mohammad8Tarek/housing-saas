@@ -245,7 +245,7 @@ export default function HostingRequestsList() {
                       {ar ? "رقم الطلب" : "ID"}
                     </th>
                     <th className="text-left p-3 font-medium text-muted-foreground">
-                      {ar ? "الموظف" : "Profile"}
+                      {ar ? "الساكن" : "Profile"}
                     </th>
                     <th className="text-left p-3 font-medium text-muted-foreground">
                       {ar ? "القسم" : "Dept"}

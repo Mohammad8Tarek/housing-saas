@@ -340,7 +340,7 @@ export function ExcelImportDialog({
         "Profile_Code",
         "Yes (نعم)",
         "Text (e.g. EMP-001, 105)",
-        "Unique employee / profile ID (كود الموظف التعريفي الفريد - يمنع التكرار)",
+        "Unique resident / profile ID (كود الساكن التعريفي الفريد - يمنع التكرار)",
       ],
       ["First_Name", "Yes (نعم)", "Text", "First name (الاسم الأول)"],
       [
@@ -515,7 +515,7 @@ export function ExcelImportDialog({
         r.profileId ||
         r.Code ||
         r["الكود"] ||
-        r["كود الموظف"] ||
+        r["كود الساكن"] ||
         r["رقم الملف"] ||
         "",
     ).trim();
@@ -673,8 +673,8 @@ export function ExcelImportDialog({
     }
     if (!title && !titleAr) {
       title =
-        empType === "THIRD_PARTY" ? "Third Party Staff" : ar ? "موظف" : "Staff";
-      titleAr = empType === "THIRD_PARTY" ? "عمالة طرف ثالث" : "موظف";
+        empType === "THIRD_PARTY" ? "Third Party Staff" : ar ? "ساكن" : "Staff";
+      titleAr = empType === "THIRD_PARTY" ? "عمالة طرف ثالث" : "ساكن";
     }
 
     const lvl = String(r.Level ?? r.level ?? r["الدرجة"] ?? "").trim() || "—";
@@ -775,7 +775,7 @@ export function ExcelImportDialog({
           profile,
           action: "skip",
           statusReason: ar
-            ? `كود الموظف (${profile.profileId}) مكرر داخل نفس ملف الإكسل (لن ينزل)`
+            ? `كود الساكن (${profile.profileId}) مكرر داخل نفس ملف الإكسل (لن ينزل)`
             : `Profile ID (${profile.profileId}) duplicate inside file (skipped)`,
           diffs: [],
         };
@@ -1027,8 +1027,8 @@ export function ExcelImportDialog({
         profile,
         action: "create",
         statusReason: ar
-          ? "موظف جديد (سيتم إضافته)"
-          : "New employee (will be created)",
+          ? "ساكن جديد (سيتم إضافته)"
+          : "New resident (will be created)",
         diffs: [],
       };
     });
@@ -1128,7 +1128,7 @@ export function ExcelImportDialog({
       setTimeout(() => {
         setProgressStage(
           ar
-            ? `جاري حفظ وإدخال ${createRows.length} ملف شخصي جديد وتحديث ${updateRows.length} موظف...`
+            ? `جاري حفظ وإدخال ${createRows.length} ملف شخصي جديد وتحديث ${updateRows.length} ساكن...`
             : `Inserting ${createRows.length} new profiles and updating ${updateRows.length} existing...`,
         );
       }, 1300);
@@ -1239,8 +1239,8 @@ export function ExcelImportDialog({
 
     const exportRows = importResult.skippedItems.map((item, idx) => ({
       م: idx + 1,
-      "كود الموظف (Profile Code)": item.profileId || "—",
-      "اسم الموظف (Name)": item.name || "—",
+      "كود الساكن (Profile Code)": item.profileId || "—",
+      "اسم الساكن (Name)": item.name || "—",
       "الرقم القومي (National ID)": item.nationalId || "—",
       "رقم الهاتف (Phone)": item.phone || "—",
       "سبب الاستبعاد (Reason)": item.reason,
@@ -1292,7 +1292,7 @@ export function ExcelImportDialog({
         className="max-w-5xl max-h-[92vh] overflow-y-auto"
         srTitle={
           ar
-            ? "استيراد وتحديث ملفات الموظفين من إكسل"
+            ? "استيراد وتحديث ملفات السكان من إكسل"
             : "Import & Update Profiles from Excel"
         }
       >
@@ -1300,7 +1300,7 @@ export function ExcelImportDialog({
           <DialogTitle className="flex items-center gap-2">
             <FileSpreadsheet className="w-5 h-5 text-emerald-600" />
             {ar
-              ? "استيراد وتحديث ملفات الموظفين (Create & Update)"
+              ? "استيراد وتحديث ملفات السكان (Create & Update)"
               : "Import & Update Profiles from Excel"}
           </DialogTitle>
         </DialogHeader>
@@ -1319,7 +1319,7 @@ export function ExcelImportDialog({
                   </p>
                   <p className="text-xs text-blue-600 dark:text-blue-400">
                     {ar
-                      ? "يدعم النظام الاستيراد الموحّد (Upsert): الموظفون الجدد يضافون تلقائياً، والمسجلون مسبقاً يتم تحديث بياناتهم، والسجلات المتطابقة يتم تخطيها تلقائياً."
+                      ? "يدعم النظام الاستيراد الموحّد (Upsert): السكان الجدد يضافون تلقائياً، والمسجلون مسبقاً يتم تحديث بياناتهم، والسجلات المتطابقة يتم تخطيها تلقائياً."
                       : "Supports Upsert import: New profiles are inserted, existing profiles updated, and duplicate records safely skipped."}
                   </p>
                 </div>
@@ -1527,7 +1527,7 @@ export function ExcelImportDialog({
                             {ar ? "الإجراء" : "Action"}
                           </th>
                           <th className="p-2 text-start font-semibold text-muted-foreground whitespace-nowrap">
-                            {ar ? "كود الموظف" : "Code"}
+                            {ar ? "كود الساكن" : "Code"}
                           </th>
                           <th className="p-2 text-start font-semibold text-muted-foreground whitespace-nowrap">
                             {ar ? "الاسم" : "Full Name"}
@@ -1787,7 +1787,7 @@ export function ExcelImportDialog({
                 </h3>
                 <p className="text-xs text-muted-foreground">
                   {ar
-                    ? `تم إضافة ${importResult.created} موظف جديد، وتحديث بيانات ${importResult.updated} موظف، واستبعاد ${importResult.skipped} سجل مكرر ومطابق لمنع تكرار البيانات.`
+                    ? `تم إضافة ${importResult.created} ساكن جديد، وتحديث بيانات ${importResult.updated} ساكن، واستبعاد ${importResult.skipped} سجل مكرر ومطابق لمنع تكرار البيانات.`
                     : `Created ${importResult.created} profiles, updated ${importResult.updated} profiles, and skipped ${importResult.skipped} duplicates.`}
                 </p>
               </div>
@@ -1900,7 +1900,7 @@ export function ExcelImportDialog({
                         <thead className="bg-muted/60 sticky top-0 z-10">
                           <tr>
                             <th className="p-2 text-start font-semibold text-muted-foreground whitespace-nowrap">
-                              {ar ? "كود الموظف" : "Code"}
+                              {ar ? "كود الساكن" : "Code"}
                             </th>
                             <th className="p-2 text-start font-semibold text-muted-foreground whitespace-nowrap">
                               {ar ? "الاسم" : "Name"}
@@ -1954,7 +1954,7 @@ export function ExcelImportDialog({
                   {importResult.updatedItems.length === 0 ? (
                     <div className="p-6 text-center text-xs text-muted-foreground">
                       {ar
-                        ? "لم يتم تحديث أي موظف (جميع السجلات كانت جديدة أو مكررة مطابقة)."
+                        ? "لم يتم تحديث أي ساكن (جميع السجلات كانت جديدة أو مكررة مطابقة)."
                         : "No existing profiles were updated."}
                     </div>
                   ) : (
@@ -1963,7 +1963,7 @@ export function ExcelImportDialog({
                         <thead className="bg-muted/60 sticky top-0 z-10">
                           <tr>
                             <th className="p-2 text-start font-semibold text-muted-foreground whitespace-nowrap">
-                              {ar ? "كود الموظف" : "Code"}
+                              {ar ? "كود الساكن" : "Code"}
                             </th>
                             <th className="p-2 text-start font-semibold text-muted-foreground whitespace-nowrap">
                               {ar ? "الاسم" : "Name"}

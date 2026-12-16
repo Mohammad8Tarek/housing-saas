@@ -92,12 +92,12 @@ export function WhatsAppDialog({
             <div>
               <p className="font-bold">
                 {ar
-                  ? "لا يوجد رقم هاتف مسجل في ملف الموظف"
-                  : "No phone number registered for this employee"}
+                  ? "لا يوجد رقم هاتف مسجل في ملف الساكن"
+                  : "No phone number registered for this resident"}
               </p>
               <p className="mt-0.5 text-muted-foreground">
                 {ar
-                  ? "أدخل رقم الواتساب بالأسفل ليتم حفظه تلقائياً في ملف الموظف وإرسال رسالة التسكين الترحيبية وتفاصيل الغرفة إليه فوراً."
+                  ? "أدخل رقم الواتساب بالأسفل ليتم حفظه تلقائياً في ملف الساكن وإرسال رسالة التسكين الترحيبية وتفاصيل الغرفة إليه فوراً."
                   : "Enter the WhatsApp number below to save it to their profile and send check-in details immediately."}
               </p>
             </div>
@@ -107,7 +107,7 @@ export function WhatsAppDialog({
         <div className="space-y-4 pt-1">
           <div className="space-y-1.5">
             <Label className="font-semibold text-sm">
-              {ar ? "رقم هاتف الواتساب للموظف" : "WhatsApp Phone Number"} *
+              {ar ? "رقم هاتف الواتساب للساكن" : "WhatsApp Phone Number"} *
             </Label>
             <Input
               placeholder="010xxxxxxxx أو 201xxxxxxxxx"

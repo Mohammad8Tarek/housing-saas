@@ -421,7 +421,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     {
       section: "accommodation",
       href: "/profiles",
-      label: ar ? "دليل الموظفين" : "Profiles",
+      label: ar ? "دليل السكان" : "Profiles",
       icon: Users,
       permissionModule: "profiles",
     },
@@ -1353,7 +1353,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                         id: "housekeeping",
                         label: ar ? "نظافة" : "Housekeeping",
                       },
-                      { id: "profiles", label: ar ? "موظفين" : "Profiles" },
+                      { id: "profiles", label: ar ? "ساكنين" : "Profiles" },
                     ].map((cat) => (
                       <button
                         key={cat.id}

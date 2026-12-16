@@ -107,7 +107,7 @@ export function WizardStepNewProfile({
         <Users className="w-4 h-4 shrink-0 text-purple-600 dark:text-purple-400" />
         <span>
           {ar
-            ? "ملف موظف طرف ثالث جديد (مقاول / مورد / شركة خارجية)"
+            ? "ملف ساكن طرف ثالث جديد (مقاول / مورد / شركة خارجية)"
             : "New Third-Party Profile (Contractor / Vendor)"}
         </span>
       </div>
@@ -125,7 +125,7 @@ export function WizardStepNewProfile({
         <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
           <div className="space-y-1.5">
             <Label className="text-xs">
-              {ar ? "كود الموظف *" : "Profile Code *"}
+              {ar ? "كود الساكن *" : "Profile Code *"}
             </Label>
             <Input
               value={newForm.profileId}
@@ -144,7 +144,7 @@ export function WizardStepNewProfile({
                 <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                 <span>
                   {ar
-                    ? `كود الموظف مسجل مسبقاً باسم: ${resDuplicates.profileId.name}`
+                    ? `كود الساكن مسجل مسبقاً باسم: ${resDuplicates.profileId.name}`
                     : `Code already registered to: ${resDuplicates.profileId.name}`}
                 </span>
               </div>
@@ -217,7 +217,7 @@ export function WizardStepNewProfile({
                 <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                 <span>
                   {ar
-                    ? `رقم الهوية مسجل مسبقاً للموظف: ${resDuplicates.nationalId.name} (كود: ${resDuplicates.nationalId.profileId})`
+                    ? `رقم الهوية مسجل مسبقاً للساكن: ${resDuplicates.nationalId.name} (كود: ${resDuplicates.nationalId.profileId})`
                     : `ID already registered to: ${resDuplicates.nationalId.name} (Code: ${resDuplicates.nationalId.profileId})`}
                 </span>
               </div>
@@ -256,7 +256,7 @@ export function WizardStepNewProfile({
                 <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                 <span>
                   {ar
-                    ? `رقم الهاتف مسجل مسبقاً للموظف: ${resDuplicates.phone.name} (كود: ${resDuplicates.phone.profileId})`
+                    ? `رقم الهاتف مسجل مسبقاً للساكن: ${resDuplicates.phone.name} (كود: ${resDuplicates.phone.profileId})`
                     : `Phone already registered to: ${resDuplicates.phone.name} (Code: ${resDuplicates.phone.profileId})`}
                 </span>
               </div>

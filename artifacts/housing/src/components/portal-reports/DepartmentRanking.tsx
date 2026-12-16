@@ -30,7 +30,7 @@ export function renderDepartmentRanking(
                   {ar ? "القسم" : "Department"}
                 </th>
                 <th className="text-center py-2 px-3 text-muted-foreground font-medium">
-                  {ar ? "الموظفون" : "Profiles"}
+                  {ar ? "السكان" : "Profiles"}
                 </th>
                 <th className="text-center py-2 px-3 text-muted-foreground font-medium">
                   {ar ? "الردود" : "Responses"}

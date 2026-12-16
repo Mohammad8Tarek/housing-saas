@@ -7,8 +7,8 @@ const normalize = (value: unknown): string => {
     .toLowerCase();
   if (val.startsWith("employees."))
     val = val.replace("employees.", "profiles.");
-  if (val.startsWith("employees:"))
-    val = val.replace("employees:", "profiles:");
+  if (val.startsWith("residents:"))
+    val = val.replace("residents:", "profiles:");
   return val;
 };
 

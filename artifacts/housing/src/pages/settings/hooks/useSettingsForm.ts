@@ -49,10 +49,10 @@ export const DEFAULT_JOB_LEVEL_POLICIES: JobLevelPolicy[] = [
     id: "level_3",
     levelKey: "3",
     name: "Level 3 (Staff / Technicians)",
-    nameAr: "الدرجة الثالثة (الموظفون والفنيون)",
+    nameAr: "الدرجة الثالثة (السكان والفنيون)",
     allowedCapacities: [2, 3],
     allowEntire: false,
-    description: "سكن مشترك ثنائي أو ثلاثي للموظفين",
+    description: "سكن مشترك ثنائي أو ثلاثي للسكان",
   },
   {
     id: "level_4",

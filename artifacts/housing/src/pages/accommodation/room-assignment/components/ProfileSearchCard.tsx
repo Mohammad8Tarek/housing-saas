@@ -22,7 +22,7 @@ import { ProfileSearchResults } from "./ProfileSearchResults";
 import { SelectedProfileCard } from "./SelectedProfileCard";
 import { CrossPropertyTransferCard } from "./CrossPropertyTransferCard";
 
-/** بطاقة الموظف — scope selector, debounced search box, results matrix, selected card & cross-property fate. */
+/** بطاقة الساكن — scope selector, debounced search box, results matrix, selected card & cross-property fate. */
 export function ProfileSearchCard({
   ar,
   allProperties,
@@ -79,10 +79,10 @@ export function ProfileSearchCard({
       <CardHeader className="pb-3">
         <CardTitle className="text-base flex items-center gap-2">
           <UserCheck className="w-4 h-4 text-primary" />
-          {ar ? "بيانات الموظف" : "Profile"}
+          {ar ? "بيانات الساكن" : "Profile"}
         </CardTitle>
         <CardDescription>
-          {ar ? "ابحث عن موظف من أي فرع" : "Search across all properties"}
+          {ar ? "ابحث عن ساكن من أي فرع" : "Search across all properties"}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -91,7 +91,7 @@ export function ProfileSearchCard({
             <div className="flex items-center gap-2">
               <Building2 className="w-4 h-4 text-primary flex-shrink-0" />
               <span className="text-xs font-bold text-foreground">
-                {ar ? "نطاق بحث الموظفين:" : "Profile Search Scope:"}
+                {ar ? "نطاق بحث السكان:" : "Profile Search Scope:"}
               </span>
             </div>
             <Select
@@ -154,8 +154,8 @@ export function ProfileSearchCard({
               className="pl-9 pr-9 h-10 text-sm font-medium"
               placeholder={
                 ar
-                  ? "ابحث بالاسم، أو كود الموظف، أو الرقم القومي، أو رقم الهاتف..."
-                  : "Search by employee name, staff code, national ID, or phone..."
+                  ? "ابحث بالاسم، أو كود الساكن، أو الرقم القومي، أو رقم الهاتف..."
+                  : "Search by resident name, staff code, national ID, or phone..."
               }
               value={empSearch}
               onChange={(e) => {
@@ -189,7 +189,7 @@ export function ProfileSearchCard({
           )}
         </div>
 
-        {/* ── كارت الموظف المختار التنفيذي (Selected Profile Executive Card) ── */}
+        {/* ── كارت الساكن المختار التنفيذي (Selected Profile Executive Card) ── */}
         {selectedProfile && (
           <SelectedProfileCard
             ar={ar}

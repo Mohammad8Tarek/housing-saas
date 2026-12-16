@@ -305,7 +305,7 @@ export default function EditHostingRequest() {
         <Card className="border-t-4 border-t-primary/20 bg-muted/10">
           <CardHeader className="bg-muted/30 pb-4 flex flex-row items-center gap-3 space-y-0">
             <CardTitle className="text-lg flex items-center gap-2">
-              {ar ? "بيانات الموظف" : "Profile Data"}
+              {ar ? "بيانات الساكن" : "Profile Data"}
             </CardTitle>
             <span className="px-2 py-0.5 text-[10px] uppercase font-semibold bg-blue-100 text-blue-700 rounded-full">
               {ar ? "تعبئة تلقائية" : "Auto-filled"}

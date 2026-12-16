@@ -189,8 +189,8 @@ export function PortalAccountsSection() {
           </h3>
           <p className="text-xs text-muted-foreground mt-1">
             {ar
-              ? "التحكم في صلاحيات دخول الموظفين لبوابة المقيمين، تفعيل/تعطيل الحسابات، وإعادة تعيين كلمات المرور"
-              : "Control employee portal login access, enable/disable accounts, and reset passwords"}
+              ? "التحكم في صلاحيات دخول السكان لبوابة المقيمين، تفعيل/تعطيل الحسابات، وإعادة تعيين كلمات المرور"
+              : "Control resident portal login access, enable/disable accounts, and reset passwords"}
           </p>
         </div>
         <div className="flex gap-2 items-center flex-wrap">
@@ -216,7 +216,7 @@ export function PortalAccountsSection() {
           className="flex-1 max-w-sm"
           placeholder={
             ar
-              ? "بحث بالاسم، رقم الموظف، الوظيفة، القسم..."
+              ? "بحث بالاسم، رقم الساكن، الوظيفة، القسم..."
               : "Search by name, profile ID, job title, department..."
           }
           value={search}
@@ -278,9 +278,9 @@ export function PortalAccountsSection() {
               <TableRow className="bg-muted/40">
                 <TableHead className="w-12 text-center">#</TableHead>
                 <TableHead>
-                  {ar ? "الموظف والوظيفة" : "Employee & Job"}
+                  {ar ? "الساكن والوظيفة" : "Resident & Job"}
                 </TableHead>
-                <TableHead>{ar ? "رقم الموظف" : "Profile ID"}</TableHead>
+                <TableHead>{ar ? "رقم الساكن" : "Profile ID"}</TableHead>
                 <TableHead>{ar ? "القسم / الإدارة" : "Department"}</TableHead>
                 <TableHead>{ar ? "آخر تسجيل دخول" : "Last Login"}</TableHead>
                 <TableHead>{ar ? "حالة البوابة" : "Portal Status"}</TableHead>

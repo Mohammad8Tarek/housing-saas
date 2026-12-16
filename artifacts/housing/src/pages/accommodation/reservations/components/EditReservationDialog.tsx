@@ -217,7 +217,7 @@ export function EditReservationDialog({
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="INTERNAL">
-                    {ar ? "موظف داخلي" : "Internal Employee"}
+                    {ar ? "ساكن داخلي" : "Internal Resident"}
                   </SelectItem>
                   <SelectItem value="THIRD_PARTY">
                     {ar ? "طرف ثالث" : "Third Party"}

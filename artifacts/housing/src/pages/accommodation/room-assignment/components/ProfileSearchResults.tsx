@@ -47,7 +47,7 @@ export function ProfileSearchResults({
                 ? "جاري البحث..."
                 : "Searching..."
               : ar
-                ? `مصفوفة نتائج البحث (${empResults.length} موظف)`
+                ? `مصفوفة نتائج البحث (${empResults.length} ساكن)`
                 : `Search Results Matrix (${empResults.length} profiles)`}
           </span>
         </div>
@@ -75,7 +75,7 @@ export function ProfileSearchResults({
           </p>
           <p className="text-xs text-muted-foreground/80 mt-1">
             {ar
-              ? `لا يوجد موظف يطابق "${empSearch}" في نطاق البحث الحالي. جرب تغيير النطاق إلى "كل الفروع".`
+              ? `لا يوجد ساكن يطابق "${empSearch}" في نطاق البحث الحالي. جرب تغيير النطاق إلى "كل الفروع".`
               : `No profile matches "${empSearch}". Try switching scope to "All Properties".`}
           </p>
         </div>

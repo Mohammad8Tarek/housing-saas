@@ -392,7 +392,7 @@ export function NewTicketDialog({
                 <span>
                   {form.category === "housekeeping"
                     ? ar
-                      ? "تعيين موظف نظافة (اختياري)"
+                      ? "تعيين ساكن نظافة (اختياري)"
                       : "Assign Cleaner (Optional)"
                     : ar
                       ? "تعيين فني من فريق العمل (اختياري)"
@@ -413,7 +413,7 @@ export function NewTicketDialog({
                     placeholder={
                       form.category === "housekeeping"
                         ? ar
-                          ? "اختر موظف النظافة..."
+                          ? "اختر ساكن النظافة..."
                           : "Select cleaner..."
                         : ar
                           ? "اختر الفني..."

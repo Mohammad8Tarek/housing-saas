@@ -18,7 +18,7 @@ export function renderNonEngagedProfiles(
       <CollapsibleSection
         title={
           ar
-            ? `موظفون غير مشاركين (${reportData.nonEngaged.length})`
+            ? `سكان غير مشاركين (${reportData.nonEngaged.length})`
             : `Non-Engaged Profiles (${reportData.nonEngaged.length})`
         }
         icon={<Users className="w-4 h-4 text-red-500" />}

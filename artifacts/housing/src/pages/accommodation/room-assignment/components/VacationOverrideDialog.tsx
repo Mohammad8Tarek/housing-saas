@@ -44,7 +44,7 @@ export function VacationOverrideDialog({
         <div className="space-y-3 py-2 text-sm">
           <p className="text-foreground">
             {ar
-              ? `السرير رقم (${selectedBed}) مخصص للموظف (${vacationPromptData?.occupantName}) وهو حالياً في إجازة رسمية${
+              ? `السرير رقم (${selectedBed}) مخصص للساكن (${vacationPromptData?.occupantName}) وهو حالياً في إجازة رسمية${
                   vacationPromptData?.vacationEndDate
                     ? ` حتى تاريخ ${vacationPromptData.vacationEndDate}`
                     : ""
@@ -66,13 +66,13 @@ export function VacationOverrideDialog({
             <p>
               •{" "}
               {ar
-                ? "ممنوع منعاً باتاً تسكين شخصين معاً؛ هذا التسكين مؤقت فقط طالما أن الموظف الأصلي في إجازة."
+                ? "ممنوع منعاً باتاً تسكين شخصين معاً؛ هذا التسكين مؤقت فقط طالما أن الساكن الأصلي في إجازة."
                 : "No double rooming allowed; only valid while resident is away."}
             </p>
             <p>
               •{" "}
               {ar
-                ? "يجب مغادرة أو نقل الموظف البديل فور عودة الموظف الأصلي من الإجازة."
+                ? "يجب مغادرة أو نقل الساكن البديل فور عودة الساكن الأصلي من الإجازة."
                 : "Temporary occupant must vacate before original resident returns."}
             </p>
           </div>
@@ -80,7 +80,7 @@ export function VacationOverrideDialog({
           <div className="space-y-1.5 pt-1">
             <label className="text-xs font-bold">
               {ar
-                ? "تاريخ مغادرة الموظف المؤقت (إلزامي):"
+                ? "تاريخ مغادرة الساكن المؤقت (إلزامي):"
                 : "Expected Check-out Date (Required):"}
             </label>
             <DateInput

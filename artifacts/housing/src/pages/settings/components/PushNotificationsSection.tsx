@@ -136,7 +136,7 @@ export function PushNotificationsSection({
           <div>
             <CardTitle className="flex items-center gap-2">
               <BellRing className="w-5 h-5 text-rose-500" />
-              {ar ? "إشعارات بوابة الموظفين" : "Resident Portal Notifications"}
+              {ar ? "إشعارات بوابة السكان" : "Resident Portal Notifications"}
             </CardTitle>
             <CardDescription>
               {ar
@@ -246,7 +246,7 @@ export function PushNotificationsSection({
                 </Label>
                 <p className="text-[11px] text-muted-foreground">
                   {ar
-                    ? "اكتب رقم بروفايل موظف عنده البوابة متثبّتة ومشترك في الإشعارات."
+                    ? "اكتب رقم بروفايل ساكن عنده البوابة متثبّتة ومشترك في الإشعارات."
                     : "Enter the profile ID of a resident who installed the portal and enabled notifications."}
                 </p>
                 <div className="flex gap-2">

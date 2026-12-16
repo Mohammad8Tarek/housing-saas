@@ -560,7 +560,7 @@ export default function Dashboard() {
               {isWidgetVisible("kpi_profiles") && (
                 <DashboardKpiCard
                   isLoading={statsLoading}
-                  title={ar ? "إجمالي الموظفين" : "Total Profiles"}
+                  title={ar ? "إجمالي السكان" : "Total Profiles"}
                   value={<AnimatedNumber value={totalProfilesCount} />}
                   sub={`${stats?.activeProfiles ?? 0} ${ar ? "نشط" : "active"} · ${Math.max(
                     0,

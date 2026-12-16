@@ -95,9 +95,9 @@ export function AssignmentsHeader(c: ReportTableCtx) {
   const { ar, H, isVis } = c;
   return (
     <>
-      {isVis("profileCode") && H("profileCode", ar ? "كود الموظف" : "Code")}
+      {isVis("profileCode") && H("profileCode", ar ? "كود الساكن" : "Code")}
       {isVis("fullName") &&
-        H("fullName", ar ? "الموظف / المقيم" : "Occupant / Profile")}
+        H("fullName", ar ? "الساكن / المقيم" : "Occupant / Profile")}
       {isVis("employmentType") &&
         H("employmentType", ar ? "نوع التوظيف" : "Employment")}
       {isVis("buildingName") &&
@@ -158,7 +158,7 @@ export function AssignmentsCells(c: ReportRowCtx) {
               variant="outline"
               className="bg-blue-50 text-blue-700 border-blue-200 text-xs"
             >
-              {ar ? "موظف داخلي" : "Internal"}
+              {ar ? "ساكن داخلي" : "Internal"}
             </Badge>
           )}
         </TableCell>

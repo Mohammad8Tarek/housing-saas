@@ -164,7 +164,7 @@ export function CreateUserDialog({ properties }: CreateUserDialogProps) {
     return rolePerms.filter((p) => {
       let s = String(p).trim().toLowerCase();
       if (s.startsWith("employees.")) s = s.replace("employees.", "profiles.");
-      if (s.startsWith("employees:")) s = s.replace("employees:", "profiles:");
+      if (s.startsWith("residents:")) s = s.replace("residents:", "profiles:");
       return actorPerms.has(s) || actorPerms.has(s.replace(".", ":"));
     });
   }, [form.role, canGrantAnything, actorPerms]);
@@ -770,7 +770,7 @@ export function CreateUserDialog({ properties }: CreateUserDialogProps) {
                           : "Manages accommodation, rooms, and assignments in assigned branches."
                         : form.role === "receptionist"
                           ? ar
-                            ? "موظف الاستقبال: تسجيل الوصول والمغادرة والنزلاء."
+                            ? "ساكن الاستقبال: تسجيل الوصول والمغادرة والنزلاء."
                             : "Front desk: Check-in, check-out, and guest hosting."
                           : ar
                             ? "فني الصيانة: إدارة واستلام بلاغات وتذاكر الصيانة."

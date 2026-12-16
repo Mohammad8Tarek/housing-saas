@@ -331,7 +331,7 @@ export function usePortalReportsState({
     // Most active profiles
     if (data.mostActive && data.mostActive.length > 0) {
       drawTable(
-        ar ? "الموظفون الأكثر نشاطاً" : "Most Active Profiles",
+        ar ? "السكان الأكثر نشاطاً" : "Most Active Profiles",
         data.mostActive.map((e: any) => ({
           Name: e.name,
           Department: e.department,
@@ -345,7 +345,7 @@ export function usePortalReportsState({
     // Non-engaged
     if (data.nonEngaged && data.nonEngaged.length > 0) {
       drawTable(
-        ar ? "موظفون غير مشاركين" : "Non-Engaged Profiles",
+        ar ? "سكان غير مشاركين" : "Non-Engaged Profiles",
         data.nonEngaged,
       );
     }

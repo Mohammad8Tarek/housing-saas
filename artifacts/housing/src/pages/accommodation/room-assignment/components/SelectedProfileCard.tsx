@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Building2, Info, X, Phone } from "lucide-react";
 import type { ProfileResult } from "../../shared/profile-search";
 
-/** ── كارت الموظف المختار التنفيذي (Selected Profile Executive Card) ── */
+/** ── كارت الساكن المختار التنفيذي (Selected Profile Executive Card) ── */
 export function SelectedProfileCard({
   ar,
   selectedProfile,

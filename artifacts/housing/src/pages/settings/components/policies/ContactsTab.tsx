@@ -35,7 +35,7 @@ export function renderContactsTab(s: PoliciesSectionState) {
           </CardTitle>
           <CardDescription>
             {ar
-              ? "يتم إظهار جهات الاتصال هذه في بوابة الموظفين المقيمين للاتصال السريع والتواصل المباشر"
+              ? "يتم إظهار جهات الاتصال هذه في بوابة السكان المقيمين للاتصال السريع والتواصل المباشر"
               : "These contacts are displayed in the Resident Portal for instant WhatsApp, Call, and Email support"}
           </CardDescription>
         </CardHeader>

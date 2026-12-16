@@ -293,7 +293,7 @@ export default function PortalCategoriesAndTags() {
           </CardTitle>
           <CardDescription>
             {ar
-              ? "تظهر للموظفين على بطاقات الفعاليات في البوابة"
+              ? "تظهر للسكان على بطاقات الفعاليات في البوابة"
               : "Shown to profiles on activity cards in the portal"}
           </CardDescription>
         </CardHeader>

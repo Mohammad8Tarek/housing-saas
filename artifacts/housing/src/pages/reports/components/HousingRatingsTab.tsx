@@ -666,7 +666,7 @@ export function HousingRatingsTab({
             onChange={(e) => setSearchComment(e.target.value)}
             placeholder={
               ar
-                ? "ابحث في نصوص الملاحظات والمقترحات المكتوبة من الموظفين..."
+                ? "ابحث في نصوص الملاحظات والمقترحات المكتوبة من السكان..."
                 : "Search written resident feedback and comments..."
             }
             className="text-xs ps-9 h-9"
@@ -682,7 +682,7 @@ export function HousingRatingsTab({
               <MessageSquare className="w-4 h-4 text-primary" />
               <span>
                 {ar
-                  ? "سجل التقييمات والملاحظات المجهولة (سرية الموظفين 100%)"
+                  ? "سجل التقييمات والملاحظات المجهولة (سرية السكان 100%)"
                   : "Anonymous Feedback & Comments Stream"}
               </span>
             </h3>
@@ -690,7 +690,7 @@ export function HousingRatingsTab({
               <Lock className="w-3 h-3 text-muted-foreground/70" />
               <span>
                 {ar
-                  ? "يتم تشفير وتجهيل هوية الموظف والغرفة بالكامل لتشجيع الصراحة التامة."
+                  ? "يتم تشفير وتجهيل هوية الساكن والغرفة بالكامل لتشجيع الصراحة التامة."
                   : "All resident IDs, names, and room numbers are strictly masked for confidentiality."}
               </span>
             </p>
@@ -817,7 +817,7 @@ export function HousingRatingsTab({
         titleAr="تقرير استطلاع جودة السكن الأسبوعي (سري تماماً)"
         subtitle={
           ar
-            ? "نتائج قياس رضا الموظفين الدوري عن جودة السكن والخدمات"
+            ? "نتائج قياس رضا السكان الدوري عن جودة السكن والخدمات"
             : "Periodic accommodation satisfaction metrics & anonymous feedback"
         }
         propertyName={

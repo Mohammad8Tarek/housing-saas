@@ -29,8 +29,8 @@ export function CrossPropertyTransferCard({
           <div className="flex items-center gap-2 flex-wrap">
             <span className="font-bold text-sm text-foreground">
               {ar
-                ? "تسكين موظف من فندق آخر (Cross-Property Transfer)"
-                : "Cross-Property Employee Assignment"}
+                ? "تسكين ساكن من فندق آخر (Cross-Property Transfer)"
+                : "Cross-Property Resident Assignment"}
             </span>
             <Badge
               variant="outline"
@@ -43,8 +43,8 @@ export function CrossPropertyTransferCard({
           </div>
           <p className="text-xs text-muted-foreground mt-1">
             {ar
-              ? `هذا الموظف مسجل حالياً في (${selectedProfile.propertyName}). سيتم مزامنة بياناته ومستنداته إلى (${targetProp?.name}) بشكل كامل وفوري.`
-              : `This employee belongs to (${selectedProfile.propertyName}). Personal data and documents will be synchronized to (${targetProp?.name}).`}
+              ? `هذا الساكن مسجل حالياً في (${selectedProfile.propertyName}). سيتم مزامنة بياناته ومستنداته إلى (${targetProp?.name}) بشكل كامل وفوري.`
+              : `This resident belongs to (${selectedProfile.propertyName}). Personal data and documents will be synchronized to (${targetProp?.name}).`}
           </p>
         </div>
       </div>
@@ -56,7 +56,7 @@ export function CrossPropertyTransferCard({
           <div className="text-xs space-y-0.5">
             <p className="font-bold">
               {ar
-                ? `تنبيه: الموظف مقيم حالياً في ${selectedProfile.propertyName} - غرفة رقم ${(selectedProfile as any).accommodationRoom}${(selectedProfile as any).accommodationBed ? ` (سرير ${(selectedProfile as any).accommodationBed})` : ""}!`
+                ? `تنبيه: الساكن مقيم حالياً في ${selectedProfile.propertyName} - غرفة رقم ${(selectedProfile as any).accommodationRoom}${(selectedProfile as any).accommodationBed ? ` (سرير ${(selectedProfile as any).accommodationBed})` : ""}!`
                 : `Notice: Resident is currently housed in ${selectedProfile.propertyName} - Room ${(selectedProfile as any).accommodationRoom}${(selectedProfile as any).accommodationBed ? ` (Bed ${(selectedProfile as any).accommodationBed})` : ""}!`}
             </p>
             <p className="text-muted-foreground dark:text-amber-200/90 leading-relaxed">
@@ -72,7 +72,7 @@ export function CrossPropertyTransferCard({
       <div className="space-y-2 pt-1">
         <label className="text-xs font-bold text-foreground block">
           {ar
-            ? `ماذا تريد أن تفعل بملف الموظف في الفندق القديم (${selectedProfile.propertyName})؟`
+            ? `ماذا تريد أن تفعل بملف الساكن في الفندق القديم (${selectedProfile.propertyName})؟`
             : `What should happen to the profile in (${selectedProfile.propertyName})?`}
         </label>
 
@@ -103,12 +103,12 @@ export function CrossPropertyTransferCard({
               variant="outline"
               className="mt-1 text-[10px] font-medium bg-muted/60 text-muted-foreground"
             >
-              {ar ? "أرشفة لمنع تكرار الموظف" : "Archive to avoid duplicate"}
+              {ar ? "أرشفة لمنع تكرار الساكن" : "Archive to avoid duplicate"}
             </Badge>
             <p className="text-[11px] text-muted-foreground mt-1.5 leading-relaxed">
               {ar
-                ? "نقل الموظف نهائياً وأرشفة ملفه القديم لعدم ظهوره مرتين، مع بقاء كل سجلات وغرف الإقامة القديمة واللوج 100%."
-                : "Permanently move employee, archiving old profile while fully preserving past room stay logs."}
+                ? "نقل الساكن نهائياً وأرشفة ملفه القديم لعدم ظهوره مرتين، مع بقاء كل سجلات وغرف الإقامة القديمة واللوج 100%."
+                : "Permanently move resident, archiving old profile while fully preserving past room stay logs."}
             </p>
           </button>
 
@@ -144,7 +144,7 @@ export function CrossPropertyTransferCard({
             </Badge>
             <p className="text-[11px] text-muted-foreground mt-1.5 leading-relaxed">
               {ar
-                ? "تسكين الموظف هنا مع إبقاء ملفه موجوداً ونشطاً في الفندق القديم أيضاً (مناسب للانتداب أو العمل المشترك بالفرعين)."
+                ? "تسكين الساكن هنا مع إبقاء ملفه موجوداً ونشطاً في الفندق القديم أيضاً (مناسب للانتداب أو العمل المشترك بالفرعين)."
                 : "Assign resident here while keeping profile active in the source property (for Task Force / dual work)."}
             </p>
           </button>

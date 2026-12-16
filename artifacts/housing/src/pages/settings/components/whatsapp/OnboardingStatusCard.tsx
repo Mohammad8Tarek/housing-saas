@@ -145,7 +145,7 @@ export function OnboardingStatusCard({
               onChange={(e) => setSearch(e.target.value)}
               placeholder={
                 ar
-                  ? "ابحث بالاسم أو كود الموظف أو الغرفة..."
+                  ? "ابحث بالاسم أو كود الساكن أو الغرفة..."
                   : "Search by name, code or room..."
               }
               className="text-xs ps-9 h-9"

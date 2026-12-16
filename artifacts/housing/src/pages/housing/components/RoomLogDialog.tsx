@@ -57,7 +57,7 @@ export function RoomLogDialog({ room, onClose, assignments, profiles }: Props) {
           <Table>
             <TableHeader>
               <TableRow className="bg-muted/30">
-                <TableHead>{ar ? "الموظف" : "Profile"}</TableHead>
+                <TableHead>{ar ? "الساكن" : "Profile"}</TableHead>
                 <TableHead>{ar ? "الكود" : "Code"}</TableHead>
                 <TableHead>{ar ? "السرير" : "Bed"}</TableHead>
                 <TableHead>{ar ? "الدخول" : "Check-in"}</TableHead>

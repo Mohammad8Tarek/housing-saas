@@ -154,8 +154,8 @@ export const TABS: TabConfig[] = [
   },
   {
     id: "birthdays",
-    label: "Employee Birthdays",
-    labelAr: "أعياد ميلاد الموظفين",
+    label: "Resident Birthdays",
+    labelAr: "أعياد ميلاد السكان",
     icon: <Cake className="w-4 h-4 text-pink-500" />,
   },
   {
@@ -214,8 +214,8 @@ export const TABS: TabConfig[] = [
   },
   {
     id: "awaiting_housing",
-    label: "Employees Awaiting Housing",
-    labelAr: "الموظفون بدون سكن",
+    label: "Residents Awaiting Housing",
+    labelAr: "السكان بدون سكن",
     icon: <Briefcase className="w-4 h-4 text-purple-600" />,
   },
   {
@@ -227,7 +227,7 @@ export const TABS: TabConfig[] = [
   {
     id: "monthly_movement",
     label: "Monthly Movement",
-    labelAr: "حركة الموظفين الشهرية",
+    labelAr: "حركة السكان الشهرية",
     icon: <CalendarRange className="w-4 h-4 text-sky-600" />,
   },
   {

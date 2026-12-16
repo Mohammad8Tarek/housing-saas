@@ -339,20 +339,20 @@ export function TransferDialog({
                   <ArrowRightLeft className="w-4 h-4 text-amber-600 shrink-0" />
                   <span className="text-xs font-bold">
                     {ar
-                      ? "نقل موظف إلى فرع/فندق آخر (Cross-Property Transfer)"
+                      ? "نقل ساكن إلى فرع/فندق آخر (Cross-Property Transfer)"
                       : "Cross-Property Transfer"}
                   </span>
                 </div>
                 <p className="text-[11px] text-muted-foreground leading-relaxed">
                   {ar
-                    ? "سيتم تسجيل خروج الموظف من غرفته الحالية وتحرير سريره مع حفظ كافة سجلات الغرف التاريخية 100%."
+                    ? "سيتم تسجيل خروج الساكن من غرفته الحالية وتحرير سريره مع حفظ كافة سجلات الغرف التاريخية 100%."
                     : "Resident will be checked out and their bed released, with 100% room logs preserved."}
                 </p>
 
                 <div className="space-y-1.5 pt-1">
                   <Label className="text-xs font-bold text-foreground">
                     {ar
-                      ? "ماذا تريد أن تفعل بملف الموظف في هذا الفندق؟"
+                      ? "ماذا تريد أن تفعل بملف الساكن في هذا الفندق؟"
                       : "What should happen to the profile in this hotel?"}
                   </Label>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">

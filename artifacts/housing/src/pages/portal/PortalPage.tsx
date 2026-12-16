@@ -48,8 +48,8 @@ export function PortalPage() {
         </h1>
         <p className="text-xs text-muted-foreground mt-1">
           {ar
-            ? "لوحة الإدارة والتحكم لمحتوى، حسابات، فعاليات، ومستندات بوابة الموظفين"
-            : "Administrative dashboard for managing employee portal content, accounts, and events"}
+            ? "لوحة الإدارة والتحكم لمحتوى، حسابات، فعاليات، ومستندات بوابة السكان"
+            : "Administrative dashboard for managing resident portal content, accounts, and events"}
         </p>
       </div>
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">

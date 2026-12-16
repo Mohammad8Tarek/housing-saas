@@ -92,8 +92,8 @@ export function usePermissionMatrixCenterState({
         let s = String(p).trim().toLowerCase();
         if (s.startsWith("employees."))
           s = s.replace("employees.", "profiles.");
-        if (s.startsWith("employees:"))
-          s = s.replace("employees:", "profiles:");
+        if (s.startsWith("residents:"))
+          s = s.replace("residents:", "profiles:");
         return s;
       });
       return new Set(normalized);

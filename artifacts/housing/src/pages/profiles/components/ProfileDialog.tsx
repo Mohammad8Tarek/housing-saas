@@ -351,8 +351,8 @@ export function ProfileDialog({
     if (!code) {
       toast.error(
         ar
-          ? "يرجى كتابة الرقم الوظيفي / كود الموظف أولاً"
-          : "Please enter Employee Code / Clock Number first",
+          ? "يرجى كتابة الرقم الوظيفي / كود الساكن أولاً"
+          : "Please enter Resident Code / Clock Number first",
       );
       return;
     }
@@ -371,8 +371,8 @@ export function ProfileDialog({
       if (data.notFound || !data.employee) {
         toast.warning(
           ar
-            ? `لم يتم العثور على أي موظف يحمل الكود (${code}) في نظام الـ HR الفندقي`
-            : `No employee found with code (${code}) in HR system`,
+            ? `لم يتم العثور على أي ساكن يحمل الكود (${code}) في نظام الـ HR الفندقي`
+            : `No resident found with code (${code}) in HR system`,
         );
         return;
       }
@@ -473,15 +473,15 @@ export function ProfileDialog({
 
       toast.success(
         ar
-          ? `تم جلب وتعبئة بيانات الموظف (${emp.firstName || ""} ${emp.lastName || ""}) بنجاح من نظام الـ HR!`
-          : `Fetched employee data for (${emp.firstName || ""} ${emp.lastName || ""}) from HR!`,
+          ? `تم جلب وتعبئة بيانات الساكن (${emp.firstName || ""} ${emp.lastName || ""}) بنجاح من نظام الـ HR!`
+          : `Fetched resident data for (${emp.firstName || ""} ${emp.lastName || ""}) from HR!`,
       );
     } catch (err: any) {
       toast.error(
         err?.message ||
           (ar
-            ? "فشل جلب بيانات الموظف من سيرفر الـ HR"
-            : "Failed to fetch employee from HR"),
+            ? "فشل جلب بيانات الساكن من سيرفر الـ HR"
+            : "Failed to fetch resident from HR"),
       );
     } finally {
       setIsLookingUpHr(false);
@@ -607,7 +607,7 @@ export function ProfileDialog({
                 <Label className="text-xs font-bold text-primary flex items-center gap-1.5">
                   <Building className="w-4 h-4" />
                   {ar
-                    ? "الفندق / المنشأة التابع لها الموظف *"
+                    ? "الفندق / المنشأة التابع لها الساكن *"
                     : "Target Hotel / Property *"}
                 </Label>
                 <Select
@@ -659,8 +659,8 @@ export function ProfileDialog({
                   <Building className="w-4 h-4 text-blue-600" />
                   <span className="font-semibold">
                     {ar
-                      ? "تعيين داخلي (موظف فندق)"
-                      : "Internal (Hotel Employee)"}
+                      ? "تعيين داخلي (ساكن فندق)"
+                      : "Internal (Hotel Resident)"}
                   </span>
                 </button>
                 <button
@@ -705,8 +705,8 @@ export function ProfileDialog({
                 <FormRow
                   label={
                     ar
-                      ? "الرقم الوظيفي / كود الموظف (Clock Number) *"
-                      : "Employee / Clock No *"
+                      ? "الرقم الوظيفي / كود الساكن (Clock Number) *"
+                      : "Resident / Clock No *"
                   }
                 >
                   <div className="flex gap-2">
@@ -737,8 +737,8 @@ export function ProfileDialog({
                       className="shrink-0 gap-1.5 h-9 px-3 text-xs bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20"
                       title={
                         ar
-                          ? "جلب بيانات الموظف تلقائياً من سيرفر الموارد البشرية"
-                          : "Fetch employee details from HR"
+                          ? "جلب بيانات الساكن تلقائياً من سيرفر الموارد البشرية"
+                          : "Fetch resident details from HR"
                       }
                     >
                       {isLookingUpHr ? (
@@ -754,7 +754,7 @@ export function ProfileDialog({
                       <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                       <span>
                         {ar
-                          ? `كود الموظف مسجل مسبقاً باسم: ${duplicates.profileId.name}`
+                          ? `كود الساكن مسجل مسبقاً باسم: ${duplicates.profileId.name}`
                           : `Code already registered to: ${duplicates.profileId.name}`}
                       </span>
                     </div>
@@ -799,7 +799,7 @@ export function ProfileDialog({
                       <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                       <span>
                         {ar
-                          ? `رقم الهوية مسجل مسبقاً للموظف: ${duplicates.nationalId.name} (كود: ${duplicates.nationalId.profileId})`
+                          ? `رقم الهوية مسجل مسبقاً للساكن: ${duplicates.nationalId.name} (كود: ${duplicates.nationalId.profileId})`
                           : `ID already registered to: ${duplicates.nationalId.name} (Code: ${duplicates.nationalId.profileId})`}
                       </span>
                     </div>
@@ -817,8 +817,8 @@ export function ProfileDialog({
                   <span className="text-xs font-bold text-foreground flex items-center gap-1.5">
                     <Languages className="w-3.5 h-3.5 text-primary" />
                     {ar
-                      ? "اسم الموظف باللغتين (English & العربية)"
-                      : "Employee Name (English & Arabic)"}
+                      ? "اسم الساكن باللغتين (English & العربية)"
+                      : "Resident Name (English & Arabic)"}
                   </span>
                   <Button
                     type="button"
@@ -1023,7 +1023,7 @@ export function ProfileDialog({
                       <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                       <span>
                         {ar
-                          ? `رقم الهاتف مسجل مسبقاً للموظف: ${duplicates.phone.name} (كود: ${duplicates.phone.profileId})`
+                          ? `رقم الهاتف مسجل مسبقاً للساكن: ${duplicates.phone.name} (كود: ${duplicates.phone.profileId})`
                           : `Phone already registered to: ${duplicates.phone.name} (Code: ${duplicates.phone.profileId})`}
                       </span>
                     </div>
@@ -1128,7 +1128,7 @@ export function ProfileDialog({
                         onChange={(e) => set("companyName", e.target.value)}
                         placeholder={
                           ar
-                            ? "اسم الفندق التابع له الموظف..."
+                            ? "اسم الفندق التابع له الساكن..."
                             : "Enter hotel or workplace..."
                         }
                         className={
@@ -1162,8 +1162,8 @@ export function ProfileDialog({
                       <Label className="text-xs font-semibold text-amber-900 dark:text-amber-200 flex items-center gap-1.5">
                         <Calendar className="w-3.5 h-3.5 text-amber-600" />
                         {ar
-                          ? "تاريخ انتهاء العقد (خاص بالموظفين الداخليين)"
-                          : "Contract End Date (Internal Employee)"}
+                          ? "تاريخ انتهاء العقد (خاص بالسكان الداخليين)"
+                          : "Contract End Date (Internal Resident)"}
                       </Label>
                       <DateInput
                         value={form.contractEndDate || ""}
@@ -1420,7 +1420,7 @@ export function ProfileDialog({
                             }
                           }}
                           placeholder={
-                            ar ? "مثال: موظف استقبال" : "e.g. موظف استقبال"
+                            ar ? "مثال: ساكن استقبال" : "e.g. ساكن استقبال"
                           }
                           dir="rtl"
                           className="h-9"

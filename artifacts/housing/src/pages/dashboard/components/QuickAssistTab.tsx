@@ -68,7 +68,7 @@ export const QUICK_PAGES: QuickPageItem[] = [
   },
   {
     id: "profiles",
-    nameAr: "دليل الموظفين",
+    nameAr: "دليل السكان",
     nameEn: "Staff Profiles",
     path: "/profiles",
     module: "profiles",

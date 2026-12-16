@@ -112,7 +112,7 @@ export function renderProfileTab(s: UserDetailPageState) {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder={
-                    ar ? "الاسم الكامل للموظف" : "Employee Full Name"
+                    ar ? "الاسم الكامل للساكن" : "Resident Full Name"
                   }
                 />
               </div>

@@ -502,7 +502,7 @@ async function generateArabicHousingLetterPdf(
   let resolvedLevelAr = "—";
   if (rawLevel && rawLevel !== "—") {
     const l = rawLevel.toLowerCase();
-    if (l === "staff") resolvedLevelAr = "كادر عام / موظفين";
+    if (l === "staff") resolvedLevelAr = "كادر عام / ساكنين";
     else if (l === "supervisor" || l === "supervisory")
       resolvedLevelAr = "كادر إشرافي";
     else if (l === "manager" || l === "management")
@@ -515,7 +515,7 @@ async function generateArabicHousingLetterPdf(
     else if (l === "2" || l === "level 2")
       resolvedLevelAr = "الدرجة الثانية (إشرافي)";
     else if (l === "3" || l === "level 3")
-      resolvedLevelAr = "الدرجة الثالثة (فنيون وموظفون)";
+      resolvedLevelAr = "الدرجة الثالثة (فنيون وسكان)";
     else if (l === "4" || l === "level 4")
       resolvedLevelAr = "الدرجة الرابعة (عمال وخدمات)";
     else if (l === "0") resolvedLevelAr = "درجة خاصة";
@@ -737,8 +737,8 @@ async function generateArabicHousingLetterPdf(
 
     <table>
       <tr><th style="width:160px">البيان</th><th>القيمة</th></tr>
-      <tr><td>اسم الموظف</td><td><strong>${escapeHtml(resolvedNameAr)}</strong></td></tr>
-      <tr><td>كود الموظف</td><td>${escapeHtml(emp.profileId || emp.profileCode || (emp.id ? String(emp.id) : "—"))}</td></tr>
+      <tr><td>اسم الساكن</td><td><strong>${escapeHtml(resolvedNameAr)}</strong></td></tr>
+      <tr><td>كود الساكن</td><td>${escapeHtml(emp.profileId || emp.profileCode || (emp.id ? String(emp.id) : "—"))}</td></tr>
       <tr><td>رقم الهوية</td><td>${escapeHtml(emp.nationalId || emp.national_id || "—")}</td></tr>
       <tr><td>الجنسية</td><td>${escapeHtml(resolvedNatAr)}</td></tr>
       <tr><td>القسم</td><td>${escapeHtml(resolvedDeptAr)}</td></tr>
@@ -784,7 +784,7 @@ async function generateArabicHousingLetterPdf(
       <p style="font-weight:700; font-size:11pt; margin-bottom:8px">التوقيعات</p>
       <div class="sig-row">
         <div class="sig-item">
-          <span class="sig-label">المستلم (الموظف)</span>
+          <span class="sig-label">المستلم (الساكن)</span>
           <div class="sig-line"></div>
           <span class="sig-date">التاريخ: ___ / ___ / _____</span>
         </div>
