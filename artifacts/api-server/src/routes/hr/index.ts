@@ -1725,7 +1725,10 @@ router.post(
         // account the run stays approved but the response says why nothing
         // posted, rather than pretending the books moved.
         const ledger = await postToLedger(tenantDb, {
-          entryDate: new Date().toISOString().slice(0, 10),
+          // The cost belongs to the month the payroll is for, not to the day
+          // someone pressed approve - otherwise a January run approved on 16
+          // December lands in December's books.
+          entryDate: `${updated.period}-01`,
           descriptionAr: `رواتب ${updated.period}`,
           descriptionEn: `Payroll ${updated.period}`,
           sourceType: "payroll",
