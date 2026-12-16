@@ -614,6 +614,23 @@ router.get(
           .orderBy(desc(hrAttendanceTable.workDate))
           .limit(30);
 
+        // Leave taken this year against the entitlement on the employee record,
+        // so the page answers "how many days do I have left" instead of making
+        // someone add up the requests by hand.
+        const [leaveTotals] = await tenantDb
+          .select({
+            approvedDays:
+              sql<number>`coalesce(sum(${hrLeaveRequestsTable.days}) filter (where ${hrLeaveRequestsTable.status} = 'approved' and ${hrLeaveRequestsTable.startDate} >= date_trunc('year', current_date)), 0)`.mapWith(
+                Number,
+              ),
+            pendingDays:
+              sql<number>`coalesce(sum(${hrLeaveRequestsTable.days}) filter (where ${hrLeaveRequestsTable.status} = 'pending'), 0)`.mapWith(
+                Number,
+              ),
+          })
+          .from(hrLeaveRequestsTable)
+          .where(eq(hrLeaveRequestsTable.employeeId, id));
+
         const payroll = await tenantDb
           .select({
             id: hrPayrollLinesTable.id,
@@ -634,7 +651,23 @@ router.get(
           .orderBy(desc(hrPayrollRunsTable.period))
           .limit(12);
 
-        return { employee, department, contracts, leave, attendance, payroll };
+        const approvedDays = leaveTotals?.approvedDays ?? 0;
+        const pendingDays = leaveTotals?.pendingDays ?? 0;
+
+        return {
+          employee,
+          department,
+          contracts,
+          leave,
+          attendance,
+          payroll,
+          leaveBalance: {
+            entitlement: employee.annualLeaveDays,
+            taken: approvedDays,
+            pending: pendingDays,
+            remaining: Math.max(0, employee.annualLeaveDays - approvedDays),
+          },
+        };
       });
 
       if (!data) {

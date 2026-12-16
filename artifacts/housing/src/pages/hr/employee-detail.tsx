@@ -75,6 +75,12 @@ type Detail = {
     checkOut: string;
   }[];
   payroll: { id: number; period: string; net: string; status: string }[];
+  leaveBalance: {
+    entitlement: number;
+    taken: number;
+    pending: number;
+    remaining: number;
+  };
 };
 
 export default function HrEmployeePage() {
@@ -239,7 +245,21 @@ export default function HrEmployeePage() {
             <dt className="text-muted-foreground">
               {ar ? "رصيد الإجازة" : "Annual leave"}
             </dt>
-            <dd className="tabular-nums">{employee.annualLeaveDays}</dd>
+            <dd className="tabular-nums">
+              {detail.leaveBalance
+                ? ar
+                  ? `${detail.leaveBalance.remaining} من ${detail.leaveBalance.entitlement} (استُخدم ${detail.leaveBalance.taken}${
+                      detail.leaveBalance.pending
+                        ? `، معلّق ${detail.leaveBalance.pending}`
+                        : ""
+                    })`
+                  : `${detail.leaveBalance.remaining} of ${detail.leaveBalance.entitlement} (${detail.leaveBalance.taken} taken${
+                      detail.leaveBalance.pending
+                        ? `, ${detail.leaveBalance.pending} pending`
+                        : ""
+                    })`
+                : employee.annualLeaveDays}
+            </dd>
           </dl>
         </div>
 
