@@ -10,9 +10,10 @@ vi.mock("@workspace/db", () => ({
   },
   glEntriesTable: { period: "period" },
   glLinesTable: {},
+  glPeriodsTable: { period: "period", status: "status" },
 }));
 
-import { glAccountsTable, glEntriesTable } from "@workspace/db";
+import { glAccountsTable, glEntriesTable, glPeriodsTable } from "@workspace/db";
 import { postToLedger, type LedgerRequest } from "../ledger.js";
 
 /**
@@ -44,8 +45,13 @@ const CHART: Account[] = [
   },
 ];
 
-function fakeLedgerDb(accounts: Account[] = CHART, entriesInPeriod = 0) {
+function fakeLedgerDb(
+  accounts: Account[] = CHART,
+  entriesInPeriod = 0,
+  periods: { status: string }[] = [],
+) {
   const calls = {
+    periodReads: 0,
     sequenceReads: 0,
     entry: null as Record<string, any> | null,
     lines: null as Record<string, any>[] | null,
@@ -54,6 +60,16 @@ function fakeLedgerDb(accounts: Account[] = CHART, entriesInPeriod = 0) {
     select: () => ({
       from: (table: unknown) => {
         if (table === glAccountsTable) return Promise.resolve(accounts);
+        if (table === glPeriodsTable) {
+          return {
+            where: () => ({
+              limit: () => {
+                calls.periodReads += 1;
+                return Promise.resolve(periods);
+              },
+            }),
+          };
+        }
         return {
           where: () => {
             calls.sequenceReads += 1;
@@ -318,9 +334,45 @@ describe("postToLedger - refusals post nothing", () => {
       "5000 is a heading, not a postable account",
     );
   });
+});
 
-  // Suspected bug: manual entries (POST /accounting/entries) refuse a closed
-  // period, but postToLedger never reads gl_periods, so payroll, restaurant,
-  // procurement, membership and sports postings still land in a closed month.
-  it.todo("refuses to post into a closed period");
+describe("postToLedger - closed months", () => {
+  const balanced = payroll([
+    { accountCode: "5020", debit: 10 },
+    { accountCode: "2030", credit: 10 },
+  ]);
+
+  it("refuses to post into a closed period and says which", async () => {
+    const { db, calls } = fakeLedgerDb(CHART, 0, [{ status: "closed" }]);
+    const result = await postToLedger(db, balanced);
+    expect(result).toEqual({
+      posted: false,
+      reason: "the period 2026-12 is closed; reopen it before posting into it",
+    });
+    expect(calls.periodReads).toBe(1);
+    expect(calls.sequenceReads).toBe(0);
+    expect(calls.entry).toBeNull();
+    expect(calls.lines).toBeNull();
+  });
+
+  it("posts into a reopened period", async () => {
+    const { db, calls } = fakeLedgerDb(CHART, 0, [{ status: "open" }]);
+    const result = await postToLedger(db, balanced);
+    expect(result.posted).toBe(true);
+    expect(calls.entry).not.toBeNull();
+  });
+
+  it("posts into a month that has never been closed", async () => {
+    const { db } = fakeLedgerDb(CHART, 0, []);
+    expect((await postToLedger(db, balanced)).posted).toBe(true);
+  });
+
+  it("checks the month of the request's own date, not today's", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2027-01-15T10:00:00Z"));
+    const { db, calls } = fakeLedgerDb(CHART, 0, [{ status: "closed" }]);
+    const result = await postToLedger(db, balanced);
+    if (!result.posted) expect(result.reason).toContain("2026-12");
+    expect(calls.periodReads).toBe(1);
+  });
 });

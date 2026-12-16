@@ -72,9 +72,19 @@ export function restaurantCheckPosting(
       : method === "member_account"
         ? "1030"
         : "1010";
-  const taxAmount = Number(row.taxAmount ?? 0);
-  const serviceCharge = Number(row.serviceCharge ?? 0);
-  const netRevenue = Math.max(0, Number(row.total ?? 0) - taxAmount);
+  // The check's total already holds the service charge and the tax
+  // (restaurant-check.ts), so the food-and-beverage revenue is what is left
+  // once both are taken out. Working in piastres keeps the three credits
+  // summing to the debit exactly, even where the stored total was rounded
+  // from unrounded parts.
+  const piastres = (value: Money | null | undefined) =>
+    Math.round(Number(value ?? 0) * 100);
+  const totalP = piastres(row.total);
+  const taxP = piastres(row.taxAmount);
+  const serviceP = piastres(row.serviceCharge);
+  const taxAmount = taxP / 100;
+  const serviceCharge = serviceP / 100;
+  const netRevenue = Math.max(0, totalP - taxP - serviceP) / 100;
 
   const lines: LedgerLine[] = [
     {

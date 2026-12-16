@@ -8,7 +8,12 @@
  * post. A missing account is never silently skipped: the caller is told, and it
  * is the caller's job to show that to the person who pressed the button.
  */
-import { glAccountsTable, glEntriesTable, glLinesTable } from "@workspace/db";
+import {
+  glAccountsTable,
+  glEntriesTable,
+  glLinesTable,
+  glPeriodsTable,
+} from "@workspace/db";
 import { count, eq } from "drizzle-orm";
 
 type TenantDb = Parameters<
@@ -112,6 +117,22 @@ export async function postToLedger(
 
   const entryDate = request.entryDate ?? new Date().toISOString().slice(0, 10);
   const period = entryDate.slice(0, 7);
+
+  // A closed month is closed to every module, not only to manual entries:
+  // the source record (a settled check, an approved payroll) still stands,
+  // and the caller shows this reason so someone can reopen the month or
+  // post the entry by hand.
+  const [periodRow] = await tenantDb
+    .select({ status: glPeriodsTable.status })
+    .from(glPeriodsTable)
+    .where(eq(glPeriodsTable.period, period))
+    .limit(1);
+  if (periodRow?.status === "closed") {
+    return {
+      posted: false,
+      reason: `the period ${period} is closed; reopen it before posting into it`,
+    };
+  }
 
   const [seq] = await tenantDb
     .select({ total: count() })

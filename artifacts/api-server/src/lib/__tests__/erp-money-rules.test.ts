@@ -89,13 +89,48 @@ describe("ledger postings", () => {
     ]);
   });
 
-  // Suspected bug: the revenue line is total - tax, which already contains the
-  // service charge, and the service charge is then credited to 4020 again, so
-  // credits exceed debits by the service charge and postToLedger refuses the
-  // entry. Every settled check at an outlet with a service charge posts nothing.
-  it.todo(
-    "restaurant check with a service charge balances (credits currently exceed debits by the service charge)",
-  );
+  // The check's total already holds the service charge, so revenue is the
+  // total less tax and service: counting the service charge in both lines
+  // left credits above debits and the ledger refused every such check.
+  it("restaurant check with a service charge balances, service on its own line", () => {
+    const totals = checkTotals({
+      subtotal: 1000,
+      discountPercent: 0,
+      serviceChargePercent: 12,
+      taxPercent: 14,
+    });
+    const req = restaurantCheckPosting(
+      { id: 5, checkNumber: "C-5", ...totals },
+      "cash",
+    );
+    expectBalanced(req);
+    expect(side(req, "debit")).toBe(1276.8);
+    const credits = req.lines
+      .filter((line) => Number(line.credit ?? 0) > 0)
+      .map((line) => [line.accountCode, line.credit, line.description]);
+    expect(credits).toEqual([
+      ["4020", "1000.00", "Check C-5 revenue"],
+      ["2020", "156.80", "Check C-5 VAT"],
+      ["4020", "120.00", "Check C-5 service charge"],
+    ]);
+  });
+
+  it("restaurant check with a member discount and awkward rates still balances to the piastre", () => {
+    for (const subtotal of [33.33, 101.01, 47.5, 999.99, 0.07]) {
+      const totals = checkTotals({
+        subtotal,
+        discountPercent: 15,
+        serviceChargePercent: 12.5,
+        taxPercent: 14,
+      });
+      expectBalanced(
+        restaurantCheckPosting(
+          { id: 6, checkNumber: "C-6", ...totals },
+          "card",
+        ),
+      );
+    }
+  });
 
   it("supplier invoice: Dr expense + Dr 1070 input VAT / Cr 2010 for the gross", () => {
     const req = supplierInvoicePosting({
