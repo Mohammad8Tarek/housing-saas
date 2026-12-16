@@ -580,4 +580,334 @@ router.post(
   },
 );
 
+// ─── Store locations ──────────────────────────────────────────────────────
+
+type LocationRow = {
+  code: string;
+  name: string;
+  nameAr: string;
+  kind: string;
+  department: string;
+  status: string;
+  notes: string;
+};
+
+const LOCATION_COLUMNS: CsvColumn<LocationRow>[] = [
+  {
+    key: "code",
+    headerAr: "كود المخزن",
+    headerEn: "Code",
+    value: (r) => r.code,
+  },
+  { key: "name", headerAr: "الاسم", headerEn: "Name", value: (r) => r.name },
+  {
+    key: "nameAr",
+    headerAr: "الاسم بالعربية",
+    headerEn: "Arabic name",
+    value: (r) => r.nameAr,
+  },
+  {
+    key: "kind",
+    headerAr: "النوع",
+    headerEn: "Kind",
+    value: (r) => r.kind,
+  },
+  {
+    key: "department",
+    headerAr: "الإدارة",
+    headerEn: "Department",
+    value: (r) => r.department,
+  },
+  {
+    key: "status",
+    headerAr: "الحالة",
+    headerEn: "Status",
+    value: (r) => r.status,
+  },
+  {
+    key: "notes",
+    headerAr: "ملاحظات",
+    headerEn: "Notes",
+    value: (r) => r.notes,
+  },
+];
+
+const KIND_BY_AR: Record<string, string> = {
+  "المخزن الرئيسي": "main",
+  "التدبير المنزلي": "housekeeping",
+  الصيانة: "engineering",
+  "الأغذية والمشروبات": "fnb",
+  "المكتب الأمامي": "front_office",
+  أخرى: "other",
+};
+
+const KIND_TO_AR: Record<string, string> = {
+  main: "المخزن الرئيسي",
+  housekeeping: "التدبير المنزلي",
+  engineering: "الصيانة",
+  fnb: "الأغذية والمشروبات",
+  front_office: "المكتب الأمامي",
+  other: "أخرى",
+};
+
+router.get(
+  "/locations/export.csv",
+  requirePermission("inventory", "export"),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+
+      const status = String(req.query.status ?? "all");
+
+      const rows = await withTenant(propertyId, async (tenantDb) => {
+        return tenantDb
+          .select()
+          .from(storeLocationsTable)
+          .where(
+            status === "all"
+              ? undefined
+              : eq(storeLocationsTable.status, status),
+          )
+          .orderBy(storeLocationsTable.code);
+      });
+
+      const body = toCsv(
+        rows.map((r) => ({
+          code: r.code,
+          name: r.name,
+          nameAr: r.nameAr,
+          kind: KIND_TO_AR[r.kind] ?? r.kind,
+          department: r.department,
+          status: STATUS_TO_AR[r.status] ?? r.status,
+          notes: r.notes,
+        })),
+        LOCATION_COLUMNS,
+      );
+
+      res
+        .type("text/csv; charset=utf-8")
+        .attachment(
+          `store-locations-${new Date().toISOString().slice(0, 10)}.csv`,
+        )
+        .send(body);
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+router.get(
+  "/locations/template.csv",
+  requirePermission("inventory", "view"),
+  (_req: Request, res: Response): void => {
+    const body = csvTemplate(LOCATION_COLUMNS, {
+      code: "STR-001",
+      name: "Main store",
+      nameAr: "المخزن الرئيسي",
+      kind: "المخزن الرئيسي",
+      department: "المخازن",
+      status: "نشط",
+      notes: "سطر مثال — امسحه قبل الرفع",
+    });
+    res
+      .type("text/csv; charset=utf-8")
+      .attachment("store-locations-template.csv")
+      .send(body);
+  },
+);
+
+router.post(
+  "/locations/import",
+  requirePermission("inventory", "create"),
+  validate({ body: StoreItemsImportBody }),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+
+      const body = req.body as { csv?: string; dryRun?: boolean };
+      if (!body.csv || typeof body.csv !== "string") {
+        res.status(400).json({ success: false, message: "csv is required" });
+        return;
+      }
+      const dryRun = body.dryRun !== false;
+
+      const parsed = parseCsv(body.csv);
+      const missing = missingColumns(parsed.headers, [
+        { key: "code", headerAr: "كود المخزن" },
+        { key: "name", headerAr: "الاسم" },
+      ]);
+      if (missing.length > 0) {
+        res.status(400).json({
+          success: false,
+          message: "missing columns",
+          data: {
+            missingColumns: missing,
+            issues: [
+              issue(
+                1,
+                missing.join(", "),
+                "The file is missing required columns.",
+                "الملف ناقص أعمدة مطلوبة.",
+              ),
+            ],
+          },
+        });
+        return;
+      }
+
+      const actor = actorOf(req);
+
+      const result = await withTenant(propertyId, async (tenantDb) => {
+        const existing = await tenantDb
+          .select({
+            id: storeLocationsTable.id,
+            code: storeLocationsTable.code,
+          })
+          .from(storeLocationsTable);
+        const idByCode = new Map(existing.map((s) => [s.code, s.id]));
+
+        const issues: ImportIssue[] = [];
+        const accepted: { line: number; row: LocationRow; id?: number }[] = [];
+        const seenCodes = new Set<string>();
+
+        for (const { line, values } of parsed.rows) {
+          const row: LocationRow = {
+            code: (values["كود المخزن"] ?? "").trim(),
+            name: (values["الاسم"] ?? "").trim(),
+            nameAr: (values["الاسم بالعربية"] ?? "").trim(),
+            kind: (values["النوع"] ?? "").trim(),
+            department: (values["الإدارة"] ?? "").trim(),
+            status: (values["الحالة"] ?? "").trim(),
+            notes: (values["ملاحظات"] ?? "").trim(),
+          };
+
+          let rowOk = true;
+          if (!row.code) {
+            issues.push(
+              issue(line, "كود المخزن", "Code is required.", "الكود مطلوب."),
+            );
+            rowOk = false;
+          } else if (seenCodes.has(row.code)) {
+            issues.push(
+              issue(
+                line,
+                "كود المخزن",
+                "This code appears twice in the file.",
+                "الكود مكرر داخل الملف.",
+              ),
+            );
+            rowOk = false;
+          } else {
+            seenCodes.add(row.code);
+          }
+
+          if (!row.name) {
+            issues.push(
+              issue(line, "الاسم", "Name is required.", "الاسم مطلوب."),
+            );
+            rowOk = false;
+          }
+
+          if (row.kind && !KIND_BY_AR[row.kind]) {
+            issues.push(
+              issue(
+                line,
+                "النوع",
+                `Unknown kind "${row.kind}". Use one of: ${Object.keys(
+                  KIND_BY_AR,
+                ).join(", ")}.`,
+                `نوع غير معروف: ${row.kind}. استخدم: ${Object.keys(
+                  KIND_BY_AR,
+                ).join("، ")}.`,
+              ),
+            );
+            rowOk = false;
+          }
+
+          if (row.status && !STATUS_BY_AR[row.status]) {
+            issues.push(
+              issue(
+                line,
+                "الحالة",
+                `Unknown status "${row.status}". Use one of: ${Object.keys(
+                  STATUS_BY_AR,
+                ).join(", ")}.`,
+                `حالة غير معروفة: ${row.status}. استخدم: ${Object.keys(
+                  STATUS_BY_AR,
+                ).join("، ")}.`,
+              ),
+            );
+            rowOk = false;
+          }
+
+          if (rowOk) {
+            accepted.push({ line, row, id: idByCode.get(row.code) });
+          }
+        }
+
+        const toCreate = accepted.filter((a) => a.id === undefined);
+        const toUpdate = accepted.filter((a) => a.id !== undefined);
+
+        if (!dryRun) {
+          for (const item of accepted) {
+            const values = {
+              code: item.row.code,
+              name: item.row.name,
+              nameAr: item.row.nameAr,
+              kind: KIND_BY_AR[item.row.kind] ?? "main",
+              department: item.row.department,
+              status: STATUS_BY_AR[item.row.status] ?? "active",
+              notes: item.row.notes,
+              updatedAt: new Date(),
+            };
+            if (item.id) {
+              await tenantDb
+                .update(storeLocationsTable)
+                .set(values)
+                .where(eq(storeLocationsTable.id, item.id));
+            } else {
+              await tenantDb.insert(storeLocationsTable).values(values);
+            }
+          }
+        }
+
+        return {
+          total: parsed.rows.length,
+          toCreate: toCreate.length,
+          toUpdate: toUpdate.length,
+          issues,
+        };
+      });
+
+      if (!dryRun && result.toCreate + result.toUpdate > 0) {
+        await logActivity({
+          req,
+          propertyId,
+          username: actor.name,
+          userId: actor.userId,
+          action: `Imported store locations: ${result.toCreate} created, ${result.toUpdate} updated`,
+          module: "inventory",
+          entityType: "store_location",
+          entityId: undefined,
+        });
+      }
+
+      res.json({
+        success: true,
+        data: {
+          dryRun,
+          total: result.total,
+          toCreate: result.toCreate,
+          toUpdate: result.toUpdate,
+          issues: result.issues,
+        },
+      });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
 export default router;
