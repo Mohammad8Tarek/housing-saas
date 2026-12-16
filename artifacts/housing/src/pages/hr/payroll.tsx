@@ -24,6 +24,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { StatusChip } from "@/components/ui/status-chip";
 import { useLanguage } from "@/context/LanguageContext";
 import { usePermission } from "@/hooks/use-permission";
+import { showPrintPreview } from "@/lib/print-preview";
 import {
   PAYROLL_STATUS,
   apiGet,
@@ -148,6 +149,81 @@ export default function HrPayrollPage() {
     },
     onError: (err: Error) => toast.error(err.message),
   });
+
+  const printPayslips = () => {
+    if (!detail) return;
+    const rows = detail.lines
+      .map(
+        (line, index) => `<tr>
+          <td>${index + 1}</td>
+          <td style="text-align:start">${line.employeeName}</td>
+          <td>${money(line.basicSalary)}</td>
+          <td>${money(line.allowances)}</td>
+          <td>${money(line.overtime)}</td>
+          <td>${money(line.deductions)}</td>
+          <td><strong>${money(line.net)}</strong></td>
+          <td style="width:120px"></td>
+        </tr>`,
+      )
+      .join("");
+    const html = `<!doctype html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8" />
+<title>كشف رواتب ${detail.run.period}</title>
+<style>
+  body { font-family: "Cairo", "Segoe UI", Arial, sans-serif; padding: 24px; color: #111; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  .meta { color: #555; font-size: 12px; margin-bottom: 16px; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { border: 1px solid #bbb; padding: 6px 8px; text-align: center; }
+  th { background: #f1f5f9; }
+  tfoot td { font-weight: 700; background: #f8fafc; }
+  .sign { margin-top: 40px; display: flex; justify-content: space-between; font-size: 12px; }
+  .sign div { width: 30%; border-top: 1px solid #333; padding-top: 6px; text-align: center; }
+</style>
+</head>
+<body>
+  <h1>كشف رواتب ${detail.run.period}</h1>
+  <div class="meta">
+    عدد الموظفين: ${detail.run.employeeCount} ·
+    الحالة: ${PAYROLL_STATUS[detail.run.status]?.ar ?? detail.run.status}
+    ${detail.run.approvedBy ? ` · اعتمده: ${detail.run.approvedBy}` : ""}
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:40px">م</th>
+        <th>الموظف</th>
+        <th>الأساسي</th>
+        <th>البدلات</th>
+        <th>إضافي</th>
+        <th>استقطاعات</th>
+        <th>الصافي</th>
+        <th>التوقيع</th>
+      </tr>
+    </thead>
+    <tbody>${rows}</tbody>
+    <tfoot>
+      <tr>
+        <td colspan="2">الإجمالي</td>
+        <td>${money(detail.run.totalGross)}</td>
+        <td colspan="2"></td>
+        <td>${money(detail.run.totalDeductions)}</td>
+        <td>${money(detail.run.totalNet)}</td>
+        <td></td>
+      </tr>
+    </tfoot>
+  </table>
+  <div class="sign">
+    <div>المحاسب</div>
+    <div>مدير الموارد البشرية</div>
+    <div>المدير العام</div>
+  </div>
+</body>
+</html>`;
+    showPrintPreview(html);
+  };
 
   return (
     <div className="space-y-6">
@@ -283,6 +359,11 @@ export default function HrPayrollPage() {
             <DialogTitle>
               {ar ? "سطور كشف" : "Payroll lines"} {detail?.run.period ?? ""}
             </DialogTitle>
+            <div className="flex justify-end">
+              <Button variant="outline" size="sm" onClick={printPayslips}>
+                {ar ? "طباعة الكشوف" : "Print payslips"}
+              </Button>
+            </div>
           </DialogHeader>
           <div className="max-h-96 overflow-auto">
             <table className="w-full text-[13px]">
