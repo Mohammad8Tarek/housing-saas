@@ -456,7 +456,7 @@ export default function HrEmployeePage() {
           <h3 className="mb-3 text-sm font-semibold">
             {ar ? "البيانات الشخصية والرسمية" : "Personnel file"}
           </h3>
-          <dl className="grid gap-x-6 gap-y-2 text-[13px] sm:grid-cols-2">
+          <dl className="grid gap-x-6 gap-y-3 text-[13px] sm:grid-cols-2 lg:grid-cols-3">
             {[
               [ar ? "تاريخ الميلاد" : "Date of birth", employee.birthDate],
               [ar ? "النوع" : "Gender", employee.gender],
@@ -500,9 +500,14 @@ export default function HrEmployeePage() {
             ]
               .filter(([, value]) => value)
               .map(([label, value]) => (
-                <div key={String(label)} className="flex justify-between gap-4">
-                  <dt className="text-muted-foreground">{label}</dt>
-                  <dd>{String(value)}</dd>
+                <div
+                  key={String(label)}
+                  className="flex flex-col gap-0.5 border-b border-border/40 pb-1.5"
+                >
+                  <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">
+                    {label}
+                  </dt>
+                  <dd className="tabular-nums">{String(value)}</dd>
                 </div>
               ))}
           </dl>
