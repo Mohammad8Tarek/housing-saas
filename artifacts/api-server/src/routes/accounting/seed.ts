@@ -91,6 +91,13 @@ const CHART: SeedAccount[] = [
     isPostable: true,
   },
   {
+    code: "1070",
+    nameAr: "ضريبة القيمة المضافة - مشتريات",
+    nameEn: "Input VAT recoverable",
+    accountType: "asset",
+    isPostable: true,
+  },
+  {
     code: "1100",
     nameAr: "أصول ثابتة",
     nameEn: "Fixed assets",
