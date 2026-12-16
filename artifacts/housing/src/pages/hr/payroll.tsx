@@ -96,8 +96,15 @@ export default function HrPayrollPage() {
   const approveMutation = useMutation({
     mutationFn: (id: number) =>
       apiSend(`/api/hr/payroll/${id}/approve`, "POST", {}, propertyId),
-    onSuccess: () => {
+    onSuccess: (res: any) => {
       toast.success(ar ? "تم اعتماد الكشف" : "Payroll approved");
+      if (res?.ledger && res.ledger.posted === false) {
+        toast.warning(
+          ar
+            ? `لم يُسجَّل القيد: ${res.ledger.reason}`
+            : `Not posted to the ledger: ${res.ledger.reason}`,
+        );
+      }
       queryClient.invalidateQueries({ queryKey: ["hr"] });
     },
     onError: (err: Error) => toast.error(err.message),

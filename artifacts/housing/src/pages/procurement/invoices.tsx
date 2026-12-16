@@ -76,8 +76,15 @@ export default function SupplierInvoicesPage() {
         { amount: Number(amount || 0), method, reference: reference || null },
         propertyId,
       ),
-    onSuccess: () => {
+    onSuccess: (res: any) => {
       toast.success(ar ? "تم تسجيل الدفعة" : "Payment recorded");
+      if (res?.ledger && res.ledger.posted === false) {
+        toast.warning(
+          ar
+            ? `لم يُسجَّل القيد: ${res.ledger.reason}`
+            : `Not posted to the ledger: ${res.ledger.reason}`,
+        );
+      }
       setPayFor(null);
       setAmount("");
       setReference("");
