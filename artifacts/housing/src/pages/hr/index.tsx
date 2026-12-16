@@ -72,6 +72,7 @@ const emptyForm = {
   nationalId: "",
   phone: "",
   email: "",
+  address: "",
   departmentId: "",
   jobTitleAr: "",
   employmentType: "full_time",
