@@ -62,6 +62,11 @@ export default function HrPayrollPage() {
 
   const [period, setPeriod] = useState(new Date().toISOString().slice(0, 7));
   const [openRunId, setOpenRunId] = useState<number | null>(null);
+  const [editLine, setEditLine] = useState<{
+    id: number;
+    overtime: string;
+    deductions: string;
+  } | null>(null);
 
   const runsQuery = useQuery({
     queryKey: ["hr", "payroll", propertyId],
@@ -82,6 +87,7 @@ export default function HrPayrollPage() {
 
   const runs = runsQuery.data?.data ?? [];
   const detail = runQuery.data?.data;
+  const editable = detail?.run.status === "draft" && can("hr", "edit");
 
   const createMutation = useMutation({
     mutationFn: () =>
@@ -105,6 +111,29 @@ export default function HrPayrollPage() {
             : `Not posted to the ledger: ${res.ledger.reason}`,
         );
       }
+      queryClient.invalidateQueries({ queryKey: ["hr"] });
+    },
+    onError: (err: Error) => toast.error(err.message),
+  });
+
+  const lineMutation = useMutation({
+    mutationFn: (input: {
+      lineId: number;
+      overtime: string;
+      deductions: string;
+    }) =>
+      apiSend(
+        `/api/hr/payroll/${openRunId}/lines/${input.lineId}`,
+        "PATCH",
+        {
+          overtime: input.overtime || "0",
+          deductions: input.deductions || "0",
+        },
+        propertyId,
+      ),
+    onSuccess: () => {
+      toast.success(ar ? "تم تحديث السطر" : "Line updated");
+      setEditLine(null);
       queryClient.invalidateQueries({ queryKey: ["hr"] });
     },
     onError: (err: Error) => toast.error(err.message),
@@ -273,6 +302,7 @@ export default function HrPayrollPage() {
                     {ar ? "استقطاع" : "Deductions"}
                   </th>
                   <th className="p-2 text-start">{ar ? "الصافي" : "Net"}</th>
+                  <th className="p-2 text-end w-24" />
                 </tr>
               </thead>
               <tbody>
@@ -285,12 +315,74 @@ export default function HrPayrollPage() {
                     <td className="p-2 tabular-nums">
                       {money(line.allowances)}
                     </td>
-                    <td className="p-2 tabular-nums">{money(line.overtime)}</td>
                     <td className="p-2 tabular-nums">
-                      {money(line.deductions)}
+                      {editable && editLine?.id === line.id ? (
+                        <Input
+                          type="number"
+                          className="h-8 w-24"
+                          value={editLine.overtime}
+                          onChange={(e) =>
+                            setEditLine({
+                              ...editLine,
+                              overtime: e.target.value,
+                            })
+                          }
+                        />
+                      ) : (
+                        money(line.overtime)
+                      )}
+                    </td>
+                    <td className="p-2 tabular-nums">
+                      {editable && editLine?.id === line.id ? (
+                        <Input
+                          type="number"
+                          className="h-8 w-24"
+                          value={editLine.deductions}
+                          onChange={(e) =>
+                            setEditLine({
+                              ...editLine,
+                              deductions: e.target.value,
+                            })
+                          }
+                        />
+                      ) : (
+                        money(line.deductions)
+                      )}
                     </td>
                     <td className="p-2 tabular-nums font-medium">
                       {money(line.net)}
+                    </td>
+                    <td className="p-2 text-end">
+                      {editable &&
+                        (editLine?.id === line.id ? (
+                          <Button
+                            size="sm"
+                            onClick={() =>
+                              lineMutation.mutate({
+                                lineId: line.id,
+                                overtime: editLine.overtime,
+                                deductions: editLine.deductions,
+                              })
+                            }
+                            disabled={lineMutation.isPending}
+                          >
+                            {ar ? "حفظ" : "Save"}
+                          </Button>
+                        ) : (
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            onClick={() =>
+                              setEditLine({
+                                id: line.id,
+                                overtime: line.overtime,
+                                deductions: line.deductions,
+                              })
+                            }
+                          >
+                            {ar ? "تعديل" : "Edit"}
+                          </Button>
+                        ))}
                     </td>
                   </tr>
                 ))}
