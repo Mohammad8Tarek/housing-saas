@@ -124,9 +124,16 @@ describe("folioVoidEntry", () => {
       amount: "-450.00",
       method: "cash",
     };
-    expect(folioVoidEntry(payment)!.lines.map((l) => l.accountCode)).toEqual([
-      "1030",
-      "1010",
+    // the cash line keeps its place and loses its debit: Dr 1030 / Cr 1010
+    expect(
+      folioVoidEntry(payment)!.lines.map((l) => [
+        l.accountCode,
+        l.debit,
+        l.credit,
+      ]),
+    ).toEqual([
+      ["1010", undefined, 450],
+      ["1030", 450, undefined],
     ]);
   });
 
