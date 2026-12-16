@@ -61,6 +61,11 @@ export const SOURCE_TYPES: Record<string, { ar: string; en: string }> = {
   procurement: { ar: "المشتريات", en: "Procurement" },
   payroll: { ar: "الرواتب", en: "Payroll" },
   membership: { ar: "العضويات", en: "Memberships" },
+  membership_dues: { ar: "اشتراكات النادي", en: "Club dues" },
+  sports: { ar: "الأنشطة", en: "Sports" },
+  inventory: { ar: "المخزن", en: "Inventory" },
+  accounting: { ar: "المحاسبة", en: "Accounting" },
+  front_office: { ar: "الاستقبال", en: "Front office" },
 };
 
 export type Account = {
