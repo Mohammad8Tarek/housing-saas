@@ -1,0 +1,386 @@
+import { describe, expect, it } from "vitest";
+
+import type { LedgerRequest } from "../ledger.js";
+import {
+  membershipDuesPosting,
+  payrollPosting,
+  restaurantCheckPosting,
+  sportsEnrolmentPosting,
+  supplierInvoicePosting,
+  supplierPaymentPosting,
+} from "../ledger-postings.js";
+import {
+  adjustPayrollLine,
+  draftPayroll,
+  payrollRunBalances,
+  payrollRunTotals,
+} from "../payroll-math.js";
+import { checkTotals, isEmptyCheck } from "../restaurant-check.js";
+import { classifyMatch, invoiceCap } from "../procurement-match.js";
+import { vatReturnFrom } from "../vat-return.js";
+import {
+  STARTER_CHART,
+  normalBalanceOf,
+  parentCodeOf,
+} from "../starter-chart.js";
+
+/**
+ * The money rules of the ERP modules, read without a database: which accounts
+ * each event posts to, and the arithmetic of payroll, checks, the three-way
+ * match and the VAT return.
+ */
+
+const side = (req: LedgerRequest, key: "debit" | "credit") =>
+  Math.round(
+    req.lines.reduce((sum, line) => sum + Number(line[key] ?? 0), 0) * 100,
+  ) / 100;
+
+const accounts = (req: LedgerRequest, key: "debit" | "credit") =>
+  req.lines
+    .filter((line) => Number(line[key] ?? 0) > 0)
+    .map((line) => line.accountCode)
+    .sort();
+
+const expectBalanced = (req: LedgerRequest) =>
+  expect(side(req, "debit")).toBe(side(req, "credit"));
+
+describe("ledger postings", () => {
+  it("payroll: Dr 5020 / Cr 2030 for the gross, dated the first of its month", () => {
+    const req = payrollPosting({
+      id: 7,
+      period: "2027-01",
+      totalGross: "12500.00",
+      totalNet: "11000.00",
+    });
+    expectBalanced(req);
+    expect(accounts(req, "debit")).toEqual(["5020"]);
+    expect(accounts(req, "credit")).toEqual(["2030"]);
+    expect(side(req, "debit")).toBe(12500);
+    expect(req.entryDate).toBe("2027-01-01");
+    expect(req.sourceType).toBe("payroll");
+  });
+
+  it("restaurant check without service charge: cash, revenue and VAT balance", () => {
+    const totals = checkTotals({
+      subtotal: 200,
+      discountPercent: 0,
+      serviceChargePercent: 0,
+      taxPercent: 14,
+    });
+    const req = restaurantCheckPosting(
+      { id: 1, checkNumber: "C-1", ...totals },
+      "cash",
+    );
+    expectBalanced(req);
+    expect(accounts(req, "debit")).toEqual(["1010"]);
+    expect(accounts(req, "credit")).toEqual(["2020", "4020"]);
+  });
+
+  it("restaurant check on a room or member account debits the receivable 1030", () => {
+    const row = { id: 2, checkNumber: "C-2", total: "100.00", taxAmount: "0" };
+    expect(
+      accounts(restaurantCheckPosting(row, "room_charge"), "debit"),
+    ).toEqual(["1030"]);
+    expect(
+      accounts(restaurantCheckPosting(row, "member_account"), "debit"),
+    ).toEqual(["1030"]);
+    expect(accounts(restaurantCheckPosting(row, "card"), "debit")).toEqual([
+      "1010",
+    ]);
+  });
+
+  // Suspected bug: the revenue line is total - tax, which already contains the
+  // service charge, and the service charge is then credited to 4020 again, so
+  // credits exceed debits by the service charge and postToLedger refuses the
+  // entry. Every settled check at an outlet with a service charge posts nothing.
+  it.todo(
+    "restaurant check with a service charge balances (credits currently exceed debits by the service charge)",
+  );
+
+  it("supplier invoice: Dr expense + Dr 1070 input VAT / Cr 2010 for the gross", () => {
+    const req = supplierInvoicePosting({
+      id: 3,
+      invoiceNumber: "INV-9",
+      entryDate: "2026-12-01",
+      expenseAccountCode: "5030",
+      subtotal: 1000,
+      taxAmount: 140,
+      total: 1140,
+    });
+    expectBalanced(req);
+    expect(accounts(req, "debit")).toEqual(["1070", "5030"]);
+    expect(accounts(req, "credit")).toEqual(["2010"]);
+    expect(side(req, "credit")).toBe(1140);
+  });
+
+  it("supplier invoice without VAT has no 1070 line", () => {
+    const req = supplierInvoicePosting({
+      id: 4,
+      invoiceNumber: "INV-10",
+      entryDate: "2026-12-01",
+      expenseAccountCode: "5010",
+      subtotal: 500,
+      taxAmount: 0,
+      total: 500,
+    });
+    expectBalanced(req);
+    expect(accounts(req, "debit")).toEqual(["5010"]);
+  });
+
+  it("supplier payment: Dr 2010 / Cr 1010 cash or 1020 bank", () => {
+    const base = {
+      invoiceId: 3,
+      invoiceNumber: "INV-9",
+      entryDate: "2026-12-16",
+      amount: 600,
+    };
+    const cash = supplierPaymentPosting({ ...base, method: "cash" });
+    const bank = supplierPaymentPosting({ ...base, method: "bank_transfer" });
+    expectBalanced(cash);
+    expectBalanced(bank);
+    expect(accounts(cash, "debit")).toEqual(["2010"]);
+    expect(accounts(cash, "credit")).toEqual(["1010"]);
+    expect(accounts(bank, "credit")).toEqual(["1020"]);
+  });
+
+  it("membership dues post Dr 1010 / Cr 4030 only when money was taken", () => {
+    const paid = membershipDuesPosting(
+      { id: 5, subscriptionNumber: "S-5", paidAmount: "750.00" },
+      "2026-12-16",
+    );
+    expect(paid).not.toBeNull();
+    expectBalanced(paid!);
+    expect(accounts(paid!, "debit")).toEqual(["1010"]);
+    expect(accounts(paid!, "credit")).toEqual(["4030"]);
+    expect(paid!.entryDate).toBe("2026-12-16");
+    expect(
+      membershipDuesPosting({ id: 6, paidAmount: "0" }, "2026-12-16"),
+    ).toBeNull();
+  });
+
+  it("sports enrolment posts Dr 1010 / Cr 4040 only when paid, on the enrolment date", () => {
+    const paid = sportsEnrolmentPosting(
+      { id: 8, paidAmount: 300, enrolledAt: "2026-12-10" },
+      "2026-12-16",
+    );
+    expectBalanced(paid!);
+    expect(accounts(paid!, "credit")).toEqual(["4040"]);
+    expect(paid!.entryDate).toBe("2026-12-10");
+    expect(
+      sportsEnrolmentPosting({ id: 9, paidAmount: 0 }, "2026-12-16"),
+    ).toBeNull();
+  });
+
+  it("every account a posting rule names exists and is postable in the starter chart", () => {
+    const postable = new Set(
+      STARTER_CHART.filter((a) => a.isPostable).map((a) => a.code),
+    );
+    for (const code of [
+      "1010",
+      "1020",
+      "1030",
+      "1070",
+      "2010",
+      "2020",
+      "2030",
+      "4020",
+      "4030",
+      "4040",
+      "5010",
+      "5020",
+    ]) {
+      expect(postable.has(code), `account ${code}`).toBe(true);
+    }
+  });
+});
+
+describe("starter chart", () => {
+  it("has unique codes and every account hangs under an existing heading", () => {
+    const codes = STARTER_CHART.map((a) => a.code);
+    expect(new Set(codes).size).toBe(codes.length);
+    for (const account of STARTER_CHART) {
+      const parent = parentCodeOf(account);
+      if (parent) expect(codes).toContain(parent);
+    }
+  });
+
+  it("gives liabilities, equity and revenue a credit normal balance", () => {
+    expect(normalBalanceOf("asset")).toBe("debit");
+    expect(normalBalanceOf("expense")).toBe("debit");
+    expect(normalBalanceOf("liability")).toBe("credit");
+    expect(normalBalanceOf("equity")).toBe("credit");
+    expect(normalBalanceOf("revenue")).toBe("credit");
+  });
+});
+
+describe("payroll", () => {
+  it("drafts each line at base + allowances, with no overtime or deductions", () => {
+    const { lines, gross, net } = draftPayroll([
+      {
+        id: 1,
+        fullNameAr: "أ",
+        baseSalary: "5000",
+        housingAllowance: "1000",
+        transportAllowance: "500",
+      },
+      {
+        id: 2,
+        fullNameAr: "ب",
+        baseSalary: "4000",
+        housingAllowance: "0",
+        transportAllowance: "250",
+      },
+    ]);
+    expect(lines[0]).toMatchObject({
+      basicSalary: "5000.00",
+      allowances: "1500.00",
+      overtime: "0.00",
+      deductions: "0.00",
+      net: "6500.00",
+    });
+    expect(gross).toBe(10750);
+    expect(net).toBe(10750);
+  });
+
+  it("net = base + allowances + overtime - deductions", () => {
+    const line = {
+      basicSalary: "5000.00",
+      allowances: "1500.00",
+      overtime: "0.00",
+      deductions: "0.00",
+    };
+    expect(adjustPayrollLine(line, { overtime: 300, deductions: 200 })).toEqual(
+      {
+        tooMuch: false,
+        overtime: "300.00",
+        deductions: "200.00",
+        net: "6600.00",
+      },
+    );
+  });
+
+  it("keeps the stored figure when a field is left out of the edit", () => {
+    const line = {
+      basicSalary: "5000.00",
+      allowances: "0.00",
+      overtime: "100.00",
+      deductions: "50.00",
+    };
+    const result = adjustPayrollLine(line, { deductions: "" });
+    expect(result).toMatchObject({ overtime: "100.00", deductions: "50.00" });
+  });
+
+  it("refuses deductions larger than the line's earnings", () => {
+    const line = {
+      basicSalary: "1000.00",
+      allowances: "0.00",
+      overtime: "0.00",
+      deductions: "0.00",
+    };
+    expect(adjustPayrollLine(line, { deductions: 1000.01 })).toEqual({
+      tooMuch: true,
+    });
+  });
+
+  it("totals a run and checks gross - deductions = net before approval", () => {
+    const totals = payrollRunTotals([
+      {
+        basicSalary: "5000",
+        allowances: "1500",
+        overtime: "300",
+        deductions: "200",
+        net: "6600",
+      },
+      {
+        basicSalary: "4000",
+        allowances: "250",
+        overtime: "0",
+        deductions: "0",
+        net: "4250",
+      },
+    ]);
+    expect(totals).toEqual({
+      employeeCount: 2,
+      totalGross: "11050.00",
+      totalDeductions: "200.00",
+      totalNet: "10850.00",
+    });
+    const sums = { gross: 11050, deductions: 200, net: 10850 };
+    expect(payrollRunBalances(totals, sums)).toBe(true);
+    expect(payrollRunBalances(totals, { ...sums, net: 10849 })).toBe(false);
+    expect(
+      payrollRunBalances(
+        { totalGross: "100", totalDeductions: "10", totalNet: "80" },
+        { gross: 100, deductions: 10, net: 80 },
+      ),
+    ).toBe(false);
+  });
+});
+
+describe("restaurant check totals", () => {
+  it("takes the member discount first, then service charge, then tax on both", () => {
+    expect(
+      checkTotals({
+        subtotal: 1000,
+        discountPercent: 10,
+        serviceChargePercent: 12,
+        taxPercent: 14,
+      }),
+    ).toEqual({
+      subtotal: "1000.00",
+      discountAmount: "100.00",
+      serviceCharge: "108.00",
+      taxAmount: "141.12",
+      total: "1149.12",
+    });
+  });
+
+  it("treats a zero or missing total as an empty check", () => {
+    expect(isEmptyCheck({ total: "0.00" })).toBe(true);
+    expect(isEmptyCheck(null)).toBe(true);
+    expect(isEmptyCheck({ total: "0.01" })).toBe(false);
+  });
+});
+
+describe("three-way match", () => {
+  it("classifies an order by what arrived and what was billed", () => {
+    expect(classifyMatch(100, 0, 0)).toBe("awaiting_receipt");
+    expect(classifyMatch(100, 100, 0)).toBe("awaiting_invoice");
+    expect(classifyMatch(100, 100, 100)).toBe("matched");
+    expect(classifyMatch(100, 100, 100.005)).toBe("matched");
+    expect(classifyMatch(100, 60, 80)).toBe("over_invoiced");
+    expect(classifyMatch(100, 120, 120)).toBe("over_received");
+    expect(classifyMatch(100, 100, 90)).toBe("variance");
+  });
+
+  it("caps a new invoice's net at what was received less what was billed", () => {
+    expect(invoiceCap(400, 1000, 600)).toEqual({ allowed: 400, over: false });
+    expect(invoiceCap(400.01, 1000, 600).over).toBe(false);
+    expect(invoiceCap(400.02, 1000, 600).over).toBe(true);
+  });
+});
+
+describe("VAT return", () => {
+  it("nets output VAT (2020 credit balance) against input VAT (1070 debit balance)", () => {
+    const due = vatReturnFrom(
+      [
+        { code: "2020", debit: 10, credit: 1410 },
+        { code: "1070", debit: 560, credit: 0 },
+      ],
+      "2026-12",
+    );
+    expect(due).toEqual({
+      period: "2026-12",
+      outputVat: 1400,
+      inputVat: 560,
+      net: 840,
+      due: true,
+    });
+
+    const reclaim = vatReturnFrom(
+      [{ code: "1070", debit: 300, credit: 0 }],
+      "",
+    );
+    expect(reclaim).toMatchObject({ period: "all", net: -300, due: false });
+  });
+});

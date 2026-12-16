@@ -43,6 +43,7 @@ import { requirePermission } from "../../middlewares/permissions.js";
 import { logActivity } from "../../lib/activity-logger.js";
 import { actorOf } from "../procurement/shared.js";
 import { postToLedger } from "../../lib/ledger.js";
+import { membershipDuesPosting } from "../../lib/ledger-postings.js";
 import dataRouter from "./data.js";
 
 const router: Router = Router();
@@ -742,27 +743,8 @@ router.post(
           reason?: string;
           entryNo?: string;
         } | null = null;
-        if (Number(numbered.paidAmount) > 0) {
-          ledger = await postToLedger(tenantDb, {
-            entryDate: startDate,
-            descriptionAr: `اشتراك عضوية ${numbered.subscriptionNumber ?? numbered.id}`,
-            descriptionEn: `Membership subscription ${numbered.subscriptionNumber ?? numbered.id}`,
-            sourceType: "membership",
-            sourceId: numbered.id,
-            lines: [
-              {
-                accountCode: "1010",
-                debit: numbered.paidAmount,
-                description: `Membership ${numbered.subscriptionNumber ?? numbered.id}`,
-              },
-              {
-                accountCode: "4030",
-                credit: numbered.paidAmount,
-                description: `Membership ${numbered.subscriptionNumber ?? numbered.id}`,
-              },
-            ],
-          });
-        }
+        const dues = membershipDuesPosting(numbered, startDate);
+        if (dues) ledger = await postToLedger(tenantDb, dues);
 
         return { subscription: numbered, ledger };
       });

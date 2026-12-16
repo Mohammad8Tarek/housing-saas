@@ -44,6 +44,14 @@ import { requirePermission } from "../../middlewares/permissions.js";
 import { logActivity } from "../../lib/activity-logger.js";
 import { actorOf } from "../procurement/shared.js";
 import { postToLedger } from "../../lib/ledger.js";
+import { payrollPosting } from "../../lib/ledger-postings.js";
+import {
+  adjustPayrollLine,
+  draftPayroll,
+  money,
+  payrollRunBalances,
+  payrollRunTotals,
+} from "../../lib/payroll-math.js";
 import dataRouter from "./data.js";
 import documentsRouter from "./documents.js";
 
@@ -61,12 +69,6 @@ function requireProperty(req: Request, res: Response): number | null {
   }
   return propertyId;
 }
-
-const money = (value: unknown, fallback = "0"): string => {
-  if (value === undefined || value === null || value === "") return fallback;
-  const n = Number(value);
-  return Number.isFinite(n) ? n.toFixed(2) : fallback;
-};
 
 const dayCount = (start: string, end: string): number => {
   const a = new Date(`${start}T00:00:00Z`).getTime();
@@ -1525,26 +1527,7 @@ router.post(
 
         if (employees.length === 0) return { empty: true as const };
 
-        let gross = 0;
-        let net = 0;
-        const lines = employees.map((employee) => {
-          const basic = Number(employee.baseSalary);
-          const allowances =
-            Number(employee.housingAllowance) +
-            Number(employee.transportAllowance);
-          const lineGross = basic + allowances;
-          gross += lineGross;
-          net += lineGross;
-          return {
-            employeeId: employee.id,
-            employeeName: employee.fullNameAr,
-            basicSalary: basic.toFixed(2),
-            allowances: allowances.toFixed(2),
-            overtime: "0.00",
-            deductions: "0.00",
-            net: lineGross.toFixed(2),
-          };
-        });
+        const { lines, gross, net } = draftPayroll(employees);
 
         const [run] = await tenantDb
           .insert(hrPayrollRunsTable)
@@ -1671,20 +1654,9 @@ router.patch(
           .limit(1);
         if (!line) return { noLine: true as const };
 
-        const overtime = money(body.overtime, line.overtime);
-        const deductions = money(body.deductions, line.deductions);
-        if (
-          Number(deductions) >
-          Number(line.basicSalary) + Number(line.allowances) + Number(overtime)
-        ) {
-          return { tooMuch: true as const };
-        }
-        const net = (
-          Number(line.basicSalary) +
-          Number(line.allowances) +
-          Number(overtime) -
-          Number(deductions)
-        ).toFixed(2);
+        const adjusted = adjustPayrollLine(line, body);
+        if (adjusted.tooMuch) return { tooMuch: true as const };
+        const { overtime, deductions, net } = adjusted;
 
         const [updatedLine] = await tenantDb
           .update(hrPayrollLinesTable)
@@ -1703,28 +1675,11 @@ router.patch(
           .select()
           .from(hrPayrollLinesTable)
           .where(eq(hrPayrollLinesTable.runId, id));
-        const gross = lines.reduce(
-          (sum, row) =>
-            sum +
-            Number(row.basicSalary) +
-            Number(row.allowances) +
-            Number(row.overtime),
-          0,
-        );
-        const deductionTotal = lines.reduce(
-          (sum, row) => sum + Number(row.deductions),
-          0,
-        );
-        const netTotal = lines.reduce((sum, row) => sum + Number(row.net), 0);
+        const totals = payrollRunTotals(lines);
 
         const [updatedRun] = await tenantDb
           .update(hrPayrollRunsTable)
-          .set({
-            employeeCount: lines.length,
-            totalGross: gross.toFixed(2),
-            totalDeductions: deductionTotal.toFixed(2),
-            totalNet: netTotal.toFixed(2),
-          })
+          .set(totals)
           .where(eq(hrPayrollRunsTable.id, id))
           .returning();
 
@@ -1811,14 +1766,7 @@ router.post(
           .from(hrPayrollLinesTable)
           .where(eq(hrPayrollLinesTable.runId, id));
 
-        const gross = Number(run.totalGross);
-        const net = Number(run.totalNet);
-        const deductions = Number(run.totalDeductions);
-        const balances =
-          Math.abs((sums?.gross ?? 0) - gross) < 0.01 &&
-          Math.abs((sums?.net ?? 0) - net) < 0.01 &&
-          Math.abs((sums?.deductions ?? 0) - deductions) < 0.01 &&
-          Math.abs(gross - deductions - net) < 0.01;
+        const balances = payrollRunBalances(run, sums);
         if (!balances) return { unbalanced: true as const, sums };
 
         const [updated] = await tenantDb
@@ -1835,28 +1783,7 @@ router.post(
         // posts to the ledger in the same breath. If the chart has no salary
         // account the run stays approved but the response says why nothing
         // posted, rather than pretending the books moved.
-        const ledger = await postToLedger(tenantDb, {
-          // The cost belongs to the month the payroll is for, not to the day
-          // someone pressed approve - otherwise a January run approved on 16
-          // December lands in December's books.
-          entryDate: `${updated.period}-01`,
-          descriptionAr: `رواتب ${updated.period}`,
-          descriptionEn: `Payroll ${updated.period}`,
-          sourceType: "payroll",
-          sourceId: updated.id,
-          lines: [
-            {
-              accountCode: "5020",
-              debit: updated.totalGross,
-              description: `Payroll ${updated.period}`,
-            },
-            {
-              accountCode: "2030",
-              credit: updated.totalGross,
-              description: `Payroll ${updated.period} accrued (net ${updated.totalNet})`,
-            },
-          ],
-        });
+        const ledger = await postToLedger(tenantDb, payrollPosting(updated));
 
         return { run: updated, ledger };
       });

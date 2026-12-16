@@ -356,6 +356,17 @@ export const ROLE_DEFAULT_PERMISSIONS: Record<string, string[]> = {
     ...allModulePerms("portal_notifications"),
     // Gate Scanner
     ...allModulePerms("gate"),
+    // Club, restaurant and back office
+    ...allModulePerms("memberships"),
+    ...allModulePerms("sports"),
+    ...allModulePerms("restaurant"),
+    ...allModulePerms("suppliers"),
+    ...allModulePerms("procurement"),
+    // HR and accounting: read and export only
+    "hr.view",
+    "hr.export",
+    "accounting.view",
+    "accounting.export",
     // Memberships
     ...allModulePerms("memberships"),
     // Sports activities
@@ -452,6 +463,7 @@ export const ROLE_DEFAULT_PERMISSIONS: Record<string, string[]> = {
     ...allModulePerms("hosting_requests"),
     ...allModulePerms("guest_hosting"),
     ...allModulePerms("hr_sync"),
+    ...allModulePerms("hr"),
     ...allModulePerms("portal_notifications"),
     "whatsapp.view",
     "whatsapp.create",

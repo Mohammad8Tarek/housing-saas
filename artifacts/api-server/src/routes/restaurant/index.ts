@@ -36,6 +36,8 @@ import { requirePermission } from "../../middlewares/permissions.js";
 import { logActivity } from "../../lib/activity-logger.js";
 import { actorOf } from "../procurement/shared.js";
 import { postToLedger } from "../../lib/ledger.js";
+import { restaurantCheckPosting } from "../../lib/ledger-postings.js";
+import { checkTotals, isEmptyCheck } from "../../lib/restaurant-check.js";
 import dataRouter from "./data.js";
 
 const router: Router = Router();
@@ -98,23 +100,16 @@ async function recalcCheck(tenantDb: any, checkId: number) {
     discountPercent = Number(memberTier?.discountPercent ?? 0);
   }
 
-  const discountAmount = (subtotal * discountPercent) / 100;
-  const afterDiscount = subtotal - discountAmount;
-  const serviceCharge =
-    (afterDiscount * Number(outlet?.serviceChargePercent ?? 0)) / 100;
-  const taxAmount =
-    ((afterDiscount + serviceCharge) * Number(outlet?.taxPercent ?? 0)) / 100;
-  const total = afterDiscount + serviceCharge + taxAmount;
-
   const [updated] = await tenantDb
     .update(restaurantChecksTable)
-    .set({
-      subtotal: money(subtotal),
-      discountAmount: money(discountAmount),
-      serviceCharge: money(serviceCharge),
-      taxAmount: money(taxAmount),
-      total: money(total),
-    })
+    .set(
+      checkTotals({
+        subtotal,
+        discountPercent,
+        serviceChargePercent: Number(outlet?.serviceChargePercent ?? 0),
+        taxPercent: Number(outlet?.taxPercent ?? 0),
+      }),
+    )
     .where(eq(restaurantChecksTable.id, checkId))
     .returning();
 
@@ -867,7 +862,7 @@ router.post(
         const recalculated = await recalcCheck(tenantDb, checkId);
         // A check with nothing on it is not a sale: settling it would move a
         // table to cleaning and post nothing, which reads as a lost bill.
-        if (!recalculated || Number(recalculated.total) <= 0) {
+        if (!recalculated || isEmptyCheck(recalculated)) {
           return { empty: true as const };
         }
 
@@ -889,53 +884,12 @@ router.post(
             .where(eq(restaurantTablesTable.id, check.tableId));
         }
 
-        // A settled check is money the hotel has earned: cash or a card lands
-        // in cash, a room charge becomes a guest receivable, and the revenue
-        // and its VAT are recognised in the same entry.
-        const debitCode =
-          method === "room_charge"
-            ? "1030"
-            : method === "member_account"
-              ? "1030"
-              : "1010";
-        const taxAmount = Number(row.taxAmount ?? 0);
-        const serviceCharge = Number(row.serviceCharge ?? 0);
-        const netRevenue = Math.max(0, Number(row.total ?? 0) - taxAmount);
-
-        const ledgerLines = [
-          {
-            accountCode: debitCode,
-            debit: row.total,
-            description: `Check ${row.checkNumber}`,
-          },
-          {
-            accountCode: "4020",
-            credit: netRevenue.toFixed(2),
-            description: `Check ${row.checkNumber} revenue`,
-          },
-        ];
-        if (taxAmount > 0) {
-          ledgerLines.push({
-            accountCode: "2020",
-            credit: taxAmount.toFixed(2),
-            description: `Check ${row.checkNumber} VAT`,
-          });
-        }
-        if (serviceCharge > 0) {
-          ledgerLines.push({
-            accountCode: "4020",
-            credit: serviceCharge.toFixed(2),
-            description: `Check ${row.checkNumber} service charge`,
-          });
-        }
-
-        const ledger = await postToLedger(tenantDb, {
-          descriptionAr: `فاتورة ${row.checkNumber ?? row.id}`,
-          descriptionEn: `Restaurant check ${row.checkNumber ?? row.id}`,
-          sourceType: "restaurant",
-          sourceId: row.id,
-          lines: ledgerLines,
-        });
+        // A settled check is money the hotel has earned: the accounts it
+        // touches are in restaurantCheckPosting.
+        const ledger = await postToLedger(
+          tenantDb,
+          restaurantCheckPosting(row, method),
+        );
 
         return { row, ledger };
       });
