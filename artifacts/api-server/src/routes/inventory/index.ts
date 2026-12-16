@@ -29,6 +29,7 @@ import { requirePermission } from "../../middlewares/permissions.js";
 import dataRouter from "./data.js";
 import itemsRouter from "./items.js";
 import movesRouter from "./moves.js";
+import { stockValueAggregate } from "./shared.js";
 
 const router: Router = Router();
 
@@ -59,10 +60,7 @@ router.get(
               sql<number>`coalesce(sum(${stockMovesTable.quantity}), 0)`.mapWith(
                 Number,
               ),
-            value:
-              sql<number>`coalesce(sum(${stockMovesTable.value}), 0)`.mapWith(
-                Number,
-              ),
+            value: stockValueAggregate,
           })
           .from(stockMovesTable)
           .innerJoin(

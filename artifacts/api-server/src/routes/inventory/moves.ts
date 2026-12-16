@@ -45,6 +45,7 @@ import {
   MOVE_ERROR_MESSAGES,
   MOVE_KINDS,
   postStockMove,
+  stockValueAggregate,
   type MoveKind,
 } from "./shared.js";
 
@@ -372,10 +373,7 @@ router.get(
               sql<number>`coalesce(sum(${stockMovesTable.quantity}), 0)`.mapWith(
                 Number,
               ),
-            value:
-              sql<number>`coalesce(sum(${stockMovesTable.value}), 0)`.mapWith(
-                Number,
-              ),
+            value: stockValueAggregate,
             lastMoveAt: sql<string>`max(${stockMovesTable.movedAt})`,
           })
           .from(stockMovesTable)
@@ -505,10 +503,7 @@ router.get(
               sql<number>`coalesce(sum(${stockMovesTable.quantity}), 0)`.mapWith(
                 Number,
               ),
-            value:
-              sql<number>`coalesce(sum(${stockMovesTable.value}), 0)`.mapWith(
-                Number,
-              ),
+            value: stockValueAggregate,
           })
           .from(stockMovesTable)
           .groupBy(stockMovesTable.itemId);

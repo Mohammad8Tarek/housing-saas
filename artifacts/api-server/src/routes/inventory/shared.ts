@@ -16,6 +16,24 @@ import { and, eq, sql } from "drizzle-orm";
 import { stockMovesTable } from "@workspace/db";
 import { money, num } from "../procurement/shared.js";
 
+/**
+ * The money a movement carries, with the direction it went.
+ *
+ * A movement stores its value as a positive amount - what those units are worth -
+ * and its direction in the sign of the quantity: a receipt is +5, an issue is -5.
+ * Summing the stored value directly therefore adds an issue to the stock value
+ * instead of taking it out. This fragment gives every aggregate the signed
+ * figure, so the value on hand follows the quantity on hand.
+ */
+export const signedMoveValue = sql`(case when ${stockMovesTable.quantity} < 0 then -${stockMovesTable.value} else ${stockMovesTable.value} end)`;
+
+/**
+ * The one aggregate every stock figure goes through: how much the store is
+ * holding, in money. Signed, so value on hand follows quantity on hand.
+ */
+export const stockValueAggregate =
+  sql<number>`coalesce(sum(${signedMoveValue}), 0)`.mapWith(Number);
+
 export type MoveKind =
   | "receipt"
   | "issue"
