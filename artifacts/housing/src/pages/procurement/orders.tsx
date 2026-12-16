@@ -93,6 +93,28 @@ export default function PurchaseOrdersPage() {
   const [invoiceNumber, setInvoiceNumber] = useState("");
   const [invoiceSubtotal, setInvoiceSubtotal] = useState("");
   const [invoiceTax, setInvoiceTax] = useState("0");
+  // Which account the purchase lands in. 5010 (food and beverage cost) is the
+  // hotel's most common one, so it is the default rather than a silent choice.
+  const [invoiceExpense, setInvoiceExpense] = useState("5010");
+
+  const expenseAccounts = useQuery({
+    queryKey: ["/api/accounting/accounts", propertyId],
+    queryFn: () =>
+      apiGet<{
+        success: boolean;
+        data: {
+          id: number;
+          code: string;
+          nameAr: string;
+          nameEn: string;
+          accountType: string;
+          isPostable: boolean;
+        }[];
+      }>("/api/accounting/accounts", propertyId),
+    enabled: !!propertyId && !!invoiceFor,
+    retry: false,
+    staleTime: 60_000,
+  });
 
   const orders = useQuery({
     queryKey: ["/api/procurement/orders", propertyId, status, search],
@@ -189,11 +211,19 @@ export default function PurchaseOrdersPage() {
           orderId: invoiceFor?.id,
           subtotal: Number(invoiceSubtotal || 0),
           taxAmount: Number(invoiceTax || 0),
+          expenseAccountCode: invoiceExpense || "5010",
         },
         propertyId,
       ),
-    onSuccess: () => {
+    onSuccess: (res: any) => {
       toast.success(ar ? "تم تسجيل الفاتورة" : "Invoice recorded");
+      if (res?.ledger && res.ledger.posted === false) {
+        toast.warning(
+          ar
+            ? `لم يُسجَّل القيد: ${res.ledger.reason}`
+            : `Not posted to the ledger: ${res.ledger.reason}`,
+        );
+      }
       setInvoiceFor(null);
       setInvoiceNumber("");
       setInvoiceSubtotal("");
@@ -506,6 +536,40 @@ export default function PurchaseOrdersPage() {
                   onChange={(e) => setInvoiceTax(e.target.value)}
                 />
               </div>
+            </div>
+            <div>
+              <Label>{ar ? "الحساب المحاسبي" : "Expense account"}</Label>
+              {(() => {
+                const postable = (expenseAccounts.data?.data ?? []).filter(
+                  (account) =>
+                    account.isPostable &&
+                    (account.accountType === "expense" ||
+                      account.accountType === "asset"),
+                );
+                if (postable.length === 0) {
+                  return (
+                    <Input
+                      value={invoiceExpense}
+                      onChange={(e) => setInvoiceExpense(e.target.value)}
+                      placeholder="5010"
+                    />
+                  );
+                }
+                return (
+                  <select
+                    value={invoiceExpense}
+                    onChange={(e) => setInvoiceExpense(e.target.value)}
+                    className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+                  >
+                    {postable.map((account) => (
+                      <option key={account.id} value={account.code}>
+                        {account.code} ·{" "}
+                        {ar ? account.nameAr : account.nameEn || account.nameAr}
+                      </option>
+                    ))}
+                  </select>
+                );
+              })()}
             </div>
           </div>
           <div className="flex justify-end gap-2 mt-2">
