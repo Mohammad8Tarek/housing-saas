@@ -136,7 +136,7 @@ export default function SuppliersPage() {
         data: Supplier[];
         pagination: { total: number };
       }>(
-        `/api/suppliers?limit=200&status=${status}&search=${encodeURIComponent(
+        `/api/suppliers/suppliers?limit=200&status=${status}&search=${encodeURIComponent(
           search,
         )}`,
         propertyId,
@@ -167,8 +167,13 @@ export default function SuppliersPage() {
         status: form.status,
       };
       return editingId
-        ? apiSend(`/api/suppliers/${editingId}`, "PATCH", body, propertyId)
-        : apiSend("/api/suppliers", "POST", body, propertyId);
+        ? apiSend(
+            `/api/suppliers/suppliers/${editingId}`,
+            "PATCH",
+            body,
+            propertyId,
+          )
+        : apiSend("/api/suppliers/suppliers", "POST", body, propertyId);
     },
     onSuccess: () => {
       toast.success(ar ? "تم الحفظ" : "Saved");

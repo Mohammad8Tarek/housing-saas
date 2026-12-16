@@ -2618,6 +2618,933 @@ BEGIN
     EXECUTE 'DROP INDEX IF EXISTS ' || quote_ident(target_schema) || '.profiles_national_id_idx';
     EXECUTE 'DROP INDEX IF EXISTS ' || quote_ident(target_schema) || '.profiles_profile_id_idx';
 
+
+    -- ========================================================
+    -- Front office and ERP modules (rates, folios, end of day, suppliers,
+    -- procurement, inventory, club memberships, sports, restaurant, HR,
+    -- accounting). Mirrors TENANT_MIGRATIONS in
+    -- artifacts/api-server/src/lib/migrations/tenant-migrations.ts.
+    -- ========================================================
+
+    -- tenant.rate_plans
+    CREATE TABLE IF NOT EXISTS rate_plans (
+            id SERIAL PRIMARY KEY,
+            code TEXT NOT NULL,
+            name_en TEXT NOT NULL,
+            name_ar TEXT NOT NULL DEFAULT '',
+            currency TEXT NOT NULL DEFAULT 'EGP',
+            pricing_mode TEXT NOT NULL DEFAULT 'nightly',
+            base_amount NUMERIC(12,2) NOT NULL DEFAULT 0,
+            tax_percent NUMERIC(6,3) NOT NULL DEFAULT 0,
+            included_adults INTEGER NOT NULL DEFAULT 1,
+            extra_adult_amount NUMERIC(12,2) NOT NULL DEFAULT 0,
+            valid_from TEXT NOT NULL DEFAULT '',
+            valid_to TEXT NOT NULL DEFAULT '',
+            is_active BOOLEAN NOT NULL DEFAULT true,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+          );
+          CREATE UNIQUE INDEX IF NOT EXISTS uq_rate_plans_code ON rate_plans (code);
+          CREATE INDEX IF NOT EXISTS idx_rate_plans_active ON rate_plans (is_active);
+
+    -- tenant.rate_plan_prices
+    CREATE TABLE IF NOT EXISTS rate_plan_prices (
+            id SERIAL PRIMARY KEY,
+            rate_plan_id INTEGER NOT NULL REFERENCES rate_plans(id) ON DELETE CASCADE,
+            room_type TEXT NOT NULL,
+            amount NUMERIC(12,2) NOT NULL DEFAULT 0,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+          );
+          CREATE UNIQUE INDEX IF NOT EXISTS uq_rate_plan_prices_type ON rate_plan_prices (rate_plan_id, room_type);
+
+    -- tenant.rate_seasons
+    CREATE TABLE IF NOT EXISTS rate_seasons (
+            id SERIAL PRIMARY KEY,
+            rate_plan_id INTEGER NOT NULL REFERENCES rate_plans(id) ON DELETE CASCADE,
+            name TEXT NOT NULL,
+            start_date TEXT NOT NULL,
+            end_date TEXT NOT NULL,
+            multiplier NUMERIC(6,3) NOT NULL DEFAULT 1,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+          );
+          CREATE INDEX IF NOT EXISTS idx_rate_seasons_plan ON rate_seasons (rate_plan_id);
+
+    -- tenant.folios
+    CREATE TABLE IF NOT EXISTS folios (
+            id SERIAL PRIMARY KEY,
+            stay_type TEXT NOT NULL DEFAULT 'in_house',
+            profile_id INTEGER,
+            reservation_id INTEGER,
+            room_id INTEGER,
+            room_type TEXT NOT NULL DEFAULT '',
+            guest_name TEXT NOT NULL,
+            rate_plan_id INTEGER REFERENCES rate_plans(id) ON DELETE SET NULL,
+            check_in_date TEXT NOT NULL,
+            check_out_date TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'open',
+            currency TEXT NOT NULL DEFAULT 'EGP',
+            opened_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            opened_by TEXT,
+            closed_at TIMESTAMPTZ,
+            closed_by TEXT,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+          );
+          CREATE INDEX IF NOT EXISTS idx_folios_status ON folios (status);
+          CREATE INDEX IF NOT EXISTS idx_folios_room ON folios (room_id);
+          CREATE INDEX IF NOT EXISTS idx_folios_checkout ON folios (check_out_date);
+
+    -- tenant.folio_postings
+    CREATE TABLE IF NOT EXISTS folio_postings (
+            id SERIAL PRIMARY KEY,
+            folio_id INTEGER NOT NULL REFERENCES folios(id) ON DELETE CASCADE,
+            business_date TEXT NOT NULL,
+            kind TEXT NOT NULL,
+            code TEXT NOT NULL DEFAULT '',
+            description TEXT NOT NULL DEFAULT '',
+            quantity NUMERIC(10,2) NOT NULL DEFAULT 1,
+            unit_amount NUMERIC(12,2) NOT NULL DEFAULT 0,
+            amount NUMERIC(12,2) NOT NULL,
+            method TEXT,
+            reference TEXT,
+            source TEXT NOT NULL DEFAULT 'manual',
+            voided_at TIMESTAMPTZ,
+            voided_by TEXT,
+            created_by TEXT,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+          );
+          CREATE INDEX IF NOT EXISTS idx_folio_postings_folio ON folio_postings (folio_id);
+          CREATE INDEX IF NOT EXISTS idx_folio_postings_date ON folio_postings (business_date);
+          CREATE UNIQUE INDEX IF NOT EXISTS uq_folio_postings_night
+            ON folio_postings (folio_id, business_date, code)
+            WHERE source IN ('rate','tax') AND voided_at IS NULL;
+
+    -- tenant.business_dates
+    CREATE TABLE IF NOT EXISTS business_dates (
+            id SERIAL PRIMARY KEY,
+            business_date TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'open',
+            opened_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            last_closed_at TIMESTAMPTZ,
+            last_closed_by TEXT,
+            updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+          );
+          CREATE INDEX IF NOT EXISTS idx_business_dates_current ON business_dates (business_date);
+
+    -- tenant.end_of_day_runs
+    CREATE TABLE IF NOT EXISTS end_of_day_runs (
+            id SERIAL PRIMARY KEY,
+            business_date TEXT NOT NULL,
+            closed_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            closed_by TEXT,
+            revenue NUMERIC(12,2) NOT NULL DEFAULT 0,
+            tax NUMERIC(12,2) NOT NULL DEFAULT 0,
+            payments NUMERIC(12,2) NOT NULL DEFAULT 0,
+            adjustments NUMERIC(12,2) NOT NULL DEFAULT 0,
+            totals JSONB NOT NULL DEFAULT '{}'::jsonb,
+            exceptions JSONB NOT NULL DEFAULT '[]'::jsonb,
+            status TEXT NOT NULL DEFAULT 'closed'
+          );
+          CREATE UNIQUE INDEX IF NOT EXISTS uq_end_of_day_runs_date ON end_of_day_runs (business_date);
+
+    -- tenant.erp.cost_centers
+    CREATE TABLE IF NOT EXISTS cost_centers (
+            id SERIAL PRIMARY KEY,
+            code TEXT NOT NULL,
+            name TEXT NOT NULL,
+            name_ar TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'active',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+          );
+          CREATE UNIQUE INDEX IF NOT EXISTS uq_cost_centers_code ON cost_centers (code);
+          CREATE INDEX IF NOT EXISTS idx_cost_centers_status ON cost_centers (status);
+
+    -- tenant.erp.suppliers
+    CREATE TABLE IF NOT EXISTS suppliers (
+            id SERIAL PRIMARY KEY,
+            code TEXT NOT NULL,
+            name TEXT NOT NULL,
+            name_ar TEXT NOT NULL DEFAULT '',
+            category TEXT NOT NULL DEFAULT 'general',
+            contact_name TEXT NOT NULL DEFAULT '',
+            phone TEXT NOT NULL DEFAULT '',
+            email TEXT NOT NULL DEFAULT '',
+            address TEXT NOT NULL DEFAULT '',
+            tax_id TEXT NOT NULL DEFAULT '',
+            currency TEXT NOT NULL DEFAULT 'EGP',
+            payment_terms_days INTEGER NOT NULL DEFAULT 30,
+            cost_center_id INTEGER REFERENCES cost_centers(id) ON DELETE SET NULL,
+            status TEXT NOT NULL DEFAULT 'active',
+            notes TEXT NOT NULL DEFAULT '',
+            created_by_user_id INTEGER,
+            created_by_name TEXT NOT NULL DEFAULT '',
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+          );
+          CREATE UNIQUE INDEX IF NOT EXISTS uq_suppliers_code ON suppliers (code);
+          CREATE INDEX IF NOT EXISTS idx_suppliers_status ON suppliers (status);
+          CREATE INDEX IF NOT EXISTS idx_suppliers_category ON suppliers (category);
+          CREATE INDEX IF NOT EXISTS idx_suppliers_cost_center ON suppliers (cost_center_id);
+
+    -- tenant.erp.purchase_requests
+    CREATE TABLE IF NOT EXISTS purchase_requests (
+            id SERIAL PRIMARY KEY,
+            request_number TEXT,
+            title TEXT NOT NULL,
+            department TEXT NOT NULL DEFAULT '',
+            cost_center_id INTEGER REFERENCES cost_centers(id) ON DELETE SET NULL,
+            status TEXT NOT NULL DEFAULT 'draft',
+            priority TEXT NOT NULL DEFAULT 'normal',
+            needed_by_date TEXT NOT NULL DEFAULT '',
+            currency TEXT NOT NULL DEFAULT 'EGP',
+            total_amount NUMERIC(12,2) NOT NULL DEFAULT 0,
+            notes TEXT NOT NULL DEFAULT '',
+            requested_by_user_id INTEGER,
+            requested_by_name TEXT NOT NULL DEFAULT '',
+            submitted_at TIMESTAMPTZ,
+            approved_at TIMESTAMPTZ,
+            approved_by_user_id INTEGER,
+            approved_by_name TEXT NOT NULL DEFAULT '',
+            rejected_at TIMESTAMPTZ,
+            rejected_by_user_id INTEGER,
+            rejected_by_name TEXT NOT NULL DEFAULT '',
+            rejection_reason TEXT NOT NULL DEFAULT '',
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+          );
+          CREATE UNIQUE INDEX IF NOT EXISTS uq_purchase_requests_number ON purchase_requests (request_number);
+          CREATE INDEX IF NOT EXISTS idx_purchase_requests_status ON purchase_requests (status);
+          CREATE INDEX IF NOT EXISTS idx_purchase_requests_cost_center ON purchase_requests (cost_center_id);
+          CREATE INDEX IF NOT EXISTS idx_purchase_requests_created ON purchase_requests (created_at);
+
+    -- tenant.erp.purchase_request_items
+    CREATE TABLE IF NOT EXISTS purchase_request_items (
+            id SERIAL PRIMARY KEY,
+            request_id INTEGER NOT NULL REFERENCES purchase_requests(id) ON DELETE CASCADE,
+            description TEXT NOT NULL,
+            unit TEXT NOT NULL DEFAULT 'pcs',
+            quantity NUMERIC(12,2) NOT NULL DEFAULT 1,
+            unit_price NUMERIC(12,2) NOT NULL DEFAULT 0,
+            line_total NUMERIC(12,2) NOT NULL DEFAULT 0,
+            notes TEXT NOT NULL DEFAULT '',
+            sort_order INTEGER NOT NULL DEFAULT 0
+          );
+          CREATE INDEX IF NOT EXISTS idx_purchase_request_items_request ON purchase_request_items (request_id);
+
+    -- tenant.erp.purchase_orders
+    CREATE TABLE IF NOT EXISTS purchase_orders (
+            id SERIAL PRIMARY KEY,
+            order_number TEXT,
+            request_id INTEGER REFERENCES purchase_requests(id) ON DELETE SET NULL,
+            supplier_id INTEGER NOT NULL REFERENCES suppliers(id) ON DELETE RESTRICT,
+            cost_center_id INTEGER REFERENCES cost_centers(id) ON DELETE SET NULL,
+            status TEXT NOT NULL DEFAULT 'draft',
+            issue_date TEXT NOT NULL DEFAULT '',
+            expected_date TEXT NOT NULL DEFAULT '',
+            currency TEXT NOT NULL DEFAULT 'EGP',
+            subtotal NUMERIC(12,2) NOT NULL DEFAULT 0,
+            tax_amount NUMERIC(12,2) NOT NULL DEFAULT 0,
+            total_amount NUMERIC(12,2) NOT NULL DEFAULT 0,
+            received_amount NUMERIC(12,2) NOT NULL DEFAULT 0,
+            notes TEXT NOT NULL DEFAULT '',
+            created_by_user_id INTEGER,
+            created_by_name TEXT NOT NULL DEFAULT '',
+            issued_at TIMESTAMPTZ,
+            issued_by_user_id INTEGER,
+            issued_by_name TEXT NOT NULL DEFAULT '',
+            cancelled_at TIMESTAMPTZ,
+            cancelled_by_user_id INTEGER,
+            cancelled_by_name TEXT NOT NULL DEFAULT '',
+            cancel_reason TEXT NOT NULL DEFAULT '',
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+          );
+          CREATE UNIQUE INDEX IF NOT EXISTS uq_purchase_orders_number ON purchase_orders (order_number);
+          CREATE INDEX IF NOT EXISTS idx_purchase_orders_status ON purchase_orders (status);
+          CREATE INDEX IF NOT EXISTS idx_purchase_orders_supplier ON purchase_orders (supplier_id);
+          CREATE INDEX IF NOT EXISTS idx_purchase_orders_request ON purchase_orders (request_id);
+          CREATE INDEX IF NOT EXISTS idx_purchase_orders_created ON purchase_orders (created_at);
+
+    -- tenant.erp.purchase_order_items
+    CREATE TABLE IF NOT EXISTS purchase_order_items (
+            id SERIAL PRIMARY KEY,
+            order_id INTEGER NOT NULL REFERENCES purchase_orders(id) ON DELETE CASCADE,
+            request_item_id INTEGER REFERENCES purchase_request_items(id) ON DELETE SET NULL,
+            description TEXT NOT NULL,
+            unit TEXT NOT NULL DEFAULT 'pcs',
+            quantity NUMERIC(12,2) NOT NULL DEFAULT 1,
+            unit_price NUMERIC(12,2) NOT NULL DEFAULT 0,
+            line_total NUMERIC(12,2) NOT NULL DEFAULT 0,
+            received_quantity NUMERIC(12,2) NOT NULL DEFAULT 0,
+            sort_order INTEGER NOT NULL DEFAULT 0
+          );
+          CREATE INDEX IF NOT EXISTS idx_purchase_order_items_order ON purchase_order_items (order_id);
+          CREATE INDEX IF NOT EXISTS idx_purchase_order_items_request_item ON purchase_order_items (request_item_id);
+
+    -- tenant.erp.goods_receipts
+    CREATE TABLE IF NOT EXISTS goods_receipts (
+            id SERIAL PRIMARY KEY,
+            receipt_number TEXT,
+            order_id INTEGER NOT NULL REFERENCES purchase_orders(id) ON DELETE CASCADE,
+            received_date TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'posted',
+            received_by_user_id INTEGER,
+            received_by_name TEXT NOT NULL DEFAULT '',
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+          );
+          CREATE UNIQUE INDEX IF NOT EXISTS uq_goods_receipts_number ON goods_receipts (receipt_number);
+          CREATE INDEX IF NOT EXISTS idx_goods_receipts_order ON goods_receipts (order_id);
+
+    -- tenant.erp.goods_receipt_items
+    CREATE TABLE IF NOT EXISTS goods_receipt_items (
+            id SERIAL PRIMARY KEY,
+            receipt_id INTEGER NOT NULL REFERENCES goods_receipts(id) ON DELETE CASCADE,
+            order_item_id INTEGER NOT NULL REFERENCES purchase_order_items(id) ON DELETE CASCADE,
+            quantity_received NUMERIC(12,2) NOT NULL DEFAULT 0,
+            condition TEXT NOT NULL DEFAULT 'good',
+            notes TEXT NOT NULL DEFAULT ''
+          );
+          CREATE INDEX IF NOT EXISTS idx_goods_receipt_items_receipt ON goods_receipt_items (receipt_id);
+          CREATE INDEX IF NOT EXISTS idx_goods_receipt_items_order_item ON goods_receipt_items (order_item_id);
+
+    -- tenant.erp.supplier_invoices
+    CREATE TABLE IF NOT EXISTS supplier_invoices (
+            id SERIAL PRIMARY KEY,
+            invoice_number TEXT NOT NULL,
+            supplier_id INTEGER NOT NULL REFERENCES suppliers(id) ON DELETE RESTRICT,
+            order_id INTEGER REFERENCES purchase_orders(id) ON DELETE SET NULL,
+            invoice_date TEXT NOT NULL DEFAULT '',
+            due_date TEXT NOT NULL DEFAULT '',
+            currency TEXT NOT NULL DEFAULT 'EGP',
+            subtotal NUMERIC(12,2) NOT NULL DEFAULT 0,
+            tax_amount NUMERIC(12,2) NOT NULL DEFAULT 0,
+            total_amount NUMERIC(12,2) NOT NULL DEFAULT 0,
+            paid_amount NUMERIC(12,2) NOT NULL DEFAULT 0,
+            status TEXT NOT NULL DEFAULT 'recorded',
+            notes TEXT NOT NULL DEFAULT '',
+            created_by_user_id INTEGER,
+            created_by_name TEXT NOT NULL DEFAULT '',
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+          );
+          CREATE INDEX IF NOT EXISTS idx_supplier_invoices_supplier ON supplier_invoices (supplier_id);
+          CREATE INDEX IF NOT EXISTS idx_supplier_invoices_order ON supplier_invoices (order_id);
+          CREATE INDEX IF NOT EXISTS idx_supplier_invoices_status ON supplier_invoices (status);
+
+    -- tenant.erp.supplier_invoice_payments
+    CREATE TABLE IF NOT EXISTS supplier_invoice_payments (
+            id SERIAL PRIMARY KEY,
+            invoice_id INTEGER NOT NULL REFERENCES supplier_invoices(id) ON DELETE CASCADE,
+            amount NUMERIC(12,2) NOT NULL,
+            method TEXT NOT NULL DEFAULT 'bank_transfer',
+            reference TEXT NOT NULL DEFAULT '',
+            paid_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            notes TEXT NOT NULL DEFAULT '',
+            paid_by_user_id INTEGER,
+            paid_by_name TEXT NOT NULL DEFAULT ''
+          );
+          CREATE INDEX IF NOT EXISTS idx_supplier_invoice_payments_invoice ON supplier_invoice_payments (invoice_id);
+
+    -- tenant.erp.store_locations
+    CREATE TABLE IF NOT EXISTS store_locations (
+            id SERIAL PRIMARY KEY,
+            code TEXT NOT NULL,
+            name TEXT NOT NULL,
+            name_ar TEXT NOT NULL DEFAULT '',
+            kind TEXT NOT NULL DEFAULT 'main',
+            department TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'active',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+          );
+          CREATE UNIQUE INDEX IF NOT EXISTS uq_store_locations_code ON store_locations (code);
+          CREATE INDEX IF NOT EXISTS idx_store_locations_status ON store_locations (status);
+          CREATE INDEX IF NOT EXISTS idx_store_locations_kind ON store_locations (kind);
+
+    -- tenant.erp.store_items
+    CREATE TABLE IF NOT EXISTS store_items (
+            id SERIAL PRIMARY KEY,
+            code TEXT NOT NULL,
+            name TEXT NOT NULL,
+            name_ar TEXT NOT NULL DEFAULT '',
+            category TEXT NOT NULL DEFAULT 'other',
+            unit TEXT NOT NULL DEFAULT 'pcs',
+            min_level NUMERIC(12,2) NOT NULL DEFAULT 0,
+            max_level NUMERIC(12,2) NOT NULL DEFAULT 0,
+            unit_cost NUMERIC(12,2) NOT NULL DEFAULT 0,
+            default_location_id INTEGER REFERENCES store_locations(id) ON DELETE SET NULL,
+            cost_center_id INTEGER REFERENCES cost_centers(id) ON DELETE SET NULL,
+            status TEXT NOT NULL DEFAULT 'active',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+          );
+          CREATE UNIQUE INDEX IF NOT EXISTS uq_store_items_code ON store_items (code);
+          CREATE INDEX IF NOT EXISTS idx_store_items_status ON store_items (status);
+          CREATE INDEX IF NOT EXISTS idx_store_items_category ON store_items (category);
+          CREATE INDEX IF NOT EXISTS idx_store_items_location ON store_items (default_location_id);
+
+    -- tenant.erp.stock_moves
+    CREATE TABLE IF NOT EXISTS stock_moves (
+            id SERIAL PRIMARY KEY,
+            move_number TEXT,
+            item_id INTEGER NOT NULL REFERENCES store_items(id) ON DELETE RESTRICT,
+            location_id INTEGER NOT NULL REFERENCES store_locations(id) ON DELETE RESTRICT,
+            kind TEXT NOT NULL,
+            quantity NUMERIC(12,2) NOT NULL,
+            unit_cost NUMERIC(12,2) NOT NULL DEFAULT 0,
+            value NUMERIC(12,2) NOT NULL DEFAULT 0,
+            balance_after NUMERIC(12,2) NOT NULL DEFAULT 0,
+            reference_type TEXT NOT NULL DEFAULT 'manual',
+            reference_id INTEGER,
+            reference_number TEXT NOT NULL DEFAULT '',
+            department TEXT NOT NULL DEFAULT '',
+            cost_center_id INTEGER REFERENCES cost_centers(id) ON DELETE SET NULL,
+            notes TEXT NOT NULL DEFAULT '',
+            moved_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            created_by_user_id INTEGER,
+            created_by_name TEXT NOT NULL DEFAULT '',
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+          );
+          CREATE UNIQUE INDEX IF NOT EXISTS uq_stock_moves_number ON stock_moves (move_number);
+          CREATE INDEX IF NOT EXISTS idx_stock_moves_item ON stock_moves (item_id);
+          CREATE INDEX IF NOT EXISTS idx_stock_moves_location ON stock_moves (location_id);
+          CREATE INDEX IF NOT EXISTS idx_stock_moves_kind ON stock_moves (kind);
+          CREATE INDEX IF NOT EXISTS idx_stock_moves_moved_at ON stock_moves (moved_at);
+          CREATE INDEX IF NOT EXISTS idx_stock_moves_reference ON stock_moves (reference_type, reference_id);
+
+    -- tenant.erp.purchase_order_items.store_item_id
+    ALTER TABLE purchase_order_items
+            ADD COLUMN IF NOT EXISTS store_item_id INTEGER REFERENCES store_items(id) ON DELETE SET NULL;
+
+    -- tenant.club.memberships
+    CREATE TABLE IF NOT EXISTS membership_tiers (
+            id SERIAL PRIMARY KEY,
+            code TEXT NOT NULL,
+            name_ar TEXT NOT NULL,
+            name_en TEXT NOT NULL,
+            description_ar TEXT NOT NULL DEFAULT '',
+            description_en TEXT NOT NULL DEFAULT '',
+            kind TEXT NOT NULL DEFAULT 'individual',
+            price NUMERIC(12,2) NOT NULL DEFAULT 0,
+            billing_period TEXT NOT NULL DEFAULT 'annual',
+            max_family_members INTEGER NOT NULL DEFAULT 0,
+            includes_activities BOOLEAN NOT NULL DEFAULT FALSE,
+            discount_percent NUMERIC(5,2) NOT NULL DEFAULT 0,
+            freeze_days_per_year INTEGER NOT NULL DEFAULT 0,
+            is_active BOOLEAN NOT NULL DEFAULT TRUE,
+            sort_order INTEGER NOT NULL DEFAULT 0,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+          );
+          CREATE UNIQUE INDEX IF NOT EXISTS uq_membership_tiers_code ON membership_tiers (code);
+          CREATE INDEX IF NOT EXISTS idx_membership_tiers_active ON membership_tiers (is_active);
+
+          CREATE TABLE IF NOT EXISTS members (
+            id SERIAL PRIMARY KEY,
+            member_number TEXT,
+            full_name_ar TEXT NOT NULL,
+            full_name_en TEXT NOT NULL DEFAULT '',
+            member_kind TEXT NOT NULL DEFAULT 'individual',
+            phone TEXT NOT NULL DEFAULT '',
+            email TEXT NOT NULL DEFAULT '',
+            national_id TEXT NOT NULL DEFAULT '',
+            address TEXT NOT NULL DEFAULT '',
+            company_name TEXT NOT NULL DEFAULT '',
+            join_date DATE NOT NULL,
+            status TEXT NOT NULL DEFAULT 'active',
+            photo_url TEXT NOT NULL DEFAULT '',
+            notes TEXT NOT NULL DEFAULT '',
+            resident_profile_id INTEGER,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+          );
+          CREATE UNIQUE INDEX IF NOT EXISTS uq_members_number ON members (member_number);
+          CREATE INDEX IF NOT EXISTS idx_members_status ON members (status);
+          CREATE INDEX IF NOT EXISTS idx_members_phone ON members (phone);
+          CREATE INDEX IF NOT EXISTS idx_members_name ON members (full_name_en);
+
+          CREATE TABLE IF NOT EXISTS member_family (
+            id SERIAL PRIMARY KEY,
+            member_id INTEGER NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+            full_name_ar TEXT NOT NULL,
+            full_name_en TEXT NOT NULL DEFAULT '',
+            relation TEXT NOT NULL DEFAULT 'other',
+            birth_date DATE,
+            national_id TEXT NOT NULL DEFAULT '',
+            is_active BOOLEAN NOT NULL DEFAULT TRUE,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+          );
+          CREATE INDEX IF NOT EXISTS idx_member_family_member ON member_family (member_id);
+
+          CREATE TABLE IF NOT EXISTS member_subscriptions (
+            id SERIAL PRIMARY KEY,
+            subscription_number TEXT,
+            member_id INTEGER NOT NULL REFERENCES members(id) ON DELETE RESTRICT,
+            tier_id INTEGER NOT NULL REFERENCES membership_tiers(id) ON DELETE RESTRICT,
+            start_date DATE NOT NULL,
+            end_date DATE NOT NULL,
+            price NUMERIC(12,2) NOT NULL DEFAULT 0,
+            paid_amount NUMERIC(12,2) NOT NULL DEFAULT 0,
+            status TEXT NOT NULL DEFAULT 'active',
+            freeze_start DATE,
+            freeze_end DATE,
+            freeze_reason TEXT NOT NULL DEFAULT '',
+            frozen_days_used INTEGER NOT NULL DEFAULT 0,
+            renewed_from_id INTEGER,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+          );
+          CREATE UNIQUE INDEX IF NOT EXISTS uq_member_subscriptions_number ON member_subscriptions (subscription_number);
+          CREATE INDEX IF NOT EXISTS idx_member_subscriptions_member ON member_subscriptions (member_id);
+          CREATE INDEX IF NOT EXISTS idx_member_subscriptions_tier ON member_subscriptions (tier_id);
+          CREATE INDEX IF NOT EXISTS idx_member_subscriptions_status ON member_subscriptions (status);
+          CREATE INDEX IF NOT EXISTS idx_member_subscriptions_end ON member_subscriptions (end_date);
+
+          CREATE TABLE IF NOT EXISTS membership_cards (
+            id SERIAL PRIMARY KEY,
+            card_number TEXT NOT NULL,
+            member_id INTEGER NOT NULL REFERENCES members(id) ON DELETE CASCADE,
+            subscription_id INTEGER REFERENCES member_subscriptions(id) ON DELETE SET NULL,
+            issued_at DATE NOT NULL,
+            expires_at DATE NOT NULL,
+            status TEXT NOT NULL DEFAULT 'active',
+            replaced_by_card_id INTEGER,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+          );
+          CREATE UNIQUE INDEX IF NOT EXISTS uq_membership_cards_number ON membership_cards (card_number);
+          CREATE INDEX IF NOT EXISTS idx_membership_cards_member ON membership_cards (member_id);
+          CREATE INDEX IF NOT EXISTS idx_membership_cards_status ON membership_cards (status);
+
+    -- tenant.club.sports
+    CREATE TABLE IF NOT EXISTS sport_activities (
+            id SERIAL PRIMARY KEY,
+            code TEXT NOT NULL,
+            name_ar TEXT NOT NULL,
+            name_en TEXT NOT NULL,
+            description_ar TEXT NOT NULL DEFAULT '',
+            description_en TEXT NOT NULL DEFAULT '',
+            category TEXT NOT NULL DEFAULT 'fitness',
+            coach_name TEXT NOT NULL DEFAULT '',
+            coach_profile_id INTEGER,
+            venue TEXT NOT NULL DEFAULT '',
+            capacity INTEGER NOT NULL DEFAULT 0,
+            duration_minutes INTEGER NOT NULL DEFAULT 60,
+            member_price NUMERIC(12,2) NOT NULL DEFAULT 0,
+            non_member_price NUMERIC(12,2) NOT NULL DEFAULT 0,
+            included_in_tiers BOOLEAN NOT NULL DEFAULT FALSE,
+            status TEXT NOT NULL DEFAULT 'planned',
+            is_active BOOLEAN NOT NULL DEFAULT TRUE,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+          );
+          CREATE UNIQUE INDEX IF NOT EXISTS uq_sport_activities_code ON sport_activities (code);
+          CREATE INDEX IF NOT EXISTS idx_sport_activities_status ON sport_activities (status);
+          CREATE INDEX IF NOT EXISTS idx_sport_activities_category ON sport_activities (category);
+
+          CREATE TABLE IF NOT EXISTS sport_sessions (
+            id SERIAL PRIMARY KEY,
+            activity_id INTEGER NOT NULL REFERENCES sport_activities(id) ON DELETE CASCADE,
+            day_of_week INTEGER NOT NULL,
+            start_time TEXT NOT NULL,
+            end_time TEXT NOT NULL,
+            venue TEXT NOT NULL DEFAULT '',
+            coach_name TEXT NOT NULL DEFAULT '',
+            capacity INTEGER NOT NULL DEFAULT 0,
+            is_active BOOLEAN NOT NULL DEFAULT TRUE,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+          );
+          CREATE INDEX IF NOT EXISTS idx_sport_sessions_activity ON sport_sessions (activity_id);
+          CREATE INDEX IF NOT EXISTS idx_sport_sessions_day ON sport_sessions (day_of_week);
+
+          CREATE TABLE IF NOT EXISTS sport_enrollments (
+            id SERIAL PRIMARY KEY,
+            activity_id INTEGER NOT NULL REFERENCES sport_activities(id) ON DELETE CASCADE,
+            member_id INTEGER REFERENCES members(id) ON DELETE SET NULL,
+            guest_name TEXT NOT NULL DEFAULT '',
+            guest_phone TEXT NOT NULL DEFAULT '',
+            participant_kind TEXT NOT NULL DEFAULT 'member',
+            status TEXT NOT NULL DEFAULT 'enrolled',
+            price NUMERIC(12,2) NOT NULL DEFAULT 0,
+            paid_amount NUMERIC(12,2) NOT NULL DEFAULT 0,
+            enrolled_at DATE NOT NULL,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+          );
+          CREATE INDEX IF NOT EXISTS idx_sport_enrollments_activity ON sport_enrollments (activity_id);
+          CREATE INDEX IF NOT EXISTS idx_sport_enrollments_member ON sport_enrollments (member_id);
+          CREATE INDEX IF NOT EXISTS idx_sport_enrollments_status ON sport_enrollments (status);
+
+          CREATE TABLE IF NOT EXISTS sport_attendance (
+            id SERIAL PRIMARY KEY,
+            session_id INTEGER NOT NULL REFERENCES sport_sessions(id) ON DELETE CASCADE,
+            enrollment_id INTEGER NOT NULL REFERENCES sport_enrollments(id) ON DELETE CASCADE,
+            session_date DATE NOT NULL,
+            status TEXT NOT NULL DEFAULT 'present',
+            marked_by TEXT NOT NULL DEFAULT '',
+            marked_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+          );
+          CREATE UNIQUE INDEX IF NOT EXISTS uq_sport_attendance_slot ON sport_attendance (session_id, enrollment_id, session_date);
+          CREATE INDEX IF NOT EXISTS idx_sport_attendance_date ON sport_attendance (session_date);
+
+    -- tenant.fnb.restaurant
+    CREATE TABLE IF NOT EXISTS restaurant_outlets (
+            id SERIAL PRIMARY KEY,
+            code TEXT NOT NULL,
+            name_ar TEXT NOT NULL,
+            name_en TEXT NOT NULL,
+            kind TEXT NOT NULL DEFAULT 'restaurant',
+            revenue_centre TEXT NOT NULL DEFAULT 'fnb',
+            phone TEXT NOT NULL DEFAULT '',
+            opening_time TEXT NOT NULL DEFAULT '',
+            closing_time TEXT NOT NULL DEFAULT '',
+            service_charge_percent NUMERIC(5,2) NOT NULL DEFAULT 0,
+            tax_percent NUMERIC(5,2) NOT NULL DEFAULT 0,
+            is_active BOOLEAN NOT NULL DEFAULT TRUE,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+          );
+          CREATE UNIQUE INDEX IF NOT EXISTS uq_restaurant_outlets_code ON restaurant_outlets (code);
+          CREATE INDEX IF NOT EXISTS idx_restaurant_outlets_kind ON restaurant_outlets (kind);
+
+          CREATE TABLE IF NOT EXISTS menu_categories (
+            id SERIAL PRIMARY KEY,
+            outlet_id INTEGER NOT NULL REFERENCES restaurant_outlets(id) ON DELETE CASCADE,
+            name_ar TEXT NOT NULL,
+            name_en TEXT NOT NULL,
+            sort_order INTEGER NOT NULL DEFAULT 0,
+            is_active BOOLEAN NOT NULL DEFAULT TRUE,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+          );
+          CREATE INDEX IF NOT EXISTS idx_menu_categories_outlet ON menu_categories (outlet_id);
+
+          CREATE TABLE IF NOT EXISTS menu_items (
+            id SERIAL PRIMARY KEY,
+            outlet_id INTEGER NOT NULL REFERENCES restaurant_outlets(id) ON DELETE CASCADE,
+            category_id INTEGER REFERENCES menu_categories(id) ON DELETE SET NULL,
+            code TEXT NOT NULL,
+            name_ar TEXT NOT NULL,
+            name_en TEXT NOT NULL,
+            description_ar TEXT NOT NULL DEFAULT '',
+            description_en TEXT NOT NULL DEFAULT '',
+            price NUMERIC(12,2) NOT NULL DEFAULT 0,
+            cost NUMERIC(12,2) NOT NULL DEFAULT 0,
+            item_kind TEXT NOT NULL DEFAULT 'food',
+            store_item_id INTEGER,
+            is_available BOOLEAN NOT NULL DEFAULT TRUE,
+            is_active BOOLEAN NOT NULL DEFAULT TRUE,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+          );
+          CREATE UNIQUE INDEX IF NOT EXISTS uq_menu_items_code ON menu_items (code);
+          CREATE INDEX IF NOT EXISTS idx_menu_items_outlet ON menu_items (outlet_id);
+          CREATE INDEX IF NOT EXISTS idx_menu_items_category ON menu_items (category_id);
+
+          CREATE TABLE IF NOT EXISTS restaurant_tables (
+            id SERIAL PRIMARY KEY,
+            outlet_id INTEGER NOT NULL REFERENCES restaurant_outlets(id) ON DELETE CASCADE,
+            code TEXT NOT NULL,
+            seats INTEGER NOT NULL DEFAULT 2,
+            status TEXT NOT NULL DEFAULT 'free',
+            is_active BOOLEAN NOT NULL DEFAULT TRUE,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+          );
+          CREATE UNIQUE INDEX IF NOT EXISTS uq_restaurant_tables_code ON restaurant_tables (code);
+          CREATE INDEX IF NOT EXISTS idx_restaurant_tables_outlet ON restaurant_tables (outlet_id);
+          CREATE INDEX IF NOT EXISTS idx_restaurant_tables_status ON restaurant_tables (status);
+
+          CREATE TABLE IF NOT EXISTS restaurant_checks (
+            id SERIAL PRIMARY KEY,
+            check_number TEXT,
+            outlet_id INTEGER NOT NULL REFERENCES restaurant_outlets(id) ON DELETE RESTRICT,
+            table_id INTEGER REFERENCES restaurant_tables(id) ON DELETE SET NULL,
+            service_kind TEXT NOT NULL DEFAULT 'dine_in',
+            guests INTEGER NOT NULL DEFAULT 1,
+            member_id INTEGER REFERENCES members(id) ON DELETE SET NULL,
+            resident_profile_id INTEGER,
+            room_label TEXT NOT NULL DEFAULT '',
+            waiter_name TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'open',
+            subtotal NUMERIC(12,2) NOT NULL DEFAULT 0,
+            discount_amount NUMERIC(12,2) NOT NULL DEFAULT 0,
+            service_charge NUMERIC(12,2) NOT NULL DEFAULT 0,
+            tax_amount NUMERIC(12,2) NOT NULL DEFAULT 0,
+            total NUMERIC(12,2) NOT NULL DEFAULT 0,
+            payment_method TEXT NOT NULL DEFAULT '',
+            paid_amount NUMERIC(12,2) NOT NULL DEFAULT 0,
+            opened_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            settled_at TIMESTAMPTZ,
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+          );
+          CREATE UNIQUE INDEX IF NOT EXISTS uq_restaurant_checks_number ON restaurant_checks (check_number);
+          CREATE INDEX IF NOT EXISTS idx_restaurant_checks_outlet ON restaurant_checks (outlet_id);
+          CREATE INDEX IF NOT EXISTS idx_restaurant_checks_status ON restaurant_checks (status);
+          CREATE INDEX IF NOT EXISTS idx_restaurant_checks_member ON restaurant_checks (member_id);
+          CREATE INDEX IF NOT EXISTS idx_restaurant_checks_opened ON restaurant_checks (opened_at);
+
+          CREATE TABLE IF NOT EXISTS restaurant_check_items (
+            id SERIAL PRIMARY KEY,
+            check_id INTEGER NOT NULL REFERENCES restaurant_checks(id) ON DELETE CASCADE,
+            menu_item_id INTEGER REFERENCES menu_items(id) ON DELETE SET NULL,
+            name_ar TEXT NOT NULL,
+            name_en TEXT NOT NULL,
+            quantity NUMERIC(12,3) NOT NULL DEFAULT 1,
+            unit_price NUMERIC(12,2) NOT NULL DEFAULT 0,
+            line_total NUMERIC(12,2) NOT NULL DEFAULT 0,
+            notes TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'open',
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+          );
+          CREATE INDEX IF NOT EXISTS idx_restaurant_check_items_check ON restaurant_check_items (check_id);
+          CREATE INDEX IF NOT EXISTS idx_restaurant_check_items_item ON restaurant_check_items (menu_item_id);
+
+    -- tenant.hr.core
+    CREATE TABLE IF NOT EXISTS hr_departments (
+      id SERIAL PRIMARY KEY,
+      code TEXT NOT NULL,
+      name_ar TEXT NOT NULL,
+      name_en TEXT NOT NULL DEFAULT '',
+      cost_center TEXT NOT NULL DEFAULT '',
+      manager_employee_id INTEGER,
+      description_ar TEXT NOT NULL DEFAULT '',
+      description_en TEXT NOT NULL DEFAULT '',
+      is_active BOOLEAN NOT NULL DEFAULT TRUE,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE UNIQUE INDEX IF NOT EXISTS uq_hr_departments_code ON hr_departments (code);
+    CREATE INDEX IF NOT EXISTS idx_hr_departments_active ON hr_departments (is_active);
+
+    CREATE TABLE IF NOT EXISTS hr_employees (
+      id SERIAL PRIMARY KEY,
+      code TEXT NOT NULL,
+      full_name_ar TEXT NOT NULL,
+      full_name_en TEXT NOT NULL DEFAULT '',
+      national_id TEXT NOT NULL DEFAULT '',
+      phone TEXT NOT NULL DEFAULT '',
+      email TEXT NOT NULL DEFAULT '',
+      address TEXT NOT NULL DEFAULT '',
+      department_id INTEGER REFERENCES hr_departments(id) ON DELETE SET NULL,
+      job_title_ar TEXT NOT NULL DEFAULT '',
+      job_title_en TEXT NOT NULL DEFAULT '',
+      employment_type TEXT NOT NULL DEFAULT 'full_time',
+      hire_date DATE NOT NULL,
+      end_date DATE,
+      base_salary NUMERIC(12,2) NOT NULL DEFAULT 0,
+      housing_allowance NUMERIC(12,2) NOT NULL DEFAULT 0,
+      transport_allowance NUMERIC(12,2) NOT NULL DEFAULT 0,
+      annual_leave_days INTEGER NOT NULL DEFAULT 21,
+      status TEXT NOT NULL DEFAULT 'active',
+      profile_id INTEGER,
+      notes TEXT NOT NULL DEFAULT '',
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE UNIQUE INDEX IF NOT EXISTS uq_hr_employees_code ON hr_employees (code);
+    CREATE INDEX IF NOT EXISTS idx_hr_employees_department ON hr_employees (department_id);
+    CREATE INDEX IF NOT EXISTS idx_hr_employees_status ON hr_employees (status);
+    CREATE INDEX IF NOT EXISTS idx_hr_employees_name ON hr_employees (full_name_ar);
+
+    -- the personnel file: everything an institution keeps about a person
+    ALTER TABLE hr_employees ADD COLUMN IF NOT EXISTS national_id_expiry DATE;
+    ALTER TABLE hr_employees ADD COLUMN IF NOT EXISTS birth_date DATE;
+    ALTER TABLE hr_employees ADD COLUMN IF NOT EXISTS gender TEXT NOT NULL DEFAULT '';
+    ALTER TABLE hr_employees ADD COLUMN IF NOT EXISTS nationality TEXT NOT NULL DEFAULT '';
+    ALTER TABLE hr_employees ADD COLUMN IF NOT EXISTS marital_status TEXT NOT NULL DEFAULT '';
+    ALTER TABLE hr_employees ADD COLUMN IF NOT EXISTS phone_secondary TEXT NOT NULL DEFAULT '';
+    ALTER TABLE hr_employees ADD COLUMN IF NOT EXISTS personal_email TEXT NOT NULL DEFAULT '';
+    ALTER TABLE hr_employees ADD COLUMN IF NOT EXISTS emergency_contact_name TEXT NOT NULL DEFAULT '';
+    ALTER TABLE hr_employees ADD COLUMN IF NOT EXISTS emergency_contact_phone TEXT NOT NULL DEFAULT '';
+    ALTER TABLE hr_employees ADD COLUMN IF NOT EXISTS manager_id INTEGER;
+    ALTER TABLE hr_employees ADD COLUMN IF NOT EXISTS contract_start_date DATE;
+    ALTER TABLE hr_employees ADD COLUMN IF NOT EXISTS contract_end_date DATE;
+    ALTER TABLE hr_employees ADD COLUMN IF NOT EXISTS work_permit_number TEXT NOT NULL DEFAULT '';
+    ALTER TABLE hr_employees ADD COLUMN IF NOT EXISTS work_permit_expiry DATE;
+    ALTER TABLE hr_employees ADD COLUMN IF NOT EXISTS residency_number TEXT NOT NULL DEFAULT '';
+    ALTER TABLE hr_employees ADD COLUMN IF NOT EXISTS residency_expiry DATE;
+    ALTER TABLE hr_employees ADD COLUMN IF NOT EXISTS bank_name TEXT NOT NULL DEFAULT '';
+    ALTER TABLE hr_employees ADD COLUMN IF NOT EXISTS bank_account_number TEXT NOT NULL DEFAULT '';
+    ALTER TABLE hr_employees ADD COLUMN IF NOT EXISTS bank_iban TEXT NOT NULL DEFAULT '';
+    CREATE INDEX IF NOT EXISTS idx_hr_employees_manager ON hr_employees (manager_id);
+
+    CREATE TABLE IF NOT EXISTS hr_member_documents (
+      id SERIAL PRIMARY KEY,
+      employee_id INTEGER NOT NULL REFERENCES hr_employees(id) ON DELETE CASCADE,
+      kind TEXT NOT NULL DEFAULT 'other',
+      file_name TEXT NOT NULL DEFAULT '',
+      mime_type TEXT NOT NULL DEFAULT '',
+      byte_size INTEGER NOT NULL DEFAULT 0,
+      data_url TEXT NOT NULL,
+      notes TEXT NOT NULL DEFAULT '',
+      uploaded_by_name TEXT NOT NULL DEFAULT '',
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE INDEX IF NOT EXISTS idx_hr_member_documents_employee ON hr_member_documents (employee_id);
+
+    CREATE TABLE IF NOT EXISTS hr_contracts (
+      id SERIAL PRIMARY KEY,
+      employee_id INTEGER NOT NULL REFERENCES hr_employees(id) ON DELETE CASCADE,
+      contract_no TEXT NOT NULL,
+      contract_type TEXT NOT NULL DEFAULT 'limited',
+      start_date DATE NOT NULL,
+      end_date DATE,
+      basic_salary NUMERIC(12,2) NOT NULL DEFAULT 0,
+      allowances NUMERIC(12,2) NOT NULL DEFAULT 0,
+      status TEXT NOT NULL DEFAULT 'active',
+      notes TEXT NOT NULL DEFAULT '',
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE UNIQUE INDEX IF NOT EXISTS uq_hr_contracts_no ON hr_contracts (contract_no);
+    CREATE INDEX IF NOT EXISTS idx_hr_contracts_employee ON hr_contracts (employee_id);
+    CREATE INDEX IF NOT EXISTS idx_hr_contracts_status ON hr_contracts (status);
+
+    CREATE TABLE IF NOT EXISTS hr_leave_requests (
+      id SERIAL PRIMARY KEY,
+      employee_id INTEGER NOT NULL REFERENCES hr_employees(id) ON DELETE CASCADE,
+      leave_type TEXT NOT NULL DEFAULT 'annual',
+      start_date DATE NOT NULL,
+      end_date DATE NOT NULL,
+      days INTEGER NOT NULL DEFAULT 0,
+      reason TEXT NOT NULL DEFAULT '',
+      status TEXT NOT NULL DEFAULT 'pending',
+      decided_by TEXT NOT NULL DEFAULT '',
+      decided_at TIMESTAMPTZ,
+      decision_note TEXT NOT NULL DEFAULT '',
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE INDEX IF NOT EXISTS idx_hr_leave_employee ON hr_leave_requests (employee_id);
+    CREATE INDEX IF NOT EXISTS idx_hr_leave_status ON hr_leave_requests (status);
+    CREATE INDEX IF NOT EXISTS idx_hr_leave_start ON hr_leave_requests (start_date);
+
+    CREATE TABLE IF NOT EXISTS hr_attendance (
+      id SERIAL PRIMARY KEY,
+      employee_id INTEGER NOT NULL REFERENCES hr_employees(id) ON DELETE CASCADE,
+      work_date DATE NOT NULL,
+      status TEXT NOT NULL DEFAULT 'present',
+      check_in TEXT NOT NULL DEFAULT '',
+      check_out TEXT NOT NULL DEFAULT '',
+      late_minutes INTEGER NOT NULL DEFAULT 0,
+      overtime_minutes INTEGER NOT NULL DEFAULT 0,
+      notes TEXT NOT NULL DEFAULT '',
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE UNIQUE INDEX IF NOT EXISTS uq_hr_attendance_employee_day ON hr_attendance (employee_id, work_date);
+    CREATE INDEX IF NOT EXISTS idx_hr_attendance_day ON hr_attendance (work_date);
+
+    CREATE TABLE IF NOT EXISTS hr_payroll_runs (
+      id SERIAL PRIMARY KEY,
+      period TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'draft',
+      employee_count INTEGER NOT NULL DEFAULT 0,
+      total_gross NUMERIC(14,2) NOT NULL DEFAULT 0,
+      total_deductions NUMERIC(14,2) NOT NULL DEFAULT 0,
+      total_net NUMERIC(14,2) NOT NULL DEFAULT 0,
+      approved_by TEXT NOT NULL DEFAULT '',
+      approved_at TIMESTAMPTZ,
+      paid_at TIMESTAMPTZ,
+      notes TEXT NOT NULL DEFAULT '',
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE UNIQUE INDEX IF NOT EXISTS uq_hr_payroll_period ON hr_payroll_runs (period);
+
+    CREATE TABLE IF NOT EXISTS hr_payroll_lines (
+      id SERIAL PRIMARY KEY,
+      run_id INTEGER NOT NULL REFERENCES hr_payroll_runs(id) ON DELETE CASCADE,
+      employee_id INTEGER NOT NULL REFERENCES hr_employees(id) ON DELETE RESTRICT,
+      employee_name TEXT NOT NULL DEFAULT '',
+      basic_salary NUMERIC(12,2) NOT NULL DEFAULT 0,
+      allowances NUMERIC(12,2) NOT NULL DEFAULT 0,
+      overtime NUMERIC(12,2) NOT NULL DEFAULT 0,
+      deductions NUMERIC(12,2) NOT NULL DEFAULT 0,
+      net NUMERIC(12,2) NOT NULL DEFAULT 0,
+      notes TEXT NOT NULL DEFAULT '',
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE UNIQUE INDEX IF NOT EXISTS uq_hr_payroll_line ON hr_payroll_lines (run_id, employee_id);
+    CREATE INDEX IF NOT EXISTS idx_hr_payroll_lines_run ON hr_payroll_lines (run_id);
+
+    -- tenant.accounting.ledger
+    CREATE TABLE IF NOT EXISTS gl_accounts (
+      id SERIAL PRIMARY KEY,
+      code TEXT NOT NULL,
+      name_ar TEXT NOT NULL,
+      name_en TEXT NOT NULL DEFAULT '',
+      account_type TEXT NOT NULL,
+      parent_id INTEGER,
+      is_postable BOOLEAN NOT NULL DEFAULT TRUE,
+      normal_balance TEXT NOT NULL DEFAULT 'debit',
+      cost_center TEXT NOT NULL DEFAULT '',
+      description_ar TEXT NOT NULL DEFAULT '',
+      description_en TEXT NOT NULL DEFAULT '',
+      is_active BOOLEAN NOT NULL DEFAULT TRUE,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE UNIQUE INDEX IF NOT EXISTS uq_gl_accounts_code ON gl_accounts (code);
+    CREATE INDEX IF NOT EXISTS idx_gl_accounts_type ON gl_accounts (account_type);
+    CREATE INDEX IF NOT EXISTS idx_gl_accounts_parent ON gl_accounts (parent_id);
+    CREATE INDEX IF NOT EXISTS idx_gl_accounts_active ON gl_accounts (is_active);
+
+    CREATE TABLE IF NOT EXISTS gl_entries (
+      id SERIAL PRIMARY KEY,
+      entry_no TEXT NOT NULL,
+      entry_date DATE NOT NULL,
+      period TEXT NOT NULL,
+      description_ar TEXT NOT NULL DEFAULT '',
+      description_en TEXT NOT NULL DEFAULT '',
+      source_type TEXT NOT NULL DEFAULT 'manual',
+      source_id INTEGER,
+      status TEXT NOT NULL DEFAULT 'draft',
+      total_debit NUMERIC(14,2) NOT NULL DEFAULT 0,
+      total_credit NUMERIC(14,2) NOT NULL DEFAULT 0,
+      posted_by TEXT NOT NULL DEFAULT '',
+      posted_at TIMESTAMPTZ,
+      reversed_by_entry_id INTEGER,
+      reverses_entry_id INTEGER,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE UNIQUE INDEX IF NOT EXISTS uq_gl_entries_no ON gl_entries (entry_no);
+    CREATE INDEX IF NOT EXISTS idx_gl_entries_period ON gl_entries (period);
+    CREATE INDEX IF NOT EXISTS idx_gl_entries_date ON gl_entries (entry_date);
+    CREATE INDEX IF NOT EXISTS idx_gl_entries_status ON gl_entries (status);
+    CREATE INDEX IF NOT EXISTS idx_gl_entries_source ON gl_entries (source_type, source_id);
+
+    CREATE TABLE IF NOT EXISTS gl_lines (
+      id SERIAL PRIMARY KEY,
+      entry_id INTEGER NOT NULL REFERENCES gl_entries(id) ON DELETE CASCADE,
+      account_id INTEGER NOT NULL REFERENCES gl_accounts(id) ON DELETE RESTRICT,
+      account_code TEXT NOT NULL DEFAULT '',
+      account_name_ar TEXT NOT NULL DEFAULT '',
+      cost_center TEXT NOT NULL DEFAULT '',
+      description TEXT NOT NULL DEFAULT '',
+      debit NUMERIC(14,2) NOT NULL DEFAULT 0,
+      credit NUMERIC(14,2) NOT NULL DEFAULT 0,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE INDEX IF NOT EXISTS idx_gl_lines_entry ON gl_lines (entry_id);
+    CREATE INDEX IF NOT EXISTS idx_gl_lines_account ON gl_lines (account_id);
+    CREATE INDEX IF NOT EXISTS idx_gl_lines_cost_center ON gl_lines (cost_center);
+
+    -- tenant.accounting.periods
+    CREATE TABLE IF NOT EXISTS gl_periods (
+      id SERIAL PRIMARY KEY,
+      period TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'open',
+      closed_by TEXT NOT NULL DEFAULT '',
+      closed_at TIMESTAMPTZ,
+      reopened_by TEXT NOT NULL DEFAULT '',
+      reopened_at TIMESTAMPTZ,
+      notes TEXT NOT NULL DEFAULT '',
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+    CREATE UNIQUE INDEX IF NOT EXISTS uq_gl_periods_period ON gl_periods (period);
+
   END LOOP;
 
   -- Reset search path back to public
