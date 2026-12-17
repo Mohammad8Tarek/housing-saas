@@ -317,7 +317,7 @@ export function QuickSearch({
         <span className="hidden md:inline text-xs">
           {ar ? "بحث…" : "Search…"}
         </span>
-        <kbd className="hidden md:inline text-[10px] font-mono bg-muted rounded px-1.5 py-0.5">
+        <kbd className="hidden md:inline text-xs font-mono bg-muted rounded px-1.5 py-0.5">
           Ctrl K
         </kbd>
       </Button>
@@ -361,7 +361,7 @@ export function QuickSearch({
               return (
                 <div key={item.key}>
                   {header && (
-                    <div className="px-4 pt-2 pb-1 text-[11px] font-semibold text-muted-foreground uppercase tracking-wide">
+                    <div className="px-4 pt-2 pb-1 text-xs font-semibold text-muted-foreground uppercase tracking-wide">
                       {item.group}
                     </div>
                   )}
@@ -391,7 +391,7 @@ export function QuickSearch({
               );
             })}
           </div>
-          <div className="border-t px-4 py-2 text-[11px] text-muted-foreground flex gap-4">
+          <div className="border-t px-4 py-2 text-xs text-muted-foreground flex gap-4">
             <span>↑↓ {ar ? "للتنقل" : "to move"}</span>
             <span>Enter {ar ? "للفتح" : "to open"}</span>
             <span>Esc {ar ? "للإغلاق" : "to close"}</span>

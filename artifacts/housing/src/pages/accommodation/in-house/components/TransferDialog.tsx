@@ -154,7 +154,7 @@ export function TransferDialog({
                         {p.id === activePropertyId && (
                           <Badge
                             variant="secondary"
-                            className="text-[10px] py-0 px-1 ml-1"
+                            className="text-xs py-0 px-1 ml-1"
                           >
                             {ar ? "حالي" : "current"}
                           </Badge>
@@ -217,13 +217,13 @@ export function TransferDialog({
                             {r.roomType}
                           </span>
                           {rec?.badgeLabelAr && (
-                            <Badge className="bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-300 text-[10px] px-1.5 py-0 font-medium">
+                            <Badge className="bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-300 text-xs px-1.5 py-0 font-medium">
                               {ar ? rec.badgeLabelAr : rec.badgeLabelEn}
                             </Badge>
                           )}
                         </div>
                         {isConflict && (
-                          <span className="text-[10px] text-amber-600 dark:text-amber-400 flex items-center gap-1 font-medium">
+                          <span className="text-xs text-amber-600 dark:text-amber-400 flex items-center gap-1 font-medium">
                             <AlertTriangle className="w-3 h-3" />
                             {ar
                               ? "تحذير: مخالفة سياسة التسكين"
@@ -294,7 +294,7 @@ export function TransferDialog({
                         {isTaken && (
                           <Badge
                             variant="outline"
-                            className="text-[9px] px-1 py-0 bg-red-100 dark:bg-red-950/60 text-red-700 dark:text-red-400 border-red-300 font-bold"
+                            className="text-xs px-1 py-0 bg-red-100 dark:bg-red-950/60 text-red-700 dark:text-red-400 border-red-300 font-bold"
                           >
                             {occupantInfo?.isOnVacation
                               ? ar
@@ -307,7 +307,7 @@ export function TransferDialog({
                         )}
                       </div>
                       {isTaken && occupantInfo?.name && (
-                        <span className="text-[10px] text-muted-foreground/80 truncate max-w-[100px] mt-0.5 font-normal">
+                        <span className="text-xs text-muted-foreground/80 truncate max-w-[100px] mt-0.5 font-normal">
                           {occupantInfo.name}
                         </span>
                       )}
@@ -343,7 +343,7 @@ export function TransferDialog({
                       : "Cross-Property Transfer"}
                   </span>
                 </div>
-                <p className="text-[11px] text-muted-foreground leading-relaxed">
+                <p className="text-xs text-muted-foreground leading-relaxed">
                   {ar
                     ? "سيتم تسجيل خروج الساكن من غرفته الحالية وتحرير سريره مع حفظ كافة سجلات الغرف التاريخية 100%."
                     : "Resident will be checked out and their bed released, with 100% room logs preserved."}
@@ -375,7 +375,7 @@ export function TransferDialog({
                           <Check className="w-3.5 h-3.5 text-primary" />
                         )}
                       </div>
-                      <p className="text-[10px] text-muted-foreground mt-1">
+                      <p className="text-xs text-muted-foreground mt-1">
                         {ar
                           ? "أرشفة الملف هنا لعدم التكرار، مع بقاء كل سجل الغرف 100%."
                           : "Archive profile here to avoid duplicates, keeping all room logs."}
@@ -401,7 +401,7 @@ export function TransferDialog({
                           <Check className="w-3.5 h-3.5 text-primary" />
                         )}
                       </div>
-                      <p className="text-[10px] text-muted-foreground mt-1">
+                      <p className="text-xs text-muted-foreground mt-1">
                         {ar
                           ? "إبقاء الملف متاحاً ونشطاً في هذا الفندق أيضاً (انتداب / فرعين)."
                           : "Keep profile active in this hotel too (secondment / dual work)."}

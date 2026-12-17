@@ -268,17 +268,17 @@ export default function RestaurantBoardPage() {
                   }`}
                 >
                   <div className="text-[13px] font-semibold">{table.code}</div>
-                  <div className="text-[11px] text-muted-foreground">
+                  <div className="text-xs text-muted-foreground">
                     {table.seats} {ar ? "كرسي" : "seats"}
                   </div>
-                  <div className="mt-1 text-[11px]">
+                  <div className="mt-1 text-xs">
                     {
                       (TABLE_STATUS_LABELS[table.status] ??
                         TABLE_STATUS_LABELS.free)[ar ? "ar" : "en"]
                     }
                   </div>
                   {check && (
-                    <div className="mt-1 text-[11px] font-medium tabular-nums">
+                    <div className="mt-1 text-xs font-medium tabular-nums">
                       {money(check.total)}
                     </div>
                   )}
@@ -312,7 +312,7 @@ export default function RestaurantBoardPage() {
             }
           >
             <table className="w-full text-[13px]">
-              <thead className="bg-muted/60 text-[10.5px] uppercase tracking-wide text-muted-foreground">
+              <thead className="bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground">
                 <tr>
                   <th className="p-3 text-start w-28">
                     {ar ? "الفاتورة" : "Check"}

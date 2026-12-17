@@ -92,7 +92,7 @@ export function renderExtendStayDialog(
                 type="button"
                 variant="outline"
                 size="sm"
-                className="h-6 px-2 text-[11px] font-normal"
+                className="h-6 px-2 text-xs font-normal"
                 onClick={() => applyExtendPresetDetail(3)}
               >
                 +3 {ar ? "أيام" : "days"}
@@ -101,7 +101,7 @@ export function renderExtendStayDialog(
                 type="button"
                 variant="outline"
                 size="sm"
-                className="h-6 px-2 text-[11px] font-normal"
+                className="h-6 px-2 text-xs font-normal"
                 onClick={() => applyExtendPresetDetail(7)}
               >
                 + {ar ? "أسبوع" : "1 week"}
@@ -110,7 +110,7 @@ export function renderExtendStayDialog(
                 type="button"
                 variant="outline"
                 size="sm"
-                className="h-6 px-2 text-[11px] font-normal"
+                className="h-6 px-2 text-xs font-normal"
                 onClick={() => applyExtendPresetDetail(14)}
               >
                 + {ar ? "أسبوعين" : "2 weeks"}
@@ -119,7 +119,7 @@ export function renderExtendStayDialog(
                 type="button"
                 variant="outline"
                 size="sm"
-                className="h-6 px-2 text-[11px] font-normal"
+                className="h-6 px-2 text-xs font-normal"
                 onClick={() => applyExtendPresetDetail(30)}
               >
                 + {ar ? "شهر" : "1 month"}
@@ -128,7 +128,7 @@ export function renderExtendStayDialog(
                 type="button"
                 variant="outline"
                 size="sm"
-                className="h-6 px-2 text-[11px] font-normal"
+                className="h-6 px-2 text-xs font-normal"
                 onClick={() => applyExtendPresetDetail(90)}
               >
                 + 3 {ar ? "أشهر" : "months"}

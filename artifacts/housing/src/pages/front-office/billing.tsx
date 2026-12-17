@@ -106,16 +106,16 @@ function PostingTable({
               key={p.id}
               className={p.voided ? "opacity-40 line-through" : ""}
             >
-              <TableCell className="font-mono text-[10px]">{p.id}</TableCell>
+              <TableCell className="font-mono text-xs">{p.id}</TableCell>
               <TableCell className="tabular-nums whitespace-nowrap">
                 {p.businessDate}
               </TableCell>
               <TableCell>
-                <Badge variant="outline" className="text-[10px]">
+                <Badge variant="outline" className="text-xs">
                   {p.kind}
                 </Badge>
               </TableCell>
-              <TableCell className="font-mono text-[10px]">{p.code}</TableCell>
+              <TableCell className="font-mono text-xs">{p.code}</TableCell>
               <TableCell>
                 {p.description || p.code}
                 {p.method ? ` · ${p.method}` : ""}
@@ -130,7 +130,7 @@ function PostingTable({
                 {canVoid && !p.voided && (
                   <button
                     type="button"
-                    className="text-[10px] text-destructive underline disabled:opacity-50"
+                    className="text-xs text-destructive underline disabled:opacity-50"
                     onClick={() => onVoid(p.id)}
                     disabled={busy}
                   >
@@ -555,7 +555,7 @@ export default function Billing() {
         <CardContent>
           <div className="flex flex-wrap items-end gap-2">
             <div className="flex-1 min-w-[220px]">
-              <Label className="text-[11px]">{ar ? "بحث" : "Search"}</Label>
+              <Label className="text-xs">{ar ? "بحث" : "Search"}</Label>
               <div className="relative mt-1">
                 <Search className="w-3.5 h-3.5 absolute top-2.5 start-2 text-muted-foreground" />
                 <Input
@@ -569,7 +569,7 @@ export default function Billing() {
               </div>
             </div>
             <div>
-              <Label className="text-[11px]">{ar ? "الحالة" : "Status"}</Label>
+              <Label className="text-xs">{ar ? "الحالة" : "Status"}</Label>
               <select
                 value={statusFilter}
                 onChange={(e) =>
@@ -581,7 +581,7 @@ export default function Billing() {
                 <option value="closed">{ar ? "مغلق" : "Closed"}</option>
               </select>
             </div>
-            <Badge variant="secondary" className="mb-1.5 text-[11px]">
+            <Badge variant="secondary" className="mb-1.5 text-xs">
               {visible.length} {ar ? "حساب" : "folio(s)"}
             </Badge>
           </div>
@@ -674,7 +674,7 @@ export default function Billing() {
                         folio?.id === f.id ? "bg-primary/5" : ""
                       }`}
                     >
-                      <TableCell className="font-mono text-[11px]">
+                      <TableCell className="font-mono text-xs">
                         {f.id}
                       </TableCell>
                       <TableCell className="font-medium">
@@ -688,7 +688,7 @@ export default function Billing() {
                         {f.checkOutDate}
                       </TableCell>
                       <TableCell>
-                        <Badge variant="outline" className="text-[10px]">
+                        <Badge variant="outline" className="text-xs">
                           {f.status}
                         </Badge>
                       </TableCell>
@@ -802,9 +802,7 @@ export default function Billing() {
                         : ""
                     }`}
                   >
-                    <div className="text-[10px] text-muted-foreground">
-                      {s.l}
-                    </div>
+                    <div className="text-xs text-muted-foreground">{s.l}</div>
                     <div className="tabular-nums mt-0.5">
                       {money(s.v, currency)}
                     </div>
@@ -857,7 +855,7 @@ export default function Billing() {
               </Tabs>
 
               {folio.summary.balance !== 0 && (
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   {ar
                     ? "لا يمكن إغلاق الحساب إلا برصيد صفر — سجّل الدفعة أو التسوية أولاً."
                     : "A folio can only be closed at a zero balance — post the payment or adjustment first."}
@@ -880,7 +878,7 @@ export default function Billing() {
           </DialogHeader>
           <div className="grid grid-cols-2 gap-3">
             <div className="col-span-2">
-              <Label className="text-[11px]">
+              <Label className="text-xs">
                 {ar ? "اسم المقيم" : "Guest name"}
               </Label>
               <Input
@@ -892,7 +890,7 @@ export default function Billing() {
               />
             </div>
             <div>
-              <Label className="text-[11px]">
+              <Label className="text-xs">
                 {ar ? "نوع الغرفة" : "Room type"}
               </Label>
               <Input
@@ -904,7 +902,7 @@ export default function Billing() {
               />
             </div>
             <div>
-              <Label className="text-[11px]">
+              <Label className="text-xs">
                 {ar ? "خطة السعر" : "Rate plan"}
               </Label>
               <select
@@ -923,7 +921,7 @@ export default function Billing() {
               </select>
             </div>
             <div>
-              <Label className="text-[11px]">{ar ? "الوصول" : "Arrival"}</Label>
+              <Label className="text-xs">{ar ? "الوصول" : "Arrival"}</Label>
               <Input
                 type="date"
                 value={newFolio.checkInDate}
@@ -934,9 +932,7 @@ export default function Billing() {
               />
             </div>
             <div>
-              <Label className="text-[11px]">
-                {ar ? "المغادرة" : "Departure"}
-              </Label>
+              <Label className="text-xs">{ar ? "المغادرة" : "Departure"}</Label>
               <Input
                 type="date"
                 value={newFolio.checkOutDate}
@@ -994,7 +990,7 @@ export default function Billing() {
           </DialogHeader>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <Label className="text-[11px]">{ar ? "النوع" : "Kind"}</Label>
+              <Label className="text-xs">{ar ? "النوع" : "Kind"}</Label>
               <select
                 value={posting.kind}
                 onChange={(e) =>
@@ -1010,7 +1006,7 @@ export default function Billing() {
               </select>
             </div>
             <div>
-              <Label className="text-[11px]">{ar ? "المبلغ" : "Amount"}</Label>
+              <Label className="text-xs">{ar ? "المبلغ" : "Amount"}</Label>
               <Input
                 type="number"
                 value={posting.amount}
@@ -1021,7 +1017,7 @@ export default function Billing() {
               />
             </div>
             <div>
-              <Label className="text-[11px]">{ar ? "الكود" : "Code"}</Label>
+              <Label className="text-xs">{ar ? "الكود" : "Code"}</Label>
               <Input
                 value={posting.code}
                 onChange={(e) =>
@@ -1032,7 +1028,7 @@ export default function Billing() {
             </div>
             {posting.kind === "payment" ? (
               <div>
-                <Label className="text-[11px]">
+                <Label className="text-xs">
                   {ar ? "طريقة الدفع" : "Method"}
                 </Label>
                 <select
@@ -1050,7 +1046,7 @@ export default function Billing() {
               </div>
             ) : (
               <div>
-                <Label className="text-[11px]">
+                <Label className="text-xs">
                   {ar ? "البيان" : "Description"}
                 </Label>
                 <Input
@@ -1064,9 +1060,7 @@ export default function Billing() {
             )}
             {posting.kind === "payment" && (
               <div className="col-span-2">
-                <Label className="text-[11px]">
-                  {ar ? "المرجع" : "Reference"}
-                </Label>
+                <Label className="text-xs">{ar ? "المرجع" : "Reference"}</Label>
                 <Input
                   value={posting.reference}
                   onChange={(e) =>

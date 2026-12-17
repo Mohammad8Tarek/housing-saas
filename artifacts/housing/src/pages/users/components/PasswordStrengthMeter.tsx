@@ -191,7 +191,7 @@ export function PasswordStrengthMeter({
             {result.rules.map((rule) => (
               <span
                 key={rule.key}
-                className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full border border-border/50 bg-muted/20 text-muted-foreground transition-colors"
+                className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full border border-border/50 bg-muted/20 text-muted-foreground transition-colors"
               >
                 <span className="w-1.5 h-1.5 rounded-full bg-muted-foreground/40" />
                 {isArabic ? rule.labelAr : rule.labelEn}
@@ -237,7 +237,7 @@ export function PasswordStrengthMeter({
             <span
               key={rule.key}
               className={cn(
-                "inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full border transition-all duration-200",
+                "inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full border transition-all duration-200",
                 rule.met
                   ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 font-medium"
                   : "bg-muted/30 text-muted-foreground border-border/40",

@@ -30,7 +30,7 @@ export function renderUsersFilters(s: UsersPageState) {
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2 className="flex items-center gap-2 text-base font-bold">
-              <Gauge className="h-4 w-4 text-[#0F2A44]" />
+              <Gauge className="h-4 w-4 text-foreground" />
               {ar ? "ملخص التشغيل والصلاحيات" : "Operations & Access Overview"}
             </h2>
             <p className="mt-1 text-sm text-muted-foreground">
@@ -52,7 +52,7 @@ export function renderUsersFilters(s: UsersPageState) {
             }
             className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-bold border transition-all cursor-pointer ${
               customPermsFilter
-                ? "bg-[#C9A24D] text-white border-[#C9A24D] shadow-sm"
+                ? "bg-gold text-white border-gold shadow-sm"
                 : "bg-muted/50 text-muted-foreground border-border hover:bg-muted hover:text-foreground"
             }`}
           >
@@ -60,7 +60,7 @@ export function renderUsersFilters(s: UsersPageState) {
               {stats.customPermissionTotal}{" "}
               {ar ? "صلاحية مخصصة" : "custom permissions"}
             </span>
-            {customPermsFilter && <span className="text-[10px]">✕</span>}
+            {customPermsFilter && <span className="text-xs">✕</span>}
           </button>
         </div>
 
@@ -129,7 +129,7 @@ export function renderUsersFilters(s: UsersPageState) {
               onClick={item.onClick}
               className={`rounded-lg border p-3 text-start transition-all cursor-pointer hover:shadow-sm ${item.tone} ${
                 item.active
-                  ? "ring-2 ring-offset-2 ring-[#0F2A44] dark:ring-[#C9A24D] shadow-md scale-[1.02]"
+                  ? "ring-2 ring-offset-2 ring-sidebar dark:ring-gold shadow-md scale-[1.02]"
                   : "opacity-90 hover:opacity-100"
               }`}
             >
@@ -140,7 +140,7 @@ export function renderUsersFilters(s: UsersPageState) {
               <div className="mt-2 text-2xl font-bold flex items-baseline justify-between">
                 <span>{item.value}</span>
                 {item.active && (
-                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-black/10 dark:bg-white/10">
+                  <span className="text-xs font-bold px-1.5 py-0.5 rounded bg-black/10 dark:bg-white/10">
                     {ar ? "مفعل" : "Filtered"}
                   </span>
                 )}
@@ -152,7 +152,7 @@ export function renderUsersFilters(s: UsersPageState) {
 
       <section className="rounded-xl border bg-card p-4 shadow-sm lg:col-span-5">
         <h2 className="flex items-center gap-2 text-base font-bold">
-          <Shield className="h-4 w-4 text-[#C9A24D]" />
+          <Shield className="h-4 w-4 text-gold" />
           {ar ? "تقسيمة الصلاحيات" : "Permission Groups"}
         </h2>
         <p className="mt-1 text-sm text-muted-foreground">

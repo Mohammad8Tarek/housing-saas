@@ -109,7 +109,7 @@ export function WhatsAppSafetyCard({
             <div className="text-sm font-bold">
               {ar ? "مستوى الحماية من الحظر" : "Anti-ban safety level"}
             </div>
-            <p className="text-[11px] text-muted-foreground leading-relaxed">
+            <p className="text-xs text-muted-foreground leading-relaxed">
               {ar
                 ? "يتحكم في الحد اليومي للرسائل والفواصل الزمنية بينها (للرقم العادي عبر QR)."
                 : "Controls the daily message cap and the gaps between messages (QR / Baileys number)."}
@@ -142,7 +142,7 @@ export function WhatsAppSafetyCard({
                 }`}
               >
                 <span className="text-sm font-bold">{ar ? l.ar : l.en}</span>
-                <span className="text-[10px] font-normal text-muted-foreground leading-tight">
+                <span className="text-xs font-normal text-muted-foreground leading-tight">
                   {ar ? l.descAr : l.descEn}
                 </span>
               </Button>

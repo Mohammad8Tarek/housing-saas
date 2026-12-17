@@ -597,7 +597,7 @@ export function ReportFilters({
         {/* Building Filter */}
         {showBuildingFloor && (
           <div className="space-y-1">
-            <Label className="text-[11px] font-bold text-muted-foreground">
+            <Label className="text-xs font-bold text-muted-foreground">
               {ar ? "المبنى" : "Building"}
             </Label>
             <Select
@@ -629,7 +629,7 @@ export function ReportFilters({
         {/* Floor Filter */}
         {showBuildingFloor && (
           <div className="space-y-1">
-            <Label className="text-[11px] font-bold text-muted-foreground">
+            <Label className="text-xs font-bold text-muted-foreground">
               {ar ? "الطابق" : "Floor"}
             </Label>
             <Select value={filterFloor} onValueChange={setFilterFloor}>
@@ -662,7 +662,7 @@ export function ReportFilters({
         {/* Employment Type Filter (Internal / Third Party) */}
         {showEmploymentType && (
           <div className="space-y-1">
-            <Label className="text-[11px] font-bold text-muted-foreground">
+            <Label className="text-xs font-bold text-muted-foreground">
               {ar ? "نوع التوظيف" : "Employment Type"}
             </Label>
             <Select
@@ -690,7 +690,7 @@ export function ReportFilters({
         {/* Room Type & Capacity Filter */}
         {showRoomType && (
           <div className="space-y-1">
-            <Label className="text-[11px] font-bold text-muted-foreground">
+            <Label className="text-xs font-bold text-muted-foreground">
               {ar ? "نوع وسعة الغرفة" : "Room Type & Beds"}
             </Label>
             <Select value={filterRoomType} onValueChange={setFilterRoomType}>
@@ -705,7 +705,7 @@ export function ReportFilters({
                 </SelectItem>
 
                 <SelectGroup>
-                  <SelectLabel className="text-[11px] font-bold text-primary px-2 pt-1 pb-0.5">
+                  <SelectLabel className="text-xs font-bold text-primary px-2 pt-1 pb-0.5">
                     {ar
                       ? "حسب عدد الأسرة (السعة):"
                       : "By Bed Count / Capacity:"}
@@ -734,7 +734,7 @@ export function ReportFilters({
                   <>
                     <SelectSeparator />
                     <SelectGroup>
-                      <SelectLabel className="text-[11px] font-bold text-primary px-2 pt-1 pb-0.5">
+                      <SelectLabel className="text-xs font-bold text-primary px-2 pt-1 pb-0.5">
                         {ar ? "حسب تصنيف الغرفة:" : "By Room Category:"}
                       </SelectLabel>
                       {dynamicRoomTypes.map((t) => (
@@ -753,7 +753,7 @@ export function ReportFilters({
         {/* Department Filter */}
         {showDepartment && (
           <div className="space-y-1">
-            <Label className="text-[11px] font-bold text-muted-foreground">
+            <Label className="text-xs font-bold text-muted-foreground">
               {ar ? "القسم" : "Department"}
             </Label>
             <Select
@@ -780,7 +780,7 @@ export function ReportFilters({
         {/* Status Filter */}
         {statusOptions.length > 0 && (
           <div className="space-y-1">
-            <Label className="text-[11px] font-bold text-muted-foreground">
+            <Label className="text-xs font-bold text-muted-foreground">
               {activeTab === "policy_exceptions"
                 ? ar
                   ? "موقف المخالفة والتصحيح"
@@ -833,7 +833,7 @@ export function ReportFilters({
         {/* Gender Filter */}
         {showGender && (
           <div className="space-y-1">
-            <Label className="text-[11px] font-bold text-muted-foreground">
+            <Label className="text-xs font-bold text-muted-foreground">
               {ar ? "الجنس" : "Gender"}
             </Label>
             <Select value={filterGender} onValueChange={setFilterGender}>
@@ -852,7 +852,7 @@ export function ReportFilters({
         {/* Nationality Filter */}
         {showNationality && nationalities.length > 0 && (
           <div className="space-y-1">
-            <Label className="text-[11px] font-bold text-muted-foreground">
+            <Label className="text-xs font-bold text-muted-foreground">
               {ar ? "الجنسية" : "Nationality"}
             </Label>
             <Select
@@ -879,7 +879,7 @@ export function ReportFilters({
         {/* Category (Maintenance, Equipment Inventory, or Policy Exceptions) */}
         {showCategory && (
           <div className="space-y-1">
-            <Label className="text-[11px] font-bold text-muted-foreground">
+            <Label className="text-xs font-bold text-muted-foreground">
               {activeTab === "equipment_inventory"
                 ? ar
                   ? "تصنيف المعدات"
@@ -1023,7 +1023,7 @@ export function ReportFilters({
 
         {/* Date From */}
         <div className="space-y-1">
-          <Label className="text-[11px] font-bold text-muted-foreground">
+          <Label className="text-xs font-bold text-muted-foreground">
             {ar ? "من تاريخ" : "From Date"}
           </Label>
           <DateInput
@@ -1035,7 +1035,7 @@ export function ReportFilters({
 
         {/* Date To */}
         <div className="space-y-1">
-          <Label className="text-[11px] font-bold text-muted-foreground">
+          <Label className="text-xs font-bold text-muted-foreground">
             {ar ? "إلى تاريخ" : "To Date"}
           </Label>
           <DateInput

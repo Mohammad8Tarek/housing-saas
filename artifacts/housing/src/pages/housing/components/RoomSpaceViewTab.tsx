@@ -426,7 +426,7 @@ export function RoomSpaceViewTab({
               >
                 <span className={`w-2 h-2 rounded-full ${opt.dot}`} />
                 <span>{ar ? opt.shortAr : opt.labelEn}</span>
-                <span className="text-[10px] opacity-70 px-1 py-0.2 rounded bg-black/10 dark:bg-white/10">
+                <span className="text-xs opacity-70 px-1 py-0.2 rounded bg-black/10 dark:bg-white/10">
                   {count}
                 </span>
               </button>
@@ -533,7 +533,7 @@ export function RoomSpaceViewTab({
                             {room.roomNumber}
                           </span>
                           <span
-                            className={`text-[11px] px-2 py-0.5 rounded-full font-bold ${
+                            className={`text-xs px-2 py-0.5 rounded-full font-bold ${
                               occCount > 0 &&
                               occCount < capacity &&
                               !isOutOfService
@@ -562,7 +562,7 @@ export function RoomSpaceViewTab({
                                 : getRoomStatusLabel(room.status, ar)}
                           </span>
                         </div>
-                        <div className="flex items-center gap-2 mt-1 text-[11px] text-muted-foreground font-medium">
+                        <div className="flex items-center gap-2 mt-1 text-xs text-muted-foreground font-medium">
                           <span>
                             {room.roomType || (ar ? "غرفة قياسية" : "Standard")}
                           </span>
@@ -605,7 +605,7 @@ export function RoomSpaceViewTab({
 
                     {/* Room Bed Spaces Matrix */}
                     <div className="p-3 flex-1 flex flex-col gap-2">
-                      <p className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground px-1">
+                      <p className="text-xs uppercase font-bold tracking-wider text-muted-foreground px-1">
                         {ar ? "مخطط الأسرة والمساحات:" : "Bed Spaces Layout:"}
                       </p>
 
@@ -657,11 +657,11 @@ export function RoomSpaceViewTab({
                                 <p className="font-bold truncate text-[12px]">
                                   {displayName}
                                 </p>
-                                <p className="text-[10px] text-muted-foreground truncate">
+                                <p className="text-xs text-muted-foreground truncate">
                                   {displaySubtitle}
                                 </p>
                                 {isVacation && leaveDate && (
-                                  <p className="text-[10px] font-semibold text-amber-700 dark:text-amber-300 mt-0.5">
+                                  <p className="text-xs font-semibold text-amber-700 dark:text-amber-300 mt-0.5">
                                     {ar
                                       ? `إجازة حتى ${formatDate(leaveDate)}`
                                       : `Leave till ${formatDate(leaveDate)}`}
@@ -713,7 +713,7 @@ export function RoomSpaceViewTab({
                               {isOutOfService ? (
                                 <Badge
                                   variant="outline"
-                                  className="h-6 px-1.5 text-[10px] font-bold border-amber-300/50 bg-amber-500/10 text-amber-700 dark:text-amber-300"
+                                  className="h-6 px-1.5 text-xs font-bold border-amber-300/50 bg-amber-500/10 text-amber-700 dark:text-amber-300"
                                 >
                                   <Wrench className="w-2.5 h-2.5 mr-1 rtl:ml-1 rtl:mr-0" />
                                   {ar ? "صيانة" : "Service"}
@@ -730,7 +730,7 @@ export function RoomSpaceViewTab({
                                       onClick={(e) =>
                                         handleQuickReserve(room.id, bedNum, e)
                                       }
-                                      className="h-7 px-2 text-[11px] font-bold border-blue-400 text-blue-700 dark:text-blue-300 hover:bg-blue-600 hover:text-white transition-colors"
+                                      className="h-7 px-2 text-xs font-bold border-blue-400 text-blue-700 dark:text-blue-300 hover:bg-blue-600 hover:text-white transition-colors"
                                       title={
                                         ar
                                           ? "إنشاء حجز لملف جديد"
@@ -751,7 +751,7 @@ export function RoomSpaceViewTab({
                                       onClick={(e) =>
                                         handleQuickAssign(room.id, bedNum, e)
                                       }
-                                      className="h-7 px-2 text-[11px] font-bold border-emerald-400 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-600 hover:text-white transition-colors"
+                                      className="h-7 px-2 text-xs font-bold border-emerald-400 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-600 hover:text-white transition-colors"
                                     >
                                       + {ar ? "تسكين" : "Assign"}
                                     </Button>
@@ -765,7 +765,7 @@ export function RoomSpaceViewTab({
                     </div>
 
                     {/* Room Footer Action */}
-                    <div className="p-2.5 bg-muted/10 border-t flex items-center justify-between text-[11px] text-muted-foreground">
+                    <div className="p-2.5 bg-muted/10 border-t flex items-center justify-between text-xs text-muted-foreground">
                       <span className="font-medium">
                         {isOutOfService ? (
                           <span className="text-amber-700 dark:text-amber-400 font-semibold flex items-center gap-1">

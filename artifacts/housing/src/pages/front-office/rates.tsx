@@ -265,7 +265,7 @@ export default function Rates() {
         <CardContent>
           <div className="flex flex-wrap items-end gap-2">
             <div className="flex-1 min-w-[220px]">
-              <Label className="text-[11px]">{ar ? "بحث" : "Search"}</Label>
+              <Label className="text-xs">{ar ? "بحث" : "Search"}</Label>
               <div className="relative mt-1">
                 <Search className="w-3.5 h-3.5 absolute top-2.5 start-2 text-muted-foreground" />
                 <Input
@@ -276,7 +276,7 @@ export default function Rates() {
                 />
               </div>
             </div>
-            <Badge variant="secondary" className="mb-1.5 text-[11px]">
+            <Badge variant="secondary" className="mb-1.5 text-xs">
               {visible.length} {ar ? "خطة" : "plan(s)"}
             </Badge>
           </div>
@@ -337,13 +337,13 @@ export default function Rates() {
                         selectedId === p.id ? "bg-primary/5" : ""
                       }`}
                     >
-                      <TableCell className="font-mono text-[11px]">
+                      <TableCell className="font-mono text-xs">
                         {p.code}
                       </TableCell>
                       <TableCell className="font-medium">
                         {ar && p.nameAr ? p.nameAr : p.nameEn}
                         {!p.isActive && (
-                          <Badge variant="outline" className="text-[10px] ms-2">
+                          <Badge variant="outline" className="text-xs ms-2">
                             {ar ? "موقوفة" : "inactive"}
                           </Badge>
                         )}
@@ -502,7 +502,7 @@ export default function Rates() {
               <TabsContent value="quote">
                 <div className="flex flex-wrap items-end gap-2">
                   <div>
-                    <Label className="text-[11px]">
+                    <Label className="text-xs">
                       {ar ? "الوصول" : "Check-in"}
                     </Label>
                     <Input
@@ -518,7 +518,7 @@ export default function Rates() {
                     />
                   </div>
                   <div>
-                    <Label className="text-[11px]">
+                    <Label className="text-xs">
                       {ar ? "المغادرة" : "Check-out"}
                     </Label>
                     <Input
@@ -595,7 +595,7 @@ export default function Rates() {
           </DialogHeader>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <Label className="text-[11px]">{ar ? "الكود" : "Code"}</Label>
+              <Label className="text-xs">{ar ? "الكود" : "Code"}</Label>
               <Input
                 value={planForm.code}
                 onChange={(e) =>
@@ -606,7 +606,7 @@ export default function Rates() {
               />
             </div>
             <div>
-              <Label className="text-[11px]">
+              <Label className="text-xs">
                 {ar ? "طريقة التسعير" : "Pricing"}
               </Label>
               <select
@@ -622,9 +622,7 @@ export default function Rates() {
               </select>
             </div>
             <div>
-              <Label className="text-[11px]">
-                {ar ? "الاسم EN" : "Name (EN)"}
-              </Label>
+              <Label className="text-xs">{ar ? "الاسم EN" : "Name (EN)"}</Label>
               <Input
                 value={planForm.nameEn}
                 onChange={(e) =>
@@ -635,9 +633,7 @@ export default function Rates() {
               />
             </div>
             <div>
-              <Label className="text-[11px]">
-                {ar ? "الاسم AR" : "Name (AR)"}
-              </Label>
+              <Label className="text-xs">{ar ? "الاسم AR" : "Name (AR)"}</Label>
               <Input
                 value={planForm.nameAr}
                 onChange={(e) =>
@@ -649,9 +645,7 @@ export default function Rates() {
               />
             </div>
             <div>
-              <Label className="text-[11px]">
-                {ar ? "سعر الليلة" : "Rate"}
-              </Label>
+              <Label className="text-xs">{ar ? "سعر الليلة" : "Rate"}</Label>
               <Input
                 type="number"
                 value={planForm.baseAmount}
@@ -662,9 +656,7 @@ export default function Rates() {
               />
             </div>
             <div>
-              <Label className="text-[11px]">
-                {ar ? "الضريبة %" : "Tax %"}
-              </Label>
+              <Label className="text-xs">{ar ? "الضريبة %" : "Tax %"}</Label>
               <Input
                 type="number"
                 value={planForm.taxPercent}
@@ -675,7 +667,7 @@ export default function Rates() {
               />
             </div>
             <div>
-              <Label className="text-[11px]">
+              <Label className="text-xs">
                 {ar ? "نوع الغرفة (اختياري)" : "Room type (optional)"}
               </Label>
               <Input
@@ -688,7 +680,7 @@ export default function Rates() {
               />
             </div>
             <div>
-              <Label className="text-[11px]">{ar ? "سعرها" : "Its rate"}</Label>
+              <Label className="text-xs">{ar ? "سعرها" : "Its rate"}</Label>
               <Input
                 type="number"
                 value={planForm.roomTypeAmount}
@@ -702,7 +694,7 @@ export default function Rates() {
               />
             </div>
             <div className="col-span-2">
-              <Label className="text-[11px]">
+              <Label className="text-xs">
                 {ar ? "موسم (اختياري)" : "Season (optional)"}
               </Label>
               <div className="grid grid-cols-4 gap-2 mt-1">

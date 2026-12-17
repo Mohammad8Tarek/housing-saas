@@ -34,7 +34,7 @@ export function renderUsersBulkBar(s: UsersPageState) {
               onClick={() => setBulkRoleModalOpen(true)}
               className="gap-1.5 h-8 text-xs font-semibold bg-background border-border/80 hover:bg-muted"
             >
-              <Shield className="w-3.5 h-3.5 text-[#C9A24D]" />
+              <Shield className="w-3.5 h-3.5 text-gold" />
               {ar ? "تغيير الدور" : "Change Role"}
             </Button>
           </PermissionGate>

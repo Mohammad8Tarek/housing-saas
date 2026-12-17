@@ -290,7 +290,7 @@ export function RoomRosterTab({
               <p className="text-xl font-extrabold tabular-nums text-foreground">
                 {s.v}
               </p>
-              <p className="text-[11px] text-muted-foreground">{s.l}</p>
+              <p className="text-xs text-muted-foreground">{s.l}</p>
             </div>
           );
         })}
@@ -393,7 +393,7 @@ function RoomGroup({
             {ar ? "غرفة" : "Room"} {room.roomNumber} — {buildingName} ·{" "}
             {ar ? `دور ${floorNumber}` : `Floor ${floorNumber}`}
           </span>
-          <span className="float-start ms-3 font-semibold opacity-90 text-[11px]">
+          <span className="float-start ms-3 font-semibold opacity-90 text-xs">
             {ar ? "السعة" : "Cap"}: {capacity} · {ar ? "مشغول" : "Occ"}:{" "}
             {residents.length}
           </span>
@@ -422,7 +422,7 @@ function RoomGroup({
           >
             {res.address || "—"}
           </td>
-          <td className="px-2 py-1.5 font-mono text-[11px] whitespace-nowrap">
+          <td className="px-2 py-1.5 font-mono text-xs whitespace-nowrap">
             {res.nationalId || "—"}
           </td>
           <td className="px-2 py-1.5">{res.companyName || "—"}</td>
@@ -434,7 +434,7 @@ function RoomGroup({
             {residents.length + i + 1}
           </td>
           <td className="px-2 py-1.5" colSpan={6}>
-            <span className="italic text-[11px]">
+            <span className="italic text-xs">
               {ar ? "سرير شاغر" : "Vacant bed"}
             </span>
           </td>

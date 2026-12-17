@@ -402,7 +402,7 @@ export default function SportActivityPage() {
             <h2 className="text-[14px] font-semibold">
               {ar ? "المواعيد الأسبوعية" : "Weekly slots"}
             </h2>
-            <p className="text-[11.5px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               {ar
                 ? "كل موعد يفتح كشف حضور بتاريخه."
                 : "Each slot opens its own attendance sheet for the date you pick."}
@@ -473,7 +473,7 @@ export default function SportActivityPage() {
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="h-7 px-2 text-[11px]"
+                        className="h-7 px-2 text-xs"
                         onClick={() => {
                           setMarks({});
                           setAttendanceDate(today());
@@ -488,7 +488,7 @@ export default function SportActivityPage() {
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="h-7 px-2 text-[11px] text-destructive"
+                        className="h-7 px-2 text-xs text-destructive"
                         onClick={() => deleteSession.mutate(session.id)}
                       >
                         <X className="h-3.5 w-3.5 me-1" />
@@ -510,7 +510,7 @@ export default function SportActivityPage() {
             <h2 className="text-[14px] font-semibold">
               {ar ? "المسجلون" : "Enrolled"}
             </h2>
-            <p className="text-[11.5px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               {ar
                 ? `السعة ${a.capacity || "مفتوحة"} · ${data.enrollments.filter((e) => e.status === "enrolled").length} مسجل`
                 : `Capacity ${a.capacity || "open"} · ${data.enrollments.filter((e) => e.status === "enrolled").length} enrolled`}
@@ -528,7 +528,7 @@ export default function SportActivityPage() {
           )}
         </div>
         <table className="w-full text-[13px]">
-          <thead className="bg-muted/60 text-[10.5px] uppercase tracking-wide text-muted-foreground">
+          <thead className="bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground">
             <tr>
               <th className="p-3 text-start w-40">
                 {ar ? "المشارك" : "Participant"}
@@ -570,7 +570,7 @@ export default function SportActivityPage() {
                     e.guestName
                   )}
                   {e.memberNumber && (
-                    <div className="text-[11px] text-muted-foreground font-mono">
+                    <div className="text-xs text-muted-foreground font-mono">
                       {e.memberNumber}
                     </div>
                   )}
@@ -595,7 +595,7 @@ export default function SportActivityPage() {
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="h-7 px-2 text-[11px] text-destructive"
+                      className="h-7 px-2 text-xs text-destructive"
                       onClick={() =>
                         updateEnrollment.mutate({
                           id: e.id,

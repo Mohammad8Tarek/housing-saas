@@ -51,7 +51,7 @@ export function renderImportPoliciesDialog(s: PoliciesSectionState) {
                     ? "اختر ملف إكسيل (.xlsx أو .xls)"
                     : "Choose Excel file (.xlsx or .xls)")}
               </p>
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 {ar
                   ? "يمكنك استخدام زر 'تصدير نموذج إكسيل' لتعبئة البيانات المطلوبة"
                   : "You can download the template using the 'Export Excel Template' button"}
@@ -89,7 +89,7 @@ export function renderImportPoliciesDialog(s: PoliciesSectionState) {
               </span>
               <div className="grid grid-cols-3 gap-2 text-center pt-1">
                 <div className="p-2 rounded-lg bg-background border">
-                  <span className="text-[10px] text-muted-foreground block">
+                  <span className="text-xs text-muted-foreground block">
                     {ar ? "سعات الدرجات" : "Level Capacities"}
                   </span>
                   <span className="font-bold text-sm text-primary">
@@ -97,7 +97,7 @@ export function renderImportPoliciesDialog(s: PoliciesSectionState) {
                   </span>
                 </div>
                 <div className="p-2 rounded-lg bg-background border">
-                  <span className="text-[10px] text-muted-foreground block">
+                  <span className="text-xs text-muted-foreground block">
                     {ar ? "قواعد مخصصة" : "Custom Rules"}
                   </span>
                   <span className="font-bold text-sm text-primary">
@@ -105,7 +105,7 @@ export function renderImportPoliciesDialog(s: PoliciesSectionState) {
                   </span>
                 </div>
                 <div className="p-2 rounded-lg bg-background border">
-                  <span className="text-[10px] text-muted-foreground block">
+                  <span className="text-xs text-muted-foreground block">
                     {ar ? "سياسات عامة" : "General Policies"}
                   </span>
                   <span className="font-bold text-sm text-primary">

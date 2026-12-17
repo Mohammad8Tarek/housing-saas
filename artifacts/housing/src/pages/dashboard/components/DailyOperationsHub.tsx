@@ -90,7 +90,7 @@ export function DailyOperationsHub({
             <span>{ar ? "المساعد السريع" : "Quick Assist"}</span>
             <span
               className={cn(
-                "px-1.5 py-0.2 rounded-full text-[10px] font-bold font-mono",
+                "px-1.5 py-0.2 rounded-full text-xs font-bold font-mono",
                 activeTab === "quick_assist"
                   ? "bg-white/20 text-white"
                   : "bg-amber-500/15 text-amber-600 dark:text-amber-400",
@@ -112,7 +112,7 @@ export function DailyOperationsHub({
             <Clock className="w-3.5 h-3.5 text-amber-500" />
             <span>{ar ? "المغادرات" : "Departures"}</span>
             {checkOuts.length > 0 && (
-              <span className="px-1.5 py-0.2 rounded-full bg-amber-500 text-white text-[10px] font-bold font-mono">
+              <span className="px-1.5 py-0.2 rounded-full bg-amber-500 text-white text-xs font-bold font-mono">
                 {checkOuts.length}
               </span>
             )}
@@ -130,7 +130,7 @@ export function DailyOperationsHub({
             <CalendarCheck className="w-3.5 h-3.5 text-blue-500" />
             <span>{ar ? "القادمون" : "Arrivals"}</span>
             {checkIns.length > 0 && (
-              <span className="px-1.5 py-0.2 rounded-full bg-blue-500 text-white text-[10px] font-bold font-mono">
+              <span className="px-1.5 py-0.2 rounded-full bg-blue-500 text-white text-xs font-bold font-mono">
                 {checkIns.length}
               </span>
             )}
@@ -148,7 +148,7 @@ export function DailyOperationsHub({
             <Wrench className="w-3.5 h-3.5 text-orange-500" />
             <span>{ar ? "الصيانة" : "Maintenance"}</span>
             {maintenanceRequests.length > 0 && (
-              <span className="px-1.5 py-0.2 rounded-full bg-orange-500 text-white text-[10px] font-bold font-mono">
+              <span className="px-1.5 py-0.2 rounded-full bg-orange-500 text-white text-xs font-bold font-mono">
                 {maintenanceRequests.length}
               </span>
             )}
@@ -166,7 +166,7 @@ export function DailyOperationsHub({
             <FileWarning className="w-3.5 h-3.5 text-purple-500" />
             <span>{ar ? "العقود" : "Contracts"}</span>
             {expiringContracts.length > 0 && (
-              <span className="px-1.5 py-0.2 rounded-full bg-purple-500 text-white text-[10px] font-bold font-mono">
+              <span className="px-1.5 py-0.2 rounded-full bg-purple-500 text-white text-xs font-bold font-mono">
                 {expiringContracts.length}
               </span>
             )}
@@ -209,7 +209,7 @@ export function DailyOperationsHub({
                         <p className="text-xs sm:text-sm font-semibold truncate text-foreground">
                           {alert.profileName}
                         </p>
-                        <p className="text-[11px] text-muted-foreground truncate">
+                        <p className="text-xs text-muted-foreground truncate">
                           {alert.buildingName ? `${alert.buildingName}, ` : ""}
                           {ar ? "الغرفة" : "Room"} {alert.roomNumber}
                           {alert.department ? ` · ${alert.department}` : ""}
@@ -238,7 +238,7 @@ export function DailyOperationsHub({
                               : "Today"
                             : `${alert.daysRemaining}d`}
                       </p>
-                      <p className="text-[10px] text-muted-foreground font-mono">
+                      <p className="text-xs text-muted-foreground font-mono">
                         {formatDate(alert.expectedCheckOutDate)}
                       </p>
                     </div>
@@ -277,7 +277,7 @@ export function DailyOperationsHub({
                           {cin.guestName ||
                             (ar ? "حجز بدون اسم" : "Unnamed Booking")}
                         </p>
-                        <p className="text-[11px] text-muted-foreground truncate">
+                        <p className="text-xs text-muted-foreground truncate">
                           {cin.buildingName ? `${cin.buildingName}, ` : ""}
                           {ar ? "الغرفة:" : "Room:"} {cin.roomNumber || "TBD"}
                           {cin.department ? ` · ${cin.department}` : ""}
@@ -289,7 +289,7 @@ export function DailyOperationsHub({
                       <Badge
                         variant="outline"
                         className={cn(
-                          "text-[10px] font-mono",
+                          "text-xs font-mono",
                           cin.daysUntil <= 0
                             ? "bg-blue-500/10 text-blue-600 border-blue-500/30"
                             : "bg-muted text-muted-foreground",
@@ -305,7 +305,7 @@ export function DailyOperationsHub({
                               : "Tomorrow"
                             : `+${cin.daysUntil}d`}
                       </Badge>
-                      <p className="text-[10px] text-muted-foreground font-mono mt-0.5">
+                      <p className="text-xs text-muted-foreground font-mono mt-0.5">
                         {formatDate(cin.checkInDate)}
                       </p>
                     </div>
@@ -348,7 +348,7 @@ export function DailyOperationsHub({
                           {m.problemType ||
                             (ar ? "طلب صيانة" : "Maintenance Order")}
                         </p>
-                        <p className="text-[11px] text-muted-foreground truncate">
+                        <p className="text-xs text-muted-foreground truncate">
                           {m.buildingName ? `${m.buildingName}, ` : ""}
                           {ar ? "الغرفة" : "Room"} {m.roomNumber}
                           {m.description ? ` · ${m.description}` : ""}
@@ -360,7 +360,7 @@ export function DailyOperationsHub({
                       <Badge
                         variant="outline"
                         className={cn(
-                          "text-[10px] uppercase font-bold",
+                          "text-xs uppercase font-bold",
                           m.priority === "emergency"
                             ? "bg-rose-500/10 text-rose-600 border-rose-500/30"
                             : m.priority === "high"
@@ -402,7 +402,7 @@ export function DailyOperationsHub({
                         <p className="text-xs sm:text-sm font-semibold truncate text-foreground">
                           {c.name}
                         </p>
-                        <p className="text-[11px] text-muted-foreground truncate">
+                        <p className="text-xs text-muted-foreground truncate">
                           {c.department ? `${c.department} · ` : ""}
                           {c.jobTitle || (ar ? "ساكن" : "Staff")}
                         </p>
@@ -424,7 +424,7 @@ export function DailyOperationsHub({
                             : "Expired"
                           : `${c.daysUntil}d ${ar ? "متبقي" : "left"}`}
                       </p>
-                      <p className="text-[10px] text-muted-foreground font-mono">
+                      <p className="text-xs text-muted-foreground font-mono">
                         {formatDate(c.contractEndDate)}
                       </p>
                     </div>

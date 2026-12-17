@@ -176,14 +176,14 @@ export default function PayrollRunPage() {
             <h2 className="text-[14px] font-semibold">
               {ar ? "السطور" : "Lines"}
             </h2>
-            <span className="text-[11.5px] text-muted-foreground">
+            <span className="text-xs text-muted-foreground">
               {lines.length}{" "}
               {ar ? "سطر" : lines.length === 1 ? "line" : "lines"}
             </span>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-[13px]">
-              <thead className="bg-muted/60 text-[10.5px] uppercase tracking-wide text-muted-foreground">
+              <thead className="bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground">
                 <tr>
                   <th className="p-3 text-start">
                     {ar ? "المشترك" : "Member"}

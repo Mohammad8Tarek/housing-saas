@@ -346,7 +346,7 @@ export function ServiceRatingsTab({
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
           {/* Category Filter */}
           <div className="space-y-1">
-            <Label className="text-[11px] font-semibold text-muted-foreground uppercase flex items-center gap-1.5">
+            <Label className="text-xs font-semibold text-muted-foreground uppercase flex items-center gap-1.5">
               <Filter className="w-3.5 h-3.5 text-primary" />
               <span>{ar ? "القسم / الخدمة" : "Category"}</span>
             </Label>
@@ -370,7 +370,7 @@ export function ServiceRatingsTab({
 
           {/* From Date */}
           <div className="space-y-1">
-            <Label className="text-[11px] font-semibold text-muted-foreground uppercase flex items-center gap-1.5">
+            <Label className="text-xs font-semibold text-muted-foreground uppercase flex items-center gap-1.5">
               <Calendar className="w-3.5 h-3.5 text-primary" />
               <span>{ar ? "من تاريخ" : "From Date"}</span>
             </Label>
@@ -383,7 +383,7 @@ export function ServiceRatingsTab({
 
           {/* To Date */}
           <div className="space-y-1">
-            <Label className="text-[11px] font-semibold text-muted-foreground uppercase flex items-center gap-1.5">
+            <Label className="text-xs font-semibold text-muted-foreground uppercase flex items-center gap-1.5">
               <Calendar className="w-3.5 h-3.5 text-primary" />
               <span>{ar ? "إلى تاريخ" : "To Date"}</span>
             </Label>
@@ -434,7 +434,7 @@ export function ServiceRatingsTab({
               / 5
             </span>
           </div>
-          <p className="mt-1 text-[11px] text-muted-foreground flex items-center gap-1 font-medium">
+          <p className="mt-1 text-xs text-muted-foreground flex items-center gap-1 font-medium">
             <span>{summary.totalRated}</span>
             <span>{ar ? "طلب تم تقييمه" : "rated tickets"}</span>
           </p>
@@ -455,7 +455,7 @@ export function ServiceRatingsTab({
               {summary.satisfactionRate}%
             </span>
           </div>
-          <p className="mt-1 text-[11px] text-muted-foreground">
+          <p className="mt-1 text-xs text-muted-foreground">
             {ar ? "تقييم 4 أو 5 نجوم" : "4 or 5 star ratings"}
           </p>
         </div>
@@ -478,7 +478,7 @@ export function ServiceRatingsTab({
               / 5
             </span>
           </div>
-          <p className="mt-1 text-[11px] text-muted-foreground">
+          <p className="mt-1 text-xs text-muted-foreground">
             {ar ? "صيانة غرف ومرافق" : "Technical & facilities"}
           </p>
         </div>
@@ -499,7 +499,7 @@ export function ServiceRatingsTab({
               / 5
             </span>
           </div>
-          <p className="mt-1 text-[11px] text-muted-foreground">
+          <p className="mt-1 text-xs text-muted-foreground">
             {ar ? "نظافة وهاوس كيبنج" : "Room cleaning & linens"}
           </p>
         </div>
@@ -519,7 +519,7 @@ export function ServiceRatingsTab({
               {summary.unratedCount}
             </span>
           </div>
-          <p className="mt-1 text-[11px] text-muted-foreground">
+          <p className="mt-1 text-xs text-muted-foreground">
             {ar ? "طلبات منجزة لم تقيّم" : "Completed without rating"}
           </p>
         </div>
@@ -557,7 +557,7 @@ export function ServiceRatingsTab({
                     </div>
                     <div className="flex items-center gap-2 text-muted-foreground font-mono">
                       <span>{count}</span>
-                      <span className="text-[11px]">({percent}%)</span>
+                      <span className="text-xs">({percent}%)</span>
                     </div>
                   </div>
                   <Progress value={percent} className="h-2 bg-muted" />
@@ -641,7 +641,7 @@ export function ServiceRatingsTab({
                         </div>
                       </TableCell>
                       <TableCell className="text-xs text-muted-foreground">
-                        <Badge variant="outline" className="text-[10px]">
+                        <Badge variant="outline" className="text-xs">
                           {w.specialty || (ar ? "فني عام" : "General")}
                         </Badge>
                       </TableCell>
@@ -780,7 +780,7 @@ export function ServiceRatingsTab({
                                 : "Housekeeping"
                               : t.category}
                         </span>
-                        <span className="text-[11px] text-muted-foreground">
+                        <span className="text-xs text-muted-foreground">
                           {t.problemType}
                         </span>
                       </div>
@@ -796,11 +796,11 @@ export function ServiceRatingsTab({
                     </TableCell>
                     <TableCell className="text-xs">
                       {t.ratingComment ? (
-                        <p className="italic text-foreground bg-muted/30 px-2.5 py-1 rounded-md border text-[11px] max-w-md">
+                        <p className="italic text-foreground bg-muted/30 px-2.5 py-1 rounded-md border text-xs max-w-md">
                           "{t.ratingComment}"
                         </p>
                       ) : (
-                        <span className="text-muted-foreground/50 text-[11px]">
+                        <span className="text-muted-foreground/50 text-xs">
                           {ar ? "بدون تعليق إضافي" : "No comment"}
                         </span>
                       )}

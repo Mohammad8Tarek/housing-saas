@@ -96,7 +96,7 @@ export function renderPropertiesTab(s: UserDetailPageState) {
                   className={cn(
                     "p-4 rounded-xl border-2 transition-all flex flex-col justify-between gap-3",
                     isChecked
-                      ? "border-[#0F2A44] bg-[#0F2A44]/5 shadow-sm"
+                      ? "border-sidebar bg-sidebar/5 shadow-sm"
                       : "border-border hover:border-border/80 bg-card",
                   )}
                 >
@@ -170,7 +170,7 @@ export function renderPropertiesTab(s: UserDetailPageState) {
                     {isPrimary && (
                       <Badge
                         variant="outline"
-                        className="text-[10px] border-amber-500/30 text-amber-600 dark:text-amber-400 font-bold"
+                        className="text-xs border-amber-500/30 text-amber-600 dark:text-amber-400 font-bold"
                       >
                         {ar ? "الفرع الأساسي" : "Primary"}
                       </Badge>

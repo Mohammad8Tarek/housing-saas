@@ -247,7 +247,7 @@ export default function RestaurantCheckPage() {
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="lg:col-span-2 rounded-xl border border-border bg-card">
           <table className="w-full text-[13px]">
-            <thead className="bg-muted/60 text-[10.5px] uppercase tracking-wide text-muted-foreground">
+            <thead className="bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground">
               <tr>
                 <th className="p-3 text-start">{ar ? "الصنف" : "Item"}</th>
                 <th className="p-3 text-start w-20">{ar ? "الكمية" : "Qty"}</th>
@@ -378,7 +378,7 @@ export default function RestaurantCheckPage() {
               }
             </p>
           )}
-          <p className="mt-2 text-[11.5px] text-muted-foreground">
+          <p className="mt-2 text-xs text-muted-foreground">
             {liveItems.length} {ar ? "صنف" : "lines"}
           </p>
         </div>

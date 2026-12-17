@@ -116,9 +116,9 @@ export function renderTableView(
                       <td colSpan={8} className="p-2.5 px-4">
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2">
-                            <Layers className="w-4 h-4 text-[#C9A24D]" />
+                            <Layers className="w-4 h-4 text-gold" />
                             <span>{ar ? group.label.ar : group.label.en}</span>
-                            <span className="text-[10px] text-muted-foreground font-normal">
+                            <span className="text-xs text-muted-foreground font-normal">
                               ({group.modules.length}{" "}
                               {ar ? "موديول" : "modules"})
                             </span>
@@ -128,7 +128,7 @@ export function renderTableView(
                               type="button"
                               variant="ghost"
                               size="sm"
-                              className="h-6 text-[10px] font-bold text-emerald-600 hover:text-emerald-700"
+                              className="h-6 text-xs font-bold text-emerald-600 hover:text-emerald-700"
                               onClick={() =>
                                 toggleCategoryGroup(group.id, true)
                               }
@@ -139,7 +139,7 @@ export function renderTableView(
                               type="button"
                               variant="ghost"
                               size="sm"
-                              className="h-6 text-[10px] font-bold text-rose-600 hover:text-rose-700"
+                              className="h-6 text-xs font-bold text-rose-600 hover:text-rose-700"
                               onClick={() =>
                                 toggleCategoryGroup(group.id, false)
                               }
@@ -185,7 +185,7 @@ export function renderTableView(
                                     ? MODULE_LABELS[m]?.ar
                                     : MODULE_LABELS[m]?.en}
                                 </div>
-                                <div className="text-[10px] font-mono text-muted-foreground">
+                                <div className="text-xs font-mono text-muted-foreground">
                                   {m}
                                 </div>
                               </div>
@@ -267,7 +267,7 @@ export function renderTableView(
                               <td
                                 key={act}
                                 className={`p-2 text-center border-s border-border/40 ${
-                                  isActionMatch ? "bg-[#C9A24D]/10" : ""
+                                  isActionMatch ? "bg-gold/10" : ""
                                 }`}
                               >
                                 <Tooltip>
@@ -279,7 +279,7 @@ export function renderTableView(
                                         onCheckedChange={() =>
                                           toggleAction(m, act)
                                         }
-                                        className="scale-75 data-[state=checked]:bg-[#0F2A44] dark:data-[state=checked]:bg-[#C9A24D]"
+                                        className="scale-75 data-[state=checked]:bg-sidebar dark:data-[state=checked]:bg-gold"
                                       />
                                       {badgeIcon && (
                                         <div className="flex items-center gap-0.5 text-[8px] text-muted-foreground font-semibold">
@@ -305,7 +305,7 @@ export function renderTableView(
                           {/* Special Operations Chips */}
                           <td className="p-2 border-s border-border/40">
                             {specialActions.length === 0 ? (
-                              <span className="text-[11px] text-muted-foreground/50 italic">
+                              <span className="text-xs text-muted-foreground/50 italic">
                                 {ar
                                   ? "لا توجد عمليات إضافية"
                                   : "No special actions"}
@@ -349,9 +349,9 @@ export function renderTableView(
                                           type="button"
                                           disabled={isActionDisabled}
                                           onClick={() => toggleAction(m, sa)}
-                                          className={`px-2 py-0.5 rounded-lg border text-[10px] font-bold transition-all flex items-center gap-1 ${pillBadge} ${
+                                          className={`px-2 py-0.5 rounded-lg border text-xs font-bold transition-all flex items-center gap-1 ${pillBadge} ${
                                             isActionMatch
-                                              ? "ring-2 ring-[#C9A24D]"
+                                              ? "ring-2 ring-gold"
                                               : ""
                                           } ${
                                             isActionDisabled

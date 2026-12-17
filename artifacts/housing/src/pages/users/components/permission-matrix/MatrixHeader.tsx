@@ -44,11 +44,11 @@ export function renderMatrixHeader(
   } = s;
   const { activeUser, isSuper } = v;
   return (
-    <div className="p-5 sm:p-6 rounded-3xl bg-gradient-to-r from-slate-900 via-[#0F2A44] to-slate-900 text-white shadow-xl border border-white/10">
+    <div className="p-5 sm:p-6 rounded-3xl bg-gradient-to-r from-slate-900 via-sidebar to-slate-900 text-white shadow-xl border border-white/10">
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
         {/* User Profile & Selector */}
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 flex-1 min-w-0">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-[#C9A24D] to-amber-600 flex items-center justify-center shadow-lg shadow-amber-500/20 flex-shrink-0">
+          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-gold to-amber-600 flex items-center justify-center shadow-lg shadow-amber-500/20 flex-shrink-0">
             {isSuper ? (
               <Crown className="w-7 h-7 text-white" />
             ) : (
@@ -89,7 +89,7 @@ export function renderMatrixHeader(
                     type="button"
                     className="h-10 px-3 bg-white/10 hover:bg-white/15 border border-white/20 text-white font-bold rounded-xl flex items-center gap-2.5 transition-all text-xs sm:text-sm shadow-xs min-w-[240px]"
                   >
-                    <div className="w-6 h-6 rounded-full bg-[#C9A24D] text-slate-950 flex items-center justify-center text-xs font-black flex-shrink-0">
+                    <div className="w-6 h-6 rounded-full bg-gold text-slate-950 flex items-center justify-center text-xs font-black flex-shrink-0">
                       {activeUser.username?.charAt(0).toUpperCase() || "U"}
                     </div>
                     <span className="truncate max-w-[140px] text-start">
@@ -97,7 +97,7 @@ export function renderMatrixHeader(
                     </span>
                     <Badge
                       variant="outline"
-                      className={`text-[10px] py-0 px-1.5 font-bold ${roleColor(
+                      className={`text-xs py-0 px-1.5 font-bold ${roleColor(
                         primaryRole,
                       )}`}
                     >
@@ -158,7 +158,7 @@ export function renderMatrixHeader(
                             >
                               <div className="flex items-center gap-2 min-w-0">
                                 <div
-                                  className={`w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold ${
+                                  className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
                                     isSelected
                                       ? "bg-card text-slate-900"
                                       : "bg-muted-foreground/20"
@@ -171,7 +171,7 @@ export function renderMatrixHeader(
                                     {u.username}
                                   </div>
                                   <div
-                                    className={`text-[10px] truncate ${
+                                    className={`text-xs truncate ${
                                       isSelected
                                         ? "text-primary-foreground/80"
                                         : "text-muted-foreground"
@@ -184,7 +184,7 @@ export function renderMatrixHeader(
 
                               <div className="flex items-center gap-1 flex-shrink-0">
                                 <span
-                                  className={`text-[9px] px-1.5 py-0.5 rounded-full font-bold ${
+                                  className={`text-xs px-1.5 py-0.5 rounded-full font-bold ${
                                     isSelected
                                       ? "bg-white/20 text-white"
                                       : roleColor(uRole)
@@ -194,7 +194,7 @@ export function renderMatrixHeader(
                                 </span>
                                 {hasCustom && (
                                   <span
-                                    className={`text-[9px] px-1 py-0.5 rounded-full font-bold ${
+                                    className={`text-xs px-1 py-0.5 rounded-full font-bold ${
                                       isSelected
                                         ? "bg-emerald-300 text-slate-950"
                                         : "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
@@ -256,12 +256,12 @@ export function renderMatrixHeader(
             </div>
           </div>
           <div className="text-end">
-            <span className="text-base font-black text-[#C9A24D]">
+            <span className="text-base font-black text-gold">
               {Math.round((perms.size / totalPossible) * 100)}%
             </span>
             <div className="w-24 h-2.5 bg-white/10 rounded-full overflow-hidden mt-1">
               <div
-                className="h-full bg-gradient-to-r from-[#C9A24D] to-amber-400 rounded-full transition-all duration-300"
+                className="h-full bg-gradient-to-r from-gold to-amber-400 rounded-full transition-all duration-300"
                 style={{ width: `${(perms.size / totalPossible) * 100}%` }}
               />
             </div>

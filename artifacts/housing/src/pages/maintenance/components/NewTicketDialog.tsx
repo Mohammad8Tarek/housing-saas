@@ -329,7 +329,7 @@ export function NewTicketDialog({
                         {ar ? "الغرفة" : "Room"} {r.roomNumber}
                       </span>
                       {roomOccupantMap[r.id] && (
-                        <span className="text-[11px] text-muted-foreground font-normal">
+                        <span className="text-xs text-muted-foreground font-normal">
                           ({roomOccupantMap[r.id]})
                         </span>
                       )}
@@ -339,7 +339,7 @@ export function NewTicketDialog({
               </SelectContent>
             </Select>
             {form.roomId && roomOccupantMap[Number(form.roomId)] && (
-              <p className="text-[11px] text-muted-foreground flex items-center gap-1 mt-1">
+              <p className="text-xs text-muted-foreground flex items-center gap-1 mt-1">
                 <User className="w-3.5 h-3.5 text-primary" />
                 <span>
                   {ar ? "النزيل المقيم:" : "Current Occupant:"}{" "}
@@ -433,7 +433,7 @@ export function NewTicketDialog({
                     <SelectItem key={w.id} value={String(w.id)}>
                       <div className="flex items-center gap-2">
                         <span className="font-semibold">{w.name}</span>
-                        <span className="text-muted-foreground text-[10px]">
+                        <span className="text-muted-foreground text-xs">
                           ({w.specialty})
                         </span>
                       </div>
@@ -495,7 +495,7 @@ export function NewTicketDialog({
                 <div className="flex gap-2">
                   <label className="flex flex-col items-center gap-1 px-4 py-3 rounded-lg bg-surface border cursor-pointer hover:border-primary/40 transition-colors">
                     <Camera className="w-5 h-5 text-primary" />
-                    <span className="text-[10px] text-muted-foreground">
+                    <span className="text-xs text-muted-foreground">
                       {ar ? "كاميرا" : "Camera"}
                     </span>
                     <input
@@ -509,7 +509,7 @@ export function NewTicketDialog({
                   </label>
                   <label className="flex flex-col items-center gap-1 px-4 py-3 rounded-lg bg-surface border cursor-pointer hover:border-primary/40 transition-colors">
                     <ImageIcon className="w-5 h-5 text-primary" />
-                    <span className="text-[10px] text-muted-foreground">
+                    <span className="text-xs text-muted-foreground">
                       {ar ? "معرض" : "Gallery"}
                     </span>
                     <input

@@ -278,7 +278,7 @@ export default function RestaurantMenuPage() {
             onClick={() => setOutletId(String(outlet.id))}
           >
             {ar ? outlet.nameAr : outlet.nameEn}
-            <span className="ms-2 text-[11px] opacity-70">
+            <span className="ms-2 text-xs opacity-70">
               {Number(outlet.serviceChargePercent)}% /{" "}
               {Number(outlet.taxPercent)}%
             </span>
@@ -309,7 +309,7 @@ export default function RestaurantMenuPage() {
         }
       >
         <table className="w-full table-fixed text-[13px]">
-          <thead className="bg-muted/60 text-[10.5px] uppercase tracking-wide text-muted-foreground">
+          <thead className="bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground">
             <tr>
               <th className="p-3 text-start w-24">{ar ? "الكود" : "Code"}</th>
               <th className="p-3 text-start">{ar ? "الصنف" : "Item"}</th>

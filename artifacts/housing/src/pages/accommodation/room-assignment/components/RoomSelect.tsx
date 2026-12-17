@@ -99,17 +99,17 @@ export function RoomSelect({
                       {r.roomNumber}
                     </span>
                     {recommendation?.recommendedMap[r.id]?.levelMatch && (
-                      <span className="text-[10px] px-1.5 py-0.2 rounded font-extrabold bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-400 flex items-center gap-1">
+                      <span className="text-xs px-1.5 py-0.2 rounded font-extrabold bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-400 flex items-center gap-1">
                         {ar
                           ? recommendation.recommendedMap[r.id].badgeLabelAr
                           : recommendation.recommendedMap[r.id].badgeLabelEn}
                       </span>
                     )}
-                    <span className="text-[10px] bg-muted px-1.5 py-0.5 rounded text-muted-foreground">
+                    <span className="text-xs bg-muted px-1.5 py-0.5 rounded text-muted-foreground">
                       {building}
                     </span>
                     {floor?.number !== undefined && (
-                      <span className="text-[10px] text-muted-foreground">
+                      <span className="text-xs text-muted-foreground">
                         {ar ? "دور" : "F"} {floor.number}
                       </span>
                     )}
@@ -121,7 +121,7 @@ export function RoomSelect({
                             ? "outline"
                             : "outline"
                       }
-                      className={`text-[9px] h-4 py-0 ${
+                      className={`text-xs h-4 py-0 ${
                         isEntireReserved
                           ? "bg-purple-700 text-white border-purple-800"
                           : isBlockedBySingleOcc
@@ -151,7 +151,7 @@ export function RoomSelect({
                     </Badge>
                     {r.classification && (
                       <span
-                        className={`text-[9px] px-1.5 py-0.2 rounded font-semibold border ${
+                        className={`text-xs px-1.5 py-0.2 rounded font-semibold border ${
                           r.classification.toLowerCase().includes("deluxe")
                             ? "bg-amber-50 text-amber-800 border-amber-300 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800"
                             : r.classification
@@ -169,7 +169,7 @@ export function RoomSelect({
                       </span>
                     )}
                     <span
-                      className={`text-[10px] font-medium ${isFull ? "text-red-500" : isBlockedBySingleOcc ? "text-amber-600 font-bold" : "text-muted-foreground"}`}
+                      className={`text-xs font-medium ${isFull ? "text-red-500" : isBlockedBySingleOcc ? "text-amber-600 font-bold" : "text-muted-foreground"}`}
                     >
                       {r.currentOccupancy}/{r.capacity}
                     </span>

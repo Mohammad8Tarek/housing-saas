@@ -28,11 +28,11 @@ export function renderContactsTab(s: PropertiesState) {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {/* HR Manager */}
           <div className="p-3.5 rounded-xl border bg-card/60 space-y-2.5 shadow-2xs">
-            <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-primary/10 text-primary inline-block">
+            <span className="text-xs font-bold uppercase px-2 py-0.5 rounded bg-primary/10 text-primary inline-block">
               {ar ? "مدير الموارد البشرية" : "HR Manager"}
             </span>
             <div className="space-y-1">
-              <Label className="text-[11px] font-semibold">
+              <Label className="text-xs font-semibold">
                 {ar ? "الاسم" : "Name"}
               </Label>
               <Input
@@ -47,7 +47,7 @@ export function renderContactsTab(s: PropertiesState) {
               />
             </div>
             <div className="space-y-1">
-              <Label className="text-[11px] font-semibold">
+              <Label className="text-xs font-semibold">
                 {ar ? "المسمى الوظيفي" : "Title"}
               </Label>
               <Input
@@ -60,7 +60,7 @@ export function renderContactsTab(s: PropertiesState) {
               />
             </div>
             <div className="space-y-1">
-              <Label className="text-[11px] font-semibold">
+              <Label className="text-xs font-semibold">
                 {ar ? "رقم الهاتف / واتساب" : "Phone / WhatsApp"}
               </Label>
               <Input
@@ -73,7 +73,7 @@ export function renderContactsTab(s: PropertiesState) {
               />
             </div>
             <div className="space-y-1">
-              <Label className="text-[11px] font-semibold">
+              <Label className="text-xs font-semibold">
                 {ar ? "البريد الإلكتروني" : "Email"}
               </Label>
               <Input
@@ -89,11 +89,11 @@ export function renderContactsTab(s: PropertiesState) {
 
           {/* Assistant HR Manager */}
           <div className="p-3.5 rounded-xl border bg-card/60 space-y-2.5 shadow-2xs">
-            <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-primary/10 text-primary inline-block">
+            <span className="text-xs font-bold uppercase px-2 py-0.5 rounded bg-primary/10 text-primary inline-block">
               {ar ? "مساعد مدير الموارد البشرية" : "Assistant HR Manager"}
             </span>
             <div className="space-y-1">
-              <Label className="text-[11px] font-semibold">
+              <Label className="text-xs font-semibold">
                 {ar ? "الاسم" : "Name"}
               </Label>
               <Input
@@ -110,7 +110,7 @@ export function renderContactsTab(s: PropertiesState) {
               />
             </div>
             <div className="space-y-1">
-              <Label className="text-[11px] font-semibold">
+              <Label className="text-xs font-semibold">
                 {ar ? "المسمى الوظيفي" : "Title"}
               </Label>
               <Input
@@ -123,7 +123,7 @@ export function renderContactsTab(s: PropertiesState) {
               />
             </div>
             <div className="space-y-1">
-              <Label className="text-[11px] font-semibold">
+              <Label className="text-xs font-semibold">
                 {ar ? "رقم الهاتف / واتساب" : "Phone / WhatsApp"}
               </Label>
               <Input
@@ -136,7 +136,7 @@ export function renderContactsTab(s: PropertiesState) {
               />
             </div>
             <div className="space-y-1">
-              <Label className="text-[11px] font-semibold">
+              <Label className="text-xs font-semibold">
                 {ar ? "البريد الإلكتروني" : "Email"}
               </Label>
               <Input
@@ -162,11 +162,11 @@ export function renderContactsTab(s: PropertiesState) {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {/* Housing Manager */}
           <div className="p-3.5 rounded-xl border bg-card/60 space-y-2.5 shadow-2xs">
-            <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-amber-500/10 text-amber-700 dark:text-amber-300 inline-block">
+            <span className="text-xs font-bold uppercase px-2 py-0.5 rounded bg-amber-500/10 text-amber-700 dark:text-amber-300 inline-block">
               {ar ? "مدير السكن" : "Housing Manager"}
             </span>
             <div className="space-y-1">
-              <Label className="text-[11px] font-semibold">
+              <Label className="text-xs font-semibold">
                 {ar ? "الاسم" : "Name"}
               </Label>
               <Input
@@ -182,7 +182,7 @@ export function renderContactsTab(s: PropertiesState) {
               />
             </div>
             <div className="space-y-1">
-              <Label className="text-[11px] font-semibold">
+              <Label className="text-xs font-semibold">
                 {ar ? "المسمى الوظيفي" : "Title"}
               </Label>
               <Input
@@ -198,7 +198,7 @@ export function renderContactsTab(s: PropertiesState) {
               />
             </div>
             <div className="space-y-1">
-              <Label className="text-[11px] font-semibold">
+              <Label className="text-xs font-semibold">
                 {ar ? "رقم الهاتف / واتساب" : "Phone / WhatsApp"}
               </Label>
               <Input
@@ -214,7 +214,7 @@ export function renderContactsTab(s: PropertiesState) {
               />
             </div>
             <div className="space-y-1">
-              <Label className="text-[11px] font-semibold">
+              <Label className="text-xs font-semibold">
                 {ar ? "البريد الإلكتروني" : "Email"}
               </Label>
               <Input
@@ -233,11 +233,11 @@ export function renderContactsTab(s: PropertiesState) {
 
           {/* Assistant Housing Manager */}
           <div className="p-3.5 rounded-xl border bg-card/60 space-y-2.5 shadow-2xs">
-            <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-amber-500/10 text-amber-700 dark:text-amber-300 inline-block">
+            <span className="text-xs font-bold uppercase px-2 py-0.5 rounded bg-amber-500/10 text-amber-700 dark:text-amber-300 inline-block">
               {ar ? "مساعد مدير السكن" : "Assistant Housing Manager"}
             </span>
             <div className="space-y-1">
-              <Label className="text-[11px] font-semibold">
+              <Label className="text-xs font-semibold">
                 {ar ? "الاسم" : "Name"}
               </Label>
               <Input
@@ -255,7 +255,7 @@ export function renderContactsTab(s: PropertiesState) {
               />
             </div>
             <div className="space-y-1">
-              <Label className="text-[11px] font-semibold">
+              <Label className="text-xs font-semibold">
                 {ar ? "المسمى الوظيفي" : "Title"}
               </Label>
               <Input
@@ -271,7 +271,7 @@ export function renderContactsTab(s: PropertiesState) {
               />
             </div>
             <div className="space-y-1">
-              <Label className="text-[11px] font-semibold">
+              <Label className="text-xs font-semibold">
                 {ar ? "رقم الهاتف / واتساب" : "Phone / WhatsApp"}
               </Label>
               <Input
@@ -287,7 +287,7 @@ export function renderContactsTab(s: PropertiesState) {
               />
             </div>
             <div className="space-y-1">
-              <Label className="text-[11px] font-semibold">
+              <Label className="text-xs font-semibold">
                 {ar ? "البريد الإلكتروني" : "Email"}
               </Label>
               <Input

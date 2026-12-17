@@ -576,7 +576,7 @@ export function ProfileDialog({
                   ) : (
                     <div className="flex flex-col items-center gap-1 text-muted-foreground">
                       <Camera className="w-6 h-6 text-primary/70" />
-                      <span className="text-[11px] text-center leading-tight font-medium">
+                      <span className="text-xs text-center leading-tight font-medium">
                         {ar ? "إضافة\nصورة" : "Add\nPhoto"}
                       </span>
                     </div>
@@ -763,7 +763,7 @@ export function ProfileDialog({
                       {errors.profileId}
                     </p>
                   ) : (
-                    <p className="text-[10px] text-muted-foreground mt-1">
+                    <p className="text-xs text-muted-foreground mt-1">
                       {ar
                         ? "اكتب الرقم الوظيفي واضغط (Enter) أو زر (جلب من الـ HR) للتعبئة التلقائية للبيانات"
                         : "Type clock number & click fetch to auto-fill form"}
@@ -839,7 +839,7 @@ export function ProfileDialog({
                         ? "إدخال الاسم الرباعي كاملاً بالعربية (ترجمة وتوزيع فوري للإنجليزية)"
                         : "Full Arabic Name (Instant Auto-Translate to English)"}
                     </Label>
-                    <span className="text-[10px] text-muted-foreground">
+                    <span className="text-xs text-muted-foreground">
                       {ar
                         ? "اكتب أو الصق الاسم كاملاً وسيتم توزيعه وترجمته تلقائياً"
                         : "Type or paste full Arabic name to auto-fill both languages"}
@@ -860,7 +860,7 @@ export function ProfileDialog({
 
                 {/* English Names */}
                 <div>
-                  <div className="text-[11px] font-semibold text-muted-foreground mb-1.5 flex items-center gap-1">
+                  <div className="text-xs font-semibold text-muted-foreground mb-1.5 flex items-center gap-1">
                     <span className="w-1.5 h-1.5 rounded-full bg-blue-500 inline-block" />
                     {ar
                       ? "الاسم باللغة الإنجليزية (English Name)"
@@ -930,7 +930,7 @@ export function ProfileDialog({
 
                 {/* Arabic Names */}
                 <div>
-                  <div className="text-[11px] font-semibold text-muted-foreground mb-1.5 flex items-center gap-1">
+                  <div className="text-xs font-semibold text-muted-foreground mb-1.5 flex items-center gap-1">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block" />
                     {ar
                       ? "الاسم باللغة العربية (Arabic Name)"
@@ -1194,7 +1194,7 @@ export function ProfileDialog({
                               <button
                                 type="button"
                                 onClick={() => setIsManualDept(!isManualDept)}
-                                className="text-[11px] text-primary hover:underline font-medium"
+                                className="text-xs text-primary hover:underline font-medium"
                               >
                                 {isManualDept
                                   ? ar
@@ -1306,7 +1306,7 @@ export function ProfileDialog({
                                 className={`w-3.5 h-3.5 text-amber-500 absolute top-1/2 -translate-y-1/2 pointer-events-none ${ar ? "left-2.5" : "right-2.5"}`}
                               />
                             </div>
-                            <p className="text-[10px] text-muted-foreground flex items-center gap-1 font-medium">
+                            <p className="text-xs text-muted-foreground flex items-center gap-1 font-medium">
                               <Lock className="w-3 h-3 text-amber-500 shrink-0" />
                               {ar
                                 ? "يُسحب تلقائياً (غير قابل للتعديل)"
@@ -1332,7 +1332,7 @@ export function ProfileDialog({
                               onClick={() =>
                                 setIsManualJobTitle(!isManualJobTitle)
                               }
-                              className="text-[11px] text-primary hover:underline font-medium"
+                              className="text-xs text-primary hover:underline font-medium"
                             >
                               {isManualJobTitle
                                 ? ar
@@ -1527,7 +1527,7 @@ export function ProfileDialog({
                         }
                       >
                         <span
-                          className="text-[11px] font-medium truncate block"
+                          className="text-xs font-medium truncate block"
                           title={doc.fileName}
                         >
                           {doc.fileName}

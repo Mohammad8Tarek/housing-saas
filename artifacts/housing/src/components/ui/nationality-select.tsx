@@ -207,7 +207,7 @@ export function NationalitySelect({
           {/* Custom DB items if present */}
           {customDbItems.length > 0 && (
             <div className="py-1">
-              <div className="px-2 py-1 text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
+              <div className="px-2 py-1 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                 {isAr ? "جنسيات مخصصة" : "Custom Nationalities"}
               </div>
               {customDbItems.map((n: any) => {
@@ -238,7 +238,7 @@ export function NationalitySelect({
           {/* Popular / Regional Countries (when not searching) */}
           {filteredPopular.length > 0 && (
             <div className="py-1">
-              <div className="px-2 py-1 text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
+              <div className="px-2 py-1 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                 {isAr ? "الأكثر استخداماً" : "Frequently Used"}
               </div>
               {filteredPopular.map((c) => {
@@ -271,7 +271,7 @@ export function NationalitySelect({
           {/* All Countries */}
           <div className="py-1">
             {!cleanSearch && (
-              <div className="px-2 py-1 text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">
+              <div className="px-2 py-1 text-xs font-semibold text-muted-foreground uppercase tracking-wider">
                 {isAr ? "جميع الدول والجنسيات" : "All Countries"}
               </div>
             )}

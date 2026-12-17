@@ -199,7 +199,7 @@ export function AccessReviewTab({ ar }: { ar: boolean }) {
   return (
     <div className="space-y-4">
       <div className="rounded-xl border bg-muted/30 p-4 text-sm text-muted-foreground flex gap-3">
-        <ShieldCheck className="w-5 h-5 text-[#C9A24D] shrink-0 mt-0.5" />
+        <ShieldCheck className="w-5 h-5 text-gold shrink-0 mt-0.5" />
         <p>
           {ar
             ? "الصلاحيات هنا هي اللي السيرفر بيطبّقها فعلاً على كل مستخدم. اختار صلاحية عشان تعرف مين يقدر يعملها، أو افتح أي مستخدم عشان تشوف صلاحياته في كل قسم."
@@ -401,7 +401,7 @@ export function AccessReviewTab({ ar }: { ar: boolean }) {
                             {!u.active && (
                               <Badge
                                 variant="outline"
-                                className="text-[10px] px-1.5 py-0 text-muted-foreground"
+                                className="text-xs px-1.5 py-0 text-muted-foreground"
                               >
                                 {ar ? "غير نشط" : "Inactive"}
                               </Badge>
@@ -422,7 +422,7 @@ export function AccessReviewTab({ ar }: { ar: boolean }) {
                     </td>
                     <td className="hidden md:table-cell px-4 py-3 align-top overflow-hidden">
                       {u.isRoot ? (
-                        <Badge className="bg-[#0F2A44] text-white">
+                        <Badge className="bg-sidebar text-white">
                           {ar ? "مدير النظام" : "System admin"}
                         </Badge>
                       ) : (
@@ -431,7 +431,7 @@ export function AccessReviewTab({ ar }: { ar: boolean }) {
                             <Badge
                               key={r}
                               variant="secondary"
-                              className="text-[11px] truncate max-w-full"
+                              className="text-xs truncate max-w-full"
                             >
                               {r}
                             </Badge>
@@ -476,7 +476,7 @@ export function AccessReviewTab({ ar }: { ar: boolean }) {
                           <Badge
                             key={x.m}
                             variant="outline"
-                            className={`text-[11px] font-normal ${x.n === x.of ? "border-emerald-500/40 text-emerald-700 dark:text-emerald-400" : "border-amber-500/40 text-amber-700 dark:text-amber-400"}`}
+                            className={`text-xs font-normal ${x.n === x.of ? "border-emerald-500/40 text-emerald-700 dark:text-emerald-400" : "border-amber-500/40 text-amber-700 dark:text-amber-400"}`}
                           >
                             {label.module(x.m)} {x.n}/{x.of}
                           </Badge>
@@ -484,7 +484,7 @@ export function AccessReviewTab({ ar }: { ar: boolean }) {
                         {modules.length > 5 && (
                           <Badge
                             variant="secondary"
-                            className="text-[11px] font-normal"
+                            className="text-xs font-normal"
                           >
                             +{modules.length - 5}
                           </Badge>
@@ -512,7 +512,7 @@ export function AccessReviewTab({ ar }: { ar: boolean }) {
                                   <span className="font-semibold text-xs truncate">
                                     {label.module(m)}
                                   </span>
-                                  <span className="text-[11px] text-muted-foreground tabular-nums">
+                                  <span className="text-xs text-muted-foreground tabular-nums">
                                     {has.length}/{perms.length}
                                   </span>
                                 </div>
@@ -520,7 +520,7 @@ export function AccessReviewTab({ ar }: { ar: boolean }) {
                                   {perms.map((p) => (
                                     <span
                                       key={p}
-                                      className={`text-[11px] rounded px-1.5 py-0.5 ${held.has(p) ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400" : "bg-muted text-muted-foreground line-through"} ${p === permission ? "ring-1 ring-amber-500" : ""}`}
+                                      className={`text-xs rounded px-1.5 py-0.5 ${held.has(p) ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400" : "bg-muted text-muted-foreground line-through"} ${p === permission ? "ring-1 ring-amber-500" : ""}`}
                                     >
                                       {label.action(actionOf(p))}
                                     </span>

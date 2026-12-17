@@ -148,12 +148,12 @@ export function CrossPropertyConfirmDialog({
                     </div>
                     <Badge
                       variant="outline"
-                      className="text-[10px] font-medium bg-muted/60 text-muted-foreground"
+                      className="text-xs font-medium bg-muted/60 text-muted-foreground"
                     >
                       {ar ? "الموصى به" : "Recommended"}
                     </Badge>
                   </div>
-                  <p className="text-[11px] text-muted-foreground mt-1.5 ms-6 leading-relaxed">
+                  <p className="text-xs text-muted-foreground mt-1.5 ms-6 leading-relaxed">
                     {ar
                       ? "يتم نقل الساكن لهذا الفندق وأرشفة ملفه القديم لعدم تكرار اسمه في القوائم النشطة، مع بقاء كل سجلات الإقامة وسجل الغرف القديمة 100% دون مساس."
                       : "Permanently move resident, archiving old profile while fully preserving past room stay logs."}
@@ -193,12 +193,12 @@ export function CrossPropertyConfirmDialog({
                     </div>
                     <Badge
                       variant="outline"
-                      className="text-[10px] font-medium bg-muted/60 text-muted-foreground"
+                      className="text-xs font-medium bg-muted/60 text-muted-foreground"
                     >
                       {ar ? "انتداب / فرعين" : "Secondment / Dual"}
                     </Badge>
                   </div>
-                  <p className="text-[11px] text-muted-foreground mt-1.5 ms-6 leading-relaxed">
+                  <p className="text-xs text-muted-foreground mt-1.5 ms-6 leading-relaxed">
                     {ar
                       ? "تسكين الساكن هنا مع إبقاء ملفه الشخصي متاحاً ونشطاً في الفندق القديم أيضاً (مناسب للانتداب أو العمل المشترك بالفرعين)."
                       : "Assign resident here while keeping profile active in the source property (for Task Force / dual work)."}

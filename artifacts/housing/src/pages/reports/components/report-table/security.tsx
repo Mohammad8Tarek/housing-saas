@@ -40,14 +40,14 @@ export function GateLogsCells(c: ReportRowCtx) {
       </TableCell>
       <TableCell>
         <div className="font-semibold text-foreground">{row.profileName}</div>
-        <div className="text-[11px] text-muted-foreground font-mono">
+        <div className="text-xs text-muted-foreground font-mono">
           {row.profileCode}
         </div>
       </TableCell>
       <TableCell className="text-xs">{row.department}</TableCell>
       <TableCell>
         <span className="font-semibold text-xs">{row.roomNumber}</span>
-        <span className="text-[11px] text-muted-foreground ms-1">
+        <span className="text-xs text-muted-foreground ms-1">
           ({row.buildingName})
         </span>
       </TableCell>
@@ -342,7 +342,7 @@ export function PoliceReportCells(c: ReportRowCtx) {
           {row.bedNumber !== "—" ? (
             <Badge
               variant="secondary"
-              className="text-[11px] h-5 px-1.5 font-medium"
+              className="text-xs h-5 px-1.5 font-medium"
             >
               {ar ? `سرير ${row.bedNumber}` : `Bed ${row.bedNumber}`}
             </Badge>

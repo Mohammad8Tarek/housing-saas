@@ -702,31 +702,31 @@ export function HousingMapReportTab({
     switch (statusCategory) {
       case "available":
         return (
-          <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 text-[10px] font-bold">
+          <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 text-xs font-bold">
             {ar ? "شاغرة بالكامل" : "Vacant"}
           </Badge>
         );
       case "partial":
         return (
-          <Badge className="bg-blue-500/15 text-blue-700 dark:text-blue-400 border border-blue-500/30 text-[10px] font-bold">
+          <Badge className="bg-blue-500/15 text-blue-700 dark:text-blue-400 border border-blue-500/30 text-xs font-bold">
             {ar ? "إشغال جزئي" : "Partially Occupied"}
           </Badge>
         );
       case "occupied":
         return (
-          <Badge className="bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30 text-[10px] font-bold">
+          <Badge className="bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30 text-xs font-bold">
             {ar ? "مشغولة بالكامل" : "Fully Occupied"}
           </Badge>
         );
       case "maintenance":
         return (
-          <Badge className="bg-rose-500/15 text-rose-700 dark:text-rose-400 border border-rose-500/30 text-[10px] font-bold">
+          <Badge className="bg-rose-500/15 text-rose-700 dark:text-rose-400 border border-rose-500/30 text-xs font-bold">
             {ar ? "صيانة / خارج الخدمة" : "Out of Service"}
           </Badge>
         );
       default:
         return (
-          <Badge variant="outline" className="text-[10px]">
+          <Badge variant="outline" className="text-xs">
             {statusCategory}
           </Badge>
         );
@@ -739,7 +739,7 @@ export function HousingMapReportTab({
         return (
           <Badge
             variant="outline"
-            className="text-[9px] bg-emerald-500/10 text-emerald-600 border-emerald-500/30"
+            className="text-xs bg-emerald-500/10 text-emerald-600 border-emerald-500/30"
           >
             {ar ? "نظيفة" : "Clean"}
           </Badge>
@@ -748,7 +748,7 @@ export function HousingMapReportTab({
         return (
           <Badge
             variant="outline"
-            className="text-[9px] bg-red-500/10 text-red-600 border-red-500/30"
+            className="text-xs bg-red-500/10 text-red-600 border-red-500/30"
           >
             {ar ? "متسخة" : "Dirty"}
           </Badge>
@@ -757,7 +757,7 @@ export function HousingMapReportTab({
         return (
           <Badge
             variant="outline"
-            className="text-[9px] bg-sky-500/10 text-sky-600 border-sky-500/30"
+            className="text-xs bg-sky-500/10 text-sky-600 border-sky-500/30"
           >
             {ar ? "مفتشة" : "Inspected"}
           </Badge>
@@ -890,7 +890,7 @@ export function HousingMapReportTab({
             <Building2 className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">
+            <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground block">
               {ar ? "المباني" : "BUILDINGS"}
             </span>
             <span className="text-xl font-black text-foreground font-mono leading-tight">
@@ -905,7 +905,7 @@ export function HousingMapReportTab({
             <Layers className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">
+            <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground block">
               {ar ? "الأدوار" : "FLOORS"}
             </span>
             <span className="text-xl font-black text-foreground font-mono leading-tight">
@@ -920,7 +920,7 @@ export function HousingMapReportTab({
             <Home className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">
+            <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground block">
               {ar ? "إجمالي الغرف" : "TOTAL ROOMS"}
             </span>
             <div className="flex items-baseline gap-1.5 leading-tight">
@@ -940,7 +940,7 @@ export function HousingMapReportTab({
             <BedDouble className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">
+            <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground block">
               {ar ? "سعة الأسرة" : "BED CAPACITY"}
             </span>
             <span className="text-xl font-black text-foreground font-mono leading-tight">
@@ -955,7 +955,7 @@ export function HousingMapReportTab({
             <Users className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">
+            <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground block">
               {ar ? "الأسرة المشغولة" : "OCCUPIED BEDS"}
             </span>
             <div className="flex items-baseline gap-1.5 leading-tight">
@@ -975,7 +975,7 @@ export function HousingMapReportTab({
             <DoorOpen className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">
+            <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground block">
               {ar ? "الأسرة الشاغرة" : "VACANT BEDS"}
             </span>
             <span className="text-xl font-black text-teal-600 dark:text-teal-400 font-mono leading-tight">
@@ -1141,7 +1141,7 @@ export function HousingMapReportTab({
                 ) : (
                   <ArrowDown className="w-3.5 h-3.5 text-primary" />
                 )}
-                <span className="text-[10px] font-mono ms-1">
+                <span className="text-xs font-mono ms-1">
                   {sortDir === "asc"
                     ? ar
                       ? "تصاعدي"
@@ -1198,10 +1198,7 @@ export function HousingMapReportTab({
                         <h3 className="font-bold text-base text-foreground">
                           {building.name}
                         </h3>
-                        <Badge
-                          variant="outline"
-                          className="text-[11px] font-mono"
-                        >
+                        <Badge variant="outline" className="text-xs font-mono">
                           {building.code}
                         </Badge>
                       </div>
@@ -1254,7 +1251,7 @@ export function HousingMapReportTab({
                               </span>
                               <Badge
                                 variant="secondary"
-                                className="text-[10px] h-4 px-1.5 font-mono"
+                                className="text-xs h-4 px-1.5 font-mono"
                               >
                                 {floor.rooms?.length || 0}{" "}
                                 {ar ? "غرفة" : "rooms"}
@@ -1291,7 +1288,7 @@ export function HousingMapReportTab({
                                           <span className="text-xs font-bold text-foreground block leading-none">
                                             {room.roomNumber}
                                           </span>
-                                          <span className="text-[10px] text-muted-foreground">
+                                          <span className="text-xs text-muted-foreground">
                                             {room.roomType ||
                                               (ar ? "عادية" : "Standard")}
                                           </span>
@@ -1306,7 +1303,7 @@ export function HousingMapReportTab({
                                     </div>
 
                                     {/* Bed Capacity Indicator */}
-                                    <div className="flex items-center justify-between text-[11px] font-mono text-muted-foreground border-t border-border/40 pt-1.5">
+                                    <div className="flex items-center justify-between text-xs font-mono text-muted-foreground border-t border-border/40 pt-1.5">
                                       <span>
                                         {ar ? "سعة الأسرة:" : "Beds:"}
                                       </span>
@@ -1333,19 +1330,19 @@ export function HousingMapReportTab({
                                               key={slotIdx}
                                               className="flex items-center gap-2 p-1.5 rounded-lg bg-emerald-50/60 dark:bg-emerald-950/20 border border-emerald-200/50 dark:border-emerald-800/40 text-xs"
                                             >
-                                              <div className="w-5 h-5 rounded-full bg-emerald-500/15 text-emerald-600 flex items-center justify-center text-[10px] font-bold shrink-0">
+                                              <div className="w-5 h-5 rounded-full bg-emerald-500/15 text-emerald-600 flex items-center justify-center text-xs font-bold shrink-0">
                                                 <Bed className="w-3 h-3" />
                                               </div>
                                               <div className="min-w-0 flex-1">
                                                 <div className="flex items-center justify-between gap-1">
-                                                  <span className="font-bold text-foreground truncate text-[11px]">
+                                                  <span className="font-bold text-foreground truncate text-xs">
                                                     {info.name}
                                                   </span>
-                                                  <span className="text-[10px] font-mono text-muted-foreground font-semibold shrink-0">
+                                                  <span className="text-xs font-mono text-muted-foreground font-semibold shrink-0">
                                                     #{info.bedNum}
                                                   </span>
                                                 </div>
-                                                <p className="text-[10px] text-muted-foreground truncate">
+                                                <p className="text-xs text-muted-foreground truncate">
                                                   {info.code !== "-" && (
                                                     <span className="font-mono me-1">
                                                       [{info.code}]
@@ -1366,10 +1363,10 @@ export function HousingMapReportTab({
                                             key={slotIdx}
                                             className="flex items-center gap-2 p-1.5 rounded-lg bg-background border border-dashed border-border/60 text-xs text-muted-foreground/60"
                                           >
-                                            <div className="w-5 h-5 rounded-full bg-muted flex items-center justify-center text-[10px] shrink-0">
+                                            <div className="w-5 h-5 rounded-full bg-muted flex items-center justify-center text-xs shrink-0">
                                               <DoorOpen className="w-3 h-3 opacity-40" />
                                             </div>
-                                            <span className="text-[11px] font-medium">
+                                            <span className="text-xs font-medium">
                                               {ar
                                                 ? `سرير ${slotIdx + 1}: شاغر`
                                                 : `Bed ${slotIdx + 1}: Vacant`}
@@ -1552,19 +1549,19 @@ export function HousingMapReportTab({
                                   {info.name}
                                 </span>
                                 {info.code !== "-" && (
-                                  <span className="text-[10px] font-mono text-muted-foreground bg-muted/60 px-1 rounded">
+                                  <span className="text-xs font-mono text-muted-foreground bg-muted/60 px-1 rounded">
                                     [{info.code}]
                                   </span>
                                 )}
                                 {info.dept !== "-" && (
                                   <Badge
                                     variant="outline"
-                                    className="text-[9px] py-0 px-1 bg-slate-50 dark:bg-slate-900"
+                                    className="text-xs py-0 px-1 bg-slate-50 dark:bg-slate-900"
                                   >
                                     {info.dept}
                                   </Badge>
                                 )}
-                                <span className="text-[10px] text-emerald-700 dark:text-emerald-400 font-mono font-bold">
+                                <span className="text-xs text-emerald-700 dark:text-emerald-400 font-mono font-bold">
                                   (سرير {info.bedNum})
                                 </span>
                               </div>

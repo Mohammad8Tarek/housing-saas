@@ -364,7 +364,7 @@ export default function RoomServiceLandingPage() {
                   ? "بيد أوبس · إدارة الإقامة"
                   : "BedOps Accommodation Management"}
               </h1>
-              <p className="text-[10px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 {ar
                   ? "منظومة الخدمة الذاتية الفورية للغرف"
                   : "Instant Room Service Portal"}
@@ -465,7 +465,7 @@ export default function RoomServiceLandingPage() {
                 <span className="text-muted-foreground">
                   {ar ? "الحالة الحالية:" : "Current Status:"}
                 </span>
-                <Badge variant="secondary" className="text-[10px]">
+                <Badge variant="secondary" className="text-xs">
                   {ar ? "قيد المتابعة والتنفيذ" : "Open / In Progress"}
                 </Badge>
               </div>
@@ -485,10 +485,10 @@ export default function RoomServiceLandingPage() {
         {!loading && !error && !submittedTicket && room && property && (
           <div className="w-full max-w-lg space-y-4">
             {/* Room Banner Card */}
-            <div className="bg-gradient-to-br from-[#0F2A44] to-[#1e3a5f] text-white rounded-2xl p-4 shadow-md border border-[#C9A24D]/30">
+            <div className="bg-gradient-to-br from-sidebar to-[#1e3a5f] text-white rounded-2xl p-4 shadow-md border border-gold/30">
               <div className="flex items-center justify-between">
                 <div className="space-y-1">
-                  <span className="text-[10px] uppercase font-bold text-[#C9A24D] tracking-wider">
+                  <span className="text-xs uppercase font-bold text-gold tracking-wider">
                     {property.displayName || property.name}
                   </span>
                   <div className="flex items-baseline gap-2">
@@ -502,10 +502,10 @@ export default function RoomServiceLandingPage() {
                 </div>
 
                 <div className="text-end space-y-1">
-                  <Badge className="bg-[#C9A24D] text-[#0F2A44] hover:bg-[#C9A24D] font-bold text-[11px] shadow-sm">
+                  <Badge className="bg-gold text-sidebar-primary-foreground hover:bg-gold font-bold text-xs shadow-sm">
                     {room.buildingName}
                   </Badge>
-                  <p className="text-[11px] opacity-85">
+                  <p className="text-xs opacity-85">
                     {ar
                       ? `الدور ${room.floorNumber}`
                       : `Floor ${room.floorNumber}`}
@@ -571,7 +571,7 @@ export default function RoomServiceLandingPage() {
                               >
                                 <Icon className="w-3.5 h-3.5" />
                               </div>
-                              <span className="text-[11px] leading-tight">
+                              <span className="text-xs leading-tight">
                                 {ar ? t.labelAr : t.labelEn}
                               </span>
                             </button>
@@ -586,7 +586,7 @@ export default function RoomServiceLandingPage() {
                         <span className="text-xs font-bold block">
                           {ar ? "درجة استعجال العطل:" : "Urgency Level:"}
                         </span>
-                        <span className="text-[10px] text-muted-foreground">
+                        <span className="text-xs text-muted-foreground">
                           {priority === "urgent"
                             ? ar
                               ? "عطل طارئ يعطل استخدام الغرفة (مثل تسريب أو انقطاع كهرباء)"
@@ -605,7 +605,7 @@ export default function RoomServiceLandingPage() {
                             priority === "medium" ? "default" : "outline"
                           }
                           onClick={() => setPriority("medium")}
-                          className="h-7 text-[11px] px-2.5 font-semibold"
+                          className="h-7 text-xs px-2.5 font-semibold"
                         >
                           {ar ? "عادي" : "Normal"}
                         </Button>
@@ -616,7 +616,7 @@ export default function RoomServiceLandingPage() {
                             priority === "urgent" ? "destructive" : "outline"
                           }
                           onClick={() => setPriority("urgent")}
-                          className="h-7 text-[11px] px-2.5 font-semibold"
+                          className="h-7 text-xs px-2.5 font-semibold"
                         >
                           {ar ? "طارئ" : "Urgent"}
                         </Button>
@@ -701,7 +701,7 @@ export default function RoomServiceLandingPage() {
                               >
                                 <Icon className="w-3.5 h-3.5" />
                               </div>
-                              <span className="text-[11px] leading-tight">
+                              <span className="text-xs leading-tight">
                                 {ar ? t.labelAr : t.labelEn}
                               </span>
                             </button>
@@ -760,7 +760,7 @@ export default function RoomServiceLandingPage() {
                   {/* Contact Information */}
                   <div className="grid grid-cols-2 gap-2 pt-1 border-t">
                     <div className="space-y-1">
-                      <label className="text-[11px] font-semibold flex items-center gap-1">
+                      <label className="text-xs font-semibold flex items-center gap-1">
                         <User className="w-3 h-3 text-muted-foreground" />
                         {ar ? "اسمك (مقدم الطلب):" : "Your Name:"}
                       </label>
@@ -773,7 +773,7 @@ export default function RoomServiceLandingPage() {
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-[11px] font-semibold flex items-center gap-1">
+                      <label className="text-xs font-semibold flex items-center gap-1">
                         <Phone className="w-3 h-3 text-muted-foreground" />
                         {ar ? "رقم الهاتف / واتساب:" : "Phone / WhatsApp:"}
                       </label>
@@ -824,7 +824,7 @@ export default function RoomServiceLandingPage() {
               </Tabs>
             </div>
 
-            <p className="text-center text-[11px] text-muted-foreground">
+            <p className="text-center text-xs text-muted-foreground">
               {ar
                 ? "سيتم استلام طلبك ومتابعته مباشرة من قبل إدارة السكن والفريق المختص"
                 : "Your request is directly routed to housing administration and technicians"}

@@ -83,7 +83,7 @@ export function renderFamilyVisitsTab(s: PoliciesSectionState) {
                   <FormControl>
                     <Input type="number" min={1} max={60} {...field} />
                   </FormControl>
-                  <FormDescription className="text-[11px]">
+                  <FormDescription className="text-xs">
                     {ar ? "افتراضياً 7 ليالٍ" : "Default 7 nights"}
                   </FormDescription>
                 </FormItem>
@@ -101,7 +101,7 @@ export function renderFamilyVisitsTab(s: PoliciesSectionState) {
                   <FormControl>
                     <Input type="number" min={1} max={20} {...field} />
                   </FormControl>
-                  <FormDescription className="text-[11px]">
+                  <FormDescription className="text-xs">
                     {ar ? "افتراضياً زيارتان سنوياً" : "Default 2 visits/year"}
                   </FormDescription>
                 </FormItem>
@@ -119,7 +119,7 @@ export function renderFamilyVisitsTab(s: PoliciesSectionState) {
                   <FormControl>
                     <Input type="number" min={0} max={60} {...field} />
                   </FormControl>
-                  <FormDescription className="text-[11px]">
+                  <FormDescription className="text-xs">
                     {ar
                       ? "أشهر خدمة قبل الاستحقاق"
                       : "Months of service required"}
@@ -139,7 +139,7 @@ export function renderFamilyVisitsTab(s: PoliciesSectionState) {
                   <FormControl>
                     <Input type="number" min={0} max={365} {...field} />
                   </FormControl>
-                  <FormDescription className="text-[11px]">
+                  <FormDescription className="text-xs">
                     {ar ? "الفاصل بين الزيارات" : "Days between visits"}
                   </FormDescription>
                 </FormItem>
@@ -158,7 +158,7 @@ export function renderFamilyVisitsTab(s: PoliciesSectionState) {
                       ? "إلزامية إدخال الرقم القومي لجميع أفراد الأسرة والمرافقين"
                       : "Require National ID for All Family Companions"}
                   </FormLabel>
-                  <FormDescription className="text-[11px]">
+                  <FormDescription className="text-xs">
                     {ar
                       ? "عدم إتمام طلب الزيارة إلا بعد تسجيل الرقم القومي (14 رقماً) وإثبات صلة القرابة لكل فرد"
                       : "Mandates 14-digit National ID and relationship documentation for each companion"}
@@ -287,7 +287,7 @@ export function renderFamilyVisitsTab(s: PoliciesSectionState) {
                     <TableCell>
                       <Badge
                         variant="secondary"
-                        className="font-mono text-[11px] bg-muted"
+                        className="font-mono text-xs bg-muted"
                       >
                         {step.roleRequired}
                       </Badge>

@@ -319,7 +319,7 @@ export function JobTitlesImportDialog({
                 </span>
                 <Badge
                   variant="outline"
-                  className="text-[10px] bg-primary/10 text-primary border-primary/20"
+                  className="text-xs bg-primary/10 text-primary border-primary/20"
                 >
                   {ar ? "ثنائي اللغة بدون تكرار" : "Bilingual Import"}
                 </Badge>
@@ -422,7 +422,7 @@ export function JobTitlesImportDialog({
                     <PlusCircle className="w-4 h-4 text-emerald-600" />
                     <span>{ar ? "إنشاء جديد (Create)" : "Create New"}</span>
                   </div>
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     {ar
                       ? "أي قسم أو مسمى وظيفي غير مسجل مسبقاً يتم إنشاؤه تلقائياً."
                       : "Any department or job title not yet in the system will be created."}
@@ -436,7 +436,7 @@ export function JobTitlesImportDialog({
                       {ar ? "تحديث تلقائي (Update Level)" : "Update Level"}
                     </span>
                   </div>
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     {ar
                       ? "إذا كان المسمى موجوداً في النظام وتم تغيير درجته (Level) في الملف، يتم تحديثها فوراً دون تكرار."
                       : "Existing titles with new or modified levels will be safely updated in place."}
@@ -450,7 +450,7 @@ export function JobTitlesImportDialog({
                       {ar ? "حظر التكرار (Zero Duplicates)" : "Zero Duplicates"}
                     </span>
                   </div>
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     {ar
                       ? "أي سجل متطابق بالكامل يتم تخطيه تلقائياً ولن ينزل مجدداً أبداً."
                       : "Any identical record will be automatically skipped and never re-added."}
@@ -467,7 +467,7 @@ export function JobTitlesImportDialog({
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <div className="p-3.5 rounded-xl border bg-emerald-500/10 border-emerald-500/20 shadow-2xs">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] text-emerald-800 dark:text-emerald-300 font-bold">
+                    <span className="text-xs text-emerald-800 dark:text-emerald-300 font-bold">
                       {ar ? "إنشاء جديد" : "To Create"}
                     </span>
                     <PlusCircle className="w-3.5 h-3.5 text-emerald-600" />
@@ -475,7 +475,7 @@ export function JobTitlesImportDialog({
                   <p className="text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-1">
                     {parseResult.createCount}
                   </p>
-                  <span className="text-[10px] text-muted-foreground">
+                  <span className="text-xs text-muted-foreground">
                     {parseResult.newDepartmentsCount > 0
                       ? ar
                         ? `يتضمن ${parseResult.newDepartmentsCount} قسم جديد`
@@ -488,7 +488,7 @@ export function JobTitlesImportDialog({
 
                 <div className="p-3.5 rounded-xl border bg-blue-500/10 border-blue-500/20 shadow-2xs">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] text-blue-800 dark:text-blue-300 font-bold">
+                    <span className="text-xs text-blue-800 dark:text-blue-300 font-bold">
                       {ar ? "تحديث الدرجة" : "To Update"}
                     </span>
                     <RefreshCw className="w-3.5 h-3.5 text-blue-600" />
@@ -496,7 +496,7 @@ export function JobTitlesImportDialog({
                   <p className="text-2xl font-black text-blue-600 dark:text-blue-400 mt-1">
                     {parseResult.updateCount}
                   </p>
-                  <span className="text-[10px] text-muted-foreground">
+                  <span className="text-xs text-muted-foreground">
                     {ar
                       ? "مسميات موجودة مع تعديل الـ Level"
                       : "Existing titles with new level"}
@@ -505,7 +505,7 @@ export function JobTitlesImportDialog({
 
                 <div className="p-3.5 rounded-xl border bg-muted/60 border-border/80 shadow-2xs">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] text-muted-foreground font-bold">
+                    <span className="text-xs text-muted-foreground font-bold">
                       {ar ? "مكرر (لن ينزل)" : "Duplicates (Skip)"}
                     </span>
                     <ShieldCheck className="w-3.5 h-3.5 text-muted-foreground" />
@@ -513,7 +513,7 @@ export function JobTitlesImportDialog({
                   <p className="text-2xl font-black text-muted-foreground mt-1">
                     {parseResult.duplicateCount}
                   </p>
-                  <span className="text-[10px] text-emerald-700/80 dark:text-emerald-400/80 font-semibold">
+                  <span className="text-xs text-emerald-700/80 dark:text-emerald-400/80 font-semibold">
                     {ar
                       ? "محمية وممنوعة من التكرار"
                       : "Protected from duplicate entry"}
@@ -522,7 +522,7 @@ export function JobTitlesImportDialog({
 
                 <div className="p-3.5 rounded-xl border bg-card shadow-2xs">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] text-muted-foreground font-semibold">
+                    <span className="text-xs text-muted-foreground font-semibold">
                       {ar ? "إجمالي بالملف" : "Total in File"}
                     </span>
                     <FileSpreadsheet className="w-3.5 h-3.5 text-muted-foreground" />
@@ -530,7 +530,7 @@ export function JobTitlesImportDialog({
                   <p className="text-2xl font-black text-foreground mt-1">
                     {parseResult.totalRows}
                   </p>
-                  <span className="text-[10px] text-muted-foreground">
+                  <span className="text-xs text-muted-foreground">
                     {ar
                       ? `${parseResult.departments.length} قسم مختلف`
                       : `${parseResult.departments.length} distinct depts`}
@@ -705,7 +705,7 @@ export function JobTitlesImportDialog({
                             {r.level || r.capacity ? (
                               <Badge
                                 variant="outline"
-                                className="font-mono text-[10px] bg-muted/40"
+                                className="font-mono text-xs bg-muted/40"
                               >
                                 {category === "room_type"
                                   ? `${r.capacity || r.level} ${ar ? "أفراد" : "beds"}`
@@ -717,14 +717,14 @@ export function JobTitlesImportDialog({
                           </TableCell>
                           <TableCell className="text-center">
                             {r.action === "create" && (
-                              <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20 text-[10px] gap-1 font-semibold border-0">
+                              <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20 text-xs gap-1 font-semibold border-0">
                                 <PlusCircle className="w-3 h-3 text-emerald-600" />
                                 {ar ? "إنشاء جديد" : "Create New"}
                               </Badge>
                             )}
                             {r.action === "update" && (
                               <Badge
-                                className="bg-blue-500/15 text-blue-700 dark:text-blue-300 hover:bg-blue-500/20 text-[10px] gap-1 font-semibold border-0"
+                                className="bg-blue-500/15 text-blue-700 dark:text-blue-300 hover:bg-blue-500/20 text-xs gap-1 font-semibold border-0"
                                 title={r.issues.join(", ")}
                               >
                                 <RefreshCw className="w-3 h-3 text-blue-600" />
@@ -737,7 +737,7 @@ export function JobTitlesImportDialog({
                             {r.action === "duplicate_skip" && (
                               <Badge
                                 variant="outline"
-                                className="bg-muted text-muted-foreground border-border text-[10px] gap-1 font-medium"
+                                className="bg-muted text-muted-foreground border-border text-xs gap-1 font-medium"
                                 title={r.issues.join(", ")}
                               >
                                 <ShieldCheck className="w-3 h-3 text-muted-foreground" />
@@ -747,7 +747,7 @@ export function JobTitlesImportDialog({
                             {r.action === "invalid" && (
                               <Badge
                                 variant="destructive"
-                                className="text-[10px] gap-1 font-semibold"
+                                className="text-xs gap-1 font-semibold"
                                 title={r.issues.join(", ")}
                               >
                                 <AlertCircle className="w-3 h-3" />
@@ -762,7 +762,7 @@ export function JobTitlesImportDialog({
                 </Table>
               </div>
               {filteredRows.length > 100 && (
-                <p className="text-[11px] text-muted-foreground text-center">
+                <p className="text-xs text-muted-foreground text-center">
                   {ar
                     ? `يتم عرض أول 100 صف من إجمالي ${filteredRows.length} صف للمعاينة السريعة`
                     : `Showing first 100 of ${filteredRows.length} rows`}
@@ -791,7 +791,7 @@ export function JobTitlesImportDialog({
               </div>
               <div className="max-w-md mx-auto space-y-1">
                 <Progress value={importProgress} className="h-2" />
-                <span className="text-[11px] text-muted-foreground font-mono">
+                <span className="text-xs text-muted-foreground font-mono">
                   {importProgress}%
                 </span>
               </div>
@@ -820,7 +820,7 @@ export function JobTitlesImportDialog({
               {/* Summary Cards */}
               <div className="grid grid-cols-3 gap-3 max-w-md mx-auto">
                 <div className="p-3.5 rounded-xl border bg-emerald-500/10 border-emerald-500/20">
-                  <span className="text-[11px] font-bold text-emerald-800 dark:text-emerald-300">
+                  <span className="text-xs font-bold text-emerald-800 dark:text-emerald-300">
                     {ar ? "تم إنشاؤها (جديدة)" : "Created New"}
                   </span>
                   <p className="text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-1">
@@ -829,7 +829,7 @@ export function JobTitlesImportDialog({
                 </div>
 
                 <div className="p-3.5 rounded-xl border bg-blue-500/10 border-blue-500/20">
-                  <span className="text-[11px] font-bold text-blue-800 dark:text-blue-300">
+                  <span className="text-xs font-bold text-blue-800 dark:text-blue-300">
                     {ar ? "تم تحديثها" : "Updated"}
                   </span>
                   <p className="text-2xl font-black text-blue-600 dark:text-blue-400 mt-1">
@@ -838,7 +838,7 @@ export function JobTitlesImportDialog({
                 </div>
 
                 <div className="p-3.5 rounded-xl border bg-muted/40">
-                  <span className="text-[11px] font-bold text-muted-foreground">
+                  <span className="text-xs font-bold text-muted-foreground">
                     {ar ? "مكررة (لم تنزل)" : "Skipped Duplicates"}
                   </span>
                   <p className="text-2xl font-black text-muted-foreground mt-1">

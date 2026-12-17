@@ -531,7 +531,7 @@ export function WorkersTab({
                         {w.name}
                       </h4>
                       <div className="flex items-center gap-2 mt-0.5">
-                        <span className="text-[11px] text-muted-foreground">
+                        <span className="text-xs text-muted-foreground">
                           {w.workerType === "contractor" ? (
                             <span className="text-amber-700 dark:text-amber-400 font-medium">
                               {ar ? "مقاول خارجي" : "Contractor"}
@@ -544,7 +544,7 @@ export function WorkersTab({
                           )}
                         </span>
                         {w.dailyRate && (
-                          <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-muted text-muted-foreground">
+                          <span className="text-xs font-mono px-1.5 py-0.2 rounded bg-muted text-muted-foreground">
                             {w.dailyRate} {ar ? "ج.م/يوم" : "EGP/d"}
                           </span>
                         )}
@@ -555,7 +555,7 @@ export function WorkersTab({
                   {/* Work Orders Stats Badges */}
                   <div className="grid grid-cols-2 gap-2 my-3 p-2.5 rounded-lg bg-muted/30 border text-xs">
                     <div className="flex flex-col">
-                      <span className="text-[10px] text-muted-foreground">
+                      <span className="text-xs text-muted-foreground">
                         {ar ? "مهام قيد الإصلاح" : "Active Tasks"}
                       </span>
                       <span className="font-bold text-foreground flex items-center gap-1">
@@ -564,7 +564,7 @@ export function WorkersTab({
                       </span>
                     </div>
                     <div className="flex flex-col">
-                      <span className="text-[10px] text-muted-foreground">
+                      <span className="text-xs text-muted-foreground">
                         {ar ? "إجمالي المهام المنجزة" : "Total Handled"}
                       </span>
                       <span className="font-bold text-foreground flex items-center gap-1">
@@ -576,7 +576,7 @@ export function WorkersTab({
 
                   {/* Notes Snippet */}
                   {w.notes && (
-                    <p className="text-[11px] text-muted-foreground/80 line-clamp-1 italic mb-3">
+                    <p className="text-xs text-muted-foreground/80 line-clamp-1 italic mb-3">
                       {w.notes}
                     </p>
                   )}
@@ -615,7 +615,7 @@ export function WorkersTab({
                       </Button>
                     </>
                   ) : (
-                    <span className="text-[11px] text-muted-foreground/60 w-full text-center py-1">
+                    <span className="text-xs text-muted-foreground/60 w-full text-center py-1">
                       {ar
                         ? "لا يوجد رقم هاتف مسجل"
                         : "No phone number registered"}
@@ -681,7 +681,7 @@ export function WorkersTab({
                         <span className="font-bold text-sm text-foreground">
                           {w.name}
                         </span>
-                        <span className="text-[10px] text-muted-foreground">
+                        <span className="text-xs text-muted-foreground">
                           {w.workerType === "contractor"
                             ? `${ar ? "مقاول" : "Contractor"}${w.companyName ? ` • ${w.companyName}` : ""}`
                             : ar

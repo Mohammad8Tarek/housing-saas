@@ -91,7 +91,7 @@ export function VacationOverrideDialog({
               onChange={(iso) => setExpectedCheckOut(iso)}
             />
             {vacationPromptData?.vacationEndDate && (
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 {ar
                   ? `تاريخ عودة المقيم الأصلي من الإجازة: ${vacationPromptData.vacationEndDate}`
                   : `Return date: ${vacationPromptData.vacationEndDate}`}

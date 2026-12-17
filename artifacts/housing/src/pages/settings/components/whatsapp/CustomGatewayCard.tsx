@@ -102,7 +102,7 @@ export function renderCustomGatewayCard(s: WhatsAppSettingsSectionState) {
             <span className="text-xs font-semibold text-foreground flex items-center gap-1.5">
               {ar ? "قوالب سريعة مسبقة الإعداد (Presets):" : "Quick Presets:"}
             </span>
-            <span className="text-[11px] text-muted-foreground">
+            <span className="text-xs text-muted-foreground">
               {ar
                 ? "اضغط لملء الحقول تلقائياً"
                 : "Click to auto-populate fields"}
@@ -190,7 +190,7 @@ export function renderCustomGatewayCard(s: WhatsAppSettingsSectionState) {
               className="font-mono text-sm"
               dir="ltr"
             />
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               {ar
                 ? "الرابط الكامل للإرسال من المزود. يدعم المتغيرات التلقائية {phone} و {token}"
                 : "The full send endpoint. Supports placeholders {phone} and {token}"}
@@ -218,7 +218,7 @@ export function renderCustomGatewayCard(s: WhatsAppSettingsSectionState) {
               className="font-mono text-sm"
               dir="ltr"
             />
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               {ar
                 ? "يتم تمريره تلقائياً في Authorization Header أو كباراميتر"
                 : "Automatically sent in Authorization header or body"}

@@ -265,7 +265,7 @@ export default function EndOfDayReports() {
               />
             </Field>,
             <div key="s" className="space-y-1.5 pt-1">
-              <span className="text-[11px] text-muted-foreground">
+              <span className="text-xs text-muted-foreground">
                 {ar ? "الحالة" : "Status"}
               </span>
               {STATUSES.map((s) => (
@@ -349,7 +349,7 @@ export default function EndOfDayReports() {
                         {r.generatedBy ? ` · ${r.generatedBy}` : ""}
                       </TableCell>
                       <TableCell>
-                        <Badge variant="outline" className="text-[10px]">
+                        <Badge variant="outline" className="text-xs">
                           {statusLabel(r.status)}
                         </Badge>
                       </TableCell>
@@ -450,7 +450,7 @@ export default function EndOfDayReports() {
                     className="flex justify-between border-b py-1"
                   >
                     <span>
-                      <span className="font-mono text-[10px] text-muted-foreground">
+                      <span className="font-mono text-xs text-muted-foreground">
                         #{f.id}
                       </span>{" "}
                       {f.guestName}
