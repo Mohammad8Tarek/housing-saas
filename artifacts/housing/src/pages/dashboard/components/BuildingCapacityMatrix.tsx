@@ -83,7 +83,7 @@ export function BuildingCapacityMatrix({
                       <h4 className="text-xs sm:text-sm font-bold text-foreground truncate">
                         {b.buildingName}
                       </h4>
-                      <p className="text-[11px] text-muted-foreground">
+                      <p className="text-xs text-muted-foreground">
                         {b.totalRooms} {ar ? "غرفة" : "rooms"} ·{" "}
                         {b.totalCapacity} {ar ? "سرير" : "beds"}
                       </p>
@@ -122,7 +122,7 @@ export function BuildingCapacityMatrix({
                 </div>
 
                 {/* Footer Metrics */}
-                <div className="flex items-center justify-between text-[11px] pt-1 border-t border-border/40 text-muted-foreground">
+                <div className="flex items-center justify-between text-xs pt-1 border-t border-border/40 text-muted-foreground">
                   <span className="flex items-center gap-1">
                     <BedDouble className="w-3 h-3 text-muted-foreground" />
                     {ar ? "شاغر:" : "Vacant:"}{" "}

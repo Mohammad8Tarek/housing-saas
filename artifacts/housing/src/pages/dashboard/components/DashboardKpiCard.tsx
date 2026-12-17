@@ -94,7 +94,7 @@ function DeltaBadge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-0.5 text-[10px] font-bold px-1.5 py-0.5 rounded-md",
+        "inline-flex items-center gap-0.5 text-xs font-bold px-1.5 py-0.5 rounded-md",
         onNavy
           ? "bg-white/10 text-[#E3C77E]"
           : delta.isNeutral
@@ -127,7 +127,7 @@ export function DashboardKpiCard({
       <Card
         className={cn(
           "h-full flex flex-col justify-between border border-border/60 shadow-xs relative overflow-hidden",
-          hero ? "bg-[#0F2A44]" : "bg-card/90",
+          hero ? "bg-sidebar" : "bg-card/90",
         )}
       >
         <CardHeader className="flex flex-row items-center justify-between pb-2 relative z-10">
@@ -145,15 +145,15 @@ export function DashboardKpiCard({
   const showSparkline = sparklineData.length > 1;
 
   const heroCard = (
-    <Card className="relative overflow-hidden border border-[#0F2A44] bg-[#0F2A44] text-white shadow-md hover:shadow-lg transition-shadow duration-200">
-      <div className="absolute inset-x-0 top-0 h-0.5 bg-[#C9A24D]/80" />
+    <Card className="relative overflow-hidden border border-sidebar bg-sidebar text-white shadow-md hover:shadow-lg transition-shadow duration-200">
+      <div className="absolute inset-x-0 top-0 h-0.5 bg-gold/80" />
       <CardContent className="p-4 sm:p-5 flex items-center justify-between gap-4">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <span className="p-1.5 rounded-lg bg-white/10 text-[#E3C77E]">
               <Icon className="h-4 w-4" />
             </span>
-            <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/60">
+            <span className="text-xs font-semibold uppercase tracking-[0.14em] text-white/60">
               {title}
             </span>
           </div>
@@ -183,7 +183,7 @@ export function DashboardKpiCard({
   const standardCard = (
     <Card className="h-full flex flex-col justify-between bg-card/90 border border-border/60 shadow-xs hover:shadow-md hover:border-primary/40 transition-all duration-200 relative overflow-hidden group">
       <CardHeader className="flex flex-row items-center justify-between pb-1.5 gap-2">
-        <CardTitle className="text-[11px] font-semibold uppercase tracking-[0.08em] text-muted-foreground leading-snug line-clamp-2">
+        <CardTitle className="text-xs font-semibold uppercase tracking-[0.08em] text-muted-foreground leading-snug line-clamp-2">
           {title}
         </CardTitle>
         <span className={cn("p-1.5 rounded-lg shrink-0", NEUTRAL.chip)}>
@@ -208,7 +208,7 @@ export function DashboardKpiCard({
               {delta && <DeltaBadge delta={delta} />}
               {sub && (
                 <span
-                  className="text-[11px] text-muted-foreground leading-snug break-words"
+                  className="text-xs text-muted-foreground leading-snug break-words"
                   title={sub}
                 >
                   {sub}

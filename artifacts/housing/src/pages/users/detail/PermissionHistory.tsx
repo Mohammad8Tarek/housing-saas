@@ -58,7 +58,7 @@ export function PermissionHistory({
     <Card className="border shadow-sm">
       <CardHeader className="p-4 pb-2">
         <CardTitle className="text-sm flex items-center gap-1.5">
-          <History className="w-4 h-4 text-[#C9A24D]" />
+          <History className="w-4 h-4 text-gold" />
           {ar ? "سجل تغييرات الصلاحيات والأدوار" : "Access change history"}
         </CardTitle>
       </CardHeader>
@@ -94,7 +94,7 @@ export function PermissionHistory({
                       {e.userRole ? (
                         <Badge
                           variant="outline"
-                          className="ms-2 text-[10px] px-1.5 py-0"
+                          className="ms-2 text-xs px-1.5 py-0"
                         >
                           {e.userRole}
                         </Badge>

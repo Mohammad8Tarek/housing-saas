@@ -51,7 +51,7 @@ export function renderRulesTab(s: PoliciesSectionState) {
                         ? "تفعيل موعد إغلاق بوابات السكن (Curfew)"
                         : "Enable Housing Curfew"}
                     </FormLabel>
-                    <FormDescription className="text-[11px]">
+                    <FormDescription className="text-xs">
                       {ar
                         ? "تسجيل تنبيه عند دخول السكان بعد الموعد المحدد"
                         : "Trigger alerts for residents arriving after curfew"}
@@ -78,7 +78,7 @@ export function renderRulesTab(s: PoliciesSectionState) {
                   <FormControl>
                     <Input type="time" {...field} />
                   </FormControl>
-                  <FormDescription className="text-[11px]">
+                  <FormDescription className="text-xs">
                     {ar ? "مثال: 23:00 (11 مساءً)" : "e.g., 23:00 (11:00 PM)"}
                   </FormDescription>
                 </FormItem>

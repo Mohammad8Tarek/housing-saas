@@ -161,24 +161,24 @@ export function renderPropertiesTable(s: PropertiesState) {
                     (prop as any).hrContact1Email ? (
                       <div className="flex items-center justify-between gap-1.5 p-1.5 px-2 rounded-md bg-primary/5 border border-primary/15 text-xs">
                         <div className="min-w-0 flex-1">
-                          <div className="font-semibold truncate text-[11px] text-foreground">
+                          <div className="font-semibold truncate text-xs text-foreground">
                             {(prop as any).hrContact1Name ||
                               (ar ? "مدير الموارد البشرية" : "HR Manager")}
                           </div>
                           {(prop as any).hrContact1Title && (
-                            <div className="text-[10px] text-muted-foreground truncate">
+                            <div className="text-xs text-muted-foreground truncate">
                               {(prop as any).hrContact1Title}
                             </div>
                           )}
                           {(prop as any).hrContact1Phone && (
-                            <div className="text-[10px] font-mono text-muted-foreground flex items-center gap-1 dir-ltr">
+                            <div className="text-xs font-mono text-muted-foreground flex items-center gap-1 dir-ltr">
                               <Phone className="w-2.5 h-2.5 opacity-60 shrink-0" />
                               <span>{(prop as any).hrContact1Phone}</span>
                             </div>
                           )}
                           {(prop as any).hrContact1Email && (
                             <div
-                              className="text-[10px] text-muted-foreground flex items-center gap-1 truncate dir-ltr"
+                              className="text-xs text-muted-foreground flex items-center gap-1 truncate dir-ltr"
                               title={(prop as any).hrContact1Email}
                             >
                               <Mail className="w-2.5 h-2.5 opacity-60 shrink-0" />
@@ -234,24 +234,24 @@ export function renderPropertiesTable(s: PropertiesState) {
                     (prop as any).housingManager1Email ? (
                       <div className="flex items-center justify-between gap-1.5 p-1.5 px-2 rounded-md bg-amber-500/10 border border-amber-500/20 text-xs">
                         <div className="min-w-0 flex-1">
-                          <div className="font-semibold truncate text-[11px] text-foreground">
+                          <div className="font-semibold truncate text-xs text-foreground">
                             {(prop as any).housingManager1Name ||
                               (ar ? "مدير السكن" : "Housing Manager")}
                           </div>
                           {(prop as any).housingManager1Title && (
-                            <div className="text-[10px] text-muted-foreground truncate">
+                            <div className="text-xs text-muted-foreground truncate">
                               {(prop as any).housingManager1Title}
                             </div>
                           )}
                           {(prop as any).housingManager1Phone && (
-                            <div className="text-[10px] font-mono text-amber-700 dark:text-amber-300 flex items-center gap-1 dir-ltr">
+                            <div className="text-xs font-mono text-amber-700 dark:text-amber-300 flex items-center gap-1 dir-ltr">
                               <Phone className="w-2.5 h-2.5 opacity-60 shrink-0" />
                               <span>{(prop as any).housingManager1Phone}</span>
                             </div>
                           )}
                           {(prop as any).housingManager1Email && (
                             <div
-                              className="text-[10px] text-muted-foreground flex items-center gap-1 truncate dir-ltr"
+                              className="text-xs text-muted-foreground flex items-center gap-1 truncate dir-ltr"
                               title={(prop as any).housingManager1Email}
                             >
                               <Mail className="w-2.5 h-2.5 opacity-60 shrink-0" />

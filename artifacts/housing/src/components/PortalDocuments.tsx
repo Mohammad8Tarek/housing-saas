@@ -244,7 +244,7 @@ export default function PortalDocuments() {
                         <div className="text-sm">
                           {ar ? doc.titleAr : doc.titleEn || doc.titleAr}
                         </div>
-                        <div className="text-[10px] text-muted-foreground font-mono">
+                        <div className="text-xs text-muted-foreground font-mono">
                           {doc.fileName} ({getFileExt(doc.fileName)})
                         </div>
                       </div>
@@ -252,7 +252,7 @@ export default function PortalDocuments() {
                     <TableCell>
                       <Badge
                         variant="secondary"
-                        className={`text-[10px] font-semibold px-2 py-0 h-5 capitalize ${
+                        className={`text-xs font-semibold px-2 py-0 h-5 capitalize ${
                           CATEGORY_BADGE[doc.category] ?? ""
                         }`}
                       >

@@ -90,7 +90,7 @@ export function BulkExtendDialog({
                 type="button"
                 variant="outline"
                 size="sm"
-                className="h-6 px-2 text-[11px] font-normal"
+                className="h-6 px-2 text-xs font-normal"
                 onClick={() => applyBulkExtendPreset(7)}
               >
                 + {ar ? "أسبوع" : "1 week"}
@@ -99,7 +99,7 @@ export function BulkExtendDialog({
                 type="button"
                 variant="outline"
                 size="sm"
-                className="h-6 px-2 text-[11px] font-normal"
+                className="h-6 px-2 text-xs font-normal"
                 onClick={() => applyBulkExtendPreset(14)}
               >
                 + {ar ? "أسبوعين" : "2 weeks"}
@@ -108,7 +108,7 @@ export function BulkExtendDialog({
                 type="button"
                 variant="outline"
                 size="sm"
-                className="h-6 px-2 text-[11px] font-normal"
+                className="h-6 px-2 text-xs font-normal"
                 onClick={() => applyBulkExtendPreset(30)}
               >
                 + {ar ? "شهر" : "1 month"}
@@ -117,7 +117,7 @@ export function BulkExtendDialog({
                 type="button"
                 variant="outline"
                 size="sm"
-                className="h-6 px-2 text-[11px] font-normal"
+                className="h-6 px-2 text-xs font-normal"
                 onClick={() => applyBulkExtendPreset(90)}
               >
                 + 3 {ar ? "أشهر" : "months"}

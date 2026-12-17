@@ -43,7 +43,7 @@ export function OccupancyForecastCells(c: ReportRowCtx) {
     <>
       <TableCell>
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg bg-primary/5 dark:bg-gold/10 border border-border border-gold/30 flex flex-col items-center justify-center text-[10px] font-bold text-gold-muted dark:text-gold shrink-0">
+          <div className="w-8 h-8 rounded-lg bg-primary/5 dark:bg-gold/10 border border-border border-gold/30 flex flex-col items-center justify-center text-xs font-bold text-gold-muted dark:text-gold shrink-0">
             <span>{row.dateDisplay?.slice(0, 2)}</span>
           </div>
           <div>
@@ -175,7 +175,7 @@ export function AssignmentsCells(c: ReportRowCtx) {
             {row.bedNumber !== "—" && (
               <Badge
                 variant="secondary"
-                className="text-[11px] h-5 px-1.5 font-medium"
+                className="text-xs h-5 px-1.5 font-medium"
               >
                 {ar ? `سرير ${row.bedNumber}` : `Bed ${row.bedNumber}`}
               </Badge>
@@ -183,7 +183,7 @@ export function AssignmentsCells(c: ReportRowCtx) {
             {row.roomType && row.roomType !== "—" && (
               <Badge
                 variant="outline"
-                className="text-[10px] h-5 px-1.5 font-normal text-muted-foreground bg-muted/30"
+                className="text-xs h-5 px-1.5 font-normal text-muted-foreground bg-muted/30"
               >
                 {row.roomType}
                 {row.capacity
@@ -194,7 +194,7 @@ export function AssignmentsCells(c: ReportRowCtx) {
             {row.isEntireRoom && (
               <Badge
                 variant="outline"
-                className="bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/50 dark:text-purple-300 text-[10px] h-5 px-1.5 font-medium"
+                className="bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/50 dark:text-purple-300 text-xs h-5 px-1.5 font-medium"
               >
                 {ar ? "غرفة كاملة" : "Full Lock"}
               </Badge>
@@ -205,7 +205,7 @@ export function AssignmentsCells(c: ReportRowCtx) {
       {isVis("department") && (
         <TableCell>
           <p className="text-xs font-medium">{row.department}</p>
-          <p className="text-[11px] text-muted-foreground">{row.jobTitle}</p>
+          <p className="text-xs text-muted-foreground">{row.jobTitle}</p>
         </TableCell>
       )}
       {isVis("level") && <TableCell className="text-xs">{row.level}</TableCell>}
@@ -284,7 +284,7 @@ export function AssignmentsCells(c: ReportRowCtx) {
                 {ar ? "في إجازة" : "On Vacation"}
               </Badge>
               {row.vacationEndDate && (
-                <span className="text-[10px] text-muted-foreground font-mono">
+                <span className="text-xs text-muted-foreground font-mono">
                   {ar
                     ? `حتى ${formatDate(row.vacationEndDate)}`
                     : `Till ${formatDate(row.vacationEndDate)}`}
@@ -316,7 +316,7 @@ export function AssignmentsCells(c: ReportRowCtx) {
               {row.isEntireRoom && (
                 <Badge
                   variant="outline"
-                  className="bg-purple-50 text-purple-700 border-purple-300 text-[10px] px-1 py-0 font-medium"
+                  className="bg-purple-50 text-purple-700 border-purple-300 text-xs px-1 py-0 font-medium"
                 >
                   {ar ? "غرفة كاملة" : "Entire Room"}
                 </Badge>
@@ -380,7 +380,7 @@ export function VacantRoomsCells(c: ReportRowCtx) {
       <TableCell className="text-xs capitalize">{row.genderPolicy}</TableCell>
       <TableCell>
         <span
-          className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold ${roomStatusBadge(row.status)}`}
+          className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold ${roomStatusBadge(row.status)}`}
         >
           {getRoomStatusLabel(row.status, ar)}
         </span>

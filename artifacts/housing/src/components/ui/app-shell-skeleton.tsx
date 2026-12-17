@@ -17,7 +17,7 @@ export function AppShellSkeleton() {
       <span className="sr-only">Loading</span>
 
       {/* Sidebar */}
-      <aside className="hidden w-[248px] shrink-0 flex-col gap-2 bg-[#0F2A44] p-4 lg:flex">
+      <aside className="hidden w-[248px] shrink-0 flex-col gap-2 bg-sidebar p-4 lg:flex">
         <div className="mb-4 flex items-center gap-3 px-2">
           <Skeleton className="h-9 w-9 rounded-lg bg-white/15" />
           <Skeleton className="h-4 w-24 bg-white/15" />

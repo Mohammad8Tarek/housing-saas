@@ -54,7 +54,7 @@ export function HousingCells(c: ReportRowCtx) {
       <TableCell className="text-xs capitalize">{row.genderPolicy}</TableCell>
       <TableCell>
         <span
-          className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold ${roomStatusBadge(row.status)}`}
+          className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold ${roomStatusBadge(row.status)}`}
         >
           {getRoomStatusLabel(row.status, ar)}
         </span>

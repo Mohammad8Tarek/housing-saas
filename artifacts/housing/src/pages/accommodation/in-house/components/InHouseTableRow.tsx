@@ -141,20 +141,20 @@ export function InHouseTableRow({
               </button>
               <div className="flex items-center gap-1.5 mt-0.5 text-xs text-muted-foreground flex-wrap">
                 {profileCode && (
-                  <span className="font-mono text-[11px] text-muted-foreground font-medium">
+                  <span className="font-mono text-xs text-muted-foreground font-medium">
                     #{profileCode}
                   </span>
                 )}
                 {department && (
                   <>
                     <span className="text-muted-foreground/40">·</span>
-                    <span className="text-[11px]">{department}</span>
+                    <span className="text-xs">{department}</span>
                   </>
                 )}
                 {nationality && (
                   <>
                     <span className="text-muted-foreground/40">·</span>
-                    <span className="text-[11px] flex items-center gap-0.5">
+                    <span className="text-xs flex items-center gap-0.5">
                       <Globe className="w-2.5 h-2.5 text-muted-foreground/60" />
                       {formatNationality(nationality, ar, false)}
                     </span>
@@ -204,14 +204,14 @@ export function InHouseTableRow({
               {isEntire && (
                 <Badge
                   variant="outline"
-                  className="bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/50 dark:text-purple-300 text-[11px] px-1.5 py-0 font-medium"
+                  className="bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/50 dark:text-purple-300 text-xs px-1.5 py-0 font-medium"
                 >
                   {ar ? "غرفة كاملة" : "Entire"}
                 </Badge>
               )}
             </div>
             {roomType && (
-              <span className="text-[11px] text-muted-foreground capitalize">
+              <span className="text-xs text-muted-foreground capitalize">
                 {roomType}
               </span>
             )}
@@ -252,7 +252,7 @@ export function InHouseTableRow({
               {isOverdue && (
                 <Badge
                   variant="destructive"
-                  className="text-[10px] px-1.5 py-0 font-bold w-fit mt-0.5"
+                  className="text-xs px-1.5 py-0 font-bold w-fit mt-0.5"
                 >
                   {ar ? "متأخر" : "Overdue"}
                 </Badge>
@@ -260,7 +260,7 @@ export function InHouseTableRow({
               {isAlert && !isOverdue && (
                 <Badge
                   variant="outline"
-                  className="text-[10px] px-1.5 py-0 font-bold border-amber-400 bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300 w-fit mt-0.5"
+                  className="text-xs px-1.5 py-0 font-bold border-amber-400 bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300 w-fit mt-0.5"
                 >
                   {daysRemaining} {ar ? "يوم متبقي" : "d left"}
                 </Badge>
@@ -318,7 +318,7 @@ export function InHouseTableRow({
                     {ar ? "في إجازة" : "On Vacation"}
                   </Badge>
                   {returnDate && (
-                    <span className="text-[10px] text-muted-foreground font-mono">
+                    <span className="text-xs text-muted-foreground font-mono">
                       {ar
                         ? `عودة: ${formatDate(returnDate)}`
                         : `Return: ${formatDate(returnDate)}`}

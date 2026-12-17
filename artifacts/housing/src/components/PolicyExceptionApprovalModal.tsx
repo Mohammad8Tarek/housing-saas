@@ -149,7 +149,7 @@ export function PolicyExceptionApprovalModal({
                   type="button"
                   variant="outline"
                   size="sm"
-                  className="text-[10px] h-6 px-1.5 bg-muted/30"
+                  className="text-xs h-6 px-1.5 bg-muted/30"
                   onClick={() =>
                     setReason((prev) =>
                       prev ? `${prev} - ${reasonChip}` : reasonChip,

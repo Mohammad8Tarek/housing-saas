@@ -63,7 +63,7 @@ export function renderColumnChooser(s: ReportConfigurationPageState) {
           >
             <div className="text-xs font-extrabold text-foreground/80 flex items-center justify-between border-b pb-1.5">
               <span>{ar ? cat.titleAr : cat.title}</span>
-              <span className="text-[10px] text-muted-foreground">
+              <span className="text-xs text-muted-foreground">
                 (
                 {
                   cat.cols.filter((c) => selectedColumnKeys.includes(c.key))
@@ -95,7 +95,7 @@ export function renderColumnChooser(s: ReportConfigurationPageState) {
                     </div>
                     <Badge
                       variant="outline"
-                      className="text-[9px] px-1 py-0 opacity-70"
+                      className="text-xs px-1 py-0 opacity-70"
                     >
                       {col.type}
                     </Badge>

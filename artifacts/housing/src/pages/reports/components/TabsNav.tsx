@@ -67,7 +67,7 @@ export function TabsNav({
               <span className="inline-flex items-center gap-2">
                 {ar ? g.labelAr : g.label}
                 <span
-                  className={`text-[10px] tabular-nums rounded-full px-1.5 leading-4 ${
+                  className={`text-xs tabular-nums rounded-full px-1.5 leading-4 ${
                     open
                       ? "bg-primary/15 text-gold-muted"
                       : "bg-muted text-muted-foreground"

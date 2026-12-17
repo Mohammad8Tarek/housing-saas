@@ -518,7 +518,7 @@ export default function AccountingEntriesPage() {
           }
         >
           <table className="w-full text-[13px]">
-            <thead className="bg-muted/60 text-[10.5px] uppercase tracking-wide text-muted-foreground">
+            <thead className="bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground">
               <tr>
                 <th className="p-3 text-start w-36">
                   {ar ? "رقم القيد" : "Entry no."}
@@ -637,7 +637,7 @@ export default function AccountingEntriesPage() {
           isEmpty={(trialQuery.data?.data.rows ?? []).length === 0}
         >
           <table className="w-full text-[13px]">
-            <thead className="bg-muted/60 text-[10.5px] uppercase tracking-wide text-muted-foreground">
+            <thead className="bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground">
               <tr>
                 <th className="p-3 text-start w-24">{ar ? "الكود" : "Code"}</th>
                 <th className="p-3 text-start">{ar ? "الحساب" : "Account"}</th>
@@ -684,7 +684,7 @@ export default function AccountingEntriesPage() {
           isEmpty={(pnlQuery.data?.data.rows ?? []).length === 0}
         >
           <table className="w-full text-[13px]">
-            <thead className="bg-muted/60 text-[10.5px] uppercase tracking-wide text-muted-foreground">
+            <thead className="bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground">
               <tr>
                 <th className="p-3 text-start w-24">{ar ? "الكود" : "Code"}</th>
                 <th className="p-3 text-start">{ar ? "الحساب" : "Account"}</th>
@@ -772,7 +772,7 @@ export default function AccountingEntriesPage() {
             }
           >
             <table className="w-full text-[13px]">
-              <thead className="bg-muted/60 text-[10.5px] uppercase tracking-wide text-muted-foreground">
+              <thead className="bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground">
                 <tr>
                   <th className="p-3 text-start w-28">
                     {ar ? "الفترة" : "Period"}

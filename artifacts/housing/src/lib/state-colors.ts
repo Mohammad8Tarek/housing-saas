@@ -87,5 +87,5 @@ export function readinessState(rate: number): StateKey {
 export const NEUTRAL = {
   hex: "#0F2A44",
   goldHex: "#C9A24D",
-  chip: "bg-[#0F2A44]/8 text-[#0F2A44] dark:bg-white/10 dark:text-slate-200",
+  chip: "bg-sidebar/8 text-foreground dark:bg-white/10 dark:text-slate-200",
 } as const;

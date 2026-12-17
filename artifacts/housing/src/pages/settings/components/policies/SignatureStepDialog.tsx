@@ -116,7 +116,7 @@ export function renderSignatureStepDialog(s: PoliciesSectionState) {
               }
               className="font-mono text-xs"
             />
-            <span className="text-[10px] text-muted-foreground block">
+            <span className="text-xs text-muted-foreground block">
               {ar
                 ? "يجب أن يطابق كود الدور أو المسمى الوظيفي للمستخدمين المصرح لهم بالتوقيع"
                 : "Must match the user's role or job title identifier to allow signing"}

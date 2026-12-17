@@ -519,7 +519,7 @@ function GroupBlock({
         <td colSpan={columns.length + 1} className="px-2 py-1.5 font-bold">
           <span>{group.label}</span>
           {group.meta && (
-            <span className="float-start ms-3 font-semibold opacity-90 text-[11px]">
+            <span className="float-start ms-3 font-semibold opacity-90 text-xs">
               {group.meta}
             </span>
           )}
@@ -533,7 +533,7 @@ function GroupBlock({
           {columns.map((c) => (
             <td
               key={c.key}
-              className={`px-2 py-1.5 ${c.mono ? "font-mono text-[11px] whitespace-nowrap" : ""} ${c.align === "center" ? "text-center" : "text-start"}`}
+              className={`px-2 py-1.5 ${c.mono ? "font-mono text-xs whitespace-nowrap" : ""} ${c.align === "center" ? "text-center" : "text-start"}`}
             >
               {r[c.key] === null || r[c.key] === undefined || r[c.key] === ""
                 ? "—"

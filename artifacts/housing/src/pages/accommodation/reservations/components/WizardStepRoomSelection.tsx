@@ -125,7 +125,7 @@ export function WizardStepRoomSelection({
             selectedProfile?.contractEndDate) ||
             (newForm.employmentType === "INTERNAL" &&
               newForm.contractEndDate)) && (
-            <p className="text-[11px] text-amber-700 dark:text-amber-400 font-medium flex items-center gap-1.5 mt-0.5">
+            <p className="text-xs text-amber-700 dark:text-amber-400 font-medium flex items-center gap-1.5 mt-0.5">
               <FileText className="w-3.5 h-3.5 shrink-0 text-amber-600" />
               <span>
                 {ar
@@ -205,7 +205,7 @@ export function WizardStepRoomSelection({
         <span className="font-medium">
           {ar ? "اختر الغرفة المناسبة:" : "Select Room:"}
         </span>
-        <span className="text-[11px]">
+        <span className="text-xs">
           {sortedFilteredRooms.length} {ar ? "غرفة" : "rooms"}
         </span>
       </div>
@@ -306,7 +306,7 @@ export function WizardStepRoomSelection({
                             ? `غرفة ${room.roomNumber}`
                             : `Room ${room.roomNumber}`}
                         </span>
-                        <span className="text-[10px] text-muted-foreground block truncate">
+                        <span className="text-xs text-muted-foreground block truncate">
                           {room.roomType || (ar ? "قياسية" : "Standard")}
                         </span>
                       </div>
@@ -346,7 +346,7 @@ export function WizardStepRoomSelection({
                   {/* Badges: Full status / Classification */}
                   <div className="my-2 flex flex-wrap gap-1 min-h-[22px] items-center">
                     {isFull ? (
-                      <span className="inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-destructive/10 text-destructive border border-destructive/20 truncate max-w-full">
+                      <span className="inline-flex items-center gap-1 text-xs font-bold px-1.5 py-0.5 rounded-md bg-destructive/10 text-destructive border border-destructive/20 truncate max-w-full">
                         <Lock className="w-2.5 h-2.5 shrink-0" />
                         <span className="truncate">
                           {isEntireReserved
@@ -360,7 +360,7 @@ export function WizardStepRoomSelection({
                       </span>
                     ) : isBlockedBySingleOcc ? (
                       <span
-                        className="inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-amber-500/10 text-amber-800 dark:text-amber-300 border border-amber-500/30 truncate max-w-full"
+                        className="inline-flex items-center gap-1 text-xs font-bold px-1.5 py-0.5 rounded-md bg-amber-500/10 text-amber-800 dark:text-amber-300 border border-amber-500/30 truncate max-w-full"
                         title={
                           ar
                             ? `يشغلها بمفرده: ${singleResidentInfo?.residentName || ""}`
@@ -375,7 +375,7 @@ export function WizardStepRoomSelection({
                         </span>
                       </span>
                     ) : isSingleOccRoom ? (
-                      <span className="inline-flex items-center gap-1 text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 border border-amber-300 truncate max-w-full">
+                      <span className="inline-flex items-center gap-1 text-xs font-bold px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 border border-amber-300 truncate max-w-full">
                         <span></span>
                         <span className="truncate">
                           {ar
@@ -385,7 +385,7 @@ export function WizardStepRoomSelection({
                       </span>
                     ) : room.classification ? (
                       <span
-                        className={`text-[10px] px-1.5 py-0.5 rounded font-medium border truncate max-w-full ${
+                        className={`text-xs px-1.5 py-0.5 rounded font-medium border truncate max-w-full ${
                           room.classification.toLowerCase().includes("deluxe")
                             ? "bg-amber-50 text-amber-800 border-amber-300 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800"
                             : room.classification
@@ -405,7 +405,7 @@ export function WizardStepRoomSelection({
                   </div>
 
                   {/* Footer: Building/Floor location & Occupancy */}
-                  <div className="pt-2 border-t border-border/50 flex items-center justify-between text-[10.5px] text-muted-foreground w-full">
+                  <div className="pt-2 border-t border-border/50 flex items-center justify-between text-xs text-muted-foreground w-full">
                     <span
                       className="truncate max-w-[60%]"
                       title={`${buildingMap[room.buildingId] || "—"} • F${floorMap[room.floorId]?.number ?? "—"}`}
@@ -416,7 +416,7 @@ export function WizardStepRoomSelection({
                         : ""}
                     </span>
                     <span
-                      className={`font-semibold shrink-0 px-1.5 py-0.5 rounded text-[10px] ${
+                      className={`font-semibold shrink-0 px-1.5 py-0.5 rounded text-xs ${
                         isFull
                           ? "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300"
                           : freeSpots === cap
@@ -526,7 +526,7 @@ export function WizardStepRoomSelection({
               )}
             </button>
 
-            <div className="flex items-center text-[11px] text-muted-foreground px-1 leading-tight">
+            <div className="flex items-center text-xs text-muted-foreground px-1 leading-tight">
               {ar
                 ? "اختر (الغرفة كاملة) لحجز كل الأسِرّة لحساب هذا النزيل، أو حدد سرير محدد بالأسفل."
                 : "Select Entire Room to reserve all beds, or pick an individual bed below."}
@@ -569,7 +569,7 @@ export function WizardStepRoomSelection({
                     )}
                     <span>{ar ? `سرير ${bed}` : `Bed ${bed}`}</span>
                     {isOcc && (
-                      <span className="text-[10px] font-normal opacity-90 truncate max-w-[130px]">
+                      <span className="text-xs font-normal opacity-90 truncate max-w-[130px]">
                         ({occInfo?.residentName || (ar ? "مشغول" : "Occupied")})
                       </span>
                     )}

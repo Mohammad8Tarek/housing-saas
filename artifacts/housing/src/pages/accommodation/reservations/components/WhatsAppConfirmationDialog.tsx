@@ -120,7 +120,7 @@ export function WhatsAppConfirmationDialog({
                   className="pl-9 font-mono text-sm"
                 />
               </div>
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 {ar
                   ? "سيتم إرسال رسالة تأكيد الحجز الرسمية، مع حفظ الرقم تلقائياً في بيانات الحجز والملف الشخصي."
                   : "Official booking confirmation will be dispatched and phone will be updated."}

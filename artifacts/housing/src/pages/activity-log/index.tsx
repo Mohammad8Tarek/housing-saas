@@ -591,7 +591,7 @@ export default function ActivityLog() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold flex items-center gap-2">
-            <Activity className="w-6 h-6 text-[#C9A24D]" />
+            <Activity className="w-6 h-6 text-gold" />
             {ar ? "سجل النشاط" : "Activity Log"}
           </h1>
         </div>
@@ -972,7 +972,7 @@ export default function ActivityLog() {
                         <TableCell className="text-xs whitespace-nowrap">
                           <Badge
                             variant="outline"
-                            className="font-medium text-[11px] bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-800"
+                            className="font-medium text-xs bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-800"
                           >
                             {(log as any).propertyName ||
                               (log.propertyId
@@ -986,7 +986,7 @@ export default function ActivityLog() {
                       {isVisible("user") && (
                         <TableCell>
                           <div className="flex items-center gap-1.5">
-                            <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-[10px] font-bold text-primary flex-shrink-0">
+                            <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-xs font-bold text-primary flex-shrink-0">
                               {(log.username ?? "?").charAt(0).toUpperCase()}
                             </div>
                             <div className="min-w-0">
@@ -994,7 +994,7 @@ export default function ActivityLog() {
                                 {log.username || "-"}
                               </p>
                               {log.userRole && (
-                                <p className="text-[10px] text-muted-foreground capitalize">
+                                <p className="text-xs text-muted-foreground capitalize">
                                   {log.userRole.replace(/_/g, " ")}
                                 </p>
                               )}
@@ -1011,7 +1011,7 @@ export default function ActivityLog() {
                           </span>
                           {log._dup > 1 && (
                             <span
-                              className="ms-1 inline-block rounded bg-muted px-1 text-[10px] font-semibold text-muted-foreground"
+                              className="ms-1 inline-block rounded bg-muted px-1 text-xs font-semibold text-muted-foreground"
                               title={
                                 ar
                                   ? "نفس الإجراء مسجّل أكثر من مرة في نفس اللحظة"
@@ -1055,12 +1055,12 @@ export default function ActivityLog() {
                                     ? "عرض كل ما جرى على هذا الكيان"
                                     : "Show everything for this entity"
                                 }
-                                className="ml-1 text-[10px] text-sky-600 dark:text-sky-400 hover:underline"
+                                className="ml-1 text-xs text-sky-600 dark:text-sky-400 hover:underline"
                               >
                                 {log.entityType} #{log.entityId}
                               </button>
                             ) : (
-                              <span className="ml-1 text-[10px] text-muted-foreground">
+                              <span className="ml-1 text-xs text-muted-foreground">
                                 {log.entityType}
                               </span>
                             ))}
@@ -1082,7 +1082,7 @@ export default function ActivityLog() {
                             <div className="flex items-center gap-1 mt-0.5">
                               <Monitor className="w-3 h-3 text-muted-foreground/30 flex-shrink-0" />
                               <span
-                                className="text-[10px] text-muted-foreground/40 truncate max-w-[100px]"
+                                className="text-xs text-muted-foreground/40 truncate max-w-[100px]"
                                 title={(log as any).userAgent}
                               >
                                 {(log as any).userAgent?.split(" ")[0]}
@@ -1101,7 +1101,7 @@ export default function ActivityLog() {
                                   {p.roomNumber && (
                                     <Badge
                                       variant="secondary"
-                                      className="px-1.5 py-0 text-[10px] font-mono font-bold bg-blue-100/90 text-blue-800 dark:bg-blue-900/60 dark:text-blue-200 shrink-0"
+                                      className="px-1.5 py-0 text-xs font-mono font-bold bg-blue-100/90 text-blue-800 dark:bg-blue-900/60 dark:text-blue-200 shrink-0"
                                       title={
                                         ar
                                           ? `الغرفة: ${p.roomNumber}`
@@ -1125,7 +1125,7 @@ export default function ActivityLog() {
                                 <Button
                                   variant="ghost"
                                   size="sm"
-                                  className="h-6 px-1.5 text-[11px] gap-1 text-primary hover:bg-primary/10 flex-shrink-0"
+                                  className="h-6 px-1.5 text-xs gap-1 text-primary hover:bg-primary/10 flex-shrink-0"
                                   onClick={(e) => {
                                     e.stopPropagation();
                                     setSelectedLog(log);
@@ -1267,7 +1267,7 @@ export default function ActivityLog() {
                                 {selectedLog.username || "-"}
                               </p>
                               {selectedLog.userRole && (
-                                <p className="text-[10px] text-muted-foreground capitalize mt-0.5">
+                                <p className="text-xs text-muted-foreground capitalize mt-0.5">
                                   {selectedLog.userRole}
                                 </p>
                               )}
@@ -1349,7 +1349,7 @@ export default function ActivityLog() {
                                   {items.map((it) => (
                                     <span
                                       key={it}
-                                      className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${cls}`}
+                                      className={`text-xs font-mono px-1.5 py-0.5 rounded ${cls}`}
                                     >
                                       {prefix}
                                       {it}
@@ -1393,7 +1393,7 @@ export default function ActivityLog() {
                                 {(d.addedDenied?.length ||
                                   d.removedDenied?.length) && (
                                   <div className="space-y-1">
-                                    <p className="text-[10px] font-bold text-rose-700 dark:text-rose-300">
+                                    <p className="text-xs font-bold text-rose-700 dark:text-rose-300">
                                       {ar ? "المنع الصريح:" : "Explicit deny:"}
                                     </p>
                                     <Chips
@@ -1410,7 +1410,7 @@ export default function ActivityLog() {
                                 )}
                                 {d.changedScopeKeys?.length ? (
                                   <div className="space-y-1">
-                                    <p className="text-[10px] font-bold text-sky-700 dark:text-sky-300">
+                                    <p className="text-xs font-bold text-sky-700 dark:text-sky-300">
                                       {ar ? "نطاق الفنادق:" : "Property scope:"}
                                     </p>
                                     <Chips
@@ -1477,11 +1477,11 @@ export default function ActivityLog() {
                           </div>
 
                           {(selectedLog as any).userAgent && (
-                            <div className="text-[11px] text-muted-foreground pt-1 border-t">
+                            <div className="text-xs text-muted-foreground pt-1 border-t">
                               <span className="font-medium text-foreground">
                                 {ar ? "المتصفح والنظام:" : "User Agent:"}{" "}
                               </span>
-                              <span className="font-mono text-[10px] break-all">
+                              <span className="font-mono text-xs break-all">
                                 {(selectedLog as any).userAgent}
                               </span>
                             </div>

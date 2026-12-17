@@ -90,7 +90,7 @@ export function renderAutoDispatchCard(s: WhatsAppSettingsSectionState) {
                   ? "خدمة البث والإرسال الجماعي (Broadcast Messages)"
                   : "Targeted WhatsApp Broadcast Messaging"}
               </span>
-              <Badge className="bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-0 text-[10px]">
+              <Badge className="bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-0 text-xs">
                 {ar ? "جديد" : "New"}
               </Badge>
             </div>
@@ -127,7 +127,7 @@ export function renderAutoDispatchCard(s: WhatsAppSettingsSectionState) {
               onChange={(e) => setSupervisorContact(e.target.value)}
               className="font-mono text-sm"
             />
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               {ar
                 ? "يتم تضمين هذا الرقم في القالب عبر المتغير {supervisor_contact}"
                 : "Injected dynamically into templates via {supervisor_contact}"}
@@ -143,7 +143,7 @@ export function renderAutoDispatchCard(s: WhatsAppSettingsSectionState) {
               value="https://resident.sunrise-resorts.com/portal/"
               className="bg-muted text-muted-foreground font-mono text-sm cursor-not-allowed"
             />
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               {ar
                 ? "يتم تضمينه تلقائياً في الرسالة عبر {portal_url}"
                 : "Injected via {portal_url}"}

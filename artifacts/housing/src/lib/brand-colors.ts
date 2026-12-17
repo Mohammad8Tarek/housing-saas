@@ -24,6 +24,24 @@ export function hexToHslComponents(hex: string): string | null {
   return `${Math.round(h * 360)} ${Math.round(s * 100)}% ${Math.round(l * 100)}%`;
 }
 
+/**
+ * The text colour that reads on a filled brand colour: white on dark fills,
+ * deep navy on light ones (gold, yellow, light teal). Picked by WCAG contrast,
+ * so a tenant can choose any button colour and its labels stay readable.
+ */
+export function readableForeground(hex: string): string | null {
+  if (!hex?.startsWith("#") || hex.length < 7) return null;
+  const channel = (i: number) => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  };
+  const lum = 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5);
+  // Contrast against white vs against navy #0E1A2B (luminance ~0.0104).
+  const onWhite = 1.05 / (lum + 0.05);
+  const onNavy = (lum + 0.05) / (0.0104 + 0.05);
+  return onWhite >= onNavy ? "0 0% 100%" : "215 51% 11%";
+}
+
 export function applyBrandColors(
   primaryColor?: string | null,
   buttonColor?: string | null,
@@ -41,8 +59,14 @@ export function applyBrandColors(
   if (buttonColor) {
     const h = hexToHslComponents(buttonColor);
     if (h) {
+      const fg = readableForeground(buttonColor) ?? "0 0% 100%";
       document.documentElement.style.setProperty("--primary", h);
+      document.documentElement.style.setProperty("--primary-foreground", fg);
       document.documentElement.style.setProperty("--sidebar-primary", h);
+      document.documentElement.style.setProperty(
+        "--sidebar-primary-foreground",
+        fg,
+      );
       document.documentElement.style.setProperty("--ring", h);
     }
   }

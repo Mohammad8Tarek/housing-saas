@@ -227,7 +227,7 @@ export function ReservationsTable({
                         </span>
                         <div className="flex items-center gap-1.5 flex-wrap min-w-0">
                           {isThirdParty ? (
-                            <Badge className="bg-purple-100 text-purple-800 border-purple-200 dark:bg-purple-950/60 dark:text-purple-300 text-[10px] font-bold px-1.5 py-0 truncate">
+                            <Badge className="bg-purple-100 text-purple-800 border-purple-200 dark:bg-purple-950/60 dark:text-purple-300 text-xs font-bold px-1.5 py-0 truncate">
                               <span className="w-1.5 h-1.5 rounded-full bg-purple-600 inline-block mr-1 rtl:ml-1 rtl:mr-0 flex-shrink-0" />
                               <span className="truncate">
                                 {ar ? "طرف ثالث" : "Third Party"}
@@ -237,7 +237,7 @@ export function ReservationsTable({
                           ) : (
                             <Badge
                               variant="outline"
-                              className="bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 text-[10px] font-bold px-1.5 py-0 truncate"
+                              className="bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 text-xs font-bold px-1.5 py-0 truncate"
                             >
                               <span className="w-1.5 h-1.5 rounded-full bg-blue-600 inline-block mr-1 rtl:ml-1 rtl:mr-0 flex-shrink-0" />
                               <span className="truncate">
@@ -247,7 +247,7 @@ export function ReservationsTable({
                           )}
                         </div>
                         {(res.department || res.jobTitle) && (
-                          <div className="text-[11px] text-muted-foreground/80 truncate">
+                          <div className="text-xs text-muted-foreground/80 truncate">
                             {res.department && res.department !== "طرف ثالث"
                               ? res.department
                               : ""}
@@ -279,7 +279,7 @@ export function ReservationsTable({
                           <span className="text-muted-foreground">—</span>
                         )}
                         {res.guestIdCardNumber && (
-                          <span className="font-mono text-[11px] text-muted-foreground flex items-center gap-1 truncate">
+                          <span className="font-mono text-xs text-muted-foreground flex items-center gap-1 truncate">
                             <CreditCard className="w-3 h-3 text-muted-foreground/70 flex-shrink-0" />
                             <span className="truncate">
                               {res.guestIdCardNumber}
@@ -304,7 +304,7 @@ export function ReservationsTable({
                           </span>
                         </div>
                         {nights !== null && (
-                          <span className="text-[11px] text-muted-foreground font-medium">
+                          <span className="text-xs text-muted-foreground font-medium">
                             {ar
                               ? `${nights} ${nights === 1 ? "ليلة" : nights === 2 ? "ليلتان" : nights <= 10 ? "ليالٍ" : "ليلة"}`
                               : `${nights} ${nights === 1 ? "night" : "nights"}`}
@@ -320,7 +320,7 @@ export function ReservationsTable({
                       <div className="flex flex-col text-xs gap-0.5 min-w-0">
                         <div className="flex items-center gap-1.5 flex-wrap">
                           {buildingName && (
-                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 border border-sky-200/60 dark:border-sky-800 text-[11px] font-semibold">
+                            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 border border-sky-200/60 dark:border-sky-800 text-xs font-semibold">
                               <Building2 className="w-3 h-3 text-sky-600 dark:text-sky-400 shrink-0" />
                               <span>{buildingName}</span>
                             </span>
@@ -334,7 +334,7 @@ export function ReservationsTable({
                                   : `Room ${roomNumber}`}
                               </span>
                               {bedNumber && (
-                                <span className="inline-flex items-center px-1.5 py-0 text-[10px] font-semibold rounded bg-primary/10 text-primary border border-primary/20">
+                                <span className="inline-flex items-center px-1.5 py-0 text-xs font-semibold rounded bg-primary/10 text-primary border border-primary/20">
                                   {ar
                                     ? `سرير ${bedNumber}`
                                     : `Bed ${bedNumber}`}
@@ -350,7 +350,7 @@ export function ReservationsTable({
                             </span>
                           )}
                         </div>
-                        <div className="text-[11px] text-muted-foreground truncate">
+                        <div className="text-xs text-muted-foreground truncate">
                           <span>
                             {roomType || (ar ? "غرفة سكنية" : "Standard")}
                           </span>

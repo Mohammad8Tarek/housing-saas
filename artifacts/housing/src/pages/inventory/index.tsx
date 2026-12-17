@@ -164,14 +164,14 @@ export default function InventoryOverviewPage() {
             >
               {ar ? "تحت الحد الأدنى فقط" : "Below minimum only"}
             </button>
-            <span className="ms-auto text-[11.5px] text-muted-foreground">
+            <span className="ms-auto text-xs text-muted-foreground">
               {rows.length} {ar ? "سطر" : "rows"}
             </span>
           </>
         }
       >
         <table className="w-full text-[13px]">
-          <thead className="bg-muted/60 text-[10.5px] uppercase tracking-wide text-muted-foreground">
+          <thead className="bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground">
             <tr>
               <th className="px-4 py-2 text-start">{ar ? "الصنف" : "Item"}</th>
               <th className="px-4 py-2 text-start">
@@ -199,7 +199,7 @@ export default function InventoryOverviewPage() {
                   <div className="font-medium text-foreground">
                     {ar && row.itemNameAr ? row.itemNameAr : row.itemName}
                   </div>
-                  <div className="text-[11px] text-muted-foreground">
+                  <div className="text-xs text-muted-foreground">
                     {row.itemCode} · {row.category}
                   </div>
                 </td>
@@ -222,7 +222,7 @@ export default function InventoryOverviewPage() {
                 <td className="px-4 py-2 text-end tabular-nums">
                   {money(row.value)}
                 </td>
-                <td className="px-4 py-2 text-[11.5px] text-muted-foreground">
+                <td className="px-4 py-2 text-xs text-muted-foreground">
                   {row.lastMoveAt ? formatDate(row.lastMoveAt) : "-"}
                 </td>
               </tr>

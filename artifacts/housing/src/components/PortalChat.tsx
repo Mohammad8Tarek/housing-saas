@@ -180,14 +180,14 @@ export default function PortalChat() {
                       <h4 className="font-semibold text-sm truncate">
                         {c.subject || (ar ? "بدون موضوع" : "No subject")}
                       </h4>
-                      <span className="text-[10px] text-muted-foreground">
+                      <span className="text-xs text-muted-foreground">
                         #{c.id}
                       </span>
                     </div>
                     <div className="flex items-center gap-2">
                       <Badge
                         variant="outline"
-                        className="text-[10px] px-1 py-0 h-4"
+                        className="text-xs px-1 py-0 h-4"
                       >
                         {c.isGroup
                           ? ar
@@ -257,7 +257,7 @@ export default function PortalChat() {
                           >
                             {senderName}
                           </span>
-                          <span className="text-[10px] text-muted-foreground">
+                          <span className="text-xs text-muted-foreground">
                             {new Date(msg.createdAt ?? "").toLocaleTimeString(
                               [],
                               { hour: "2-digit", minute: "2-digit" },

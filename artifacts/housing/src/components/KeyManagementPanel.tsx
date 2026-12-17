@@ -294,7 +294,7 @@ export default function KeyManagementPanel({
             )}
             <div>
               <p className="text-xs font-medium">SMART Server</p>
-              <p className="text-[10px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 {isEncoderConnected
                   ? "Online"
                   : ar

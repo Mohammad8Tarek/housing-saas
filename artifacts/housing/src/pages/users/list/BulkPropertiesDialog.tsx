@@ -82,7 +82,7 @@ export function renderBulkPropertiesDialog(s: UsersPageState) {
           <Button
             onClick={handleBulkPropertiesChange}
             disabled={isBulkExecuting}
-            className="bg-[#0F2A44] hover:bg-[#143555] text-white"
+            className="bg-sidebar hover:bg-[#143555] text-white"
           >
             {isBulkExecuting ? (
               <RefreshCw className="w-4 h-4 animate-spin me-1.5" />

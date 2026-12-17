@@ -355,7 +355,7 @@ export function ProfileProfilePopup({
                   <div className="flex gap-2 items-start p-2.5 rounded-lg bg-muted/40">
                     <Shield className="w-4 h-4 text-muted-foreground mt-0.5 shrink-0" />
                     <div className="min-w-0">
-                      <p className="text-[10px] font-semibold text-muted-foreground uppercase">
+                      <p className="text-xs font-semibold text-muted-foreground uppercase">
                         {ar ? "رقم الهوية" : "National ID"}
                       </p>
                       <p className="text-sm font-mono truncate">
@@ -368,7 +368,7 @@ export function ProfileProfilePopup({
                   <div className="flex gap-2 items-start p-2.5 rounded-lg bg-muted/40">
                     <Phone className="w-4 h-4 text-muted-foreground mt-0.5 shrink-0" />
                     <div className="min-w-0">
-                      <p className="text-[10px] font-semibold text-muted-foreground uppercase">
+                      <p className="text-xs font-semibold text-muted-foreground uppercase">
                         {ar ? "الهاتف" : "Phone"}
                       </p>
                       <p className="text-sm">{emp.phone || emp.phoneNumber}</p>
@@ -379,7 +379,7 @@ export function ProfileProfilePopup({
                   <div className="flex gap-2 items-start p-2.5 rounded-lg bg-muted/40">
                     <Globe2 className="w-4 h-4 text-muted-foreground mt-0.5 shrink-0" />
                     <div className="min-w-0">
-                      <p className="text-[10px] font-semibold text-muted-foreground uppercase">
+                      <p className="text-xs font-semibold text-muted-foreground uppercase">
                         {ar ? "الجنسية" : "Nationality"}
                       </p>
                       <p className="text-sm">
@@ -392,7 +392,7 @@ export function ProfileProfilePopup({
                   <div className="flex gap-2 items-start p-2.5 rounded-lg bg-muted/40">
                     <User className="w-4 h-4 text-muted-foreground mt-0.5 shrink-0" />
                     <div className="min-w-0">
-                      <p className="text-[10px] font-semibold text-muted-foreground uppercase">
+                      <p className="text-xs font-semibold text-muted-foreground uppercase">
                         {ar ? "الجنس" : "Gender"}
                       </p>
                       <p className="text-sm">
@@ -516,7 +516,7 @@ export function ProfileProfilePopup({
                             )}
                           </div>
                           <div className="flex items-center gap-2">
-                            <span className="text-muted-foreground font-mono text-[11px]">
+                            <span className="text-muted-foreground font-mono text-xs">
                               {formatDate(pa.checkInDate)} ➔{" "}
                               {formatDate(
                                 pa.checkOutDate || pa.actualCheckOutDate,
@@ -524,7 +524,7 @@ export function ProfileProfilePopup({
                             </span>
                             <Badge
                               variant="outline"
-                              className="text-[10px] px-1 py-0"
+                              className="text-xs px-1 py-0"
                             >
                               {pa.status === "CHECKED_OUT"
                                 ? ar

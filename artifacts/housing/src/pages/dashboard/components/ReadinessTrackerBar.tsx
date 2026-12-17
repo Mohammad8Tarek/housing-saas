@@ -79,7 +79,7 @@ export function ReadinessTrackerBar({
             <h3 className="text-xs sm:text-sm font-bold text-foreground">
               {ar ? "مؤشر جاهزية الغرف اللحظي" : "Live Room Readiness Tracker"}
             </h3>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               {ar
                 ? "متابعة فورية لحالة جميع الغرف في السكن"
                 : "Real-time readiness and turnover status"}

@@ -241,7 +241,7 @@ export function OccupancyForecastTab({
           <p className="text-2xl font-extrabold tracking-tight text-gold-muted text-gold-muted">
             {aggregateMetrics.avgOcc}%
           </p>
-          <p className="text-[10px] text-muted-foreground mt-0.5">
+          <p className="text-xs text-muted-foreground mt-0.5">
             {ar
               ? `خلال ${horizonDays} يوماً مقبلة`
               : `Across ${horizonDays} days`}
@@ -259,7 +259,7 @@ export function OccupancyForecastTab({
             {aggregateMetrics.peakOcc}%
           </p>
           <p
-            className="text-[10px] text-muted-foreground mt-0.5 truncate"
+            className="text-xs text-muted-foreground mt-0.5 truncate"
             title={aggregateMetrics.peakDate}
           >
             {aggregateMetrics.peakDate}
@@ -276,7 +276,7 @@ export function OccupancyForecastTab({
           <p className="text-2xl font-extrabold tracking-tight text-emerald-600 dark:text-emerald-400">
             +{aggregateMetrics.totalArrivals}
           </p>
-          <p className="text-[10px] text-muted-foreground mt-0.5">
+          <p className="text-xs text-muted-foreground mt-0.5">
             {ar ? "حجوزات مؤكدة قادمة" : "Confirmed bookings"}
           </p>
         </div>
@@ -291,7 +291,7 @@ export function OccupancyForecastTab({
           <p className="text-2xl font-extrabold tracking-tight text-amber-600 dark:text-amber-400">
             -{aggregateMetrics.totalDepartures}
           </p>
-          <p className="text-[10px] text-muted-foreground mt-0.5">
+          <p className="text-xs text-muted-foreground mt-0.5">
             {ar ? "تصفيات ومغادرات مجدولة" : "Scheduled checkouts"}
           </p>
         </div>
@@ -306,7 +306,7 @@ export function OccupancyForecastTab({
           <p className="text-2xl font-extrabold tracking-tight text-sky-600 dark:text-sky-400">
             {aggregateMetrics.minVacant}
           </p>
-          <p className="text-[10px] text-muted-foreground mt-0.5">
+          <p className="text-xs text-muted-foreground mt-0.5">
             {ar
               ? `من إجمالي ${totalCapacity} سرير`
               : `Of ${totalCapacity} total beds`}
@@ -337,7 +337,7 @@ export function OccupancyForecastTab({
               ? `+${aggregateMetrics.netChange}`
               : aggregateMetrics.netChange}
           </p>
-          <p className="text-[10px] text-muted-foreground mt-0.5">
+          <p className="text-xs text-muted-foreground mt-0.5">
             {ar ? "فارق القادمين عن المغادرين" : "Arrivals minus departures"}
           </p>
         </div>
@@ -384,7 +384,7 @@ export function OccupancyForecastTab({
                 key={d.dateIso}
                 className="flex flex-col items-center justify-end h-32 p-2 rounded-xl bg-slate-50 dark:bg-slate-900/40 border border-slate-100 dark:border-slate-800 group hover:border-gold/40 transition-all"
               >
-                <span className="text-[11px] font-bold font-mono text-foreground mb-1">
+                <span className="text-xs font-bold font-mono text-foreground mb-1">
                   {d.occPercent}%
                 </span>
                 <div className="w-full bg-slate-200 dark:bg-slate-700 rounded-t h-16 flex items-end overflow-hidden">
@@ -396,10 +396,10 @@ export function OccupancyForecastTab({
                   />
                 </div>
                 <div className="text-center mt-2">
-                  <p className="text-[10px] font-semibold text-foreground truncate">
+                  <p className="text-xs font-semibold text-foreground truncate">
                     {d.dayName.slice(0, 3)}
                   </p>
-                  <p className="text-[9px] font-mono text-muted-foreground">
+                  <p className="text-xs font-mono text-muted-foreground">
                     {d.dateDisplay.slice(0, 5)}
                   </p>
                 </div>
@@ -430,7 +430,7 @@ export function OccupancyForecastTab({
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
-              <TableRow className="bg-[#0F2A44] hover:bg-[#0F2A44] text-white">
+              <TableRow className="bg-sidebar hover:bg-sidebar text-white">
                 <TableHead className="text-white">
                   {ar ? "التاريخ واليوم" : "Date & Day"}
                 </TableHead>
@@ -465,7 +465,7 @@ export function OccupancyForecastTab({
                 >
                   <TableCell>
                     <div className="flex items-center gap-2">
-                      <div className="w-8 h-8 rounded-lg bg-primary/5 dark:bg-gold/10 border border-border border-gold/30 flex flex-col items-center justify-center text-[10px] font-bold text-gold-muted dark:text-gold shrink-0">
+                      <div className="w-8 h-8 rounded-lg bg-primary/5 dark:bg-gold/10 border border-border border-gold/30 flex flex-col items-center justify-center text-xs font-bold text-gold-muted dark:text-gold shrink-0">
                         <span>{row.dateDisplay.slice(0, 2)}</span>
                       </div>
                       <div>

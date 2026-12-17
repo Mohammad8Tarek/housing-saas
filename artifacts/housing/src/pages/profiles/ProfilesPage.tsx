@@ -1170,7 +1170,7 @@ export function ProfilesPage() {
                             <span className="font-semibold text-sm text-foreground leading-tight truncate">
                               {fullName || "—"}
                             </span>
-                            <span className="font-mono text-[11px] text-primary font-medium tracking-wide">
+                            <span className="font-mono text-xs text-primary font-medium tracking-wide">
                               {emp.profileId}
                             </span>
                           </div>
@@ -1185,7 +1185,7 @@ export function ProfilesPage() {
                           <div className="flex flex-col gap-1">
                             <Badge
                               variant="secondary"
-                              className="bg-purple-100 text-purple-800 border-purple-200 dark:bg-purple-950/60 dark:text-purple-300 font-bold px-2 py-0 text-[11px] w-fit shadow-2xs"
+                              className="bg-purple-100 text-purple-800 border-purple-200 dark:bg-purple-950/60 dark:text-purple-300 font-bold px-2 py-0 text-xs w-fit shadow-2xs"
                             >
                               <span className="w-1.5 h-1.5 rounded-full bg-purple-600 inline-block mr-1 rtl:ml-1 rtl:mr-0" />
                               {ar ? "طرف ثالث" : "Third Party"}
@@ -1201,7 +1201,7 @@ export function ProfilesPage() {
                           <div className="flex flex-col gap-1">
                             <Badge
                               variant="outline"
-                              className="bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 font-bold px-2 py-0 text-[11px] w-fit shadow-2xs"
+                              className="bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 font-bold px-2 py-0 text-xs w-fit shadow-2xs"
                             >
                               <span className="w-1.5 h-1.5 rounded-full bg-blue-600 inline-block mr-1 rtl:ml-1 rtl:mr-0" />
                               {ar ? "ساكن داخلي" : "Internal"}
@@ -1228,7 +1228,7 @@ export function ProfilesPage() {
                             {emp.level && (
                               <Badge
                                 variant="outline"
-                                className="bg-amber-50 text-amber-800 border-amber-300 dark:bg-amber-950/50 dark:text-amber-300 font-bold px-1.5 py-0 text-[10px] rounded-md"
+                                className="bg-amber-50 text-amber-800 border-amber-300 dark:bg-amber-950/50 dark:text-amber-300 font-bold px-1.5 py-0 text-xs rounded-md"
                               >
                                 {emp.level}
                               </Badge>
@@ -1243,7 +1243,7 @@ export function ProfilesPage() {
                             </span>
                           )}
                           {emp.nationality && (
-                            <span className="text-muted-foreground/70 text-[11px]">
+                            <span className="text-muted-foreground/70 text-xs">
                               {formatNationality(emp.nationality, ar)}{" "}
                               {emp.gender === "M"
                                 ? ar
@@ -1276,7 +1276,7 @@ export function ProfilesPage() {
                             <span className="text-muted-foreground">—</span>
                           )}
                           {emp.nationalId && (
-                            <span className="font-mono text-[11px] text-muted-foreground flex items-center gap-1">
+                            <span className="font-mono text-xs text-muted-foreground flex items-center gap-1">
                               <CreditCard className="w-3 h-3 text-muted-foreground/70" />
                               {emp.nationalId}
                             </span>
@@ -1295,7 +1295,7 @@ export function ProfilesPage() {
                         ) : (
                           <div className="flex flex-col gap-0.5">
                             {emp.dateOfBirth && (
-                              <span className="text-muted-foreground text-[11px]">
+                              <span className="text-muted-foreground text-xs">
                                 <span>{ar ? "الميلاد: " : "DOB: "}</span>
                                 <span className="text-foreground">
                                   {formatDate(emp.dateOfBirth)}
@@ -1304,7 +1304,7 @@ export function ProfilesPage() {
                             )}
                             {emp.hireDate && (
                               <span className="text-foreground">
-                                <span className="text-muted-foreground text-[11px]">
+                                <span className="text-muted-foreground text-xs">
                                   {ar ? "التعيين: " : "Hire: "}
                                 </span>
                                 {formatDate(emp.hireDate)}
@@ -1312,7 +1312,7 @@ export function ProfilesPage() {
                             )}
                             {emp.contractEndDate && (
                               <span className="text-amber-700 dark:text-amber-400 font-medium">
-                                <span className="text-muted-foreground text-[11px]">
+                                <span className="text-muted-foreground text-xs">
                                   {ar ? "انتهاء: " : "End: "}
                                 </span>
                                 {formatDate(emp.contractEndDate)}

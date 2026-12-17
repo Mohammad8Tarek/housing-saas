@@ -170,7 +170,7 @@ export function renderTemplateEditorCard(s: WhatsAppSettingsSectionState) {
                 <span className="text-primary font-mono font-bold">
                   {v.tag}
                 </span>
-                <span className="text-muted-foreground text-[10.5px]">
+                <span className="text-muted-foreground text-xs">
                   ({ar ? v.labelAr : v.labelEn})
                 </span>
               </button>
@@ -277,7 +277,7 @@ export function renderTemplateEditorCard(s: WhatsAppSettingsSectionState) {
                     <div className="text-xs font-semibold truncate leading-tight">
                       {mockVars.property_name}
                     </div>
-                    <div className="text-[10px] text-[#25d366] leading-none">
+                    <div className="text-xs text-[#25d366] leading-none">
                       {ar ? "حساب أعمال موثق" : "Verified Business"}
                     </div>
                   </div>
@@ -301,7 +301,7 @@ export function renderTemplateEditorCard(s: WhatsAppSettingsSectionState) {
                     <p className="text-[12.5px] leading-relaxed whitespace-pre-wrap text-[#e9edef] select-none">
                       {previewText}
                     </p>
-                    <div className="flex items-center justify-end gap-1 text-[10px] text-[#8696a0]">
+                    <div className="flex items-center justify-end gap-1 text-xs text-[#8696a0]">
                       <span>
                         {new Date().toLocaleTimeString([], {
                           hour: "2-digit",
@@ -313,7 +313,7 @@ export function renderTemplateEditorCard(s: WhatsAppSettingsSectionState) {
                   </div>
                 </div>
               </div>
-              <span className="text-[11px] text-muted-foreground mt-2">
+              <span className="text-xs text-muted-foreground mt-2">
                 {ar
                   ? templateCategory === "checkin"
                     ? "معاينة حية لشاشة هاتف الساكن فور التسكين"

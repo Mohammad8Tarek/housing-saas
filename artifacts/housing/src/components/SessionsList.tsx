@@ -111,7 +111,7 @@ export function SessionsList({
                   <div className="flex items-center gap-2 text-sm font-semibold">
                     <span className="truncate">{s.device}</span>
                     {s.current && (
-                      <Badge className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/10 text-[10px]">
+                      <Badge className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/10 text-xs">
                         {ar ? "الجهاز الحالي" : "This device"}
                       </Badge>
                     )}

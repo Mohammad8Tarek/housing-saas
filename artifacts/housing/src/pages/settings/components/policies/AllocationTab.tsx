@@ -129,7 +129,7 @@ export function renderAllocationTab(s: PoliciesSectionState) {
                     <div className="flex items-center justify-between gap-1.5">
                       <Badge
                         variant="outline"
-                        className={`text-[11px] px-2 py-0.5 ${badgeBg}`}
+                        className={`text-xs px-2 py-0.5 ${badgeBg}`}
                       >
                         {isL0 ? "Level 0" : `Level ${lvl.levelKey || index}`}
                       </Badge>
@@ -150,18 +150,18 @@ export function renderAllocationTab(s: PoliciesSectionState) {
                       <div className="text-xs font-bold leading-snug line-clamp-1">
                         {ar ? lvl.nameAr || lvl.name : lvl.name || lvl.nameAr}
                       </div>
-                      <div className="text-[10px] text-muted-foreground leading-normal mt-0.5 line-clamp-2">
+                      <div className="text-xs text-muted-foreground leading-normal mt-0.5 line-clamp-2">
                         {lvl.description || (ar ? lvl.name : lvl.nameAr)}
                       </div>
                     </div>
 
                     {/* Multi-Capacity Customization */}
                     <div className="space-y-1.5 pt-1">
-                      <div className="flex items-center justify-between text-[11px]">
+                      <div className="flex items-center justify-between text-xs">
                         <span className="font-semibold text-muted-foreground">
                           {ar ? "سعات الأسرة:" : "Bed Capacities:"}
                         </span>
-                        <span className="font-bold text-primary text-[11px]">
+                        <span className="font-bold text-primary text-xs">
                           {sortedCapacities.join(" ، ")} {ar ? "سرير" : "beds"}
                         </span>
                       </div>
@@ -176,7 +176,7 @@ export function renderAllocationTab(s: PoliciesSectionState) {
                               key={bed}
                               type="button"
                               onClick={() => handleToggleCapacity(lvl.id, bed)}
-                              className={`text-[11px] font-bold py-1 px-1.5 rounded-md border transition-all flex items-center justify-center gap-0.5 ${
+                              className={`text-xs font-bold py-1 px-1.5 rounded-md border transition-all flex items-center justify-center gap-0.5 ${
                                 isSelected
                                   ? "bg-primary text-primary-foreground border-primary shadow-2xs scale-[1.02]"
                                   : "bg-background text-muted-foreground hover:bg-muted/70 border-muted/50 hover:text-foreground"
@@ -194,10 +194,10 @@ export function renderAllocationTab(s: PoliciesSectionState) {
                   {/* Footer: Allow Entire Room Switch */}
                   <div className="mt-3.5 pt-2.5 border-t border-border/60 flex items-center justify-between">
                     <div className="space-y-0.5 pe-2">
-                      <span className="text-[11px] font-bold block leading-tight">
+                      <span className="text-xs font-bold block leading-tight">
                         {ar ? "غرفة كاملة" : "Entire Room"}
                       </span>
-                      <span className="text-[9.5px] text-muted-foreground block leading-tight">
+                      <span className="text-xs text-muted-foreground block leading-tight">
                         {lvl.allowEntire
                           ? ar
                             ? "مسموح (فردي)"
@@ -235,7 +235,7 @@ export function renderAllocationTab(s: PoliciesSectionState) {
                         ? "التجميع التلقائي حسب القسم (Department Clustering)"
                         : "Auto Department Clustering"}
                     </FormLabel>
-                    <FormDescription className="text-[11px]">
+                    <FormDescription className="text-xs">
                       {ar
                         ? "النظام يختار ويبحث تلقائياً عن الغرف التي يتواجد بها زملاء من نفس القسم (مثل عمال الـ Housekeeping معاً)"
                         : "Prioritize & auto-recommend rooms housing colleagues from the same department"}
@@ -263,7 +263,7 @@ export function renderAllocationTab(s: PoliciesSectionState) {
                         ? "منع خلط الأقسام نهائياً (Strict Segregation)"
                         : "Strict Department Segregation"}
                     </FormLabel>
-                    <FormDescription className="text-[11px]">
+                    <FormDescription className="text-xs">
                       {ar
                         ? "منع تسكين أي ساكن في غرفة بها ساكن من قسم آخر وظهور استثناء للمشرف"
                         : "Disallow mixing residents of different departments in the same room"}
@@ -291,7 +291,7 @@ export function renderAllocationTab(s: PoliciesSectionState) {
                         ? "سياسة فصل الجنسين الصارمة (Strict Gender Segregation)"
                         : "Strict Gender Segregation"}
                     </FormLabel>
-                    <FormDescription className="text-[11px] text-pink-950/70 dark:text-pink-300/70">
+                    <FormDescription className="text-xs text-pink-950/70 dark:text-pink-300/70">
                       {ar
                         ? "منع منعاً باتاً تسكين ساكن وساكنة في نفس الغرفة المشتركة أو حجز غرفة مخصصة للجنس الآخر"
                         : "Strictly prohibit mixed-gender shared accommodation or cross-gender wing allocation"}
@@ -319,7 +319,7 @@ export function renderAllocationTab(s: PoliciesSectionState) {
                         ? "سياسة سكن العائلات الصارمة (Strict Family Segregation)"
                         : "Strict Family Segregation"}
                     </FormLabel>
-                    <FormDescription className="text-[11px] text-indigo-950/70 dark:text-indigo-300/70">
+                    <FormDescription className="text-xs text-indigo-950/70 dark:text-indigo-300/70">
                       {ar
                         ? "حظر تسكين السكان العزاب في أجنحة العائلات، وحظر تسكين عائلة في غرفة مشتركة مع عزاب إلا باستثناء معتمد"
                         : "Strictly reserve family suites for families; bachelors require approved exception"}
@@ -347,7 +347,7 @@ export function renderAllocationTab(s: PoliciesSectionState) {
                         ? "التعلم التكيفي لتوزيع الأقسام (Adaptive Territory Learning)"
                         : "Adaptive Department Learning"}
                     </FormLabel>
-                    <FormDescription className="text-[11px] text-blue-950/70 dark:text-blue-300/70">
+                    <FormDescription className="text-xs text-blue-950/70 dark:text-blue-300/70">
                       {ar
                         ? "يتعلم محرك التسكين سلوكياً قطاعات الأقسام (Housekeeping / F&B / مطبخ) ويرشح الغرف التي تجمع زملاء القسم تلقائياً"
                         : "Engine learns department territories dynamically and clusters colleagues together automatically"}
@@ -375,7 +375,7 @@ export function renderAllocationTab(s: PoliciesSectionState) {
                         ? "حوكمة واعتماد استثناءات التسكين (Approval Workflow)"
                         : "Require Exception Approval Workflow"}
                     </FormLabel>
-                    <FormDescription className="text-[11px] text-amber-950/70 dark:text-amber-300/70">
+                    <FormDescription className="text-xs text-amber-950/70 dark:text-amber-300/70">
                       {ar
                         ? "إلزامية فتح نموذج تسجيل رسمي لتسجيل المسوغ الإداري والجهة المعتمدة عند أي مخالفة لسياسات السكن"
                         : "Mandates formal approval dialog and logs justification & approving party for any policy override"}

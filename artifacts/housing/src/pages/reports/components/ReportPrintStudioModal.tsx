@@ -214,7 +214,7 @@ export function ReportPrintStudioModal({
                   </span>
                   <Badge
                     variant="outline"
-                    className="text-[10px] font-mono border-primary/30 text-gold-muted bg-primary/5"
+                    className="text-xs font-mono border-primary/30 text-gold-muted bg-primary/5"
                   >
                     A4{" "}
                     {orientation === "landscape"
@@ -402,7 +402,7 @@ export function ReportPrintStudioModal({
                       variant="ghost"
                       size="sm"
                       onClick={selectAllColumns}
-                      className="h-6 text-[11px] text-gold-muted hover:text-white p-0"
+                      className="h-6 text-xs text-gold-muted hover:text-white p-0"
                     >
                       {isAr ? "تحديد الكل" : "Select All"}
                     </Button>
@@ -508,7 +508,7 @@ export function ReportPrintStudioModal({
               >
                 <ZoomOut className="w-3.5 h-3.5" />
               </Button>
-              <span className="text-[11px] font-mono w-10 text-center text-slate-300">
+              <span className="text-xs font-mono w-10 text-center text-slate-300">
                 {zoom}%
               </span>
               <Button

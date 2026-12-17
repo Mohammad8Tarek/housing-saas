@@ -302,12 +302,12 @@ export function ActivitiesSection({
                     <Badge variant="secondary">
                       {categoryLabel(act.category)}
                     </Badge>
-                    <Badge variant="outline" className="text-[10px]">
+                    <Badge variant="outline" className="text-xs">
                       {statusLabel(act.status || "planned")}
                     </Badge>
                     <Badge
                       variant={act.isPublished ? "default" : "outline"}
-                      className={`text-[10px] font-medium transition-colors ${
+                      className={`text-xs font-medium transition-colors ${
                         act.isPublished
                           ? "bg-emerald-600 hover:bg-emerald-700 text-white"
                           : "bg-muted text-muted-foreground border-dashed"
@@ -393,7 +393,7 @@ export function ActivitiesSection({
                 <p className="text-xs text-muted-foreground line-clamp-2">
                   {ar ? act.descriptionAr : act.descriptionEn}
                 </p>
-                <div className="flex flex-col gap-1.5 pt-2 border-t text-[11px]">
+                <div className="flex flex-col gap-1.5 pt-2 border-t text-xs">
                   <div className="flex items-center gap-2 text-muted-foreground">
                     <Calendar className="w-3 h-3" /> {formatDate(act.startDate)}
                   </div>
@@ -909,7 +909,7 @@ export function ActivitiesSection({
                                     ? "default"
                                     : "outline"
                                 }
-                                className="text-[10px]"
+                                className="text-xs"
                               >
                                 {reg.status === "joined"
                                   ? ar
@@ -924,7 +924,7 @@ export function ActivitiesSection({
                             </TableCell>
                             <TableCell>
                               {reg.attended ? (
-                                <Badge className="bg-green-500/10 text-green-600 text-[10px]">
+                                <Badge className="bg-green-500/10 text-green-600 text-xs">
                                   <CheckCircle className="w-3 h-3 mr-1" />
                                   {ar ? "حاضر" : "Present"}
                                 </Badge>

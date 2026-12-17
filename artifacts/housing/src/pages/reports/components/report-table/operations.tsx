@@ -35,7 +35,7 @@ export function ManagerFlashCells(c: ReportRowCtx) {
           <Building className="w-3.5 h-3.5 text-muted-foreground" />
           <span>{row.buildingName}</span>
           {row.code !== "—" && (
-            <span className="text-[10px] text-muted-foreground font-mono">
+            <span className="text-xs text-muted-foreground font-mono">
               ({row.code})
             </span>
           )}
@@ -103,13 +103,13 @@ export function ArrivalsManifestCells(c: ReportRowCtx) {
       </TableCell>
       <TableCell>
         <p className="font-medium text-xs text-foreground">{row.department}</p>
-        <p className="text-[11px] text-muted-foreground">{row.jobTitle}</p>
+        <p className="text-xs text-muted-foreground">{row.jobTitle}</p>
       </TableCell>
       <TableCell>
         <p className="text-xs font-medium text-foreground">
           {row.buildingName}
         </p>
-        <p className="text-[11px] text-muted-foreground">{row.floorName}</p>
+        <p className="text-xs text-muted-foreground">{row.floorName}</p>
       </TableCell>
       <TableCell>
         <Badge
@@ -186,13 +186,13 @@ export function DeparturesManifestCells(c: ReportRowCtx) {
       </TableCell>
       <TableCell>
         <p className="font-medium text-xs text-foreground">{row.department}</p>
-        <p className="text-[11px] text-muted-foreground">{row.jobTitle}</p>
+        <p className="text-xs text-muted-foreground">{row.jobTitle}</p>
       </TableCell>
       <TableCell>
         <p className="text-xs font-medium text-foreground">
           {row.buildingName}
         </p>
-        <p className="text-[11px] text-muted-foreground">{row.floorName}</p>
+        <p className="text-xs text-muted-foreground">{row.floorName}</p>
       </TableCell>
       <TableCell>
         <Badge
@@ -275,17 +275,14 @@ export function HousekeepingSheetCells(c: ReportRowCtx) {
         <p className="text-xs font-medium text-foreground">
           {row.buildingName}
         </p>
-        <p className="text-[11px] text-muted-foreground">{row.floorName}</p>
+        <p className="text-xs text-muted-foreground">{row.floorName}</p>
       </TableCell>
       <TableCell>
         <div className="flex items-center gap-2">
           <span className="font-bold text-base font-mono text-foreground">
             {row.roomNumber}
           </span>
-          <Badge
-            variant="outline"
-            className="text-[10px] px-1.5 py-0 font-normal"
-          >
+          <Badge variant="outline" className="text-xs px-1.5 py-0 font-normal">
             {row.roomType}
           </Badge>
         </div>
@@ -412,7 +409,7 @@ export function RoomDiscrepancyCells(c: ReportRowCtx) {
         <p className="text-xs font-medium text-foreground">
           {row.buildingName}
         </p>
-        <p className="text-[11px] text-muted-foreground">{row.floorName}</p>
+        <p className="text-xs text-muted-foreground">{row.floorName}</p>
       </TableCell>
       <TableCell>
         <span className="font-bold text-base font-mono text-foreground">
@@ -490,7 +487,7 @@ export function DailyMovementCells(c: ReportRowCtx) {
       </TableCell>
       <TableCell>
         <div className="font-semibold text-foreground">{row.profileName}</div>
-        <div className="text-[11px] text-muted-foreground font-mono">
+        <div className="text-xs text-muted-foreground font-mono">
           {row.profileCode}
         </div>
       </TableCell>
@@ -503,7 +500,7 @@ export function DailyMovementCells(c: ReportRowCtx) {
           {ar ? "غرفة" : "Room"} {row.roomNumber}
         </Badge>
         {row.bedNumber && row.bedNumber !== "—" && (
-          <span className="text-[11px] text-muted-foreground ms-1">
+          <span className="text-xs text-muted-foreground ms-1">
             ({ar ? "سرير" : "Bed"} {row.bedNumber})
           </span>
         )}

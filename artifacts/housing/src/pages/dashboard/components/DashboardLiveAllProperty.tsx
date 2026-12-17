@@ -199,7 +199,7 @@ export function DashboardLiveAllProperty({
               </Badge>
               <Badge
                 variant="outline"
-                className="text-[11px] font-mono text-muted-foreground"
+                className="text-xs font-mono text-muted-foreground"
               >
                 {ar
                   ? "صلاحيات Super Admin كاملة"
@@ -336,7 +336,7 @@ export function DashboardLiveAllProperty({
             <Building2 className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold text-muted-foreground">
+            <p className="text-xs font-semibold text-muted-foreground">
               {ar ? "إجمالي الغرف" : "Total Rooms"}
             </p>
             <p className="text-base font-bold font-mono text-foreground">
@@ -350,7 +350,7 @@ export function DashboardLiveAllProperty({
             <CheckCircle2 className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold text-muted-foreground">
+            <p className="text-xs font-semibold text-muted-foreground">
               {ar ? "غرف جاهزة ونظيفة" : "Clean & Ready"}
             </p>
             <p className="text-base font-bold font-mono text-emerald-600 dark:text-emerald-400">
@@ -362,7 +362,7 @@ export function DashboardLiveAllProperty({
         <div className="bg-card/80 border border-border/70 rounded-xl p-3 flex items-center gap-3 shadow-xs">
           <div className="w-9 h-9 rounded-lg bg-amber-500/10 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0"></div>
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold text-muted-foreground">
+            <p className="text-xs font-semibold text-muted-foreground">
               {ar ? "بحاجة لنظافة" : "Dirty / Cleaning"}
             </p>
             <p className="text-base font-bold font-mono text-amber-600 dark:text-amber-400">
@@ -376,7 +376,7 @@ export function DashboardLiveAllProperty({
             <Wrench className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold text-muted-foreground">
+            <p className="text-xs font-semibold text-muted-foreground">
               {ar ? "صيانة / خارج الخدمة" : "OOO Maintenance"}
             </p>
             <p className="text-base font-bold font-mono text-rose-600 dark:text-rose-400">
@@ -390,7 +390,7 @@ export function DashboardLiveAllProperty({
             <Layers className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold text-muted-foreground">
+            <p className="text-xs font-semibold text-muted-foreground">
               {ar ? "إجمالي المباني" : "Total Buildings"}
             </p>
             <p className="text-base font-bold font-mono text-foreground">
@@ -404,7 +404,7 @@ export function DashboardLiveAllProperty({
             <TrendingUp className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <p className="text-[11px] font-semibold text-muted-foreground">
+            <p className="text-xs font-semibold text-muted-foreground">
               {ar ? "معدل الجاهزية العام" : "Clean Readiness"}
             </p>
             <p className="text-base font-bold font-mono text-indigo-600 dark:text-indigo-400">
@@ -441,7 +441,7 @@ export function DashboardLiveAllProperty({
           <div className="overflow-x-auto">
             <table className="w-full text-xs">
               <thead>
-                <tr className="border-b border-border bg-muted/30 text-muted-foreground text-[11px] font-bold uppercase tracking-wider">
+                <tr className="border-b border-border bg-muted/30 text-muted-foreground text-xs font-bold uppercase tracking-wider">
                   <th className="text-start py-3 px-4">
                     {ar ? "الفندق / الفرع" : "Hotel Branch"}
                   </th>
@@ -495,7 +495,7 @@ export function DashboardLiveAllProperty({
                             <p className="font-bold text-foreground text-xs group-hover:text-primary transition-colors">
                               {p.name || p.displayName}
                             </p>
-                            <p className="text-[11px] text-muted-foreground font-mono">
+                            <p className="text-xs text-muted-foreground font-mono">
                               {p.code ? `[${p.code}]` : ""} •{" "}
                               {p.totalBuildings || 0}{" "}
                               {ar ? "مباني" : "buildings"}
@@ -534,7 +534,7 @@ export function DashboardLiveAllProperty({
                         {p.totalProfiles ?? 0}
                       </td>
 
-                      <td className="py-3 px-3 text-center font-mono text-[11px]">
+                      <td className="py-3 px-3 text-center font-mono text-xs">
                         <span className="font-bold text-foreground">
                           {p.occupiedBeds ?? 0}
                         </span>
@@ -548,12 +548,12 @@ export function DashboardLiveAllProperty({
                         {(p.dirtyRooms ?? 0) > 0 ? (
                           <Badge
                             variant="outline"
-                            className="bg-amber-500/10 text-amber-600 border-amber-300 text-[10px] font-mono"
+                            className="bg-amber-500/10 text-amber-600 border-amber-300 text-xs font-mono"
                           >
                             {p.dirtyRooms} {ar ? "متسخة" : "dirty"}
                           </Badge>
                         ) : (
-                          <span className="text-emerald-600 text-[11px]">
+                          <span className="text-emerald-600 text-xs">
                             ✓ {ar ? "جاهز" : "Clean"}
                           </span>
                         )}
@@ -563,7 +563,7 @@ export function DashboardLiveAllProperty({
                         {(p.openMaintenance ?? 0) > 0 ? (
                           <Badge
                             variant="outline"
-                            className="bg-rose-500/10 text-rose-600 border-rose-300 text-[10px] font-mono"
+                            className="bg-rose-500/10 text-rose-600 border-rose-300 text-xs font-mono"
                           >
                             {p.openMaintenance}
                           </Badge>
@@ -578,7 +578,7 @@ export function DashboardLiveAllProperty({
                         {(p.upcomingReservations ?? 0) > 0 ? (
                           <Badge
                             variant="outline"
-                            className="bg-purple-500/10 text-purple-600 border-purple-300 text-[10px] font-mono"
+                            className="bg-purple-500/10 text-purple-600 border-purple-300 text-xs font-mono"
                           >
                             +{p.upcomingReservations}
                           </Badge>
@@ -726,7 +726,7 @@ export function DashboardLiveAllProperty({
                       <span className="font-semibold text-foreground truncate max-w-[200px]">
                         {dept.name}
                       </span>
-                      <span className="font-mono text-muted-foreground text-[11px]">
+                      <span className="font-mono text-muted-foreground text-xs">
                         {count} {ar ? "ساكن" : "staff"} ({percent}%)
                       </span>
                     </div>
@@ -768,7 +768,7 @@ export function DashboardLiveAllProperty({
                       <p className="font-bold text-xs text-foreground group-hover:text-primary transition-colors">
                         {rc.title}
                       </p>
-                      <p className="text-[11px] text-muted-foreground line-clamp-2">
+                      <p className="text-xs text-muted-foreground line-clamp-2">
                         {rc.desc}
                       </p>
                     </div>
@@ -778,7 +778,7 @@ export function DashboardLiveAllProperty({
                       <Icon className="w-4 h-4" />
                     </div>
                   </div>
-                  <div className="flex items-center justify-between text-[11px] font-semibold text-primary pt-2 border-t border-border/40">
+                  <div className="flex items-center justify-between text-xs font-semibold text-primary pt-2 border-t border-border/40">
                     <span>
                       {ar ? "فتح التقرير الشامل" : "Open Audit Report"}
                     </span>
@@ -819,7 +819,7 @@ export function DashboardLiveAllProperty({
             >
               <CalendarCheck className="w-3.5 h-3.5" />
               {ar ? "الوصول المتوقع" : "Arrivals"}
-              <Badge variant="secondary" className="text-[10px] px-1 py-0 h-4">
+              <Badge variant="secondary" className="text-xs px-1 py-0 h-4">
                 {operations?.checkIns?.length || 0}
               </Badge>
             </Button>
@@ -832,7 +832,7 @@ export function DashboardLiveAllProperty({
             >
               <Wrench className="w-3.5 h-3.5" />
               {ar ? "البلاغات النشطة" : "Active Tickets"}
-              <Badge variant="secondary" className="text-[10px] px-1 py-0 h-4">
+              <Badge variant="secondary" className="text-xs px-1 py-0 h-4">
                 {operations?.maintenanceRequests?.length || 0}
               </Badge>
             </Button>
@@ -856,7 +856,7 @@ export function DashboardLiveAllProperty({
                         <p className="font-bold text-xs text-foreground">
                           {arr.guestName || "—"}
                         </p>
-                        <p className="text-[11px] text-muted-foreground font-mono">
+                        <p className="text-xs text-muted-foreground font-mono">
                           {ar ? "غرفة" : "Room"} {arr.roomNumber || "—"} •{" "}
                           {ar ? "الوصول:" : "Check-in:"}{" "}
                           {formatDate(arr.checkInDate)}
@@ -897,7 +897,7 @@ export function DashboardLiveAllProperty({
                             (ar ? "بلاغ صيانة" : "Service Order")}{" "}
                           #{t.id}
                         </p>
-                        <p className="text-[11px] text-muted-foreground font-mono">
+                        <p className="text-xs text-muted-foreground font-mono">
                           {ar ? "فئة:" : "Category:"}{" "}
                           {t.category || "maintenance"} • {ar ? "غرفة" : "Room"}{" "}
                           {t.roomNumber || "—"}
@@ -909,8 +909,8 @@ export function DashboardLiveAllProperty({
                         variant="outline"
                         className={
                           t.priority === "urgent" || t.priority === "high"
-                            ? "bg-rose-50 text-rose-700 border-rose-300 text-[10px]"
-                            : "bg-blue-50 text-blue-700 border-blue-300 text-[10px]"
+                            ? "bg-rose-50 text-rose-700 border-rose-300 text-xs"
+                            : "bg-blue-50 text-blue-700 border-blue-300 text-xs"
                         }
                       >
                         {t.priority || "medium"}

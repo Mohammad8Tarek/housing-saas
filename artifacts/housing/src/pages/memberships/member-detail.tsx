@@ -281,7 +281,7 @@ export default function MemberDetailPage() {
 
       <div className="grid gap-3 md:grid-cols-3">
         <div className="rounded-xl border border-border bg-card p-4">
-          <div className="text-[11px] uppercase tracking-wide text-muted-foreground">
+          <div className="text-xs uppercase tracking-wide text-muted-foreground">
             {ar ? "الحالة" : "Standing"}
           </div>
           <div className="mt-1">
@@ -296,7 +296,7 @@ export default function MemberDetailPage() {
           </div>
         </div>
         <div className="rounded-xl border border-border bg-card p-4">
-          <div className="text-[11px] uppercase tracking-wide text-muted-foreground">
+          <div className="text-xs uppercase tracking-wide text-muted-foreground">
             {ar ? "العضوية الحالية" : "Current tier"}
           </div>
           <div className="mt-1 text-[13px] font-medium">
@@ -309,18 +309,18 @@ export default function MemberDetailPage() {
                 : "No live subscription"}
           </div>
           {activeSub && (
-            <div className="text-[11.5px] text-muted-foreground tabular-nums">
+            <div className="text-xs text-muted-foreground tabular-nums">
               {activeSub.startDate} → {activeSub.endDate}
             </div>
           )}
         </div>
         <div className="rounded-xl border border-border bg-card p-4">
-          <div className="text-[11px] uppercase tracking-wide text-muted-foreground">
+          <div className="text-xs uppercase tracking-wide text-muted-foreground">
             {ar ? "الانضمام" : "Joined"}
           </div>
           <div className="mt-1 text-[13px] tabular-nums">{m.joinDate}</div>
           {m.email && (
-            <div className="text-[11.5px] text-muted-foreground">{m.email}</div>
+            <div className="text-xs text-muted-foreground">{m.email}</div>
           )}
         </div>
       </div>
@@ -332,7 +332,7 @@ export default function MemberDetailPage() {
             <h2 className="text-[14px] font-semibold">
               {ar ? "الاشتراكات" : "Subscriptions"}
             </h2>
-            <p className="text-[11.5px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               {ar
                 ? "كل اشتراك يحمل نوعه وسعره والمحصّل منه، والتجميد يمدّ تاريخ الانتهاء بعدد أيامه."
                 : "Each subscription keeps its tier, price and what was collected; a freeze extends the end date by the days it covers."}
@@ -340,7 +340,7 @@ export default function MemberDetailPage() {
           </div>
         </div>
         <table className="w-full text-[13px]">
-          <thead className="bg-muted/60 text-[10.5px] uppercase tracking-wide text-muted-foreground">
+          <thead className="bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground">
             <tr>
               <th className="p-3 text-start w-32">{ar ? "الرقم" : "Number"}</th>
               <th className="p-3 text-start">{ar ? "النوع" : "Tier"}</th>
@@ -396,7 +396,7 @@ export default function MemberDetailPage() {
                         <Button
                           variant="ghost"
                           size="sm"
-                          className="h-7 px-2 text-[11px]"
+                          className="h-7 px-2 text-xs"
                           onClick={() => {
                             setRenewFrom(sub.id);
                             setSubStart(sub.endDate);
@@ -411,7 +411,7 @@ export default function MemberDetailPage() {
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="h-7 px-2 text-[11px]"
+                        className="h-7 px-2 text-xs"
                         onClick={() =>
                           subscriptionAction.mutate({
                             id: sub.id,
@@ -428,7 +428,7 @@ export default function MemberDetailPage() {
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="h-7 px-2 text-[11px]"
+                        className="h-7 px-2 text-xs"
                         onClick={() =>
                           subscriptionAction.mutate({
                             id: sub.id,
@@ -446,7 +446,7 @@ export default function MemberDetailPage() {
                         <Button
                           variant="ghost"
                           size="sm"
-                          className="h-7 px-2 text-[11px] text-destructive"
+                          className="h-7 px-2 text-xs text-destructive"
                           onClick={() =>
                             subscriptionAction.mutate({
                               id: sub.id,
@@ -570,7 +570,7 @@ export default function MemberDetailPage() {
                       <Button
                         variant="ghost"
                         size="sm"
-                        className="h-7 px-2 text-[11px]"
+                        className="h-7 px-2 text-xs"
                         onClick={() =>
                           cardAction.mutate({
                             id: c.id,

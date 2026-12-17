@@ -31,7 +31,7 @@ export function KpiCard({
               tone === "alert"
                 ? "bg-status-rejected-bg text-status-rejected-text"
                 : tone === "gold"
-                  ? "bg-[#F5EEDF] text-gold-muted"
+                  ? "bg-gold/15 text-gold-muted"
                   : "bg-muted text-muted-foreground",
             )}
           >
@@ -39,7 +39,7 @@ export function KpiCard({
           </span>
         )}
         <div className="min-w-0">
-          <p className="truncate text-[11px] uppercase tracking-wide text-muted-foreground">
+          <p className="truncate text-xs uppercase tracking-wide text-muted-foreground">
             {label}
           </p>
           <p
@@ -53,7 +53,7 @@ export function KpiCard({
             {value}
           </p>
           {hint && (
-            <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
+            <p className="mt-0.5 truncate text-xs text-muted-foreground">
               {hint}
             </p>
           )}

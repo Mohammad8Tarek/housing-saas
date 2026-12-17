@@ -754,17 +754,17 @@ export function HousingRatingsTab({
                       </TableCell>
                       <TableCell className="text-center">
                         {isSatisfied ? (
-                          <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 font-medium text-[11px] gap-1">
+                          <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 font-medium text-xs gap-1">
                             <Smile className="w-3 h-3" />
                             <span>{ar ? "راضي" : "Satisfied"}</span>
                           </Badge>
                         ) : isNeutral ? (
-                          <Badge className="bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30 font-medium text-[11px] gap-1">
+                          <Badge className="bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30 font-medium text-xs gap-1">
                             <Meh className="w-3 h-3" />
                             <span>{ar ? "متوسط" : "Neutral"}</span>
                           </Badge>
                         ) : (
-                          <Badge className="bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30 font-medium text-[11px] gap-1">
+                          <Badge className="bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30 font-medium text-xs gap-1">
                             <Frown className="w-3 h-3" />
                             <span>{ar ? "غير راضي" : "Dissatisfied"}</span>
                           </Badge>
@@ -779,7 +779,7 @@ export function HousingRatingsTab({
                             "{r.comment}"
                           </div>
                         ) : (
-                          <span className="text-muted-foreground italic text-[11px]">
+                          <span className="text-muted-foreground italic text-xs">
                             {ar ? "بدون ملاحظة مكتوبة" : "No written comment"}
                           </span>
                         )}

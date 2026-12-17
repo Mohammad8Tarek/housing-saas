@@ -75,7 +75,7 @@ export function renderDetailHeader(s: UserDetailPageState) {
           size="sm"
           onClick={handleSaveAll}
           disabled={updateMutation.isPending}
-          className="bg-[#0F2A44] hover:bg-[#18426a] text-white shadow-sm"
+          className="bg-sidebar hover:bg-[#18426a] text-white shadow-sm"
         >
           {updateMutation.isPending ? (
             <RefreshCw className="w-3.5 h-3.5 animate-spin me-1.5" />

@@ -370,7 +370,7 @@ export default function MembersPage() {
               <option value="expired">{ar ? "منتهي" : "Expired"}</option>
               <option value="cancelled">{ar ? "ملغي" : "Cancelled"}</option>
             </select>
-            <span className="ms-auto text-[11.5px] text-muted-foreground">
+            <span className="ms-auto text-xs text-muted-foreground">
               {total} {ar ? "عضو" : "members"}
             </span>
           </>
@@ -399,7 +399,7 @@ export default function MembersPage() {
         }
       >
         <table className="w-full table-fixed text-[13px]">
-          <thead className="bg-muted/60 text-[10.5px] uppercase tracking-wide text-muted-foreground">
+          <thead className="bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground">
             <tr>
               <th className="p-3 text-start w-28">{ar ? "الرقم" : "Number"}</th>
               <th className="p-3 text-start">{ar ? "الاسم" : "Name"}</th>
@@ -433,7 +433,7 @@ export default function MembersPage() {
                     {ar ? m.fullNameAr : m.fullNameEn || m.fullNameAr}
                   </div>
                   {m.memberKind === "corporate" && m.companyName && (
-                    <div className="text-[11.5px] text-muted-foreground">
+                    <div className="text-xs text-muted-foreground">
                       {m.companyName}
                     </div>
                   )}

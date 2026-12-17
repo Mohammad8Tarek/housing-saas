@@ -135,12 +135,12 @@ export function BedSelector({
               ) : null}
               <span>{ar ? `سرير ${bed}` : `Bed ${bed}`}</span>
               {isTaken ? (
-                <span className="text-[10px] font-normal opacity-90 truncate max-w-[130px]">
+                <span className="text-xs font-normal opacity-90 truncate max-w-[130px]">
                   ({occInfo?.residentName || (ar ? "مشغول" : "Occupied")})
                 </span>
               ) : (
                 <span
-                  className={`text-[10px] font-normal ${isSelected ? "text-primary-foreground/90" : "text-emerald-600 dark:text-emerald-400"}`}
+                  className={`text-xs font-normal ${isSelected ? "text-primary-foreground/90" : "text-emerald-600 dark:text-emerald-400"}`}
                 >
                   ({ar ? "متاح" : "Free"})
                 </span>

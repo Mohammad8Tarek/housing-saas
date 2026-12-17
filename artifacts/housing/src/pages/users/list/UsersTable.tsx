@@ -185,18 +185,18 @@ export function renderUsersTable(s: UsersPageState) {
                         }
                       >
                         <div
-                          className={`w-9 h-9 rounded-lg flex items-center justify-center text-xs font-bold text-white transition-transform group-hover:scale-105 shadow-sm ${u.roles?.some((r: string) => r.toLowerCase() === "super_admin") ? "bg-gradient-to-br from-purple-500 to-purple-700" : u.roles?.some((r: string) => r.toLowerCase() === "admin") ? "bg-gradient-to-br from-red-500 to-red-700" : "bg-gradient-to-br from-[#0F2A44] to-[#1a3d5c]"}`}
+                          className={`w-9 h-9 rounded-lg flex items-center justify-center text-xs font-bold text-white transition-transform group-hover:scale-105 shadow-sm ${u.roles?.some((r: string) => r.toLowerCase() === "super_admin") ? "bg-gradient-to-br from-purple-500 to-purple-700" : u.roles?.some((r: string) => r.toLowerCase() === "admin") ? "bg-gradient-to-br from-red-500 to-red-700" : "bg-gradient-to-br from-sidebar to-[#1a3d5c]"}`}
                         >
                           {u.username.charAt(0).toUpperCase()}
                         </div>
                         <div>
-                          <span className="font-semibold text-sm group-hover:text-[#C9A24D] transition-colors">
+                          <span className="font-semibold text-sm group-hover:text-gold transition-colors">
                             {u.username}
                           </span>
                           {u.username === currentUser?.username && (
                             <Badge
                               variant="outline"
-                              className="text-[10px] ms-2 border-[#C9A24D]/40 text-[#C9A24D]"
+                              className="text-xs ms-2 border-gold/40 text-gold"
                             >
                               {ar ? "أنت" : "You"}
                             </Badge>
@@ -366,7 +366,7 @@ export function renderUsersTable(s: UsersPageState) {
                               return (
                                 <span
                                   key={pid}
-                                  className="text-xs font-mono bg-muted px-2 py-0.5 rounded font-semibold hover:bg-[#C9A24D]/20 hover:text-[#C9A24D] transition-colors"
+                                  className="text-xs font-mono bg-muted px-2 py-0.5 rounded font-semibold hover:bg-gold/20 hover:text-gold transition-colors"
                                 >
                                   {p?.code ?? `#${pid}`}
                                 </span>
@@ -470,13 +470,13 @@ export function renderUsersTable(s: UsersPageState) {
                                   {modules.slice(0, 2).map((mod) => (
                                     <span
                                       key={mod}
-                                      className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-muted text-muted-foreground border capitalize"
+                                      className="px-1.5 py-0.5 rounded text-xs font-semibold bg-muted text-muted-foreground border capitalize"
                                     >
                                       {mod.replace(/_/g, " ")} ({grouped[mod]})
                                     </span>
                                   ))}
                                   {modules.length > 2 && (
-                                    <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-muted text-muted-foreground border">
+                                    <span className="px-1.5 py-0.5 rounded text-xs font-semibold bg-muted text-muted-foreground border">
                                       +{modules.length - 2}
                                     </span>
                                   )}
@@ -538,7 +538,7 @@ export function renderUsersTable(s: UsersPageState) {
                         {u.failedLoginAttempts > 0 && (
                           <div className="flex items-center gap-1">
                             <span
-                              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30"
+                              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-bold bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30"
                               title={
                                 ar
                                   ? `${u.failedLoginAttempts} محاولات دخول فاشلة`
@@ -554,7 +554,7 @@ export function renderUsersTable(s: UsersPageState) {
 
                         {u.lockedUntil &&
                           new Date(u.lockedUntil) > new Date() && (
-                            <span className="text-[10px] text-muted-foreground block font-mono">
+                            <span className="text-xs text-muted-foreground block font-mono">
                               {ar ? "مغلق حتى: " : "locked until: "}
                               {new Date(u.lockedUntil).toLocaleTimeString([], {
                                 hour: "2-digit",
@@ -574,7 +574,7 @@ export function renderUsersTable(s: UsersPageState) {
                                 e.stopPropagation();
                                 handleUnlockUser(u);
                               }}
-                              className="h-6 px-2 text-[11px] font-medium text-amber-700 bg-amber-50 hover:bg-amber-100 border-amber-300 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800 rounded-md gap-1 shadow-none"
+                              className="h-6 px-2 text-xs font-medium text-amber-700 bg-amber-50 hover:bg-amber-100 border-amber-300 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800 rounded-md gap-1 shadow-none"
                               title={
                                 ar
                                   ? "فك قفل الحساب فوراً"
@@ -630,13 +630,13 @@ export function renderUsersTable(s: UsersPageState) {
                           <Button
                             variant="ghost"
                             size="icon"
-                            className="h-8 w-8 text-muted-foreground hover:text-[#C9A24D] hover:bg-[#C9A24D]/10 rounded-lg transition-colors"
+                            className="h-8 w-8 text-muted-foreground hover:text-gold hover:bg-gold/10 rounded-lg transition-colors"
                             onClick={() => openUserSheet(u, "permissions")}
                             title={
                               ar ? "صلاحيات المستخدم" : "Manage Permissions"
                             }
                           >
-                            <Shield className="w-4 h-4 text-[#C9A24D]" />
+                            <Shield className="w-4 h-4 text-gold" />
                           </Button>
                         </PermissionGate>
                         <DropdownMenu>
@@ -677,7 +677,7 @@ export function renderUsersTable(s: UsersPageState) {
                                 onClick={() => openUserSheet(u, "permissions")}
                                 className="cursor-pointer"
                               >
-                                <Shield className="w-4 h-4 me-2 text-[#C9A24D]" />
+                                <Shield className="w-4 h-4 me-2 text-gold" />
                                 <span>
                                   {ar ? "صلاحيات المستخدم" : "User Permissions"}
                                 </span>
@@ -731,7 +731,7 @@ export function renderUsersTable(s: UsersPageState) {
                                 }}
                                 className="cursor-pointer text-muted-foreground hover:text-foreground"
                               >
-                                <ShieldCheck className="w-4 h-4 me-2 text-[#C9A24D]" />
+                                <ShieldCheck className="w-4 h-4 me-2 text-gold" />
                                 <span>
                                   {ar
                                     ? "عرض في مصفوفة الصلاحيات"

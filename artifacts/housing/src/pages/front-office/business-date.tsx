@@ -223,7 +223,7 @@ export default function BusinessDateScreen() {
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-2 text-xs text-muted-foreground">
-                <Badge variant="outline" className="text-[11px]">
+                <Badge variant="outline" className="text-xs">
                   {day.status === "open" ? (ar ? "مفتوح" : "Open") : day.status}
                 </Badge>
                 <p>
@@ -271,7 +271,7 @@ export default function BusinessDateScreen() {
                     },
                   ].map((t) => (
                     <div key={t.label} className="rounded-lg border p-3">
-                      <div className="text-[11px] text-muted-foreground">
+                      <div className="text-xs text-muted-foreground">
                         {t.label}
                       </div>
                       <div className="font-semibold tabular-nums mt-1">
@@ -280,9 +280,9 @@ export default function BusinessDateScreen() {
                     </div>
                   ))}
                 </div>
-                <div className="flex flex-wrap gap-2 mt-3 text-[11px] text-muted-foreground">
+                <div className="flex flex-wrap gap-2 mt-3 text-xs text-muted-foreground">
                   {Object.entries(day.totals.byMethod ?? {}).map(([m, v]) => (
-                    <Badge key={m} variant="secondary" className="text-[11px]">
+                    <Badge key={m} variant="secondary" className="text-xs">
                       {m}: {money(Number(v))}
                     </Badge>
                   ))}
@@ -347,7 +347,7 @@ export default function BusinessDateScreen() {
                     >
                       <AlertTriangle className="w-3.5 h-3.5 mt-0.5 shrink-0" />
                       <span>
-                        <span className="font-mono text-[10px] opacity-70 me-1.5">
+                        <span className="font-mono text-xs opacity-70 me-1.5">
                           {e.code}
                         </span>
                         {e.message}
@@ -355,7 +355,7 @@ export default function BusinessDateScreen() {
                     </div>
                   ))
                 )}
-                <p className="text-[11px] text-muted-foreground pt-2 border-t">
+                <p className="text-xs text-muted-foreground pt-2 border-t">
                   {ar
                     ? "الإغلاق يرحّل ليلة جديدة لكل حساب مفتوح ويزيد يوم العمل يوماً واحداً."
                     : "Closing posts the next night to every open folio and moves the business date one day forward."}
@@ -377,7 +377,7 @@ export default function BusinessDateScreen() {
                 </div>
                 <Link
                   href={`/${propertySlug || "all"}/front-office/billing`}
-                  className="text-[11px] text-primary underline"
+                  className="text-xs text-primary underline"
                 >
                   {ar ? "فتح الحسابات" : "Open Billing"}
                 </Link>
@@ -395,7 +395,7 @@ export default function BusinessDateScreen() {
                         className="flex items-center justify-between rounded-lg border p-2 text-xs"
                       >
                         <span>
-                          <span className="font-mono text-[10px] text-muted-foreground me-1.5">
+                          <span className="font-mono text-xs text-muted-foreground me-1.5">
                             #{f.id}
                           </span>
                           {f.guestName}
@@ -478,7 +478,7 @@ export default function BusinessDateScreen() {
                             {r.exceptionCount}
                           </TableCell>
                           <TableCell>
-                            <Badge variant="outline" className="text-[10px]">
+                            <Badge variant="outline" className="text-xs">
                               {r.status}
                             </Badge>
                           </TableCell>

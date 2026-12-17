@@ -50,7 +50,7 @@ export function renderTestMessageCard(s: WhatsAppSettingsSectionState) {
             onChange={(e) => setTestPhone(e.target.value)}
             className="font-mono text-sm"
           />
-          <p className="text-[10.5px] text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             {ar
               ? "يدعم الأرقام المحلية 01x أو الدولية +20x"
               : "Supports local 01x or international +20x"}

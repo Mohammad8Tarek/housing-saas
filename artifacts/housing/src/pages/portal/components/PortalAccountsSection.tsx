@@ -303,7 +303,7 @@ export function PortalAccountsSection() {
                           {acc.profileName ?? acc.profileId}
                         </span>
                         {acc.jobTitle && (
-                          <span className="text-[11px] text-muted-foreground">
+                          <span className="text-xs text-muted-foreground">
                             {acc.jobTitle}
                           </span>
                         )}
@@ -329,14 +329,14 @@ export function PortalAccountsSection() {
                     <TableCell>
                       <div className="flex flex-col gap-1">
                         {acc.isActive ? (
-                          <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30 text-[10px] w-fit font-medium">
+                          <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30 text-xs w-fit font-medium">
                             <CheckCircle className="w-3 h-3 me-1" />
                             {ar ? "بوابة مفعّلة" : "Portal Active"}
                           </Badge>
                         ) : (
                           <Badge
                             variant="outline"
-                            className="text-[10px] text-muted-foreground w-fit"
+                            className="text-xs text-muted-foreground w-fit"
                           >
                             <XCircle className="w-3 h-3 me-1" />
                             {acc.hasAccount
@@ -349,7 +349,7 @@ export function PortalAccountsSection() {
                           </Badge>
                         )}
                         {acc.profileStatus && (
-                          <span className="text-[10px] text-muted-foreground/80">
+                          <span className="text-xs text-muted-foreground/80">
                             {acc.profileStatus}
                           </span>
                         )}

@@ -77,7 +77,7 @@ export default function UsersPage() {
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#C9A24D] to-[#0F2A44] flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-gold to-sidebar flex items-center justify-center">
               <Users className="w-5 h-5 text-white" />
             </div>
             <div>
@@ -136,7 +136,7 @@ export default function UsersPage() {
                 : "border-transparent text-muted-foreground hover:text-foreground hover:border-border"
             }`}
           >
-            <ShieldCheck className="w-4 h-4 text-[#C9A24D]" />
+            <ShieldCheck className="w-4 h-4 text-gold" />
             <span>
               {ar ? "مركز ومصفوفة الصلاحيات الشاملة" : "Permissions Center"}
             </span>
@@ -228,8 +228,8 @@ export default function UsersPage() {
                 }}
                 className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium whitespace-nowrap border transition-all ${
                   roleFilter === tab.id
-                    ? "bg-[#0F2A44] text-white border-[#0F2A44] shadow-md shadow-[#0F2A44]/20"
-                    : "bg-card border-border text-muted-foreground hover:text-foreground hover:border-[#C9A24D]/40"
+                    ? "bg-sidebar text-white border-sidebar shadow-md shadow-sidebar/20"
+                    : "bg-card border-border text-muted-foreground hover:text-foreground hover:border-gold/40"
                 }`}
               >
                 <tab.icon className="w-4 h-4" />
@@ -261,7 +261,7 @@ export default function UsersPage() {
                   setRoleFilter("all");
                   setStatusFilter("all");
                 }}
-                className="text-xs text-[#C9A24D] hover:underline"
+                className="text-xs text-gold hover:underline"
               >
                 {ar ? "مسح الفلاتر" : "Clear filters"}
               </button>

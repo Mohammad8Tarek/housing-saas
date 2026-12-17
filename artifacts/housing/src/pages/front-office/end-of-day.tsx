@@ -186,7 +186,7 @@ export default function ManageEndOfDay() {
               {dd}-{mm}
             </span>
             <span className="text-sm font-semibold">{propertyLabel}</span>
-            <Badge variant="outline" className="text-[10px]">
+            <Badge variant="outline" className="text-xs">
               {ar ? "يوم العمل" : "Business Date"}{" "}
               {formatDay(data.businessDate, ar)}
             </Badge>
@@ -198,9 +198,7 @@ export default function ManageEndOfDay() {
                 href={c.href}
                 className="min-w-[110px] rounded-lg border p-3 hover:bg-muted/40"
               >
-                <div className="text-[11px] text-muted-foreground">
-                  {c.label}
-                </div>
+                <div className="text-xs text-muted-foreground">{c.label}</div>
                 <div className="mt-1 text-2xl font-bold tabular-nums">
                   {c.value}
                 </div>
@@ -211,7 +209,7 @@ export default function ManageEndOfDay() {
                 <Button size="sm">{ar ? "إدارة" : "Manage"}</Button>
               </Link>
             </div>
-            <p className="basis-full text-[11px] text-muted-foreground">
+            <p className="basis-full text-xs text-muted-foreground">
               {ar
                 ? "الوصول والمغادرة المعلّقان يجب مراجعتهما قبل الإغلاق. جلسات الكاشير غير مفعّلة بعد، لذلك العداد الثالث هو الحسابات المفتوحة."
                 : "Pending arrivals and departures should be cleared before the close. Cashier sessions are not built yet, so the third counter is open folios."}

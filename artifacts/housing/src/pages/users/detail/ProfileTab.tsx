@@ -77,7 +77,7 @@ export function renderProfileTab(s: UserDetailPageState) {
         <Card>
           <CardHeader>
             <CardTitle className="text-lg flex items-center gap-2">
-              <User className="w-5 h-5 text-[#0F2A44]" />
+              <User className="w-5 h-5 text-foreground" />
               {ar ? "معلومات الحساب والهوية" : "Account Identity & Contact"}
             </CardTitle>
             <CardDescription>
@@ -97,7 +97,7 @@ export function renderProfileTab(s: UserDetailPageState) {
                   disabled
                   className="bg-muted font-mono"
                 />
-                <span className="text-[10px] text-muted-foreground">
+                <span className="text-xs text-muted-foreground">
                   {ar
                     ? "اسم المستخدم ثابت ولا يمكن تعديله"
                     : "Username is immutable"}
@@ -208,7 +208,7 @@ export function renderProfileTab(s: UserDetailPageState) {
         <Card>
           <CardHeader>
             <CardTitle className="text-lg flex items-center gap-2">
-              <Crown className="w-5 h-5 text-[#C9A24D]" />
+              <Crown className="w-5 h-5 text-gold" />
               {ar ? "الدور الوظيفي الأساسي في النظام" : "Primary System Role"}
             </CardTitle>
             <CardDescription>
@@ -228,20 +228,18 @@ export function renderProfileTab(s: UserDetailPageState) {
                     className={cn(
                       "p-3.5 rounded-xl border-2 cursor-pointer transition-all flex items-start gap-3",
                       isSelected
-                        ? "border-[#C9A24D] bg-[#C9A24D]/5 shadow-sm"
+                        ? "border-gold bg-gold/5 shadow-sm"
                         : "border-border hover:border-border/80 hover:bg-muted/30",
                     )}
                   >
                     <div
                       className={cn(
                         "w-4 h-4 rounded-full border-2 mt-0.5 flex items-center justify-center shrink-0",
-                        isSelected
-                          ? "border-[#C9A24D]"
-                          : "border-muted-foreground",
+                        isSelected ? "border-gold" : "border-muted-foreground",
                       )}
                     >
                       {isSelected && (
-                        <div className="w-2 h-2 rounded-full bg-[#C9A24D]" />
+                        <div className="w-2 h-2 rounded-full bg-gold" />
                       )}
                     </div>
                     <div className="flex-1">
@@ -251,7 +249,7 @@ export function renderProfileTab(s: UserDetailPageState) {
                         </span>
                         <span
                           className={cn(
-                            "text-[10px] px-1.5 py-0.2 rounded font-semibold",
+                            "text-xs px-1.5 py-0.2 rounded font-semibold",
                             roleColor(role.value),
                           )}
                         >
@@ -400,7 +398,7 @@ export function renderProfileTab(s: UserDetailPageState) {
                   variant="outline"
                   size="sm"
                   onClick={() => setChangePassword(true)}
-                  className="text-xs font-medium h-7 px-2.5 text-[#C9A24D] border-[#C9A24D]/30 hover:bg-[#C9A24D]/10"
+                  className="text-xs font-medium h-7 px-2.5 text-gold border-gold/30 hover:bg-gold/10"
                 >
                   <KeyRound className="w-3.5 h-3.5 me-1" />
                   {ar ? "تغيير كلمة المرور" : "Change Password"}
@@ -414,7 +412,7 @@ export function renderProfileTab(s: UserDetailPageState) {
                     variant="ghost"
                     size="sm"
                     onClick={handleGeneratePassword}
-                    className="text-xs text-[#C9A24D] hover:text-[#b08e40] font-bold p-0 h-auto"
+                    className="text-xs text-gold hover:text-[#b08e40] font-bold p-0 h-auto"
                   >
                     {ar ? "توليد عشوائي قوي" : "Generate Strong"}
                   </Button>
@@ -428,7 +426,7 @@ export function renderProfileTab(s: UserDetailPageState) {
                     <button
                       type="button"
                       onClick={() => setShowPasswordText(!showPasswordText)}
-                      className="text-[11px] text-muted-foreground hover:text-foreground flex items-center gap-1"
+                      className="text-xs text-muted-foreground hover:text-foreground flex items-center gap-1"
                     >
                       {showPasswordText ? (
                         <EyeOff className="w-3 h-3" />
@@ -470,7 +468,7 @@ export function renderProfileTab(s: UserDetailPageState) {
                     className="font-mono text-sm"
                   />
                   {confirmPassword && newPassword !== confirmPassword && (
-                    <p className="text-[11px] text-rose-500 font-medium">
+                    <p className="text-xs text-rose-500 font-medium">
                       {ar
                         ? "كلمتا المرور غير متطابقتين"
                         : "Passwords do not match"}

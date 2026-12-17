@@ -202,7 +202,7 @@ export function AnalyticsTab({
               </h2>
               <Badge
                 variant="outline"
-                className="text-[10px] tabular-nums py-0.5 border-primary/30 text-primary"
+                className="text-xs tabular-nums py-0.5 border-primary/30 text-primary"
               >
                 {ar ? "تقرير معتمد" : "Official Report"}
               </Badge>
@@ -227,7 +227,7 @@ export function AnalyticsTab({
             >
               <div className="flex items-center justify-center gap-1 text-muted-foreground/70 mb-1">
                 <Icon className="w-3.5 h-3.5" />
-                <span className="text-[11px] font-medium truncate max-w-[85px]">
+                <span className="text-xs font-medium truncate max-w-[85px]">
                   {kpi.label}
                 </span>
               </div>
@@ -249,7 +249,7 @@ export function AnalyticsTab({
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
         <div className="bg-card border border-border/70 rounded-xl p-2.5 flex items-center justify-between shadow-2xs">
           <div>
-            <span className="text-[10px] text-muted-foreground block">
+            <span className="text-xs text-muted-foreground block">
               {ar ? "وصول متوقع اليوم" : "Today Due In"}
             </span>
             <span className="text-base font-extrabold tabular-nums text-gold-muted">
@@ -263,7 +263,7 @@ export function AnalyticsTab({
 
         <div className="bg-card border border-border/70 rounded-xl p-2.5 flex items-center justify-between shadow-2xs">
           <div>
-            <span className="text-[10px] text-muted-foreground block">
+            <span className="text-xs text-muted-foreground block">
               {ar ? "مغادرة اليوم" : "Today Due Out"}
             </span>
             <span className="text-base font-extrabold tabular-nums text-[#A52D2C]">
@@ -277,7 +277,7 @@ export function AnalyticsTab({
 
         <div className="bg-card border border-border/70 rounded-xl p-2.5 flex items-center justify-between shadow-2xs">
           <div>
-            <span className="text-[10px] text-muted-foreground block">
+            <span className="text-xs text-muted-foreground block">
               {ar ? "صافي حركة اليوم" : "Net Movement"}
             </span>
             <span
@@ -295,7 +295,7 @@ export function AnalyticsTab({
 
         <div className="bg-card border border-border/70 rounded-xl p-2.5 flex items-center justify-between shadow-2xs">
           <div>
-            <span className="text-[10px] text-muted-foreground block">
+            <span className="text-xs text-muted-foreground block">
               {ar ? "حجوزات قادمة" : "Reservations"}
             </span>
             <span className="text-base font-extrabold tabular-nums text-gold-muted">
@@ -309,7 +309,7 @@ export function AnalyticsTab({
 
         <div className="bg-card border border-border/70 rounded-xl p-2.5 flex items-center justify-between shadow-2xs">
           <div>
-            <span className="text-[10px] text-muted-foreground block">
+            <span className="text-xs text-muted-foreground block">
               {ar ? "استضافات نشطة" : "Active Hostings"}
             </span>
             <span className="text-base font-extrabold tabular-nums text-gold-muted">
@@ -323,7 +323,7 @@ export function AnalyticsTab({
 
         <div className="bg-card border border-border/70 rounded-xl p-2.5 flex items-center justify-between shadow-2xs">
           <div>
-            <span className="text-[10px] text-muted-foreground block">
+            <span className="text-xs text-muted-foreground block">
               {ar ? "عقود تنتهي (30يوم)" : "Expiring (30d)"}
             </span>
             <span className="text-base font-extrabold tabular-nums text-gold-muted">
@@ -356,7 +356,7 @@ export function AnalyticsTab({
             </span>
             <Badge
               variant="outline"
-              className="text-[10px] bg-emerald-50 dark:bg-emerald-950/30 text-emerald-600 border-emerald-300 font-bold"
+              className="text-xs bg-emerald-50 dark:bg-emerald-950/30 text-emerald-600 border-emerald-300 font-bold"
             >
               {ar ? "جاهزية التسكين:" : "Clean Ready:"}{" "}
               {analytics?.cleanReadyRooms ?? 0}
@@ -366,7 +366,7 @@ export function AnalyticsTab({
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
           <div className="bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-200/60 rounded-lg p-2">
-            <span className="text-[10px] text-emerald-700 dark:text-emerald-300 block font-medium">
+            <span className="text-xs text-emerald-700 dark:text-emerald-300 block font-medium">
               {ar ? "شاغرة جاهزة للتسكين" : "Clean & Ready"}
             </span>
             <strong className="text-base font-extrabold text-emerald-600 tabular-nums">
@@ -374,7 +374,7 @@ export function AnalyticsTab({
             </strong>
           </div>
           <div className="bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200/60 rounded-lg p-2">
-            <span className="text-[10px] text-amber-700 dark:text-amber-300 block font-medium">
+            <span className="text-xs text-amber-700 dark:text-amber-300 block font-medium">
               {ar ? "شاغرة تحتاج تنظيف" : "Dirty Pending"}
             </span>
             <strong className="text-base font-extrabold text-amber-600 tabular-nums">
@@ -382,7 +382,7 @@ export function AnalyticsTab({
             </strong>
           </div>
           <div className="bg-blue-50/70 dark:bg-blue-950/20 border border-blue-200/60 rounded-lg p-2">
-            <span className="text-[10px] text-blue-700 dark:text-blue-300 block font-medium">
+            <span className="text-xs text-blue-700 dark:text-blue-300 block font-medium">
               {ar ? "مشغولة ونظيفة" : "Occupied Clean"}
             </span>
             <strong className="text-base font-extrabold text-blue-600 tabular-nums">
@@ -390,7 +390,7 @@ export function AnalyticsTab({
             </strong>
           </div>
           <div className="bg-rose-50/70 dark:bg-rose-950/20 border border-rose-200/60 rounded-lg p-2">
-            <span className="text-[10px] text-rose-700 dark:text-rose-300 block font-medium">
+            <span className="text-xs text-rose-700 dark:text-rose-300 block font-medium">
               {ar ? "مشغولة وتحتاج نظافة" : "Occupied Dirty"}
             </span>
             <strong className="text-base font-extrabold text-rose-600 tabular-nums">
@@ -436,7 +436,7 @@ export function AnalyticsTab({
           />
         </div>
 
-        <div className="flex justify-between text-[11px] text-muted-foreground tabular-nums mt-1.5 px-0.5">
+        <div className="flex justify-between text-xs text-muted-foreground tabular-nums mt-1.5 px-0.5">
           <span>0% ({ar ? "سكن شاغر" : "Vacant"})</span>
           <span>50% ({ar ? "إشغال متوازن" : "Balanced"})</span>
           <span>75% ({ar ? "ضغط تشغيلي" : "High Demand"})</span>
@@ -457,7 +457,7 @@ export function AnalyticsTab({
                   ? "مسار تطور الإشغال (آخر 6 أشهر)"
                   : "Occupancy Trajectory (Last 6 Months)"}
               </h3>
-              <Badge variant="secondary" className="text-[10px] tabular-nums">
+              <Badge variant="secondary" className="text-xs tabular-nums">
                 {ar ? "مؤشر زمني" : "Monthly Trend"}
               </Badge>
             </div>
@@ -561,7 +561,7 @@ export function AnalyticsTab({
                 <button
                   type="button"
                   onClick={() => setStructureView("buildings")}
-                  className={`px-2.5 py-1 rounded-md font-medium text-[11px] transition-colors ${
+                  className={`px-2.5 py-1 rounded-md font-medium text-xs transition-colors ${
                     structureView === "buildings"
                       ? "bg-card text-foreground shadow-xs font-bold"
                       : "text-muted-foreground hover:text-foreground"
@@ -573,7 +573,7 @@ export function AnalyticsTab({
                 <button
                   type="button"
                   onClick={() => setStructureView("floors")}
-                  className={`px-2.5 py-1 rounded-md font-medium text-[11px] transition-colors ${
+                  className={`px-2.5 py-1 rounded-md font-medium text-xs transition-colors ${
                     structureView === "floors"
                       ? "bg-card text-foreground shadow-xs font-bold"
                       : "text-muted-foreground hover:text-foreground"
@@ -609,7 +609,7 @@ export function AnalyticsTab({
                           <span className="font-bold text-foreground truncate max-w-[170px]">
                             {b.name}
                           </span>
-                          <span className="text-muted-foreground text-[11px] tabular-nums">
+                          <span className="text-muted-foreground text-xs tabular-nums">
                             {b.currentOccupancy} / {b.capacity}{" "}
                             {ar ? "سرير" : "beds"} · {b.availableRooms}{" "}
                             {ar ? "غرفة شاغرة" : "avail"}
@@ -658,12 +658,12 @@ export function AnalyticsTab({
                         <p className="font-bold text-foreground truncate">
                           {f.name}
                         </p>
-                        <p className="text-[10px] text-muted-foreground truncate">
+                        <p className="text-xs text-muted-foreground truncate">
                           {f.buildingName}
                         </p>
                       </div>
                       <div className="flex items-center gap-3">
-                        <span className="tabular-nums text-muted-foreground text-[11px]">
+                        <span className="tabular-nums text-muted-foreground text-xs">
                           {f.occupied} / {f.capacity} {ar ? "سرير" : "beds"}
                         </span>
                         <span
@@ -691,7 +691,7 @@ export function AnalyticsTab({
                   ? "هيكل العمالة والشركات (داخلي / توريد)"
                   : "Workforce Structure & Contractors"}
               </h3>
-              <Badge variant="secondary" className="text-[10px] tabular-nums">
+              <Badge variant="secondary" className="text-xs tabular-nums">
                 {analytics?.thirdPartyStaffCount > 0
                   ? ar
                     ? "متعدد الشركات"
@@ -705,7 +705,7 @@ export function AnalyticsTab({
             {/* Internal vs Outsource Ratio Strip */}
             <div className="grid grid-cols-2 gap-2 mb-3">
               <div className="bg-blue-50/70 dark:bg-blue-950/20 border border-blue-200/50 rounded-lg p-2.5 text-center">
-                <span className="text-[10px] text-blue-700 dark:text-blue-300 block font-medium">
+                <span className="text-xs text-blue-700 dark:text-blue-300 block font-medium">
                   {ar ? "عمالة الفندق الأساسية" : "Direct Hotel Staff"}
                 </span>
                 <p className="text-xl font-black text-blue-700 dark:text-blue-400 tabular-nums">
@@ -713,7 +713,7 @@ export function AnalyticsTab({
                 </p>
               </div>
               <div className="bg-purple-50/70 dark:bg-purple-950/20 border border-purple-200/50 rounded-lg p-2.5 text-center">
-                <span className="text-[10px] text-purple-700 dark:text-purple-300 block font-medium">
+                <span className="text-xs text-purple-700 dark:text-purple-300 block font-medium">
                   {ar ? "شركات توريد خارجية" : "3rd-Party Outsource"}
                 </span>
                 <p className="text-xl font-black text-purple-700 dark:text-purple-400 tabular-nums">
@@ -743,7 +743,7 @@ export function AnalyticsTab({
 
             {/* Department Breakdown */}
             <div className="border-t border-border/50 pt-2.5">
-              <p className="text-[11px] font-bold text-muted-foreground mb-2">
+              <p className="text-xs font-bold text-muted-foreground mb-2">
                 {ar
                   ? "أعلى الإدارات إشغالاً بالسكن:"
                   : "Top Resident Departments:"}
@@ -763,7 +763,7 @@ export function AnalyticsTab({
                           <span className="font-medium text-foreground truncate max-w-[180px]">
                             {d.dept}
                           </span>
-                          <span className="tabular-nums text-muted-foreground text-[10px]">
+                          <span className="tabular-nums text-muted-foreground text-xs">
                             <strong className="text-foreground">
                               {d.count}
                             </strong>{" "}
@@ -842,7 +842,7 @@ export function AnalyticsTab({
                           </TableCell>
                           <TableCell className="text-center py-2">
                             <span
-                              className={`text-[11px] font-bold px-1.5 py-0.5 rounded-md tabular-nums ${badgeColor}`}
+                              className={`text-xs font-bold px-1.5 py-0.5 rounded-md tabular-nums ${badgeColor}`}
                             >
                               {rate}%
                             </span>
@@ -874,7 +874,7 @@ export function AnalyticsTab({
                 </h3>
                 <Badge
                   variant="outline"
-                  className="text-[10px] tabular-nums border-primary/30 text-primary"
+                  className="text-xs tabular-nums border-primary/30 text-primary"
                 >
                   {allDepts.length} {ar ? "قسم / إدارة" : "Departments"}
                 </Badge>
@@ -951,7 +951,7 @@ export function AnalyticsTab({
                         </div>
                         {d.roomsSummary && (
                           <div
-                            className="text-[10px] text-muted-foreground truncate max-w-[200px]"
+                            className="text-xs text-muted-foreground truncate max-w-[200px]"
                             title={d.roomsSummary}
                           >
                             {ar ? "غرف:" : "Rooms:"} {d.roomsSummary}
@@ -969,7 +969,7 @@ export function AnalyticsTab({
                               style={{ width: `${Math.min(100, pct)}%` }}
                             />
                           </div>
-                          <span className="tabular-nums text-[11px] font-bold text-foreground">
+                          <span className="tabular-nums text-xs font-bold text-foreground">
                             {d.shareOfHousing || pct}%
                           </span>
                         </div>
@@ -987,7 +987,7 @@ export function AnalyticsTab({
                         {d.capacity ?? 0}
                       </TableCell>
                       <TableCell className="text-center py-2 text-xs">
-                        <div className="flex items-center justify-center gap-1 text-[11px] tabular-nums">
+                        <div className="flex items-center justify-center gap-1 text-xs tabular-nums">
                           <span
                             className="text-blue-600 dark:text-blue-400 font-bold"
                             title={ar ? "ذكور" : "Males"}
@@ -1005,7 +1005,7 @@ export function AnalyticsTab({
                       </TableCell>
                       <TableCell className="py-2 text-xs">
                         <span
-                          className="text-muted-foreground text-[11px] truncate block max-w-[220px]"
+                          className="text-muted-foreground text-xs truncate block max-w-[220px]"
                           title={d.buildingsList}
                         >
                           {d.buildingsList || "—"}
@@ -1049,7 +1049,7 @@ export function AnalyticsTab({
                       {totalDeptFemales}
                     </span>
                   </TableCell>
-                  <TableCell className="py-2.5 text-muted-foreground text-[11px]">
+                  <TableCell className="py-2.5 text-muted-foreground text-xs">
                     {ar ? "كافة المباني السكنية" : "All Residential Buildings"}
                   </TableCell>
                 </TableRow>
@@ -1071,7 +1071,7 @@ export function AnalyticsTab({
                   ? "أولويات الصيانة وجاهزية المرافق"
                   : "Maintenance Priorities"}
               </h3>
-              <span className="text-[10px] tabular-nums text-muted-foreground">
+              <span className="text-xs tabular-nums text-muted-foreground">
                 {ar ? "معدل الإنجاز" : "Resolved"}:{" "}
                 {analytics?.resolutionRate ?? 100}%
               </span>
@@ -1083,7 +1083,7 @@ export function AnalyticsTab({
                 <p className="text-base font-black text-red-600 dark:text-red-400 tabular-nums">
                   {analytics?.openMaint ?? 0}
                 </p>
-                <p className="text-[10px] text-red-700 dark:text-red-300 font-medium">
+                <p className="text-xs text-red-700 dark:text-red-300 font-medium">
                   {ar ? "بلاغات مفتوحة" : "Open Tickets"}
                 </p>
               </div>
@@ -1091,7 +1091,7 @@ export function AnalyticsTab({
                 <p className="text-base font-black text-amber-600 dark:text-amber-400 tabular-nums">
                   {analytics?.inProg ?? 0}
                 </p>
-                <p className="text-[10px] text-amber-700 dark:text-amber-300 font-medium">
+                <p className="text-xs text-amber-700 dark:text-amber-300 font-medium">
                   {ar ? "قيد المعالجة" : "In Progress"}
                 </p>
               </div>
@@ -1100,7 +1100,7 @@ export function AnalyticsTab({
             {/* Maintenance Priorities Matrix */}
             <div className="grid grid-cols-4 gap-1 text-center text-xs mb-2.5">
               <div className="bg-red-100/60 dark:bg-red-950/30 rounded p-1">
-                <span className="text-[9px] text-red-700 dark:text-red-300 block">
+                <span className="text-xs text-red-700 dark:text-red-300 block">
                   {ar ? "طارئة" : "Emerg"}
                 </span>
                 <strong className="tabular-nums text-red-700 dark:text-red-400">
@@ -1108,7 +1108,7 @@ export function AnalyticsTab({
                 </strong>
               </div>
               <div className="bg-orange-100/60 dark:bg-orange-950/30 rounded p-1">
-                <span className="text-[9px] text-orange-700 dark:text-orange-300 block">
+                <span className="text-xs text-orange-700 dark:text-orange-300 block">
                   {ar ? "عالية" : "High"}
                 </span>
                 <strong className="tabular-nums text-orange-700 dark:text-orange-400">
@@ -1116,7 +1116,7 @@ export function AnalyticsTab({
                 </strong>
               </div>
               <div className="bg-amber-100/60 dark:bg-amber-950/30 rounded p-1">
-                <span className="text-[9px] text-amber-700 dark:text-amber-300 block">
+                <span className="text-xs text-amber-700 dark:text-amber-300 block">
                   {ar ? "متوسطة" : "Med"}
                 </span>
                 <strong className="tabular-nums text-amber-700 dark:text-amber-400">
@@ -1124,7 +1124,7 @@ export function AnalyticsTab({
                 </strong>
               </div>
               <div className="bg-blue-100/60 dark:bg-blue-950/30 rounded p-1">
-                <span className="text-[9px] text-blue-700 dark:text-blue-300 block">
+                <span className="text-xs text-blue-700 dark:text-blue-300 block">
                   {ar ? "منخفضة" : "Low"}
                 </span>
                 <strong className="tabular-nums text-blue-700 dark:text-blue-400">
@@ -1134,7 +1134,7 @@ export function AnalyticsTab({
             </div>
 
             {/* Category breakdown */}
-            <div className="grid grid-cols-3 gap-1 text-center text-[10px]">
+            <div className="grid grid-cols-3 gap-1 text-center text-xs">
               <div className="bg-muted/40 rounded p-1">
                 <span className="text-muted-foreground block">
                   {ar ? "سباكة" : "Plumb"}
@@ -1183,7 +1183,7 @@ export function AnalyticsTab({
                   <p className="text-base font-extrabold text-foreground tabular-nums">
                     {g.count}
                   </p>
-                  <p className="text-[10px] text-muted-foreground font-medium">
+                  <p className="text-xs text-muted-foreground font-medium">
                     {g.gender === "female"
                       ? ar
                         ? "إناث"
@@ -1233,7 +1233,7 @@ export function AnalyticsTab({
                   / 5.0
                 </span>
               </div>
-              <p className="text-[11px] text-muted-foreground mt-0.5">
+              <p className="text-xs text-muted-foreground mt-0.5">
                 {ar
                   ? `بناءً على ${evalStats?.total || 0} استبيان وتقييم مقيم`
                   : `Based on ${evalStats?.total || 0} resident evaluations`}
@@ -1245,7 +1245,7 @@ export function AnalyticsTab({
                 <p className="text-sm font-bold text-emerald-600 tabular-nums">
                   {evalStats?.positive || 0}
                 </p>
-                <p className="text-[10px] text-emerald-700 dark:text-emerald-300 font-medium">
+                <p className="text-xs text-emerald-700 dark:text-emerald-300 font-medium">
                   {ar ? "إيجابي (4-5 نجوم)" : "Positive (4-5)"}
                 </p>
               </div>
@@ -1253,7 +1253,7 @@ export function AnalyticsTab({
                 <p className="text-sm font-bold text-rose-600 tabular-nums">
                   {evalStats?.negative || 0}
                 </p>
-                <p className="text-[10px] text-rose-700 dark:text-rose-300 font-medium">
+                <p className="text-xs text-rose-700 dark:text-rose-300 font-medium">
                   {ar ? "ملاحظات (نجمتان أو أقل)" : "Critical (≤2)"}
                 </p>
               </div>

@@ -431,7 +431,7 @@ export default function Dashboard() {
                 </span>
                 <Badge
                   variant="secondary"
-                  className="px-1.5 py-0 text-[10px] font-mono h-4"
+                  className="px-1.5 py-0 text-xs font-mono h-4"
                 >
                   {visibleCount}
                 </Badge>
@@ -479,7 +479,7 @@ export default function Dashboard() {
           </div>
           <button
             onClick={() => setDashboardViewMode("comprehensive")}
-            className="text-muted-foreground hover:text-foreground underline text-[11px] shrink-0 font-medium"
+            className="text-muted-foreground hover:text-foreground underline text-xs shrink-0 font-medium"
           >
             {ar ? "العودة للوضع الشامل" : "Reset to Comprehensive"}
           </button>
@@ -700,11 +700,11 @@ export default function Dashboard() {
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
               {/* 1. Buildings */}
               <div className="bg-card/90 backdrop-blur-xs border border-border/70 rounded-2xl p-3.5 flex items-center gap-3 shadow-xs hover:border-primary/40 hover:shadow-sm transition-all duration-200">
-                <div className="w-10 h-10 rounded-xl bg-[#0F2A44]/8 text-[#0F2A44] dark:bg-white/10 dark:text-slate-200 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-sidebar/8 text-foreground dark:bg-white/10 dark:text-slate-200 flex items-center justify-center shrink-0">
                   <Building2 className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">
+                  <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground block">
                     {ar ? "المباني" : "BUILDINGS"}
                   </span>
                   <span className="text-xl font-black text-foreground font-mono leading-tight">
@@ -715,11 +715,11 @@ export default function Dashboard() {
 
               {/* 2. Floors */}
               <div className="bg-card/90 backdrop-blur-xs border border-border/70 rounded-2xl p-3.5 flex items-center gap-3 shadow-xs hover:border-primary/40 hover:shadow-sm transition-all duration-200">
-                <div className="w-10 h-10 rounded-xl bg-[#0F2A44]/8 text-[#0F2A44] dark:bg-white/10 dark:text-slate-200 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-sidebar/8 text-foreground dark:bg-white/10 dark:text-slate-200 flex items-center justify-center shrink-0">
                   <Layers className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">
+                  <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground block">
                     {ar ? "الأدوار" : "FLOORS"}
                   </span>
                   <span className="text-xl font-black text-foreground font-mono leading-tight">
@@ -730,11 +730,11 @@ export default function Dashboard() {
 
               {/* 3. Total Rooms */}
               <div className="bg-card/90 backdrop-blur-xs border border-border/70 rounded-2xl p-3.5 flex items-center gap-3 shadow-xs hover:border-primary/40 hover:shadow-sm transition-all duration-200">
-                <div className="w-10 h-10 rounded-xl bg-[#0F2A44]/8 text-[#0F2A44] dark:bg-white/10 dark:text-slate-200 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-sidebar/8 text-foreground dark:bg-white/10 dark:text-slate-200 flex items-center justify-center shrink-0">
                   <Home className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">
+                  <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground block">
                     {ar ? "إجمالي الغرف" : "TOTAL ROOMS"}
                   </span>
                   <div className="flex items-baseline gap-1.5 leading-tight">
@@ -750,11 +750,11 @@ export default function Dashboard() {
 
               {/* 4. Bed Capacity */}
               <div className="bg-card/90 backdrop-blur-xs border border-border/70 rounded-2xl p-3.5 flex items-center gap-3 shadow-xs hover:border-primary/40 hover:shadow-sm transition-all duration-200">
-                <div className="w-10 h-10 rounded-xl bg-[#0F2A44]/8 text-[#0F2A44] dark:bg-white/10 dark:text-slate-200 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-sidebar/8 text-foreground dark:bg-white/10 dark:text-slate-200 flex items-center justify-center shrink-0">
                   <BedDouble className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">
+                  <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground block">
                     {ar ? "سعة الأسرة" : "BED CAPACITY"}
                   </span>
                   <span className="text-xl font-black text-foreground font-mono leading-tight">
@@ -765,11 +765,11 @@ export default function Dashboard() {
 
               {/* 5. Occupied Beds */}
               <div className="bg-card/90 backdrop-blur-xs border border-border/70 rounded-2xl p-3.5 flex items-center gap-3 shadow-xs hover:border-primary/40 hover:shadow-sm transition-all duration-200">
-                <div className="w-10 h-10 rounded-xl bg-[#0F2A44]/8 text-[#0F2A44] dark:bg-white/10 dark:text-slate-200 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-sidebar/8 text-foreground dark:bg-white/10 dark:text-slate-200 flex items-center justify-center shrink-0">
                   <Users className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">
+                  <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground block">
                     {ar ? "الأسرة المشغولة" : "OCCUPIED BEDS"}
                   </span>
                   <div className="flex items-baseline gap-1.5 leading-tight">
@@ -789,11 +789,11 @@ export default function Dashboard() {
 
               {/* 6. Vacant Beds */}
               <div className="bg-card/90 backdrop-blur-xs border border-border/70 rounded-2xl p-3.5 flex items-center gap-3 shadow-xs hover:border-primary/40 hover:shadow-sm transition-all duration-200">
-                <div className="w-10 h-10 rounded-xl bg-[#0F2A44]/8 text-[#0F2A44] dark:bg-white/10 dark:text-slate-200 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-sidebar/8 text-foreground dark:bg-white/10 dark:text-slate-200 flex items-center justify-center shrink-0">
                   <DoorOpen className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground block">
+                  <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground block">
                     {ar ? "الأسرة الشاغرة" : "VACANT BEDS"}
                   </span>
                   <span

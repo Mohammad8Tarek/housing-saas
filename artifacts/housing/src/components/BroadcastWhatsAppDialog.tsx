@@ -408,7 +408,7 @@ export function BroadcastWhatsAppDialog({
                     : "Broadcast WhatsApp Message"}
                   <Badge
                     variant="outline"
-                    className="text-[11px] font-medium bg-emerald-50 text-emerald-700 border-emerald-300"
+                    className="text-xs font-medium bg-emerald-50 text-emerald-700 border-emerald-300"
                   >
                     <ShieldCheck className="w-3 h-3 mr-1 rtl:ml-1" />
                     {ar ? "نظام آمن ضد الحظر" : "Anti-Ban Protected"}
@@ -454,7 +454,7 @@ export function BroadcastWhatsAppDialog({
                 <span className="text-xs font-bold">
                   {ar ? "جميع المقيمين" : "All In-House"}
                 </span>
-                <span className="text-[10px] text-muted-foreground">
+                <span className="text-xs text-muted-foreground">
                   {ar ? "كامل السكن" : "Full Property"}
                 </span>
               </button>
@@ -481,7 +481,7 @@ export function BroadcastWhatsAppDialog({
                 <span className="text-xs font-bold">
                   {ar ? "حسب المبنى" : "By Building"}
                 </span>
-                <span className="text-[10px] text-muted-foreground">
+                <span className="text-xs text-muted-foreground">
                   {ar ? "مبنى محدد" : "Single Building"}
                 </span>
               </button>
@@ -507,7 +507,7 @@ export function BroadcastWhatsAppDialog({
                 <span className="text-xs font-bold">
                   {ar ? "حسب الدور" : "By Floor"}
                 </span>
-                <span className="text-[10px] text-muted-foreground">
+                <span className="text-xs text-muted-foreground">
                   {ar ? "دور معين" : "Single Floor"}
                 </span>
               </button>
@@ -530,7 +530,7 @@ export function BroadcastWhatsAppDialog({
                 <span className="text-xs font-bold">
                   {ar ? "غرف معينة" : "Specific Rooms"}
                 </span>
-                <span className="text-[10px] text-muted-foreground">
+                <span className="text-xs text-muted-foreground">
                   {ar ? "تحديد غرف" : "Pick Rooms"}
                 </span>
               </button>
@@ -630,7 +630,7 @@ export function BroadcastWhatsAppDialog({
                       variant="ghost"
                       size="sm"
                       onClick={() => setSelectedRoomIds([])}
-                      className="h-6 text-[11px] text-destructive"
+                      className="h-6 text-xs text-destructive"
                     >
                       {ar ? "إلغاء تحديد الكل" : "Clear All"}
                     </Button>
@@ -703,7 +703,7 @@ export function BroadcastWhatsAppDialog({
                 <span className="text-2xl font-extrabold text-foreground">
                   {previewData.totalMatched}
                 </span>
-                <span className="text-[11px] text-muted-foreground">
+                <span className="text-xs text-muted-foreground">
                   {ar ? "إجمالي المطابقين" : "Total Matched"}
                 </span>
               </div>
@@ -712,7 +712,7 @@ export function BroadcastWhatsAppDialog({
                 <span className="text-2xl font-extrabold text-emerald-600">
                   {previewData.readyCount}
                 </span>
-                <span className="text-[11px] text-emerald-700 dark:text-emerald-400 font-medium">
+                <span className="text-xs text-emerald-700 dark:text-emerald-400 font-medium">
                   {ar ? "جاهز للإرسال (واتساب)" : "Ready (With Phone)"}
                 </span>
               </div>
@@ -721,7 +721,7 @@ export function BroadcastWhatsAppDialog({
                 <span className="text-2xl font-extrabold text-amber-600">
                   {previewData.missingPhoneCount}
                 </span>
-                <span className="text-[11px] text-amber-700 dark:text-amber-400 font-medium">
+                <span className="text-xs text-amber-700 dark:text-amber-400 font-medium">
                   {ar ? "بدون رقم هاتف" : "Missing Phone"}
                 </span>
               </div>
@@ -763,7 +763,7 @@ export function BroadcastWhatsAppDialog({
                         <span className="font-semibold truncate">{r.name}</span>
                         <Badge
                           variant="outline"
-                          className="text-[10px] font-mono shrink-0"
+                          className="text-xs font-mono shrink-0"
                         >
                           {r.buildingName ? `${r.buildingName} - ` : ""}غرفة{" "}
                           {r.roomNumber}
@@ -771,13 +771,13 @@ export function BroadcastWhatsAppDialog({
                       </div>
                       <div className="flex items-center gap-1.5 shrink-0">
                         {r.hasPhone ? (
-                          <span className="text-[11px] font-mono text-emerald-600 flex items-center gap-1">
+                          <span className="text-xs font-mono text-emerald-600 flex items-center gap-1">
                             <Phone className="w-3 h-3" /> {r.phone}
                           </span>
                         ) : (
                           <Badge
                             variant="destructive"
-                            className="text-[10px] bg-amber-100 text-amber-800 border-amber-300"
+                            className="text-xs bg-amber-100 text-amber-800 border-amber-300"
                           >
                             {ar ? "لا يوجد هاتف" : "No Phone"}
                           </Badge>
@@ -796,7 +796,7 @@ export function BroadcastWhatsAppDialog({
               <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 {ar ? "3. محرر الرسالة" : "3. Message Composer"}
               </Label>
-              <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
+              <div className="flex items-center gap-1 text-xs text-muted-foreground">
                 <span>{ar ? "عدد الحروف:" : "Characters:"}</span>
                 <span className="font-mono font-bold text-foreground">
                   {messageText.length}
@@ -806,7 +806,7 @@ export function BroadcastWhatsAppDialog({
 
             {/* Quick Presets */}
             <div className="space-y-1">
-              <span className="text-[11px] text-muted-foreground">
+              <span className="text-xs text-muted-foreground">
                 {ar ? "نماذج رسائل سريعة:" : "Quick Templates:"}
               </span>
               <div className="flex flex-wrap gap-1.5">
@@ -829,7 +829,7 @@ export function BroadcastWhatsAppDialog({
 
             {/* Variables Bar */}
             <div className="space-y-1">
-              <span className="text-[11px] text-muted-foreground">
+              <span className="text-xs text-muted-foreground">
                 {ar ? "إدراج متغيرات ديناميكية:" : "Insert Variables:"}
               </span>
               <div className="flex flex-wrap gap-1.5">
@@ -838,10 +838,10 @@ export function BroadcastWhatsAppDialog({
                   variant="secondary"
                   size="sm"
                   onClick={() => insertTag("{name}")}
-                  className="h-6 text-[11px] px-2 font-mono"
+                  className="h-6 text-xs px-2 font-mono"
                 >
                   {"{name}"}{" "}
-                  <span className="text-[9px] text-muted-foreground ml-1">
+                  <span className="text-xs text-muted-foreground ml-1">
                     ({ar ? "الاسم" : "Name"})
                   </span>
                 </Button>
@@ -850,10 +850,10 @@ export function BroadcastWhatsAppDialog({
                   variant="secondary"
                   size="sm"
                   onClick={() => insertTag("{room}")}
-                  className="h-6 text-[11px] px-2 font-mono"
+                  className="h-6 text-xs px-2 font-mono"
                 >
                   {"{room}"}{" "}
-                  <span className="text-[9px] text-muted-foreground ml-1">
+                  <span className="text-xs text-muted-foreground ml-1">
                     ({ar ? "الغرفة" : "Room"})
                   </span>
                 </Button>
@@ -862,10 +862,10 @@ export function BroadcastWhatsAppDialog({
                   variant="secondary"
                   size="sm"
                   onClick={() => insertTag("{building}")}
-                  className="h-6 text-[11px] px-2 font-mono"
+                  className="h-6 text-xs px-2 font-mono"
                 >
                   {"{building}"}{" "}
-                  <span className="text-[9px] text-muted-foreground ml-1">
+                  <span className="text-xs text-muted-foreground ml-1">
                     ({ar ? "المبنى" : "Building"})
                   </span>
                 </Button>
@@ -874,10 +874,10 @@ export function BroadcastWhatsAppDialog({
                   variant="secondary"
                   size="sm"
                   onClick={() => insertTag("{property}")}
-                  className="h-6 text-[11px] px-2 font-mono"
+                  className="h-6 text-xs px-2 font-mono"
                 >
                   {"{property}"}{" "}
-                  <span className="text-[9px] text-muted-foreground ml-1">
+                  <span className="text-xs text-muted-foreground ml-1">
                     ({ar ? "السكن" : "Hotel"})
                   </span>
                 </Button>

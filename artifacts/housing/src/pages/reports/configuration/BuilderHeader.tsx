@@ -50,7 +50,7 @@ export function renderBuilderHeader(s: ReportConfigurationPageState) {
           <FolderOpen className="w-4 h-4 text-amber-600" />
           <span>{ar ? "النماذج المحفوظة" : "Saved Templates"}</span>
           {templates.length > 0 && (
-            <span className="w-5 h-5 rounded-full bg-amber-600 text-white text-[11px] font-bold flex items-center justify-center">
+            <span className="w-5 h-5 rounded-full bg-amber-600 text-white text-xs font-bold flex items-center justify-center">
               {templates.length}
             </span>
           )}

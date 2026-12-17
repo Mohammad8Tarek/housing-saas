@@ -307,7 +307,7 @@ export default function EditHostingRequest() {
             <CardTitle className="text-lg flex items-center gap-2">
               {ar ? "بيانات الساكن" : "Profile Data"}
             </CardTitle>
-            <span className="px-2 py-0.5 text-[10px] uppercase font-semibold bg-blue-100 text-blue-700 rounded-full">
+            <span className="px-2 py-0.5 text-xs uppercase font-semibold bg-blue-100 text-blue-700 rounded-full">
               {ar ? "تعبئة تلقائية" : "Auto-filled"}
             </span>
           </CardHeader>
