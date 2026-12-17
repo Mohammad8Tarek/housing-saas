@@ -851,7 +851,18 @@ router.get(
           .from(membershipTiersTable)
           .where(eq(membershipTiersTable.id, subscription.tierId));
 
-        const ledger = await entriesForSource(tenantDb, "membership", id);
+        // Club subscriptions and sports enrolments both used to post as source
+        // "membership", so an old sports row can share this id and would look
+        // like this subscription's money. Only the rows that name a membership
+        // subscription belong on this page; a sports enrolment has its own
+        // page and keeps its own entry.
+        const ledger = (
+          await entriesForSource(tenantDb, "membership", id)
+        ).filter((entry) =>
+          /(?:اشتراك عضوية|Membership subscription)/.test(
+            entry.descriptionAr || entry.descriptionEn || "",
+          ),
+        );
 
         return {
           subscription,
