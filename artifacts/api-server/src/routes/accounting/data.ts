@@ -459,6 +459,7 @@ const SOURCE_TO_AR: Record<string, string> = {
   sports: "الأنشطة",
   inventory: "المخزن",
   accounting: "المحاسبة",
+  front_office: "الاستقبال",
 };
 
 /**
