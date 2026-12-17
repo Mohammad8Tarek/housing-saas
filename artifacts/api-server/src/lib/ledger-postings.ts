@@ -328,8 +328,11 @@ export function folioPostingEntry(posting: {
 
   return {
     entryDate: posting.businessDate,
-    descriptionAr: `حساب نزيل ${posting.folioId}: ${label}`,
-    descriptionEn: `Guest folio ${posting.folioId}: ${label}`,
+    // The folio number leads the description and the line's own number follows,
+    // so the journal can open the folio a line belongs to while the source id
+    // stays the line - which is what keeps a retry from posting twice.
+    descriptionAr: `حساب نزيل ${posting.folioId} #${posting.id}: ${label}`,
+    descriptionEn: `Guest folio ${posting.folioId} #${posting.id}: ${label}`,
     sourceType: "front_office",
     sourceId: posting.id,
     lines: [
