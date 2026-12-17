@@ -14,6 +14,7 @@ import {
   PERMISSION_MODULES,
   MODULE_ACTIONS,
   hasPermission,
+  invalidateAuthUserCache,
   requirePermission,
 } from "../middlewares/permissions.js";
 import { validate } from "../middlewares/validate.js";
@@ -198,12 +199,20 @@ router.put(
           .set({ permissions, updatedAt: new Date() } as any)
           .where(eq(usersTable.roleTemplateId, id))
           .returning({ id: usersTable.id });
-        return { row, before, linkedUsers: linked.length };
+        return {
+          row,
+          before,
+          linkedUsers: linked.length,
+          linkedIds: linked.map((u) => u.id),
+        };
       });
       if (!result) {
         res.status(404).json({ error: "Template not found" });
         return;
       }
+      // Permissions are cached per user (memory and Redis, up to 5 minutes);
+      // without this a template edit only took effect once the cache expired.
+      invalidateAuthUserCache(result.linkedIds);
       const change = diff(result.before.permissions ?? [], permissions);
       await logActivity({
         req,
@@ -261,6 +270,7 @@ router.post(
             .update(usersTable)
             .set({ roleTemplateId: null } as any)
             .where(eq(usersTable.id, target.id));
+          invalidateAuthUserCache(target.id);
         }
         res.json({ success: true, linked: null, added: [], removed: [] });
         return;
@@ -301,6 +311,7 @@ router.post(
             updatedAt: new Date(),
           } as any)
           .where(eq(usersTable.id, target.id));
+        invalidateAuthUserCache(target.id);
         await logActivity({
           req,
           propertyId: target.propertyId ?? 0,
