@@ -35,6 +35,7 @@ import {
   desc,
   eq,
   ilike,
+  inArray,
   or,
   sql,
   type SQL,
@@ -47,6 +48,7 @@ import { entriesForSource, postToLedger } from "../../lib/ledger.js";
 import { payrollPosting } from "../../lib/ledger-postings.js";
 import {
   adjustPayrollLine,
+  contractsInForce,
   draftPayroll,
   money,
   payrollRunBalances,
@@ -1567,7 +1569,29 @@ router.post(
 
         if (employees.length === 0) return { empty: true as const };
 
-        const { lines, gross, net } = draftPayroll(employees);
+        // Pay what the contract in force says; the profile is only the
+        // fallback for someone with no contract on file for this month.
+        const contracts = await tenantDb
+          .select({
+            employeeId: hrContractsTable.employeeId,
+            basicSalary: hrContractsTable.basicSalary,
+            allowances: hrContractsTable.allowances,
+            status: hrContractsTable.status,
+            startDate: hrContractsTable.startDate,
+            endDate: hrContractsTable.endDate,
+          })
+          .from(hrContractsTable)
+          .where(
+            inArray(
+              hrContractsTable.employeeId,
+              employees.map((e) => e.id),
+            ),
+          );
+
+        const { lines, gross, net } = draftPayroll(
+          employees,
+          contractsInForce(contracts, range),
+        );
 
         const [run] = await tenantDb
           .insert(hrPayrollRunsTable)

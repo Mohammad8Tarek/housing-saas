@@ -1,9 +1,11 @@
 /**
  * Payroll arithmetic, kept free of the database so the rules can be pinned.
  *
- * A draft run pays every active member their contract's base salary plus the
- * housing and transport allowances; overtime and deductions start at zero and
- * are typed in per line afterwards. A line's net is always
+ * A draft run pays every active member the basic salary and allowances of
+ * their contract in force that month. A member with no such contract falls
+ * back to the base salary and the housing and transport allowances on their
+ * profile. Overtime and deductions start at zero and are typed in per line
+ * afterwards. A line's net is always
  *
  *   net = basic + allowances + overtime - deductions
  *
@@ -30,14 +32,52 @@ export type PayrollEmployee = {
   transportAllowance: Amount;
 };
 
+/** What a contract pays a month; the one in force wins over the profile. */
+export type PayrollContract = {
+  employeeId: number;
+  basicSalary: Amount;
+  allowances: Amount;
+};
+
+export type PayrollContractRow = PayrollContract & {
+  status: string;
+  startDate: string;
+  endDate: string | null;
+};
+
+/**
+ * The contract in force for each employee during a month: active, started by
+ * the month's last day and not ended before its first. When two overlap, the
+ * one that started last wins (a renewal replaces the old terms).
+ */
+export function contractsInForce(
+  contracts: PayrollContractRow[],
+  month: { start: string; end: string },
+): Map<number, PayrollContract> {
+  const best = new Map<number, PayrollContractRow>();
+  for (const c of contracts) {
+    if (c.status !== "active") continue;
+    if (c.startDate > month.end) continue;
+    if (c.endDate && c.endDate < month.start) continue;
+    const current = best.get(c.employeeId);
+    if (!current || c.startDate > current.startDate) best.set(c.employeeId, c);
+  }
+  return new Map(best);
+}
+
 /** The lines and totals of a new draft run, one line per employee. */
-export function draftPayroll(employees: PayrollEmployee[]) {
+export function draftPayroll(
+  employees: PayrollEmployee[],
+  contracts: Map<number, PayrollContract> = new Map(),
+) {
   let gross = 0;
   let net = 0;
   const lines = employees.map((employee) => {
-    const basic = Number(employee.baseSalary);
-    const allowances =
-      Number(employee.housingAllowance) + Number(employee.transportAllowance);
+    const contract = contracts.get(employee.id);
+    const basic = Number(contract ? contract.basicSalary : employee.baseSalary);
+    const allowances = contract
+      ? Number(contract.allowances)
+      : Number(employee.housingAllowance) + Number(employee.transportAllowance);
     const lineGross = basic + allowances;
     gross += lineGross;
     net += lineGross;
