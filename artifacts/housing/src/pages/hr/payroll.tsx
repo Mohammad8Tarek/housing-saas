@@ -26,6 +26,7 @@ import { StatusChip } from "@/components/ui/status-chip";
 import { useLanguage } from "@/context/LanguageContext";
 import { usePermission } from "@/hooks/use-permission";
 import { showPrintPreview } from "@/lib/print-preview";
+import { useLocation } from "wouter";
 import {
   PAYROLL_STATUS,
   apiGet,
@@ -33,6 +34,7 @@ import {
   money,
   useActivePropertyId,
 } from "./shared";
+import { payslipHtml, payslipsHtml } from "./payslip";
 
 type Run = {
   id: number;
@@ -60,6 +62,7 @@ export default function HrPayrollPage() {
   const ar = language === "ar";
   const propertyId = useActivePropertyId();
   const queryClient = useQueryClient();
+  const [, navigate] = useLocation();
 
   const downloadRegister = async () => {
     const base = getApiBaseUrl();
@@ -170,119 +173,16 @@ export default function HrPayrollPage() {
     onError: (err: Error) => toast.error(err.message),
   });
 
-  // One member's payslip, the paper they are actually handed: what they earned,
-  // what was taken, and what they take home for the period.
+  // One member's payslip, and the whole run's sheet. Both are built in
+  // ./payslip so a run's own page prints exactly the same paper.
   const printPayslip = (line: Line) => {
     if (!detail) return;
-    const period = detail.run.period;
-    const html = `<!doctype html>
-<html dir="rtl" lang="ar">
-<head>
-<meta charset="utf-8" />
-<title>إيصال راتب ${period} - ${line.employeeName}</title>
-<style>
-  body { font-family: "Cairo", "Segoe UI", Arial, sans-serif; padding: 28px; color: #111; }
-  h1 { font-size: 18px; margin: 0 0 2px; }
-  .meta { color: #555; font-size: 12px; margin-bottom: 18px; }
-  .person { font-size: 15px; font-weight: 700; margin-bottom: 12px; }
-  table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  td { padding: 8px 10px; border-bottom: 1px solid #ddd; }
-  td.amount { text-align: left; font-variant-numeric: tabular-nums; }
-  tr.total td { border-top: 2px solid #333; border-bottom: none; font-weight: 700; font-size: 14px; }
-  .sign { margin-top: 48px; display: flex; justify-content: space-between; font-size: 12px; }
-  .sign div { width: 42%; border-top: 1px solid #333; padding-top: 6px; text-align: center; }
-</style>
-</head>
-<body>
-  <h1>إيصال راتب</h1>
-  <div class="meta">الفترة: ${period} · الحالة: ${PAYROLL_STATUS[detail.run.status]?.ar ?? detail.run.status}</div>
-  <div class="person">${line.employeeName}</div>
-  <table>
-    <tr><td>الراتب الأساسي</td><td class="amount">${money(line.basicSalary)}</td></tr>
-    <tr><td>البدلات</td><td class="amount">${money(line.allowances)}</td></tr>
-    <tr><td>أجر إضافي</td><td class="amount">${money(line.overtime)}</td></tr>
-    <tr><td>استقطاعات</td><td class="amount">-${money(line.deductions)}</td></tr>
-    <tr class="total"><td>الصافي المستحق</td><td class="amount">${money(line.net)}</td></tr>
-  </table>
-  <div class="sign"><div>توقيع المشترك</div><div>المحاسبة</div></div>
-</body>
-</html>`;
-    showPrintPreview(html);
+    showPrintPreview(payslipHtml(detail.run, line));
   };
 
   const printPayslips = () => {
     if (!detail) return;
-    const rows = detail.lines
-      .map(
-        (line, index) => `<tr>
-          <td>${index + 1}</td>
-          <td style="text-align:start">${line.employeeName}</td>
-          <td>${money(line.basicSalary)}</td>
-          <td>${money(line.allowances)}</td>
-          <td>${money(line.overtime)}</td>
-          <td>${money(line.deductions)}</td>
-          <td><strong>${money(line.net)}</strong></td>
-          <td style="width:120px"></td>
-        </tr>`,
-      )
-      .join("");
-    const html = `<!doctype html>
-<html dir="rtl" lang="ar">
-<head>
-<meta charset="utf-8" />
-<title>كشف رواتب ${detail.run.period}</title>
-<style>
-  body { font-family: "Cairo", "Segoe UI", Arial, sans-serif; padding: 24px; color: #111; }
-  h1 { font-size: 20px; margin: 0 0 4px; }
-  .meta { color: #555; font-size: 12px; margin-bottom: 16px; }
-  table { width: 100%; border-collapse: collapse; font-size: 12px; }
-  th, td { border: 1px solid #bbb; padding: 6px 8px; text-align: center; }
-  th { background: #f1f5f9; }
-  tfoot td { font-weight: 700; background: #f8fafc; }
-  .sign { margin-top: 40px; display: flex; justify-content: space-between; font-size: 12px; }
-  .sign div { width: 30%; border-top: 1px solid #333; padding-top: 6px; text-align: center; }
-</style>
-</head>
-<body>
-  <h1>كشف رواتب ${detail.run.period}</h1>
-  <div class="meta">
-    عدد المشتركين: ${detail.run.employeeCount} ·
-    الحالة: ${PAYROLL_STATUS[detail.run.status]?.ar ?? detail.run.status}
-    ${detail.run.approvedBy ? ` · اعتمده: ${detail.run.approvedBy}` : ""}
-  </div>
-  <table>
-    <thead>
-      <tr>
-        <th style="width:40px">م</th>
-        <th>المشترك</th>
-        <th>الأساسي</th>
-        <th>البدلات</th>
-        <th>إضافي</th>
-        <th>استقطاعات</th>
-        <th>الصافي</th>
-        <th>التوقيع</th>
-      </tr>
-    </thead>
-    <tbody>${rows}</tbody>
-    <tfoot>
-      <tr>
-        <td colspan="2">الإجمالي</td>
-        <td>${money(detail.run.totalGross)}</td>
-        <td colspan="2"></td>
-        <td>${money(detail.run.totalDeductions)}</td>
-        <td>${money(detail.run.totalNet)}</td>
-        <td></td>
-      </tr>
-    </tfoot>
-  </table>
-  <div class="sign">
-    <div>المحاسب</div>
-    <div>مدير الموارد البشرية</div>
-    <div>المدير العام</div>
-  </div>
-</body>
-</html>`;
-    showPrintPreview(html);
+    showPrintPreview(payslipsHtml(detail.run, detail.lines));
   };
 
   return (
@@ -364,7 +264,15 @@ export default function HrPayrollPage() {
                 key={run.id}
                 className="border-t border-border hover:bg-muted/40"
               >
-                <td className="p-3 font-mono text-[12px]">{run.period}</td>
+                <td className="p-3 font-mono text-[12px]">
+                  <button
+                    type="button"
+                    className="underline decoration-dotted underline-offset-4 hover:text-primary"
+                    onClick={() => navigate(`/hr/payroll/${run.id}`)}
+                  >
+                    {run.period}
+                  </button>
+                </td>
                 <td className="p-3 tabular-nums">{run.employeeCount}</td>
                 <td className="p-3 tabular-nums">{money(run.totalGross)}</td>
                 <td className="p-3 tabular-nums">

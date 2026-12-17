@@ -285,6 +285,14 @@ export async function provisionTenantSchema(
     "whatsapp_outbox_queue",
     "ws_sessions",
     "custom_report_templates",
+    "hosting_requests",
+    "portal_contacts",
+    "portal_conversations",
+    "portal_food_menu",
+    "portal_meal_orders",
+    "portal_notifications",
+    "portal_transport_bookings",
+    "portal_transport_schedules",
   ]);
 
   const client = await pool.connect();

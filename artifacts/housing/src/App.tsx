@@ -46,6 +46,7 @@ const HrEmployeePage = lazy(() => import("@/pages/hr/employee-detail"));
 const HrDepartmentsPage = lazy(() => import("@/pages/hr/departments"));
 const HrAttendancePage = lazy(() => import("@/pages/hr/attendance"));
 const HrPayrollPage = lazy(() => import("@/pages/hr/payroll"));
+const HrPayrollRunPage = lazy(() => import("@/pages/hr/payroll-run"));
 const CostCentersPage = lazy(() => import("@/pages/suppliers/cost-centers"));
 const PurchaseRequestsPage = lazy(() => import("@/pages/procurement/requests"));
 const PurchaseOrdersPage = lazy(() => import("@/pages/procurement/orders"));
@@ -459,6 +460,12 @@ const APP_ROUTES: AppRouteDef[] = [
     module: "hr",
     action: "view",
     component: HrAttendancePage,
+  },
+  {
+    path: "/hr/payroll/:id",
+    module: "hr",
+    action: "view",
+    component: HrPayrollRunPage,
   },
   {
     path: "/hr/payroll",

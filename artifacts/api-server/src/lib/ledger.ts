@@ -14,7 +14,7 @@ import {
   glLinesTable,
   glPeriodsTable,
 } from "@workspace/db";
-import { count, eq } from "drizzle-orm";
+import { and, count, desc, eq, inArray } from "drizzle-orm";
 
 type TenantDb = Parameters<
   Parameters<typeof import("@workspace/db").withTenant>[1]
@@ -165,4 +165,87 @@ export async function postToLedger(
     .values(rows.map((row) => ({ ...row, entryId: entry.id })));
 
   return { posted: true, entryId: entry.id, entryNo };
+}
+
+/**
+ * The journal entries a module's record produced, with their lines.
+ *
+ * Every posting carries the record it came from as (sourceType, sourceId), so
+ * this is how a bill, a payroll run or a settled check shows what actually
+ * reached the books - including nothing at all, when the posting was refused.
+ * A record page and the accounting screen both read it from here so they can
+ * never disagree about what was posted.
+ */
+export type SourceEntry = {
+  id: number;
+  entryNo: string;
+  entryDate: string;
+  period: string;
+  descriptionAr: string;
+  descriptionEn: string;
+  status: string;
+  totalDebit: string;
+  totalCredit: string;
+  lines: {
+    entryId: number;
+    accountCode: string;
+    accountNameAr: string;
+    costCenter: string;
+    description: string;
+    debit: string;
+    credit: string;
+  }[];
+};
+
+export async function entriesForSource(
+  tenantDb: TenantDb,
+  sourceType: LedgerRequest["sourceType"],
+  sourceId: number,
+): Promise<SourceEntry[]> {
+  const entries = await tenantDb
+    .select({
+      id: glEntriesTable.id,
+      entryNo: glEntriesTable.entryNo,
+      entryDate: glEntriesTable.entryDate,
+      period: glEntriesTable.period,
+      descriptionAr: glEntriesTable.descriptionAr,
+      descriptionEn: glEntriesTable.descriptionEn,
+      status: glEntriesTable.status,
+      totalDebit: glEntriesTable.totalDebit,
+      totalCredit: glEntriesTable.totalCredit,
+    })
+    .from(glEntriesTable)
+    .where(
+      and(
+        eq(glEntriesTable.sourceType, sourceType),
+        eq(glEntriesTable.sourceId, sourceId),
+      ),
+    )
+    .orderBy(desc(glEntriesTable.id));
+
+  if (entries.length === 0) return [];
+
+  const lines = await tenantDb
+    .select({
+      entryId: glLinesTable.entryId,
+      accountCode: glLinesTable.accountCode,
+      accountNameAr: glLinesTable.accountNameAr,
+      costCenter: glLinesTable.costCenter,
+      description: glLinesTable.description,
+      debit: glLinesTable.debit,
+      credit: glLinesTable.credit,
+    })
+    .from(glLinesTable)
+    .where(
+      inArray(
+        glLinesTable.entryId,
+        entries.map((entry) => entry.id),
+      ),
+    )
+    .orderBy(glLinesTable.id);
+
+  return entries.map((entry) => ({
+    ...entry,
+    lines: lines.filter((line) => line.entryId === entry.id),
+  }));
 }
