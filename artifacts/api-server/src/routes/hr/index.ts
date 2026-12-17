@@ -43,7 +43,7 @@ import { getTenantId } from "../../lib/request-utils.js";
 import { requirePermission } from "../../middlewares/permissions.js";
 import { logActivity } from "../../lib/activity-logger.js";
 import { actorOf } from "../procurement/shared.js";
-import { postToLedger } from "../../lib/ledger.js";
+import { entriesForSource, postToLedger } from "../../lib/ledger.js";
 import { payrollPosting } from "../../lib/ledger-postings.js";
 import {
   adjustPayrollLine,
@@ -1645,7 +1645,10 @@ router.get(
           .from(hrPayrollLinesTable)
           .where(eq(hrPayrollLinesTable.runId, id))
           .orderBy(asc(hrPayrollLinesTable.employeeName));
-        return { run, lines };
+        // An approved run posts its cost to the books; the run page shows what
+        // landed there, so a payroll figure in the journal can be followed back.
+        const ledger = await entriesForSource(tenantDb, "payroll", id);
+        return { run, lines, ledger };
       });
 
       if (!data) {

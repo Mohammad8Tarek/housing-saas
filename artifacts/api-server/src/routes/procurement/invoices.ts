@@ -24,19 +24,8 @@ import {
   purchaseOrdersTable,
   purchaseOrderItemsTable,
   suppliersTable,
-  glEntriesTable,
-  glLinesTable,
 } from "@workspace/db";
-import {
-  and,
-  count,
-  desc,
-  eq,
-  ilike,
-  inArray,
-  or,
-  type SQL,
-} from "drizzle-orm";
+import { and, count, desc, eq, ilike, or, type SQL } from "drizzle-orm";
 import { getTenantId } from "../../lib/request-utils.js";
 import { requirePermission } from "../../middlewares/permissions.js";
 import { validate } from "../../middlewares/validate.js";
@@ -48,7 +37,7 @@ import {
 } from "../../validation/schemas.js";
 import { logActivity } from "../../lib/activity-logger.js";
 import { actorOf, money, num, today } from "./shared.js";
-import { postToLedger } from "../../lib/ledger.js";
+import { entriesForSource, postToLedger } from "../../lib/ledger.js";
 import {
   supplierInvoicePosting,
   supplierPaymentPosting,
@@ -408,47 +397,9 @@ router.get(
           .where(eq(supplierInvoicePaymentsTable.invoiceId, id))
           .orderBy(supplierInvoicePaymentsTable.paidAt);
 
-        const entries = await tenantDb
-          .select({
-            id: glEntriesTable.id,
-            entryNo: glEntriesTable.entryNo,
-            entryDate: glEntriesTable.entryDate,
-            period: glEntriesTable.period,
-            descriptionAr: glEntriesTable.descriptionAr,
-            descriptionEn: glEntriesTable.descriptionEn,
-            status: glEntriesTable.status,
-            totalDebit: glEntriesTable.totalDebit,
-            totalCredit: glEntriesTable.totalCredit,
-          })
-          .from(glEntriesTable)
-          .where(
-            and(
-              eq(glEntriesTable.sourceType, "procurement"),
-              eq(glEntriesTable.sourceId, id),
-            ),
-          )
-          .orderBy(desc(glEntriesTable.id));
-
-        const lines = entries.length
-          ? await tenantDb
-              .select({
-                entryId: glLinesTable.entryId,
-                accountCode: glLinesTable.accountCode,
-                accountNameAr: glLinesTable.accountNameAr,
-                costCenter: glLinesTable.costCenter,
-                description: glLinesTable.description,
-                debit: glLinesTable.debit,
-                credit: glLinesTable.credit,
-              })
-              .from(glLinesTable)
-              .where(
-                inArray(
-                  glLinesTable.entryId,
-                  entries.map((entry) => entry.id),
-                ),
-              )
-              .orderBy(glLinesTable.id)
-          : [];
+        // What this invoice actually put in the books, from the one place that
+        // reads it, so the page and the accounting screen never disagree.
+        const ledger = await entriesForSource(tenantDb, "procurement", id);
 
         return {
           invoice: {
@@ -458,10 +409,7 @@ router.get(
             ).toFixed(2),
           },
           payments,
-          ledger: entries.map((entry) => ({
-            ...entry,
-            lines: lines.filter((line) => line.entryId === entry.id),
-          })),
+          ledger,
         };
       });
 

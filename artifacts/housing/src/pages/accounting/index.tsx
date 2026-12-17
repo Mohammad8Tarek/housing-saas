@@ -96,6 +96,8 @@ function sourceHref(entry: {
   // A supplier invoice and a payment against it both post with the invoice as
   // their source, so one page shows the bill, its payments and its entries.
   if (entry.sourceType === "procurement") return `/procurement/invoices/${id}`;
+  // A payroll entry's source id is the run, and a run has its own page.
+  if (entry.sourceType === "payroll") return `/hr/payroll/${id}`;
   // A front-office entry's source id is the folio LINE. The folio number leads
   // the description ("حساب نزيل 7 #41: ..."), and the billing screen opens a
   // folio from ?folio=.
