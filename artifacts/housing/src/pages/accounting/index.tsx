@@ -128,6 +128,10 @@ function sourceHref(entry: {
   if (entry.sourceType === "procurement") return `/procurement/invoices/${id}`;
   // A payroll entry's source id is the run, and a run has its own page.
   if (entry.sourceType === "payroll") return `/hr/payroll/${id}`;
+  // A sports entry's source id is the enrolment. Older enrolments still post
+  // as "membership" and are handled above, so anything labelled sports here is
+  // an enrolment that has its own page.
+  if (entry.sourceType === "sports") return `/sports/enrollments/${id}`;
   // A club subscription posts as "اشتراك عضوية SUB-…". Sports enrolments
   // written before they had their own source type still say "membership", so
   // the description decides here, not the source alone: linking an old sports
