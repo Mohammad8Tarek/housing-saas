@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { usePermission } from "@/hooks/use-permission";
 import { useLanguage } from "@/context/LanguageContext";
 import { useProperty } from "@/context/PropertyContext";
 import {
@@ -80,6 +81,8 @@ export default function GateScannerPage() {
   const isAr = language === "ar";
   const { selectedPropertyId } = useProperty();
   const queryClient = useQueryClient();
+  const { can } = usePermission();
+  const canRecord = can("gate", "create");
 
   // State
   const [direction, setDirection] = useState<"IN" | "OUT">("IN");
@@ -172,6 +175,12 @@ export default function GateScannerPage() {
   // Log movement mutation
   const logMovementMutation = useMutation({
     mutationFn: async (payload: any) => {
+      if (!canRecord)
+        throw new Error(
+          isAr
+            ? "لا تملك صلاحية تسجيل حركة على البوابة"
+            : "You do not have permission to record a gate movement",
+        );
       const res = await fetch("/api/gate/log", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -205,6 +214,17 @@ export default function GateScannerPage() {
     methodOverride?: string,
     dirOverride?: "IN" | "OUT",
   ) => {
+    // The API refuses a gate write without gate.create; saying so here means the
+    // scanner does not look like it accepted a scan that never reached the books.
+    if (!canRecord) {
+      toast.error(
+        isAr
+          ? "لا تملك صلاحية تسجيل حركة على البوابة"
+          : "You do not have permission to record a gate movement",
+      );
+      return;
+    }
+
     const rawVal = (
       valueToVerify !== undefined ? valueToVerify : scanInput
     ).trim();
@@ -373,15 +393,17 @@ export default function GateScannerPage() {
             {isAr ? "تحديث" : "Refresh"}
           </Button>
 
-          <Button
-            variant="outline"
-            size="sm"
-            className="gap-1.5 rounded-xl text-xs font-bold"
-            onClick={handleExportExcel}
-          >
-            <Download className="w-3.5 h-3.5" />
-            {isAr ? "تصدير Excel" : "Export Excel"}
-          </Button>
+          {can("gate", "export") && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="gap-1.5 rounded-xl text-xs font-bold"
+              onClick={handleExportExcel}
+            >
+              <Download className="w-3.5 h-3.5" />
+              {isAr ? "تصدير Excel" : "Export Excel"}
+            </Button>
+          )}
         </div>
       </div>
 
