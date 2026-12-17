@@ -142,7 +142,7 @@ export function DashboardCustomizeDialog({
                   type="button"
                   onClick={() => setSelectedCategory(cat.id)}
                   className={cn(
-                    "text-[11px] font-semibold px-2.5 py-1 rounded-lg transition-all whitespace-nowrap",
+                    "text-xs font-semibold px-2.5 py-1 rounded-lg transition-all whitespace-nowrap",
                     selectedCategory === cat.id
                       ? "bg-primary text-primary-foreground shadow-xs"
                       : "bg-muted/60 text-muted-foreground hover:text-foreground hover:bg-muted",
@@ -207,7 +207,7 @@ export function DashboardCustomizeDialog({
                         {!hasPerm && (
                           <Badge
                             variant="outline"
-                            className="text-[10px] gap-1 px-1.5 py-0 border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400 font-medium"
+                            className="text-xs gap-1 px-1.5 py-0 border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400 font-medium"
                           >
                             <Lock className="w-2.5 h-2.5" />
                             <span>
@@ -220,7 +220,7 @@ export function DashboardCustomizeDialog({
                         {hasPerm && isActive && (
                           <Badge
                             variant="secondary"
-                            className="text-[10px] px-1.5 py-0 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 font-semibold"
+                            className="text-xs px-1.5 py-0 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 font-semibold"
                           >
                             <CheckCircle2 className="w-2.5 h-2.5 mr-0.5 rtl:ml-0.5" />
                             {ar ? "معروض" : "Visible"}
@@ -228,7 +228,7 @@ export function DashboardCustomizeDialog({
                         )}
                       </div>
 
-                      <p className="text-[11px] text-muted-foreground leading-relaxed">
+                      <p className="text-xs text-muted-foreground leading-relaxed">
                         {ar ? widget.descAr : widget.descEn}
                       </p>
                     </div>

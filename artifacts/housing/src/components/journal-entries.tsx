@@ -69,7 +69,7 @@ export function JournalEntriesCard({
         <h2 className="text-[14px] font-semibold">
           {ar ? "قيود الدفتر" : "Journal entries"}
         </h2>
-        <span className="text-[11.5px] text-muted-foreground">
+        <span className="text-xs text-muted-foreground">
           {entries.length}{" "}
           {ar ? "قيد" : entries.length === 1 ? "entry" : "entries"}
         </span>
@@ -96,7 +96,7 @@ export function JournalEntriesCard({
                 </span>
               </div>
               <table className="w-full text-[12.5px]">
-                <thead className="text-[10.5px] uppercase tracking-wide text-muted-foreground">
+                <thead className="text-xs uppercase tracking-wide text-muted-foreground">
                   <tr>
                     <th className="p-2 text-start w-24">
                       {ar ? "الحساب" : "Account"}

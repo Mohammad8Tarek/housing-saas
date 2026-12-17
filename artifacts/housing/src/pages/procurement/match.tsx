@@ -204,7 +204,7 @@ export default function ThreeWayMatchPage() {
         }
       >
         <table className="w-full text-[13px]">
-          <thead className="bg-muted/60 text-[10.5px] uppercase tracking-wide text-muted-foreground">
+          <thead className="bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground">
             <tr>
               <th className="text-start px-4 py-2">{ar ? "الأمر" : "Order"}</th>
               <th className="text-start px-4 py-2">

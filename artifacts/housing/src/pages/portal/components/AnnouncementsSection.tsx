@@ -382,7 +382,7 @@ export function AnnouncementsSection() {
                       </span>
                       <Badge
                         variant="outline"
-                        className={`text-[10px] px-1.5 py-0 ${priorityStyle[a.priority]}`}
+                        className={`text-xs px-1.5 py-0 ${priorityStyle[a.priority]}`}
                       >
                         {a.priority === "high"
                           ? ar
@@ -398,7 +398,7 @@ export function AnnouncementsSection() {
                       </Badge>
                       <Badge
                         variant="outline"
-                        className="text-[10px] px-1.5 py-0 gap-1"
+                        className="text-xs px-1.5 py-0 gap-1"
                       >
                         {a.targetAll || !a.department ? (
                           <>
@@ -416,7 +416,7 @@ export function AnnouncementsSection() {
                     <p className="text-xs text-muted-foreground line-clamp-2">
                       {ar ? a.messageAr || a.message : a.message}
                     </p>
-                    <p className="text-[11px] text-muted-foreground/70">
+                    <p className="text-xs text-muted-foreground/70">
                       {formatDate(a.createdAt)}
                       {a.expiresAt
                         ? ` · ${ar ? "تنتهي" : "expires"} ${formatDate(a.expiresAt)}`

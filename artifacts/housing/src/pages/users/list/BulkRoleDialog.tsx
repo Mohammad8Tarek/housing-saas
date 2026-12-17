@@ -35,7 +35,7 @@ export function renderBulkRoleDialog(s: UsersPageState) {
       <DialogContent className="max-w-md" dir={ar ? "rtl" : "ltr"}>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base font-bold">
-            <Shield className="w-5 h-5 text-[#C9A24D]" />
+            <Shield className="w-5 h-5 text-gold" />
             {ar
               ? `تغيير الدور لـ (${selectedRows.size}) مستخدم محدد`
               : `Change Role for (${selectedRows.size}) Users`}
@@ -84,7 +84,7 @@ export function renderBulkRoleDialog(s: UsersPageState) {
           <Button
             onClick={handleBulkRoleChange}
             disabled={isBulkExecuting}
-            className="bg-[#0F2A44] hover:bg-[#143555] text-white"
+            className="bg-sidebar hover:bg-[#143555] text-white"
           >
             {isBulkExecuting ? (
               <RefreshCw className="w-4 h-4 animate-spin me-1.5" />

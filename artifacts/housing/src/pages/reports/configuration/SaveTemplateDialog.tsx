@@ -73,7 +73,7 @@ export function renderSaveTemplateDialog(s: ReportConfigurationPageState) {
             />
           </div>
 
-          <div className="p-3 rounded-xl bg-muted/40 border space-y-1 text-[11px]">
+          <div className="p-3 rounded-xl bg-muted/40 border space-y-1 text-xs">
             <div className="flex justify-between">
               <span className="text-muted-foreground">
                 {ar ? "مصدر البيانات:" : "Data Source:"}

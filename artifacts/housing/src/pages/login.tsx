@@ -436,7 +436,7 @@ export default function Login() {
       ];
 
   const fieldClass =
-    "h-[50px] rounded-[10px] border-[#DDD6C8] bg-white text-[15.5px] placeholder:text-[#9AA5B1] focus-visible:border-[#0F2A44] focus-visible:ring-[#d4b060]/30";
+    "h-[50px] rounded-[10px] border-[#DDD6C8] bg-white text-[15.5px] placeholder:text-[#9AA5B1] focus-visible:border-sidebar focus-visible:ring-gold/30";
 
   return (
     <div
@@ -555,7 +555,7 @@ export default function Login() {
           />
           <div>
             <p
-              className="font-bold leading-none text-[#0F2A44]"
+              className="font-bold leading-none text-foreground"
               style={{
                 fontFamily: serif,
                 fontSize: 26,
@@ -624,7 +624,7 @@ export default function Login() {
               }}
             >
               <h2
-                className="text-[#0F2A44]"
+                className="text-foreground"
                 style={{
                   fontFamily: isAr ? "inherit" : serif,
                   fontSize: isAr ? 26 : 30,
@@ -687,9 +687,9 @@ export default function Login() {
               {mfaStep ? (
                 <div className="space-y-5">
                   <div className="flex items-start gap-3 rounded-[10px] border border-[#E5DFD3] bg-[#F8F5EF] p-4">
-                    <ShieldCheck className="h-6 w-6 shrink-0 text-[#0F2A44]" />
+                    <ShieldCheck className="h-6 w-6 shrink-0 text-foreground" />
                     <div className="text-sm">
-                      <div className="font-bold text-[#0F2A44]">
+                      <div className="font-bold text-foreground">
                         {isAr ? "التحقق بخطوتين" : "Two-step verification"}
                       </div>
                       <div className="mt-1 leading-[1.7] text-[#6C7887]">
@@ -715,12 +715,12 @@ export default function Login() {
                       placeholder="123456"
                       value={mfaCode}
                       onChange={(e) => setMfaCode(e.target.value)}
-                      className="h-12 rounded-[10px] border-[#E5DFD3] bg-white text-center font-mono text-xl tracking-[0.4em] focus-visible:border-[#0F2A44] focus-visible:ring-[#d4b060]/30"
+                      className="h-12 rounded-[10px] border-[#E5DFD3] bg-white text-center font-mono text-xl tracking-[0.4em] focus-visible:border-sidebar focus-visible:ring-gold/30"
                       aria-label={isAr ? "كود التحقق" : "Verification code"}
                     />
                     <Button
                       type="submit"
-                      className="h-[50px] w-full rounded-[10px] bg-[#0F2A44] text-[15.5px] font-semibold text-white hover:bg-[#0B2137]"
+                      className="h-[50px] w-full rounded-[10px] bg-sidebar text-[15.5px] font-semibold text-white hover:bg-[#0B2137]"
                       disabled={mfaBusy || mfaCode.trim().length < 6}
                     >
                       {mfaBusy ? <Loader /> : isAr ? "تأكيد" : "Verify"}
@@ -728,7 +728,7 @@ export default function Login() {
                     <Button
                       type="button"
                       variant="ghost"
-                      className="w-full text-[#3C4A5A] hover:bg-[#F4F1EA] hover:text-[#0F2A44]"
+                      className="w-full text-[#3C4A5A] hover:bg-[#F4F1EA] hover:text-foreground"
                       onClick={() => setMfaStep(null)}
                     >
                       {isAr ? "رجوع" : "Back"}
@@ -789,7 +789,7 @@ export default function Login() {
                             <button
                               type="button"
                               onClick={() => setForgotPasswordOpen(true)}
-                              className="text-[13px] font-semibold text-[#0F2A44] underline decoration-[#A98E4F]/50 underline-offset-4 transition-colors hover:text-[#8A7138]"
+                              className="text-[13px] font-semibold text-foreground underline decoration-[#A98E4F]/50 underline-offset-4 transition-colors hover:text-[#8A7138]"
                             >
                               {isAr ? "نسيت كلمة المرور؟" : "Forgot password?"}
                             </button>
@@ -822,7 +822,7 @@ export default function Login() {
                               <button
                                 type="button"
                                 onClick={() => setShowPassword((v) => !v)}
-                                className="absolute end-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-[#7A8794] transition-colors hover:bg-[#F4F1EA] hover:text-[#0F2A44]"
+                                className="absolute end-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-md text-[#7A8794] transition-colors hover:bg-[#F4F1EA] hover:text-foreground"
                                 tabIndex={-1}
                                 aria-label={
                                   showPassword
@@ -872,9 +872,9 @@ export default function Login() {
                         checked={keepLoggedIn}
                         onCheckedChange={(v) => setKeepLoggedIn(!!v)}
                         id="keep-logged"
-                        className="h-[18px] w-[18px] rounded-[5px] border-[#C9C1B1] data-[state=checked]:border-[#0F2A44] data-[state=checked]:bg-[#0F2A44]"
+                        className="h-[18px] w-[18px] rounded-[5px] border-[#C9C1B1] data-[state=checked]:border-sidebar data-[state=checked]:bg-sidebar"
                       />
-                      <span className="select-none text-[14px] font-medium text-[#55636F] transition-colors group-hover:text-[#0F2A44]">
+                      <span className="select-none text-[14px] font-medium text-[#55636F] transition-colors group-hover:text-foreground">
                         {isAr
                           ? "تذكرني على هذا الجهاز"
                           : "Remember me on this device"}
@@ -884,7 +884,7 @@ export default function Login() {
                     <Button
                       type="submit"
                       aria-busy={loginMutation.isPending}
-                      className="h-[52px] w-full rounded-[10px] bg-[#0F2A44] text-[16px] font-semibold text-white shadow-[0_12px_26px_-14px_rgba(15,42,68,0.65)] transition-colors hover:bg-[#0B2137] disabled:opacity-80"
+                      className="h-[52px] w-full rounded-[10px] bg-sidebar text-[16px] font-semibold text-white shadow-[0_12px_26px_-14px_rgba(15,42,68,0.65)] transition-colors hover:bg-[#0B2137] disabled:opacity-80"
                       disabled={loginMutation.isPending}
                     >
                       {loginMutation.isPending ? (
@@ -920,7 +920,7 @@ export default function Login() {
             <a
               href={`mailto:${supportEmail}`}
               dir="ltr"
-              className="font-semibold text-[#0F2A44] underline decoration-[#A98E4F]/50 underline-offset-4 hover:text-[#8A7138]"
+              className="font-semibold text-foreground underline decoration-[#A98E4F]/50 underline-offset-4 hover:text-[#8A7138]"
             >
               {supportEmail}
             </a>

@@ -30,7 +30,7 @@ export function Breadcrumb({ items }: { items: Crumb[] }) {
   return (
     <nav
       aria-label="breadcrumb"
-      className="flex flex-wrap items-center gap-1 text-[11px] text-muted-foreground"
+      className="flex flex-wrap items-center gap-1 text-xs text-muted-foreground"
     >
       {items.map((c, i) => (
         <span key={`${c.label}-${i}`} className="flex items-center gap-1">
@@ -231,7 +231,7 @@ export function Field({
 }) {
   return (
     <label className="block">
-      <span className="text-[11px] font-medium text-muted-foreground">
+      <span className="text-xs font-medium text-muted-foreground">
         {required && <span className="text-destructive">* </span>}
         {label}
       </span>

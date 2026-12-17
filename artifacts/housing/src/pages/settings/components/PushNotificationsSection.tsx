@@ -107,9 +107,7 @@ export function PushNotificationsSection({
         <div className="text-muted-foreground">{icon}</div>
         <div>
           <p className="text-sm font-semibold">{label}</p>
-          {detail && (
-            <p className="text-[11px] text-muted-foreground">{detail}</p>
-          )}
+          {detail && <p className="text-xs text-muted-foreground">{detail}</p>}
         </div>
       </div>
       {ok ? (
@@ -213,7 +211,7 @@ export function PushNotificationsSection({
                 <p className="text-2xl font-black text-foreground">
                   {data.subscriptions}
                 </p>
-                <p className="text-[11px] text-muted-foreground mt-0.5">
+                <p className="text-xs text-muted-foreground mt-0.5">
                   {ar ? "متصفحات مشتركة" : "Browser subscriptions"}
                 </p>
               </div>
@@ -221,7 +219,7 @@ export function PushNotificationsSection({
                 <p className="text-2xl font-black text-foreground">
                   {data.devices}
                 </p>
-                <p className="text-[11px] text-muted-foreground mt-0.5">
+                <p className="text-xs text-muted-foreground mt-0.5">
                   {ar ? "أجهزة تطبيق" : "App devices"}
                 </p>
               </div>
@@ -244,7 +242,7 @@ export function PushNotificationsSection({
                   <Bell className="w-4 h-4 text-rose-500" />
                   {ar ? "إرسال إشعار تجريبي" : "Send a test notification"}
                 </Label>
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   {ar
                     ? "اكتب رقم بروفايل ساكن عنده البوابة متثبّتة ومشترك في الإشعارات."
                     : "Enter the profile ID of a resident who installed the portal and enabled notifications."}

@@ -96,7 +96,7 @@ export function renderSignatureTab(s: UserDetailPageState) {
               <Button
                 onClick={() => sigFileInputRef.current?.click()}
                 disabled={isUploadingSig}
-                className="bg-[#0F2A44] hover:bg-[#18426a] text-white"
+                className="bg-sidebar hover:bg-[#18426a] text-white"
               >
                 {isUploadingSig ? (
                   <RefreshCw className="w-4 h-4 animate-spin me-2" />

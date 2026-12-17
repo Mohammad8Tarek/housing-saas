@@ -78,7 +78,7 @@ export function VacationDialog({
                     vacationDialog.emp.profileId}
                 </span>
                 {vacationDialog.room && (
-                  <Badge variant="outline" className="text-[10px] py-0">
+                  <Badge variant="outline" className="text-xs py-0">
                     {ar ? "غرفة" : "Room"} {vacationDialog.room.roomNumber}
                   </Badge>
                 )}
@@ -134,7 +134,7 @@ export function VacationDialog({
             />
           </div>
 
-          <div className="p-2.5 rounded-lg bg-muted/40 border text-[11px] text-muted-foreground space-y-1">
+          <div className="p-2.5 rounded-lg bg-muted/40 border text-xs text-muted-foreground space-y-1">
             <p className="font-semibold text-foreground flex items-center gap-1.5">
               <Info className="w-3.5 h-3.5 text-blue-500" />{" "}
               {ar ? "تأثير الإجراء:" : "Action Effect:"}

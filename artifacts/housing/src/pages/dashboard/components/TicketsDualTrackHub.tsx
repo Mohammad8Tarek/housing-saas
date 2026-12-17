@@ -102,7 +102,7 @@ export function TicketsDualTrackHub({
     const st = (status || "open").toLowerCase();
     if (st === "open") {
       return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
           <Clock className="w-2.5 h-2.5" />
           {ar ? "مفتوحة" : "Open"}
         </span>
@@ -110,7 +110,7 @@ export function TicketsDualTrackHub({
     }
     if (st === "in_progress") {
       return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20">
           <Activity className="w-2.5 h-2.5" />
           {ar ? "معتمدة / قيد العمل" : "In Progress"}
         </span>
@@ -118,14 +118,14 @@ export function TicketsDualTrackHub({
     }
     if (st === "resolved" || st === "closed" || st === "completed") {
       return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
           <CheckCircle2 className="w-2.5 h-2.5" />
           {ar ? "تم الإنجاز" : "Done"}
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-muted text-muted-foreground">
+      <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold bg-muted text-muted-foreground">
         {status}
       </span>
     );
@@ -135,7 +135,7 @@ export function TicketsDualTrackHub({
     const pr = (priority || "medium").toLowerCase();
     if (pr === "urgent") {
       return (
-        <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[9px] font-black bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30 animate-pulse">
+        <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-xs font-black bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30 animate-pulse">
           <Flame className="w-2.5 h-2.5 text-rose-500" />
           {ar ? "عاجل" : "Urgent"}
         </span>
@@ -143,13 +143,13 @@ export function TicketsDualTrackHub({
     }
     if (pr === "high") {
       return (
-        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400">
+        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400">
           {ar ? "مرتفع" : "High"}
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[9px] font-medium text-muted-foreground bg-muted/60">
+      <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-medium text-muted-foreground bg-muted/60">
         {ar ? "عادي" : "Normal"}
       </span>
     );
@@ -275,12 +275,12 @@ export function TicketsDualTrackHub({
                       {ar ? "شق الصيانة والأعطال" : "Maintenance Operations"}
                       <Badge
                         variant="outline"
-                        className="text-[10px] font-mono border-amber-500/30 text-amber-700 dark:text-amber-300"
+                        className="text-xs font-mono border-amber-500/30 text-amber-700 dark:text-amber-300"
                       >
                         {mnt?.total ?? 0} {ar ? "بلاغ" : "tickets"}
                       </Badge>
                     </h3>
-                    <p className="text-[11px] text-muted-foreground">
+                    <p className="text-xs text-muted-foreground">
                       {ar
                         ? "سباكة، كهرباء، تكييف، نجارة، وأجهزة"
                         : "Plumbing, electrical, AC, carpentry, appliances"}
@@ -297,11 +297,9 @@ export function TicketsDualTrackHub({
                         ? mnt.ratingStats.avgRating.toFixed(1)
                         : "—"}
                     </span>
-                    <span className="text-[10px] text-muted-foreground">
-                      / 5
-                    </span>
+                    <span className="text-xs text-muted-foreground">/ 5</span>
                   </div>
-                  <span className="text-[10px] font-semibold text-muted-foreground mt-0.5">
+                  <span className="text-xs font-semibold text-muted-foreground mt-0.5">
                     {mnt?.ratingStats.totalRated ?? 0}{" "}
                     {ar ? "تقييم" : "ratings"} (
                     {mnt?.ratingStats.satisfactionRate ?? 0}%{" "}
@@ -314,56 +312,56 @@ export function TicketsDualTrackHub({
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                 {/* 1. Open */}
                 <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-center">
-                  <div className="flex items-center justify-center gap-1 text-[11px] font-bold text-amber-700 dark:text-amber-400">
+                  <div className="flex items-center justify-center gap-1 text-xs font-bold text-amber-700 dark:text-amber-400">
                     <Clock className="w-3 h-3" />
                     <span>{ar ? "مفتوحة" : "Open"}</span>
                   </div>
                   <div className="text-2xl font-black text-amber-700 dark:text-amber-300 font-mono mt-0.5">
                     {mnt?.open ?? 0}
                   </div>
-                  <span className="text-[9px] text-muted-foreground">
+                  <span className="text-xs text-muted-foreground">
                     {ar ? "بانتظار البدء" : "Pending start"}
                   </span>
                 </div>
 
                 {/* 2. Approved / In Progress */}
                 <div className="p-2.5 rounded-xl bg-blue-500/10 border border-blue-500/20 text-center">
-                  <div className="flex items-center justify-center gap-1 text-[11px] font-bold text-blue-700 dark:text-blue-400">
+                  <div className="flex items-center justify-center gap-1 text-xs font-bold text-blue-700 dark:text-blue-400">
                     <Activity className="w-3 h-3" />
                     <span>{ar ? "معتمدة" : "Approved"}</span>
                   </div>
                   <div className="text-2xl font-black text-blue-700 dark:text-blue-300 font-mono mt-0.5">
                     {mnt?.approved ?? 0}
                   </div>
-                  <span className="text-[9px] text-muted-foreground">
+                  <span className="text-xs text-muted-foreground">
                     {ar ? "قيد التنفيذ" : "In progress"}
                   </span>
                 </div>
 
                 {/* 3. Done */}
                 <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-center">
-                  <div className="flex items-center justify-center gap-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
+                  <div className="flex items-center justify-center gap-1 text-xs font-bold text-emerald-700 dark:text-emerald-400">
                     <CheckCircle2 className="w-3 h-3" />
                     <span>{ar ? "تم الإنجاز" : "Done"}</span>
                   </div>
                   <div className="text-2xl font-black text-emerald-700 dark:text-emerald-300 font-mono mt-0.5">
                     {mnt?.done ?? 0}
                   </div>
-                  <span className="text-[9px] text-muted-foreground">
+                  <span className="text-xs text-muted-foreground">
                     {ar ? "مكتملة ومغلقة" : "Resolved"}
                   </span>
                 </div>
 
                 {/* 4. Urgent */}
                 <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-center">
-                  <div className="flex items-center justify-center gap-1 text-[11px] font-bold text-rose-700 dark:text-rose-400">
+                  <div className="flex items-center justify-center gap-1 text-xs font-bold text-rose-700 dark:text-rose-400">
                     <Flame className="w-3 h-3 text-rose-500" />
                     <span>{ar ? "عاجلة" : "Urgent"}</span>
                   </div>
                   <div className="text-2xl font-black text-rose-700 dark:text-rose-400 font-mono mt-0.5">
                     {mnt?.urgent ?? 0}
                   </div>
-                  <span className="text-[9px] text-muted-foreground">
+                  <span className="text-xs text-muted-foreground">
                     {ar ? "أولوية قصوى" : "High priority"}
                   </span>
                 </div>
@@ -398,7 +396,7 @@ export function TicketsDualTrackHub({
                   <Link
                     href={buildNavHref("/maintenance?category=maintenance")}
                   >
-                    <span className="text-amber-600 dark:text-amber-400 hover:underline cursor-pointer flex items-center gap-1 text-[11px]">
+                    <span className="text-amber-600 dark:text-amber-400 hover:underline cursor-pointer flex items-center gap-1 text-xs">
                       {ar ? "عرض الكل" : "View All"}
                       <ChevronRight className="w-3 h-3" />
                     </span>
@@ -423,15 +421,15 @@ export function TicketsDualTrackHub({
                         <div className="flex items-center gap-2 min-w-0">
                           <Badge
                             variant="outline"
-                            className="font-mono text-[10px] px-1.5 py-0 shrink-0 font-bold"
+                            className="font-mono text-xs px-1.5 py-0 shrink-0 font-bold"
                           >
                             #{t.roomNumber || t.roomId}
                           </Badge>
                           <div className="truncate">
-                            <p className="font-semibold text-foreground truncate text-[11px]">
+                            <p className="font-semibold text-foreground truncate text-xs">
                               {t.problemType}
                             </p>
-                            <span className="text-[10px] text-muted-foreground truncate block">
+                            <span className="text-xs text-muted-foreground truncate block">
                               {t.buildingName || "Housing"} •{" "}
                               {t.reportedBy || (ar ? "نزيل" : "Resident")}
                             </span>
@@ -471,12 +469,12 @@ export function TicketsDualTrackHub({
                         : "Housekeeping Operations"}
                       <Badge
                         variant="outline"
-                        className="text-[10px] font-mono border-emerald-500/30 text-emerald-700 dark:text-emerald-300"
+                        className="text-xs font-mono border-emerald-500/30 text-emerald-700 dark:text-emerald-300"
                       >
                         {hsk?.total ?? 0} {ar ? "طلب" : "orders"}
                       </Badge>
                     </h3>
-                    <p className="text-[11px] text-muted-foreground">
+                    <p className="text-xs text-muted-foreground">
                       {ar
                         ? "نظافة الغرف، المفارش، مستلزمات الحمام، والقمامة"
                         : "Room cleaning, linen, amenities, trash collection"}
@@ -493,11 +491,9 @@ export function TicketsDualTrackHub({
                         ? hsk.ratingStats.avgRating.toFixed(1)
                         : "—"}
                     </span>
-                    <span className="text-[10px] text-muted-foreground">
-                      / 5
-                    </span>
+                    <span className="text-xs text-muted-foreground">/ 5</span>
                   </div>
-                  <span className="text-[10px] font-semibold text-muted-foreground mt-0.5">
+                  <span className="text-xs font-semibold text-muted-foreground mt-0.5">
                     {hsk?.ratingStats.totalRated ?? 0}{" "}
                     {ar ? "تقييم" : "ratings"} (
                     {hsk?.ratingStats.satisfactionRate ?? 0}%{" "}
@@ -510,56 +506,56 @@ export function TicketsDualTrackHub({
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                 {/* 1. Open */}
                 <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-center">
-                  <div className="flex items-center justify-center gap-1 text-[11px] font-bold text-amber-700 dark:text-amber-400">
+                  <div className="flex items-center justify-center gap-1 text-xs font-bold text-amber-700 dark:text-amber-400">
                     <Clock className="w-3 h-3" />
                     <span>{ar ? "مفتوحة" : "Open"}</span>
                   </div>
                   <div className="text-2xl font-black text-amber-700 dark:text-amber-300 font-mono mt-0.5">
                     {hsk?.open ?? 0}
                   </div>
-                  <span className="text-[9px] text-muted-foreground">
+                  <span className="text-xs text-muted-foreground">
                     {ar ? "بانتظار البدء" : "Pending clean"}
                   </span>
                 </div>
 
                 {/* 2. Approved / In Progress */}
                 <div className="p-2.5 rounded-xl bg-teal-500/10 border border-teal-500/20 text-center">
-                  <div className="flex items-center justify-center gap-1 text-[11px] font-bold text-teal-700 dark:text-teal-400">
+                  <div className="flex items-center justify-center gap-1 text-xs font-bold text-teal-700 dark:text-teal-400">
                     <Activity className="w-3 h-3" />
                     <span>{ar ? "معتمدة" : "Approved"}</span>
                   </div>
                   <div className="text-2xl font-black text-teal-700 dark:text-teal-300 font-mono mt-0.5">
                     {hsk?.approved ?? 0}
                   </div>
-                  <span className="text-[9px] text-muted-foreground">
+                  <span className="text-xs text-muted-foreground">
                     {ar ? "جاري التنظيف" : "In progress"}
                   </span>
                 </div>
 
                 {/* 3. Done */}
                 <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-center">
-                  <div className="flex items-center justify-center gap-1 text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
+                  <div className="flex items-center justify-center gap-1 text-xs font-bold text-emerald-700 dark:text-emerald-400">
                     <CheckCircle2 className="w-3 h-3" />
                     <span>{ar ? "تم الإنجاز" : "Done"}</span>
                   </div>
                   <div className="text-2xl font-black text-emerald-700 dark:text-emerald-300 font-mono mt-0.5">
                     {hsk?.done ?? 0}
                   </div>
-                  <span className="text-[9px] text-muted-foreground">
+                  <span className="text-xs text-muted-foreground">
                     {ar ? "غرف نظيفة وجاهزة" : "Cleaned & Ready"}
                   </span>
                 </div>
 
                 {/* 4. Urgent */}
                 <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-center">
-                  <div className="flex items-center justify-center gap-1 text-[11px] font-bold text-rose-700 dark:text-rose-400">
+                  <div className="flex items-center justify-center gap-1 text-xs font-bold text-rose-700 dark:text-rose-400">
                     <Flame className="w-3 h-3 text-rose-500" />
                     <span>{ar ? "عاجلة" : "Urgent"}</span>
                   </div>
                   <div className="text-2xl font-black text-rose-700 dark:text-rose-400 font-mono mt-0.5">
                     {hsk?.urgent ?? 0}
                   </div>
-                  <span className="text-[9px] text-muted-foreground">
+                  <span className="text-xs text-muted-foreground">
                     {ar ? "طلب فوري" : "Immediate clean"}
                   </span>
                 </div>
@@ -594,7 +590,7 @@ export function TicketsDualTrackHub({
                   <Link
                     href={buildNavHref("/maintenance?category=housekeeping")}
                   >
-                    <span className="text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer flex items-center gap-1 text-[11px]">
+                    <span className="text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer flex items-center gap-1 text-xs">
                       {ar ? "عرض الكل" : "View All"}
                       <ChevronRight className="w-3 h-3" />
                     </span>
@@ -621,15 +617,15 @@ export function TicketsDualTrackHub({
                         <div className="flex items-center gap-2 min-w-0">
                           <Badge
                             variant="outline"
-                            className="font-mono text-[10px] px-1.5 py-0 shrink-0 font-bold border-emerald-500/30"
+                            className="font-mono text-xs px-1.5 py-0 shrink-0 font-bold border-emerald-500/30"
                           >
                             #{t.roomNumber || t.roomId}
                           </Badge>
                           <div className="truncate">
-                            <p className="font-semibold text-foreground truncate text-[11px]">
+                            <p className="font-semibold text-foreground truncate text-xs">
                               {t.problemType}
                             </p>
-                            <span className="text-[10px] text-muted-foreground truncate block">
+                            <span className="text-xs text-muted-foreground truncate block">
                               {t.buildingName || "Housing"} •{" "}
                               {t.reportedBy || (ar ? "نزيل" : "Resident")}
                             </span>

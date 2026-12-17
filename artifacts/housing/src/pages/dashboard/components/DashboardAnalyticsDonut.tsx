@@ -158,7 +158,7 @@ export function DashboardAnalyticsDonut({
             <span className="text-2xl font-extrabold tracking-tight text-foreground">
               {totalRooms}
             </span>
-            <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider">
+            <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
               {ar ? "إجمالي الغرف" : "Total Rooms"}
             </span>
           </div>
@@ -173,12 +173,12 @@ export function DashboardAnalyticsDonut({
               className={`w-2 h-2 rounded-full shrink-0 ${STATE_TONES.ready.dot}`}
             />
             <div className="min-w-0 flex-1">
-              <div className="text-[11px] text-muted-foreground truncate">
+              <div className="text-xs text-muted-foreground truncate">
                 {ar ? "جاهزة" : "Available"}
               </div>
               <div className={`text-xs font-bold ${STATE_TONES.ready.text}`}>
                 {available}{" "}
-                <span className="text-[10px] font-normal text-muted-foreground/80">
+                <span className="text-xs font-normal text-muted-foreground/80">
                   (
                   {totalRooms > 0
                     ? Math.round((available / totalRooms) * 100)
@@ -196,12 +196,12 @@ export function DashboardAnalyticsDonut({
               className={`w-2 h-2 rounded-full shrink-0 ${STATE_TONES.occupied.dot}`}
             />
             <div className="min-w-0 flex-1">
-              <div className="text-[11px] text-muted-foreground truncate">
+              <div className="text-xs text-muted-foreground truncate">
                 {ar ? "مشغولة" : "Occupied"}
               </div>
               <div className={`text-xs font-bold ${STATE_TONES.occupied.text}`}>
                 {occupied}{" "}
-                <span className="text-[10px] font-normal text-muted-foreground/80">
+                <span className="text-xs font-normal text-muted-foreground/80">
                   (
                   {totalRooms > 0
                     ? Math.round((occupied / totalRooms) * 100)
@@ -219,14 +219,14 @@ export function DashboardAnalyticsDonut({
               className={`w-2 h-2 rounded-full shrink-0 ${STATE_TONES.needsWork.dot}`}
             />
             <div className="min-w-0 flex-1">
-              <div className="text-[11px] text-muted-foreground truncate">
+              <div className="text-xs text-muted-foreground truncate">
                 {ar ? "نظافة" : "Dirty"}
               </div>
               <div
                 className={`text-xs font-bold ${STATE_TONES.needsWork.text}`}
               >
                 {dirty}{" "}
-                <span className="text-[10px] font-normal text-muted-foreground/80">
+                <span className="text-xs font-normal text-muted-foreground/80">
                   ({totalRooms > 0 ? Math.round((dirty / totalRooms) * 100) : 0}
                   %)
                 </span>
@@ -241,12 +241,12 @@ export function DashboardAnalyticsDonut({
               className={`w-2 h-2 rounded-full shrink-0 ${STATE_TONES.blocked.dot}`}
             />
             <div className="min-w-0 flex-1">
-              <div className="text-[11px] text-muted-foreground truncate">
+              <div className="text-xs text-muted-foreground truncate">
                 {ar ? "صيانة" : "Maintenance"}
               </div>
               <div className={`text-xs font-bold ${STATE_TONES.blocked.text}`}>
                 {maintenance}{" "}
-                <span className="text-[10px] font-normal text-muted-foreground/80">
+                <span className="text-xs font-normal text-muted-foreground/80">
                   (
                   {totalRooms > 0
                     ? Math.round((maintenance / totalRooms) * 100)

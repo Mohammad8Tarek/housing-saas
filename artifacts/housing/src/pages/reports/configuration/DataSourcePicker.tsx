@@ -47,7 +47,7 @@ export function renderDataSourcePicker(s: ReportConfigurationPageState) {
               <span className="text-xs font-bold leading-snug line-clamp-1">
                 {ar ? source.labelAr : source.label}
               </span>
-              <span className="text-[10px] text-muted-foreground mt-0.5 line-clamp-1 opacity-70">
+              <span className="text-xs text-muted-foreground mt-0.5 line-clamp-1 opacity-70">
                 {source.id}
               </span>
             </button>

@@ -256,7 +256,7 @@ export function WizardStepExistingProfile({
                     </span>
                     <Badge
                       variant="outline"
-                      className="text-[10px] font-semibold border-amber-500/60 bg-amber-100/60 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200"
+                      className="text-xs font-semibold border-amber-500/60 bg-amber-100/60 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200"
                     >
                       {selectedProfile.propertyName ||
                         (ar ? "فندق خارجي" : "Foreign Hotel")}{" "}
@@ -265,7 +265,7 @@ export function WizardStepExistingProfile({
                         (ar ? "الفندق الحالي" : "Target Hotel")}
                     </Badge>
                   </div>
-                  <p className="text-[11px] text-muted-foreground mt-0.5 leading-relaxed">
+                  <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">
                     {ar
                       ? `الساكن مسجل حالياً في (${selectedProfile.propertyName}). سيتم مزامنة بياناته ونقله إلى هذا الفندق فور إتمام التسكين.`
                       : `Resident belongs to (${selectedProfile.propertyName}). Data will be synchronized upon assignment.`}
@@ -278,12 +278,12 @@ export function WizardStepExistingProfile({
                 <div className="p-2.5 rounded-lg border border-amber-500/50 bg-amber-100/80 dark:bg-amber-900/50 text-amber-950 dark:text-amber-100 text-xs flex items-start gap-2">
                   <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
                   <div>
-                    <p className="font-bold text-[11px]">
+                    <p className="font-bold text-xs">
                       {ar
                         ? `تنبيه: الساكن مقيم حالياً في ${selectedProfile.propertyName} - غرفة رقم ${selectedProfile.accommodationRoom}!`
                         : `Notice: Resident is housed in ${selectedProfile.propertyName} - Room ${selectedProfile.accommodationRoom}!`}
                     </p>
-                    <p className="text-[10.5px] text-muted-foreground dark:text-amber-200/90 leading-relaxed mt-0.5">
+                    <p className="text-xs text-muted-foreground dark:text-amber-200/90 leading-relaxed mt-0.5">
                       {ar
                         ? "سيقوم النظام تلقائياً بإنهاء إقامته السابقة (Check-out) وتحرير السرير هناك فور التسكين، مع الحفاظ الكامل على كافة سجلات الغرف التاريخية 100% دون أي حذف."
                         : "System will check out previous accommodation and release bed, preserving 100% of historical room logs."}
@@ -324,11 +324,11 @@ export function WizardStepExistingProfile({
                     </div>
                     <Badge
                       variant="outline"
-                      className="mt-1 text-[9px] font-medium bg-muted/60 text-muted-foreground"
+                      className="mt-1 text-xs font-medium bg-muted/60 text-muted-foreground"
                     >
                       {ar ? "أرشفة لمنع تكرار الاسم" : "Archive duplicate"}
                     </Badge>
-                    <p className="text-[10px] text-muted-foreground mt-1 leading-relaxed">
+                    <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
                       {ar
                         ? "أرشفة ملفه هناك لعدم ظهوره مرتين، مع بقاء كل سجلات الإقامة القديمة والسجل 100%."
                         : "Archive old profile to avoid duplicate active records, keeping all stay logs."}
@@ -359,11 +359,11 @@ export function WizardStepExistingProfile({
                     </div>
                     <Badge
                       variant="outline"
-                      className="mt-1 text-[9px] font-medium bg-muted/60 text-muted-foreground"
+                      className="mt-1 text-xs font-medium bg-muted/60 text-muted-foreground"
                     >
                       {ar ? "انتداب / فرعين" : "Secondment / Dual"}
                     </Badge>
-                    <p className="text-[10px] text-muted-foreground mt-1 leading-relaxed">
+                    <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
                       {ar
                         ? "إبقاء الملف الشخصي متاحاً ونشطاً في الفندق القديم أيضاً (مناسب للانتداب والمأموريات)."
                         : "Keep profile active in source hotel too (for Task Force / dual property work)."}

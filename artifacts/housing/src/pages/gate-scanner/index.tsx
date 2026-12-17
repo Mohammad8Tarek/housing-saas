@@ -391,7 +391,7 @@ export default function GateScannerPage() {
         <Card className="rounded-2xl border bg-card/60 backdrop-blur-md shadow-2xs hover:border-emerald-500/40 transition-all">
           <CardContent className="p-4 flex items-center justify-between">
             <div>
-              <p className="text-[11px] font-semibold text-muted-foreground">
+              <p className="text-xs font-semibold text-muted-foreground">
                 {isAr ? "دخول السكن اليوم" : "Today's Entries"}
               </p>
               <h3 className="text-2xl font-black font-mono text-emerald-600 dark:text-emerald-400 mt-1">
@@ -408,7 +408,7 @@ export default function GateScannerPage() {
         <Card className="rounded-2xl border bg-card/60 backdrop-blur-md shadow-2xs hover:border-blue-500/40 transition-all">
           <CardContent className="p-4 flex items-center justify-between">
             <div>
-              <p className="text-[11px] font-semibold text-muted-foreground">
+              <p className="text-xs font-semibold text-muted-foreground">
                 {isAr ? "خروج من السكن اليوم" : "Today's Exits"}
               </p>
               <h3 className="text-2xl font-black font-mono text-blue-600 dark:text-blue-400 mt-1">
@@ -425,7 +425,7 @@ export default function GateScannerPage() {
         <Card className="rounded-2xl border bg-card/60 backdrop-blur-md shadow-2xs hover:border-indigo-500/40 transition-all">
           <CardContent className="p-4 flex items-center justify-between">
             <div>
-              <p className="text-[11px] font-semibold text-muted-foreground">
+              <p className="text-xs font-semibold text-muted-foreground">
                 {isAr ? "المتواجدون بالسكن حالياً" : "Currently Inside"}
               </p>
               <h3 className="text-2xl font-black font-mono text-indigo-600 dark:text-indigo-400 mt-1">
@@ -442,7 +442,7 @@ export default function GateScannerPage() {
         <Card className="rounded-2xl border bg-card/60 backdrop-blur-md shadow-2xs hover:border-rose-500/40 transition-all">
           <CardContent className="p-4 flex items-center justify-between">
             <div>
-              <p className="text-[11px] font-semibold text-muted-foreground">
+              <p className="text-xs font-semibold text-muted-foreground">
                 {isAr ? "محاولات مرفوضة" : "Denied Scans"}
               </p>
               <h3 className="text-2xl font-black font-mono text-rose-600 dark:text-rose-400 mt-1">
@@ -835,7 +835,7 @@ export default function GateScannerPage() {
                   {/* Room Highlight Box */}
                   <div className="grid grid-cols-2 gap-2.5 p-3 rounded-2xl bg-card/80 border text-center shadow-xs">
                     <div>
-                      <span className="text-[10px] text-muted-foreground font-bold uppercase">
+                      <span className="text-xs text-muted-foreground font-bold uppercase">
                         {isAr ? "المبنى" : "Building"}
                       </span>
                       <p className="text-xs font-extrabold text-foreground truncate mt-0.5">
@@ -844,7 +844,7 @@ export default function GateScannerPage() {
                     </div>
 
                     <div className="border-s border-border">
-                      <span className="text-[10px] text-primary font-bold uppercase">
+                      <span className="text-xs text-primary font-bold uppercase">
                         {isAr ? "رقم الغرفة" : "Room Number"}
                       </span>
                       <p className="text-xl font-black font-mono text-emerald-600 dark:text-emerald-400">
@@ -1048,7 +1048,7 @@ export default function GateScannerPage() {
                         {/* Direction Badge */}
                         <TableCell>
                           <Badge
-                            className={`font-mono text-[11px] font-bold px-2.5 py-0.5 rounded-md ${
+                            className={`font-mono text-xs font-bold px-2.5 py-0.5 rounded-md ${
                               log.direction === "IN"
                                 ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30"
                                 : "bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30"
@@ -1072,7 +1072,7 @@ export default function GateScannerPage() {
                         <TableCell>
                           <Badge
                             variant="outline"
-                            className="text-[10px] font-mono gap-1 rounded-md px-1.5 py-0.5 bg-muted/40"
+                            className="text-xs font-mono gap-1 rounded-md px-1.5 py-0.5 bg-muted/40"
                           >
                             {log.scanMethod === "CAMERA_SCAN" ? (
                               <>
@@ -1098,7 +1098,7 @@ export default function GateScannerPage() {
                           <div className="font-bold text-xs text-foreground leading-tight">
                             {log.fullName}
                           </div>
-                          <div className="text-[11px] text-muted-foreground font-mono mt-0.5">
+                          <div className="text-xs text-muted-foreground font-mono mt-0.5">
                             ID: {log.employeeId}{" "}
                             {log.department ? `· ${log.department}` : ""}
                           </div>
@@ -1113,7 +1113,7 @@ export default function GateScannerPage() {
                                 {log.roomNumber}
                               </span>
                               {log.buildingName && (
-                                <span className="text-muted-foreground text-[11px] block mt-0.5">
+                                <span className="text-muted-foreground text-xs block mt-0.5">
                                   {log.buildingName}
                                 </span>
                               )}
@@ -1133,7 +1133,7 @@ export default function GateScannerPage() {
                                 ? "default"
                                 : "destructive"
                             }
-                            className={`text-[10px] font-bold uppercase rounded-full ${
+                            className={`text-xs font-bold uppercase rounded-full ${
                               log.status === "GRANTED"
                                 ? "bg-emerald-600 hover:bg-emerald-600"
                                 : ""

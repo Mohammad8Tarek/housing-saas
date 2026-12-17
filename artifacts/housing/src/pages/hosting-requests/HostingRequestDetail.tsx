@@ -725,7 +725,7 @@ export default function HostingRequestDetail() {
               {/* Profile Details Grid */}
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
                 <div className="space-y-1 p-4 rounded-xl bg-muted/30 border border-white/5 hover:bg-muted/50 transition-colors">
-                  <span className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold block">
+                  <span className="text-xs uppercase tracking-wider text-muted-foreground font-semibold block">
                     {ar ? "الاسم الكامل" : "Full Name"}
                   </span>
                   <p className="font-semibold text-sm text-foreground truncate">
@@ -733,7 +733,7 @@ export default function HostingRequestDetail() {
                   </p>
                 </div>
                 <div className="space-y-1 p-4 rounded-xl bg-muted/30 border border-white/5 hover:bg-muted/50 transition-colors">
-                  <span className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold block">
+                  <span className="text-xs uppercase tracking-wider text-muted-foreground font-semibold block">
                     {ar ? "الفندق" : "Base Property"}
                   </span>
                   <p className="font-semibold text-sm text-foreground truncate">
@@ -741,7 +741,7 @@ export default function HostingRequestDetail() {
                   </p>
                 </div>
                 <div className="space-y-1 p-4 rounded-xl bg-muted/30 border border-white/5 hover:bg-muted/50 transition-colors">
-                  <span className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold block">
+                  <span className="text-xs uppercase tracking-wider text-muted-foreground font-semibold block">
                     {ar ? "القسم" : "Department"}
                   </span>
                   <p className="font-semibold text-sm text-foreground truncate">
@@ -749,7 +749,7 @@ export default function HostingRequestDetail() {
                   </p>
                 </div>
                 <div className="space-y-1 p-4 rounded-xl bg-muted/30 border border-white/5 hover:bg-muted/50 transition-colors">
-                  <span className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold block">
+                  <span className="text-xs uppercase tracking-wider text-muted-foreground font-semibold block">
                     {ar ? "المنصب" : "Position"}
                   </span>
                   <p className="font-semibold text-sm text-foreground truncate">
@@ -757,7 +757,7 @@ export default function HostingRequestDetail() {
                   </p>
                 </div>
                 <div className="space-y-1 p-4 rounded-xl bg-muted/30 border border-white/5 hover:bg-muted/50 transition-colors">
-                  <span className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold block">
+                  <span className="text-xs uppercase tracking-wider text-muted-foreground font-semibold block">
                     {ar ? "رقم البصمة" : "Clock Number"}
                   </span>
                   <p className="font-semibold text-sm font-mono text-foreground truncate">
@@ -779,7 +779,7 @@ export default function HostingRequestDetail() {
                     <Clock className="w-32 h-32 -mt-4 -mr-4" />
                   </div>
                   <div className="relative">
-                    <span className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold block mb-1">
+                    <span className="text-xs uppercase tracking-wider text-muted-foreground font-semibold block mb-1">
                       {ar ? "تاريخ الوصول" : "Check-in Date"}
                     </span>
                     <p className="font-bold text-xl">
@@ -787,7 +787,7 @@ export default function HostingRequestDetail() {
                     </p>
                   </div>
                   <div className="relative">
-                    <span className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold block mb-1">
+                    <span className="text-xs uppercase tracking-wider text-muted-foreground font-semibold block mb-1">
                       {ar ? "تاريخ المغادرة" : "Check-out Date"}
                     </span>
                     <p className="font-bold text-xl">
@@ -795,7 +795,7 @@ export default function HostingRequestDetail() {
                     </p>
                   </div>
                   <div className="relative">
-                    <span className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold block mb-1">
+                    <span className="text-xs uppercase tracking-wider text-muted-foreground font-semibold block mb-1">
                       {ar ? "فندق الزيارة (الوجهة)" : "Destination Property"}
                     </span>
                     <p className="font-bold text-xl text-primary truncate">
@@ -807,7 +807,7 @@ export default function HostingRequestDetail() {
                 {/* Guest & Room Details */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
                   <div className="space-y-1 p-4 rounded-xl bg-muted/30 border border-white/5 hover:bg-muted/50 transition-colors">
-                    <span className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold block">
+                    <span className="text-xs uppercase tracking-wider text-muted-foreground font-semibold block">
                       {ar ? "عدد الضيوف" : "Guest Count"}
                     </span>
                     <p className="font-bold text-lg text-primary">
@@ -815,7 +815,7 @@ export default function HostingRequestDetail() {
                     </p>
                   </div>
                   <div className="space-y-1 p-4 rounded-xl bg-muted/30 border border-white/5 hover:bg-muted/50 transition-colors">
-                    <span className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold block">
+                    <span className="text-xs uppercase tracking-wider text-muted-foreground font-semibold block">
                       {ar ? "الصلة" : "Included"}
                     </span>
                     <p className="font-semibold text-sm">
@@ -823,7 +823,7 @@ export default function HostingRequestDetail() {
                     </p>
                   </div>
                   <div className="space-y-1 p-4 rounded-xl bg-muted/30 border border-white/5 hover:bg-muted/50 transition-colors">
-                    <span className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold block">
+                    <span className="text-xs uppercase tracking-wider text-muted-foreground font-semibold block">
                       {ar ? "الأيام المستهلكة" : "Days"}
                     </span>
                     <p className="font-bold text-lg">
@@ -831,7 +831,7 @@ export default function HostingRequestDetail() {
                     </p>
                   </div>
                   <div className="space-y-1 p-4 rounded-xl bg-muted/30 border border-white/5 hover:bg-muted/50 transition-colors">
-                    <span className="text-[11px] uppercase tracking-wider text-muted-foreground font-semibold block">
+                    <span className="text-xs uppercase tracking-wider text-muted-foreground font-semibold block">
                       {ar ? "الغرفة المعينة" : "Assigned Room"}
                     </span>
                     <p className="font-bold text-lg text-primary">
@@ -845,7 +845,7 @@ export default function HostingRequestDetail() {
               {/* Remarks */}
               {request.remarks && (
                 <div className="space-y-2 pt-2 border-t">
-                  <span className="text-[11px] uppercase tracking-wider font-semibold text-muted-foreground">
+                  <span className="text-xs uppercase tracking-wider font-semibold text-muted-foreground">
                     {ar ? "ملاحظات / سبب الزيارة" : "Remarks / Reason"}
                   </span>
                   <div className="p-4 rounded-xl bg-muted/30 border border-white/5 leading-relaxed text-sm">
@@ -1075,7 +1075,7 @@ export default function HostingRequestDetail() {
                             </div>
 
                             {step.signedAt && (
-                              <p className="text-[10px] text-muted-foreground flex items-center gap-1">
+                              <p className="text-xs text-muted-foreground flex items-center gap-1">
                                 <Clock className="w-3 h-3" />
                                 {new Date(step.signedAt).toLocaleString(
                                   ar ? "ar-EG" : "en-GB",

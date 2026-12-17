@@ -61,7 +61,7 @@ export function renderHousingConfigTab(s: PropertiesState) {
                     ? "تحميل نموذج ملف تكوين الغرف (Template)"
                     : "Download Room Configuration Template"}
                 </p>
-                <p className="text-[11px] text-muted-foreground mt-0.5">
+                <p className="text-xs text-muted-foreground mt-0.5">
                   {ar
                     ? "يحتوي على كافة الأعمدة القياسية وأمثلة توضيحية لتسهيل التعبئة"
                     : "Includes all standard columns, examples & filling guide"}
@@ -106,7 +106,7 @@ export function renderHousingConfigTab(s: PropertiesState) {
                     ? "اضغط لاختيار ملف تكوين السكن (Excel / CSV)"
                     : "Click to select Housing Configuration file"}
                 </p>
-                <p className="text-[11px] text-muted-foreground mt-0.5">
+                <p className="text-xs text-muted-foreground mt-0.5">
                   {ar
                     ? "يدعم أعمدة: رقم الغرفة، النوع، السرير، أقصى إشغال، الدور، الإطلالة، الباب، المميزات، المساحة"
                     : "Supports Room Number, Type, Beds, Capacity, Floor, View, Door, Features, Size"}
@@ -124,7 +124,7 @@ export function renderHousingConfigTab(s: PropertiesState) {
                     <p className="font-bold text-xs text-foreground">
                       {housingConfigFile.name}
                     </p>
-                    <p className="text-[11px] text-muted-foreground">
+                    <p className="text-xs text-muted-foreground">
                       {(housingConfigFile.size / 1024).toFixed(1)} KB
                     </p>
                   </div>
@@ -149,7 +149,7 @@ export function renderHousingConfigTab(s: PropertiesState) {
               {housingConfigStats && (
                 <div className="grid grid-cols-4 gap-2 pt-2 border-t text-center">
                   <div className="p-2 rounded-lg bg-muted/40">
-                    <span className="text-[10px] text-muted-foreground font-semibold">
+                    <span className="text-xs text-muted-foreground font-semibold">
                       {ar ? "المباني" : "Buildings"}
                     </span>
                     <p className="text-base font-black text-foreground">
@@ -157,7 +157,7 @@ export function renderHousingConfigTab(s: PropertiesState) {
                     </p>
                   </div>
                   <div className="p-2 rounded-lg bg-muted/40">
-                    <span className="text-[10px] text-muted-foreground font-semibold">
+                    <span className="text-xs text-muted-foreground font-semibold">
                       {ar ? "الأدوار" : "Floors"}
                     </span>
                     <p className="text-base font-black text-foreground">
@@ -165,7 +165,7 @@ export function renderHousingConfigTab(s: PropertiesState) {
                     </p>
                   </div>
                   <div className="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
-                    <span className="text-[10px] text-emerald-800 dark:text-emerald-300 font-semibold">
+                    <span className="text-xs text-emerald-800 dark:text-emerald-300 font-semibold">
                       {ar ? "الغرف" : "Rooms"}
                     </span>
                     <p className="text-base font-black text-emerald-600 dark:text-emerald-400">
@@ -173,7 +173,7 @@ export function renderHousingConfigTab(s: PropertiesState) {
                     </p>
                   </div>
                   <div className="p-2 rounded-lg bg-blue-500/10 border border-blue-500/20">
-                    <span className="text-[10px] text-blue-800 dark:text-blue-300 font-semibold">
+                    <span className="text-xs text-blue-800 dark:text-blue-300 font-semibold">
                       {ar ? "الأسرة" : "Beds"}
                     </span>
                     <p className="text-base font-black text-blue-600 dark:text-blue-400">

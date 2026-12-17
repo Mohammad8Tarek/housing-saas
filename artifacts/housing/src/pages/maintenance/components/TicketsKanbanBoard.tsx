@@ -279,10 +279,10 @@ export function TicketsKanbanBoard({
                   >
                     {/* Card Top: ID, Category & Priority */}
                     <div className="flex items-center justify-between gap-1.5 text-xs">
-                      <span className="font-mono font-bold text-muted-foreground text-[11px] flex items-center gap-1">
+                      <span className="font-mono font-bold text-muted-foreground text-xs flex items-center gap-1">
                         {ticket.ticketNo ?? `#${ticket.id}`}
                         {ticket.isOverdue && (
-                          <span className="rounded-full bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/30 px-1.5 text-[9px] font-sans font-semibold">
+                          <span className="rounded-full bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/30 px-1.5 text-xs font-sans font-semibold">
                             {ar ? "متأخر" : "Overdue"}
                           </span>
                         )}
@@ -290,7 +290,7 @@ export function TicketsKanbanBoard({
                       <div className="flex items-center gap-1.5">
                         {/* Category */}
                         <span
-                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${categoryBadgeStyle(ticket.category)}`}
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold border ${categoryBadgeStyle(ticket.category)}`}
                         >
                           {categoryIcons[ticket.category] || (
                             <FileText className="w-3 h-3" />
@@ -304,7 +304,7 @@ export function TicketsKanbanBoard({
 
                         {/* Priority */}
                         <span
-                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold border ${pStyle.badge}`}
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-semibold border ${pStyle.badge}`}
                         >
                           <span
                             className={`w-1.5 h-1.5 rounded-full ${pStyle.dot}`}
@@ -327,12 +327,12 @@ export function TicketsKanbanBoard({
                       <div className="flex flex-wrap items-center gap-1.5 text-xs">
                         <Badge
                           variant="secondary"
-                          className="text-[11px] font-medium py-0 px-1.5 bg-muted"
+                          className="text-xs font-medium py-0 px-1.5 bg-muted"
                         >
                           {ar ? "الغرفة" : "Room"} {roomNum}
                         </Badge>
                         {propName && (
-                          <span className="text-[10px] text-muted-foreground">
+                          <span className="text-xs text-muted-foreground">
                             • {propName}
                           </span>
                         )}
@@ -341,7 +341,7 @@ export function TicketsKanbanBoard({
 
                     {/* Occupant (if available) */}
                     {occupant && (
-                      <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground bg-muted/40 p-1.5 rounded-lg">
+                      <div className="flex items-center gap-1.5 text-xs text-muted-foreground bg-muted/40 p-1.5 rounded-lg">
                         <User className="w-3 h-3 text-primary shrink-0" />
                         <span className="truncate font-medium text-foreground">
                           {occupant}
@@ -351,13 +351,13 @@ export function TicketsKanbanBoard({
 
                     {/* Description Snippet */}
                     {ticket.description && (
-                      <p className="text-[11px] text-muted-foreground line-clamp-2 leading-relaxed">
+                      <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
                         {ticket.description}
                       </p>
                     )}
 
                     {/* Card Footer: SLA & Quick Actions */}
-                    <div className="pt-2 border-t flex items-center justify-between text-[11px] text-muted-foreground">
+                    <div className="pt-2 border-t flex items-center justify-between text-xs text-muted-foreground">
                       <div className="flex items-center gap-1">
                         <Clock className="w-3 h-3" />
                         <span
@@ -379,7 +379,7 @@ export function TicketsKanbanBoard({
                         <Button
                           variant="ghost"
                           size="sm"
-                          className="h-6 px-2 text-[10px] gap-1 font-semibold text-primary hover:bg-primary/10 transition-colors"
+                          className="h-6 px-2 text-xs gap-1 font-semibold text-primary hover:bg-primary/10 transition-colors"
                           onClick={() => onSelectTicket(ticket.id)}
                           title={
                             ar

@@ -317,7 +317,7 @@ export default function SuppliersPage() {
               <option value="active">{ar ? "نشط" : "Active"}</option>
               <option value="inactive">{ar ? "موقوف" : "Inactive"}</option>
             </select>
-            <span className="ms-auto text-[11.5px] text-muted-foreground">
+            <span className="ms-auto text-xs text-muted-foreground">
               {total} {ar ? "سطر" : "rows"}
             </span>
           </>
@@ -346,7 +346,7 @@ export default function SuppliersPage() {
         }
       >
         <table className="w-full table-fixed text-[13px]">
-          <thead className="bg-muted/60 text-[10.5px] uppercase tracking-wide text-muted-foreground">
+          <thead className="bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground">
             <tr>
               <th className="p-3 text-start w-28">{ar ? "الكود" : "Code"}</th>
               <th className="p-3 text-start">{ar ? "الاسم" : "Name"}</th>

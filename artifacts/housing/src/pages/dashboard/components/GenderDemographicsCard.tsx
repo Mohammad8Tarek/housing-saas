@@ -60,7 +60,7 @@ export function GenderDemographicsCard({
           </div>
           <Badge
             variant="outline"
-            className="text-[11px] gap-1 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30"
+            className="text-xs gap-1 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30"
           >
             <ShieldCheck className="w-3 h-3" />
             {ar ? "أجنحة مفصولة" : "Segregated"}
@@ -106,7 +106,7 @@ export function GenderDemographicsCard({
             <p className="text-xl font-extrabold text-foreground font-mono">
               {male}
             </p>
-            <span className="text-[10px] text-muted-foreground mt-1">
+            <span className="text-xs text-muted-foreground mt-1">
               {ar ? "نزيل مسكن حالياً" : "Active male residents"}
             </span>
           </div>
@@ -121,14 +121,14 @@ export function GenderDemographicsCard({
             <p className="text-xl font-extrabold text-foreground font-mono">
               {female}
             </p>
-            <span className="text-[10px] text-muted-foreground mt-1">
+            <span className="text-xs text-muted-foreground mt-1">
               {ar ? "نزيلة مسكنة حالياً" : "Active female residents"}
             </span>
           </div>
         </div>
 
         {/* Total Occupancy Note */}
-        <div className="text-[11px] text-muted-foreground/80 bg-muted/40 p-2.5 rounded-lg border border-border/30 flex items-center justify-between">
+        <div className="text-xs text-muted-foreground/80 bg-muted/40 p-2.5 rounded-lg border border-border/30 flex items-center justify-between">
           <span>
             {ar ? "إجمالي الطاقة المشغولة:" : "Total Resident Occupancy:"}
           </span>

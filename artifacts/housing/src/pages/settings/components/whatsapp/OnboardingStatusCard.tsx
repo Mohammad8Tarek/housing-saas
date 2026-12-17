@@ -129,7 +129,7 @@ export function OnboardingStatusCard({
               className="rounded-xl border bg-card p-3 text-center"
             >
               <div className={`text-2xl font-black ${t.tone}`}>{t.value}</div>
-              <div className="text-[11px] text-muted-foreground mt-0.5">
+              <div className="text-xs text-muted-foreground mt-0.5">
                 {t.label}
               </div>
             </div>
@@ -188,7 +188,7 @@ export function OnboardingStatusCard({
                       ({r.employeeCode})
                     </span>
                   </div>
-                  <div className="text-[11px] text-muted-foreground truncate mt-0.5">
+                  <div className="text-xs text-muted-foreground truncate mt-0.5">
                     {r.buildingName}
                     {r.roomNumber
                       ? ` • ${ar ? "غرفة" : "Room"} ${r.roomNumber}`
@@ -198,26 +198,26 @@ export function OnboardingStatusCard({
                 </div>
                 <div className="flex-shrink-0 text-end">
                   {r.registered ? (
-                    <Badge className="bg-emerald-500/15 text-emerald-600 border-emerald-500/30 text-[10px] px-1.5 py-0.5">
+                    <Badge className="bg-emerald-500/15 text-emerald-600 border-emerald-500/30 text-xs px-1.5 py-0.5">
                       {ar ? "مسجّل" : "Registered"}
                     </Badge>
                   ) : r.hasAccount ? (
                     <Badge
                       variant="outline"
-                      className="text-amber-600 border-amber-500/30 text-[10px] px-1.5 py-0.5"
+                      className="text-amber-600 border-amber-500/30 text-xs px-1.5 py-0.5"
                     >
                       {ar ? "حساب بدون دخول" : "Never logged in"}
                     </Badge>
                   ) : (
                     <Badge
                       variant="outline"
-                      className="text-rose-600 border-rose-500/30 text-[10px] px-1.5 py-0.5"
+                      className="text-rose-600 border-rose-500/30 text-xs px-1.5 py-0.5"
                     >
                       {ar ? "بدون حساب" : "No account"}
                     </Badge>
                   )}
                   {r.lastLoginAt && (
-                    <div className="text-[10px] text-muted-foreground mt-0.5">
+                    <div className="text-xs text-muted-foreground mt-0.5">
                       {ar ? "آخر دخول:" : "Last login:"}{" "}
                       {new Date(r.lastLoginAt).toLocaleDateString("en-GB")}
                     </div>

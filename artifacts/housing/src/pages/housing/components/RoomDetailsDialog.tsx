@@ -560,7 +560,7 @@ export function RoomDetailsDialog({
                 ) : (
                   <span
                     key={fIdx}
-                    className="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-primary/10 text-primary border border-primary/20 flex items-center gap-1"
+                    className="px-2 py-0.5 rounded-md text-xs font-semibold bg-primary/10 text-primary border border-primary/20 flex items-center gap-1"
                   >
                     {String(feat).trim()}
                   </span>
@@ -608,7 +608,7 @@ export function RoomDetailsDialog({
                 </p>
                 <Badge
                   variant="secondary"
-                  className="text-[10px] h-5 px-1.5 font-bold"
+                  className="text-xs h-5 px-1.5 font-bold"
                 >
                   {roomInventory.length}
                 </Badge>
@@ -623,7 +623,7 @@ export function RoomDetailsDialog({
                   <Button
                     variant="outline"
                     size="sm"
-                    className="h-6 px-2 text-[11px] gap-1 text-cyan-700 dark:text-cyan-400 border-cyan-200 dark:border-cyan-800"
+                    className="h-6 px-2 text-xs gap-1 text-cyan-700 dark:text-cyan-400 border-cyan-200 dark:border-cyan-800"
                     onClick={handleSyncFromFeatures}
                     disabled={isSyncing}
                     title={
@@ -640,7 +640,7 @@ export function RoomDetailsDialog({
                   <Button
                     variant={showAddInventory ? "secondary" : "default"}
                     size="sm"
-                    className="h-6 px-2 text-[11px] gap-1"
+                    className="h-6 px-2 text-xs gap-1"
                     onClick={() => setShowAddInventory(!showAddInventory)}
                   >
                     <Plus className="w-3 h-3" />
@@ -655,7 +655,7 @@ export function RoomDetailsDialog({
               <div className="p-3 rounded-md bg-muted/40 border border-dashed space-y-2">
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="text-[10px] font-semibold text-muted-foreground block mb-0.5">
+                    <label className="text-xs font-semibold text-muted-foreground block mb-0.5">
                       {ar ? "اسم المعدة *" : "Item Name *"}
                     </label>
                     <Input
@@ -668,7 +668,7 @@ export function RoomDetailsDialog({
                     />
                   </div>
                   <div>
-                    <label className="text-[10px] font-semibold text-muted-foreground block mb-0.5">
+                    <label className="text-xs font-semibold text-muted-foreground block mb-0.5">
                       {ar ? "التصنيف" : "Category"}
                     </label>
                     <Select
@@ -707,7 +707,7 @@ export function RoomDetailsDialog({
                 </div>
                 <div className="grid grid-cols-3 gap-2">
                   <div>
-                    <label className="text-[10px] font-semibold text-muted-foreground block mb-0.5">
+                    <label className="text-xs font-semibold text-muted-foreground block mb-0.5">
                       {ar ? "العدد" : "Quantity"}
                     </label>
                     <Input
@@ -723,7 +723,7 @@ export function RoomDetailsDialog({
                     />
                   </div>
                   <div>
-                    <label className="text-[10px] font-semibold text-muted-foreground block mb-0.5">
+                    <label className="text-xs font-semibold text-muted-foreground block mb-0.5">
                       {ar ? "الحالة" : "Condition"}
                     </label>
                     <Select
@@ -753,7 +753,7 @@ export function RoomDetailsDialog({
                     </Select>
                   </div>
                   <div>
-                    <label className="text-[10px] font-semibold text-muted-foreground block mb-0.5">
+                    <label className="text-xs font-semibold text-muted-foreground block mb-0.5">
                       {ar ? "سيريال / كود" : "Serial / Tag"}
                     </label>
                     <Input
@@ -807,7 +807,7 @@ export function RoomDetailsDialog({
                         {item.quantity > 1 && (
                           <Badge
                             variant="secondary"
-                            className="text-[10px] h-4 px-1"
+                            className="text-xs h-4 px-1"
                           >
                             x{item.quantity}
                           </Badge>
@@ -818,7 +818,7 @@ export function RoomDetailsDialog({
                             handleUpdateCategory(item.id, val)
                           }
                         >
-                          <SelectTrigger className="h-5 text-[10px] px-1.5 bg-background/50 border border-muted-foreground/30 text-muted-foreground hover:text-foreground rounded">
+                          <SelectTrigger className="h-5 text-xs px-1.5 bg-background/50 border border-muted-foreground/30 text-muted-foreground hover:text-foreground rounded">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
@@ -844,7 +844,7 @@ export function RoomDetailsDialog({
                         </Select>
                       </div>
                       {(item.serialNumber || item.barcode) && (
-                        <div className="text-[10px] text-muted-foreground font-mono mt-0.5">
+                        <div className="text-xs text-muted-foreground font-mono mt-0.5">
                           {item.serialNumber ? `S/N: ${item.serialNumber}` : ""}
                           {item.serialNumber && item.barcode ? " | " : ""}
                           {item.barcode ? `Tag: ${item.barcode}` : ""}
@@ -860,7 +860,7 @@ export function RoomDetailsDialog({
                         }
                       >
                         <SelectTrigger
-                          className={`h-6 text-[10px] px-1.5 font-bold ${
+                          className={`h-6 text-xs px-1.5 font-bold ${
                             item.condition === "good"
                               ? "bg-emerald-50 text-emerald-700 border-emerald-300"
                               : item.condition === "fair"
@@ -896,7 +896,7 @@ export function RoomDetailsDialog({
                         <Button
                           size="sm"
                           variant="outline"
-                          className="h-6 px-1.5 text-[10px] gap-1 text-rose-600 border-rose-200 hover:bg-rose-50"
+                          className="h-6 px-1.5 text-xs gap-1 text-rose-600 border-rose-200 hover:bg-rose-50"
                           onClick={() => handleCreateTicket(item.id)}
                           title={
                             ar

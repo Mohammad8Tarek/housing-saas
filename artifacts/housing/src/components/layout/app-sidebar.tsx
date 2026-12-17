@@ -120,24 +120,24 @@ const STYLES: Record<SidebarVariant, Style> = {
   light: {
     surface: "border-e border-slate-200 bg-white text-slate-700",
     brandTitle: "text-[13.5px] font-semibold text-slate-900",
-    brandSub: "text-[10.5px] text-slate-400",
-    logo: "bg-[#0F2A44] text-white",
+    brandSub: "text-xs text-slate-400",
+    logo: "bg-sidebar text-white",
     property:
       "border border-slate-200 bg-white hover:bg-slate-50 text-slate-900",
     propertyInitial: "bg-slate-100 text-slate-700",
     propertyName: "text-[12.5px] font-medium text-slate-900",
-    propertySub: "text-[10.5px] text-slate-400",
+    propertySub: "text-xs text-slate-400",
     search:
       "border border-slate-200 text-slate-400 hover:bg-slate-50 hover:text-slate-600",
     sectionLabel:
-      "px-2 pb-1 pt-5 text-[10px] font-medium uppercase tracking-[0.08em] text-slate-400",
+      "px-2 pb-1 pt-5 text-xs font-medium uppercase tracking-[0.08em] text-slate-400",
     sectionWrap: "",
     item: "rounded-lg py-[7px] text-[13px] leading-5",
-    itemActive: "bg-[#0F2A44]/[0.07] font-medium text-[#0F2A44]",
+    itemActive: "bg-sidebar/[0.07] font-medium text-foreground",
     itemIdle: "text-slate-600 hover:bg-slate-50 hover:text-slate-900",
     itemLabel: "",
     icon: "text-slate-400",
-    iconActive: "text-[#0F2A44]",
+    iconActive: "text-foreground",
     chevron: "text-slate-300",
     subWrap: "ms-4 border-s border-slate-200 ps-2",
     subItem: "rounded-md py-[6px] text-[12.5px] leading-5",
@@ -147,24 +147,24 @@ const STYLES: Record<SidebarVariant, Style> = {
     userWrap: "hover:bg-slate-50",
     avatar: "bg-slate-100 text-slate-600",
     userName: "text-[12.5px] font-medium text-slate-900",
-    userRole: "text-[10.5px] text-slate-400",
+    userRole: "text-xs text-slate-400",
     width: 268,
     collapsedWidth: 64,
   },
   navy: {
     surface: "border-e border-white/10 bg-[#0E1A2B] text-white",
     brandTitle: "text-[15px] font-extrabold tracking-tight text-white",
-    brandSub: "text-[10px] uppercase tracking-[0.18em] text-[#d4b060]/80",
+    brandSub: "text-xs uppercase tracking-[0.18em] text-gold/80",
     logo: "bg-gradient-to-br from-[#e4c579] to-[#b8934a] text-[#12283d]",
     property:
-      "border border-[#d4b060]/35 bg-white/[0.06] hover:bg-white/10 text-white",
-    propertyInitial: "bg-[#d4b060]/20 text-[#e4c579]",
+      "border border-gold/35 bg-white/[0.06] hover:bg-white/10 text-white",
+    propertyInitial: "bg-gold/20 text-[#e4c579]",
     propertyName: "text-[13px] font-semibold text-white",
-    propertySub: "text-[10.5px] text-white/50",
+    propertySub: "text-xs text-white/50",
     search:
       "border border-white/15 text-white/50 hover:bg-white/[0.07] hover:text-white/80",
     sectionLabel:
-      "mx-1 border-b border-white/10 px-1 pb-1.5 pt-4 text-[9.5px] font-bold uppercase tracking-[0.16em] text-[#d4b060]",
+      "mx-1 border-b border-white/10 px-1 pb-1.5 pt-4 text-xs font-bold uppercase tracking-[0.16em] text-gold",
     sectionWrap: "",
     item: "rounded-xl py-2 text-[14.5px] leading-6",
     itemActive: "bg-[#232C37] font-semibold text-white",
@@ -181,24 +181,24 @@ const STYLES: Record<SidebarVariant, Style> = {
     userWrap: "hover:bg-white/[0.06]",
     avatar: "bg-white/10 text-white/80",
     userName: "text-[13px] font-semibold text-white",
-    userRole: "text-[10.5px] text-white/45",
+    userRole: "text-xs text-white/45",
     width: 276,
     collapsedWidth: 68,
   },
   dense: {
     surface: "border-e border-slate-300 bg-[#f4f5f7] text-slate-700",
     brandTitle: "text-[12.5px] font-semibold text-slate-800",
-    brandSub: "text-[9.5px] text-slate-400",
+    brandSub: "text-xs text-slate-400",
     logo: "bg-slate-700 text-white",
     property:
       "border border-slate-300 bg-white hover:bg-slate-50 text-slate-800",
     propertyInitial: "bg-slate-200 text-slate-600",
-    propertyName: "text-[11.5px] font-semibold text-slate-800",
-    propertySub: "text-[10px] font-mono text-slate-400",
+    propertyName: "text-xs font-semibold text-slate-800",
+    propertySub: "text-xs font-mono text-slate-400",
     search:
       "border border-slate-300 text-slate-400 hover:bg-white hover:text-slate-600",
     sectionLabel:
-      "border-t border-slate-300 px-1 pb-1 pt-2.5 text-[9.5px] font-bold uppercase tracking-[0.1em] text-slate-500",
+      "border-t border-slate-300 px-1 pb-1 pt-2.5 text-xs font-bold uppercase tracking-[0.1em] text-slate-500",
     sectionWrap: "",
     item: "rounded-sm py-[5px] text-[12px] leading-4",
     itemActive: "bg-slate-200/80 font-semibold text-slate-900",
@@ -208,14 +208,14 @@ const STYLES: Record<SidebarVariant, Style> = {
     iconActive: "text-slate-800",
     chevron: "text-slate-400",
     subWrap: "ms-3 border-s border-slate-300 ps-1.5",
-    subItem: "rounded-sm py-[4px] text-[11.5px] leading-4",
+    subItem: "rounded-sm py-[4px] text-xs leading-4",
     subItemActive: "bg-slate-200/70 font-semibold text-slate-900",
     subItemIdle: "text-slate-500 hover:bg-slate-200/40 hover:text-slate-800",
     user: "border-t border-slate-300",
     userWrap: "hover:bg-slate-200/50",
     avatar: "bg-slate-300 text-slate-700",
-    userName: "text-[11.5px] font-semibold text-slate-800",
-    userRole: "text-[10px] text-slate-400",
+    userName: "text-xs font-semibold text-slate-800",
+    userRole: "text-xs text-slate-400",
     width: 244,
     collapsedWidth: 52,
   },
@@ -235,7 +235,7 @@ function CountBadge({
   if (variant === "light") {
     return (
       <span
-        className={`ms-auto min-w-[18px] rounded px-1 text-center text-[10px] font-semibold tabular-nums ${
+        className={`ms-auto min-w-[18px] rounded px-1 text-center text-xs font-semibold tabular-nums ${
           tone === "red"
             ? "bg-rose-100 text-rose-600"
             : "bg-slate-100 text-slate-500"
@@ -249,10 +249,8 @@ function CountBadge({
   if (variant === "navy") {
     return (
       <span
-        className={`ms-auto min-w-[20px] rounded-full px-1.5 py-0.5 text-center text-[10px] font-bold tabular-nums ${
-          tone === "red"
-            ? "bg-rose-500 text-white"
-            : "bg-[#d4b060] text-[#12283d]"
+        className={`ms-auto min-w-[20px] rounded-full px-1.5 py-0.5 text-center text-xs font-bold tabular-nums ${
+          tone === "red" ? "bg-rose-500 text-white" : "bg-gold text-[#12283d]"
         }`}
       >
         {count}
@@ -262,7 +260,7 @@ function CountBadge({
 
   return (
     <span
-      className={`ms-auto min-w-[16px] border px-1 text-center font-mono text-[10px] tabular-nums ${
+      className={`ms-auto min-w-[16px] border px-1 text-center font-mono text-xs tabular-nums ${
         tone === "red"
           ? "border-rose-300 bg-rose-50 text-rose-700"
           : "border-slate-300 bg-white text-slate-600"
@@ -349,9 +347,7 @@ export function AppSidebar({
       >
         <div
           className={`grid shrink-0 place-items-center font-extrabold ${style.logo} ${
-            dense
-              ? "h-7 w-7 rounded text-[11px]"
-              : "h-9 w-9 rounded-xl text-[13px]"
+            dense ? "h-7 w-7 rounded text-xs" : "h-9 w-9 rounded-xl text-[13px]"
           }`}
         >
           BO
@@ -399,12 +395,12 @@ export function AppSidebar({
           onClick={onOpenSearch}
           className={`mx-2 mb-1 flex items-center gap-2 ${style.search} ${
             dense
-              ? "rounded-sm px-1.5 py-1 text-[10.5px]"
-              : "rounded-lg px-2.5 py-1.5 text-[11px]"
+              ? "rounded-sm px-1.5 py-1 text-xs"
+              : "rounded-lg px-2.5 py-1.5 text-xs"
           }`}
         >
           <span className="flex-1 text-start">Search or jump to…</span>
-          <kbd className="rounded border border-current px-1 py-0.5 text-[9px] opacity-70">
+          <kbd className="rounded border border-current px-1 py-0.5 text-xs opacity-70">
             Ctrl K
           </kbd>
         </button>
@@ -443,7 +439,7 @@ export function AppSidebar({
                       }
                     }}
                     aria-current={active ? "page" : undefined}
-                    className={`group flex w-full items-center gap-2 px-2 text-start transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4b060]/70 ${style.item} ${
+                    className={`group flex w-full items-center gap-2 px-2 text-start transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/70 ${style.item} ${
                       active || childActive
                         ? `${style.itemActive} ${activeBar}`
                         : style.itemIdle
@@ -509,7 +505,7 @@ export function AppSidebar({
                               <button
                                 type="button"
                                 onClick={() => onSelect(child.href)}
-                                className={`flex w-full items-center gap-2 px-2 text-start transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4b060]/70 ${style.subItem} ${
+                                className={`flex w-full items-center gap-2 px-2 text-start transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/70 ${style.subItem} ${
                                   childIsActive
                                     ? style.subItemActive
                                     : style.subItemIdle
@@ -548,7 +544,7 @@ export function AppSidebar({
         >
           <span
             className={`grid shrink-0 place-items-center rounded-full font-bold ${style.avatar} ${
-              dense ? "h-6 w-6 text-[9px]" : "h-7 w-7 text-[10px]"
+              dense ? "h-6 w-6 text-xs" : "h-7 w-7 text-xs"
             }`}
           >
             {user.initial}

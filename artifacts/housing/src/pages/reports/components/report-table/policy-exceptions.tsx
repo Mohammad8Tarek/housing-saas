@@ -96,7 +96,7 @@ export function PolicyExceptionsCells(c: ReportRowCtx) {
       )}
       {isVis("department") && (
         <TableCell className="text-xs">
-          <Badge variant="outline" className="text-[11px] font-normal">
+          <Badge variant="outline" className="text-xs font-normal">
             {row.department || "—"}
           </Badge>
         </TableCell>

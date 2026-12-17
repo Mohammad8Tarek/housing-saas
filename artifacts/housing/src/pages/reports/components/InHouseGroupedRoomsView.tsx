@@ -244,7 +244,7 @@ export function InHouseGroupedRoomsView({
                           <Bed className="w-3.5 h-3.5 mr-1 ml-1" />
                           {ar ? `سرير ${bedNum}` : `Bed ${bedNum}`}
                         </Badge>
-                        <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
+                        <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
                           {ar ? "شاغر ومتاح" : "Vacant & Ready"}
                         </span>
                       </div>
@@ -253,7 +253,7 @@ export function InHouseGroupedRoomsView({
                         <p className="text-xs font-semibold text-emerald-800 dark:text-emerald-300">
                           {ar ? "سرير فارغ متاح للتسكين" : "Available Bed Slot"}
                         </p>
-                        <p className="text-[11px] text-muted-foreground mt-0.5">
+                        <p className="text-xs text-muted-foreground mt-0.5">
                           {ar
                             ? "يمكن تسكين ساكن جديد في هذا السرير"
                             : "Ready for check-in or transfer"}
@@ -286,7 +286,7 @@ export function InHouseGroupedRoomsView({
                         {isEntire && (
                           <Badge
                             variant="outline"
-                            className="bg-purple-50 text-purple-700 border-purple-300 text-[10px] px-1.5 py-0 font-medium"
+                            className="bg-purple-50 text-purple-700 border-purple-300 text-xs px-1.5 py-0 font-medium"
                           >
                             {ar ? "غرفة كاملة" : "Full Room"}
                           </Badge>
@@ -296,14 +296,14 @@ export function InHouseGroupedRoomsView({
                       {isVacation ? (
                         <Badge
                           variant="outline"
-                          className="bg-amber-50 text-amber-800 border-amber-300 dark:bg-amber-950/60 dark:text-amber-300 text-[11px] font-bold"
+                          className="bg-amber-50 text-amber-800 border-amber-300 dark:bg-amber-950/60 dark:text-amber-300 text-xs font-bold"
                         >
                           {ar ? "في إجازة" : "On Vacation"}
                         </Badge>
                       ) : (
                         <Badge
                           variant="outline"
-                          className="bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 text-[11px] font-bold"
+                          className="bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 text-xs font-bold"
                         >
                           {ar ? "مقيم بالسكن" : "In-House"}
                         </Badge>
@@ -345,7 +345,7 @@ export function InHouseGroupedRoomsView({
                         <span className="truncate">{occupant.jobTitle}</span>
                       </div>
                       {occupant.phone && occupant.phone !== "—" && (
-                        <div className="flex items-center gap-1.5 text-[11px] font-mono">
+                        <div className="flex items-center gap-1.5 text-xs font-mono">
                           <Phone className="w-3.5 h-3.5 shrink-0 text-muted-foreground/70" />
                           <span>{occupant.phone}</span>
                         </div>
@@ -353,7 +353,7 @@ export function InHouseGroupedRoomsView({
                     </div>
 
                     {/* Dates Footer */}
-                    <div className="pt-2 border-t flex items-center justify-between text-[11px] text-muted-foreground">
+                    <div className="pt-2 border-t flex items-center justify-between text-xs text-muted-foreground">
                       <div className="flex items-center gap-1">
                         <Calendar className="w-3 h-3" />
                         <span>{ar ? "تسكين:" : "In:"}</span>

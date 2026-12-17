@@ -30,16 +30,16 @@ interface DepartmentBarListProps {
 // Department identity is not a state, so every bar is the same navy; only the
 // top department is picked out in the brand gold.
 const DEPT_GRADIENTS = [
-  "from-[#C9A24D] to-[#B08D57]",
-  "from-[#0F2A44] to-[#1F4E79]",
-  "from-[#0F2A44] to-[#1F4E79]",
-  "from-[#0F2A44] to-[#1F4E79]",
-  "from-[#0F2A44] to-[#1F4E79]",
-  "from-[#0F2A44] to-[#1F4E79]",
-  "from-[#0F2A44] to-[#1F4E79]",
-  "from-[#0F2A44] to-[#1F4E79]",
-  "from-[#0F2A44] to-[#1F4E79]",
-  "from-[#0F2A44] to-[#1F4E79]",
+  "from-gold to-[#B08D57]",
+  "from-sidebar to-[#1F4E79]",
+  "from-sidebar to-[#1F4E79]",
+  "from-sidebar to-[#1F4E79]",
+  "from-sidebar to-[#1F4E79]",
+  "from-sidebar to-[#1F4E79]",
+  "from-sidebar to-[#1F4E79]",
+  "from-sidebar to-[#1F4E79]",
+  "from-sidebar to-[#1F4E79]",
+  "from-sidebar to-[#1F4E79]",
 ];
 
 const DEPT_TEXT_COLORS = [
@@ -102,7 +102,7 @@ export function DepartmentBarList({
                 </span>
                 <Badge
                   variant="secondary"
-                  className="text-[11px] font-mono px-2 py-0"
+                  className="text-xs font-mono px-2 py-0"
                 >
                   {departments.length} {ar ? "قسم" : "depts"}
                 </Badge>
@@ -174,7 +174,7 @@ export function DepartmentBarList({
         {/* Expandable Search Input & Scope Switcher */}
         <div className="flex items-center justify-between gap-2 pt-0.5">
           {/* Top 5 vs All Scope Pills */}
-          <div className="flex items-center gap-1 text-[11px]">
+          <div className="flex items-center gap-1 text-xs">
             <button
               type="button"
               onClick={() => setFilterScope("all")}
@@ -254,13 +254,13 @@ export function DepartmentBarList({
                       <div className="flex items-center justify-between text-xs">
                         <div className="flex items-center gap-1.5 truncate max-w-[190px] sm:max-w-[240px]">
                           <span
-                            className={`text-[10px] font-bold font-mono w-5 h-5 rounded-md flex items-center justify-center shrink-0 ${
+                            className={`text-xs font-bold font-mono w-5 h-5 rounded-md flex items-center justify-center shrink-0 ${
                               rank === 1
                                 ? "bg-primary/20 text-primary border border-primary/40"
                                 : rank === 2
                                   ? "bg-slate-300/40 text-slate-700 dark:text-slate-300 border border-slate-400/40"
                                   : rank === 3
-                                    ? "bg-[#B08D57]/20 text-[#8A6A3A] dark:text-[#C9A24D] border border-[#B08D57]/40"
+                                    ? "bg-[#B08D57]/20 text-[#8A6A3A] dark:text-gold border border-[#B08D57]/40"
                                     : "bg-muted text-muted-foreground"
                             }`}
                           >
@@ -283,11 +283,11 @@ export function DepartmentBarList({
                         <div className="flex items-center gap-2 shrink-0">
                           <span className="font-mono font-bold text-foreground">
                             {dept.count}{" "}
-                            <span className="text-[10px] font-normal text-muted-foreground">
+                            <span className="text-xs font-normal text-muted-foreground">
                               {ar ? "نزيل" : "staff"}
                             </span>
                           </span>
-                          <span className="text-[10px] font-mono px-1.5 py-0.2 rounded font-semibold bg-muted text-foreground/80 border border-border/50">
+                          <span className="text-xs font-mono px-1.5 py-0.2 rounded font-semibold bg-muted text-foreground/80 border border-border/50">
                             {dept.percentage}%
                           </span>
                         </div>
@@ -332,7 +332,7 @@ export function DepartmentBarList({
                         >
                           {dept.name || (ar ? "عام" : "General")}
                         </span>
-                        <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded-full bg-background/80 shadow-2xs">
+                        <span className="text-xs font-mono font-bold px-1.5 py-0.2 rounded-full bg-background/80 shadow-2xs">
                           #{rank}
                         </span>
                       </div>
@@ -340,7 +340,7 @@ export function DepartmentBarList({
                         <span className="text-lg font-bold font-mono tracking-tight leading-none">
                           {dept.count}
                         </span>
-                        <span className="text-[11px] font-semibold opacity-85">
+                        <span className="text-xs font-semibold opacity-85">
                           {dept.percentage}%
                         </span>
                       </div>
@@ -418,7 +418,7 @@ export function DepartmentBarList({
           {topDept ? (
             <div className="flex items-center gap-1.5 truncate">
               <Trophy className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-              <span className="truncate text-[11px]">
+              <span className="truncate text-xs">
                 {ar ? "الأعلى استيعاباً:" : "Top:"}{" "}
                 <strong className="text-foreground font-semibold">
                   {topDept.name}

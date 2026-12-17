@@ -505,7 +505,7 @@ export function BuildingsTab({ propertyId, buildings, floors, rooms }: Props) {
                           </span>
                         </span>
                         {realCapacity > 0 && (
-                          <span className="text-[11px] text-muted-foreground">
+                          <span className="text-xs text-muted-foreground">
                             {ar
                               ? `مشغول: ${realOccupancy} (${Math.round((realOccupancy / realCapacity) * 100)}%)`
                               : `Occupied: ${realOccupancy} (${Math.round((realOccupancy / realCapacity) * 100)}%)`}
@@ -513,7 +513,7 @@ export function BuildingsTab({ propertyId, buildings, floors, rooms }: Props) {
                         )}
                         {b.capacity > 0 && b.capacity !== realCapacity && (
                           <span
-                            className="text-[10px] text-muted-foreground/60"
+                            className="text-xs text-muted-foreground/60"
                             title={
                               ar ? "السعة الاسمية المسجلة" : "Nominal capacity"
                             }
@@ -926,7 +926,7 @@ export function BuildingsTab({ propertyId, buildings, floors, rooms }: Props) {
                         <p className="text-xl font-bold text-primary">
                           {floorConfigs.length}
                         </p>
-                        <p className="text-[11px] text-muted-foreground">
+                        <p className="text-xs text-muted-foreground">
                           {ar ? "طابق" : "Floors"}
                         </p>
                       </div>
@@ -934,7 +934,7 @@ export function BuildingsTab({ propertyId, buildings, floors, rooms }: Props) {
                         <p className="text-xl font-bold text-primary">
                           {smartTotalRooms}
                         </p>
-                        <p className="text-[11px] text-muted-foreground">
+                        <p className="text-xs text-muted-foreground">
                           {ar ? "غرفة" : "Rooms"}
                         </p>
                       </div>
@@ -942,7 +942,7 @@ export function BuildingsTab({ propertyId, buildings, floors, rooms }: Props) {
                         <p className="text-xl font-bold text-primary">
                           {smartTotalBeds}
                         </p>
-                        <p className="text-[11px] text-muted-foreground">
+                        <p className="text-xs text-muted-foreground">
                           {ar ? "سرير" : "Beds"}
                         </p>
                       </div>

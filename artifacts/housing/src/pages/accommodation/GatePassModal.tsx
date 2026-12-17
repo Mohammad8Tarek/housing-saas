@@ -127,20 +127,20 @@ export function GatePassModal({
                 className="relative overflow-hidden rounded-[24px] bg-gradient-to-br from-[#0B1528] via-[#122240] to-[#1C335C] text-white p-5 sm:p-6 shadow-2xl border border-white/15"
               >
                 {/* Background lighting accents */}
-                <div className="absolute -top-12 -right-12 w-48 h-48 bg-[#C9A24D]/15 blur-[60px] rounded-full pointer-events-none" />
+                <div className="absolute -top-12 -right-12 w-48 h-48 bg-gold/15 blur-[60px] rounded-full pointer-events-none" />
                 <div className="absolute -bottom-10 -left-10 w-40 h-40 bg-blue-500/10 blur-[50px] rounded-full pointer-events-none" />
 
                 {/* Card Header */}
                 <div className="relative z-10 flex items-center justify-between gap-2 pb-3 border-b border-white/10">
                   <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-lg bg-[#C9A24D]/20 border border-[#C9A24D]/30 flex items-center justify-center text-[#E0C070]">
+                    <div className="w-8 h-8 rounded-lg bg-gold/20 border border-gold/30 flex items-center justify-center text-[#E0C070]">
                       <ShieldCheck className="w-4 h-4" />
                     </div>
                     <div>
-                      <div className="text-[10px] font-black uppercase tracking-[0.2em] text-[#E0C070]">
+                      <div className="text-xs font-black uppercase tracking-[0.2em] text-[#E0C070]">
                         BEDOPS
                       </div>
-                      <div className="text-[11px] font-semibold text-white/90">
+                      <div className="text-xs font-semibold text-white/90">
                         {gatePass.property?.name || "Accommodation Management"}
                       </div>
                     </div>
@@ -148,7 +148,7 @@ export function GatePassModal({
 
                   <Badge
                     variant="outline"
-                    className={`font-mono text-[10px] uppercase px-2.5 py-0.5 border ${
+                    className={`font-mono text-xs uppercase px-2.5 py-0.5 border ${
                       gatePass.housing?.isAssigned
                         ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
                         : "bg-amber-500/20 text-amber-300 border-amber-500/40"
@@ -196,7 +196,7 @@ export function GatePassModal({
                     <p className="text-xs text-[#E0C070] font-medium truncate mt-0.5">
                       {gatePass.jobTitle} · {gatePass.department}
                     </p>
-                    <div className="flex items-center gap-2 mt-1 text-[11px] text-white/70 font-mono">
+                    <div className="flex items-center gap-2 mt-1 text-xs text-white/70 font-mono">
                       <span>
                         ID:{" "}
                         <strong className="text-white">
@@ -213,7 +213,7 @@ export function GatePassModal({
                 {/* Housing Details Row */}
                 <div className="relative z-10 grid grid-cols-3 gap-2 bg-black/30 border border-white/10 rounded-xl p-2.5 mb-4 text-center">
                   <div>
-                    <div className="text-[10px] text-white/60 font-medium">
+                    <div className="text-xs text-white/60 font-medium">
                       {isAr ? "المبنى" : "Building"}
                     </div>
                     <div className="text-xs font-bold text-white truncate mt-0.5">
@@ -221,7 +221,7 @@ export function GatePassModal({
                     </div>
                   </div>
                   <div className="border-x border-white/10">
-                    <div className="text-[10px] text-[#E0C070] font-medium">
+                    <div className="text-xs text-[#E0C070] font-medium">
                       {isAr ? "رقم الغرفة" : "Room No."}
                     </div>
                     <div className="text-sm font-black font-mono text-emerald-400 mt-0.5">
@@ -229,7 +229,7 @@ export function GatePassModal({
                     </div>
                   </div>
                   <div>
-                    <div className="text-[10px] text-white/60 font-medium">
+                    <div className="text-xs text-white/60 font-medium">
                       {isAr ? "السرير" : "Bed"}
                     </div>
                     <div className="text-xs font-bold text-white truncate mt-0.5">
@@ -249,13 +249,13 @@ export function GatePassModal({
                     height={160}
                     className="w-40 h-40 object-contain rounded-lg"
                   />
-                  <div className="text-[9px] font-bold text-slate-800 tracking-wider mt-1.5 uppercase text-center font-mono">
+                  <div className="text-xs font-bold text-slate-800 tracking-wider mt-1.5 uppercase text-center font-mono">
                     GATE PASS · {gatePass.employeeId}
                   </div>
                 </div>
 
                 {/* Footer Security Watermark */}
-                <div className="relative z-10 flex items-center justify-between text-[10px] text-white/50 mt-3 pt-2 border-t border-white/10 font-mono">
+                <div className="relative z-10 flex items-center justify-between text-xs text-white/50 mt-3 pt-2 border-t border-white/10 font-mono">
                   <span>SIG: {gatePass.signature}</span>
                   <span>{new Date().toLocaleDateString("en-GB")}</span>
                 </div>

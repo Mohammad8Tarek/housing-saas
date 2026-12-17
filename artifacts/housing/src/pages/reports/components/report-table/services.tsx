@@ -42,7 +42,7 @@ export function MaintenanceCells(c: ReportRowCtx) {
             <Building2 className="w-3 h-3 text-sky-600 shrink-0" />
             {row.buildingName}
           </span>
-          <span className="text-[11px] text-muted-foreground flex items-center gap-1">
+          <span className="text-xs text-muted-foreground flex items-center gap-1">
             <Layers className="w-3 h-3 text-amber-600 shrink-0" />
             {row.floorName}
           </span>
@@ -64,7 +64,7 @@ export function MaintenanceCells(c: ReportRowCtx) {
       </TableCell>
       <TableCell className="text-xs font-semibold capitalize">
         <span
-          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium ${
+          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium ${
             row.rawCategory === "housekeeping" ||
             String(row.category).includes("نظافة")
               ? "bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 border border-sky-200"
@@ -119,7 +119,7 @@ export function MaintenanceCells(c: ReportRowCtx) {
             </div>
             {row.ratingComment && (
               <p
-                className="text-[10px] text-muted-foreground italic truncate max-w-[150px]"
+                className="text-xs text-muted-foreground italic truncate max-w-[150px]"
                 title={row.ratingComment}
               >
                 "{row.ratingComment}"
@@ -127,7 +127,7 @@ export function MaintenanceCells(c: ReportRowCtx) {
             )}
           </div>
         ) : (
-          <span className="text-[11px] text-muted-foreground italic">
+          <span className="text-xs text-muted-foreground italic">
             {ar ? "لم يتم التقييم" : "Not rated"}
           </span>
         )}
@@ -164,7 +164,7 @@ export function HousekeepingCells(c: ReportRowCtx) {
     <>
       <TableCell>
         <p className="text-xs font-medium">{row.buildingName}</p>
-        <p className="text-[11px] text-muted-foreground">{row.floorName}</p>
+        <p className="text-xs text-muted-foreground">{row.floorName}</p>
       </TableCell>
       <TableCell>
         <span className="font-bold text-primary">{row.roomNumber}</span>
@@ -337,7 +337,7 @@ export function EquipmentInventoryCells(c: ReportRowCtx) {
           {row.goodCount > 0 && (
             <Badge
               variant="outline"
-              className="bg-emerald-50 text-emerald-700 border-emerald-200 text-[11px] font-semibold"
+              className="bg-emerald-50 text-emerald-700 border-emerald-200 text-xs font-semibold"
             >
               {ar ? "سليم" : "Good"}: {row.goodCount}
             </Badge>
@@ -345,7 +345,7 @@ export function EquipmentInventoryCells(c: ReportRowCtx) {
           {row.needsRepairCount > 0 && (
             <Badge
               variant="outline"
-              className="bg-amber-50 text-amber-700 border-amber-200 text-[11px] font-bold"
+              className="bg-amber-50 text-amber-700 border-amber-200 text-xs font-bold"
             >
               {ar ? "صيانة" : "Repair"}: {row.needsRepairCount}
             </Badge>
@@ -353,7 +353,7 @@ export function EquipmentInventoryCells(c: ReportRowCtx) {
           {row.damagedCount > 0 && (
             <Badge
               variant="outline"
-              className="bg-rose-50 text-rose-700 border-rose-200 text-[11px] font-bold"
+              className="bg-rose-50 text-rose-700 border-rose-200 text-xs font-bold"
             >
               {ar ? "تالف" : "Damaged"}: {row.damagedCount}
             </Badge>
@@ -361,7 +361,7 @@ export function EquipmentInventoryCells(c: ReportRowCtx) {
           {row.missingCount > 0 && (
             <Badge
               variant="outline"
-              className="bg-purple-50 text-purple-700 border-purple-200 text-[11px] font-bold"
+              className="bg-purple-50 text-purple-700 border-purple-200 text-xs font-bold"
             >
               {ar ? "مفقود" : "Missing"}: {row.missingCount}
             </Badge>
@@ -383,12 +383,12 @@ export function EquipmentInventoryCells(c: ReportRowCtx) {
           >
             <Eye className="w-3.5 h-3.5" />
             {ar ? "استعراض الغرف" : "View Rooms"}
-            <span className="text-[10px] text-muted-foreground font-mono">
+            <span className="text-xs text-muted-foreground font-mono">
               ({row.roomsCount})
             </span>
           </Button>
           <span
-            className="text-[11px] text-muted-foreground truncate max-w-[140px]"
+            className="text-xs text-muted-foreground truncate max-w-[140px]"
             title={row.roomsSummary}
           >
             {row.roomsSummary}
@@ -402,7 +402,7 @@ export function EquipmentInventoryCells(c: ReportRowCtx) {
         <div className="text-xs font-medium text-foreground">
           {row.buildingName}
         </div>
-        <div className="text-[11px] text-muted-foreground">{row.floorName}</div>
+        <div className="text-xs text-muted-foreground">{row.floorName}</div>
       </TableCell>
       <TableCell>
         <span className="font-bold text-primary text-sm">
@@ -414,9 +414,7 @@ export function EquipmentInventoryCells(c: ReportRowCtx) {
           <span>{row.itemName}</span>
         </div>
         {row.modelNumber && row.modelNumber !== "—" && (
-          <div className="text-[11px] text-muted-foreground">
-            {row.modelNumber}
-          </div>
+          <div className="text-xs text-muted-foreground">{row.modelNumber}</div>
         )}
       </TableCell>
       <TableCell>
@@ -493,7 +491,7 @@ export function EquipmentInventoryCells(c: ReportRowCtx) {
           row.barcode !== "—" &&
           row.serialNumber &&
           row.serialNumber !== "—" && (
-            <div className="text-[10px] text-muted-foreground font-mono">
+            <div className="text-xs text-muted-foreground font-mono">
               Tag: {row.barcode}
             </div>
           )}
@@ -503,9 +501,7 @@ export function EquipmentInventoryCells(c: ReportRowCtx) {
           {row.lastInspectedAt || "—"}
         </div>
         {row.inspectedBy && row.inspectedBy !== "—" && (
-          <div className="text-[10px] text-muted-foreground">
-            {row.inspectedBy}
-          </div>
+          <div className="text-xs text-muted-foreground">{row.inspectedBy}</div>
         )}
       </TableCell>
       <TableCell
@@ -533,7 +529,7 @@ export function WaterDistributionHeader(c: ReportTableCtx) {
         <TableHead className="text-center min-w-[110px] font-bold text-xs bg-cyan-500/10 text-cyan-800 dark:text-cyan-300">
           <div className="flex flex-col items-center justify-center">
             <span>{ar ? "الصرف الأول" : "1st Issue"}</span>
-            <span className="text-[10px] font-normal opacity-75">
+            <span className="text-xs font-normal opacity-75">
               {ar ? "(نصف أول)" : "(1st Half)"}
             </span>
           </div>
@@ -543,7 +539,7 @@ export function WaterDistributionHeader(c: ReportTableCtx) {
         <TableHead className="text-center min-w-[110px] font-bold text-xs bg-sky-500/10 text-sky-800 dark:text-sky-300">
           <div className="flex flex-col items-center justify-center">
             <span>{ar ? "الصرف الثاني" : "2nd Issue"}</span>
-            <span className="text-[10px] font-normal opacity-75">
+            <span className="text-xs font-normal opacity-75">
               {ar ? "(نصف ثاني)" : "(2nd Half)"}
             </span>
           </div>
@@ -574,7 +570,7 @@ export function WaterDistributionCells(c: ReportRowCtx) {
       )}
       {isVis("department") && (
         <TableCell className="text-xs">
-          <Badge variant="outline" className="text-[11px] font-medium">
+          <Badge variant="outline" className="text-xs font-medium">
             {row.department}
           </Badge>
         </TableCell>
@@ -597,7 +593,7 @@ export function WaterDistributionCells(c: ReportRowCtx) {
       {isVis("bedNumber") && (
         <TableCell className="text-xs text-center">
           {row.bedNumber !== "—" ? (
-            <Badge variant="secondary" className="text-[10px] px-1.5 py-0">
+            <Badge variant="secondary" className="text-xs px-1.5 py-0">
               {row.bedNumber}
             </Badge>
           ) : (
@@ -669,7 +665,7 @@ export function MaintenanceSlaCells(c: ReportRowCtx) {
           <span className="font-mono font-bold text-sm text-foreground">
             {row.roomNumber}
           </span>
-          <span className="text-[11px] text-muted-foreground truncate">
+          <span className="text-xs text-muted-foreground truncate">
             {row.buildingName}
           </span>
         </div>
@@ -681,7 +677,7 @@ export function MaintenanceSlaCells(c: ReportRowCtx) {
       <TableCell className="text-xs font-mono">{row.resolvedAt}</TableCell>
       <TableCell className="text-center text-xs font-semibold">
         {row.resolutionTime}
-        <div className="text-[10px] text-muted-foreground font-normal">
+        <div className="text-xs text-muted-foreground font-normal">
           {ar ? "المستهدف" : "Target"}: {row.slaTargetText}
         </div>
       </TableCell>

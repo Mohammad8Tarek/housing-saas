@@ -122,7 +122,7 @@ export function PolicyExceptionDialog({
                   type="button"
                   variant="outline"
                   size="sm"
-                  className="text-[11px] h-7 px-2"
+                  className="text-xs h-7 px-2"
                   onClick={() => setPolicyOverrideReason(reasonChip)}
                 >
                   {reasonChip}

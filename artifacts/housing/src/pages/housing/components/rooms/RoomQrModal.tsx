@@ -326,18 +326,18 @@ export function RoomQrModal({
         {/* Printable Preview Card */}
         <div className="flex flex-col items-center justify-center p-4 rounded-xl border-2 border-primary/20 bg-card text-center space-y-3 shadow-xs">
           <div className="space-y-0.5">
-            <span className="text-[10px] uppercase font-bold text-amber-600 dark:text-amber-400 tracking-wider">
+            <span className="text-xs uppercase font-bold text-amber-600 dark:text-amber-400 tracking-wider">
               {propertyName}
             </span>
             <h3 className="text-2xl font-black text-foreground tracking-tight">
               {ar ? `غرفة ${room.roomNumber}` : `Room ${room.roomNumber}`}
             </h3>
             <div className="flex items-center justify-center gap-1.5 pt-0.5">
-              <Badge variant="outline" className="text-[10px] font-semibold">
+              <Badge variant="outline" className="text-xs font-semibold">
                 <Building className="w-3 h-3 me-1 text-primary" />
                 {bName}
               </Badge>
-              <Badge variant="secondary" className="text-[10px]">
+              <Badge variant="secondary" className="text-xs">
                 {ar ? `الدور ${fNum}` : `Floor ${fNum}`}
               </Badge>
             </div>
@@ -348,7 +348,7 @@ export function RoomQrModal({
             {isLoadingQr || !qrDataUrl ? (
               <div className="w-44 h-44 flex flex-col items-center justify-center gap-2 text-muted-foreground">
                 <span className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-                <span className="text-[10px]">
+                <span className="text-xs">
                   {ar ? "جاري تجهيز الرمز..." : "Generating QR..."}
                 </span>
               </div>
@@ -371,7 +371,7 @@ export function RoomQrModal({
                 ? "امسح الرمز لطلب الصيانة أو النظافة"
                 : "Scan QR for Maintenance or Housekeeping"}
             </p>
-            <p className="text-[10px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               {ar
                 ? "يعمل تلقائياً بكاميرا أي جوال بدون الحاجة لتسجيل دخول"
                 : "Works instantly with any smartphone camera"}
@@ -381,7 +381,7 @@ export function RoomQrModal({
 
         {/* Target URL Pill */}
         <div className="flex items-center justify-between gap-2 p-2 rounded-lg bg-muted/40 border text-xs">
-          <span className="truncate text-muted-foreground font-mono text-[11px] ltr">
+          <span className="truncate text-muted-foreground font-mono text-xs ltr">
             {targetUrl}
           </span>
           <div className="flex items-center gap-1 shrink-0">

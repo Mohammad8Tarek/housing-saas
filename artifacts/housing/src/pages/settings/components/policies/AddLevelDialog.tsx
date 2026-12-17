@@ -118,7 +118,7 @@ export function renderAddLevelDialog(s: PoliciesSectionState) {
                 {ar ? "سرير" : "beds"}
               </span>
             </div>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               {ar
                 ? "انقر لتحديد أو إلغاء تحديد السعات المسموح بها لهذا المستوى (مثل 2 و 3)"
                 : "Click to toggle allowed capacities (e.g. 2 and 3 beds)"}
@@ -170,7 +170,7 @@ export function renderAddLevelDialog(s: PoliciesSectionState) {
                   ? "السماح بحجز غرفة كاملة (فردي)"
                   : "Allow Full Room Booking (Single)"}
               </Label>
-              <span className="text-[11px] text-muted-foreground block">
+              <span className="text-xs text-muted-foreground block">
                 {ar
                   ? "السماح للساكن بحجز غرفة بمفرده حتى لو كانت متعددة الأسرة"
                   : "Allow booking an entire room exclusively for this level"}

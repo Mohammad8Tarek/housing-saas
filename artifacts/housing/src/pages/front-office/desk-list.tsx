@@ -140,7 +140,7 @@ export const STATE_LABELS: Record<
 export function StateBadge({ state, ar }: { state: string; ar: boolean }) {
   const s = STATE_LABELS[state];
   return (
-    <Badge variant="outline" className={`text-[10px] ${s?.cls ?? ""}`}>
+    <Badge variant="outline" className={`text-xs ${s?.cls ?? ""}`}>
       {s ? (ar ? s.ar : s.en) : state}
     </Badge>
   );
@@ -156,7 +156,7 @@ export const COMMON_COLUMNS: Record<string, DeskColumn> = {
     en: "Confirmation Number",
     ar: "رقم التأكيد",
     fixed: true,
-    render: (it) => <span className="font-mono text-[11px]">{it.id}</span>,
+    render: (it) => <span className="font-mono text-xs">{it.id}</span>,
   },
   name: {
     key: "name",
@@ -788,7 +788,7 @@ export default function DeskListScreen({
               className="h-8 text-xs"
             />
           </Field>
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             {ar
               ? "التعيين لا يسكّن الضيف. السعة والتوفر يُفحصان عند التسكين."
               : "Assigning does not check the guest in. Capacity and availability are checked at check-in."}

@@ -74,7 +74,7 @@ export function HousekeepingPriorityQueue({
         {/* KPI Pills */}
         <div className="grid grid-cols-3 gap-2 text-center">
           <div className="p-2 rounded-lg bg-amber-500/10 border border-amber-500/20">
-            <span className="text-[10px] text-muted-foreground block">
+            <span className="text-xs text-muted-foreground block">
               {ar ? "بحاجة لنظافة" : "Pending Clean"}
             </span>
             <span className="text-sm sm:text-base font-extrabold text-amber-600 dark:text-amber-400 font-mono">
@@ -82,7 +82,7 @@ export function HousekeepingPriorityQueue({
             </span>
           </div>
           <div className="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
-            <span className="text-[10px] text-muted-foreground block">
+            <span className="text-xs text-muted-foreground block">
               {ar ? "جاهزة ومتاحة" : "Clean & Ready"}
             </span>
             <span className="text-sm sm:text-base font-extrabold text-emerald-600 dark:text-emerald-400 font-mono">
@@ -90,7 +90,7 @@ export function HousekeepingPriorityQueue({
             </span>
           </div>
           <div className="p-2 rounded-lg bg-primary/10 border border-primary/20">
-            <span className="text-[10px] text-muted-foreground block">
+            <span className="text-xs text-muted-foreground block">
               {ar ? "معدل الجاهزية" : "Clean Rate"}
             </span>
             <span className="text-sm sm:text-base font-extrabold text-primary font-mono">
@@ -113,7 +113,7 @@ export function HousekeepingPriorityQueue({
                       <p className="font-semibold text-foreground truncate">
                         {ar ? "الغرفة" : "Room"} {r.roomNumber}
                       </p>
-                      <p className="text-[10px] text-muted-foreground truncate">
+                      <p className="text-xs text-muted-foreground truncate">
                         {r.buildingName ||
                           (ar ? "المبنى الرئيسي" : "Main Building")}
                       </p>
@@ -121,13 +121,13 @@ export function HousekeepingPriorityQueue({
                   </div>
 
                   <div className="flex items-center gap-2 shrink-0">
-                    <span className="text-[10px] text-muted-foreground flex items-center gap-1 font-mono">
+                    <span className="text-xs text-muted-foreground flex items-center gap-1 font-mono">
                       <BedDouble className="w-3 h-3" />
                       {r.capacity || 1} {ar ? "سرير" : "beds"}
                     </span>
                     <Badge
                       variant="outline"
-                      className="text-[10px] bg-amber-500/10 text-amber-600 border-amber-500/30 px-1.5 py-0"
+                      className="text-xs bg-amber-500/10 text-amber-600 border-amber-500/30 px-1.5 py-0"
                     >
                       {ar ? "بحاجة لتنظيف" : "Dirty"}
                     </Badge>

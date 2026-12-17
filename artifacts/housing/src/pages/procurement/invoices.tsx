@@ -218,7 +218,7 @@ export default function SupplierInvoicesPage() {
               </option>
               <option value="paid">{ar ? "مدفوعة" : "Paid"}</option>
             </select>
-            <span className="ms-auto text-[11.5px] text-muted-foreground">
+            <span className="ms-auto text-xs text-muted-foreground">
               {total} {ar ? "سطر" : "rows"}
             </span>
           </>
@@ -247,7 +247,7 @@ export default function SupplierInvoicesPage() {
         }
       >
         <table className="w-full table-fixed text-[13px]">
-          <thead className="bg-muted/60 text-[10.5px] uppercase tracking-wide text-muted-foreground">
+          <thead className="bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground">
             <tr>
               <th className="p-3 text-start w-36">
                 {ar ? "الفاتورة" : "Invoice"}

@@ -49,7 +49,7 @@ export function renderContactsTab(s: PoliciesSectionState) {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* HR Manager */}
               <div className="p-3.5 border rounded-lg bg-card space-y-3">
-                <span className="text-[11px] font-bold text-primary uppercase">
+                <span className="text-xs font-bold text-primary uppercase">
                   {ar ? "مدير الموارد البشرية" : "HR Manager"}
                 </span>
                 <FormField
@@ -57,7 +57,7 @@ export function renderContactsTab(s: PoliciesSectionState) {
                   name="hrContact1Name"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-[11px] font-medium">
+                      <FormLabel className="text-xs font-medium">
                         {ar ? "الاسم" : "Name"}
                       </FormLabel>
                       <FormControl>
@@ -77,7 +77,7 @@ export function renderContactsTab(s: PoliciesSectionState) {
                     name="hrContact1Title"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="text-[11px] font-medium">
+                        <FormLabel className="text-xs font-medium">
                           {ar ? "المسمى الوظيفي" : "Title"}
                         </FormLabel>
                         <FormControl>
@@ -91,7 +91,7 @@ export function renderContactsTab(s: PoliciesSectionState) {
                     name="hrContact1Phone"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="text-[11px] font-medium">
+                        <FormLabel className="text-xs font-medium">
                           {ar ? "الهاتف / واتساب" : "Phone/WhatsApp"}
                         </FormLabel>
                         <FormControl>
@@ -106,7 +106,7 @@ export function renderContactsTab(s: PoliciesSectionState) {
                   name="hrContact1Email"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-[11px] font-medium">
+                      <FormLabel className="text-xs font-medium">
                         {ar ? "البريد الإلكتروني" : "Email"}
                       </FormLabel>
                       <FormControl>
@@ -122,7 +122,7 @@ export function renderContactsTab(s: PoliciesSectionState) {
 
               {/* Assistant HR Manager */}
               <div className="p-3.5 border rounded-lg bg-card space-y-3">
-                <span className="text-[11px] font-bold text-primary uppercase">
+                <span className="text-xs font-bold text-primary uppercase">
                   {ar ? "مساعد مدير الموارد البشرية" : "Assistant HR Manager"}
                 </span>
                 <FormField
@@ -130,7 +130,7 @@ export function renderContactsTab(s: PoliciesSectionState) {
                   name="hrContact2Name"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-[11px] font-medium">
+                      <FormLabel className="text-xs font-medium">
                         {ar ? "الاسم" : "Name"}
                       </FormLabel>
                       <FormControl>
@@ -152,7 +152,7 @@ export function renderContactsTab(s: PoliciesSectionState) {
                     name="hrContact2Title"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="text-[11px] font-medium">
+                        <FormLabel className="text-xs font-medium">
                           {ar ? "المسمى الوظيفي" : "Title"}
                         </FormLabel>
                         <FormControl>
@@ -169,7 +169,7 @@ export function renderContactsTab(s: PoliciesSectionState) {
                     name="hrContact2Phone"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="text-[11px] font-medium">
+                        <FormLabel className="text-xs font-medium">
                           {ar ? "الهاتف / واتساب" : "Phone/WhatsApp"}
                         </FormLabel>
                         <FormControl>
@@ -184,7 +184,7 @@ export function renderContactsTab(s: PoliciesSectionState) {
                   name="hrContact2Email"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-[11px] font-medium">
+                      <FormLabel className="text-xs font-medium">
                         {ar ? "البريد الإلكتروني" : "Email"}
                       </FormLabel>
                       <FormControl>
@@ -211,7 +211,7 @@ export function renderContactsTab(s: PoliciesSectionState) {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Housing Manager */}
               <div className="p-3.5 border rounded-lg bg-card space-y-3">
-                <span className="text-[11px] font-bold text-amber-700 dark:text-amber-300 uppercase">
+                <span className="text-xs font-bold text-amber-700 dark:text-amber-300 uppercase">
                   {ar ? "مدير السكن" : "Housing Manager"}
                 </span>
                 <FormField
@@ -219,7 +219,7 @@ export function renderContactsTab(s: PoliciesSectionState) {
                   name="housingManager1Name"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-[11px] font-medium">
+                      <FormLabel className="text-xs font-medium">
                         {ar ? "الاسم" : "Name"}
                       </FormLabel>
                       <FormControl>
@@ -239,7 +239,7 @@ export function renderContactsTab(s: PoliciesSectionState) {
                     name="housingManager1Title"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="text-[11px] font-medium">
+                        <FormLabel className="text-xs font-medium">
                           {ar ? "المسمى الوظيفي" : "Title"}
                         </FormLabel>
                         <FormControl>
@@ -253,7 +253,7 @@ export function renderContactsTab(s: PoliciesSectionState) {
                     name="housingManager1Phone"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="text-[11px] font-medium">
+                        <FormLabel className="text-xs font-medium">
                           {ar ? "الهاتف / واتساب" : "Phone/WhatsApp"}
                         </FormLabel>
                         <FormControl>
@@ -268,7 +268,7 @@ export function renderContactsTab(s: PoliciesSectionState) {
                   name="housingManager1Email"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-[11px] font-medium">
+                      <FormLabel className="text-xs font-medium">
                         {ar ? "البريد الإلكتروني" : "Email"}
                       </FormLabel>
                       <FormControl>
@@ -284,7 +284,7 @@ export function renderContactsTab(s: PoliciesSectionState) {
 
               {/* Assistant Housing Manager */}
               <div className="p-3.5 border rounded-lg bg-card space-y-3">
-                <span className="text-[11px] font-bold text-amber-700 dark:text-amber-300 uppercase">
+                <span className="text-xs font-bold text-amber-700 dark:text-amber-300 uppercase">
                   {ar ? "مساعد مدير السكن" : "Assistant Housing Manager"}
                 </span>
                 <FormField
@@ -292,7 +292,7 @@ export function renderContactsTab(s: PoliciesSectionState) {
                   name="housingManager2Name"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-[11px] font-medium">
+                      <FormLabel className="text-xs font-medium">
                         {ar ? "الاسم" : "Name"}
                       </FormLabel>
                       <FormControl>
@@ -314,7 +314,7 @@ export function renderContactsTab(s: PoliciesSectionState) {
                     name="housingManager2Title"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="text-[11px] font-medium">
+                        <FormLabel className="text-xs font-medium">
                           {ar ? "المسمى الوظيفي" : "Title"}
                         </FormLabel>
                         <FormControl>
@@ -331,7 +331,7 @@ export function renderContactsTab(s: PoliciesSectionState) {
                     name="housingManager2Phone"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel className="text-[11px] font-medium">
+                        <FormLabel className="text-xs font-medium">
                           {ar ? "الهاتف / واتساب" : "Phone/WhatsApp"}
                         </FormLabel>
                         <FormControl>
@@ -346,7 +346,7 @@ export function renderContactsTab(s: PoliciesSectionState) {
                   name="housingManager2Email"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-[11px] font-medium">
+                      <FormLabel className="text-xs font-medium">
                         {ar ? "البريد الإلكتروني" : "Email"}
                       </FormLabel>
                       <FormControl>

@@ -161,10 +161,10 @@ export function ReportTable({
     <div className="overflow-x-auto rounded-xl border border-border/70 bg-card shadow-xs">
       <Table className={cn("w-full", isWideTab && "w-max min-w-full")}>
         <TableHeader>
-          <TableRow className="bg-[#0F2A44] hover:bg-[#0F2A44] text-white">
+          <TableRow className="bg-sidebar hover:bg-sidebar text-white">
             <TableHead className="w-10 px-3 text-white">
               <Checkbox
-                className="border-white/50 data-[state=checked]:bg-white data-[state=checked]:text-[#0F2A44]"
+                className="border-white/50 data-[state=checked]:bg-white data-[state=checked]:text-foreground"
                 checked={isAllSelected}
                 onCheckedChange={toggleAll}
               />

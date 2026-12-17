@@ -168,7 +168,7 @@ export function PortalContactsSection() {
                       {ar ? c.nameAr : c.nameEn}
                     </div>
                     {(c.roleAr || c.roleEn) && (
-                      <Badge variant="secondary" className="text-[10px] mt-1">
+                      <Badge variant="secondary" className="text-xs mt-1">
                         {ar ? c.roleAr : c.roleEn}
                       </Badge>
                     )}
@@ -201,7 +201,7 @@ export function PortalContactsSection() {
                       <Phone className="w-3 h-3 flex-shrink-0" />
                       {c.phone}
                       {c.extension && (
-                        <span className="text-[10px]">({c.extension})</span>
+                        <span className="text-xs">({c.extension})</span>
                       )}
                     </div>
                   )}

@@ -35,7 +35,7 @@ export function renderAuditTab(s: UserDetailPageState) {
         <Card>
           <CardHeader>
             <CardTitle className="text-lg flex items-center gap-2">
-              <MonitorSmartphone className="w-5 h-5 text-[#C9A24D]" />
+              <MonitorSmartphone className="w-5 h-5 text-gold" />
               {ar ? "الأجهزة المسجّل دخول منها" : "Signed-in devices"}
             </CardTitle>
             <CardDescription>
@@ -53,7 +53,7 @@ export function renderAuditTab(s: UserDetailPageState) {
         <CardHeader className="flex flex-row items-center justify-between">
           <div>
             <CardTitle className="text-lg flex items-center gap-2">
-              <History className="w-5 h-5 text-[#C9A24D]" />
+              <History className="w-5 h-5 text-gold" />
               {ar
                 ? "سجل نشاط وحركات المستخدم"
                 : "User Security & Activity Audit"}

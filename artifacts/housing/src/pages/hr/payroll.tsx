@@ -239,7 +239,7 @@ export default function HrPayrollPage() {
         }
       >
         <table className="w-full text-[13px]">
-          <thead className="bg-muted/60 text-[10.5px] uppercase tracking-wide text-muted-foreground">
+          <thead className="bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground">
             <tr>
               <th className="p-3 text-start w-28">{ar ? "الشهر" : "Period"}</th>
               <th className="p-3 text-start w-24">
@@ -343,7 +343,7 @@ export default function HrPayrollPage() {
           </DialogHeader>
           <div className="max-h-96 overflow-auto">
             <table className="w-full text-[13px]">
-              <thead className="bg-muted/60 text-[10.5px] uppercase tracking-wide text-muted-foreground">
+              <thead className="bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground">
                 <tr>
                   <th className="p-2 text-start">
                     {ar ? "المشترك" : "Member"}

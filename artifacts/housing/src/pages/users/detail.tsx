@@ -139,24 +139,24 @@ export default function UserDetailPage() {
               className={cn(
                 "flex items-center gap-2 py-3 px-4 text-sm font-bold border-b-2 transition-all whitespace-nowrap cursor-pointer",
                 isSelected
-                  ? "border-[#C9A24D] text-[#C9A24D] bg-[#C9A24D]/5 rounded-t-lg"
+                  ? "border-gold text-gold bg-gold/5 rounded-t-lg"
                   : "border-transparent text-muted-foreground hover:text-foreground hover:bg-muted/40",
               )}
             >
               <tab.icon
                 className={cn(
                   "w-4 h-4",
-                  isSelected ? "text-[#C9A24D]" : "text-muted-foreground",
+                  isSelected ? "text-gold" : "text-muted-foreground",
                 )}
               />
               <span>{tab.label}</span>
               {tab.badge && (
-                <span className="text-[10px] px-1.5 py-0.2 rounded-full font-bold bg-[#C9A24D] text-white">
+                <span className="text-xs px-1.5 py-0.2 rounded-full font-bold bg-gold text-white">
                   {tab.badge}
                 </span>
               )}
               {typeof tab.count === "number" && tab.count > 0 && (
-                <Badge variant="secondary" className="text-[10px] px-1.5 py-0">
+                <Badge variant="secondary" className="text-xs px-1.5 py-0">
                   {tab.count}
                 </Badge>
               )}

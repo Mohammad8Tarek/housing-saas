@@ -376,7 +376,7 @@ export default function HrEmployeePage() {
                 {DOCUMENT_KINDS.map((kind) => (
                   <label
                     key={kind.key}
-                    className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-border px-2 py-1 text-[11.5px] hover:bg-muted"
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-border px-2 py-1 text-xs hover:bg-muted"
                   >
                     {ar ? kind.ar : kind.en}
                     <input
@@ -403,7 +403,7 @@ export default function HrEmployeePage() {
             </p>
           ) : (
             <table className="w-full text-[12.5px]">
-              <thead className="text-[10.5px] uppercase tracking-wide text-muted-foreground">
+              <thead className="text-xs uppercase tracking-wide text-muted-foreground">
                 <tr>
                   <th className="p-2 text-start">{ar ? "النوع" : "Kind"}</th>
                   <th className="p-2 text-start">{ar ? "الملف" : "File"}</th>
@@ -504,7 +504,7 @@ export default function HrEmployeePage() {
                   key={String(label)}
                   className="flex flex-col gap-0.5 border-b border-border/40 pb-1.5"
                 >
-                  <dt className="text-[11px] uppercase tracking-wide text-muted-foreground">
+                  <dt className="text-xs uppercase tracking-wide text-muted-foreground">
                     {label}
                   </dt>
                   <dd className="tabular-nums">{String(value)}</dd>
@@ -561,7 +561,7 @@ export default function HrEmployeePage() {
 
       <TableShell isEmpty={detail.contracts.length === 0}>
         <table className="w-full text-[13px]">
-          <thead className="bg-muted/60 text-[10.5px] uppercase tracking-wide text-muted-foreground">
+          <thead className="bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground">
             <tr>
               <th className="p-3 text-start">{ar ? "العقد" : "Contract"}</th>
               <th className="p-3 text-start w-32">

@@ -53,7 +53,7 @@ export function ProfileSearchResults({
         </div>
         <Badge
           variant="outline"
-          className="text-[10px] font-semibold border-primary/30 text-primary"
+          className="text-xs font-semibold border-primary/30 text-primary"
         >
           {searchPropertyId === "all"
             ? ar
@@ -122,7 +122,7 @@ export function ProfileSearchResults({
                       </span>
                       <Badge
                         variant="outline"
-                        className="text-[10px] font-mono py-0 px-1.5 h-4 bg-muted/40"
+                        className="text-xs font-mono py-0 px-1.5 h-4 bg-muted/40"
                       >
                         #{emp.profileId}
                       </Badge>
@@ -131,7 +131,7 @@ export function ProfileSearchResults({
                     <div className="flex items-center gap-1.5 mt-1 flex-wrap">
                       <Badge
                         variant="secondary"
-                        className={`text-[10px] py-0 px-1.5 h-4.5 font-semibold flex items-center gap-1 ${
+                        className={`text-xs py-0 px-1.5 h-4.5 font-semibold flex items-center gap-1 ${
                           isOtherBranch
                             ? "bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/30"
                             : "bg-primary/10 text-primary border-primary/25"
@@ -143,7 +143,7 @@ export function ProfileSearchResults({
                         </span>
                       </Badge>
                       {isOtherBranch && (
-                        <Badge className="text-[9px] py-0 px-1 h-4 bg-amber-500 text-white">
+                        <Badge className="text-xs py-0 px-1 h-4 bg-amber-500 text-white">
                           {ar ? "تحويل فندق" : "Cross-Hotel"}
                         </Badge>
                       )}
@@ -168,7 +168,7 @@ export function ProfileSearchResults({
                     </div>
                   )}
 
-                  <div className="flex items-center justify-between text-[11px] font-mono text-muted-foreground/80 pt-0.5">
+                  <div className="flex items-center justify-between text-xs font-mono text-muted-foreground/80 pt-0.5">
                     <span className="flex items-center gap-1">
                       <ShieldCheck className="w-3 h-3 text-muted-foreground/70" />
                       {emp.nationalId || "—"}
@@ -187,7 +187,7 @@ export function ProfileSearchResults({
                   {emp.accommodationRoom ? (
                     <Badge
                       variant="outline"
-                      className="text-[10px] py-0.5 px-2 bg-amber-500/10 text-amber-800 dark:text-amber-300 border-amber-500/30 flex items-center gap-1 font-medium"
+                      className="text-xs py-0.5 px-2 bg-amber-500/10 text-amber-800 dark:text-amber-300 border-amber-500/30 flex items-center gap-1 font-medium"
                     >
                       <Home className="w-3 h-3 text-amber-600 flex-shrink-0" />
                       <span className="truncate">
@@ -199,7 +199,7 @@ export function ProfileSearchResults({
                   ) : (
                     <Badge
                       variant="outline"
-                      className="text-[10px] py-0.5 px-2 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border-emerald-500/30 flex items-center gap-1 font-medium"
+                      className="text-xs py-0.5 px-2 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border-emerald-500/30 flex items-center gap-1 font-medium"
                     >
                       <CheckCircle2 className="w-3 h-3 text-emerald-600 flex-shrink-0" />
                       <span>{ar ? "متاح للتسكين" : "Unassigned / Ready"}</span>

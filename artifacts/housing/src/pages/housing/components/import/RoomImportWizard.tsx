@@ -612,7 +612,7 @@ export function RoomImportWizard({
                         ? "ليس لديك ملف مهيأ؟ حمّل النموذج الجاهز"
                         : "Need a template? Download our ready file"}
                     </h5>
-                    <p className="text-[11px] text-muted-foreground mt-0.5">
+                    <p className="text-xs text-muted-foreground mt-0.5">
                       {ar
                         ? "قالب معتمد يحتوي على كافة الأعمدة، أمثلة توضيحية، ودليل إرشادات التعبئة."
                         : "Standard template containing all columns, real examples, and a complete filling guide."}
@@ -1032,7 +1032,7 @@ export function RoomImportWizard({
               {/* Summary KPIs */}
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
                 <div className="p-3 rounded-xl border bg-muted/20 text-center">
-                  <span className="text-[11px] text-muted-foreground font-bold">
+                  <span className="text-xs text-muted-foreground font-bold">
                     {ar ? "إجمالي الصفوف" : "Total"}
                   </span>
                   <p className="text-xl font-black text-foreground">
@@ -1040,7 +1040,7 @@ export function RoomImportWizard({
                   </p>
                 </div>
                 <div className="p-3 rounded-xl border bg-emerald-500/10 border-emerald-500/20 text-center">
-                  <span className="text-[11px] text-emerald-800 dark:text-emerald-300 font-bold">
+                  <span className="text-xs text-emerald-800 dark:text-emerald-300 font-bold">
                     {ar ? "صفوف سليمة" : "Valid"}
                   </span>
                   <p className="text-xl font-black text-emerald-600 dark:text-emerald-400">
@@ -1048,7 +1048,7 @@ export function RoomImportWizard({
                   </p>
                 </div>
                 <div className="p-3 rounded-xl border bg-red-500/10 border-red-500/20 text-center">
-                  <span className="text-[11px] text-red-800 dark:text-red-300 font-bold">
+                  <span className="text-xs text-red-800 dark:text-red-300 font-bold">
                     {ar ? "بها أخطاء" : "Invalid"}
                   </span>
                   <p className="text-xl font-black text-red-600 dark:text-red-400">
@@ -1056,7 +1056,7 @@ export function RoomImportWizard({
                   </p>
                 </div>
                 <div className="p-3 rounded-xl border bg-blue-500/10 border-blue-500/20 text-center">
-                  <span className="text-[11px] text-blue-800 dark:text-blue-300 font-bold">
+                  <span className="text-xs text-blue-800 dark:text-blue-300 font-bold">
                     {ar ? "غرف جديدة" : "New"}
                   </span>
                   <p className="text-xl font-black text-blue-600 dark:text-blue-400">
@@ -1064,7 +1064,7 @@ export function RoomImportWizard({
                   </p>
                 </div>
                 <div className="p-3 rounded-xl border bg-amber-500/10 border-amber-500/20 text-center col-span-2 sm:col-span-1">
-                  <span className="text-[11px] text-amber-800 dark:text-amber-300 font-bold">
+                  <span className="text-xs text-amber-800 dark:text-amber-300 font-bold">
                     {ar ? "مسجلة مسبقاً" : "Existing"}
                   </span>
                   <p className="text-xl font-black text-amber-600 dark:text-amber-400">
@@ -1219,20 +1219,20 @@ export function RoomImportWizard({
                                   {row.errors.map((e, idx) => (
                                     <span
                                       key={idx}
-                                      className="inline-block px-2 py-0.5 rounded text-[10px] font-bold bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300"
+                                      className="inline-block px-2 py-0.5 rounded text-xs font-bold bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300"
                                     >
                                       {ar ? e.errorAr : e.errorEn}
                                     </span>
                                   ))}
                                 </div>
                               ) : row.isExisting ? (
-                                <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+                                <span className="px-2 py-0.5 rounded text-xs font-bold bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200">
                                   {ar
                                     ? "موجودة (سيتم التحديث)"
                                     : "Existing (Update)"}
                                 </span>
                               ) : (
-                                <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200">
+                                <span className="px-2 py-0.5 rounded text-xs font-bold bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200">
                                   {ar ? "جاهزة للإنشاء" : "Ready"}
                                 </span>
                               )}

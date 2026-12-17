@@ -275,7 +275,7 @@ export function EvaluationsSection({
             <Card>
               <CardContent className="pt-4 text-center">
                 <div className="text-2xl font-bold">{totalEvals}</div>
-                <div className="text-[10px] text-muted-foreground">
+                <div className="text-xs text-muted-foreground">
                   {ar ? "إجمالي" : "Total"}
                 </div>
               </CardContent>
@@ -285,7 +285,7 @@ export function EvaluationsSection({
                 <div className="text-2xl font-bold text-green-500">
                   {responded}
                 </div>
-                <div className="text-[10px] text-muted-foreground">
+                <div className="text-xs text-muted-foreground">
                   {ar ? "تم الرد" : "Responded"}
                 </div>
               </CardContent>
@@ -296,7 +296,7 @@ export function EvaluationsSection({
                   <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
                   {avgRating}
                 </div>
-                <div className="text-[10px] text-muted-foreground">
+                <div className="text-xs text-muted-foreground">
                   {ar ? "متوسط التقييم" : "Avg Rating"}
                 </div>
               </CardContent>
@@ -304,7 +304,7 @@ export function EvaluationsSection({
             <Card>
               <CardContent className="pt-4 text-center">
                 <div className="text-2xl font-bold">{responseRate}</div>
-                <div className="text-[10px] text-muted-foreground">
+                <div className="text-xs text-muted-foreground">
                   {ar ? "معدل الاستجابة" : "Response Rate"}
                 </div>
               </CardContent>
@@ -334,14 +334,14 @@ export function EvaluationsSection({
                       <TableCell className="font-medium">
                         <div className="text-sm">{getTitle(ev)}</div>
                         {getDesc(ev) && (
-                          <div className="text-[10px] text-muted-foreground truncate max-w-[200px]">
+                          <div className="text-xs text-muted-foreground truncate max-w-[200px]">
                             {getDesc(ev)}
                           </div>
                         )}
                       </TableCell>
                       <TableCell>
                         {ev.department ? (
-                          <Badge variant="outline" className="text-[10px]">
+                          <Badge variant="outline" className="text-xs">
                             {ev.department}
                           </Badge>
                         ) : (
@@ -351,7 +351,7 @@ export function EvaluationsSection({
                         )}
                       </TableCell>
                       <TableCell>
-                        <Badge variant="secondary" className="text-[10px]">
+                        <Badge variant="secondary" className="text-xs">
                           {ev.items?.length || 0} {ar ? "سؤال" : "items"}
                         </Badge>
                       </TableCell>
@@ -360,7 +360,7 @@ export function EvaluationsSection({
                           {ev.responseCount || 0}
                         </span>
                       </TableCell>
-                      <TableCell className="text-right text-[10px] text-muted-foreground">
+                      <TableCell className="text-right text-xs text-muted-foreground">
                         {formatDate(ev.submittedAt)}
                       </TableCell>
                       <TableCell>
@@ -520,7 +520,7 @@ export function EvaluationsSection({
                       setForm((f) => ({ ...f, expiresAt: iso }))
                     }
                   />
-                  <p className="text-[10px] text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     {ar
                       ? "بعد هذا التاريخ لن يرى السكان هذا التقييم"
                       : "After this date, profiles will no longer see this evaluation"}
@@ -713,7 +713,7 @@ export function EvaluationsSection({
                         >
                           <div className="flex items-center justify-between mb-2">
                             <div className="flex items-center gap-2">
-                              <div className="w-7 h-7 rounded-full bg-primary/20 flex items-center justify-center text-[10px] font-bold">
+                              <div className="w-7 h-7 rounded-full bg-primary/20 flex items-center justify-center text-xs font-bold">
                                 {resp.profileName?.[0]?.toUpperCase() || "?"}
                               </div>
                               <div>
@@ -721,13 +721,13 @@ export function EvaluationsSection({
                                   {resp.profileName}
                                 </p>
                                 {resp.profileCode && (
-                                  <p className="text-[10px] text-muted-foreground font-mono">
+                                  <p className="text-xs text-muted-foreground font-mono">
                                     {resp.profileCode}
                                   </p>
                                 )}
                               </div>
                             </div>
-                            <span className="text-[10px] text-muted-foreground">
+                            <span className="text-xs text-muted-foreground">
                               {resp.submittedAt
                                 ? formatDate(resp.submittedAt)
                                 : ""}

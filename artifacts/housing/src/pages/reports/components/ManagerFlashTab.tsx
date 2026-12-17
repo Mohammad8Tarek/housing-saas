@@ -353,7 +353,7 @@ export function ManagerFlashTab({
             <div className="text-2xl font-bold text-foreground">
               {metrics.totalBeds}
             </div>
-            <div className="text-[11px] text-muted-foreground">
+            <div className="text-xs text-muted-foreground">
               {ar
                 ? `${metrics.totalRooms} غرفة مسجلة`
                 : `${metrics.totalRooms} Total Rooms`}
@@ -392,7 +392,7 @@ export function ManagerFlashTab({
             <div className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">
               {metrics.occupiedBeds}
             </div>
-            <div className="text-[11px] text-muted-foreground">
+            <div className="text-xs text-muted-foreground">
               {ar
                 ? `+${metrics.vacationResidents} في إجازة`
                 : `+${metrics.vacationResidents} On Vacation`}
@@ -412,7 +412,7 @@ export function ManagerFlashTab({
             <div className="text-2xl font-bold text-sky-600 dark:text-sky-400">
               {metrics.vacantBeds}
             </div>
-            <div className="text-[11px] text-muted-foreground">
+            <div className="text-xs text-muted-foreground">
               {ar
                 ? `${metrics.vacantClean} غرفة جاهزة فوراً`
                 : `${metrics.vacantClean} Ready Rooms`}
@@ -431,7 +431,7 @@ export function ManagerFlashTab({
             <div className="text-2xl font-bold text-rose-600 dark:text-rose-400">
               {metrics.vacantDirty + metrics.occupiedDirty}
             </div>
-            <div className="text-[11px] text-muted-foreground">
+            <div className="text-xs text-muted-foreground">
               {ar
                 ? `${metrics.vacantDirty} شاغرة + ${metrics.occupiedDirty} مشغولة`
                 : `${metrics.vacantDirty} Vacant, ${metrics.occupiedDirty} Occ`}
@@ -451,7 +451,7 @@ export function ManagerFlashTab({
             <div className="text-2xl font-bold text-amber-600 dark:text-amber-400">
               {metrics.outOfOrder + metrics.outOfService}
             </div>
-            <div className="text-[11px] text-muted-foreground">
+            <div className="text-xs text-muted-foreground">
               {ar
                 ? `${metrics.openTickets} طلب صيانة نشط`
                 : `${metrics.openTickets} Active Tickets`}
@@ -628,7 +628,7 @@ export function ManagerFlashTab({
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
-              <TableRow className="bg-[#0F2A44] hover:bg-[#0F2A44] text-white">
+              <TableRow className="bg-sidebar hover:bg-sidebar text-white">
                 <TableHead className="text-white">
                   {ar ? "المبنى والكود" : "Building & Code"}
                 </TableHead>
@@ -837,7 +837,7 @@ export function ManagerFlashTab({
                 ________________________
               </span>
             </div>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               {ar ? "التوقيع والوقت" : "Signature & Timestamp"}
             </p>
           </div>
@@ -854,7 +854,7 @@ export function ManagerFlashTab({
                 ________________________
               </span>
             </div>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               {ar ? "التوقيع والاعتماد" : "Signature & Approval"}
             </p>
           </div>
@@ -871,7 +871,7 @@ export function ManagerFlashTab({
                 ________________________
               </span>
             </div>
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               {ar ? "الختم الرسمي و التوقيع" : "Official Seal & Sign-off"}
             </p>
           </div>

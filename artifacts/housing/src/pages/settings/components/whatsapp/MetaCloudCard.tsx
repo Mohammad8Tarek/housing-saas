@@ -130,7 +130,7 @@ export function renderMetaCloudCard(s: WhatsAppSettingsSectionState) {
                     ? "الحل النهائي والدائم لمشكلة الحظر"
                     : "The Permanent Zero-Ban Solution"}
                 </span>
-                <Badge className="bg-emerald-500 text-white text-[10px]">
+                <Badge className="bg-emerald-500 text-white text-xs">
                   Meta Verified
                 </Badge>
               </div>
@@ -176,7 +176,7 @@ export function renderMetaCloudCard(s: WhatsAppSettingsSectionState) {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs leading-relaxed">
               <div className="p-3 rounded-xl bg-background border space-y-1.5">
                 <div className="font-bold text-foreground flex items-center gap-1.5">
-                  <span className="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-700 text-[11px] flex items-center justify-center font-bold">
+                  <span className="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-700 text-xs flex items-center justify-center font-bold">
                     1
                   </span>
                   <span>
@@ -192,7 +192,7 @@ export function renderMetaCloudCard(s: WhatsAppSettingsSectionState) {
 
               <div className="p-3 rounded-xl bg-background border space-y-1.5">
                 <div className="font-bold text-foreground flex items-center gap-1.5">
-                  <span className="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-700 text-[11px] flex items-center justify-center font-bold">
+                  <span className="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-700 text-xs flex items-center justify-center font-bold">
                     2
                   </span>
                   <span>
@@ -208,7 +208,7 @@ export function renderMetaCloudCard(s: WhatsAppSettingsSectionState) {
 
               <div className="p-3 rounded-xl bg-background border space-y-1.5">
                 <div className="font-bold text-foreground flex items-center gap-1.5">
-                  <span className="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-700 text-[11px] flex items-center justify-center font-bold">
+                  <span className="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-700 text-xs flex items-center justify-center font-bold">
                     3
                   </span>
                   <span>
@@ -224,7 +224,7 @@ export function renderMetaCloudCard(s: WhatsAppSettingsSectionState) {
 
               <div className="p-3 rounded-xl bg-background border space-y-1.5">
                 <div className="font-bold text-foreground flex items-center gap-1.5">
-                  <span className="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-700 text-[11px] flex items-center justify-center font-bold">
+                  <span className="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-700 text-xs flex items-center justify-center font-bold">
                     4
                   </span>
                   <span>
@@ -263,7 +263,7 @@ export function renderMetaCloudCard(s: WhatsAppSettingsSectionState) {
               className="font-mono text-sm"
               dir="ltr"
             />
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               {ar
                 ? "الرقم التعريفي الخاص برقم واتساب المستخرج من صفحة API Setup في Meta"
                 : "Found in your Meta Developer Portal under WhatsApp > API Setup"}
@@ -288,7 +288,7 @@ export function renderMetaCloudCard(s: WhatsAppSettingsSectionState) {
               className="font-mono text-sm"
               dir="ltr"
             />
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               {ar
                 ? "معرّف حساب واتساب للأعمال (WhatsApp Business Account ID)"
                 : "Your WhatsApp Business Account ID in Meta Business Suite"}
@@ -308,7 +308,7 @@ export function renderMetaCloudCard(s: WhatsAppSettingsSectionState) {
               {hasMetaToken && (
                 <Badge
                   variant="outline"
-                  className="bg-emerald-500/10 text-emerald-600 border-emerald-500/30 text-[10px] gap-1"
+                  className="bg-emerald-500/10 text-emerald-600 border-emerald-500/30 text-xs gap-1"
                 >
                   <Check className="w-3 h-3" />
                   {ar ? "التوكن محفوظ ومفعل بنجاح" : "Token Saved"}
@@ -329,7 +329,7 @@ export function renderMetaCloudCard(s: WhatsAppSettingsSectionState) {
               className="font-mono text-sm"
               dir="ltr"
             />
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               {ar
                 ? "رمز الوصول الدائم (Permanent System User Token) برخصة whatsapp_business_messaging"
                 : "Permanent access token generated from Meta Business Suite System Users"}

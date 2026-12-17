@@ -194,7 +194,7 @@ export default function CostCentersPage() {
         }
       >
         <table className="w-full text-[13px]">
-          <thead className="bg-muted/60 text-[10.5px] uppercase tracking-wide text-muted-foreground">
+          <thead className="bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground">
             <tr>
               <th className="p-3 text-start w-32">{ar ? "الكود" : "Code"}</th>
               <th className="p-3 text-start">{ar ? "الاسم" : "Name"}</th>

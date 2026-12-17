@@ -31,7 +31,7 @@ export function renderSummaryCard(s: UserDetailPageState) {
   } = s;
   return (
     <Card className="border shadow-sm overflow-hidden bg-gradient-to-br from-card via-card to-muted/20">
-      <div className="h-2.5 bg-gradient-to-r from-[#0F2A44] via-[#C9A24D] to-[#0F2A44]" />
+      <div className="h-2.5 bg-gradient-to-r from-sidebar via-gold to-sidebar" />
       <CardContent className="p-6">
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
           <div className="flex items-center gap-4">
@@ -41,7 +41,7 @@ export function renderSummaryCard(s: UserDetailPageState) {
                   ? "bg-gradient-to-br from-purple-600 to-indigo-700"
                   : primaryRole === "admin"
                     ? "bg-gradient-to-br from-red-600 to-rose-700"
-                    : "bg-gradient-to-br from-[#0F2A44] to-[#1e4e7e]"
+                    : "bg-gradient-to-br from-sidebar to-[#1e4e7e]"
               }`}
             >
               {user.username.charAt(0).toUpperCase()}
@@ -54,7 +54,7 @@ export function renderSummaryCard(s: UserDetailPageState) {
                 {user.username === currentUser?.username && (
                   <Badge
                     variant="outline"
-                    className="border-[#C9A24D] text-[#C9A24D] text-xs font-semibold"
+                    className="border-gold text-gold text-xs font-semibold"
                   >
                     {ar ? "حسابك الحالي" : "You"}
                   </Badge>
@@ -120,7 +120,7 @@ export function renderSummaryCard(s: UserDetailPageState) {
                 <Building2 className="w-4 h-4" />
               </div>
               <div>
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   {ar ? "الفروع المصرحة" : "Properties"}
                 </p>
                 <p className="text-sm font-bold">
@@ -136,7 +136,7 @@ export function renderSummaryCard(s: UserDetailPageState) {
                 <Pen className="w-4 h-4" />
               </div>
               <div>
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   {ar ? "التوقيع الرقمي" : "Digital Signature"}
                 </p>
                 <p className="text-sm font-bold text-foreground">
@@ -158,7 +158,7 @@ export function renderSummaryCard(s: UserDetailPageState) {
                 <ShieldAlert className="w-4 h-4" />
               </div>
               <div>
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   {ar ? "محاولات فاشلة" : "Failed Logins"}
                 </p>
                 <p className="text-sm font-bold text-foreground">

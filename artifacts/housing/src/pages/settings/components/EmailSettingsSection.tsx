@@ -286,7 +286,7 @@ export function EmailSettingsSection({
             </p>
             {loadError && (
               <p
-                className="text-[11px] text-muted-foreground/70 font-mono"
+                className="text-xs text-muted-foreground/70 font-mono"
                 dir="ltr"
               >
                 {loadError}
@@ -343,7 +343,7 @@ export function EmailSettingsSection({
                   {ar
                     ? "إعدادات البريد الإلكتروني (SMTP)"
                     : "Email & SMTP Server Settings"}
-                  <Badge variant="outline" className="text-[11px] font-normal">
+                  <Badge variant="outline" className="text-xs font-normal">
                     {hasExistingPass
                       ? ar
                         ? "تم التكوين"
@@ -413,7 +413,7 @@ export function EmailSettingsSection({
                 className="font-mono text-xs"
                 dir="ltr"
               />
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 {ar
                   ? "مثال: smtp.gmail.com أو mail.sunrise-resorts.com"
                   : "e.g. smtp.gmail.com or mail.sunrise-resorts.com"}
@@ -434,7 +434,7 @@ export function EmailSettingsSection({
                   className="font-mono text-xs w-28"
                   dir="ltr"
                 />
-                <div className="flex items-center gap-1 text-[11px] text-muted-foreground">
+                <div className="flex items-center gap-1 text-xs text-muted-foreground">
                   <span
                     className="cursor-pointer underline"
                     onClick={() => setSmtpPort(587)}
@@ -501,7 +501,7 @@ export function EmailSettingsSection({
                     : "Password / App Password"}
                 </span>
                 {hasExistingPass && (
-                  <span className="text-[10px] text-emerald-600 font-normal">
+                  <span className="text-xs text-emerald-600 font-normal">
                     {ar ? "✓ مسجلة سابقاً" : "✓ Saved"}
                   </span>
                 )}
@@ -529,7 +529,7 @@ export function EmailSettingsSection({
                   )}
                 </button>
               </div>
-              <p className="text-[10px] text-muted-foreground flex items-center gap-1">
+              <p className="text-xs text-muted-foreground flex items-center gap-1">
                 <Info className="w-3 h-3 text-amber-500 shrink-0" />
                 {ar
                   ? "لحسابات Gmail يلزم استخدام App Password من إعدادات أمان Google"
@@ -552,7 +552,7 @@ export function EmailSettingsSection({
                 className="text-xs"
                 dir="ltr"
               />
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 {ar
                   ? "الاسم الذي يظهر للساكن عند استلام الإيميل"
                   : "The display name and sender email shown in recipient inbox"}
@@ -680,7 +680,7 @@ export function EmailSettingsSection({
                       ? "فشل الاتصال بسيرفر البريد"
                       : "SMTP Connection Failed"}
                 </p>
-                <p className="text-[11px] opacity-90">
+                <p className="text-xs opacity-90">
                   {testResult.success ? testResult.message : testResult.error}
                 </p>
               </div>

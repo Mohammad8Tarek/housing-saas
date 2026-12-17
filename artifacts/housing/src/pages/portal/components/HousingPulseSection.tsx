@@ -389,13 +389,13 @@ export function HousingPulseSection() {
                 {activeConfig.enabled ? (
                   <Badge
                     variant="outline"
-                    className="bg-emerald-500/10 text-emerald-600 border-emerald-500/30 text-[10px]"
+                    className="bg-emerald-500/10 text-emerald-600 border-emerald-500/30 text-xs"
                   >
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1 animate-pulse" />
                     {ar ? "الاستطلاع نشط" : "Pulse Active"}
                   </Badge>
                 ) : (
-                  <Badge variant="secondary" className="text-[10px]">
+                  <Badge variant="secondary" className="text-xs">
                     {ar ? "متوقف مؤقتاً" : "Disabled"}
                   </Badge>
                 )}
@@ -478,7 +478,7 @@ export function HousingPulseSection() {
           <span className="text-muted-foreground">
             {ar ? "طريقة الإجابة:" : "Rating Mode:"}
           </span>
-          <Badge variant="outline" className="text-[11px] font-semibold">
+          <Badge variant="outline" className="text-xs font-semibold">
             {activeConfig.ratingType === "stars"
               ? ar
                 ? "نجوم (1 إلى 5)"
@@ -512,7 +512,7 @@ export function HousingPulseSection() {
           <span className="text-muted-foreground">
             {ar ? "آخر إرسال فوري:" : "Last Pushed:"}
           </span>
-          <span className="font-mono text-[11px]">
+          <span className="font-mono text-xs">
             {activeConfig.lastPushedAt
               ? formatDate(activeConfig.lastPushedAt)
               : ar
@@ -529,7 +529,7 @@ export function HousingPulseSection() {
           <CardContent className="pt-4 pb-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-[11px] font-medium text-muted-foreground">
+                <p className="text-xs font-medium text-muted-foreground">
                   {ar ? "إجمالي التقييمات المستلمة" : "Total Ratings Collected"}
                 </p>
                 <h3 className="text-2xl font-bold mt-1 tracking-tight text-foreground">
@@ -540,7 +540,7 @@ export function HousingPulseSection() {
                 <Users className="w-5 h-5" />
               </div>
             </div>
-            <div className="mt-3 flex items-center gap-2 text-[10px] text-muted-foreground">
+            <div className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
               <span className="flex items-center gap-1 font-semibold text-emerald-600">
                 <Smile className="w-3.5 h-3.5" /> {stats.satisfiedCount}
               </span>
@@ -561,7 +561,7 @@ export function HousingPulseSection() {
           <CardContent className="pt-4 pb-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-[11px] font-medium text-muted-foreground">
+                <p className="text-xs font-medium text-muted-foreground">
                   {ar ? "مؤشر الرضا العام" : "Satisfaction Rate"}
                 </p>
                 <h3 className="text-2xl font-bold mt-1 tracking-tight text-emerald-600">
@@ -586,7 +586,7 @@ export function HousingPulseSection() {
           <CardContent className="pt-4 pb-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-[11px] font-medium text-muted-foreground">
+                <p className="text-xs font-medium text-muted-foreground">
                   {ar ? "متوسط التقييم العام" : "Average Score"}
                 </p>
                 <div className="flex items-center gap-1.5 mt-1">
@@ -622,7 +622,7 @@ export function HousingPulseSection() {
           <CardContent className="pt-4 pb-4">
             <div className="flex items-center justify-between">
               <div>
-                <p className="text-[11px] font-medium text-muted-foreground">
+                <p className="text-xs font-medium text-muted-foreground">
                   {ar ? "الملاحظات والمقترحات" : "Written Feedback"}
                 </p>
                 <h3 className="text-2xl font-bold mt-1 tracking-tight text-foreground">
@@ -633,7 +633,7 @@ export function HousingPulseSection() {
                 <MessageSquare className="w-5 h-5" />
               </div>
             </div>
-            <div className="mt-3 flex items-center gap-1.5 text-[10px] text-muted-foreground">
+            <div className="mt-3 flex items-center gap-1.5 text-xs text-muted-foreground">
               <Lock className="w-3 h-3 text-muted-foreground/60" />
               <span>
                 {ar
@@ -655,7 +655,7 @@ export function HousingPulseSection() {
                   ? "توزيع استجابات المقيمين"
                   : "Resident Response Distribution"}
               </span>
-              <span className="text-[11px] font-normal text-muted-foreground">
+              <span className="text-xs font-normal text-muted-foreground">
                 {ar
                   ? `إجمالي الاستجابات: ${stats.totalRatings}`
                   : `Total Responses: ${stats.totalRatings}`}
@@ -698,7 +698,7 @@ export function HousingPulseSection() {
                 <div className="text-base font-extrabold text-foreground mt-0.5">
                   {stats.satisfiedPct}%
                 </div>
-                <div className="text-[10px] text-muted-foreground">
+                <div className="text-xs text-muted-foreground">
                   ({stats.satisfiedCount} {ar ? "صوت" : "ratings"})
                 </div>
               </div>
@@ -711,7 +711,7 @@ export function HousingPulseSection() {
                 <div className="text-base font-extrabold text-foreground mt-0.5">
                   {stats.neutralPct}%
                 </div>
-                <div className="text-[10px] text-muted-foreground">
+                <div className="text-xs text-muted-foreground">
                   ({stats.neutralCount} {ar ? "صوت" : "ratings"})
                 </div>
               </div>
@@ -724,7 +724,7 @@ export function HousingPulseSection() {
                 <div className="text-base font-extrabold text-foreground mt-0.5">
                   {stats.dissatisfiedPct}%
                 </div>
-                <div className="text-[10px] text-muted-foreground">
+                <div className="text-xs text-muted-foreground">
                   ({stats.dissatisfiedCount} {ar ? "صوت" : "ratings"})
                 </div>
               </div>
@@ -805,11 +805,11 @@ export function HousingPulseSection() {
                 ? "سجل استجابات وملاحظات المقيمين"
                 : "Resident Feedback & Ratings Log"}
             </h4>
-            <Badge variant="secondary" className="text-[10px]">
+            <Badge variant="secondary" className="text-xs">
               {pagination.total} {ar ? "استجابة" : "records"}
             </Badge>
           </div>
-          <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <Lock className="w-3 h-3 text-emerald-600" />
             <span>
               {ar
@@ -868,7 +868,7 @@ export function HousingPulseSection() {
                       <TableCell>
                         <Badge
                           variant="outline"
-                          className="font-mono text-[10px] bg-muted/40 flex items-center gap-1 w-fit"
+                          className="font-mono text-xs bg-muted/40 flex items-center gap-1 w-fit"
                         >
                           <Lock className="w-2.5 h-2.5 text-muted-foreground" />
                           <span>
@@ -879,17 +879,17 @@ export function HousingPulseSection() {
                       </TableCell>
                       <TableCell>
                         {r.rating === "satisfied" ? (
-                          <Badge className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 gap-1 text-[11px]">
+                          <Badge className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 gap-1 text-xs">
                             <Smile className="w-3.5 h-3.5 text-emerald-600" />
                             <span>{ar ? "راضي" : "Satisfied"}</span>
                           </Badge>
                         ) : r.rating === "neutral" ? (
-                          <Badge className="bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30 gap-1 text-[11px]">
+                          <Badge className="bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30 gap-1 text-xs">
                             <Meh className="w-3.5 h-3.5 text-amber-600" />
                             <span>{ar ? "متوسط" : "Neutral"}</span>
                           </Badge>
                         ) : (
-                          <Badge className="bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/30 gap-1 text-[11px]">
+                          <Badge className="bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/30 gap-1 text-xs">
                             <Frown className="w-3.5 h-3.5 text-rose-600" />
                             <span>{ar ? "غير راضي" : "Dissatisfied"}</span>
                           </Badge>
@@ -906,12 +906,12 @@ export function HousingPulseSection() {
                             {r.comment}
                           </p>
                         ) : (
-                          <span className="text-[11px] text-muted-foreground italic">
+                          <span className="text-xs text-muted-foreground italic">
                             {ar ? "بدون ملاحظة مكتوبة" : "No comment"}
                           </span>
                         )}
                       </TableCell>
-                      <TableCell className="text-right text-[11px] text-muted-foreground font-mono">
+                      <TableCell className="text-right text-xs text-muted-foreground font-mono">
                         {formatDate(r.createdAt)}
                       </TableCell>
                     </TableRow>
@@ -966,7 +966,7 @@ export function HousingPulseSection() {
                 <Label className="text-xs font-bold">
                   {ar ? "تفعيل الاستطلاع التلقائي" : "Enable Automated Pulse"}
                 </Label>
-                <p className="text-[10px] text-muted-foreground mt-0.5">
+                <p className="text-xs text-muted-foreground mt-0.5">
                   {ar
                     ? "عرض الاستطلاع دورياً للسكان المقيمين عند فتح البوابة"
                     : "Display pulse periodically to residents when logging into the portal"}
@@ -1001,7 +1001,7 @@ export function HousingPulseSection() {
                     <Smile className="w-4 h-4 text-emerald-600" />
                     <span>{ar ? "وجوه تعبيرية" : "Smiley Faces"}</span>
                   </div>
-                  <p className="text-[10px] text-muted-foreground mt-1">
+                  <p className="text-xs text-muted-foreground mt-1">
                     {ar
                       ? "راضي / متوسط / غير راضي"
                       : "Satisfied / Neutral / Dissatisfied"}
@@ -1023,7 +1023,7 @@ export function HousingPulseSection() {
                     <Star className="w-4 h-4 text-amber-500 fill-amber-500" />
                     <span>{ar ? "نجوم (1 إلى 5)" : "5-Star Scale"}</span>
                   </div>
-                  <p className="text-[10px] text-muted-foreground mt-1">
+                  <p className="text-xs text-muted-foreground mt-1">
                     {ar ? "تقييم رقمي تدريجي" : "1 to 5 numeric stars"}
                   </p>
                 </button>
@@ -1037,7 +1037,7 @@ export function HousingPulseSection() {
                   <Label className="text-xs font-semibold">
                     {ar ? "السماح بالتعليقات" : "Allow Comments"}
                   </Label>
-                  <p className="text-[9px] text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     {ar ? "مربع للملاحظات والمقترحات" : "Feedback textbox"}
                   </p>
                 </div>
@@ -1054,7 +1054,7 @@ export function HousingPulseSection() {
                   <Label className="text-xs font-semibold">
                     {ar ? "التعليق إلزامي" : "Comment Required"}
                   </Label>
-                  <p className="text-[9px] text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     {ar
                       ? "إلزام الساكن بكتابة سبب"
                       : "Require written explanation"}
@@ -1090,7 +1090,7 @@ export function HousingPulseSection() {
                 }
                 className="h-8 text-xs font-mono"
               />
-              <p className="text-[10px] text-muted-foreground">
+              <p className="text-xs text-muted-foreground">
                 {ar
                   ? "المدة الفاصلة بين استطلاعات الساكن نفسه (الافتراضي 7 أيام)"
                   : "Days before an resident can rate again (default 7 days)"}
@@ -1104,7 +1104,7 @@ export function HousingPulseSection() {
               </Label>
               <div className="grid grid-cols-2 gap-2">
                 <div className="space-y-1">
-                  <Label className="text-[11px] text-muted-foreground">
+                  <Label className="text-xs text-muted-foreground">
                     {ar ? "العنوان (عربي)" : "Title (AR)"}
                   </Label>
                   <Input
@@ -1116,7 +1116,7 @@ export function HousingPulseSection() {
                   />
                 </div>
                 <div className="space-y-1">
-                  <Label className="text-[11px] text-muted-foreground">
+                  <Label className="text-xs text-muted-foreground">
                     {ar ? "العنوان (إنجليزي)" : "Title (EN)"}
                   </Label>
                   <Input
@@ -1130,7 +1130,7 @@ export function HousingPulseSection() {
               </div>
 
               <div className="space-y-1">
-                <Label className="text-[11px] text-muted-foreground">
+                <Label className="text-xs text-muted-foreground">
                   {ar ? "السؤال المعروض (عربي)" : "Prompt Question (AR)"}
                 </Label>
                 <Input
@@ -1143,7 +1143,7 @@ export function HousingPulseSection() {
               </div>
 
               <div className="space-y-1">
-                <Label className="text-[11px] text-muted-foreground">
+                <Label className="text-xs text-muted-foreground">
                   {ar ? "السؤال المعروض (إنجليزي)" : "Prompt Question (EN)"}
                 </Label>
                 <Input
@@ -1207,7 +1207,7 @@ export function HousingPulseSection() {
                 {ar ? "ماذا يحدث عند التأكيد؟" : "What happens next?"}
               </span>
             </div>
-            <ul className="list-disc list-inside text-[11px] text-muted-foreground space-y-1">
+            <ul className="list-disc list-inside text-xs text-muted-foreground space-y-1">
               <li>
                 {ar
                   ? "يظهر كارت الاستبيان على الفور في واجهة البوابة لكل ساكن مقيم."

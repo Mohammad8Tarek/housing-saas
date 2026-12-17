@@ -290,7 +290,7 @@ export function RoomMovesTab({
     const c = (code || "").toUpperCase();
     if (c === "MAINTENANCE") {
       return (
-        <Badge className="bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30 text-[11px] gap-1 font-medium">
+        <Badge className="bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30 text-xs gap-1 font-medium">
           <Wrench className="w-3 h-3" />
           <span>{ar ? "صيانة وعطل" : "Maintenance"}</span>
         </Badge>
@@ -298,7 +298,7 @@ export function RoomMovesTab({
     }
     if (c === "UPGRADE") {
       return (
-        <Badge className="bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30 text-[11px] gap-1 font-medium">
+        <Badge className="bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30 text-xs gap-1 font-medium">
           <TrendingUp className="w-3 h-3" />
           <span>{ar ? "ترقية فئة" : "Upgrade"}</span>
         </Badge>
@@ -306,7 +306,7 @@ export function RoomMovesTab({
     }
     if (c === "SHIFT_CHANGE") {
       return (
-        <Badge className="bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/30 text-[11px] gap-1 font-medium">
+        <Badge className="bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/30 text-xs gap-1 font-medium">
           <Clock className="w-3 h-3" />
           <span>{ar ? "تغيير وردية" : "Shift Change"}</span>
         </Badge>
@@ -314,13 +314,13 @@ export function RoomMovesTab({
     }
     if (c === "REQUEST") {
       return (
-        <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 text-[11px] gap-1 font-medium">
+        <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 text-xs gap-1 font-medium">
           <span>{ar ? "طلب شخصي" : "Personal Request"}</span>
         </Badge>
       );
     }
     return (
-      <Badge variant="outline" className="text-[11px] font-medium bg-muted/30">
+      <Badge variant="outline" className="text-xs font-medium bg-muted/30">
         {ar ? "نقل إداري" : "Administrative"}
       </Badge>
     );
@@ -678,7 +678,7 @@ export function RoomMovesTab({
                             {m.newBedNumber && (
                               <Badge
                                 variant="outline"
-                                className="px-1.5 py-0 text-[10px] bg-primary/5 text-primary border-primary/30"
+                                className="px-1.5 py-0 text-xs bg-primary/5 text-primary border-primary/30"
                               >
                                 {ar
                                   ? `سرير ${m.newBedNumber}`
@@ -686,7 +686,7 @@ export function RoomMovesTab({
                               </Badge>
                             )}
                           </div>
-                          <div className="text-[11px] text-muted-foreground truncate">
+                          <div className="text-xs text-muted-foreground truncate">
                             {m.newBuildingName || m.propertyName || "-"}
                             {m.newRoomType && ` • ${m.newRoomType}`}
                           </div>
@@ -699,9 +699,9 @@ export function RoomMovesTab({
                           <div className="font-bold text-foreground truncate">
                             {moveName(m)}
                           </div>
-                          <div className="text-[11px] text-muted-foreground flex items-center gap-1.5 truncate">
+                          <div className="text-xs text-muted-foreground flex items-center gap-1.5 truncate">
                             {m.employeeId && (
-                              <span className="font-mono text-[10px] px-1 py-0.2 rounded bg-muted">
+                              <span className="font-mono text-xs px-1 py-0.2 rounded bg-muted">
                                 {m.employeeId}
                               </span>
                             )}
@@ -722,7 +722,7 @@ export function RoomMovesTab({
                             {m.oldBedNumber && (
                               <Badge
                                 variant="outline"
-                                className="px-1 py-0 text-[9px] bg-muted text-muted-foreground"
+                                className="px-1 py-0 text-xs bg-muted text-muted-foreground"
                               >
                                 {ar
                                   ? `سرير ${m.oldBedNumber}`
@@ -730,7 +730,7 @@ export function RoomMovesTab({
                               </Badge>
                             )}
                           </div>
-                          <div className="text-[10px] text-muted-foreground truncate">
+                          <div className="text-xs text-muted-foreground truncate">
                             {m.oldBuildingName || "-"}
                             {m.oldRoomType && ` • ${m.oldRoomType}`}
                           </div>
@@ -744,7 +744,7 @@ export function RoomMovesTab({
                             {getReasonBadge(m.reasonCode, m.moveReason)}
                           </div>
                           {m.moveReason && (
-                            <p className="text-[11px] text-muted-foreground leading-snug truncate max-w-xs">
+                            <p className="text-xs text-muted-foreground leading-snug truncate max-w-xs">
                               {m.moveReason}
                             </p>
                           )}
@@ -776,7 +776,7 @@ export function RoomMovesTab({
         )}
 
         {/* Footer info matching reference image */}
-        <div className="p-3 border-t bg-muted/10 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-muted-foreground">
+        <div className="p-3 border-t bg-muted/10 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-muted-foreground">
           <div className="flex items-center gap-2">
             <span className="font-mono">
               Filter: {fromDate || "All"} to {toDate || "All"}

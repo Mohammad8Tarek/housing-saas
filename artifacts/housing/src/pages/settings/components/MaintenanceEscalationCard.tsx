@@ -124,7 +124,7 @@ export function MaintenanceEscalationCard({
             onChange={(e) => setHours(Number(e.target.value))}
             className="w-32"
           />
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             {ar
               ? "مثال: 12 ساعة — بعد التأخير تصبح «عالية»، وبعد 12 ساعة إضافية تصبح «عاجلة»."
               : "e.g. 12h — once overdue it becomes High; after another 12h it becomes Urgent."}

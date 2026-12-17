@@ -38,7 +38,7 @@ export function RoomFiltersBar({
     <div className="grid grid-cols-1 md:grid-cols-3 gap-3 p-3 bg-muted/30 rounded-lg border border-dashed">
       {/* فلتر المبنى */}
       <div className="space-y-1">
-        <label className="text-[10px] font-bold uppercase text-muted-foreground">
+        <label className="text-xs font-bold uppercase text-muted-foreground">
           {ar ? "المبنى" : "Building"}
         </label>
         <Select value={searchBuilding} onValueChange={onBuildingChange}>
@@ -60,7 +60,7 @@ export function RoomFiltersBar({
 
       {/* فلتر الدور */}
       <div className="space-y-1">
-        <label className="text-[10px] font-bold uppercase text-muted-foreground">
+        <label className="text-xs font-bold uppercase text-muted-foreground">
           {ar ? "الدور" : "Floor"}
         </label>
         <Select value={searchFloor} onValueChange={onFloorChange}>
@@ -90,7 +90,7 @@ export function RoomFiltersBar({
 
       {/* بحث برقم الغرفة */}
       <div className="space-y-1">
-        <label className="text-[10px] font-bold uppercase text-muted-foreground">
+        <label className="text-xs font-bold uppercase text-muted-foreground">
           {ar ? "رقم الغرفة" : "Room #"}
         </label>
         <div className="relative">

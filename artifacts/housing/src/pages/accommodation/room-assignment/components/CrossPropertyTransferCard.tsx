@@ -34,7 +34,7 @@ export function CrossPropertyTransferCard({
             </span>
             <Badge
               variant="outline"
-              className="text-[11px] font-semibold border-amber-500/60 bg-amber-100/60 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200"
+              className="text-xs font-semibold border-amber-500/60 bg-amber-100/60 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200"
             >
               {selectedProfile.propertyName ||
                 (ar ? "فندق خارجي" : "Foreign Hotel")}{" "}
@@ -101,11 +101,11 @@ export function CrossPropertyTransferCard({
             </div>
             <Badge
               variant="outline"
-              className="mt-1 text-[10px] font-medium bg-muted/60 text-muted-foreground"
+              className="mt-1 text-xs font-medium bg-muted/60 text-muted-foreground"
             >
               {ar ? "أرشفة لمنع تكرار الساكن" : "Archive to avoid duplicate"}
             </Badge>
-            <p className="text-[11px] text-muted-foreground mt-1.5 leading-relaxed">
+            <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">
               {ar
                 ? "نقل الساكن نهائياً وأرشفة ملفه القديم لعدم ظهوره مرتين، مع بقاء كل سجلات وغرف الإقامة القديمة واللوج 100%."
                 : "Permanently move resident, archiving old profile while fully preserving past room stay logs."}
@@ -136,13 +136,13 @@ export function CrossPropertyTransferCard({
             </div>
             <Badge
               variant="outline"
-              className="mt-1 text-[10px] font-medium bg-muted/60 text-muted-foreground"
+              className="mt-1 text-xs font-medium bg-muted/60 text-muted-foreground"
             >
               {ar
                 ? "انتداب / استمرار في الفندقين"
                 : "Secondment / Dual Property"}
             </Badge>
-            <p className="text-[11px] text-muted-foreground mt-1.5 leading-relaxed">
+            <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">
               {ar
                 ? "تسكين الساكن هنا مع إبقاء ملفه موجوداً ونشطاً في الفندق القديم أيضاً (مناسب للانتداب أو العمل المشترك بالفرعين)."
                 : "Assign resident here while keeping profile active in the source property (for Task Force / dual work)."}
