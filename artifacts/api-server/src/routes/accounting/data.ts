@@ -474,9 +474,11 @@ router.get(
       const propertyId = requireProperty(req, res);
       if (!propertyId) return;
 
-      const today = new Date().toISOString().slice(0, 10);
-      const from = req.query.from ? String(req.query.from) : "1970-01-01";
-      const to = req.query.to ? String(req.query.to) : today;
+      // No range means the whole book, not "up to today". A payroll run for
+      // next month is a real entry dated in the future, and an export that
+      // quietly leaves it out does not tie to the trial balance.
+      const from = req.query.from ? String(req.query.from) : "";
+      const to = req.query.to ? String(req.query.to) : "";
       const period = req.query.period ? String(req.query.period) : "";
 
       const rows = await withTenant(propertyId, async (tenantDb) => {
@@ -503,14 +505,12 @@ router.get(
           )
           .orderBy(glEntriesTable.entryDate, glEntriesTable.entryNo);
 
-        const range = and(
-          gte(glEntriesTable.entryDate, from),
-          lte(glEntriesTable.entryDate, to),
-        );
+        const conditions = [];
+        if (from) conditions.push(gte(glEntriesTable.entryDate, from));
+        if (to) conditions.push(lte(glEntriesTable.entryDate, to));
+        if (period) conditions.push(eq(glEntriesTable.period, period));
 
-        return period
-          ? base.where(and(range, eq(glEntriesTable.period, period)))
-          : base.where(range);
+        return conditions.length ? base.where(and(...conditions)) : base;
       });
 
       const body = toCsv(
@@ -533,7 +533,7 @@ router.get(
 
       res
         .type("text/csv; charset=utf-8")
-        .attachment(`journal-${from}-to-${to}.csv`)
+        .attachment(`journal-${from || "start"}-to-${to || "latest"}.csv`)
         .send(body);
     } catch (err) {
       next(err);
