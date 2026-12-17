@@ -26,6 +26,7 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { toast } from "sonner";
+import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -78,10 +79,25 @@ const emptyLine: LineDraft = {
   description: "",
 };
 
+/**
+ * Where an entry came from, when the app has a page for that record. A source
+ * without a page of its own stays plain text: a link that lands on a list and
+ * leaves the person hunting is worse than no link.
+ */
+function sourceHref(entry: { sourceType: string; sourceId?: number | null }) {
+  const id = Number(entry.sourceId);
+  if (!Number.isFinite(id) || id <= 0) return null;
+  // A front-office entry carries the folio LINE id, not the folio id, so there
+  // is no page to open for it yet: a link would land on the wrong folio.
+  if (entry.sourceType === "restaurant") return `/restaurant/check/${id}`;
+  return null;
+}
+
 export default function AccountingEntriesPage() {
   const { language } = useLanguage();
   const ar = language === "ar";
   const propertyId = useActivePropertyId();
+  const [, navigate] = useLocation();
   const queryClient = useQueryClient();
   const { can } = usePermission();
 
@@ -513,10 +529,23 @@ export default function AccountingEntriesPage() {
                       : entry.descriptionEn || entry.descriptionAr}
                   </td>
                   <td className="p-3 text-sm">
-                    {ar
-                      ? (SOURCE_TYPES[entry.sourceType]?.ar ?? entry.sourceType)
-                      : (SOURCE_TYPES[entry.sourceType]?.en ??
-                        entry.sourceType)}
+                    {sourceHref(entry) ? (
+                      <button
+                        type="button"
+                        className="underline decoration-dotted underline-offset-4 hover:text-primary"
+                        onClick={() => navigate(sourceHref(entry)!)}
+                      >
+                        {ar
+                          ? (SOURCE_TYPES[entry.sourceType]?.ar ??
+                            entry.sourceType)
+                          : (SOURCE_TYPES[entry.sourceType]?.en ??
+                            entry.sourceType)}
+                      </button>
+                    ) : ar ? (
+                      (SOURCE_TYPES[entry.sourceType]?.ar ?? entry.sourceType)
+                    ) : (
+                      (SOURCE_TYPES[entry.sourceType]?.en ?? entry.sourceType)
+                    )}
                   </td>
                   <td className="p-3 tabular-nums">
                     {money(entry.totalDebit)}
