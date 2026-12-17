@@ -1338,6 +1338,10 @@ main()
     console.error(err);
     process.exitCode = 1;
   })
-  .finally(() => {
-    void pool.end();
+  .finally(async () => {
+    await pool.end().catch(() => {});
+    // Provisioning a property loads app modules that keep Redis and queue
+    // connections open, so the script would sit there after "done" until
+    // someone pressed Ctrl+C. Everything it wrote is committed by now.
+    process.exit(process.exitCode ?? 0);
   });

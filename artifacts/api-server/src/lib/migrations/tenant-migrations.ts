@@ -2531,4 +2531,21 @@ We wish you a safe trip and a pleasant stay! ✨';`,
       );
       CREATE UNIQUE INDEX IF NOT EXISTS uq_gl_periods_period ON gl_periods (period);`,
   },
+  {
+    // provisionTenantSchema copies these tables from public and then dropped
+    // property_id, but their Drizzle definitions select it, so a newly
+    // provisioned property failed with "column property_id does not exist"
+    // (GET /portal-contacts returned 500, and the portal feed with it). The
+    // column is put back here for every tenant, old and new.
+    name: "tenant.portal_tables.property_id",
+    q: `
+      ALTER TABLE IF EXISTS hosting_requests ADD COLUMN IF NOT EXISTS property_id INTEGER;
+      ALTER TABLE IF EXISTS portal_contacts ADD COLUMN IF NOT EXISTS property_id INTEGER;
+      ALTER TABLE IF EXISTS portal_conversations ADD COLUMN IF NOT EXISTS property_id INTEGER;
+      ALTER TABLE IF EXISTS portal_food_menu ADD COLUMN IF NOT EXISTS property_id INTEGER;
+      ALTER TABLE IF EXISTS portal_meal_orders ADD COLUMN IF NOT EXISTS property_id INTEGER;
+      ALTER TABLE IF EXISTS portal_notifications ADD COLUMN IF NOT EXISTS property_id INTEGER;
+      ALTER TABLE IF EXISTS portal_transport_bookings ADD COLUMN IF NOT EXISTS property_id INTEGER;
+      ALTER TABLE IF EXISTS portal_transport_schedules ADD COLUMN IF NOT EXISTS property_id INTEGER;`,
+  },
 ];
