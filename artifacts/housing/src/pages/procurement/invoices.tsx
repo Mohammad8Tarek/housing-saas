@@ -12,6 +12,7 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
+import { useLocation } from "wouter";
 import { Download, RefreshCw, Search } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -55,6 +56,7 @@ export default function SupplierInvoicesPage() {
   const propertyId = useActivePropertyId();
   const { can } = usePermission();
   const queryClient = useQueryClient();
+  const [, navigate] = useLocation();
 
   const [status, setStatus] = useState("all");
   const [search, setSearch] = useState("");
@@ -270,7 +272,13 @@ export default function SupplierInvoicesPage() {
                 className="border-t border-border/70 hover:bg-muted/40"
               >
                 <td className="p-3 font-mono text-xs truncate">
-                  {row.invoiceNumber}
+                  <button
+                    type="button"
+                    className="underline decoration-dotted underline-offset-4 hover:text-primary"
+                    onClick={() => navigate(`/procurement/invoices/${row.id}`)}
+                  >
+                    {row.invoiceNumber}
+                  </button>
                 </td>
                 <td className="p-3 truncate">{row.supplierName}</td>
                 <td className="p-3 font-mono text-xs">

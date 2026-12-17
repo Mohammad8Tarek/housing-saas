@@ -93,6 +93,9 @@ function sourceHref(entry: {
   const id = Number(entry.sourceId);
   if (!Number.isFinite(id) || id <= 0) return null;
   if (entry.sourceType === "restaurant") return `/restaurant/check/${id}`;
+  // A supplier invoice and a payment against it both post with the invoice as
+  // their source, so one page shows the bill, its payments and its entries.
+  if (entry.sourceType === "procurement") return `/procurement/invoices/${id}`;
   // A front-office entry's source id is the folio LINE. The folio number leads
   // the description ("حساب نزيل 7 #41: ..."), and the billing screen opens a
   // folio from ?folio=.
