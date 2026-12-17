@@ -33,6 +33,7 @@ import { usePermission } from "@/hooks/use-permission";
 import { toast } from "sonner";
 import {
   CreditCard,
+  Download,
   Plus,
   Receipt,
   RefreshCw,
@@ -413,6 +414,32 @@ export default function Billing() {
               />
               {ar ? "تحديث" : "Refresh"}
             </Button>
+            {can("front_office", "export") && (
+              <Button
+                variant="outline"
+                size="sm"
+                className="gap-2"
+                onClick={async () => {
+                  const res = await api(
+                    `/api/front-office/folios/export.csv?status=${statusFilter}`,
+                  );
+                  if (!res.ok) {
+                    toast.error(ar ? "فشل التنزيل" : "Download failed");
+                    return;
+                  }
+                  const blob = await res.blob();
+                  const url = URL.createObjectURL(blob);
+                  const link = document.createElement("a");
+                  link.href = url;
+                  link.download = `folios-${statusFilter}-${todayIso()}.csv`;
+                  link.click();
+                  URL.revokeObjectURL(url);
+                }}
+              >
+                <Download className="w-4 h-4" />
+                {ar ? "تصدير الحسابات" : "Export folios"}
+              </Button>
+            )}
             <PermissionGate anyPermission={[["front_office", "edit"]]}>
               <Button
                 size="sm"

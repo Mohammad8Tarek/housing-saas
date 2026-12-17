@@ -18,7 +18,77 @@ import { withTenant } from "@workspace/db";
 import { requireAnyPermission } from "../middlewares/permissions.js";
 import { assertPropertyAccess, getTenantId, su } from "../lib/request-utils.js";
 import { logActivity } from "../lib/activity-logger.js";
+import { toCsv, type CsvColumn } from "../lib/csv.js";
 import { logger } from "../lib/logger.js";
+import { postToLedger } from "../lib/ledger.js";
+import { folioPostingEntry, folioVoidEntry } from "../lib/ledger-postings.js";
+
+/**
+ * A folio line and its journal entry are two records of one event, so the line
+ * is written first and the books are told second. A refusal from the ledger - a
+ * closed month, a missing account - must never undo the guest's bill: the front
+ * desk cannot stop taking money because an accountant closed November. The
+ * refusal travels back with the response instead, and the same line never posts
+ * twice, because the entry remembers which posting it came from.
+ */
+type FolioLineRow = {
+  id: number;
+  folioId: number;
+  businessDate: string;
+  kind: string;
+  source: string | null;
+  amount: string | number;
+  method: string | null;
+  description: string | null;
+};
+
+type LedgerOutcome = { posted: boolean; reason?: string; entryNo?: string };
+
+/** The same call, fed straight from an INSERT ... RETURNING row. */
+async function postInsertedLine(
+  tenantDb: any,
+  folio: Row,
+  inserted: any,
+): Promise<void> {
+  const line = (inserted?.rows ?? [])[0] as Row | undefined;
+  if (!line) return;
+  await postFolioLine(tenantDb, {
+    id: Number(line.id),
+    folioId: Number(folio.id),
+    businessDate: String(line.business_date),
+    kind: String(line.kind),
+    source: line.source ? String(line.source) : null,
+    amount: String(line.amount),
+    method: line.method ? String(line.method) : null,
+    description: line.description ? String(line.description) : null,
+  });
+}
+
+async function postFolioLine(
+  tenantDb: any,
+  line: FolioLineRow,
+  voided = false,
+): Promise<LedgerOutcome | null> {
+  const entry = voided ? folioVoidEntry(line) : folioPostingEntry(line);
+  if (!entry) return null;
+  try {
+    const seen = await tenantDb.execute(
+      sql`SELECT 1 FROM gl_entries
+           WHERE source_type = ${entry.sourceType}
+             AND source_id = ${entry.sourceId ?? null}
+             AND description_ar = ${entry.descriptionAr}
+           LIMIT 1`,
+    );
+    if ((seen.rows ?? []).length > 0) return null;
+    const result = await postToLedger(tenantDb, entry);
+    return result.posted
+      ? { posted: true, entryNo: result.entryNo }
+      : { posted: false, reason: result.reason };
+  } catch (err) {
+    logger.warn({ err }, "folio posting did not reach the ledger");
+    return { posted: false, reason: "the ledger could not be reached" };
+  }
+}
 import {
   addDays,
   computeStayRate,
@@ -240,25 +310,29 @@ async function postNightsUpTo(
   for (const line of rate.lines) {
     if (line.date > businessDate) continue;
     if (posted.has(`${line.date}|ROOM`)) continue;
-    await tenantDb.execute(
+    const roomRow = await tenantDb.execute(
       sql`INSERT INTO folio_postings
             (folio_id, business_date, kind, code, description, quantity,
              unit_amount, amount, source, created_by)
           VALUES (${folio.id}, ${line.date}, 'charge', 'ROOM',
                   ${`Nightly rate ${line.date}${line.seasonName ? ` (${line.seasonName})` : ""}`},
-                  1, ${line.amount}, ${line.amount}, 'rate', ${actor})`,
+                  1, ${line.amount}, ${line.amount}, 'rate', ${actor})
+          RETURNING id, business_date, kind, source, amount, method, description`,
     );
+    await postInsertedLine(tenantDb, folio, roomRow);
     postedNow += 1;
 
     const tax = round2((line.amount * toAmount(loaded.plan.taxPercent)) / 100);
     if (tax > 0 && !posted.has(`${line.date}|TAX`)) {
-      await tenantDb.execute(
+      const taxRow = await tenantDb.execute(
         sql`INSERT INTO folio_postings
               (folio_id, business_date, kind, code, description, quantity,
                unit_amount, amount, source, created_by)
             VALUES (${folio.id}, ${line.date}, 'charge', 'TAX',
-                    ${`Tax ${line.date}`}, 1, ${tax}, ${tax}, 'tax', ${actor})`,
+                    ${`Tax ${line.date}`}, 1, ${tax}, ${tax}, 'tax', ${actor})
+            RETURNING id, business_date, kind, source, amount, method, description`,
       );
+      await postInsertedLine(tenantDb, folio, taxRow);
       postedNow += 1;
     }
   }
@@ -632,6 +706,144 @@ router.get(
   },
 );
 
+// ─── Folio export ─────────────────────────────────────────────────────────
+
+const FOLIO_STATUS_AR: Record<string, string> = {
+  open: "مفتوح",
+  closed: "مغلق",
+};
+
+const FOLIO_COLUMNS: CsvColumn<{
+  id: string;
+  guestName: string;
+  room: string;
+  roomType: string;
+  checkIn: string;
+  checkOut: string;
+  status: string;
+  currency: string;
+  charges: string;
+  payments: string;
+  balance: string;
+}>[] = [
+  { key: "id", headerAr: "رقم الحساب", headerEn: "Folio", value: (r) => r.id },
+  {
+    key: "guestName",
+    headerAr: "النزيل",
+    headerEn: "Guest",
+    value: (r) => r.guestName,
+  },
+  { key: "room", headerAr: "الغرفة", headerEn: "Room", value: (r) => r.room },
+  {
+    key: "roomType",
+    headerAr: "نوع الغرفة",
+    headerEn: "Room type",
+    value: (r) => r.roomType,
+  },
+  {
+    key: "checkIn",
+    headerAr: "تاريخ الوصول",
+    headerEn: "Arrival",
+    value: (r) => r.checkIn,
+  },
+  {
+    key: "checkOut",
+    headerAr: "تاريخ المغادرة",
+    headerEn: "Departure",
+    value: (r) => r.checkOut,
+  },
+  {
+    key: "status",
+    headerAr: "الحالة",
+    headerEn: "Status",
+    value: (r) => r.status,
+  },
+  {
+    key: "currency",
+    headerAr: "العملة",
+    headerEn: "Currency",
+    value: (r) => r.currency,
+  },
+  {
+    key: "charges",
+    headerAr: "المدين",
+    headerEn: "Charges",
+    value: (r) => r.charges,
+  },
+  {
+    key: "payments",
+    headerAr: "الدائن",
+    headerEn: "Payments",
+    value: (r) => r.payments,
+  },
+  {
+    key: "balance",
+    headerAr: "الرصيد",
+    headerEn: "Balance",
+    value: (r) => r.balance,
+  },
+];
+
+/**
+ * The guest ledger as a sheet: every folio with what it was charged, what was
+ * paid and what is still owed. Read only - a folio is written by the desk, line
+ * by line, and this is the same data the accounting screens see, because each
+ * of those lines posts an entry of its own.
+ */
+router.get(
+  "/front-office/folios/export.csv",
+  requireAnyPermission(["front_office", "export"]),
+  async (req, res): Promise<void> => {
+    const propertyId = resolveProperty(req, res);
+    if (!propertyId) return;
+    const status = String(req.query.status ?? "all");
+    try {
+      const rows = await withTenant(propertyId, async (tenantDb) => {
+        const folios = await tenantDb.execute(
+          sql`SELECT f.id, f.guest_name, f.room_id, f.room_type, f.check_in_date,
+                     f.check_out_date, f.status, f.currency,
+                     COALESCE(SUM(p.amount) FILTER (WHERE p.voided_at IS NULL AND p.amount > 0), 0) AS charges,
+                     COALESCE(SUM(-p.amount) FILTER (WHERE p.voided_at IS NULL AND p.amount < 0), 0) AS payments,
+                     COALESCE(SUM(p.amount) FILTER (WHERE p.voided_at IS NULL), 0) AS balance
+                FROM folios f
+                LEFT JOIN folio_postings p ON p.folio_id = f.id
+               WHERE (${status} = 'all' OR f.status = ${status})
+               GROUP BY f.id, f.guest_name, f.room_id, f.room_type,
+                        f.check_in_date, f.check_out_date, f.status, f.currency
+               ORDER BY f.id DESC`,
+        );
+        return folios.rows ?? [];
+      });
+
+      const body = toCsv(
+        rows.map((r: Row) => ({
+          id: String(r.id),
+          guestName: String(r.guest_name ?? ""),
+          room: r.room_id ? String(r.room_id) : "",
+          roomType: String(r.room_type ?? ""),
+          checkIn: String(r.check_in_date ?? ""),
+          checkOut: String(r.check_out_date ?? ""),
+          status: FOLIO_STATUS_AR[String(r.status)] ?? String(r.status),
+          currency: String(r.currency ?? ""),
+          charges: toAmount(r.charges).toFixed(2),
+          payments: toAmount(r.payments).toFixed(2),
+          balance: toAmount(r.balance).toFixed(2),
+        })),
+        FOLIO_COLUMNS,
+      );
+
+      res
+        .type("text/csv; charset=utf-8")
+        .attachment(
+          `folios-${status}-${new Date().toISOString().slice(0, 10)}.csv`,
+        )
+        .send(body);
+    } catch (err) {
+      fail(res, err, "folios/export", "Failed to export the folios");
+    }
+  },
+);
+
 const CreateFolioBody = z.object({
   guestName: z.string().trim().min(1).max(160),
   roomId: z.coerce.number().int().positive().optional(),
@@ -794,17 +1006,31 @@ async function addPosting(req: any, res: any, forcedKind?: string) {
           : body.kind === "adjustment"
             ? "ADJ"
             : "MISC");
-      await tenantDb.execute(
+      const inserted = await tenantDb.execute(
         sql`INSERT INTO folio_postings
               (folio_id, business_date, kind, code, description, quantity,
                unit_amount, amount, method, reference, source, created_by)
             VALUES (${folioId}, ${businessDate}, ${body.kind}, ${code},
                     ${body.description ?? ""}, ${valid.quantity}, ${valid.unitAmount},
                     ${amount}, ${body.method ?? null}, ${body.reference ?? null},
-                    ${body.kind}, ${actor.username})`,
+                    ${body.kind}, ${actor.username})
+            RETURNING id, business_date, kind, source, amount, method, description`,
       );
+      const line = (inserted.rows ?? [])[0] as Row | undefined;
+      const ledger = line
+        ? await postFolioLine(tenantDb, {
+            id: Number(line.id),
+            folioId,
+            businessDate: String(line.business_date),
+            kind: String(line.kind),
+            source: line.source ? String(line.source) : null,
+            amount: String(line.amount),
+            method: line.method ? String(line.method) : null,
+            description: line.description ? String(line.description) : null,
+          })
+        : null;
       const postings = await folioPostings(tenantDb, folioId);
-      return { folio: shapeFolio(folio, postings), businessDate };
+      return { folio: shapeFolio(folio, postings), businessDate, ledger };
     });
     if ("error" in out) {
       res.status(out.error).json({ error: out.message });
@@ -860,16 +1086,32 @@ router.post(
           sql`UPDATE folio_postings
                  SET voided_at = NOW(), voided_by = ${actor.username}
                WHERE id = ${postingId} AND folio_id = ${folioId} AND voided_at IS NULL
-               RETURNING id`,
+               RETURNING id, business_date, kind, source, amount, method, description`,
         );
-        if (!(voided.rows ?? []).length) {
+        const line = (voided.rows ?? [])[0] as Row | undefined;
+        if (!line) {
           return {
             error: 404 as const,
             message: "Posting not found or already voided",
           };
         }
+        // The books get the entry backwards; nothing is deleted.
+        const ledger = await postFolioLine(
+          tenantDb,
+          {
+            id: Number(line.id),
+            folioId,
+            businessDate: String(line.business_date),
+            kind: String(line.kind),
+            source: line.source ? String(line.source) : null,
+            amount: String(line.amount),
+            method: line.method ? String(line.method) : null,
+            description: line.description ? String(line.description) : null,
+          },
+          true,
+        );
         const postings = await folioPostings(tenantDb, folioId);
-        return { folio: shapeFolio(folio, postings) };
+        return { folio: shapeFolio(folio, postings), ledger };
       });
       if ("error" in out) {
         res.status(Number(out.error) || 500).json({ error: out.message });

@@ -13,8 +13,13 @@ import {
   type Response,
   type NextFunction,
 } from "express";
-import { withTenant, glAccountsTable } from "@workspace/db";
-import { eq } from "drizzle-orm";
+import {
+  withTenant,
+  glAccountsTable,
+  glEntriesTable,
+  glLinesTable,
+} from "@workspace/db";
+import { and, eq, gte, lte } from "drizzle-orm";
 import { getTenantId } from "../../lib/request-utils.js";
 import { requirePermission } from "../../middlewares/permissions.js";
 import { logActivity } from "../../lib/activity-logger.js";
@@ -340,6 +345,197 @@ router.post(
       }
 
       res.json({ success: true, data: { dryRun, ...result } });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+// ─── Journal export ───────────────────────────────────────────────────────
+
+type JournalRow = {
+  entryNo: string;
+  entryDate: string;
+  period: string;
+  status: string;
+  source: string;
+  description: string;
+  accountCode: string;
+  accountName: string;
+  costCenter: string;
+  lineDescription: string;
+  debit: string;
+  credit: string;
+};
+
+const JOURNAL_COLUMNS: CsvColumn<JournalRow>[] = [
+  {
+    key: "entryNo",
+    headerAr: "رقم القيد",
+    headerEn: "Entry",
+    value: (r) => r.entryNo,
+  },
+  {
+    key: "entryDate",
+    headerAr: "التاريخ",
+    headerEn: "Date",
+    value: (r) => r.entryDate,
+  },
+  {
+    key: "period",
+    headerAr: "الفترة",
+    headerEn: "Period",
+    value: (r) => r.period,
+  },
+  {
+    key: "status",
+    headerAr: "حالة القيد",
+    headerEn: "Status",
+    value: (r) => r.status,
+  },
+  {
+    key: "source",
+    headerAr: "المصدر",
+    headerEn: "Source",
+    value: (r) => r.source,
+  },
+  {
+    key: "description",
+    headerAr: "البيان",
+    headerEn: "Description",
+    value: (r) => r.description,
+  },
+  {
+    key: "accountCode",
+    headerAr: "كود الحساب",
+    headerEn: "Account code",
+    value: (r) => r.accountCode,
+  },
+  {
+    key: "accountName",
+    headerAr: "اسم الحساب",
+    headerEn: "Account",
+    value: (r) => r.accountName,
+  },
+  {
+    key: "costCenter",
+    headerAr: "مركز التكلفة",
+    headerEn: "Cost centre",
+    value: (r) => r.costCenter,
+  },
+  {
+    key: "lineDescription",
+    headerAr: "بيان السطر",
+    headerEn: "Line description",
+    value: (r) => r.lineDescription,
+  },
+  {
+    key: "debit",
+    headerAr: "مدين",
+    headerEn: "Debit",
+    value: (r) => r.debit,
+  },
+  {
+    key: "credit",
+    headerAr: "دائن",
+    headerEn: "Credit",
+    value: (r) => r.credit,
+  },
+];
+
+const JOURNAL_STATUS_TO_AR: Record<string, string> = {
+  draft: "مسودة",
+  posted: "مرحّل",
+  reversed: "معكوس",
+};
+
+const SOURCE_TO_AR: Record<string, string> = {
+  manual: "يدوي",
+  restaurant: "المطعم",
+  procurement: "المشتريات",
+  payroll: "الرواتب",
+  membership: "العضويات",
+  membership_dues: "اشتراكات النادي",
+  sports: "الأنشطة",
+  inventory: "المخزن",
+  accounting: "المحاسبة",
+  front_office: "الاستقبال",
+};
+
+/**
+ * The journal as a book: one row per line, so debits and credits can be summed
+ * outside the app and the accountant's sheet ties to the trial balance. Read
+ * only - a ledger is posted by the modules that own each transaction.
+ */
+router.get(
+  "/entries/export.csv",
+  requirePermission("accounting", "export"),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+
+      const today = new Date().toISOString().slice(0, 10);
+      const from = req.query.from ? String(req.query.from) : "1970-01-01";
+      const to = req.query.to ? String(req.query.to) : today;
+      const period = req.query.period ? String(req.query.period) : "";
+
+      const rows = await withTenant(propertyId, async (tenantDb) => {
+        const base = tenantDb
+          .select({
+            entryNo: glEntriesTable.entryNo,
+            entryDate: glEntriesTable.entryDate,
+            period: glEntriesTable.period,
+            status: glEntriesTable.status,
+            sourceType: glEntriesTable.sourceType,
+            descriptionAr: glEntriesTable.descriptionAr,
+            descriptionEn: glEntriesTable.descriptionEn,
+            accountCode: glLinesTable.accountCode,
+            accountNameAr: glLinesTable.accountNameAr,
+            costCenter: glLinesTable.costCenter,
+            lineDescription: glLinesTable.description,
+            debit: glLinesTable.debit,
+            credit: glLinesTable.credit,
+          })
+          .from(glLinesTable)
+          .innerJoin(
+            glEntriesTable,
+            eq(glLinesTable.entryId, glEntriesTable.id),
+          )
+          .orderBy(glEntriesTable.entryDate, glEntriesTable.entryNo);
+
+        const range = and(
+          gte(glEntriesTable.entryDate, from),
+          lte(glEntriesTable.entryDate, to),
+        );
+
+        return period
+          ? base.where(and(range, eq(glEntriesTable.period, period)))
+          : base.where(range);
+      });
+
+      const body = toCsv(
+        rows.map((r) => ({
+          entryNo: r.entryNo,
+          entryDate: String(r.entryDate),
+          period: r.period,
+          status: JOURNAL_STATUS_TO_AR[r.status] ?? r.status,
+          source: SOURCE_TO_AR[r.sourceType] ?? r.sourceType,
+          description: r.descriptionAr || r.descriptionEn,
+          accountCode: r.accountCode,
+          accountName: r.accountNameAr,
+          costCenter: r.costCenter,
+          lineDescription: r.lineDescription,
+          debit: String(Number(r.debit)),
+          credit: String(Number(r.credit)),
+        })),
+        JOURNAL_COLUMNS,
+      );
+
+      res
+        .type("text/csv; charset=utf-8")
+        .attachment(`journal-${from}-to-${to}.csv`)
+        .send(body);
     } catch (err) {
       next(err);
     }
