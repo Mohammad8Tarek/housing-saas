@@ -293,7 +293,7 @@ router.post(
 
       if ("error" in result) {
         const map = {
-          not_found: [404, "That refusal is no longer in the log"],
+          not_found: [404, "No refusal with that id in this property"],
           not_a_refusal: [
             409,
             "That row is not a refused posting; nothing to repost",
@@ -391,7 +391,70 @@ router.get(
           .limit(limit),
       );
 
-      res.json({ success: true, data: rows, count: rows.length });
+      // A refusal is history, not necessarily an outstanding item: the line may
+      // have been posted since, by a repost or by hand. Each row says which
+      // entry now covers its source, so the list can show "posted as JE-..."
+      // instead of offering to post it again.
+      const sourceOf: Record<string, string> = {
+        sports: "sports",
+        restaurant: "restaurant",
+        memberships: "membership",
+        procurement: "procurement",
+        front_office: "front_office",
+      };
+      const pairs = rows
+        .filter((row) => sourceOf[row.module] && row.entityId)
+        .map((row) => ({
+          sourceType: sourceOf[row.module],
+          sourceId: Number(row.entityId),
+        }));
+
+      const posted = pairs.length
+        ? await withTenant(propertyId, async (tenantDb) =>
+            tenantDb
+              .select({
+                sourceType: glEntriesTable.sourceType,
+                sourceId: glEntriesTable.sourceId,
+                entryNo: glEntriesTable.entryNo,
+                descriptionAr: glEntriesTable.descriptionAr,
+              })
+              .from(glEntriesTable)
+              .where(
+                or(
+                  ...pairs.map((pair) =>
+                    and(
+                      eq(glEntriesTable.sourceType, pair.sourceType),
+                      eq(glEntriesTable.sourceId, pair.sourceId),
+                    ),
+                  ),
+                ),
+              )
+              .orderBy(asc(glEntriesTable.id)),
+          )
+        : [];
+
+      const entryFor = (module: string, entityId: number | null) => {
+        if (!entityId) return null;
+        const sourceType = sourceOf[module];
+        if (!sourceType) return null;
+        const match = posted.find(
+          (entry) =>
+            entry.sourceType === sourceType &&
+            Number(entry.sourceId) === Number(entityId) &&
+            // An invoice and a payment against it share the invoice as source;
+            // only the invoice's own entry means the bill posted.
+            (module !== "procurement" ||
+              String(entry.descriptionAr ?? "").startsWith("فاتورة مورد")),
+        );
+        return match?.entryNo ?? null;
+      };
+
+      const data = rows.map((row) => ({
+        ...row,
+        postedEntryNo: entryFor(row.module, row.entityId),
+      }));
+
+      res.json({ success: true, data, count: data.length });
     } catch (err) {
       next(err);
     }
