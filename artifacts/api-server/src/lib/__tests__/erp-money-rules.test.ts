@@ -11,6 +11,7 @@ import {
 } from "../ledger-postings.js";
 import {
   adjustPayrollLine,
+  contractsInForce,
   draftPayroll,
   payrollRunBalances,
   payrollRunTotals,
@@ -277,6 +278,84 @@ describe("payroll", () => {
     });
     expect(gross).toBe(10750);
     expect(net).toBe(10750);
+  });
+
+  it("pays the contract in force, and the profile only without one", () => {
+    const employees = [
+      {
+        id: 1,
+        fullNameAr: "أ",
+        baseSalary: "5000",
+        housingAllowance: "1000",
+        transportAllowance: "500",
+      },
+      {
+        id: 2,
+        fullNameAr: "ب",
+        baseSalary: "4000",
+        housingAllowance: "0",
+        transportAllowance: "250",
+      },
+    ];
+    const contracts = contractsInForce(
+      [
+        // the old contract, replaced by the renewal below
+        {
+          employeeId: 1,
+          basicSalary: "6000",
+          allowances: "800",
+          status: "active",
+          startDate: "2025-01-01",
+          endDate: null,
+        },
+        {
+          employeeId: 1,
+          basicSalary: "8000",
+          allowances: "500",
+          status: "active",
+          startDate: "2026-06-01",
+          endDate: null,
+        },
+        // starts after the month, ended before it, or not active: none count
+        {
+          employeeId: 2,
+          basicSalary: "9000",
+          allowances: "0",
+          status: "active",
+          startDate: "2027-01-01",
+          endDate: null,
+        },
+        {
+          employeeId: 2,
+          basicSalary: "9000",
+          allowances: "0",
+          status: "active",
+          startDate: "2025-01-01",
+          endDate: "2026-11-30",
+        },
+        {
+          employeeId: 2,
+          basicSalary: "9000",
+          allowances: "0",
+          status: "terminated",
+          startDate: "2025-01-01",
+          endDate: null,
+        },
+      ],
+      { start: "2026-12-01", end: "2026-12-31" },
+    );
+    const { lines, gross } = draftPayroll(employees, contracts);
+    expect(lines[0]).toMatchObject({
+      basicSalary: "8000.00",
+      allowances: "500.00",
+      net: "8500.00",
+    });
+    expect(lines[1]).toMatchObject({
+      basicSalary: "4000.00",
+      allowances: "250.00",
+      net: "4250.00",
+    });
+    expect(gross).toBe(12750);
   });
 
   it("net = base + allowances + overtime - deductions", () => {
