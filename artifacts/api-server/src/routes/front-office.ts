@@ -1165,13 +1165,14 @@ router.post(
 
 /**
  * A line that never reached the books is a fact an operator has to be able to
- * find, not a line in a log. This lists them: every folio line with no journal
+ * find, not a line in a log. The path deliberately avoids /folios/:id, which
+ * would swallow it as a folio id. This lists them: every folio line with no journal
  * entry behind it, with the folio, the guest and the money, so the desk or an
  * accountant can clear the backlog once the month is reopened or the account is
  * added. Nothing is posted here.
  */
 router.get(
-  "/front-office/folios/unposted",
+  "/front-office/unposted-lines",
   requireAnyPermission(["front_office", "view"]),
   async (req, res): Promise<void> => {
     const propertyId = resolveProperty(req, res);
