@@ -84,12 +84,24 @@ const emptyLine: LineDraft = {
  * without a page of its own stays plain text: a link that lands on a list and
  * leaves the person hunting is worse than no link.
  */
-function sourceHref(entry: { sourceType: string; sourceId?: number | null }) {
+function sourceHref(entry: {
+  sourceType: string;
+  sourceId?: number | null;
+  descriptionAr?: string;
+  descriptionEn?: string;
+}) {
   const id = Number(entry.sourceId);
   if (!Number.isFinite(id) || id <= 0) return null;
-  // A front-office entry carries the folio LINE id, not the folio id, so there
-  // is no page to open for it yet: a link would land on the wrong folio.
   if (entry.sourceType === "restaurant") return `/restaurant/check/${id}`;
+  // A front-office entry's source id is the folio LINE. The folio number leads
+  // the description ("حساب نزيل 7 #41: ..."), and the billing screen opens a
+  // folio from ?folio=.
+  if (entry.sourceType === "front_office") {
+    const folio = /(?:حساب نزيل|Guest folio)\s+(\d+)/.exec(
+      entry.descriptionAr || entry.descriptionEn || "",
+    );
+    return folio ? `/front-office/billing?folio=${folio[1]}` : null;
+  }
   return null;
 }
 
