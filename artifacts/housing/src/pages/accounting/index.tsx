@@ -72,10 +72,16 @@ type Refusal = {
 /**
  * The modules whose posting can be rebuilt from the saved record. Payroll is
  * absent on purpose: re-approving a run is not the same act as reposting its
- * cost. Supplier invoices are absent because the expense account was never
- * stored on the invoice, so a repost would have to guess it.
+ * cost. A supplier invoice is repostable only when it recorded the account it
+ * posted to; one that never did is refused with a plain reason instead of
+ * posting somewhere guessed.
  */
-const REPOSTABLE_MODULES = new Set(["sports", "restaurant", "memberships"]);
+const REPOSTABLE_MODULES = new Set([
+  "sports",
+  "restaurant",
+  "memberships",
+  "procurement",
+]);
 
 const MODULE_LABELS: Record<string, [string, string]> = {
   front_office: ["Front office", "الاستقبال"],

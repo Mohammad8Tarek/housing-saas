@@ -25,6 +25,7 @@ import {
   sportEnrollmentsTable,
   restaurantChecksTable,
   memberSubscriptionsTable,
+  supplierInvoicesTable,
 } from "@workspace/db";
 import {
   and,
@@ -50,6 +51,7 @@ import {
   membershipDuesPosting,
   restaurantCheckPosting,
   sportsEnrolmentPosting,
+  supplierInvoicePosting,
 } from "../../lib/ledger-postings.js";
 import dataRouter from "./data.js";
 import seedRouter from "./seed.js";
@@ -239,6 +241,53 @@ router.post(
           return { ledger: await postToLedger(tenantDb, request) };
         }
 
+        if (row.module === "procurement") {
+          // An invoice and a payment against it share the invoice as their
+          // source, so "already posted" must mean the invoice's own entry, not
+          // a payment that settled part of it.
+          const [existingInvoiceEntry] = await tenantDb
+            .select({ entryNo: glEntriesTable.entryNo })
+            .from(glEntriesTable)
+            .where(
+              and(
+                eq(glEntriesTable.sourceType, "procurement"),
+                eq(glEntriesTable.sourceId, entityId),
+                ilike(glEntriesTable.descriptionAr, "فاتورة مورد%"),
+              ),
+            )
+            .limit(1);
+          if (existingInvoiceEntry)
+            return { already: existingInvoiceEntry.entryNo };
+
+          const [invoice] = await tenantDb
+            .select()
+            .from(supplierInvoicesTable)
+            .where(eq(supplierInvoicesTable.id, entityId));
+          if (!invoice) return { error: "record_gone" as const };
+          if (invoice.status === "void")
+            return { error: "nothing_to_post" as const };
+          // The account the bill was meant to hit; an invoice from before the
+          // column existed has none, and guessing it would post to the wrong
+          // place, so it stays unrepostable with a plain reason.
+          if (!invoice.expenseAccountCode)
+            return { error: "account_unknown" as const };
+
+          return {
+            ledger: await postToLedger(
+              tenantDb,
+              supplierInvoicePosting({
+                id: invoice.id,
+                invoiceNumber: invoice.invoiceNumber,
+                entryDate: invoice.invoiceDate || today(),
+                expenseAccountCode: invoice.expenseAccountCode,
+                subtotal: Number(invoice.subtotal),
+                taxAmount: Number(invoice.taxAmount),
+                total: Number(invoice.totalAmount),
+              }),
+            ),
+          };
+        }
+
         return { error: "module_not_supported" as const };
       });
 
@@ -257,6 +306,10 @@ router.post(
           module_not_supported: [
             409,
             "Reposting is not available for this module yet",
+          ],
+          account_unknown: [
+            409,
+            "This invoice never recorded the account it posted to, so it cannot be reposted",
           ],
         } as const;
         const [status, message] = map[result.error as keyof typeof map];

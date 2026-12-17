@@ -2548,4 +2548,29 @@ We wish you a safe trip and a pleasant stay! ✨';`,
       ALTER TABLE IF EXISTS portal_transport_bookings ADD COLUMN IF NOT EXISTS property_id INTEGER;
       ALTER TABLE IF EXISTS portal_transport_schedules ADD COLUMN IF NOT EXISTS property_id INTEGER;`,
   },
+  {
+    // The expense account a supplier invoice posted to was taken from the
+    // request and never stored, so a refused invoice had no record of where it
+    // was meant to land and could not be reposted without guessing. The column
+    // is additive and the backfill reads the truth from the ledger itself: the
+    // debit line of the invoice's own entry that is neither input VAT (1070)
+    // nor the payable (2010). Invoices with no such line keep '' and stay
+    // unrepostable. The UPDATE only touches rows where the code is still empty,
+    // so running it again on every boot changes nothing.
+    name: "tenant.supplier_invoices.expense_account_code",
+    q: `
+      ALTER TABLE IF EXISTS supplier_invoices ADD COLUMN IF NOT EXISTS expense_account_code TEXT NOT NULL DEFAULT '';
+      UPDATE supplier_invoices si
+         SET expense_account_code = (
+           SELECT l.account_code
+             FROM gl_entries e
+             JOIN gl_lines l ON l.entry_id = e.id
+            WHERE e.source_type = 'procurement'
+              AND e.source_id = si.id
+              AND l.debit > 0
+              AND l.account_code NOT IN ('1070', '2010')
+            ORDER BY e.id
+            LIMIT 1)
+       WHERE si.expense_account_code = '';`,
+  },
 ];
