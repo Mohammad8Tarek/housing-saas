@@ -69,6 +69,14 @@ type Refusal = {
   timestamp: string;
 };
 
+/**
+ * The modules whose posting can be rebuilt from the saved record. Payroll is
+ * absent on purpose: re-approving a run is not the same act as reposting its
+ * cost. Supplier invoices are absent because the expense account was never
+ * stored on the invoice, so a repost would have to guess it.
+ */
+const REPOSTABLE_MODULES = new Set(["sports", "restaurant", "memberships"]);
+
 const MODULE_LABELS: Record<string, [string, string]> = {
   front_office: ["Front office", "الاستقبال"],
   restaurant: ["Restaurant", "المطعم"],
@@ -298,6 +306,47 @@ export default function AccountingEntriesPage() {
         propertyId,
       ),
     enabled: Boolean(propertyId) && tab === "refusals",
+  });
+
+  // Reposting a refused line: the source record is saved and only the entry is
+  // missing, so the entry can be rebuilt from the record - once.
+  const repostMutation = useMutation({
+    mutationFn: (logId: number) =>
+      apiSend<{
+        success: boolean;
+        alreadyPosted?: boolean;
+        entryNo?: string;
+        message?: string;
+        ledger?: { posted: boolean; entryNo?: string; reason?: string };
+      }>(
+        `/api/accounting/posting-refusals/${logId}/repost`,
+        "POST",
+        {},
+        propertyId,
+      ),
+    onSuccess: (res) => {
+      if (res.alreadyPosted) {
+        toast.info(
+          ar
+            ? `مُرحَّل بالفعل بالقيد ${res.entryNo}، لم يُضَف شيء`
+            : `Already posted as ${res.entryNo}; nothing was added`,
+        );
+      } else if (res.ledger?.posted) {
+        toast.success(
+          ar
+            ? `تم الترحيل بالقيد ${res.ledger.entryNo}`
+            : `Posted as ${res.ledger.entryNo}`,
+        );
+      } else {
+        toast.warning(
+          ar
+            ? `لم يُرحَّل: ${res.ledger?.reason ?? ""}`
+            : `Not posted: ${res.ledger?.reason ?? ""}`,
+        );
+      }
+      queryClient.invalidateQueries({ queryKey: ["accounting"] });
+    },
+    onError: (err: Error) => toast.error(err.message),
   });
 
   const closePeriod = useMutation({
@@ -790,13 +839,14 @@ export default function AccountingEntriesPage() {
                 <th className="p-3 text-start">{ar ? "الإجراء" : "Action"}</th>
                 <th className="p-3 text-start">{ar ? "السبب" : "Reason"}</th>
                 <th className="p-3 text-start w-28">{ar ? "بواسطة" : "By"}</th>
+                <th className="p-3 text-end w-32" />
               </tr>
             </thead>
             <tbody>
               {(refusalsQuery.data?.data ?? []).length === 0 && (
                 <tr>
                   <td
-                    colSpan={5}
+                    colSpan={6}
                     className="p-4 text-[12.5px] text-muted-foreground"
                   >
                     {ar
@@ -823,6 +873,18 @@ export default function AccountingEntriesPage() {
                       {String(row.details ?? "").replace(/^not posted:\s*/, "")}
                     </td>
                     <td className="p-3 text-xs">{row.username || "—"}</td>
+                    <td className="p-3 text-end">
+                      {REPOSTABLE_MODULES.has(row.module) && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={repostMutation.isPending}
+                          onClick={() => repostMutation.mutate(row.id)}
+                        >
+                          {ar ? "ترحيل" : "Repost"}
+                        </Button>
+                      )}
+                    </td>
                   </tr>
                 );
               })}
