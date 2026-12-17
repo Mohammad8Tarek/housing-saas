@@ -31,6 +31,7 @@ import { PermissionGate } from "@/components/ui/permission-gate";
 import { TableSkeleton } from "@/components/ui/page-states";
 import { usePermission } from "@/hooks/use-permission";
 import { toast } from "sonner";
+import { useSearch } from "wouter";
 import {
   CreditCard,
   Download,
@@ -261,19 +262,30 @@ export default function Billing() {
     void loadPlans();
   }, [loadPlans]);
 
-  const openFolio = async (id: number) => {
-    setFolioLoading(true);
-    try {
-      const res = await api(`/api/front-office/folios/${id}`);
-      const data = await res.json();
-      if (!res.ok) throw new Error(data?.error || "Failed to load the folio");
-      setFolio(data);
-    } catch (err: any) {
-      toast.error(err?.message || "Failed to load the folio");
-    } finally {
-      setFolioLoading(false);
-    }
-  };
+  const openFolio = useCallback(
+    async (id: number) => {
+      setFolioLoading(true);
+      try {
+        const res = await api(`/api/front-office/folios/${id}`);
+        const data = await res.json();
+        if (!res.ok) throw new Error(data?.error || "Failed to load the folio");
+        setFolio(data);
+      } catch (err: any) {
+        toast.error(err?.message || "Failed to load the folio");
+      } finally {
+        setFolioLoading(false);
+      }
+    },
+    [api],
+  );
+
+  // A journal entry can point at the folio that produced it, so the desk can
+  // arrive here with ?folio=<id> and land on that folio rather than a list.
+  const search = useSearch();
+  useEffect(() => {
+    const id = Number(new URLSearchParams(search).get("folio"));
+    if (Number.isFinite(id) && id > 0) void openFolio(id);
+  }, [search, openFolio]);
 
   const createFolio = async () => {
     setBusy(true);
