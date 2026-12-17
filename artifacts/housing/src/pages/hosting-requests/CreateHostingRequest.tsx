@@ -4,6 +4,8 @@ import { useLanguage } from "@/context/LanguageContext";
 import { formatDate } from "@/lib/date-utils";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { PermissionGate } from "@/components/ui/permission-gate";
+import { usePermission } from "@/hooks/use-permission";
 import { Input } from "@/components/ui/input";
 import { DateInput } from "@/components/ui/date-input";
 import { Label } from "@/components/ui/label";
@@ -108,6 +110,7 @@ function StatusBadge({ status, ar }: { status: string; ar: boolean }) {
 }
 
 export default function CreateHostingRequest() {
+  const { can } = usePermission();
   const { language } = useLanguage();
   const ar = language === "ar";
   const [, setLocation] = useLocation();
@@ -324,6 +327,10 @@ export default function CreateHostingRequest() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    // Pressing Enter in a field submits the form too, so the permission is
+    // checked here as well as on the button: the API refuses either way, but a
+    // form that appears to work and then errors is worse than one that says no.
+    if (!can("hosting_requests", "create")) return;
     if (
       !form.hotelId ||
       !form.clockNumber ||
@@ -871,21 +878,33 @@ export default function CreateHostingRequest() {
           >
             {ar ? "إلغاء" : "Cancel"}
           </Button>
-          <Button
-            type="submit"
-            disabled={
-              createMutation.isPending ||
-              !!assignedRoomInfo?.isOccupied ||
-              !!assignedRoomInfo?.isReserved ||
-              !!assignedRoomInfo?.hasPendingRequest ||
-              !!hasDateConflict
+          <PermissionGate
+            module="hosting_requests"
+            action="create"
+            fallback={
+              <span className="self-center text-[12px] text-muted-foreground">
+                {ar
+                  ? "لا تملك صلاحية تقديم طلب استضافة."
+                  : "You do not have permission to submit a hosting request."}
+              </span>
             }
           >
-            {createMutation.isPending ? (
-              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-            ) : null}
-            {ar ? "تقديم الطلب" : "Submit Request"}
-          </Button>
+            <Button
+              type="submit"
+              disabled={
+                createMutation.isPending ||
+                !!assignedRoomInfo?.isOccupied ||
+                !!assignedRoomInfo?.isReserved ||
+                !!assignedRoomInfo?.hasPendingRequest ||
+                !!hasDateConflict
+              }
+            >
+              {createMutation.isPending ? (
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              ) : null}
+              {ar ? "تقديم الطلب" : "Submit Request"}
+            </Button>
+          </PermissionGate>
         </div>
       </form>
     </div>
