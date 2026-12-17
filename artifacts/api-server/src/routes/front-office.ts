@@ -72,6 +72,12 @@ async function postFolioLine(
   const entry = voided ? folioVoidEntry(line) : folioPostingEntry(line);
   if (!entry) return null;
   try {
+    // Two presses at the same instant must not post twice. The lock is held for
+    // the rest of the transaction and keyed to this folio line, so the second
+    // press waits, then finds the entry the first one wrote.
+    await tenantDb.execute(
+      sql`SELECT pg_advisory_xact_lock(hashtext(${`front_office:${entry.sourceId ?? 0}`}))`,
+    );
     // The original entry is the one whose description is not a void.
     const posted = await tenantDb.execute(
       sql`SELECT entry_no FROM gl_entries
