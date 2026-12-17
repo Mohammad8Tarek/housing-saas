@@ -315,7 +315,7 @@ export default function SportsPage() {
                 className="ps-9 w-64"
               />
             </div>
-            <span className="ms-auto text-[11.5px] text-muted-foreground">
+            <span className="ms-auto text-xs text-muted-foreground">
               {total} {ar ? "نشاط" : "activities"}
             </span>
           </>
@@ -344,7 +344,7 @@ export default function SportsPage() {
         }
       >
         <table className="w-full table-fixed text-[13px]">
-          <thead className="bg-muted/60 text-[10.5px] uppercase tracking-wide text-muted-foreground">
+          <thead className="bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground">
             <tr>
               <th className="p-3 text-start w-24">{ar ? "الكود" : "Code"}</th>
               <th className="p-3 text-start">{ar ? "النشاط" : "Activity"}</th>
@@ -385,7 +385,7 @@ export default function SportsPage() {
                 <td className="p-3 font-medium">
                   {ar ? a.nameAr : a.nameEn}
                   {a.capacity > 0 && (
-                    <span className="ms-2 text-[11px] text-muted-foreground">
+                    <span className="ms-2 text-xs text-muted-foreground">
                       / {a.capacity}
                     </span>
                   )}

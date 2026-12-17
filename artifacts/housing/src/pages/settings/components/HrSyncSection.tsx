@@ -538,7 +538,7 @@ export function HrSyncSection({ propertyId, language }: HrSyncSectionProps) {
           {currentHotel?.code && (
             <Badge
               variant="outline"
-              className="font-mono text-[10px] font-bold text-primary border-primary/30 bg-primary/5"
+              className="font-mono text-xs font-bold text-primary border-primary/30 bg-primary/5"
             >
               {currentHotel.code}
             </Badge>
@@ -662,14 +662,14 @@ export function HrSyncSection({ propertyId, language }: HrSyncSectionProps) {
                             <Server className="w-4 h-4 text-primary shrink-0" />
                             <span className="truncate">{src.label}</span>
                           </CardTitle>
-                          <p className="text-[11px] text-muted-foreground font-mono truncate mt-0.5">
+                          <p className="text-xs text-muted-foreground font-mono truncate mt-0.5">
                             {src.username ||
                               (ar ? "بدون مستخدم" : "No username")}
                           </p>
                         </div>
                         <Badge
                           variant={src.isActive ? "default" : "secondary"}
-                          className="text-[10px] shrink-0"
+                          className="text-xs shrink-0"
                         >
                           {src.isActive
                             ? ar
@@ -750,7 +750,7 @@ export function HrSyncSection({ propertyId, language }: HrSyncSectionProps) {
                       ? "الاستيراد والتحديث بالنطاق (Range Sync):"
                       : "Range-Based Import & Sync:"}
                   </h4>
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     {ar
                       ? "فحص واستيراد/تحديث السكان من كود معين إلى كود معين"
                       : "Scan & import/update employees between two clock numbers"}
@@ -759,7 +759,7 @@ export function HrSyncSection({ propertyId, language }: HrSyncSectionProps) {
               </div>
 
               <div className="space-y-1.5 pt-1">
-                <span className="text-[11px] text-muted-foreground font-medium flex items-center gap-1">
+                <span className="text-xs text-muted-foreground font-medium flex items-center gap-1">
                   <Server className="w-3.5 h-3.5 text-primary" />
                   {ar ? "مصدر الـ API:" : "API Source:"}
                 </span>
@@ -791,7 +791,7 @@ export function HrSyncSection({ propertyId, language }: HrSyncSectionProps) {
 
               <div className="grid grid-cols-2 gap-2 pt-1">
                 <div className="space-y-1">
-                  <span className="text-[11px] text-muted-foreground font-medium">
+                  <span className="text-xs text-muted-foreground font-medium">
                     {ar ? "من الرقم الوظيفي:" : "From Clock No:"}
                   </span>
                   <Input
@@ -803,7 +803,7 @@ export function HrSyncSection({ propertyId, language }: HrSyncSectionProps) {
                   />
                 </div>
                 <div className="space-y-1">
-                  <span className="text-[11px] text-muted-foreground font-medium">
+                  <span className="text-xs text-muted-foreground font-medium">
                     {ar ? "إلى الرقم الوظيفي:" : "To Clock No:"}
                   </span>
                   <Input
@@ -845,10 +845,10 @@ export function HrSyncSection({ propertyId, language }: HrSyncSectionProps) {
               </Button>
 
               {rangeSyncResult && (
-                <div className="p-2.5 rounded-lg bg-muted/40 border text-[11px] space-y-1">
+                <div className="p-2.5 rounded-lg bg-muted/40 border text-xs space-y-1">
                   <div className="flex items-center justify-between font-semibold text-foreground">
                     <span>{ar ? "نتيجة الاستيراد:" : "Sync Summary:"}</span>
-                    <Badge variant="outline" className="text-[10px]">
+                    <Badge variant="outline" className="text-xs">
                       {rangeSyncResult.scannedCount}{" "}
                       {ar ? "رقم تم فحصه" : "scanned"}
                     </Badge>
@@ -897,7 +897,7 @@ export function HrSyncSection({ propertyId, language }: HrSyncSectionProps) {
                       ? "تحديث وتصحيح بيانات السكان الحاليين:"
                       : "Batch Refresh Existing Residents:"}
                   </h4>
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     {ar
                       ? "تحديث كافة البروفايلات وتصحيح أي بيانات خاطئة"
                       : "Periodic verification & data correction against HR server"}
@@ -905,14 +905,14 @@ export function HrSyncSection({ propertyId, language }: HrSyncSectionProps) {
                 </div>
               </div>
 
-              <p className="text-[11px] text-muted-foreground leading-relaxed pt-1">
+              <p className="text-xs text-muted-foreground leading-relaxed pt-1">
                 {ar
                   ? "يقوم بتمرير كافة الأرقام الوظيفية لملفات السكن الحالية على سيرفر الموارد البشرية، وتحديث (المسميات، الأقسام، الهواتف، العناوين، انتهاء العقود) مع الحفاظ التام على التسكين والغرف."
                   : "Scans all current housing profiles against HR and refreshes contact info, job titles, and departments with zero impact on room assignments."}
               </p>
 
               <div className="space-y-1.5 pt-1">
-                <span className="text-[11px] text-muted-foreground font-medium flex items-center gap-1">
+                <span className="text-xs text-muted-foreground font-medium flex items-center gap-1">
                   <Server className="w-3.5 h-3.5 text-primary" />
                   {ar ? "مصدر الـ API:" : "API Source:"}
                 </span>
@@ -976,14 +976,14 @@ export function HrSyncSection({ propertyId, language }: HrSyncSectionProps) {
               </PermissionGate>
 
               {batchRefreshResult && (
-                <div className="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-[11px] space-y-1 text-emerald-800 dark:text-emerald-300">
+                <div className="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-xs space-y-1 text-emerald-800 dark:text-emerald-300">
                   <div className="flex items-center justify-between font-semibold">
                     <span>
                       {ar ? "اكتمل التحديث الشامل:" : "Refresh Completed:"}
                     </span>
                     <CheckCircle2 className="w-4 h-4 text-emerald-600" />
                   </div>
-                  <div className="grid grid-cols-2 gap-1 text-[11px] pt-1">
+                  <div className="grid grid-cols-2 gap-1 text-xs pt-1">
                     <div>
                       {ar ? "تم فحصهم: " : "Checked: "}
                       <span className="font-bold">
@@ -1022,7 +1022,7 @@ export function HrSyncSection({ propertyId, language }: HrSyncSectionProps) {
                     ? "دليل وروابط الـ Webhooks للمطورين والربط المباشر (Push APIs)"
                     : "Developer Webhooks & Push Integration Guide"}
                 </span>
-                <span className="text-[11px] text-muted-foreground block mt-0.5">
+                <span className="text-xs text-muted-foreground block mt-0.5">
                   {ar
                     ? `روابط الاستقبال الفوري مجهزة تلقائياً برقم الفندق المستهدف (#${effectiveHotelId} - ${currentHotel?.name || ""})`
                     : `Push webhook endpoints formatted for hotel #${effectiveHotelId} (${currentHotel?.name || ""})`}
@@ -1032,7 +1032,7 @@ export function HrSyncSection({ propertyId, language }: HrSyncSectionProps) {
             <div className="flex items-center gap-2">
               <Badge
                 variant="outline"
-                className="text-[10px] hidden sm:inline-flex"
+                className="text-xs hidden sm:inline-flex"
               >
                 {showDevGuide
                   ? ar
@@ -1066,7 +1066,7 @@ export function HrSyncSection({ propertyId, language }: HrSyncSectionProps) {
                     ? "ميزة ترقية العمالة المؤقتة إلى تعيين رسمي (Casual -> Permanent Transition):"
                     : "Automatic Casual to Permanent Worker Transition:"}
                 </div>
-                <p className="text-muted-foreground text-[11px] leading-relaxed">
+                <p className="text-muted-foreground text-xs leading-relaxed">
                   {ar
                     ? "عندما يبدأ الساكن بكود مؤقت (Casual مثل CAS-1042) ثم يتعين برقم وظيفي جديد (مثل EMP-8802)، يقوم النظام تلقائياً بالمطابقة بالرقم القومي (National ID). يتم تحديث رقم الساكن وحفظ رقمه السابق، مع الحفاظ الكامل على تسكينه وسريره الحالي وسجل إقامته دون أي انقطاع أو إخلاء!"
                     : "When an resident transitions from a casual worker code to a permanent ID with the same National ID, the system preserves their active room and bed assignment with zero interruption."}
@@ -1081,13 +1081,13 @@ export function HrSyncSection({ propertyId, language }: HrSyncSectionProps) {
                     <span>
                       {ar ? "1. إرسال بروفايلات (Push)" : "1. Push Profiles"}
                     </span>
-                    <Badge variant="outline" className="text-[10px]">
+                    <Badge variant="outline" className="text-xs">
                       POST
                     </Badge>
                   </div>
                   <div className="flex items-center gap-1">
                     <code
-                      className="block flex-1 bg-muted p-1.5 rounded font-mono text-[11px] text-foreground truncate"
+                      className="block flex-1 bg-muted p-1.5 rounded font-mono text-xs text-foreground truncate"
                       dir="ltr"
                     >
                       {`/api/hr-sync/receive?propertyId=${effectiveHotelId}`}
@@ -1111,7 +1111,7 @@ export function HrSyncSection({ propertyId, language }: HrSyncSectionProps) {
                       )}
                     </Button>
                   </div>
-                  <p className="text-muted-foreground text-[11px] leading-relaxed">
+                  <p className="text-muted-foreground text-xs leading-relaxed">
                     {ar
                       ? "إرسال حزمة السكان بالكامل، مع صور البطاقات والأقسام."
                       : "Push resident profiles array with documents and jobs."}
@@ -1126,13 +1126,13 @@ export function HrSyncSection({ propertyId, language }: HrSyncSectionProps) {
                         ? "2. إشعار إجازة (خروج / عودة)"
                         : "2. Vacation Notice"}
                     </span>
-                    <Badge variant="outline" className="text-[10px]">
+                    <Badge variant="outline" className="text-xs">
                       POST
                     </Badge>
                   </div>
                   <div className="flex items-center gap-1">
                     <code
-                      className="block flex-1 bg-muted p-1.5 rounded font-mono text-[11px] text-foreground truncate"
+                      className="block flex-1 bg-muted p-1.5 rounded font-mono text-xs text-foreground truncate"
                       dir="ltr"
                     >
                       {`/api/hr-sync/notify-vacation?propertyId=${effectiveHotelId}`}
@@ -1156,7 +1156,7 @@ export function HrSyncSection({ propertyId, language }: HrSyncSectionProps) {
                       )}
                     </Button>
                   </div>
-                  <p className="text-muted-foreground text-[11px] leading-relaxed">
+                  <p className="text-muted-foreground text-xs leading-relaxed">
                     {ar
                       ? "تسجيل الإجازة وتحديث حالة الغرفة لـ occupied_vacation."
                       : "Sync vacation start/return & room occupied_vacation status."}
@@ -1169,13 +1169,13 @@ export function HrSyncSection({ propertyId, language }: HrSyncSectionProps) {
                     <span>
                       {ar ? "3. إشعار تصفية واستقالة" : "3. Departure Notice"}
                     </span>
-                    <Badge variant="outline" className="text-[10px]">
+                    <Badge variant="outline" className="text-xs">
                       POST
                     </Badge>
                   </div>
                   <div className="flex items-center gap-1">
                     <code
-                      className="block flex-1 bg-muted p-1.5 rounded font-mono text-[11px] text-foreground truncate"
+                      className="block flex-1 bg-muted p-1.5 rounded font-mono text-xs text-foreground truncate"
                       dir="ltr"
                     >
                       {`/api/hr-sync/notify-departure?propertyId=${effectiveHotelId}`}
@@ -1199,7 +1199,7 @@ export function HrSyncSection({ propertyId, language }: HrSyncSectionProps) {
                       )}
                     </Button>
                   </div>
-                  <p className="text-muted-foreground text-[11px] leading-relaxed">
+                  <p className="text-muted-foreground text-xs leading-relaxed">
                     {ar
                       ? "Check-out تلقائي وإخلاء السرير وتحويل الغرفة لمتسخة."
                       : "Auto check-out, release bed, and set room to dirty."}
@@ -1252,7 +1252,7 @@ export function HrSyncSection({ propertyId, language }: HrSyncSectionProps) {
                     {ar ? "الحالة" : "Status"}
                   </label>
                   <div className="flex items-center justify-between border rounded-md p-2 h-9">
-                    <span className="text-[11px] font-medium">
+                    <span className="text-xs font-medium">
                       {editingEsignSource.isActive
                         ? ar
                           ? "نشط"
@@ -1377,7 +1377,7 @@ export function HrSyncSection({ propertyId, language }: HrSyncSectionProps) {
                 </Button>
                 {esignTestResult && (
                   <div
-                    className={`p-2 px-3 rounded-lg border text-[11px] flex items-center gap-2 ${esignTestResult.success ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-700" : "bg-red-500/10 border-red-500/30 text-red-700"}`}
+                    className={`p-2 px-3 rounded-lg border text-xs flex items-center gap-2 ${esignTestResult.success ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-700" : "bg-red-500/10 border-red-500/30 text-red-700"}`}
                   >
                     {esignTestResult.success ? (
                       <CheckCircle2 className="w-4 h-4 shrink-0" />

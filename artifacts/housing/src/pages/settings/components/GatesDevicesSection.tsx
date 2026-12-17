@@ -448,17 +448,17 @@ export function GatesDevicesSection({
                   <span className="font-semibold text-sm truncate">
                     {d.name}
                   </span>
-                  <Badge variant="outline" className="text-[10px]">
+                  <Badge variant="outline" className="text-xs">
                     {d.vendor}
                   </Badge>
-                  <Badge variant="outline" className="text-[10px]">
+                  <Badge variant="outline" className="text-xs">
                     {d.deviceType}
                   </Badge>
-                  <Badge variant="secondary" className="text-[10px]">
+                  <Badge variant="secondary" className="text-xs">
                     {d.direction}
                   </Badge>
                 </div>
-                <div className="text-[11px] text-muted-foreground mt-0.5 flex flex-wrap gap-x-3">
+                <div className="text-xs text-muted-foreground mt-0.5 flex flex-wrap gap-x-3">
                   {d.serialNumber && <span>SN: {d.serialNumber}</span>}
                   {d.ipAddress && (
                     <span>
@@ -505,7 +505,7 @@ export function GatesDevicesSection({
                         )
                       }
                     />
-                    <span className="text-[11px] text-muted-foreground">
+                    <span className="text-xs text-muted-foreground">
                       {d.enabled ? (ar ? "مفعّل" : "On") : ar ? "موقوف" : "Off"}
                     </span>
                   </div>

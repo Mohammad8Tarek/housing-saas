@@ -192,7 +192,7 @@ export function ScreenHeader({
   return (
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div>
-        <div className="text-[11px] uppercase tracking-wide text-muted-foreground">
+        <div className="text-xs uppercase tracking-wide text-muted-foreground">
           {eyebrow}
         </div>
         <h1 className="text-2xl font-bold flex items-center gap-2 mt-0.5">

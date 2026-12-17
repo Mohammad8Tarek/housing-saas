@@ -137,7 +137,7 @@ export function RoleTemplatesDialog({ ar }: { ar: boolean }) {
                 }`}
               >
                 <div>{ar ? t.nameAr : t.nameEn}</div>
-                <div className="text-[11px] text-muted-foreground flex items-center gap-2">
+                <div className="text-xs text-muted-foreground flex items-center gap-2">
                   <span>
                     {t.permissions.length} {ar ? "صلاحية" : "permissions"}
                   </span>

@@ -100,7 +100,7 @@ function StatusBadge({ status, ar }: { status: string; ar: boolean }) {
   };
   return (
     <span
-      className={`px-2 py-0.5 rounded-full text-[11px] font-semibold border ${meta.cls}`}
+      className={`px-2 py-0.5 rounded-full text-xs font-semibold border ${meta.cls}`}
     >
       {ar ? meta.labelAr : meta.label}
     </span>
@@ -448,7 +448,7 @@ export default function CreateHostingRequest() {
             <div className="flex-1">
               <CardTitle className="text-lg flex items-center gap-2">
                 {ar ? "بيانات الساكن" : "Profile Data"}
-                <span className="px-2 py-0.5 text-[10px] uppercase font-semibold bg-blue-100 text-blue-700 rounded-full">
+                <span className="px-2 py-0.5 text-xs uppercase font-semibold bg-blue-100 text-blue-700 rounded-full">
                   {ar ? "تعبئة تلقائية" : "Auto-filled"}
                 </span>
               </CardTitle>

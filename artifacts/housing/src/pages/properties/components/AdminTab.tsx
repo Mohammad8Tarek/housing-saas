@@ -85,7 +85,7 @@ export function renderAdminTab(s: PropertiesState) {
                 </span>
                 <Badge
                   variant="secondary"
-                  className="text-[10px] font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300"
+                  className="text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300"
                 >
                   {ar ? "مستحسن" : "Recommended"}
                 </Badge>
@@ -141,7 +141,7 @@ export function renderAdminTab(s: PropertiesState) {
                   ? "قائمة المستخدمين المتاحين بالنظام"
                   : "AVAILABLE SYSTEM USERS"}
               </span>
-              <Badge variant="outline" className="text-[11px] font-mono">
+              <Badge variant="outline" className="text-xs font-mono">
                 {selectedExistingUserIds.length} {ar ? "محدد" : "selected"}
               </Badge>
             </div>
@@ -191,7 +191,7 @@ export function renderAdminTab(s: PropertiesState) {
                     <span className="font-semibold text-foreground">
                       {u.displayName || u.username}
                     </span>
-                    <span className="text-[10px] text-muted-foreground font-mono">
+                    <span className="text-xs text-muted-foreground font-mono">
                       (@{u.username})
                     </span>
                     <button
@@ -281,19 +281,19 @@ export function renderAdminTab(s: PropertiesState) {
                           <span className="font-bold text-xs text-foreground truncate">
                             {u.displayName || u.username}
                           </span>
-                          <span className="font-mono text-[11px] text-muted-foreground">
+                          <span className="font-mono text-xs text-muted-foreground">
                             @{u.username}
                           </span>
                           {isAlreadyInProp && (
                             <Badge
                               variant="outline"
-                              className="text-[10px] text-emerald-700 border-emerald-300 bg-emerald-50 dark:bg-emerald-950/40"
+                              className="text-xs text-emerald-700 border-emerald-300 bg-emerald-50 dark:bg-emerald-950/40"
                             >
                               {ar ? "معين حالياً" : "Currently Assigned"}
                             </Badge>
                           )}
                         </div>
-                        <div className="flex items-center gap-2 mt-0.5 text-[11px] text-muted-foreground">
+                        <div className="flex items-center gap-2 mt-0.5 text-xs text-muted-foreground">
                           {u.department && <span>{u.department}</span>}
                           {u.department && <span>•</span>}
                           <span>
@@ -310,7 +310,7 @@ export function renderAdminTab(s: PropertiesState) {
                         <Badge
                           key={r}
                           variant="secondary"
-                          className="text-[10px] capitalize font-medium"
+                          className="text-xs capitalize font-medium"
                         >
                           {r.replace("_", " ")}
                         </Badge>
@@ -366,7 +366,7 @@ export function renderAdminTab(s: PropertiesState) {
                 autoComplete="off"
               />
               {form.adminUsername.trim().toLowerCase() === "admin" && (
-                <p className="text-[11px] text-amber-600 dark:text-amber-400">
+                <p className="text-xs text-amber-600 dark:text-amber-400">
                   {ar
                     ? "ملاحظة: حساب 'admin' موجود مسبقاً، وسيتم منحه صلاحية إدارة هذا الفرع الجديد تلقائياً."
                     : "Note: 'admin' account already exists and will be granted access to this new property."}

@@ -390,7 +390,7 @@ export default function TicketDetailModal({
                 >
                   <FileText className="w-3.5 h-3.5" />
                   <span>{ar ? "التذكرة الرئيسية" : "Master Ticket"}</span>
-                  <span className="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-background/20 font-bold">
+                  <span className="px-1.5 py-0.2 rounded-full text-xs font-mono bg-background/20 font-bold">
                     ✉ {commentsList.length}
                   </span>
                 </button>
@@ -407,7 +407,7 @@ export default function TicketDetailModal({
                   <Wrench className="w-3.5 h-3.5" />
                   <span>{ar ? "المهام" : "Tasks"}</span>
                   {safeSubTickets.length > 0 && (
-                    <span className="px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-background/20 font-bold">
+                    <span className="px-1.5 py-0.2 rounded-full text-xs font-mono bg-background/20 font-bold">
                       {safeSubTickets.length}
                     </span>
                   )}
@@ -503,7 +503,7 @@ export default function TicketDetailModal({
                       <div className="flex items-center gap-2">
                         <Badge
                           variant="outline"
-                          className={`${statusColor(ticket.status)} text-[11px] font-semibold`}
+                          className={`${statusColor(ticket.status)} text-xs font-semibold`}
                         >
                           {ar
                             ? STATUS_AR[ticket.status] || ticket.status
@@ -511,7 +511,7 @@ export default function TicketDetailModal({
                         </Badge>
                         <Badge
                           variant="outline"
-                          className={`${priorityColor(ticket.priority)} text-[11px] font-semibold`}
+                          className={`${priorityColor(ticket.priority)} text-xs font-semibold`}
                         >
                           {ar
                             ? PRIORITY_AR[ticket.priority] || ticket.priority
@@ -702,7 +702,7 @@ export default function TicketDetailModal({
                             : "RESIDENT SERVICE RATING"}
                         </span>
                         {ticket.ratedAt && (
-                          <span className="text-[11px] font-mono text-muted-foreground">
+                          <span className="text-xs font-mono text-muted-foreground">
                             {format(
                               new Date(ticket.ratedAt),
                               "dd-MM-yyyy hh:mm a",
@@ -757,7 +757,7 @@ export default function TicketDetailModal({
                               <div className="p-3.5 bg-amber-500/5 dark:bg-amber-950/20 rounded-xl text-xs leading-relaxed text-foreground border border-amber-500/20 flex items-start gap-2.5">
                                 <MessageSquare className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
                                 <div className="space-y-0.5">
-                                  <p className="text-[10px] font-bold text-amber-700 dark:text-amber-300 uppercase tracking-wider">
+                                  <p className="text-xs font-bold text-amber-700 dark:text-amber-300 uppercase tracking-wider">
                                     {ar
                                       ? "تعليق وملاحظات النزيل:"
                                       : "Resident Feedback:"}
@@ -829,7 +829,7 @@ export default function TicketDetailModal({
                                 {currentWorker}
                               </span>
                               {currentWorkerSpecialty && (
-                                <span className="text-[10px] px-1.5 py-0.2 rounded bg-primary/10 text-primary font-medium">
+                                <span className="text-xs px-1.5 py-0.2 rounded bg-primary/10 text-primary font-medium">
                                   {currentWorkerSpecialty}
                                 </span>
                               )}
@@ -1087,7 +1087,7 @@ export default function TicketDetailModal({
                                       <span className="font-semibold">
                                         {w.name}
                                       </span>
-                                      <span className="text-muted-foreground text-[10px]">
+                                      <span className="text-muted-foreground text-xs">
                                         ({w.specialty})
                                       </span>
                                     </div>
@@ -1106,7 +1106,7 @@ export default function TicketDetailModal({
                             {currentWorker || (ar ? "غير مسند" : "Unassigned")}
                           </span>
                         </div>
-                        <div className="text-[11px] text-amber-600 flex items-center gap-1.5 pt-1 border-t">
+                        <div className="text-xs text-amber-600 flex items-center gap-1.5 pt-1 border-t">
                           <Lock className="w-3 h-3 shrink-0" />
                           <span>
                             {ar
@@ -1382,12 +1382,12 @@ export default function TicketDetailModal({
                         </div>
                         <div className="flex items-center gap-2">
                           <Badge
-                            className={`${statusColor(st.status)} text-[10px]`}
+                            className={`${statusColor(st.status)} text-xs`}
                           >
                             {ar ? STATUS_AR[st.status] || st.status : st.status}
                           </Badge>
                           <Badge
-                            className={`${priorityColor(st.priority)} text-[10px]`}
+                            className={`${priorityColor(st.priority)} text-xs`}
                           >
                             {ar
                               ? PRIORITY_AR[st.priority] || st.priority

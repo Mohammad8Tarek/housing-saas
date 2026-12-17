@@ -229,7 +229,7 @@ export default function StoreLocationsPage() {
         }
       >
         <table className="w-full text-[13px]">
-          <thead className="bg-muted/60 text-[10.5px] uppercase tracking-wide text-muted-foreground">
+          <thead className="bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground">
             <tr>
               <th className="text-start px-4 py-2">{ar ? "الكود" : "Code"}</th>
               <th className="text-start px-4 py-2">
@@ -250,7 +250,7 @@ export default function StoreLocationsPage() {
                 key={row.id}
                 className="border-t border-border/70 hover:bg-muted/40"
               >
-                <td className="px-4 py-2 font-mono text-[11.5px] text-muted-foreground">
+                <td className="px-4 py-2 font-mono text-xs text-muted-foreground">
                   {row.code}
                 </td>
                 <td className="px-4 py-2 font-medium text-foreground">

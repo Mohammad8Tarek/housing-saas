@@ -79,7 +79,7 @@ export function KeysTab({
                               ? "destructive"
                               : "outline"
                           }
-                          className="text-[9px] h-4 py-0"
+                          className="text-xs h-4 py-0"
                         >
                           {r.currentOccupancy}/{r.capacity}
                         </Badge>

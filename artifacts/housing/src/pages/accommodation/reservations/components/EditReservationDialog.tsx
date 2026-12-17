@@ -359,7 +359,7 @@ export function EditReservationDialog({
                     </div>
                     <Badge
                       variant="outline"
-                      className="border-emerald-500/30 text-emerald-600 bg-emerald-500/10 text-[11px]"
+                      className="border-emerald-500/30 text-emerald-600 bg-emerald-500/10 text-xs"
                     >
                       {ar ? "غرفة محجوزة" : "Reserved"}
                     </Badge>
@@ -482,11 +482,11 @@ export function EditReservationDialog({
                                 <Check className="w-3.5 h-3.5 text-primary" />
                               )}
                             </div>
-                            <div className="text-[11px] text-muted-foreground truncate w-full mt-0.5">
+                            <div className="text-xs text-muted-foreground truncate w-full mt-0.5">
                               {bName ? `${bName} • ` : ""}
                               {rm.roomType || (ar ? "قياسية" : "Standard")}
                             </div>
-                            <div className="flex items-center justify-between text-[10px] text-muted-foreground mt-1 pt-1 border-t border-border/40 w-full">
+                            <div className="flex items-center justify-between text-xs text-muted-foreground mt-1 pt-1 border-t border-border/40 w-full">
                               <span>
                                 {ar ? `السعة: ${cap}` : `Cap: ${cap}`}
                               </span>

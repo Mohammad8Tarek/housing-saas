@@ -196,7 +196,7 @@ export function renderIdentityCard(
                 {item.icon}
               </span>
               <div className="min-w-0">
-                <p className="text-[11px] text-muted-foreground uppercase tracking-wide">
+                <p className="text-xs text-muted-foreground uppercase tracking-wide">
                   {item.label}
                 </p>
                 <p className="text-sm font-medium truncate">{item.value}</p>

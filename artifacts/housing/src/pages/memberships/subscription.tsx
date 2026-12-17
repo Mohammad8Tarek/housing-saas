@@ -251,7 +251,7 @@ export default function SubscriptionPage() {
               plain
             />
           </dl>
-          <p className="mt-3 text-[11.5px] text-muted-foreground">
+          <p className="mt-3 text-xs text-muted-foreground">
             {ar
               ? "التجميد يمدّ تاريخ الانتهاء بعدد أيامه، ولذلك يُحفظ التاريخان."
               : "A freeze extends the end date by the days it covers, which is why both dates are kept."}

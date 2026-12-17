@@ -22,7 +22,7 @@ export function PageHeader({
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div className="min-w-0">
         {breadcrumb && (
-          <p className="mb-1 text-[11px] text-muted-foreground">{breadcrumb}</p>
+          <p className="mb-1 text-xs text-muted-foreground">{breadcrumb}</p>
         )}
         <h1 className="truncate text-[22px] font-semibold tracking-tight text-foreground">
           {title}

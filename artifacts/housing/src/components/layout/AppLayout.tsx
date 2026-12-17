@@ -926,7 +926,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           if (sectionItems.length === 0) return null;
           return (
             <Fragment key={section.id}>
-              <p className="mb-1 mt-3 px-3 text-[10px] font-semibold uppercase tracking-widest text-sidebar-foreground/40 first:mt-0">
+              <p className="mb-1 mt-3 px-3 text-xs font-semibold uppercase tracking-widest text-sidebar-foreground/40 first:mt-0">
                 {ar ? section.labelAr : section.labelEn}
               </p>
               {sectionItems.map((item, idx) => {
@@ -953,7 +953,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                         }`}
                       >
                         <div
-                          className={`p-1.5 rounded-lg transition-colors ${isGroupActive ? "bg-[#D4B060]/20 text-[#D4B060]" : "text-sidebar-foreground/70"}`}
+                          className={`p-1.5 rounded-lg transition-colors ${isGroupActive ? "bg-gold/20 text-gold" : "text-sidebar-foreground/70"}`}
                         >
                           <item.icon className="h-4 w-4 flex-shrink-0" />
                         </div>
@@ -985,7 +985,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                                 <span
                                   className={`block px-3 py-2 text-sm rounded-lg transition-all duration-200 ${
                                     active
-                                      ? "bg-[#D4B060] text-white font-semibold shadow-md shadow-[#D4B060]/20 translate-x-1"
+                                      ? "bg-gold text-white font-semibold shadow-md shadow-gold/20 translate-x-1"
                                       : "text-sidebar-foreground/60 hover:text-sidebar-foreground hover:bg-sidebar-accent/50 hover:translate-x-1"
                                   }`}
                                 >
@@ -1010,7 +1010,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                     <span
                       className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm transition-all duration-300 ${
                         active
-                          ? "bg-sidebar-primary text-[#0F2A44] font-semibold shadow-lg shadow-sidebar-primary/25 scale-[1.02]"
+                          ? "bg-sidebar-primary text-sidebar-primary-foreground font-semibold shadow-lg shadow-sidebar-primary/25 scale-[1.02]"
                           : "text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground hover:scale-[1.01]"
                       }`}
                     >
@@ -1157,7 +1157,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                         {canSwitchOrViewProperties &&
                           activeProperty &&
                           activePropertyId !== "all" && (
-                            <span className="text-[9px] font-mono text-sidebar-foreground/70 uppercase bg-muted px-1 rounded">
+                            <span className="text-xs font-mono text-sidebar-foreground/70 uppercase bg-muted px-1 rounded">
                               {activeProperty.code}
                             </span>
                           )}
@@ -1170,7 +1170,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                           {ar ? "تبديل الفرع / المنشأة" : "Switch Property"}
                         </DropdownMenuLabel>
                         {isSuperAdmin && (
-                          <span className="text-[10px] text-amber-600 dark:text-amber-400 font-semibold flex items-center gap-0.5">
+                          <span className="text-xs text-amber-600 dark:text-amber-400 font-semibold flex items-center gap-0.5">
                             {ar ? "إدارة عليا" : "Executive"}
                           </span>
                         )}
@@ -1196,12 +1196,12 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                               </p>
                               <Badge
                                 variant="outline"
-                                className="text-[9px] px-1 py-0 bg-primary/15 text-primary dark:text-primary border-primary/30"
+                                className="text-xs px-1 py-0 bg-primary/15 text-primary dark:text-primary border-primary/30"
                               >
                                 {ar ? "مسؤول النظام" : "Super Admin"}
                               </Badge>
                             </div>
-                            <p className="text-[10px] text-muted-foreground line-clamp-1">
+                            <p className="text-xs text-muted-foreground line-clamp-1">
                               {ar
                                 ? "تجميع إجمالي لكافة الفنادق والسكيما"
                                 : "Aggregated multi-tenant enterprise overview"}
@@ -1228,10 +1228,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                             </p>
                           </div>
                           {p.status !== "active" && (
-                            <Badge
-                              variant="outline"
-                              className="text-[9px] py-0"
-                            >
+                            <Badge variant="outline" className="text-xs py-0">
                               inactive
                             </Badge>
                           )}
@@ -1256,7 +1253,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                       {activeProperty.displayName || activeProperty.name}
                     </span>
                     {canSwitchOrViewProperties && (
-                      <span className="ml-1 text-[9px] font-mono text-sidebar-foreground/70 uppercase bg-muted px-1 rounded">
+                      <span className="ml-1 text-xs font-mono text-sidebar-foreground/70 uppercase bg-muted px-1 rounded">
                         {activeProperty.code}
                       </span>
                     )}
@@ -1306,7 +1303,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                     </Button>
                   </DropdownMenuTrigger>
                   {notifCount > 0 && (
-                    <span className="pointer-events-none absolute -top-1 -right-1 h-4 min-w-4 px-0.5 flex items-center justify-center rounded-full bg-red-500 text-white text-[10px] font-bold leading-none z-10">
+                    <span className="pointer-events-none absolute -top-1 -right-1 h-4 min-w-4 px-0.5 flex items-center justify-center rounded-full bg-red-500 text-white text-xs font-bold leading-none z-10">
                       {notifCount > 99 ? "99+" : notifCount}
                     </span>
                   )}
@@ -1329,7 +1326,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                             e.preventDefault();
                             markAllSeen();
                           }}
-                          className="text-[10px] text-sidebar-primary hover:underline font-medium flex items-center gap-1"
+                          className="text-xs text-sidebar-primary hover:underline font-medium flex items-center gap-1"
                         >
                           <CheckCheck className="w-3 h-3" />
                           {ar ? "قراءة الكل" : "Mark all read"}
@@ -1361,7 +1358,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                           e.preventDefault();
                           setNotifCategory(cat.id);
                         }}
-                        className={`px-2 py-0.5 rounded-full text-[10px] font-medium whitespace-nowrap transition-colors ${
+                        className={`px-2 py-0.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors ${
                           notifCategory === cat.id
                             ? "bg-primary text-primary-foreground font-semibold shadow-xs"
                             : "bg-muted/70 text-muted-foreground hover:bg-muted"
@@ -1437,7 +1434,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                             </p>
                             <Badge
                               variant="outline"
-                              className={`mt-1 text-[10px] py-0 px-1.5 h-4 ${
+                              className={`mt-1 text-xs py-0 px-1.5 h-4 ${
                                 n.priority === "high"
                                   ? "border-red-300 text-red-600"
                                   : n.priority === "medium"
@@ -1545,7 +1542,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                         {user?.username}
                       </span>
                       {isSuperAdmin && (
-                        <span className="text-[9px] font-bold text-amber-600 dark:text-amber-400">
+                        <span className="text-xs font-bold text-amber-600 dark:text-amber-400">
                           {ar ? "مدير النظام" : "Super Admin"}
                         </span>
                       )}
@@ -1561,7 +1558,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                         {isSuperAdmin && (
                           <Badge
                             variant="outline"
-                            className="text-[9px] px-1 py-0 bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30"
+                            className="text-xs px-1 py-0 bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30"
                           >
                             {ar ? "مسؤول النظام" : "Super Admin"}
                           </Badge>
@@ -1649,7 +1646,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             {/* Footer */}
             <footer className="py-3 border-t bg-card/30 backdrop-blur-sm mt-auto">
               <div className="container mx-auto flex flex-col items-center justify-center text-center px-4">
-                <p className="text-xs md:text-sm font-semibold text-[#d4b060] flex items-center justify-center">
+                <p className="text-xs md:text-sm font-semibold text-gold flex items-center justify-center">
                   Copyright &copy; {new Date().getFullYear()} BedOps
                 </p>
               </div>

@@ -54,7 +54,7 @@ export function EquipmentRoomsDialog({
           {/* Condition Stats Banner */}
           <div className="grid grid-cols-4 gap-2 p-2.5 rounded-lg bg-muted/30 border text-center text-xs">
             <div>
-              <div className="text-muted-foreground text-[10px]">
+              <div className="text-muted-foreground text-xs">
                 {ar ? "إجمالي الكمية" : "Total"}
               </div>
               <div className="font-bold text-sm text-foreground">
@@ -62,7 +62,7 @@ export function EquipmentRoomsDialog({
               </div>
             </div>
             <div>
-              <div className="text-muted-foreground text-[10px]">
+              <div className="text-muted-foreground text-xs">
                 {ar ? "سليم / ممتاز" : "Good"}
               </div>
               <div className="font-bold text-sm text-emerald-600">
@@ -70,7 +70,7 @@ export function EquipmentRoomsDialog({
               </div>
             </div>
             <div>
-              <div className="text-muted-foreground text-[10px]">
+              <div className="text-muted-foreground text-xs">
                 {ar ? "بحاجة لصيانة" : "Needs Repair"}
               </div>
               <div className="font-bold text-sm text-amber-600">
@@ -78,7 +78,7 @@ export function EquipmentRoomsDialog({
               </div>
             </div>
             <div>
-              <div className="text-muted-foreground text-[10px]">
+              <div className="text-muted-foreground text-xs">
                 {ar ? "تالف / مفقود" : "Damaged / Missing"}
               </div>
               <div className="font-bold text-sm text-rose-600">
@@ -126,12 +126,12 @@ export function EquipmentRoomsDialog({
                         variant="outline"
                         className={
                           rm.condition === "good"
-                            ? "bg-emerald-50 text-emerald-700 border-emerald-200 text-[10px] font-semibold"
+                            ? "bg-emerald-50 text-emerald-700 border-emerald-200 text-xs font-semibold"
                             : rm.condition === "fair"
-                              ? "bg-blue-50 text-blue-700 border-blue-200 text-[10px]"
+                              ? "bg-blue-50 text-blue-700 border-blue-200 text-xs"
                               : rm.condition === "needs_repair"
-                                ? "bg-amber-50 text-amber-700 border-amber-200 text-[10px] font-bold"
-                                : "bg-rose-50 text-rose-700 border-rose-200 text-[10px] font-bold"
+                                ? "bg-amber-50 text-amber-700 border-amber-200 text-xs font-bold"
+                                : "bg-rose-50 text-rose-700 border-rose-200 text-xs font-bold"
                         }
                       >
                         {ar

@@ -80,7 +80,7 @@ export function renderDocumentsCard(
                     ) : (
                       <div className="flex flex-col items-center justify-center gap-1.5 text-muted-foreground p-3 text-center">
                         <FileText className="w-9 h-9 text-primary/70" />
-                        <span className="text-[11px] font-mono font-medium">
+                        <span className="text-xs font-mono font-medium">
                           PDF / Doc
                         </span>
                       </div>
@@ -102,7 +102,7 @@ export function renderDocumentsCard(
                         {doc.fileName}
                       </span>
                       {doc.uploadedAt && (
-                        <span className="text-[10px] text-muted-foreground whitespace-nowrap">
+                        <span className="text-xs text-muted-foreground whitespace-nowrap">
                           {formatDate(doc.uploadedAt)}
                         </span>
                       )}

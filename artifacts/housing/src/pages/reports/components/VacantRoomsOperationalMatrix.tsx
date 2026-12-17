@@ -299,7 +299,7 @@ export function VacantRoomsOperationalMatrix({
           {onFilterRoomType && currentRoomTypeFilter !== "all" && (
             <button
               onClick={() => onFilterRoomType("all")}
-              className="text-[11px] text-primary hover:underline font-semibold"
+              className="text-xs text-primary hover:underline font-semibold"
             >
               {ar ? "عرض كل السعات" : "Clear capacity filter"}
             </button>
@@ -328,7 +328,7 @@ export function VacantRoomsOperationalMatrix({
                   </span>
                   <Badge
                     variant={tier.vacantBeds > 0 ? "default" : "secondary"}
-                    className={`text-[10px] h-5 px-1.5 font-bold ${
+                    className={`text-xs h-5 px-1.5 font-bold ${
                       tier.vacantBeds > 0
                         ? "bg-emerald-600 text-white hover:bg-emerald-700"
                         : "bg-muted text-muted-foreground"
@@ -338,7 +338,7 @@ export function VacantRoomsOperationalMatrix({
                   </Badge>
                 </div>
 
-                <div className="space-y-1 text-[11px] text-muted-foreground">
+                <div className="space-y-1 text-xs text-muted-foreground">
                   <div className="flex justify-between">
                     <span>{ar ? "إجمالي الغرف:" : "Total Rooms:"}</span>
                     <span className="font-semibold text-foreground">
@@ -377,7 +377,7 @@ export function VacantRoomsOperationalMatrix({
             {onFilterBuilding && filterBuilding !== "all" && (
               <button
                 onClick={() => onFilterBuilding("all")}
-                className="text-[11px] text-primary hover:underline font-semibold"
+                className="text-xs text-primary hover:underline font-semibold"
               >
                 {ar ? "عرض كل المباني" : "Show all buildings"}
               </button>
@@ -405,7 +405,7 @@ export function VacantRoomsOperationalMatrix({
                       {b.name}
                     </span>
                     <Badge
-                      className={`text-[10px] h-5 px-2 font-bold ${
+                      className={`text-xs h-5 px-2 font-bold ${
                         b.vacantBeds > 0
                           ? "bg-emerald-600 text-white hover:bg-emerald-700"
                           : "bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
@@ -415,13 +415,13 @@ export function VacantRoomsOperationalMatrix({
                     </Badge>
                   </div>
 
-                  <div className="space-y-1 text-[11px] text-muted-foreground">
+                  <div className="space-y-1 text-xs text-muted-foreground">
                     <div className="flex justify-between">
                       <span>{ar ? "غرف بها شواغر:" : "Vacant Rooms:"}</span>
                       <span className="font-semibold text-foreground">
                         {b.totalVacantRooms} {ar ? "غرفة" : "rooms"}
                         {b.fullyVacantRooms > 0 && (
-                          <span className="text-emerald-600 text-[10px] mr-1 ml-1 font-normal">
+                          <span className="text-emerald-600 text-xs mr-1 ml-1 font-normal">
                             ({b.fullyVacantRooms} {ar ? "شاغرة تماماً" : "full"}
                             )
                           </span>

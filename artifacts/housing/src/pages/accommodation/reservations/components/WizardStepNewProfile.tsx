@@ -420,7 +420,7 @@ export function WizardStepNewProfile({
                 </div>
                 <div className="p-1.5 bg-background border-t">
                   <span
-                    className="text-[11px] font-medium truncate block"
+                    className="text-xs font-medium truncate block"
                     title={doc.fileName}
                   >
                     {doc.fileName}

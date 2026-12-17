@@ -31,7 +31,7 @@ export function renderProviderPicker(s: WhatsAppSettingsSectionState) {
                   {ar ? "بوابة مخصصة (أي API)" : "Custom Gateway (Any API)"}
                 </span>
               </div>
-              <div className="text-[11px] text-muted-foreground mt-0.5 line-clamp-2">
+              <div className="text-xs text-muted-foreground mt-0.5 line-clamp-2">
                 {ar
                   ? "Wassenger, Green-API, Chat-API أو أي برودكت"
                   : "Any external WhatsApp API"}
@@ -47,7 +47,7 @@ export function renderProviderPicker(s: WhatsAppSettingsSectionState) {
         <div className="flex flex-wrap items-center gap-1">
           <Badge
             variant="outline"
-            className="bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-500/30 text-[10px]"
+            className="bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border-indigo-500/30 text-xs"
           >
             {ar ? "مرن وشامل" : "Universal"}
           </Badge>
@@ -78,7 +78,7 @@ export function renderProviderPicker(s: WhatsAppSettingsSectionState) {
                   {ar ? "Meta Cloud (الرسمي)" : "Meta Cloud (Official)"}
                 </span>
               </div>
-              <div className="text-[11px] text-muted-foreground mt-0.5 line-clamp-2">
+              <div className="text-xs text-muted-foreground mt-0.5 line-clamp-2">
                 {ar ? "الربط الرسمي من شركة Meta" : "Direct official Meta API"}
               </div>
             </div>
@@ -92,7 +92,7 @@ export function renderProviderPicker(s: WhatsAppSettingsSectionState) {
         <div className="flex flex-wrap items-center gap-1">
           <Badge
             variant="outline"
-            className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 text-[10px]"
+            className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 text-xs"
           >
             {ar ? "أمان 100%" : "Zero-Ban"}
           </Badge>
@@ -124,7 +124,7 @@ export function renderProviderPicker(s: WhatsAppSettingsSectionState) {
               <div className="font-bold text-sm text-foreground flex items-center gap-1.5 flex-wrap">
                 <span>{ar ? "مسح QR (Baileys)" : "Direct QR (Baileys)"}</span>
               </div>
-              <div className="text-[11px] text-muted-foreground mt-0.5 line-clamp-2">
+              <div className="text-xs text-muted-foreground mt-0.5 line-clamp-2">
                 {ar ? "مسح رمز QR من هاتف السكن" : "Scan QR code directly"}
               </div>
             </div>
@@ -138,7 +138,7 @@ export function renderProviderPicker(s: WhatsAppSettingsSectionState) {
         <div className="flex flex-wrap items-center gap-1">
           <Badge
             variant="outline"
-            className="bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/30 text-[10px]"
+            className="bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/30 text-xs"
           >
             {ar ? "تطبيق الهاتف" : "Physical Device"}
           </Badge>

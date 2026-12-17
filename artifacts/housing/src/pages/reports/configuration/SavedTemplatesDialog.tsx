@@ -41,7 +41,7 @@ export function renderSavedTemplatesDialog(s: ReportConfigurationPageState) {
                   ? "لا توجد نماذج محفوظة حتى الآن."
                   : "No saved templates found yet."}
               </p>
-              <p className="text-[11px] mt-1">
+              <p className="text-xs mt-1">
                 {ar
                   ? "قم بتهيئة تقريرك ثم اضغط 'حفظ كنموذج' للاسترجاع لاحقاً."
                   : "Configure a report and click 'Save as Template'."}
@@ -67,12 +67,12 @@ export function renderSavedTemplatesDialog(s: ReportConfigurationPageState) {
                         {tmpl.name}
                       </h4>
                       {tmpl.nameEn && (
-                        <p className="text-[11px] text-muted-foreground">
+                        <p className="text-xs text-muted-foreground">
                           {tmpl.nameEn}
                         </p>
                       )}
-                      <div className="flex items-center gap-2 mt-1 text-[10px] text-muted-foreground">
-                        <Badge variant="outline" className="text-[9px] py-0">
+                      <div className="flex items-center gap-2 mt-1 text-xs text-muted-foreground">
+                        <Badge variant="outline" className="text-xs py-0">
                           {ar ? src.labelAr : src.label}
                         </Badge>
                         <span>

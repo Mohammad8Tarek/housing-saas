@@ -72,12 +72,12 @@ export function ProfileGrid({
           <CardContent className="p-0 flex-1 flex flex-col">
             {/* Personal Information */}
             <div className="px-4 py-3 border-b border-border/50">
-              <h4 className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-2">
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">
                 {ar ? "معلومات شخصية" : "Personal Information"}
               </h4>
               <div className="grid grid-cols-2 gap-y-2 gap-x-2 text-sm">
                 <div>
-                  <span className="text-[10px] text-muted-foreground block mb-0.5">
+                  <span className="text-xs text-muted-foreground block mb-0.5">
                     {ar ? "الاسم الأول" : "First Name"}
                   </span>
                   <span
@@ -91,7 +91,7 @@ export function ProfileGrid({
                   </span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-muted-foreground block mb-0.5">
+                  <span className="text-xs text-muted-foreground block mb-0.5">
                     {ar ? "الاسم الثاني" : "Second Name"}
                   </span>
                   <span
@@ -103,7 +103,7 @@ export function ProfileGrid({
                   </span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-muted-foreground block mb-0.5">
+                  <span className="text-xs text-muted-foreground block mb-0.5">
                     {ar ? "الاسم الثالث" : "Third Name"}
                   </span>
                   <span
@@ -117,7 +117,7 @@ export function ProfileGrid({
                   </span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-muted-foreground block mb-0.5">
+                  <span className="text-xs text-muted-foreground block mb-0.5">
                     {ar ? "الاسم الرابع" : "Fourth Name"}
                   </span>
                   <span
@@ -132,7 +132,7 @@ export function ProfileGrid({
                   </span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-muted-foreground block mb-0.5">
+                  <span className="text-xs text-muted-foreground block mb-0.5">
                     {ar ? "الهوية" : "National ID"}
                   </span>
                   <span
@@ -143,7 +143,7 @@ export function ProfileGrid({
                   </span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-muted-foreground block mb-0.5">
+                  <span className="text-xs text-muted-foreground block mb-0.5">
                     {ar ? "الهاتف" : "Phone"}
                   </span>
                   <span
@@ -155,7 +155,7 @@ export function ProfileGrid({
                   </span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-muted-foreground block mb-0.5">
+                  <span className="text-xs text-muted-foreground block mb-0.5">
                     {ar ? "الجنسية" : "Nationality"}
                   </span>
                   <span
@@ -166,7 +166,7 @@ export function ProfileGrid({
                   </span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-muted-foreground block mb-0.5">
+                  <span className="text-xs text-muted-foreground block mb-0.5">
                     {ar ? "الجنس" : "Gender"}
                   </span>
                   <span
@@ -199,13 +199,13 @@ export function ProfileGrid({
 
             {/* Job Information */}
             <div className="px-4 py-3 flex-1">
-              <h4 className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-2">
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-2">
                 {ar ? "معلومات الوظيفة والجهة" : "Job Information"}
               </h4>
               {emp.employmentType === "THIRD_PARTY" ? (
                 <div className="grid grid-cols-2 gap-y-2 gap-x-2 text-sm">
                   <div className="col-span-2">
-                    <span className="text-[10px] text-muted-foreground block mb-0.5">
+                    <span className="text-xs text-muted-foreground block mb-0.5">
                       {ar ? "الوظيفة / المهنة" : "Job / Occupation"}
                     </span>
                     <span
@@ -216,7 +216,7 @@ export function ProfileGrid({
                     </span>
                   </div>
                   <div>
-                    <span className="text-[10px] text-muted-foreground block mb-0.5">
+                    <span className="text-xs text-muted-foreground block mb-0.5">
                       {ar ? "اسم الشركة" : "Company"}
                     </span>
                     <span
@@ -227,12 +227,12 @@ export function ProfileGrid({
                     </span>
                   </div>
                   <div>
-                    <span className="text-[10px] text-muted-foreground block mb-0.5">
+                    <span className="text-xs text-muted-foreground block mb-0.5">
                       {ar ? "نوع التوظيف" : "Employment Type"}
                     </span>
                     <Badge
                       variant="secondary"
-                      className="bg-purple-100 text-purple-800 border-purple-200 text-[10px] px-1.5 py-0 font-semibold"
+                      className="bg-purple-100 text-purple-800 border-purple-200 text-xs px-1.5 py-0 font-semibold"
                     >
                       {ar ? "طرف ثالث" : "Third Party"}
                     </Badge>
@@ -241,7 +241,7 @@ export function ProfileGrid({
               ) : (
                 <div className="grid grid-cols-2 gap-y-2 gap-x-2 text-sm">
                   <div className="col-span-2">
-                    <span className="text-[10px] text-muted-foreground block mb-0.5">
+                    <span className="text-xs text-muted-foreground block mb-0.5">
                       {ar ? "المسمى الوظيفي" : "Job Title"}
                     </span>
                     <span
@@ -252,7 +252,7 @@ export function ProfileGrid({
                     </span>
                   </div>
                   <div>
-                    <span className="text-[10px] text-muted-foreground block mb-0.5">
+                    <span className="text-xs text-muted-foreground block mb-0.5">
                       {ar ? "القسم" : "Department"}
                     </span>
                     <span
@@ -263,7 +263,7 @@ export function ProfileGrid({
                     </span>
                   </div>
                   <div>
-                    <span className="text-[10px] text-muted-foreground block mb-0.5">
+                    <span className="text-xs text-muted-foreground block mb-0.5">
                       {ar ? "الدرجة" : "Level"}
                     </span>
                     <span
@@ -273,7 +273,7 @@ export function ProfileGrid({
                       {emp.level ? (
                         <Badge
                           variant="outline"
-                          className="bg-primary/10 text-primary border-primary/25 font-bold px-1.5 py-0 text-[11px]"
+                          className="bg-primary/10 text-primary border-primary/25 font-bold px-1.5 py-0 text-xs"
                         >
                           {emp.level}
                         </Badge>
@@ -283,18 +283,18 @@ export function ProfileGrid({
                     </span>
                   </div>
                   <div>
-                    <span className="text-[10px] text-muted-foreground block mb-0.5">
+                    <span className="text-xs text-muted-foreground block mb-0.5">
                       {ar ? "نوع التوظيف" : "Employment Type"}
                     </span>
                     <Badge
                       variant="outline"
-                      className="bg-blue-50 text-blue-700 border-blue-200 text-[10px] px-1.5 py-0 font-semibold"
+                      className="bg-blue-50 text-blue-700 border-blue-200 text-xs px-1.5 py-0 font-semibold"
                     >
                       {ar ? "داخلي" : "Internal"}
                     </Badge>
                   </div>
                   <div>
-                    <span className="text-[10px] text-muted-foreground block mb-0.5">
+                    <span className="text-xs text-muted-foreground block mb-0.5">
                       {ar ? "يعمل لدى" : "Works For"}
                     </span>
                     <span
@@ -310,7 +310,7 @@ export function ProfileGrid({
                     </span>
                   </div>
                   <div>
-                    <span className="text-[10px] text-muted-foreground block mb-0.5">
+                    <span className="text-xs text-muted-foreground block mb-0.5">
                       {ar ? "تاريخ التعيين" : "Hire Date"}
                     </span>
                     <span className="font-medium truncate block text-xs">

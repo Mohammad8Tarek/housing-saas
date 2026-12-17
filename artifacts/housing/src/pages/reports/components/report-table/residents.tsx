@@ -232,7 +232,7 @@ export function ExpiringContractsCells(c: ReportRowCtx) {
       </TableCell>
       <TableCell>
         <p className="text-xs font-medium">{row.department}</p>
-        <p className="text-[11px] text-muted-foreground">{row.jobTitle}</p>
+        <p className="text-xs text-muted-foreground">{row.jobTitle}</p>
       </TableCell>
       <TableCell className="text-xs font-medium">{row.assignedRoom}</TableCell>
       <TableCell className="text-xs font-mono">{row.phone}</TableCell>
@@ -345,11 +345,11 @@ export function HostingsCells(c: ReportRowCtx) {
     <>
       <TableCell>
         <p className="font-bold text-xs">{row.hostEmployee}</p>
-        <p className="text-[11px] text-muted-foreground">{row.hostDept}</p>
+        <p className="text-xs text-muted-foreground">{row.hostDept}</p>
       </TableCell>
       <TableCell>
         <p className="font-medium text-xs">{row.guestName}</p>
-        <p className="text-[11px] text-muted-foreground">
+        <p className="text-xs text-muted-foreground">
           {row.relation} • {row.guestId}
         </p>
       </TableCell>
@@ -411,7 +411,7 @@ export function VacationsCells(c: ReportRowCtx) {
         <TableCell className="font-semibold text-foreground">
           <div>{row.fullName}</div>
           {row.phone && (
-            <div className="text-[11px] text-muted-foreground">{row.phone}</div>
+            <div className="text-xs text-muted-foreground">{row.phone}</div>
           )}
         </TableCell>
       )}
@@ -436,7 +436,7 @@ export function VacationsCells(c: ReportRowCtx) {
             <Bed className="w-3.5 h-3.5 text-blue-500 shrink-0" />
             <span className="font-semibold">{row.roomNumber || "—"}</span>
             {row.bedNumber && row.bedNumber !== "—" && (
-              <span className="text-muted-foreground text-[11px]">
+              <span className="text-muted-foreground text-xs">
                 ({ar ? `سرير ${row.bedNumber}` : `Bed ${row.bedNumber}`})
               </span>
             )}
@@ -523,7 +523,7 @@ export function BirthdaysCells(c: ReportRowCtx) {
       </TableCell>
       <TableCell>
         <p className="text-xs font-medium">{row.department}</p>
-        <p className="text-[11px] text-muted-foreground">{row.jobTitle}</p>
+        <p className="text-xs text-muted-foreground">{row.jobTitle}</p>
       </TableCell>
       <TableCell className="text-xs font-mono">{row.phone}</TableCell>
       <TableCell className="text-xs font-mono">{row.dateOfBirth}</TableCell>

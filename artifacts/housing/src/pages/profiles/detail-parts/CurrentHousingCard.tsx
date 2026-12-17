@@ -139,7 +139,7 @@ export function renderCurrentHousingCard(
                   },
                 ].map((row, i) => (
                   <div key={i} className="p-3 rounded-lg bg-muted/30">
-                    <p className="text-[11px] text-muted-foreground uppercase tracking-wide mb-1">
+                    <p className="text-xs text-muted-foreground uppercase tracking-wide mb-1">
                       {row.label}
                     </p>
                     <p className="font-semibold text-sm">{String(row.value)}</p>

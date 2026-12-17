@@ -192,7 +192,7 @@ export function renderBaileysQrCard(s: WhatsAppSettingsSectionState) {
                 : "Anti-Ban Golden Rules for Direct Phone Mode:"}
             </span>
           </div>
-          <ul className="grid grid-cols-1 md:grid-cols-3 gap-2 list-disc list-inside leading-relaxed text-[11.5px] text-muted-foreground dark:text-amber-200/90">
+          <ul className="grid grid-cols-1 md:grid-cols-3 gap-2 list-disc list-inside leading-relaxed text-xs text-muted-foreground dark:text-amber-200/90">
             <li>
               <strong>
                 {ar ? "استخدم WhatsApp Business:" : "Use WhatsApp Business:"}
@@ -401,7 +401,7 @@ export function renderBaileysQrCard(s: WhatsAppSettingsSectionState) {
                       )}
                     </Button>
                   </div>
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     {ar
                       ? "سيتم إرسال طلب لخوادم الواتساب وتوليد كود من 8 خانات تدخله في هاتفك بدلاً من مسح الكاميرا."
                       : "Requests an 8-character code from WhatsApp servers to enter on your phone without using the camera."}
@@ -467,7 +467,7 @@ export function renderBaileysQrCard(s: WhatsAppSettingsSectionState) {
             </span>
             <Badge
               variant="outline"
-              className="bg-emerald-500/10 text-emerald-600 border-emerald-500/30 text-[10px] py-0 px-2 font-mono"
+              className="bg-emerald-500/10 text-emerald-600 border-emerald-500/30 text-xs py-0 px-2 font-mono"
             >
               {ar ? "نشط وتلقائي 100%" : "100% Automated & Active"}
             </Badge>
@@ -481,7 +481,7 @@ export function renderBaileysQrCard(s: WhatsAppSettingsSectionState) {
                 <div className="font-semibold text-foreground">
                   {ar ? "فحص تسجيل الرقم" : "Pre-Validation"}
                 </div>
-                <div className="text-muted-foreground text-[11px] leading-relaxed">
+                <div className="text-muted-foreground text-xs leading-relaxed">
                   {ar
                     ? "فحص مسبق مع سيرفرات واتساب لتجنب مراسلة أرقام ملغية"
                     : "Verified with WhatsApp servers before dispatch"}
@@ -497,7 +497,7 @@ export function renderBaileysQrCard(s: WhatsAppSettingsSectionState) {
                 <div className="font-semibold text-foreground">
                   {ar ? "فواصل عشوائية (10-18 ث)" : "Random gaps (10-18s)"}
                 </div>
-                <div className="text-muted-foreground text-[11px] leading-relaxed">
+                <div className="text-muted-foreground text-xs leading-relaxed">
                   {ar
                     ? "تأخير بشري متغير وكتابة Typing تحاكي السلوك البشري"
                     : "Simulates human typing & variable delay per msg"}
@@ -515,7 +515,7 @@ export function renderBaileysQrCard(s: WhatsAppSettingsSectionState) {
                     ? "استراحة كل 8 رسائل + حد يومي آمن"
                     : "Break every 8 msgs + safe daily limit"}
                 </div>
-                <div className="text-muted-foreground text-[11px] leading-relaxed">
+                <div className="text-muted-foreground text-xs leading-relaxed">
                   {ar
                     ? "توقف 70-110 ثانية كل 8 رسائل، و30 رسالة/ساعة و150/يوم (أقل للرقم الجديد)"
                     : "70-110s pause every 8 messages; 30/hour and 150/day (lower for a new number)"}
@@ -533,7 +533,7 @@ export function renderBaileysQrCard(s: WhatsAppSettingsSectionState) {
                     ? "إلغاء الاشتراك ومنع التكرار"
                     : "Opt-out & no duplicates"}
                 </div>
-                <div className="text-muted-foreground text-[11px] leading-relaxed">
+                <div className="text-muted-foreground text-xs leading-relaxed">
                   {ar
                     ? "من يرد بـ 0 لا تصله رسائل جماعية، ولا تتكرر نفس الرسالة لنفس الرقم"
                     : "Replying 0 stops broadcasts; the same message never goes twice to a number"}

@@ -46,7 +46,7 @@ export function FullLockToggle({
                   : "Full Lock / Private Room (Single Resident)"}
               </span>
               {isEntireRoom && (
-                <Badge className="bg-purple-600 hover:bg-purple-700 text-white text-[11px] font-extrabold px-2 py-0.5 shadow-2xs">
+                <Badge className="bg-purple-600 hover:bg-purple-700 text-white text-xs font-extrabold px-2 py-0.5 shadow-2xs">
                   {ar ? "Full Lock مفعل" : "Full Lock Active"}
                 </Badge>
               )}

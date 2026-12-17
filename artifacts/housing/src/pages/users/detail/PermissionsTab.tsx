@@ -202,7 +202,7 @@ export function renderPermissionsTab(s: UserDetailPageState) {
               </span>
               <button
                 onClick={() => setShowSimulator(!showSimulator)}
-                className="text-xs text-[#C9A24D] hover:underline font-semibold"
+                className="text-xs text-gold hover:underline font-semibold"
               >
                 {showSimulator ? (ar ? "إخفاء" : "Hide") : ar ? "فتح" : "Open"}
               </button>
@@ -333,7 +333,7 @@ export function renderPermissionsTab(s: UserDetailPageState) {
                 className={cn(
                   "text-xs font-bold px-2 py-0.5 rounded border transition-colors",
                   showOverridesOnly
-                    ? "bg-[#C9A24D] text-white border-[#C9A24D]"
+                    ? "bg-gold text-white border-gold"
                     : "border-border hover:bg-muted text-muted-foreground",
                 )}
               >
@@ -391,7 +391,7 @@ export function renderPermissionsTab(s: UserDetailPageState) {
             className={cn(
               "px-2.5 py-1 text-xs font-bold rounded-lg border transition-all whitespace-nowrap",
               selectedGroupFilter === "all"
-                ? "bg-[#0F2A44] text-white border-[#0F2A44]"
+                ? "bg-sidebar text-white border-sidebar"
                 : "border-border text-muted-foreground hover:bg-muted",
             )}
           >
@@ -404,7 +404,7 @@ export function renderPermissionsTab(s: UserDetailPageState) {
               className={cn(
                 "px-2.5 py-1 text-xs font-bold rounded-lg border transition-all whitespace-nowrap",
                 selectedGroupFilter === g.id
-                  ? "bg-[#0F2A44] text-white border-[#0F2A44]"
+                  ? "bg-sidebar text-white border-sidebar"
                   : "border-border text-muted-foreground hover:bg-muted",
               )}
             >
@@ -423,7 +423,7 @@ export function renderPermissionsTab(s: UserDetailPageState) {
                 <h4 className="text-xs font-black uppercase tracking-wider text-muted-foreground">
                   {ar ? group.label.ar : group.label.en}
                 </h4>
-                <span className="text-[11px] text-muted-foreground">
+                <span className="text-xs text-muted-foreground">
                   ({group.modules.length} {ar ? "موديول" : "modules"})
                 </span>
               </div>
@@ -490,14 +490,14 @@ export function renderPermissionsTab(s: UserDetailPageState) {
                       <div className="flex items-center gap-2">
                         <Badge
                           variant={enabledCount > 0 ? "default" : "secondary"}
-                          className="text-[10px] px-1.5 py-0 font-semibold"
+                          className="text-xs px-1.5 py-0 font-semibold"
                         >
                           {enabledCount}/{actions.length}
                         </Badge>
                         {deniedCount > 0 && (
                           <Badge
                             variant="outline"
-                            className="text-[10px] px-1.5 py-0 font-semibold border-rose-500/40 text-rose-700 dark:text-rose-400 bg-rose-50/60 dark:bg-rose-950/30 flex items-center gap-0.5"
+                            className="text-xs px-1.5 py-0 font-semibold border-rose-500/40 text-rose-700 dark:text-rose-400 bg-rose-50/60 dark:bg-rose-950/30 flex items-center gap-0.5"
                             title={
                               ar ? "صلاحيات ممنوعة صراحةً" : "Explicitly denied"
                             }
@@ -596,17 +596,17 @@ export function renderPermissionsTab(s: UserDetailPageState) {
                                 </span>
                               </span>
                               {isDenied && (
-                                <span className="text-[9px] font-black text-rose-700 dark:text-rose-300 bg-rose-100 dark:bg-rose-950/60 px-1 rounded">
+                                <span className="text-xs font-black text-rose-700 dark:text-rose-300 bg-rose-100 dark:bg-rose-950/60 px-1 rounded">
                                   {ar ? "ممنوع" : "Denied"}
                                 </span>
                               )}
                               {!isDenied && isAdded && (
-                                <span className="text-[9px] font-black text-emerald-600 bg-emerald-100 dark:bg-emerald-950/60 px-1 rounded">
+                                <span className="text-xs font-black text-emerald-600 bg-emerald-100 dark:bg-emerald-950/60 px-1 rounded">
                                   +{ar ? "إضافي" : "Added"}
                                 </span>
                               )}
                               {!isDenied && isRevoked && (
-                                <span className="text-[9px] font-black text-rose-600 bg-rose-100 dark:bg-rose-950/60 px-1 rounded">
+                                <span className="text-xs font-black text-rose-600 bg-rose-100 dark:bg-rose-950/60 px-1 rounded">
                                   -{ar ? "ملغي" : "Revoked"}
                                 </span>
                               )}
@@ -651,7 +651,7 @@ export function renderPermissionsTab(s: UserDetailPageState) {
                                           : "Property scope"}
                                       </span>
                                     </div>
-                                    <p className="text-[11px] text-muted-foreground mb-2 leading-relaxed">
+                                    <p className="text-xs text-muted-foreground mb-2 leading-relaxed">
                                       {ar
                                         ? "اختر الفنادق التي تُطبّق فيها. لا تحديد = كل فنادق المستخدم."
                                         : "Pick where it applies. None = all the user's properties."}
@@ -683,7 +683,7 @@ export function renderPermissionsTab(s: UserDetailPageState) {
                                         onClick={() =>
                                           setScopeForPerm(pKey, [])
                                         }
-                                        className="mt-2 text-[11px] text-sky-700 dark:text-sky-400 hover:underline font-semibold"
+                                        className="mt-2 text-xs text-sky-700 dark:text-sky-400 hover:underline font-semibold"
                                       >
                                         {ar
                                           ? "إزالة التقييد (كل الفنادق)"

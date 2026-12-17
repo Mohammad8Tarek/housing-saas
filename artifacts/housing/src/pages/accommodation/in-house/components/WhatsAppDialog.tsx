@@ -116,7 +116,7 @@ export function WhatsAppDialog({
               dir="ltr"
               className="font-mono"
             />
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               {ar
                 ? "سيتم إرسال رسالة ترحيبية تشمل اسم الفندق، المبنى، الدور، الغرفة، السرير، ورابط بوابة المقيمين."
                 : "Includes hotel name, building, room, bed, and portal link."}

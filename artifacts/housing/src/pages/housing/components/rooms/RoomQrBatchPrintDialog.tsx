@@ -350,7 +350,7 @@ export function RoomQrBatchPrintDialog({
         {/* Filter Controls */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 p-3 rounded-xl bg-muted/40 border">
           <div>
-            <label className="text-[11px] font-semibold block mb-1">
+            <label className="text-xs font-semibold block mb-1">
               {ar ? "تصفية المبنى:" : "Building:"}
             </label>
             <Select value={buildingFilter} onValueChange={setBuildingFilter}>
@@ -373,7 +373,7 @@ export function RoomQrBatchPrintDialog({
           </div>
 
           <div>
-            <label className="text-[11px] font-semibold block mb-1">
+            <label className="text-xs font-semibold block mb-1">
               {ar ? "تصفية الدور:" : "Floor:"}
             </label>
             <Select value={floorFilter} onValueChange={setFloorFilter}>
@@ -400,7 +400,7 @@ export function RoomQrBatchPrintDialog({
           </div>
 
           <div>
-            <label className="text-[11px] font-semibold block mb-1">
+            <label className="text-xs font-semibold block mb-1">
               {ar ? "تنسيق الورقة (A4):" : "Sheet Layout (A4):"}
             </label>
             <Select
@@ -435,7 +435,7 @@ export function RoomQrBatchPrintDialog({
               : `Total rooms to print: ${printableRooms.length}`}
           </span>
           {selectedRoomIds && selectedRoomIds.size > 0 && (
-            <Badge variant="outline" className="text-[10px] text-primary">
+            <Badge variant="outline" className="text-xs text-primary">
               {ar ? "تم تفعيل حصر الغرف المحددة" : "Filtered by checked rooms"}
             </Badge>
           )}
@@ -464,10 +464,10 @@ export function RoomQrBatchPrintDialog({
                     className="p-3 rounded-lg border-2 border-primary/20 bg-muted/20 text-center space-y-1.5 shadow-2xs"
                   >
                     <div className="flex items-baseline justify-between border-b pb-1">
-                      <span className="text-[9px] font-bold text-amber-600 truncate max-w-[80px]">
+                      <span className="text-xs font-bold text-amber-600 truncate max-w-[80px]">
                         {b?.name || "BedOps"}
                       </span>
-                      <span className="text-[9px] text-muted-foreground font-semibold">
+                      <span className="text-xs text-muted-foreground font-semibold">
                         {ar
                           ? `دور ${f?.floorNumber ?? 0}`
                           : `F${f?.floorNumber ?? 0}`}
@@ -501,7 +501,7 @@ export function RoomQrBatchPrintDialog({
             </div>
           )}
           {printableRooms.length > 12 && (
-            <p className="text-center text-[11px] text-muted-foreground pt-3">
+            <p className="text-center text-xs text-muted-foreground pt-3">
               {ar
                 ? `... وعرض بقية الـ ${printableRooms.length} غرفة ستُدرج جميعاً بالطباعة`
                 : `... and ${printableRooms.length - 12} more rooms will be included in print`}

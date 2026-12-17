@@ -582,7 +582,7 @@ export function HousekeepingTab({
           <div className="text-2xl font-black text-foreground">
             {totalRoomsCount}
           </div>
-          <p className="text-[11px] text-muted-foreground mt-1">
+          <p className="text-xs text-muted-foreground mt-1">
             {ar ? "جميع غرف السكن المسجلة" : "All registered rooms"}
           </p>
         </div>
@@ -607,7 +607,7 @@ export function HousekeepingTab({
           <div className="text-2xl font-black text-emerald-600 dark:text-emerald-400">
             {cleanAvailableCount}
           </div>
-          <p className="text-[11px] text-muted-foreground mt-1">
+          <p className="text-xs text-muted-foreground mt-1">
             {ar ? "شاغرة وجاهزة للتسكين فوراً" : "Vacant & ready for check-in"}
           </p>
         </div>
@@ -632,7 +632,7 @@ export function HousekeepingTab({
           <div className="text-2xl font-black text-blue-600 dark:text-blue-400">
             {occupiedCleanCount}
           </div>
-          <p className="text-[11px] text-muted-foreground mt-1">
+          <p className="text-xs text-muted-foreground mt-1">
             {ar ? "غرف مسكونة بحالة نظيفة" : "Occupied in clean condition"}
           </p>
         </div>
@@ -659,7 +659,7 @@ export function HousekeepingTab({
           <div className="text-2xl font-black text-orange-600 dark:text-orange-400">
             {needsCleaningTotalCount}
           </div>
-          <p className="text-[11px] text-muted-foreground mt-1">
+          <p className="text-xs text-muted-foreground mt-1">
             {dirtyCount} {ar ? "شاغرة" : "vacant"} • {occupiedDirtyCount}{" "}
             {ar ? "مشغولة" : "occupied"}
           </p>
@@ -685,7 +685,7 @@ export function HousekeepingTab({
           <div className="text-2xl font-black text-slate-700 dark:text-slate-300">
             {oosCount}
           </div>
-          <p className="text-[11px] text-muted-foreground mt-1">
+          <p className="text-xs text-muted-foreground mt-1">
             {ar ? "غرف بصيانة مؤقتة أو مغلقة" : "Rooms out of service or order"}
           </p>
         </div>
@@ -969,7 +969,7 @@ export function HousekeepingTab({
                           <span className="text-2xl font-black tracking-tight text-primary">
                             {room.roomNumber}
                           </span>
-                          <div className="text-[10px] sm:text-xs text-muted-foreground flex items-center gap-1.5 mt-0.5 whitespace-nowrap">
+                          <div className="text-xs sm:text-xs text-muted-foreground flex items-center gap-1.5 mt-0.5 whitespace-nowrap">
                             <Building2 className="w-3.5 h-3.5 text-muted-foreground/70 shrink-0" />
                             <span className="truncate max-w-[80px] sm:max-w-[100px]">
                               {buildingName}
@@ -983,7 +983,7 @@ export function HousekeepingTab({
                         </div>
                       </div>
                       <Badge
-                        className={`text-[10px] sm:text-[11px] font-bold px-1.5 py-0.5 border text-center ${badge.className}`}
+                        className={`text-xs sm:text-xs font-bold px-1.5 py-0.5 border text-center ${badge.className}`}
                       >
                         {badge.label}
                       </Badge>
@@ -1218,7 +1218,7 @@ export function HousekeepingTab({
                               setOosStartDate("");
                               setOosEndDate("");
                             }}
-                            className="flex-1 border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-400 font-semibold text-[11px] shadow-xs gap-1 px-1"
+                            className="flex-1 border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-400 font-semibold text-xs shadow-xs gap-1 px-1"
                             title={
                               ar
                                 ? "إغلاق الغرفة للصيانة"

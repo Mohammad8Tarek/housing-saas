@@ -108,7 +108,7 @@ export function renderCardsView(
                       <ChevronUp className="w-4 h-4" />
                     )}
                   </button>
-                  <Layers className="w-5 h-5 text-[#C9A24D]" />
+                  <Layers className="w-5 h-5 text-gold" />
                   <div>
                     <div className="flex items-center gap-2">
                       <h3 className="text-base font-bold text-foreground">
@@ -221,7 +221,7 @@ export function renderCardsView(
                                     : "Toggle module"
                                 }
                               />
-                              <span className="text-[10px] font-bold text-muted-foreground uppercase">
+                              <span className="text-xs font-bold text-muted-foreground uppercase">
                                 {status.isMasterOn
                                   ? ar
                                     ? "مفعل"
@@ -238,7 +238,7 @@ export function renderCardsView(
                             {!status.isMasterOn ? (
                               <Badge
                                 variant="outline"
-                                className="text-[11px] py-0.5 px-2 font-bold border-rose-300 dark:border-rose-900 bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 flex items-center gap-1"
+                                className="text-xs py-0.5 px-2 font-bold border-rose-300 dark:border-rose-900 bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 flex items-center gap-1"
                               >
                                 <Lock className="w-3 h-3" />
                                 <span>
@@ -250,7 +250,7 @@ export function renderCardsView(
                             ) : status.isAllOn ? (
                               <Badge
                                 variant="outline"
-                                className="text-[11px] py-0.5 px-2 font-bold border-emerald-300 dark:border-emerald-900 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 flex items-center gap-1"
+                                className="text-xs py-0.5 px-2 font-bold border-emerald-300 dark:border-emerald-900 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 flex items-center gap-1"
                               >
                                 <Check className="w-3 h-3" />
                                 <span>
@@ -263,7 +263,7 @@ export function renderCardsView(
                             ) : (
                               <Badge
                                 variant="outline"
-                                className="text-[11px] py-0.5 px-2 font-bold border-blue-300 dark:border-blue-900 bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 flex items-center gap-1"
+                                className="text-xs py-0.5 px-2 font-bold border-blue-300 dark:border-blue-900 bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 flex items-center gap-1"
                               >
                                 <Eye className="w-3 h-3" />
                                 <span>
@@ -273,7 +273,7 @@ export function renderCardsView(
                               </Badge>
                             )}
 
-                            <span className="text-[10px] font-mono text-muted-foreground">
+                            <span className="text-xs font-mono text-muted-foreground">
                               {m}
                             </span>
                           </div>
@@ -323,7 +323,7 @@ export function renderCardsView(
                                   statusBadge = (
                                     <Badge
                                       variant="outline"
-                                      className="text-[9px] py-0 px-1 font-bold border-amber-300 dark:border-amber-900 bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 flex items-center gap-0.5"
+                                      className="text-xs py-0 px-1 font-bold border-amber-300 dark:border-amber-900 bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 flex items-center gap-0.5"
                                     >
                                       <Lock className="w-2.5 h-2.5 text-amber-600" />
                                       <span>
@@ -338,7 +338,7 @@ export function renderCardsView(
                                   statusBadge = (
                                     <Badge
                                       variant="outline"
-                                      className="text-[9px] py-0 px-1 font-semibold border-blue-300 dark:border-blue-900 bg-blue-50/70 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 flex items-center gap-0.5"
+                                      className="text-xs py-0 px-1 font-semibold border-blue-300 dark:border-blue-900 bg-blue-50/70 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 flex items-center gap-0.5"
                                     >
                                       <Shield className="w-2.5 h-2.5 text-blue-500" />
                                       <span>
@@ -353,7 +353,7 @@ export function renderCardsView(
                                   statusBadge = (
                                     <Badge
                                       variant="outline"
-                                      className="text-[9px] py-0 px-1 font-bold border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 flex items-center gap-0.5"
+                                      className="text-xs py-0 px-1 font-bold border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 flex items-center gap-0.5"
                                     >
                                       <span>{ar ? "+ مخصص" : "+ Custom"}</span>
                                     </Badge>
@@ -365,7 +365,7 @@ export function renderCardsView(
                                   statusBadge = (
                                     <Badge
                                       variant="outline"
-                                      className="text-[9px] py-0 px-1 font-bold border-rose-300 dark:border-rose-900 bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 flex items-center gap-0.5"
+                                      className="text-xs py-0 px-1 font-bold border-rose-300 dark:border-rose-900 bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 flex items-center gap-0.5"
                                     >
                                       <MinusCircle className="w-2.5 h-2.5 text-rose-500" />
                                       <span>{ar ? "- ملغي" : "- Revoked"}</span>
@@ -386,7 +386,7 @@ export function renderCardsView(
                                         }}
                                         className={`p-2 rounded-xl border transition-all flex items-center justify-between gap-2 select-none ${
                                           isActionMatch
-                                            ? "ring-2 ring-[#C9A24D] bg-[#C9A24D]/10"
+                                            ? "ring-2 ring-gold bg-gold/10"
                                             : ""
                                         } ${
                                           isActionDisabled
@@ -399,7 +399,7 @@ export function renderCardsView(
                                         <div className="flex items-center gap-2 min-w-0 flex-1">
                                           <Badge
                                             variant="outline"
-                                            className={`capitalize text-[9px] px-1.5 py-0 font-bold tracking-wider flex-shrink-0 ${getActionColor(
+                                            className={`capitalize text-xs px-1.5 py-0 font-bold tracking-wider flex-shrink-0 ${getActionColor(
                                               a,
                                             )}`}
                                           >
@@ -426,7 +426,7 @@ export function renderCardsView(
                                             toggleAction(m, a)
                                           }
                                           onClick={(e) => e.stopPropagation()}
-                                          className="scale-75 data-[state=checked]:bg-[#0F2A44] dark:data-[state=checked]:bg-[#C9A24D]"
+                                          className="scale-75 data-[state=checked]:bg-sidebar dark:data-[state=checked]:bg-gold"
                                         />
                                       </div>
                                     </TooltipTrigger>

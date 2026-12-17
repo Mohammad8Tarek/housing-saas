@@ -69,7 +69,7 @@ export function renderRolePresetsBar(
                 <span className="w-2 h-2 rounded-full bg-current" />
                 <span>{ar ? preset.labelAr : preset.labelEn}</span>
                 {preset.value === primaryRole && (
-                  <span className="text-[10px] text-muted-foreground font-normal">
+                  <span className="text-xs text-muted-foreground font-normal">
                     ({ar ? "الحالي" : "current"})
                   </span>
                 )}
@@ -93,14 +93,14 @@ export function renderRolePresetsBar(
             <button
               type="button"
               onClick={revertToRoleDefaults}
-              className="px-3 py-1.5 rounded-xl text-xs font-semibold border border-[#C9A24D]/40 bg-[#C9A24D]/10 text-amber-800 dark:text-amber-300 hover:bg-[#C9A24D]/20 transition-all flex items-center gap-1.5 shadow-2xs"
+              className="px-3 py-1.5 rounded-xl text-xs font-semibold border border-gold/40 bg-gold/10 text-amber-800 dark:text-amber-300 hover:bg-gold/20 transition-all flex items-center gap-1.5 shadow-2xs"
               title={
                 ar
                   ? "استعادة افتراضيات الدور ومسح التخصيصات (وراثة ديناميكية)"
                   : "Revert custom overrides back to dynamic role inheritance"
               }
             >
-              <RotateCcw className="w-3.5 h-3.5 text-[#C9A24D]" />
+              <RotateCcw className="w-3.5 h-3.5 text-gold" />
               <span>{ar ? "استعادة افتراضيات الدور" : "Revert to Role"}</span>
             </button>
           </div>

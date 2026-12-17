@@ -134,7 +134,7 @@ export function ProfileSearchCard({
                       {p.id === activePropertyId && (
                         <Badge
                           variant="secondary"
-                          className="text-[9px] py-0 px-1 ml-1 rtl:mr-1"
+                          className="text-xs py-0 px-1 ml-1 rtl:mr-1"
                         >
                           {ar ? "الحالي" : "Active"}
                         </Badge>

@@ -522,7 +522,7 @@ export default function HrEmployeesPage() {
         }
       >
         <table className="w-full text-[13px]">
-          <thead className="bg-muted/60 text-[10.5px] uppercase tracking-wide text-muted-foreground">
+          <thead className="bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground">
             <tr>
               <th className="p-3 text-start w-24">{ar ? "الكود" : "Code"}</th>
               <th className="p-3 text-start">{ar ? "الاسم" : "Name"}</th>
@@ -559,7 +559,7 @@ export default function HrEmployeesPage() {
                       : employee.fullNameEn || employee.fullNameAr}
                   </Link>
                   {employee.phone && (
-                    <div className="text-[11.5px] text-muted-foreground">
+                    <div className="text-xs text-muted-foreground">
                       {employee.phone}
                     </div>
                   )}

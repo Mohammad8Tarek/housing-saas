@@ -46,19 +46,19 @@ export function renderDeliveryLogsCard(s: WhatsAppSettingsSectionState) {
                       </span>
                     )}
                   </div>
-                  <div className="text-[11px] text-muted-foreground truncate max-w-sm mt-0.5">
+                  <div className="text-xs text-muted-foreground truncate max-w-sm mt-0.5">
                     {log.message_content}
                   </div>
                 </div>
                 <div className="text-end flex-shrink-0">
                   {log.status === "SENT" ? (
-                    <Badge className="bg-emerald-500/15 text-emerald-600 border-emerald-500/30 text-[10px] px-1.5 py-0.5">
+                    <Badge className="bg-emerald-500/15 text-emerald-600 border-emerald-500/30 text-xs px-1.5 py-0.5">
                       {ar ? "تم الإرسال" : "Sent"}
                     </Badge>
                   ) : log.status === "QUEUED" ? (
                     <Badge
                       variant="outline"
-                      className="bg-amber-500/15 text-amber-600 border-amber-500/30 text-[10px] px-1.5 py-0.5 gap-1"
+                      className="bg-amber-500/15 text-amber-600 border-amber-500/30 text-xs px-1.5 py-0.5 gap-1"
                     >
                       <Clock className="w-2.5 h-2.5 animate-spin" />
                       {ar ? "في الانتظار" : "Queued"}
@@ -66,19 +66,19 @@ export function renderDeliveryLogsCard(s: WhatsAppSettingsSectionState) {
                   ) : log.status === "NOT_REGISTERED" ? (
                     <Badge
                       variant="outline"
-                      className="text-amber-600 border-amber-500/30 text-[10px] px-1.5 py-0.5"
+                      className="text-amber-600 border-amber-500/30 text-xs px-1.5 py-0.5"
                     >
                       {ar ? "غير مسجل بواتساب" : "No WhatsApp"}
                     </Badge>
                   ) : (
                     <Badge
                       variant="destructive"
-                      className="text-[10px] px-1.5 py-0.5"
+                      className="text-xs px-1.5 py-0.5"
                     >
                       {ar ? "فشل الإرسال" : "Failed"}
                     </Badge>
                   )}
-                  <div className="text-[10px] text-muted-foreground mt-0.5">
+                  <div className="text-xs text-muted-foreground mt-0.5">
                     {new Date(log.created_at).toLocaleTimeString([], {
                       hour: "2-digit",
                       minute: "2-digit",

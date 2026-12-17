@@ -80,7 +80,7 @@ export function SelectedProfileCard({
               >
                 <Phone className="w-3 h-3 text-emerald-600" />
                 <span>{selectedProfile.phone}</span>
-                <span className="text-[10px] text-muted-foreground font-sans">
+                <span className="text-xs text-muted-foreground font-sans">
                   ({ar ? "سيصل له إشعار الواتساب" : "WhatsApp active"})
                 </span>
               </Badge>

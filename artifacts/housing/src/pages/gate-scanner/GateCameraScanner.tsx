@@ -571,7 +571,7 @@ export function GateCameraScanner({
             <div className="absolute bottom-3 inset-x-0 flex justify-center">
               <Badge
                 variant="secondary"
-                className="bg-black/70 backdrop-blur-md text-white border-white/20 text-[11px] px-3 py-1 font-mono flex items-center gap-1.5 shadow-lg"
+                className="bg-black/70 backdrop-blur-md text-white border-white/20 text-xs px-3 py-1 font-mono flex items-center gap-1.5 shadow-lg"
               >
                 <ScanLine className="w-3.5 h-3.5 text-emerald-400 animate-pulse" />
                 <span>

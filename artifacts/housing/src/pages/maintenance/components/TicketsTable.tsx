@@ -63,13 +63,13 @@ export function TicketRequesterCell({
           <span className="inline-flex items-center gap-1 font-semibold text-xs text-foreground">
             <ShieldCheck className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
             <span>{ar ? "إدارة السكن" : "Housing Admin"}</span>
-            <span className="text-[10px] text-muted-foreground font-mono">
+            <span className="text-xs text-muted-foreground font-mono">
               ({rep})
             </span>
           </span>
           {ticket.residentName && (
             <span
-              className="text-[11px] text-muted-foreground flex items-center gap-1"
+              className="text-xs text-muted-foreground flex items-center gap-1"
               title={ticket.residentName}
             >
               <User className="w-3 h-3 text-slate-400 shrink-0" />
@@ -96,7 +96,7 @@ export function TicketRequesterCell({
         {isQr && (
           <Badge
             variant="outline"
-            className="w-fit text-[9px] px-1 py-0 h-3.5 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-300"
+            className="w-fit text-xs px-1 py-0 h-3.5 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-300"
           >
             {ar ? "مسح QR الغرفة" : "Room QR Scan"}
           </Badge>
@@ -118,7 +118,7 @@ export function TicketRequesterCell({
   }
 
   return (
-    <span className="text-[11px] text-muted-foreground/70 italic flex items-center gap-1">
+    <span className="text-xs text-muted-foreground/70 italic flex items-center gap-1">
       <User className="w-3 h-3 opacity-40 shrink-0" />
       <span>{ar ? "شاغرة (بدون نزيل)" : "Vacant"}</span>
     </span>
@@ -180,7 +180,7 @@ export function TicketsTable({
     <div className="border rounded-xl bg-card overflow-hidden shadow-xs w-full">
       <Table className="w-full table-fixed">
         <TableHeader>
-          <TableRow className="bg-muted/40 hover:bg-muted/40 text-[11px]">
+          <TableRow className="bg-muted/40 hover:bg-muted/40 text-xs">
             <TableHead className="w-9 px-2 text-center">
               <Checkbox
                 checked={
@@ -300,7 +300,7 @@ export function TicketsTable({
               </TableCell>
 
               {isVisible("id") && (
-                <TableCell className="font-mono text-[11px] font-bold text-muted-foreground px-2 text-center">
+                <TableCell className="font-mono text-xs font-bold text-muted-foreground px-2 text-center">
                   <div
                     className="truncate"
                     title={req.ticketNo ?? `#${req.id}`}
@@ -309,7 +309,7 @@ export function TicketsTable({
                   </div>
                   {req.isOverdue && (
                     <span
-                      className="mt-0.5 inline-block rounded-full bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/30 px-1.5 text-[10px] font-sans font-semibold"
+                      className="mt-0.5 inline-block rounded-full bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/30 px-1.5 text-xs font-sans font-semibold"
                       title={
                         req.dueAt
                           ? `${ar ? "الموعد المستهدف" : "Due"}: ${new Date(req.dueAt).toLocaleString(ar ? "ar-EG" : "en-GB")}`
@@ -328,7 +328,7 @@ export function TicketsTable({
                     <div className="flex items-center gap-1 flex-wrap">
                       {req.buildingName && (
                         <span
-                          className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 border border-sky-200/60 dark:border-sky-800 text-[11px] font-medium truncate max-w-full"
+                          className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-sky-50 dark:bg-sky-950/50 text-sky-700 dark:text-sky-300 border border-sky-200/60 dark:border-sky-800 text-xs font-medium truncate max-w-full"
                           title={req.buildingName}
                         >
                           <Building2 className="w-3 h-3 shrink-0 text-sky-600 dark:text-sky-400" />
@@ -337,7 +337,7 @@ export function TicketsTable({
                       )}
                       {req.floorNumber && (
                         <span
-                          className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200/60 dark:border-amber-800 text-[11px] font-medium shrink-0"
+                          className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200/60 dark:border-amber-800 text-xs font-medium shrink-0"
                           title={ar ? "الدور / الطابق" : "Floor"}
                         >
                           <Layers className="w-3 h-3 shrink-0 text-amber-600 dark:text-amber-400" />
@@ -424,7 +424,7 @@ export function TicketsTable({
                     </span>
                     {req.description && (
                       <span
-                        className="text-[11px] text-muted-foreground truncate"
+                        className="text-xs text-muted-foreground truncate"
                         title={req.description}
                       >
                         {req.description}
@@ -446,7 +446,7 @@ export function TicketsTable({
                             req.category
                           ] || req.category?.toUpperCase()}
                     </span>
-                    <span className="text-[11px] text-muted-foreground truncate">
+                    <span className="text-xs text-muted-foreground truncate">
                       {ar
                         ? req.serviceLabelAr ||
                           PROBLEM_TYPES_MAP[req.problemType]?.labelAr ||
@@ -534,7 +534,7 @@ export function TicketsTable({
                       </span>
                     </div>
                   ) : (
-                    <span className="text-muted-foreground/50 text-[11px] italic">
+                    <span className="text-muted-foreground/50 text-xs italic">
                       {ar ? "غير مسند" : "Unassigned"}
                     </span>
                   )}
@@ -550,7 +550,7 @@ export function TicketsTable({
                         ? format(new Date(req.reportedAt), "dd-MM-yyyy")
                         : "—"}
                     </span>
-                    <span className="text-muted-foreground text-[10px] font-mono">
+                    <span className="text-muted-foreground text-xs font-mono">
                       {req.reportedAt
                         ? format(new Date(req.reportedAt), "hh:mm:ss a")
                         : ""}
@@ -589,7 +589,7 @@ export function TicketsTable({
                       </div>
                       {req.ratingComment && (
                         <span
-                          className="text-[10px] text-muted-foreground truncate max-w-full"
+                          className="text-xs text-muted-foreground truncate max-w-full"
                           title={req.ratingComment}
                         >
                           {req.ratingComment}
@@ -599,7 +599,7 @@ export function TicketsTable({
                   ) : ["resolved", "closed"].includes(req.status) ? (
                     <Badge
                       variant="outline"
-                      className="text-[10px] text-amber-600 dark:text-amber-400 border-amber-300 dark:border-amber-700 bg-amber-50/50 dark:bg-amber-950/20 font-medium truncate"
+                      className="text-xs text-amber-600 dark:text-amber-400 border-amber-300 dark:border-amber-700 bg-amber-50/50 dark:bg-amber-950/20 font-medium truncate"
                     >
                       {ar ? "بانتظار التقييم" : "Pending"}
                     </Badge>

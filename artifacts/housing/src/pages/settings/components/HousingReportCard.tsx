@@ -159,7 +159,7 @@ export function HousingReportCard({
             onChange={(e) => setEmails(e.target.value)}
             className="font-mono text-xs"
           />
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             {ar
               ? `افصل بين الإيميلات بفاصلة (أكتر من إيميل). عدد الإيميلات الصحيحة: ${count}`
               : `Separate emails with commas (more than one allowed). Valid emails: ${count}`}
@@ -176,7 +176,7 @@ export function HousingReportCard({
           idPrefix="housing-report"
           disabled={blocked}
         />
-        <p className="text-[11px] text-muted-foreground">
+        <p className="text-xs text-muted-foreground">
           {ar
             ? `هيتبعت يومياً الساعة ${pad(hour)}:${pad(minute)} بتوقيت القاهرة.`
             : `Sends daily at ${pad(hour)}:${pad(minute)} Cairo time.`}

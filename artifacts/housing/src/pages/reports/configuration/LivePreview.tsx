@@ -153,7 +153,7 @@ export function renderLivePreview(s: ReportConfigurationPageState) {
                                     .map((item, idx) => (
                                       <span
                                         key={idx}
-                                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-500/10 text-amber-800 dark:text-amber-300 border border-amber-300/40 shadow-xs"
+                                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-semibold bg-amber-500/10 text-amber-800 dark:text-amber-300 border border-amber-300/40 shadow-xs"
                                       >
                                         <Users className="w-3 h-3 text-amber-600 dark:text-amber-400 shrink-0" />
                                         <span>{item}</span>
@@ -163,7 +163,7 @@ export function renderLivePreview(s: ReportConfigurationPageState) {
                               ) : (
                                 <Badge
                                   variant="outline"
-                                  className="text-[10px] text-muted-foreground/70 bg-muted/20 font-normal"
+                                  className="text-xs text-muted-foreground/70 bg-muted/20 font-normal"
                                 >
                                   {ar ? "شاغرة (بدون مقيم)" : "Vacant"}
                                 </Badge>
@@ -171,7 +171,7 @@ export function renderLivePreview(s: ReportConfigurationPageState) {
                             ) : col.type === "badge" ? (
                               <Badge
                                 variant="outline"
-                                className="text-[11px] font-semibold bg-background"
+                                className="text-xs font-semibold bg-background"
                               >
                                 {val || "—"}
                               </Badge>
@@ -181,7 +181,7 @@ export function renderLivePreview(s: ReportConfigurationPageState) {
                               </span>
                             ) : col.type === "status" ? (
                               <Badge
-                                className={`text-[11px] font-bold ${
+                                className={`text-xs font-bold ${
                                   String(val)
                                     .toLowerCase()
                                     .includes("active") ||

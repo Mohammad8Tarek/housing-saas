@@ -52,7 +52,7 @@ export function TicketsStatusStrip({
             <span>{ar ? "كل التذاكر" : "All Tickets"}</span>
             <Badge
               variant="secondary"
-              className="text-[10px] px-1.5 py-0 h-4 font-mono font-bold"
+              className="text-xs px-1.5 py-0 h-4 font-mono font-bold"
             >
               {totalCount}
             </Badge>
@@ -71,7 +71,7 @@ export function TicketsStatusStrip({
             <span>{ar ? "مفتوحة" : "Open"}</span>
             <Badge
               variant="secondary"
-              className="text-[10px] px-1.5 py-0 h-4 font-mono font-bold bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300"
+              className="text-xs px-1.5 py-0 h-4 font-mono font-bold bg-blue-100 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300"
             >
               {openCount}
             </Badge>
@@ -90,7 +90,7 @@ export function TicketsStatusStrip({
             <span>{ar ? "قيد التنفيذ" : "In Progress"}</span>
             <Badge
               variant="secondary"
-              className="text-[10px] px-1.5 py-0 h-4 font-mono font-bold bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300"
+              className="text-xs px-1.5 py-0 h-4 font-mono font-bold bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300"
             >
               {inProgressCount}
             </Badge>
@@ -109,7 +109,7 @@ export function TicketsStatusStrip({
             <span>{ar ? "تم الحل" : "Resolved"}</span>
             <Badge
               variant="secondary"
-              className="text-[10px] px-1.5 py-0 h-4 font-mono font-bold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300"
+              className="text-xs px-1.5 py-0 h-4 font-mono font-bold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300"
             >
               {resolvedCount}
             </Badge>
@@ -128,7 +128,7 @@ export function TicketsStatusStrip({
             <span>{ar ? "مغلقة" : "Closed"}</span>
             <Badge
               variant="secondary"
-              className="text-[10px] px-1.5 py-0 h-4 font-mono font-bold"
+              className="text-xs px-1.5 py-0 h-4 font-mono font-bold"
             >
               {closedCount}
             </Badge>
@@ -166,7 +166,7 @@ export function TicketsStatusStrip({
               {isOnlyMaintenance && (
                 <Badge
                   variant="secondary"
-                  className="text-[9px] px-1 py-0 h-3.5 bg-amber-700 text-white font-semibold"
+                  className="text-xs px-1 py-0 h-3.5 bg-amber-700 text-white font-semibold"
                 >
                   {ar ? "فقط" : "Only"}
                 </Badge>
@@ -188,7 +188,7 @@ export function TicketsStatusStrip({
               {isOnlyHousekeeping && (
                 <Badge
                   variant="secondary"
-                  className="text-[9px] px-1 py-0 h-3.5 bg-sky-700 text-white font-semibold"
+                  className="text-xs px-1 py-0 h-3.5 bg-sky-700 text-white font-semibold"
                 >
                   {ar ? "فقط" : "Only"}
                 </Badge>

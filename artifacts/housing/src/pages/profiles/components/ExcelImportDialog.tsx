@@ -1580,7 +1580,7 @@ export function ExcelImportDialog({
                                 {row.action === "create" && (
                                   <Badge
                                     variant="outline"
-                                    className="bg-emerald-50 text-emerald-700 border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-700 text-[10px] gap-1 font-semibold"
+                                    className="bg-emerald-50 text-emerald-700 border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-700 text-xs gap-1 font-semibold"
                                   >
                                     <PlusCircle className="w-3 h-3" />
                                     {ar ? "إضافة جديد" : "New"}
@@ -1589,7 +1589,7 @@ export function ExcelImportDialog({
                                 {row.action === "update" && (
                                   <Badge
                                     variant="outline"
-                                    className="bg-blue-50 text-blue-700 border-blue-300 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-700 text-[10px] gap-1 font-semibold"
+                                    className="bg-blue-50 text-blue-700 border-blue-300 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-700 text-xs gap-1 font-semibold"
                                   >
                                     <RefreshCw className="w-3 h-3" />
                                     {ar ? "تحديث بيانات" : "Update"}
@@ -1598,7 +1598,7 @@ export function ExcelImportDialog({
                                 {row.action === "skip" && (
                                   <Badge
                                     variant="outline"
-                                    className="bg-slate-100 text-slate-700 border-slate-300 dark:bg-slate-800 dark:text-slate-300 text-[10px] gap-1 font-semibold"
+                                    className="bg-slate-100 text-slate-700 border-slate-300 dark:bg-slate-800 dark:text-slate-300 text-xs gap-1 font-semibold"
                                   >
                                     <AlertTriangle className="w-3 h-3 text-amber-600" />
                                     {ar ? "مكرر (لن ينزل)" : "Duplicate (Skip)"}
@@ -1632,12 +1632,12 @@ export function ExcelImportDialog({
                                     {row.diffs.map((d, idx) => (
                                       <span
                                         key={idx}
-                                        className="text-[10px] bg-blue-100 dark:bg-blue-900/50 text-blue-900 dark:text-blue-200 px-1.5 py-0.5 rounded font-medium inline-flex items-center gap-1"
+                                        className="text-xs bg-blue-100 dark:bg-blue-900/50 text-blue-900 dark:text-blue-200 px-1.5 py-0.5 rounded font-medium inline-flex items-center gap-1"
                                       >
                                         <span>
                                           {ar ? d.labelAr : d.labelEn}:
                                         </span>
-                                        <span className="line-through text-muted-foreground text-[9px]">
+                                        <span className="line-through text-muted-foreground text-xs">
                                           {d.oldValue}
                                         </span>
                                         <span>➔</span>
@@ -1648,7 +1648,7 @@ export function ExcelImportDialog({
                                     ))}
                                   </div>
                                 ) : (
-                                  <span className="text-muted-foreground text-[11px] truncate max-w-xs block">
+                                  <span className="text-muted-foreground text-xs truncate max-w-xs block">
                                     {row.statusReason}
                                   </span>
                                 )}
@@ -1763,7 +1763,7 @@ export function ExcelImportDialog({
               </div>
             </div>
 
-            <p className="text-[11px] text-muted-foreground italic">
+            <p className="text-xs text-muted-foreground italic">
               {ar
                 ? "يرجى عدم إغلاق الصفحة حتى تكتمل المعالجة بأمان..."
                 : "Please wait while records are safely processed..."}
@@ -1803,7 +1803,7 @@ export function ExcelImportDialog({
                 <div className="text-3xl font-bold font-mono text-emerald-700 dark:text-emerald-400">
                   {importResult.created}
                 </div>
-                <div className="text-[11px] text-muted-foreground mt-1">
+                <div className="text-xs text-muted-foreground mt-1">
                   {ar ? "ملفات شخصية جديدة بالسكن" : "New profiles created"}
                 </div>
               </div>
@@ -1816,7 +1816,7 @@ export function ExcelImportDialog({
                 <div className="text-3xl font-bold font-mono text-blue-700 dark:text-blue-400">
                   {importResult.updated}
                 </div>
-                <div className="text-[11px] text-muted-foreground mt-1">
+                <div className="text-xs text-muted-foreground mt-1">
                   {ar
                     ? "ملفات قائمة تم تحديث بياناتها"
                     : "Existing profiles updated"}
@@ -1837,7 +1837,7 @@ export function ExcelImportDialog({
                 >
                   {importResult.skipped}
                 </div>
-                <div className="text-[11px] text-muted-foreground mt-1">
+                <div className="text-xs text-muted-foreground mt-1">
                   {ar
                     ? "لم تنزل لمنع تكرار البيانات"
                     : "Not added to prevent duplicates"}
@@ -1934,7 +1934,7 @@ export function ExcelImportDialog({
                               <td className="p-2 whitespace-nowrap">
                                 <Badge
                                   variant="outline"
-                                  className="bg-amber-100/80 text-amber-800 border-amber-300 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-700 text-[10px]"
+                                  className="bg-amber-100/80 text-amber-800 border-amber-300 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-700 text-xs"
                                 >
                                   {item.reason}
                                 </Badge>
@@ -1988,7 +1988,7 @@ export function ExcelImportDialog({
                               <td className="p-2 font-mono whitespace-nowrap">
                                 {item.nationalId || "—"}
                               </td>
-                              <td className="p-2 text-muted-foreground font-mono text-[11px] leading-relaxed">
+                              <td className="p-2 text-muted-foreground font-mono text-xs leading-relaxed">
                                 {item.diffsSummary}
                               </td>
                             </tr>

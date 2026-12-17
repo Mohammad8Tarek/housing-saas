@@ -396,7 +396,7 @@ export function CreateUserDialog({ properties }: CreateUserDialogProps) {
     >
       <PermissionGate module="users" action="create">
         <DialogTrigger asChild>
-          <Button className="bg-[#0F2A44] hover:bg-[#0F2A44]/90 text-white gap-2 shadow-xs transition-all hover:shadow-md">
+          <Button className="bg-sidebar hover:bg-sidebar/90 text-white gap-2 shadow-xs transition-all hover:shadow-md">
             <Plus className="w-4 h-4" />
             {ar ? "إضافة مستخدم جديد" : "Add New User"}
           </Button>
@@ -408,17 +408,17 @@ export function CreateUserDialog({ properties }: CreateUserDialogProps) {
         srTitle={ar ? "إضافة مستخدم جديد" : "Add New User"}
       >
         {/* Luxury Navy & Gold Header */}
-        <div className="bg-gradient-to-r from-[#0F2A44] via-[#143555] to-[#0F2A44] p-6 text-white border-b border-[#C9A24D]/30 relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-[#C9A24D]/10 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20" />
+        <div className="bg-gradient-to-r from-sidebar via-[#143555] to-sidebar p-6 text-white border-b border-gold/30 relative overflow-hidden">
+          <div className="absolute top-0 right-0 w-64 h-64 bg-gold/10 rounded-full blur-3xl pointer-events-none -mr-20 -mt-20" />
           <DialogHeader>
             <DialogTitle className="flex items-center gap-3.5 text-xl font-bold tracking-tight text-white">
-              <div className="w-11 h-11 rounded-xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-[#C9A24D] shadow-inner">
+              <div className="w-11 h-11 rounded-xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center text-gold shadow-inner">
                 <UserCog className="w-6 h-6" />
               </div>
               <div>
                 <div className="flex items-center gap-2">
                   <span>{ar ? "إضافة مستخدم جديد" : "Add New User"}</span>
-                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-[#C9A24D]/20 text-[#C9A24D] border border-[#C9A24D]/40 font-medium">
+                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-gold/20 text-gold border border-gold/40 font-medium">
                     {ar ? "إدارة الإقامة" : "Accommodation Management"}
                   </span>
                 </div>
@@ -463,7 +463,7 @@ export function CreateUserDialog({ properties }: CreateUserDialogProps) {
                   <Input
                     dir="ltr"
                     className={cn(
-                      "pl-9 font-mono text-sm bg-background border-border/80 focus-visible:ring-[#0F2A44]/30",
+                      "pl-9 font-mono text-sm bg-background border-border/80 focus-visible:ring-sidebar/30",
                       errors.username &&
                         "border-destructive focus-visible:ring-destructive/20",
                     )}
@@ -483,9 +483,7 @@ export function CreateUserDialog({ properties }: CreateUserDialogProps) {
                   />
                 </div>
                 {errors.username && (
-                  <p className="text-[11px] text-destructive">
-                    {errors.username}
-                  </p>
+                  <p className="text-xs text-destructive">{errors.username}</p>
                 )}
               </div>
 
@@ -500,7 +498,7 @@ export function CreateUserDialog({ properties }: CreateUserDialogProps) {
                     dir="ltr"
                     type="email"
                     className={cn(
-                      "pl-9 font-mono text-sm bg-background border-border/80 focus-visible:ring-[#0F2A44]/30",
+                      "pl-9 font-mono text-sm bg-background border-border/80 focus-visible:ring-sidebar/30",
                       errors.email &&
                         "border-destructive focus-visible:ring-destructive/20",
                     )}
@@ -515,7 +513,7 @@ export function CreateUserDialog({ properties }: CreateUserDialogProps) {
                   />
                 </div>
                 {errors.email && (
-                  <p className="text-[11px] text-destructive">{errors.email}</p>
+                  <p className="text-xs text-destructive">{errors.email}</p>
                 )}
               </div>
 
@@ -529,7 +527,7 @@ export function CreateUserDialog({ properties }: CreateUserDialogProps) {
                   <Input
                     dir="ltr"
                     type="tel"
-                    className="pl-9 font-mono text-sm bg-background border-border/80 focus-visible:ring-[#0F2A44]/30"
+                    className="pl-9 font-mono text-sm bg-background border-border/80 focus-visible:ring-sidebar/30"
                     placeholder="+20 100 000 0000"
                     value={form.phone}
                     onChange={(e) =>
@@ -551,7 +549,7 @@ export function CreateUserDialog({ properties }: CreateUserDialogProps) {
                     dir="ltr"
                     type="text"
                     maxLength={14}
-                    className="font-mono text-sm bg-background border-border/80 focus-visible:ring-[#0F2A44]/30"
+                    className="font-mono text-sm bg-background border-border/80 focus-visible:ring-sidebar/30"
                     placeholder="29010101234567"
                     value={form.nationalId}
                     onChange={(e) =>
@@ -598,7 +596,7 @@ export function CreateUserDialog({ properties }: CreateUserDialogProps) {
                       variant="outline"
                       size="sm"
                       onClick={handleGeneratePassword}
-                      className="h-6 px-2 text-[11px] gap-1 border-[#C9A24D]/40 text-[#C9A24D] hover:bg-[#C9A24D]/10 font-semibold"
+                      className="h-6 px-2 text-xs gap-1 border-gold/40 text-gold hover:bg-gold/10 font-semibold"
                     >
                       {ar ? "توليد كلمة معقدة" : "Generate"}
                     </Button>
@@ -608,7 +606,7 @@ export function CreateUserDialog({ properties }: CreateUserDialogProps) {
                         variant="ghost"
                         size="sm"
                         onClick={handleCopyCredentials}
-                        className="h-6 px-1.5 text-[11px] gap-1 text-muted-foreground hover:text-foreground"
+                        className="h-6 px-1.5 text-xs gap-1 text-muted-foreground hover:text-foreground"
                         title={ar ? "نسخ بيانات الحساب" : "Copy credentials"}
                       >
                         <Copy className="w-3 h-3" />
@@ -623,7 +621,7 @@ export function CreateUserDialog({ properties }: CreateUserDialogProps) {
                     dir="ltr"
                     type={showPassword ? "text" : "password"}
                     className={cn(
-                      "pl-9 pr-10 font-mono text-sm bg-background border-border/80 focus-visible:ring-[#0F2A44]/30",
+                      "pl-9 pr-10 font-mono text-sm bg-background border-border/80 focus-visible:ring-sidebar/30",
                       errors.password &&
                         "border-destructive focus-visible:ring-destructive/20",
                     )}
@@ -653,9 +651,7 @@ export function CreateUserDialog({ properties }: CreateUserDialogProps) {
                   </button>
                 </div>
                 {errors.password && (
-                  <p className="text-[11px] text-destructive">
-                    {errors.password}
-                  </p>
+                  <p className="text-xs text-destructive">{errors.password}</p>
                 )}
               </div>
 
@@ -684,7 +680,7 @@ export function CreateUserDialog({ properties }: CreateUserDialogProps) {
               </div>
               <Badge
                 variant="outline"
-                className="text-[11px] font-normal border-purple-500/30 text-purple-700 dark:text-purple-300 bg-purple-500/5"
+                className="text-xs font-normal border-purple-500/30 text-purple-700 dark:text-purple-300 bg-purple-500/5"
               >
                 {ar
                   ? `تمنح ${resolvedPermissions.length} صلاحية افتراضية`
@@ -708,7 +704,7 @@ export function CreateUserDialog({ properties }: CreateUserDialogProps) {
                     }
                   }}
                 >
-                  <SelectTrigger className="bg-background border-border/80 focus:ring-[#0F2A44]/20">
+                  <SelectTrigger className="bg-background border-border/80 focus:ring-sidebar/20">
                     <SelectValue>
                       <div className="flex items-center gap-2">
                         {getRoleIcon(form.role)}
@@ -743,7 +739,7 @@ export function CreateUserDialog({ properties }: CreateUserDialogProps) {
                             </span>
                             <span
                               className={cn(
-                                "text-[10px] px-2 py-0.5 rounded-full ml-auto rtl:ml-0 rtl:mr-auto",
+                                "text-xs px-2 py-0.5 rounded-full ml-auto rtl:ml-0 rtl:mr-auto",
                                 roleColor(r.value),
                               )}
                             >
@@ -755,7 +751,7 @@ export function CreateUserDialog({ properties }: CreateUserDialogProps) {
                     })}
                   </SelectContent>
                 </Select>
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   {form.role === "super_admin"
                     ? ar
                       ? "صلاحيات كاملة وغير مقيدة على جميع فروع المجمعات."
@@ -789,7 +785,7 @@ export function CreateUserDialog({ properties }: CreateUserDialogProps) {
                   value={form.jobTitle}
                   onValueChange={(v) => setForm((f) => ({ ...f, jobTitle: v }))}
                 >
-                  <SelectTrigger className="bg-background border-border/80 focus:ring-[#0F2A44]/20">
+                  <SelectTrigger className="bg-background border-border/80 focus:ring-sidebar/20">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -800,7 +796,7 @@ export function CreateUserDialog({ properties }: CreateUserDialogProps) {
                     ))}
                   </SelectContent>
                 </Select>
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-xs text-muted-foreground">
                   {ar
                     ? "يحدد دور المستخدم في مصفوفة اعتمادات الاستضافة وطلبات التسكين."
                     : "Determines user position in hosting approval workflow chains."}
@@ -907,7 +903,7 @@ export function CreateUserDialog({ properties }: CreateUserDialogProps) {
                             <span className="text-xs font-medium text-foreground block truncate">
                               {p.name}
                             </span>
-                            <span className="text-[10px] font-mono text-muted-foreground bg-muted/60 px-1.5 py-0.2 rounded">
+                            <span className="text-xs font-mono text-muted-foreground bg-muted/60 px-1.5 py-0.2 rounded">
                               {p.code}
                             </span>
                           </div>
@@ -947,7 +943,7 @@ export function CreateUserDialog({ properties }: CreateUserDialogProps) {
                 </div>
 
                 {errors.properties && (
-                  <p className="text-[11px] text-destructive">
+                  <p className="text-xs text-destructive">
                     {errors.properties}
                   </p>
                 )}
@@ -987,7 +983,7 @@ export function CreateUserDialog({ properties }: CreateUserDialogProps) {
                   <span className="text-xs font-semibold block">
                     {ar ? "حساب نشط (Active)" : "Active Account"}
                   </span>
-                  <span className="text-[10px] text-muted-foreground block">
+                  <span className="text-xs text-muted-foreground block">
                     {ar
                       ? "يسمح بتسجيل الدخول مباشرة"
                       : "Allowed to log in immediately"}
@@ -1009,7 +1005,7 @@ export function CreateUserDialog({ properties }: CreateUserDialogProps) {
                   <span className="text-xs font-semibold block">
                     {ar ? "حساب معطل (Inactive)" : "Inactive Account"}
                   </span>
-                  <span className="text-[10px] text-muted-foreground block">
+                  <span className="text-xs text-muted-foreground block">
                     {ar
                       ? "حظر تسجيل الدخول مؤقتاً"
                       : "Sign-in blocked temporarily"}
@@ -1042,7 +1038,7 @@ export function CreateUserDialog({ properties }: CreateUserDialogProps) {
               type="button"
               onClick={onSubmit}
               disabled={createMutation.isPending}
-              className="bg-[#0F2A44] hover:bg-[#0F2A44]/90 text-white font-medium shadow-sm transition-all hover:shadow-md min-w-32"
+              className="bg-sidebar hover:bg-sidebar/90 text-white font-medium shadow-sm transition-all hover:shadow-md min-w-32"
             >
               {createMutation.isPending ? (
                 <>

@@ -90,7 +90,7 @@ export function renderPropertyDetailsDialog(s: PropertiesState) {
             {/* General Property Info Cards */}
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
               <div className="p-2.5 rounded-lg bg-muted/40 border text-xs">
-                <span className="text-[10px] text-muted-foreground block mb-0.5">
+                <span className="text-xs text-muted-foreground block mb-0.5">
                   {ar ? "اللغة الافتراضية" : "Default Language"}
                 </span>
                 <span className="font-semibold">
@@ -100,7 +100,7 @@ export function renderPropertyDetailsDialog(s: PropertiesState) {
                 </span>
               </div>
               <div className="p-2.5 rounded-lg bg-muted/40 border text-xs">
-                <span className="text-[10px] text-muted-foreground block mb-0.5">
+                <span className="text-xs text-muted-foreground block mb-0.5">
                   {ar ? "اللون المميز" : "Primary Color"}
                 </span>
                 <div className="flex items-center gap-1.5 font-semibold">
@@ -111,13 +111,13 @@ export function renderPropertyDetailsDialog(s: PropertiesState) {
                         selectedPropForDetails.primaryColor ?? "#0F2A44",
                     }}
                   />
-                  <span className="font-mono text-[11px]">
+                  <span className="font-mono text-xs">
                     {selectedPropForDetails.primaryColor ?? "#0F2A44"}
                   </span>
                 </div>
               </div>
               <div className="p-2.5 rounded-lg bg-muted/40 border text-xs col-span-2 sm:col-span-1">
-                <span className="text-[10px] text-muted-foreground block mb-0.5">
+                <span className="text-xs text-muted-foreground block mb-0.5">
                   {ar ? "رمز العقار" : "Property Code"}
                 </span>
                 <span className="font-mono font-semibold">
@@ -128,7 +128,7 @@ export function renderPropertyDetailsDialog(s: PropertiesState) {
 
             {selectedPropForDetails.description && (
               <div className="p-3 rounded-lg bg-muted/30 border text-xs text-muted-foreground">
-                <span className="text-[10px] font-semibold text-foreground block mb-1">
+                <span className="text-xs font-semibold text-foreground block mb-1">
                   {ar ? "الوصف" : "Description"}
                 </span>
                 {selectedPropForDetails.description}
@@ -158,7 +158,7 @@ export function renderPropertyDetailsDialog(s: PropertiesState) {
                   {/* HR Manager */}
                   <div className="p-3 rounded-lg border bg-primary/5 border-primary/20 space-y-1.5">
                     <div className="flex items-center justify-between gap-1">
-                      <span className="text-[10px] uppercase font-bold tracking-wider text-primary">
+                      <span className="text-xs uppercase font-bold tracking-wider text-primary">
                         {ar ? "مدير الموارد البشرية" : "HR Manager"}
                       </span>
                     </div>
@@ -196,7 +196,7 @@ export function renderPropertyDetailsDialog(s: PropertiesState) {
                           </div>
                         </div>
                       ) : (
-                        <span className="text-muted-foreground/60 text-[11px] italic">
+                        <span className="text-muted-foreground/60 text-xs italic">
                           {ar ? "لا يوجد رقم مسجل" : "No phone"}
                         </span>
                       )}
@@ -217,7 +217,7 @@ export function renderPropertyDetailsDialog(s: PropertiesState) {
                           </a>
                         </div>
                       ) : (
-                        <span className="text-muted-foreground/60 text-[11px] italic">
+                        <span className="text-muted-foreground/60 text-xs italic">
                           {ar ? "لا يوجد بريد مسجل" : "No email"}
                         </span>
                       )}
@@ -227,7 +227,7 @@ export function renderPropertyDetailsDialog(s: PropertiesState) {
                   {/* Asst HR Manager */}
                   <div className="p-3 rounded-lg border bg-muted/40 space-y-1.5">
                     <div className="flex items-center justify-between gap-1">
-                      <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground">
+                      <span className="text-xs uppercase font-bold tracking-wider text-muted-foreground">
                         {ar
                           ? "مساعد مدير الموارد البشرية"
                           : "Assistant HR Manager"}
@@ -267,7 +267,7 @@ export function renderPropertyDetailsDialog(s: PropertiesState) {
                           </div>
                         </div>
                       ) : (
-                        <span className="text-muted-foreground/60 text-[11px] italic">
+                        <span className="text-muted-foreground/60 text-xs italic">
                           {ar ? "لا يوجد رقم مسجل" : "No phone"}
                         </span>
                       )}
@@ -288,7 +288,7 @@ export function renderPropertyDetailsDialog(s: PropertiesState) {
                           </a>
                         </div>
                       ) : (
-                        <span className="text-muted-foreground/60 text-[11px] italic">
+                        <span className="text-muted-foreground/60 text-xs italic">
                           {ar ? "لا يوجد بريد مسجل" : "No email"}
                         </span>
                       )}
@@ -306,7 +306,7 @@ export function renderPropertyDetailsDialog(s: PropertiesState) {
                   {/* Housing Manager */}
                   <div className="p-3 rounded-lg border bg-amber-500/10 border-amber-500/20 space-y-1.5">
                     <div className="flex items-center justify-between gap-1">
-                      <span className="text-[10px] uppercase font-bold tracking-wider text-amber-700 dark:text-amber-300">
+                      <span className="text-xs uppercase font-bold tracking-wider text-amber-700 dark:text-amber-300">
                         {ar ? "مدير السكن" : "Housing Manager"}
                       </span>
                     </div>
@@ -344,7 +344,7 @@ export function renderPropertyDetailsDialog(s: PropertiesState) {
                           </div>
                         </div>
                       ) : (
-                        <span className="text-muted-foreground/60 text-[11px] italic">
+                        <span className="text-muted-foreground/60 text-xs italic">
                           {ar ? "لا يوجد رقم مسجل" : "No phone"}
                         </span>
                       )}
@@ -365,7 +365,7 @@ export function renderPropertyDetailsDialog(s: PropertiesState) {
                           </a>
                         </div>
                       ) : (
-                        <span className="text-muted-foreground/60 text-[11px] italic">
+                        <span className="text-muted-foreground/60 text-xs italic">
                           {ar ? "لا يوجد بريد مسجل" : "No email"}
                         </span>
                       )}
@@ -375,7 +375,7 @@ export function renderPropertyDetailsDialog(s: PropertiesState) {
                   {/* Asst Housing Manager */}
                   <div className="p-3 rounded-lg border bg-muted/40 space-y-1.5">
                     <div className="flex items-center justify-between gap-1">
-                      <span className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground">
+                      <span className="text-xs uppercase font-bold tracking-wider text-muted-foreground">
                         {ar ? "مساعد مدير السكن" : "Assistant Housing Manager"}
                       </span>
                     </div>
@@ -413,7 +413,7 @@ export function renderPropertyDetailsDialog(s: PropertiesState) {
                           </div>
                         </div>
                       ) : (
-                        <span className="text-muted-foreground/60 text-[11px] italic">
+                        <span className="text-muted-foreground/60 text-xs italic">
                           {ar ? "لا يوجد رقم مسجل" : "No phone"}
                         </span>
                       )}
@@ -434,7 +434,7 @@ export function renderPropertyDetailsDialog(s: PropertiesState) {
                           </a>
                         </div>
                       ) : (
-                        <span className="text-muted-foreground/60 text-[11px] italic">
+                        <span className="text-muted-foreground/60 text-xs italic">
                           {ar ? "لا يوجد بريد مسجل" : "No email"}
                         </span>
                       )}
