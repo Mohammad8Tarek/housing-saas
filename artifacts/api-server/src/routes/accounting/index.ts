@@ -41,9 +41,11 @@ import { getTenantId } from "../../lib/request-utils.js";
 import { requirePermission } from "../../middlewares/permissions.js";
 import {
   logActivity,
+  postingRefusalFields,
   POSTING_REFUSAL_PREFIX,
 } from "../../lib/activity-logger.js";
 import { actorOf, today } from "../procurement/shared.js";
+import { postToLedger } from "../../lib/ledger.js";
 import {
   membershipDuesPosting,
   restaurantCheckPosting,
@@ -257,7 +259,7 @@ router.post(
             "Reposting is not available for this module yet",
           ],
         } as const;
-        const [status, message] = map[result.error];
+        const [status, message] = map[result.error as keyof typeof map];
         res.status(status).json({ success: false, message });
         return;
       }
