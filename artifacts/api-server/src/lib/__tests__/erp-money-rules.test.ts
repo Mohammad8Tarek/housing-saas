@@ -201,6 +201,8 @@ describe("ledger postings", () => {
     expectBalanced(paid!);
     expect(accounts(paid!, "credit")).toEqual(["4040"]);
     expect(paid!.entryDate).toBe("2026-12-10");
+    // it says sports, not membership: the journal names the module that earned it
+    expect(paid!.sourceType).toBe("sports");
     expect(
       sportsEnrolmentPosting({ id: 9, paidAmount: 0 }, "2026-12-16"),
     ).toBeNull();
