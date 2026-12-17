@@ -262,7 +262,12 @@ router.get(
             ? sql`false`
             : or(
                 inArray(usersTable.propertyId, scope.ids),
-                sql`coalesce(${usersTable.propertyIds}, '{}'::int[]) && ${scope.ids}::int[]`,
+                // A JS array inside sql`` expands to a list of parameters, not one
+                // array parameter, so build the array literal explicitly.
+                sql`coalesce(${usersTable.propertyIds}, '{}'::int[]) && ARRAY[${sql.join(
+                  scope.ids.map((id) => sql`${id}`),
+                  sql`, `,
+                )}]::int[]`,
               )!,
         );
       }
