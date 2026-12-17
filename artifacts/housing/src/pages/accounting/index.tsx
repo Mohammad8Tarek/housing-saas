@@ -8,6 +8,7 @@
  * while typing, because an entry that does not balance cannot be posted.
  */
 import { useMemo, useState } from "react";
+import { getApiBaseUrl } from "@/lib/api-origin";
 import {
   keepPreviousData,
   useMutation,
@@ -15,6 +16,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import {
+  Download,
   BadgeCheck,
   BookOpen,
   Plus,
@@ -332,6 +334,32 @@ export default function AccountingEntriesPage() {
         }
         actions={
           <div className="flex items-center gap-2">
+            {can("accounting", "export") && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={async () => {
+                  const response = await fetch(
+                    `${getApiBaseUrl()}/api/accounting/entries/export.csv?propertyId=${propertyId}&period=${period}`,
+                    { credentials: "include" },
+                  );
+                  if (!response.ok) {
+                    toast.error(ar ? "فشل التنزيل" : "Download failed");
+                    return;
+                  }
+                  const blob = await response.blob();
+                  const url = URL.createObjectURL(blob);
+                  const link = document.createElement("a");
+                  link.href = url;
+                  link.download = `journal-${period}.csv`;
+                  link.click();
+                  URL.revokeObjectURL(url);
+                }}
+              >
+                <Download className="me-2 h-4 w-4" />
+                {ar ? "تصدير دفتر اليومية" : "Export journal"}
+              </Button>
+            )}
             <Input
               type="month"
               value={period}
