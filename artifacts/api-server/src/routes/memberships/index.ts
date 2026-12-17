@@ -42,7 +42,7 @@ import { getTenantId } from "../../lib/request-utils.js";
 import { requirePermission } from "../../middlewares/permissions.js";
 import { logActivity } from "../../lib/activity-logger.js";
 import { actorOf } from "../procurement/shared.js";
-import { postToLedger } from "../../lib/ledger.js";
+import { entriesForSource, postToLedger } from "../../lib/ledger.js";
 import { membershipDuesPosting } from "../../lib/ledger-postings.js";
 import dataRouter from "./data.js";
 import { validate } from "../../middlewares/validate.js";
@@ -795,6 +795,80 @@ router.post(
         data: created.subscription,
         ledger: created.ledger,
       });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+// ─── One subscription ─────────────────────────────────────────────────────
+
+/**
+ * One club subscription, on a page of its own: the member it belongs to, the
+ * tier, what it cost and what was actually collected, its freeze history, and
+ * the journal entry it posted. The accounting screen links here for a
+ * membership entry, so the club's revenue in the books can be followed back to
+ * the subscription that earned it.
+ */
+router.get(
+  "/subscriptions/:id",
+  requirePermission("memberships", "view"),
+  validate({ params: IdParams }),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+      const id = Number(req.params.id);
+
+      const data = await withTenant(propertyId, async (tenantDb) => {
+        const [subscription] = await tenantDb
+          .select()
+          .from(memberSubscriptionsTable)
+          .where(eq(memberSubscriptionsTable.id, id));
+        if (!subscription) return null;
+
+        const [member] = await tenantDb
+          .select({
+            id: membersTable.id,
+            memberNumber: membersTable.memberNumber,
+            fullNameAr: membersTable.fullNameAr,
+            fullNameEn: membersTable.fullNameEn,
+            phone: membersTable.phone,
+            status: membersTable.status,
+          })
+          .from(membersTable)
+          .where(eq(membersTable.id, subscription.memberId));
+
+        const [tier] = await tenantDb
+          .select({
+            id: membershipTiersTable.id,
+            code: membershipTiersTable.code,
+            nameAr: membershipTiersTable.nameAr,
+            nameEn: membershipTiersTable.nameEn,
+            billingPeriod: membershipTiersTable.billingPeriod,
+            price: membershipTiersTable.price,
+          })
+          .from(membershipTiersTable)
+          .where(eq(membershipTiersTable.id, subscription.tierId));
+
+        const ledger = await entriesForSource(tenantDb, "membership", id);
+
+        return {
+          subscription,
+          member: member ?? null,
+          tier: tier ?? null,
+          ledger,
+        };
+      });
+
+      if (!data) {
+        res
+          .status(404)
+          .json({ success: false, message: "Subscription not found" });
+        return;
+      }
+
+      res.json({ success: true, data });
     } catch (err) {
       next(err);
     }

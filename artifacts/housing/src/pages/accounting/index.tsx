@@ -98,6 +98,16 @@ function sourceHref(entry: {
   if (entry.sourceType === "procurement") return `/procurement/invoices/${id}`;
   // A payroll entry's source id is the run, and a run has its own page.
   if (entry.sourceType === "payroll") return `/hr/payroll/${id}`;
+  // A club subscription posts as "اشتراك عضوية SUB-…". Sports enrolments
+  // written before they had their own source type still say "membership", so
+  // the description decides here, not the source alone: linking an old sports
+  // row to a subscription would open the wrong record.
+  if (entry.sourceType === "membership") {
+    const text = entry.descriptionAr || entry.descriptionEn || "";
+    return /(?:اشتراك عضوية|Membership subscription)/.test(text)
+      ? `/memberships/subscriptions/${id}`
+      : null;
+  }
   // A front-office entry's source id is the folio LINE. The folio number leads
   // the description ("حساب نزيل 7 #41: ..."), and the billing screen opens a
   // folio from ?folio=.

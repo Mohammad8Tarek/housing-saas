@@ -103,7 +103,9 @@ export default function PayrollRunPage() {
         }
         title={run.period}
         subtitle={[
-          `${run.employeeCount} ${ar ? "مشترك" : "members"}`,
+          `${run.employeeCount} ${
+            ar ? "مشترك" : run.employeeCount === 1 ? "member" : "members"
+          }`,
           run.approvedBy
             ? `${ar ? "اعتمده" : "Approved by"} ${run.approvedBy}`
             : "",
@@ -175,7 +177,8 @@ export default function PayrollRunPage() {
               {ar ? "السطور" : "Lines"}
             </h2>
             <span className="text-[11.5px] text-muted-foreground">
-              {lines.length} {ar ? "سطر" : "lines"}
+              {lines.length}{" "}
+              {ar ? "سطر" : lines.length === 1 ? "line" : "lines"}
             </span>
           </div>
           <div className="overflow-x-auto">
