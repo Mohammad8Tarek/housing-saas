@@ -18,6 +18,7 @@ import { withTenant } from "@workspace/db";
 import { requireAnyPermission } from "../middlewares/permissions.js";
 import { assertPropertyAccess, getTenantId, su } from "../lib/request-utils.js";
 import { logActivity } from "../lib/activity-logger.js";
+import { toCsv, type CsvColumn } from "../lib/csv.js";
 import { logger } from "../lib/logger.js";
 import { postToLedger } from "../lib/ledger.js";
 import { folioPostingEntry, folioVoidEntry } from "../lib/ledger-postings.js";
@@ -701,6 +702,144 @@ router.get(
       });
     } catch (err) {
       fail(res, err, "folios/list", "Failed to load folios");
+    }
+  },
+);
+
+// ─── Folio export ─────────────────────────────────────────────────────────
+
+const FOLIO_STATUS_AR: Record<string, string> = {
+  open: "مفتوح",
+  closed: "مغلق",
+};
+
+const FOLIO_COLUMNS: CsvColumn<{
+  id: string;
+  guestName: string;
+  room: string;
+  roomType: string;
+  checkIn: string;
+  checkOut: string;
+  status: string;
+  currency: string;
+  charges: string;
+  payments: string;
+  balance: string;
+}>[] = [
+  { key: "id", headerAr: "رقم الحساب", headerEn: "Folio", value: (r) => r.id },
+  {
+    key: "guestName",
+    headerAr: "النزيل",
+    headerEn: "Guest",
+    value: (r) => r.guestName,
+  },
+  { key: "room", headerAr: "الغرفة", headerEn: "Room", value: (r) => r.room },
+  {
+    key: "roomType",
+    headerAr: "نوع الغرفة",
+    headerEn: "Room type",
+    value: (r) => r.roomType,
+  },
+  {
+    key: "checkIn",
+    headerAr: "تاريخ الوصول",
+    headerEn: "Arrival",
+    value: (r) => r.checkIn,
+  },
+  {
+    key: "checkOut",
+    headerAr: "تاريخ المغادرة",
+    headerEn: "Departure",
+    value: (r) => r.checkOut,
+  },
+  {
+    key: "status",
+    headerAr: "الحالة",
+    headerEn: "Status",
+    value: (r) => r.status,
+  },
+  {
+    key: "currency",
+    headerAr: "العملة",
+    headerEn: "Currency",
+    value: (r) => r.currency,
+  },
+  {
+    key: "charges",
+    headerAr: "المدين",
+    headerEn: "Charges",
+    value: (r) => r.charges,
+  },
+  {
+    key: "payments",
+    headerAr: "الدائن",
+    headerEn: "Payments",
+    value: (r) => r.payments,
+  },
+  {
+    key: "balance",
+    headerAr: "الرصيد",
+    headerEn: "Balance",
+    value: (r) => r.balance,
+  },
+];
+
+/**
+ * The guest ledger as a sheet: every folio with what it was charged, what was
+ * paid and what is still owed. Read only - a folio is written by the desk, line
+ * by line, and this is the same data the accounting screens see, because each
+ * of those lines posts an entry of its own.
+ */
+router.get(
+  "/front-office/folios/export.csv",
+  requireAnyPermission(["front_office", "export"]),
+  async (req, res): Promise<void> => {
+    const propertyId = resolveProperty(req, res);
+    if (!propertyId) return;
+    const status = String(req.query.status ?? "all");
+    try {
+      const rows = await withTenant(propertyId, async (tenantDb) => {
+        const folios = await tenantDb.execute(
+          sql`SELECT f.id, f.guest_name, f.room_id, f.room_type, f.check_in_date,
+                     f.check_out_date, f.status, f.currency,
+                     COALESCE(SUM(p.amount) FILTER (WHERE p.voided_at IS NULL AND p.amount > 0), 0) AS charges,
+                     COALESCE(SUM(-p.amount) FILTER (WHERE p.voided_at IS NULL AND p.amount < 0), 0) AS payments,
+                     COALESCE(SUM(p.amount) FILTER (WHERE p.voided_at IS NULL), 0) AS balance
+                FROM folios f
+                LEFT JOIN folio_postings p ON p.folio_id = f.id
+               WHERE (${status} = 'all' OR f.status = ${status})
+               GROUP BY f.id, f.guest_name, f.room_id, f.room_type,
+                        f.check_in_date, f.check_out_date, f.status, f.currency
+               ORDER BY f.id DESC`,
+        );
+        return folios.rows ?? [];
+      });
+
+      const body = toCsv(
+        rows.map((r: Row) => ({
+          id: String(r.id),
+          guestName: String(r.guest_name ?? ""),
+          room: r.room_id ? String(r.room_id) : "",
+          roomType: String(r.room_type ?? ""),
+          checkIn: String(r.check_in_date ?? ""),
+          checkOut: String(r.check_out_date ?? ""),
+          status: FOLIO_STATUS_AR[String(r.status)] ?? String(r.status),
+          currency: String(r.currency ?? ""),
+          charges: toAmount(r.charges).toFixed(2),
+          payments: toAmount(r.payments).toFixed(2),
+          balance: toAmount(r.balance).toFixed(2),
+        })),
+        FOLIO_COLUMNS,
+      );
+
+      res
+        .type("text/csv; charset=utf-8")
+        .attachment(
+          `folios-${status}-${new Date().toISOString().slice(0, 10)}.csv`,
+        )
+        .send(body);
+    } catch (err) {
+      fail(res, err, "folios/export", "Failed to export the folios");
     }
   },
 );
