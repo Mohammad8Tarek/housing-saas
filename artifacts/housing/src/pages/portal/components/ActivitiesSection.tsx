@@ -32,6 +32,8 @@ import {
 } from "@/components/ui/dialog";
 import { CardSkeleton, ListSkeleton } from "@/components/ui/page-states";
 import { Badge } from "@/components/ui/badge";
+import { PermissionGate } from "@/components/ui/permission-gate";
+import { usePermission } from "@/hooks/use-permission";
 
 import {
   Plus,
@@ -109,6 +111,14 @@ export function ActivitiesSection({
   };
   const [coverPreview, setCoverPreview] = useState("");
 
+  // The API refuses each of these writes without the matching activities.*
+  // permission; checking here means the screen does not offer a button whose
+  // call is going to be refused.
+  const { can } = usePermission();
+  const canCreateActivity = can("activities", "create");
+  const canEditActivity = can("activities", "edit");
+  const canDeleteActivity = can("activities", "delete");
+
   const handleCoverUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -147,6 +157,12 @@ export function ActivitiesSection({
 
   const createMutation = useMutation({
     mutationFn: async (data: Record<string, any>) => {
+      if (!canCreateActivity)
+        throw new Error(
+          ar
+            ? "لا تملك صلاحية إضافة فعالية"
+            : "You do not have permission to add an activity",
+        );
       const r = await fetch("/api/activities", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -176,10 +192,20 @@ export function ActivitiesSection({
       });
       setCoverPreview("");
     },
+    onError: (e: any) =>
+      toast.error(
+        e?.message || (ar ? "تعذّر إضافة الفعالية" : "Could not add the activity"),
+      ),
   });
 
   const updateMutation = useMutation({
     mutationFn: async (data: any) => {
+      if (!canEditActivity)
+        throw new Error(
+          ar
+            ? "لا تملك صلاحية تعديل فعالية"
+            : "You do not have permission to edit an activity",
+        );
       const r = await fetch(
         `/api/activities/${data.id}?propertyId=${activePropertyId}`,
         {
@@ -199,11 +225,18 @@ export function ActivitiesSection({
       setEditOpen(false);
       setEditForm(null);
     },
-    onError: () => toast.error(ar ? "خطأ في التحديث" : "Update failed"),
+    onError: (e: any) =>
+      toast.error(e?.message || (ar ? "خطأ في التحديث" : "Update failed")),
   });
 
   const deleteMutation = useMutation({
     mutationFn: async (id) => {
+      if (!canDeleteActivity)
+        throw new Error(
+          ar
+            ? "لا تملك صلاحية حذف فعالية"
+            : "You do not have permission to delete an activity",
+        );
       await fetch(`/api/activities/${id}?propertyId=${activePropertyId}`, {
         method: "DELETE",
       });
@@ -214,6 +247,10 @@ export function ActivitiesSection({
         queryKey: ["activities", activePropertyId],
       });
     },
+    onError: (e: any) =>
+      toast.error(
+        e?.message || (ar ? "تعذّر حذف الفعالية" : "Could not delete the activity"),
+      ),
   });
 
   const openEdit = (act: any) => {
@@ -268,10 +305,12 @@ export function ActivitiesSection({
               {ar ? "تقرير الفعاليات" : "Activities Report"}
             </Button>
           )}
-          <Button size="sm" onClick={() => setIsOpen(true)}>
-            <Plus className="w-4 h-4 mr-2" />{" "}
-            {ar ? "إضافة فعالية" : "Add Activity"}
-          </Button>
+          <PermissionGate module="activities" action="create">
+            <Button size="sm" onClick={() => setIsOpen(true)}>
+              <Plus className="w-4 h-4 mr-2" />{" "}
+              {ar ? "إضافة فعالية" : "Add Activity"}
+            </Button>
+          </PermissionGate>
         </div>
       </div>
 
@@ -323,6 +362,7 @@ export function ActivitiesSection({
                     </Badge>
                   </div>
                   <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <PermissionGate module="activities" action="edit">
                     <Button
                       variant="ghost"
                       size="icon"
@@ -353,6 +393,7 @@ export function ActivitiesSection({
                         <Globe className="w-3.5 h-3.5" />
                       )}
                     </Button>
+                    </PermissionGate>
                     <Button
                       variant="ghost"
                       size="icon"
@@ -365,24 +406,28 @@ export function ActivitiesSection({
                     >
                       <Users className="w-3.5 h-3.5" />
                     </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-7 w-7"
-                      title={ar ? "تعديل" : "Edit"}
-                      onClick={() => openEdit(act)}
-                    >
-                      <RefreshCw className="w-3.5 h-3.5" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      aria-label={ar ? "حذف" : "Delete"}
-                      className="h-7 w-7 text-destructive"
-                      onClick={() => deleteMutation.mutate(act.id)}
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </Button>
+                    <PermissionGate module="activities" action="edit">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-7 w-7"
+                        title={ar ? "تعديل" : "Edit"}
+                        onClick={() => openEdit(act)}
+                      >
+                        <RefreshCw className="w-3.5 h-3.5" />
+                      </Button>
+                    </PermissionGate>
+                    <PermissionGate module="activities" action="delete">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={ar ? "حذف" : "Delete"}
+                        className="h-7 w-7 text-destructive"
+                        onClick={() => deleteMutation.mutate(act.id)}
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </Button>
+                    </PermissionGate>
                   </div>
                 </div>
                 <CardTitle className="text-base">
