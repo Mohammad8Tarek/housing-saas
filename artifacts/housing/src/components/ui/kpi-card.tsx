@@ -31,7 +31,7 @@ export function KpiCard({
               tone === "alert"
                 ? "bg-status-rejected-bg text-status-rejected-text"
                 : tone === "gold"
-                  ? "bg-[#F5EEDF] text-gold-muted"
+                  ? "bg-gold/15 text-gold-muted"
                   : "bg-muted text-muted-foreground",
             )}
           >
