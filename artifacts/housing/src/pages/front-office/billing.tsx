@@ -283,8 +283,16 @@ export default function Billing() {
   // arrive here with ?folio=<id> and land on that folio rather than a list.
   const search = useSearch();
   useEffect(() => {
-    const id = Number(new URLSearchParams(search).get("folio"));
-    if (Number.isFinite(id) && id > 0) void openFolio(id);
+    // ?folio= for a link from outside, and a hand-off through sessionStorage for
+    // the journal's own link, whose query the router drops on the way here.
+    const fromQuery = Number(new URLSearchParams(search).get("folio"));
+    const handedOver = Number(sessionStorage.getItem("openFolioId"));
+    const id =
+      Number.isFinite(fromQuery) && fromQuery > 0 ? fromQuery : handedOver;
+    if (Number.isFinite(id) && id > 0) {
+      sessionStorage.removeItem("openFolioId");
+      void openFolio(id);
+    }
   }, [search, openFolio]);
 
   const createFolio = async () => {

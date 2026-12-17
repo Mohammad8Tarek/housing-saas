@@ -545,7 +545,16 @@ export default function AccountingEntriesPage() {
                       <button
                         type="button"
                         className="underline decoration-dotted underline-offset-4 hover:text-primary"
-                        onClick={() => navigate(sourceHref(entry)!)}
+                        onClick={() => {
+                          const href = sourceHref(entry)!;
+                          // The router drops a query string on in-app
+                          // navigation, so the folio number is handed over
+                          // directly and the link still works from outside.
+                          const folio = /[?&]folio=(\d+)/.exec(href);
+                          if (folio)
+                            sessionStorage.setItem("openFolioId", folio[1]);
+                          navigate(href.split("?")[0]);
+                        }}
                       >
                         {ar
                           ? (SOURCE_TYPES[entry.sourceType]?.ar ??
