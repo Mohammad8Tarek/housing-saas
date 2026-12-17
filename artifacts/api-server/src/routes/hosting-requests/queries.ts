@@ -15,6 +15,7 @@ import {
   RequestRefParams,
 } from "../../validation/schemas.js";
 import { logger } from "../../lib/logger.js";
+import { toCsv, type CsvColumn } from "../../lib/csv.js";
 
 const router: Router = Router();
 
@@ -152,6 +153,184 @@ router.get(
           hasPrevPage: q.page > 1,
         },
       });
+    } catch (err: unknown) {
+      logger.error({ err }, "ROUTE ERROR");
+      const message = err instanceof Error ? err.message : String(err);
+      res.status(500).json({ success: false, message });
+    }
+  },
+);
+
+// GET /api/hosting-requests/export.csv — The requests as a sheet
+//
+// Same filters as the screen, no pagination, so a supervisor can hand the whole
+// queue to whoever needs it. Read only: a request is created and approved in the
+// app, and its signature steps stay in the app.
+const HOSTING_STATUS_AR: Record<string, string> = {
+  in_signing: "قيد المراجعة",
+  approved: "مقبول",
+  rejected: "مرفوض",
+  returned: "مُعاد",
+  cancelled: "ملغي",
+};
+
+const HOSTING_COLUMNS: CsvColumn<{
+  requestNumber: string;
+  clockNumber: string;
+  name: string;
+  status: string;
+  fromDate: string;
+  toDate: string;
+  consumedDays: string;
+  hotel: string;
+  visitHotel: string;
+  createdAt: string;
+  pendingOn: string;
+}>[] = [
+  {
+    key: "requestNumber",
+    headerAr: "رقم الطلب",
+    headerEn: "Request",
+    value: (r) => r.requestNumber,
+  },
+  {
+    key: "clockNumber",
+    headerAr: "الرقم الوظيفي",
+    headerEn: "Clock number",
+    value: (r) => r.clockNumber,
+  },
+  { key: "name", headerAr: "الاسم", headerEn: "Name", value: (r) => r.name },
+  {
+    key: "status",
+    headerAr: "الحالة",
+    headerEn: "Status",
+    value: (r) => r.status,
+  },
+  {
+    key: "fromDate",
+    headerAr: "من",
+    headerEn: "From",
+    value: (r) => r.fromDate,
+  },
+  { key: "toDate", headerAr: "إلى", headerEn: "To", value: (r) => r.toDate },
+  {
+    key: "consumedDays",
+    headerAr: "عدد الأيام",
+    headerEn: "Days",
+    value: (r) => r.consumedDays,
+  },
+  {
+    key: "hotel",
+    headerAr: "الفندق",
+    headerEn: "Hotel",
+    value: (r) => r.hotel,
+  },
+  {
+    key: "visitHotel",
+    headerAr: "فندق الزيارة",
+    headerEn: "Visit hotel",
+    value: (r) => r.visitHotel,
+  },
+  {
+    key: "createdAt",
+    headerAr: "تاريخ الإنشاء",
+    headerEn: "Created",
+    value: (r) => r.createdAt,
+  },
+  {
+    key: "pendingOn",
+    headerAr: "بانتظار اعتماد",
+    headerEn: "Pending on",
+    value: (r) => r.pendingOn,
+  },
+];
+
+router.get(
+  "/hosting-requests/export.csv",
+  requirePermission("hosting_requests", "export"),
+  async (req, res): Promise<void> => {
+    const user = su(req);
+    try {
+      const q = ListQuery.parse(req.query as any);
+
+      const conditions: string[] = ["fvr.property_id = $1"];
+      const params: any[] = [user.propertyId];
+      let paramIdx = 2;
+
+      if (q.status && q.status !== "all") {
+        conditions.push(`fvr.status = $${paramIdx++}`);
+        params.push(q.status);
+      }
+      if (q.hotelId) {
+        conditions.push(
+          `(fvr.hotel_id = $${paramIdx} OR fvr.visit_hotel_id = $${paramIdx})`,
+        );
+        paramIdx++;
+        params.push(q.hotelId);
+      }
+      if (q.search) {
+        conditions.push(
+          `(fvr.profile_name ILIKE $${paramIdx} OR fvr.request_number ILIKE $${paramIdx} OR fvr.clock_number ILIKE $${paramIdx})`,
+        );
+        paramIdx++;
+        params.push(`%${q.search}%`);
+      }
+      if (q.fromDate) {
+        conditions.push(`fvr.from_date >= $${paramIdx++}`);
+        params.push(q.fromDate);
+      }
+      if (q.toDate) {
+        conditions.push(`fvr.to_date <= $${paramIdx++}`);
+        params.push(q.toDate);
+      }
+
+      const whereClause = conditions.join(" AND ");
+      const rowsRes = await pool.query(
+        `SELECT fvr.request_number, fvr.clock_number, fvr.profile_name, fvr.status,
+                fvr.from_date, fvr.to_date, fvr.consumed_days, fvr.created_at,
+                h1.display_name AS hotel_name, h2.display_name AS visit_hotel_name,
+                (
+                  SELECT fas.role_required
+                    FROM public.hosting_request_approval_steps fas
+                   WHERE fas.request_id = fvr.id AND fas.status = 'pending'
+                   ORDER BY fas.step_order
+                   LIMIT 1
+                ) AS pending_on
+           FROM public.hosting_requests fvr
+           LEFT JOIN public.properties h1 ON h1.id = fvr.hotel_id
+           LEFT JOIN public.properties h2 ON h2.id = fvr.visit_hotel_id
+          WHERE ${whereClause}
+          ORDER BY fvr.created_at DESC
+          LIMIT 5000`,
+        params,
+      );
+
+      const body = toCsv(
+        rowsRes.rows.map((r: any) => ({
+          requestNumber: String(r.request_number ?? ""),
+          clockNumber: String(r.clock_number ?? ""),
+          name: String(r.profile_name ?? ""),
+          status: HOSTING_STATUS_AR[String(r.status)] ?? String(r.status ?? ""),
+          fromDate: String(r.from_date ?? ""),
+          toDate: String(r.to_date ?? ""),
+          consumedDays: String(r.consumed_days ?? ""),
+          hotel: String(r.hotel_name ?? ""),
+          visitHotel: String(r.visit_hotel_name ?? ""),
+          createdAt:
+            r.created_at instanceof Date
+              ? r.created_at.toISOString().slice(0, 10)
+              : String(r.created_at ?? ""),
+          pendingOn: String(r.pending_on ?? ""),
+        })),
+        HOSTING_COLUMNS,
+      );
+
+      res
+        .type("text/csv; charset=utf-8")
+        .attachment(
+          `hosting-requests-${new Date().toISOString().slice(0, 10)}.csv`,
+        )
+        .send(body);
     } catch (err: unknown) {
       logger.error({ err }, "ROUTE ERROR");
       const message = err instanceof Error ? err.message : String(err);
