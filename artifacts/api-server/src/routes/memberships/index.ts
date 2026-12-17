@@ -40,7 +40,10 @@ import {
 } from "drizzle-orm";
 import { getTenantId } from "../../lib/request-utils.js";
 import { requirePermission } from "../../middlewares/permissions.js";
-import { logActivity } from "../../lib/activity-logger.js";
+import {
+  logActivity,
+  postingRefusalFields,
+} from "../../lib/activity-logger.js";
 import { actorOf } from "../procurement/shared.js";
 import { entriesForSource, postToLedger } from "../../lib/ledger.js";
 import { membershipDuesPosting } from "../../lib/ledger-postings.js";
@@ -788,6 +791,7 @@ router.post(
         module: "memberships",
         entityType: "member_subscription",
         entityId: created.subscription.id,
+        ...postingRefusalFields(created.ledger),
       });
 
       res.status(201).json({

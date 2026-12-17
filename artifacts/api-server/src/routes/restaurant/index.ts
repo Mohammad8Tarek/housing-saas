@@ -33,7 +33,10 @@ import {
 import { and, count, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
 import { getTenantId } from "../../lib/request-utils.js";
 import { requirePermission } from "../../middlewares/permissions.js";
-import { logActivity } from "../../lib/activity-logger.js";
+import {
+  logActivity,
+  postingRefusalFields,
+} from "../../lib/activity-logger.js";
 import { actorOf } from "../procurement/shared.js";
 import { postToLedger } from "../../lib/ledger.js";
 import { restaurantCheckPosting } from "../../lib/ledger-postings.js";
@@ -949,6 +952,7 @@ router.post(
         module: "restaurant",
         entityType: "restaurant_check",
         entityId: settled.row.id,
+        ...postingRefusalFields(settled.ledger),
       });
 
       res.json({ success: true, data: settled.row, ledger: settled.ledger });

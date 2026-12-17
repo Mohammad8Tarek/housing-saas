@@ -40,7 +40,10 @@ import {
   requireAnyPermission,
   requirePermission,
 } from "../../middlewares/permissions.js";
-import { logActivity } from "../../lib/activity-logger.js";
+import {
+  logActivity,
+  postingRefusalFields,
+} from "../../lib/activity-logger.js";
 import { actorOf } from "../procurement/shared.js";
 import { postToLedger } from "../../lib/ledger.js";
 import { sportsEnrolmentPosting } from "../../lib/ledger-postings.js";
@@ -612,6 +615,7 @@ router.post(
         module: "sports",
         entityType: "sport_enrollment",
         entityId: result.row.id,
+        ...postingRefusalFields(result.ledger),
       });
 
       res
