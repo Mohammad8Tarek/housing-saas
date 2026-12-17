@@ -3,6 +3,8 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useLanguage } from "@/context/LanguageContext";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { PermissionGate } from "@/components/ui/permission-gate";
+import { usePermission } from "@/hooks/use-permission";
 import { Input } from "@/components/ui/input";
 import { DateInput } from "@/components/ui/date-input";
 import { Label } from "@/components/ui/label";
@@ -34,6 +36,7 @@ type ProfileResult = {
 };
 
 export default function EditHostingRequest() {
+  const { can } = usePermission();
   const { language } = useLanguage();
   const ar = language === "ar";
   const [, setLocation] = useLocation();
@@ -191,6 +194,9 @@ export default function EditHostingRequest() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    // Enter in a field submits the form too, so the permission is checked here
+    // as well as on the button.
+    if (!can("hosting_requests", "edit")) return;
     if (
       !form.hotelId ||
       !form.clockNumber ||
@@ -518,12 +524,24 @@ export default function EditHostingRequest() {
           >
             {ar ? "إلغاء" : "Cancel"}
           </Button>
-          <Button type="submit" disabled={updateMutation.isPending}>
-            {updateMutation.isPending ? (
-              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-            ) : null}
-            {ar ? "تقديم الطلب" : "Submit Request"}
-          </Button>
+          <PermissionGate
+            module="hosting_requests"
+            action="edit"
+            fallback={
+              <span className="self-center text-[12px] text-muted-foreground">
+                {ar
+                  ? "لا تملك صلاحية تعديل طلب استضافة."
+                  : "You do not have permission to edit a hosting request."}
+              </span>
+            }
+          >
+            <Button type="submit" disabled={updateMutation.isPending}>
+              {updateMutation.isPending ? (
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              ) : null}
+              {ar ? "تقديم الطلب" : "Submit Request"}
+            </Button>
+          </PermissionGate>
         </div>
       </form>
     </div>
