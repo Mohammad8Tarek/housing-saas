@@ -9,8 +9,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { DataPagination } from "@/components/DataPagination";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { useLocation } from "wouter";
-import { Plus, Search } from "lucide-react";
+import { Download, Plus, Search } from "lucide-react";
 import { usePermission } from "@/hooks/use-permission";
+import { toast } from "sonner";
 
 const STATUS_TABS = ["all", "in_signing", "approved", "rejected"] as const;
 
@@ -42,7 +43,7 @@ export default function HostingRequestsList() {
   const { language } = useLanguage();
   const ar = language === "ar";
   const [, setLocation] = useLocation();
-  const { canCreate } = usePermission();
+  const { can, canCreate } = usePermission();
   const [statusFilter, setStatusFilter] = useState("all");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -152,15 +153,45 @@ export default function HostingRequestsList() {
             {ar ? "طلبات الاستضافة" : "Hosting Requests"}
           </h1>
         </div>
-        {canCreate("hosting_requests") && (
-          <Button
-            type="button"
-            onClick={() => setLocation("/hosting-requests/create")}
-          >
-            <Plus className="w-4 h-4 mr-2" />
-            {ar ? "طلب استضافة جديد" : "New Hosting Request"}
-          </Button>
-        )}
+        <div className="flex items-center gap-2">
+          {can("hosting_requests", "export") && (
+            <Button
+              type="button"
+              variant="outline"
+              onClick={async () => {
+                const params = new URLSearchParams();
+                if (statusFilter !== "all") params.set("status", statusFilter);
+                if (search.trim()) params.set("search", search.trim());
+                const res = await fetch(
+                  `/api/hosting-requests/export.csv?${params.toString()}`,
+                );
+                if (!res.ok) {
+                  toast.error(ar ? "فشل التنزيل" : "Download failed");
+                  return;
+                }
+                const blob = await res.blob();
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement("a");
+                link.href = url;
+                link.download = `hosting-requests-${new Date().toISOString().slice(0, 10)}.csv`;
+                link.click();
+                URL.revokeObjectURL(url);
+              }}
+            >
+              <Download className="w-4 h-4 mr-2" />
+              {ar ? "تصدير" : "Export"}
+            </Button>
+          )}
+          {canCreate("hosting_requests") && (
+            <Button
+              type="button"
+              onClick={() => setLocation("/hosting-requests/create")}
+            >
+              <Plus className="w-4 h-4 mr-2" />
+              {ar ? "طلب استضافة جديد" : "New Hosting Request"}
+            </Button>
+          )}
+        </div>
       </div>
 
       {/* Status Tabs */}

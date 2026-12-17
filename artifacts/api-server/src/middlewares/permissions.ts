@@ -126,7 +126,7 @@ export const MODULE_ACTIONS: Record<PermissionModule, PermissionAction[]> = {
     "export",
     "override_single_occupancy",
   ],
-  hosting_requests: ["view", "create", "edit", "delete", "approve"],
+  hosting_requests: ["view", "create", "edit", "delete", "approve", "export"],
   guest_hosting: [
     "view",
     "create",
