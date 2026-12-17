@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
+﻿import { useState, useMemo, useEffect } from "react";
 import { useProperty } from "@/context/PropertyContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { formatDate } from "@/lib/date-utils";
@@ -56,6 +56,8 @@ import {
 } from "@/components/ui/dialog";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
+import { PermissionGate } from "@/components/ui/permission-gate";
+import { usePermission } from "@/hooks/use-permission";
 import { Progress } from "@/components/ui/progress";
 import { DataPagination } from "@/components/DataPagination";
 
@@ -64,6 +66,11 @@ export function HousingPulseSection() {
   const { language } = useLanguage();
   const ar = language === "ar";
   const queryClient = useQueryClient();
+  // Both writes on this card (saving the configuration and pushing the survey
+  // now) need evaluations.edit at the API; asking here keeps the buttons from
+  // promising something the call will refuse.
+  const { can } = usePermission();
+  const canManagePulse = can("evaluations", "edit");
 
   // Filters & Pagination State
   const [ratingFilter, setRatingFilter] = useState<string>("all");
@@ -166,6 +173,12 @@ export function HousingPulseSection() {
   // Save Configuration Mutation
   const saveConfigMutation = useMutation({
     mutationFn: async (payload: typeof configForm) => {
+      if (!canManagePulse)
+        throw new Error(
+          ar
+            ? "لا تملك صلاحية تعديل إعدادات استطلاع السكن"
+            : "You do not have permission to change the housing pulse settings",
+        );
       const res = await fetch("/api/evaluations/housing-pulse", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
@@ -199,6 +212,12 @@ export function HousingPulseSection() {
   // Push Survey Mutation
   const pushSurveyMutation = useMutation({
     mutationFn: async () => {
+      if (!canManagePulse)
+        throw new Error(
+          ar
+            ? "لا تملك صلاحية إرسال استطلاع السكن"
+            : "You do not have permission to push the housing pulse survey",
+        );
       const res = await fetch("/api/evaluations/housing-pulse/push", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -412,27 +431,31 @@ export function HousingPulseSection() {
         {/* Action Buttons */}
         <div className="flex items-center gap-2 flex-wrap">
           {/* Push Today Button */}
-          <Button
-            size="sm"
-            onClick={() => setIsPushConfirmOpen(true)}
-            className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-xs flex items-center gap-1.5"
-          >
-            <Send className="w-4 h-4" />
-            <span>
-              {ar ? "إرسال الاستطلاع الآن (بوش اليوم)" : "Push Survey Now"}
-            </span>
-          </Button>
+          <PermissionGate module="evaluations" action="edit">
+            <Button
+              size="sm"
+              onClick={() => setIsPushConfirmOpen(true)}
+              className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-xs flex items-center gap-1.5"
+            >
+              <Send className="w-4 h-4" />
+              <span>
+                {ar ? "إرسال الاستطلاع الآن (بوش اليوم)" : "Push Survey Now"}
+              </span>
+            </Button>
+          </PermissionGate>
 
           {/* Configuration Dialog Button */}
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => setIsConfigOpen(true)}
-            className="flex items-center gap-1.5 font-medium"
-          >
-            <Settings2 className="w-4 h-4 text-primary" />
-            <span>{ar ? "إعدادات الاستبيان" : "Survey Settings"}</span>
-          </Button>
+          <PermissionGate module="evaluations" action="edit">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setIsConfigOpen(true)}
+              className="flex items-center gap-1.5 font-medium"
+            >
+              <Settings2 className="w-4 h-4 text-primary" />
+              <span>{ar ? "إعدادات الاستبيان" : "Survey Settings"}</span>
+            </Button>
+          </PermissionGate>
 
           {/* Export Excel Button */}
           <Button
