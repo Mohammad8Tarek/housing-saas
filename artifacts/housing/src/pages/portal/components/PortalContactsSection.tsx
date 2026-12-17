@@ -135,7 +135,7 @@ export function PortalContactsSection() {
           </p>
         </div>
         <Button size="sm" onClick={openAdd}>
-          <Plus className="w-4 h-4 mr-2" />{" "}
+          <Plus className="w-4 h-4 me-2" />{" "}
           {ar ? "إضافة جهة اتصال" : "Add Contact"}
         </Button>
       </div>

@@ -264,12 +264,12 @@ export function ActivitiesSection({
         <div className="flex gap-2">
           {onViewReport && (
             <Button size="sm" variant="outline" onClick={onViewReport}>
-              <BarChart3 className="w-4 h-4 mr-2" />
+              <BarChart3 className="w-4 h-4 me-2" />
               {ar ? "تقرير الفعاليات" : "Activities Report"}
             </Button>
           )}
           <Button size="sm" onClick={() => setIsOpen(true)}>
-            <Plus className="w-4 h-4 mr-2" />{" "}
+            <Plus className="w-4 h-4 me-2" />{" "}
             {ar ? "إضافة فعالية" : "Add Activity"}
           </Button>
         </div>
@@ -925,7 +925,7 @@ export function ActivitiesSection({
                             <TableCell>
                               {reg.attended ? (
                                 <Badge className="bg-green-500/10 text-green-600 text-xs">
-                                  <CheckCircle className="w-3 h-3 mr-1" />
+                                  <CheckCircle className="w-3 h-3 me-1" />
                                   {ar ? "حاضر" : "Present"}
                                 </Badge>
                               ) : (

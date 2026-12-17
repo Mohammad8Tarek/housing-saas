@@ -42,7 +42,7 @@ export function RoomSelect({
         {ar ? "اختر الغرفة" : "Select Room"}{" "}
         <span className="text-red-500">*</span>
         {filteredRooms.length > 0 && (
-          <span className="ml-2 text-xs text-muted-foreground font-normal">
+          <span className="ms-2 text-xs text-muted-foreground font-normal">
             ({filteredRooms.length} {ar ? "غرفة" : "rooms"})
           </span>
         )}

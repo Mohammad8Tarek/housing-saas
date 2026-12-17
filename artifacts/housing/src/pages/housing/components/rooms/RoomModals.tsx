@@ -620,13 +620,13 @@ export function RoomModals({
                   <Badge
                     key={feat}
                     variant="secondary"
-                    className="gap-1 text-xs cursor-pointer pr-1.5"
+                    className="gap-1 text-xs cursor-pointer pe-1.5"
                   >
                     {feat}
                     <button
                       type="button"
                       onClick={() => removeFeature(feat)}
-                      className="ml-0.5 hover:text-destructive rounded-full"
+                      className="ms-0.5 hover:text-destructive rounded-full"
                     >
                       <X className="w-3 h-3" />
                     </button>

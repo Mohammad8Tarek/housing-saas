@@ -305,7 +305,7 @@ export function WorkerDialog({
                   setFormData({ ...formData, phone: e.target.value })
                 }
                 placeholder="01xxxxxxxxx"
-                className="h-9 text-sm text-left font-mono"
+                className="h-9 text-sm text-start font-mono"
                 dir="ltr"
               />
             </div>

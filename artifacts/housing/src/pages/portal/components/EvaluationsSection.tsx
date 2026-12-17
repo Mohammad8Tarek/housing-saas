@@ -265,7 +265,7 @@ export function EvaluationsSection({
               </p>
             </div>
             <Button size="sm" onClick={() => setIsOpen(true)}>
-              <Plus className="w-4 h-4 mr-2" />{" "}
+              <Plus className="w-4 h-4 me-2" />{" "}
               {ar ? "استبيان جديد" : "New Survey"}
             </Button>
           </div>
@@ -322,7 +322,7 @@ export function EvaluationsSection({
                     <TableHead>{ar ? "القسم" : "Dept"}</TableHead>
                     <TableHead>{ar ? "الأسئلة" : "Items"}</TableHead>
                     <TableHead>{ar ? "الردود" : "Responses"}</TableHead>
-                    <TableHead className="text-right">
+                    <TableHead className="text-end">
                       {ar ? "التاريخ" : "Date"}
                     </TableHead>
                     <TableHead></TableHead>
@@ -360,7 +360,7 @@ export function EvaluationsSection({
                           {ev.responseCount || 0}
                         </span>
                       </TableCell>
-                      <TableCell className="text-right text-xs text-muted-foreground">
+                      <TableCell className="text-end text-xs text-muted-foreground">
                         {formatDate(ev.submittedAt)}
                       </TableCell>
                       <TableCell>
@@ -540,7 +540,7 @@ export function EvaluationsSection({
                       onClick={addItem}
                       type="button"
                     >
-                      <Plus className="w-3 h-3 mr-1" />{" "}
+                      <Plus className="w-3 h-3 me-1" />{" "}
                       {ar ? "إضافة سؤال" : "Add Question"}
                     </Button>
                   </div>

@@ -596,7 +596,7 @@ export function HousingPage() {
           {
             id: "keys",
             label: ar ? "المفاتيح" : "Keys",
-            icon: <Key className="w-3.5 h-3.5 mr-1.5" />,
+            icon: <Key className="w-3.5 h-3.5 me-1.5" />,
           },
         ].map((t) => (
           <button

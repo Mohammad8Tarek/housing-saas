@@ -42,16 +42,16 @@ export function FloorsTable({
       <table className="w-full text-sm">
         <thead className="bg-muted/50">
           <tr>
-            <th className="text-left p-3 font-semibold text-muted-foreground">
+            <th className="text-start p-3 font-semibold text-muted-foreground">
               {ar ? "المبنى" : "Building"}
             </th>
-            <th className="text-left p-3 font-semibold text-muted-foreground">
+            <th className="text-start p-3 font-semibold text-muted-foreground">
               {ar ? "الطابق" : "Floor"}
             </th>
-            <th className="text-left p-3 font-semibold text-muted-foreground">
+            <th className="text-start p-3 font-semibold text-muted-foreground">
               {ar ? "الوصف" : "Description"}
             </th>
-            <th className="text-left p-3 font-semibold text-muted-foreground">
+            <th className="text-start p-3 font-semibold text-muted-foreground">
               {ar ? "الغرف" : "Rooms"}
             </th>
             <th className="p-3" />

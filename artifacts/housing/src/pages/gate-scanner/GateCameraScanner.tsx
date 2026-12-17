@@ -558,10 +558,10 @@ export function GateCameraScanner({
             {/* Viewfinder Target Box */}
             <div className="relative w-[85%] h-[85%] border-2 border-primary/60 rounded-3xl overflow-hidden shadow-[0_0_0_9999px_rgba(0,0,0,0.45)]">
               {/* Corner Accents */}
-              <div className="absolute top-0 start-0 w-6 h-6 border-t-4 border-s-4 border-emerald-400 rounded-tl-xl" />
-              <div className="absolute top-0 end-0 w-6 h-6 border-t-4 border-e-4 border-emerald-400 rounded-tr-xl" />
-              <div className="absolute bottom-0 start-0 w-6 h-6 border-b-4 border-s-4 border-emerald-400 rounded-bl-xl" />
-              <div className="absolute bottom-0 end-0 w-6 h-6 border-b-4 border-e-4 border-emerald-400 rounded-br-xl" />
+              <div className="absolute top-0 start-0 w-6 h-6 border-t-4 border-s-4 border-emerald-400 rounded-ss-xl" />
+              <div className="absolute top-0 end-0 w-6 h-6 border-t-4 border-e-4 border-emerald-400 rounded-se-xl" />
+              <div className="absolute bottom-0 start-0 w-6 h-6 border-b-4 border-s-4 border-emerald-400 rounded-es-xl" />
+              <div className="absolute bottom-0 end-0 w-6 h-6 border-b-4 border-e-4 border-emerald-400 rounded-ee-xl" />
 
               {/* Animated Laser Scan Bar */}
               <div className="w-full h-0.5 bg-gradient-to-r from-transparent via-emerald-400 to-transparent shadow-[0_0_12px_#34d399] animate-[bounce_2s_infinite]" />

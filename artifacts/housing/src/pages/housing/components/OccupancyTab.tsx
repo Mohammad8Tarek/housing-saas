@@ -83,7 +83,7 @@ export function OccupancyTab({
                     <div className="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center">
                       <Building2 className="w-5 h-5 text-primary" />
                     </div>
-                    <div className="text-left">
+                    <div className="text-start">
                       <p className="font-bold text-base">{building.name}</p>
                       <p className="text-xs text-muted-foreground">
                         {bFloors.length} {ar ? "طابق" : "floors"} •{" "}
@@ -110,7 +110,7 @@ export function OccupancyTab({
                         style={{ width: `${pct}%` }}
                       />
                     </div>
-                    <span className="text-sm font-bold w-10 text-right">
+                    <span className="text-sm font-bold w-10 text-end">
                       {pct}%
                     </span>
                   </div>
@@ -187,7 +187,7 @@ export function OccupancyTab({
                                 return (
                                   <button
                                     key={room.id}
-                                    className="p-2.5 rounded-lg border bg-card hover:shadow-sm hover:border-primary/30 transition-all text-left"
+                                    className="p-2.5 rounded-lg border bg-card hover:shadow-sm hover:border-primary/30 transition-all text-start"
                                     onClick={() => onSelectRoom(room)}
                                   >
                                     <div className="flex items-center justify-between mb-1.5">
@@ -204,7 +204,7 @@ export function OccupancyTab({
                                         {room.currentOccupancy ?? 0}
                                       </span>
                                       <span>/{room.capacity}</span>
-                                      <span className="ml-auto text-green-600 font-medium">
+                                      <span className="ms-auto text-green-600 font-medium">
                                         {free} {ar ? "ح" : "fr"}
                                       </span>
                                     </div>
