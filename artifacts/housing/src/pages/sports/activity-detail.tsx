@@ -579,7 +579,14 @@ export default function SportActivityPage() {
                   {e.participantKind}
                 </td>
                 <td className="p-3 tabular-nums">{e.guestPhone || "—"}</td>
-                <td className="p-3 tabular-nums">{money(e.price)}</td>
+                <td className="p-3 tabular-nums">
+                  <Link
+                    href={`/${propertySlug || "all"}/sports/enrollments/${e.id}`}
+                    className="underline decoration-dotted underline-offset-4 hover:text-primary"
+                  >
+                    {money(e.price)}
+                  </Link>
+                </td>
                 <td className="p-3 tabular-nums">{money(e.paidAmount)}</td>
                 <td className="p-3">
                   <StatusChip
