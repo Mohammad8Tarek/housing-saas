@@ -31,6 +31,7 @@ const MembersPage = lazy(() => import("@/pages/memberships/index"));
 const MembershipTiersPage = lazy(() => import("@/pages/memberships/tiers"));
 const SportsPage = lazy(() => import("@/pages/sports/index"));
 const SportActivityPage = lazy(() => import("@/pages/sports/activity-detail"));
+const SportEnrolmentPage = lazy(() => import("@/pages/sports/enrolment"));
 const RestaurantBoardPage = lazy(() => import("@/pages/restaurant/index"));
 const RestaurantMenuPage = lazy(() => import("@/pages/restaurant/menu"));
 const RestaurantCheckPage = lazy(() => import("@/pages/restaurant/check"));
@@ -405,6 +406,12 @@ const APP_ROUTES: AppRouteDef[] = [
     module: "sports",
     action: "view",
     component: SportsPage,
+  },
+  {
+    path: "/sports/enrollments/:id",
+    module: "sports",
+    action: "view",
+    component: SportEnrolmentPage,
   },
   {
     path: "/sports/:id",

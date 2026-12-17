@@ -45,7 +45,7 @@ import {
   postingRefusalFields,
 } from "../../lib/activity-logger.js";
 import { actorOf } from "../procurement/shared.js";
-import { postToLedger } from "../../lib/ledger.js";
+import { entriesForSource, postToLedger } from "../../lib/ledger.js";
 import { sportsEnrolmentPosting } from "../../lib/ledger-postings.js";
 import dataRouter from "./data.js";
 import { validate } from "../../middlewares/validate.js";
@@ -621,6 +621,81 @@ router.post(
       res
         .status(201)
         .json({ success: true, data: result.row, ledger: result.ledger });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+// ─── One enrolment ────────────────────────────────────────────────────────
+
+/**
+ * One sports enrolment, on a page of its own: who enrolled, in which activity,
+ * what it cost and what was collected, and the journal entry it posted. The
+ * accounting screen links a sports entry here, so activity revenue in the
+ * books can be followed back to the enrolment that earned it.
+ */
+router.get(
+  "/enrollments/:id",
+  requirePermission("sports", "view"),
+  validate({ params: IdParams }),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+      const id = Number(req.params.id);
+
+      const data = await withTenant(propertyId, async (tenantDb) => {
+        const [enrollment] = await tenantDb
+          .select()
+          .from(sportEnrollmentsTable)
+          .where(eq(sportEnrollmentsTable.id, id));
+        if (!enrollment) return null;
+
+        const [activity] = await tenantDb
+          .select({
+            id: sportActivitiesTable.id,
+            code: sportActivitiesTable.code,
+            nameAr: sportActivitiesTable.nameAr,
+            nameEn: sportActivitiesTable.nameEn,
+            venue: sportActivitiesTable.venue,
+            coachName: sportActivitiesTable.coachName,
+            category: sportActivitiesTable.category,
+            status: sportActivitiesTable.status,
+            memberPrice: sportActivitiesTable.memberPrice,
+            nonMemberPrice: sportActivitiesTable.nonMemberPrice,
+          })
+          .from(sportActivitiesTable)
+          .where(eq(sportActivitiesTable.id, enrollment.activityId));
+
+        const member = enrollment.memberId
+          ? ((
+              await tenantDb
+                .select({
+                  id: membersTable.id,
+                  memberNumber: membersTable.memberNumber,
+                  fullNameAr: membersTable.fullNameAr,
+                  fullNameEn: membersTable.fullNameEn,
+                  phone: membersTable.phone,
+                })
+                .from(membersTable)
+                .where(eq(membersTable.id, enrollment.memberId))
+            )[0] ?? null)
+          : null;
+
+        const ledger = await entriesForSource(tenantDb, "sports", id);
+
+        return { enrollment, activity: activity ?? null, member, ledger };
+      });
+
+      if (!data) {
+        res
+          .status(404)
+          .json({ success: false, message: "Enrolment not found" });
+        return;
+      }
+
+      res.json({ success: true, data });
     } catch (err) {
       next(err);
     }
