@@ -5,6 +5,8 @@ import { formatDate } from "@/lib/date-utils";
 import { toast } from "sonner";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
+import { PermissionGate } from "@/components/ui/permission-gate";
+import { usePermission } from "@/hooks/use-permission";
 import { DebouncedSearchInput } from "@/components/ui/debounced-search-input";
 import {
   Select,
@@ -38,6 +40,11 @@ import {
 export function PortalAccountsSection() {
   const { activePropertyId } = useProperty();
   const { language } = useLanguage();
+  // Portal access and the password reset are writes on the resident's profile:
+  // the API asks for profiles.edit and profiles.reset_password respectively.
+  const { can } = usePermission();
+  const canTogglePortalAccess = can("profiles", "edit");
+  const canResetPortalPassword = can("profiles", "reset_password");
   const ar = language === "ar";
   const queryClient = useQueryClient();
 
@@ -114,6 +121,12 @@ export function PortalAccountsSection() {
       profileId: string;
       isActive: boolean;
     }) => {
+      if (!canTogglePortalAccess)
+        throw new Error(
+          ar
+            ? "لا تملك صلاحية تعديل حساب بوابة المقيم"
+            : "You do not have permission to change a resident's portal access",
+        );
       const r = await fetch("/api/portal-auth/toggle-access", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -143,13 +156,22 @@ export function PortalAccountsSection() {
         queryKey: ["portal-account"],
       });
     },
-    onError: () =>
-      toast.error(ar ? "حدث خطأ أثناء تغيير الحالة" : "Error updating status"),
+    onError: (e: any) =>
+      toast.error(
+        e?.message ||
+          (ar ? "حدث خطأ أثناء تغيير الحالة" : "Error updating status"),
+      ),
   });
 
   // Reset Password Mutation
   const resetMutation = useMutation({
     mutationFn: async (profileId: string) => {
+      if (!canResetPortalPassword)
+        throw new Error(
+          ar
+            ? "لا تملك صلاحية إعادة تعيين كلمة مرور البوابة"
+            : "You do not have permission to reset a portal password",
+        );
       const r = await fetch("/api/portal-auth/reset-password", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -170,11 +192,12 @@ export function PortalAccountsSection() {
         queryKey: ["portal-accounts", activePropertyId],
       });
     },
-    onError: () =>
+    onError: (e: any) =>
       toast.error(
-        ar
-          ? "حدث خطأ أثناء إعادة تعيين كلمة المرور"
-          : "Error resetting password",
+        e?.message ||
+          (ar
+            ? "حدث خطأ أثناء إعادة تعيين كلمة المرور"
+            : "Error resetting password"),
       ),
   });
 
@@ -357,45 +380,52 @@ export function PortalAccountsSection() {
                     </TableCell>
                     <TableCell>
                       <div className="flex items-center justify-center gap-1.5">
-                        <Button
-                          variant={acc.isActive ? "outline" : "default"}
-                          size="sm"
-                          className="h-7 text-xs px-2.5 gap-1"
-                          onClick={() =>
-                            toggleMutation.mutate({
-                              profileId: acc.profileId,
-                              isActive: !acc.isActive,
-                            })
-                          }
-                          disabled={toggleMutation.isPending}
+                        <PermissionGate module="profiles" action="edit">
+                          <Button
+                            variant={acc.isActive ? "outline" : "default"}
+                            size="sm"
+                            className="h-7 text-xs px-2.5 gap-1"
+                            onClick={() =>
+                              toggleMutation.mutate({
+                                profileId: acc.profileId,
+                                isActive: !acc.isActive,
+                              })
+                            }
+                            disabled={toggleMutation.isPending}
+                          >
+                            {acc.isActive ? (
+                              <>
+                                <UserX className="w-3 h-3 text-red-500" />
+                                {ar ? "تعطيل" : "Disable"}
+                              </>
+                            ) : (
+                              <>
+                                <UserCheck className="w-3 h-3" />
+                                {ar ? "تفعيل" : "Enable"}
+                              </>
+                            )}
+                          </Button>
+                        </PermissionGate>
+                        <PermissionGate
+                          module="profiles"
+                          action="reset_password"
                         >
-                          {acc.isActive ? (
-                            <>
-                              <UserX className="w-3 h-3 text-red-500" />
-                              {ar ? "تعطيل" : "Disable"}
-                            </>
-                          ) : (
-                            <>
-                              <UserCheck className="w-3 h-3" />
-                              {ar ? "تفعيل" : "Enable"}
-                            </>
-                          )}
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          className="h-7 text-xs px-2.5 gap-1 hover:bg-muted"
-                          onClick={() => resetMutation.mutate(acc.profileId)}
-                          disabled={resetMutation.isPending}
-                          title={
-                            ar
-                              ? "إعادة تعيين كلمة المرور إلى 1234"
-                              : "Reset password to 1234"
-                          }
-                        >
-                          <KeyRound className="w-3 h-3 text-amber-500" />
-                          {ar ? "إعادة كلمة المرور" : "Reset Password"}
-                        </Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="h-7 text-xs px-2.5 gap-1 hover:bg-muted"
+                            onClick={() => resetMutation.mutate(acc.profileId)}
+                            disabled={resetMutation.isPending}
+                            title={
+                              ar
+                                ? "إعادة تعيين كلمة المرور إلى 1234"
+                                : "Reset password to 1234"
+                            }
+                          >
+                            <KeyRound className="w-3 h-3 text-amber-500" />
+                            {ar ? "إعادة كلمة المرور" : "Reset Password"}
+                          </Button>
+                        </PermissionGate>
                       </div>
                     </TableCell>
                   </TableRow>
