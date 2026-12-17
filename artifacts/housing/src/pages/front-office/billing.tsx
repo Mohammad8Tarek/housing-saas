@@ -208,7 +208,7 @@ export default function Billing() {
   }, [api, propertyId, statusFilter]);
 
   const loadUnposted = useCallback(async () => {
-    const res = await api("/api/front-office/folios/unposted");
+    const res = await api("/api/front-office/unposted-lines");
     if (!res.ok) return;
     const body = await res.json().catch(() => null);
     setUnposted(Array.isArray(body?.lines) ? body.lines : []);
@@ -365,8 +365,19 @@ export default function Billing() {
       }
       setFolio(data.folio);
       setPostOpen(false);
-      toast.success(ar ? "تم الترحيل على الحساب" : "Posted to the folio");
+      // The line is on the folio either way. If the books refused it, say so
+      // here instead of letting the desk believe it reached the ledger.
+      if (data?.ledger && data.ledger.posted === false) {
+        toast.warning(
+          ar
+            ? `حُفظ السطر على الحساب ولم يُرحّل إلى اليومية: ${data.ledger.reason}`
+            : `Saved to the folio, not to the books: ${data.ledger.reason}`,
+        );
+      } else {
+        toast.success(ar ? "تم الترحيل على الحساب" : "Posted to the folio");
+      }
       await loadFolios();
+      await loadUnposted();
     } catch (err: any) {
       toast.error(err?.message || "Failed to post to the folio");
     } finally {
@@ -386,7 +397,16 @@ export default function Billing() {
       if (!res.ok) throw new Error(data?.error || "Failed to void the posting");
       setFolio(data.folio);
       await loadFolios();
-      toast.success(ar ? "تم إلغاء الحركة" : "Posting voided");
+      await loadUnposted();
+      if (data?.ledger && data.ledger.posted === false) {
+        toast.info(
+          ar
+            ? "أُلغيت الحركة. لا يوجد قيد في اليومية لعكسه."
+            : "Posting voided. There was no journal entry to reverse.",
+        );
+      } else {
+        toast.success(ar ? "تم إلغاء الحركة" : "Posting voided");
+      }
     } catch (err: any) {
       toast.error(err?.message || "Failed to void the posting");
     } finally {
