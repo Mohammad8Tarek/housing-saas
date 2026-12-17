@@ -77,7 +77,7 @@ export type PermissionAction = (typeof PERMISSION_ACTIONS)[number];
 
 export const MODULE_ACTIONS: Record<PermissionModule, PermissionAction[]> = {
   dashboard: ["view"],
-  front_office: ["view", "create", "edit", "delete", "close_day"],
+  front_office: ["view", "create", "edit", "delete", "close_day", "export"],
   suppliers: ["view", "create", "edit", "delete", "export"],
   procurement: [
     "view",
