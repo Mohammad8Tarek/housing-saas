@@ -67,6 +67,7 @@ type Refusal = {
   details: string;
   username: string;
   timestamp: string;
+  postedEntryNo?: string | null;
 };
 
 /**
@@ -831,8 +832,8 @@ export default function AccountingEntriesPage() {
               </h2>
               <p className="mt-1 text-[11.5px] text-muted-foreground">
                 {ar
-                  ? "سجلات حُفظت ولم يدخل قيدها الدفتر: شهر مغلق أو حساب ناقص. السجل نفسه سليم، والنقص في الترحيل وحده."
-                  : "Records that saved while their entry was refused - a closed month or a missing account. The record itself is intact; only the posting is missing."}
+                  ? "سجلات حُفظت ولم يدخل قيدها الدفتر: شهر مغلق أو حساب ناقص. ما رُحِّل بعد ذلك يظهر بالقيد الذي غطّاه، وما لم يُرحَّل بعد يبقى قابلًا للترحيل."
+                  : "Records that saved while their entry was refused - a closed month or a missing account. A line posted since shows the entry that covers it; the rest can be posted from here."}
               </p>
             </div>
             <span className="text-[11.5px] text-muted-foreground">
@@ -884,15 +885,23 @@ export default function AccountingEntriesPage() {
                     </td>
                     <td className="p-3 text-xs">{row.username || "—"}</td>
                     <td className="p-3 text-end">
-                      {REPOSTABLE_MODULES.has(row.module) && (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          disabled={repostMutation.isPending}
-                          onClick={() => repostMutation.mutate(row.id)}
-                        >
-                          {ar ? "ترحيل" : "Repost"}
-                        </Button>
+                      {row.postedEntryNo ? (
+                        <span className="text-[11.5px] text-muted-foreground">
+                          {ar
+                            ? `مُرحَّل بالقيد ${row.postedEntryNo}`
+                            : `Posted as ${row.postedEntryNo}`}
+                        </span>
+                      ) : (
+                        REPOSTABLE_MODULES.has(row.module) && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={repostMutation.isPending}
+                            onClick={() => repostMutation.mutate(row.id)}
+                          >
+                            {ar ? "ترحيل" : "Repost"}
+                          </Button>
+                        )
                       )}
                     </td>
                   </tr>
