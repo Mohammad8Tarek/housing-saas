@@ -41,6 +41,7 @@ type InvoiceDetail = {
     paidAmount: string;
     balance: string;
     status: string;
+    expenseAccountCode: string;
     notes: string;
     createdByName: string;
     createdAt: string;
@@ -195,6 +196,11 @@ export default function SupplierInvoiceDetailPage() {
             <Row
               label={ar ? "ضريبة المدخلات" : "Input VAT"}
               value={money(invoice.taxAmount, invoice.currency)}
+            />
+            <Row
+              label={ar ? "حساب المصروف" : "Expense account"}
+              value={invoice.expenseAccountCode || "—"}
+              plain
             />
             <Row
               label={ar ? "الإجمالي" : "Total"}

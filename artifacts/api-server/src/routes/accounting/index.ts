@@ -25,6 +25,7 @@ import {
   sportEnrollmentsTable,
   restaurantChecksTable,
   memberSubscriptionsTable,
+  supplierInvoicesTable,
 } from "@workspace/db";
 import {
   and,
@@ -50,6 +51,7 @@ import {
   membershipDuesPosting,
   restaurantCheckPosting,
   sportsEnrolmentPosting,
+  supplierInvoicePosting,
 } from "../../lib/ledger-postings.js";
 import dataRouter from "./data.js";
 import seedRouter from "./seed.js";
@@ -239,12 +241,59 @@ router.post(
           return { ledger: await postToLedger(tenantDb, request) };
         }
 
+        if (row.module === "procurement") {
+          // An invoice and a payment against it share the invoice as their
+          // source, so "already posted" must mean the invoice's own entry, not
+          // a payment that settled part of it.
+          const [existingInvoiceEntry] = await tenantDb
+            .select({ entryNo: glEntriesTable.entryNo })
+            .from(glEntriesTable)
+            .where(
+              and(
+                eq(glEntriesTable.sourceType, "procurement"),
+                eq(glEntriesTable.sourceId, entityId),
+                ilike(glEntriesTable.descriptionAr, "فاتورة مورد%"),
+              ),
+            )
+            .limit(1);
+          if (existingInvoiceEntry)
+            return { already: existingInvoiceEntry.entryNo };
+
+          const [invoice] = await tenantDb
+            .select()
+            .from(supplierInvoicesTable)
+            .where(eq(supplierInvoicesTable.id, entityId));
+          if (!invoice) return { error: "record_gone" as const };
+          if (invoice.status === "void")
+            return { error: "nothing_to_post" as const };
+          // The account the bill was meant to hit; an invoice from before the
+          // column existed has none, and guessing it would post to the wrong
+          // place, so it stays unrepostable with a plain reason.
+          if (!invoice.expenseAccountCode)
+            return { error: "account_unknown" as const };
+
+          return {
+            ledger: await postToLedger(
+              tenantDb,
+              supplierInvoicePosting({
+                id: invoice.id,
+                invoiceNumber: invoice.invoiceNumber,
+                entryDate: invoice.invoiceDate || today(),
+                expenseAccountCode: invoice.expenseAccountCode,
+                subtotal: Number(invoice.subtotal),
+                taxAmount: Number(invoice.taxAmount),
+                total: Number(invoice.totalAmount),
+              }),
+            ),
+          };
+        }
+
         return { error: "module_not_supported" as const };
       });
 
       if ("error" in result) {
         const map = {
-          not_found: [404, "That refusal is no longer in the log"],
+          not_found: [404, "No refusal with that id in this property"],
           not_a_refusal: [
             409,
             "That row is not a refused posting; nothing to repost",
@@ -257,6 +306,10 @@ router.post(
           module_not_supported: [
             409,
             "Reposting is not available for this module yet",
+          ],
+          account_unknown: [
+            409,
+            "This invoice never recorded the account it posted to, so it cannot be reposted",
           ],
         } as const;
         const [status, message] = map[result.error as keyof typeof map];
@@ -338,7 +391,70 @@ router.get(
           .limit(limit),
       );
 
-      res.json({ success: true, data: rows, count: rows.length });
+      // A refusal is history, not necessarily an outstanding item: the line may
+      // have been posted since, by a repost or by hand. Each row says which
+      // entry now covers its source, so the list can show "posted as JE-..."
+      // instead of offering to post it again.
+      const sourceOf: Record<string, string> = {
+        sports: "sports",
+        restaurant: "restaurant",
+        memberships: "membership",
+        procurement: "procurement",
+        front_office: "front_office",
+      };
+      const pairs = rows
+        .filter((row) => sourceOf[row.module] && row.entityId)
+        .map((row) => ({
+          sourceType: sourceOf[row.module],
+          sourceId: Number(row.entityId),
+        }));
+
+      const posted = pairs.length
+        ? await withTenant(propertyId, async (tenantDb) =>
+            tenantDb
+              .select({
+                sourceType: glEntriesTable.sourceType,
+                sourceId: glEntriesTable.sourceId,
+                entryNo: glEntriesTable.entryNo,
+                descriptionAr: glEntriesTable.descriptionAr,
+              })
+              .from(glEntriesTable)
+              .where(
+                or(
+                  ...pairs.map((pair) =>
+                    and(
+                      eq(glEntriesTable.sourceType, pair.sourceType),
+                      eq(glEntriesTable.sourceId, pair.sourceId),
+                    ),
+                  ),
+                ),
+              )
+              .orderBy(asc(glEntriesTable.id)),
+          )
+        : [];
+
+      const entryFor = (module: string, entityId: number | null) => {
+        if (!entityId) return null;
+        const sourceType = sourceOf[module];
+        if (!sourceType) return null;
+        const match = posted.find(
+          (entry) =>
+            entry.sourceType === sourceType &&
+            Number(entry.sourceId) === Number(entityId) &&
+            // An invoice and a payment against it share the invoice as source;
+            // only the invoice's own entry means the bill posted.
+            (module !== "procurement" ||
+              String(entry.descriptionAr ?? "").startsWith("فاتورة مورد")),
+        );
+        return match?.entryNo ?? null;
+      };
+
+      const data = rows.map((row) => ({
+        ...row,
+        postedEntryNo: entryFor(row.module, row.entityId),
+      }));
+
+      res.json({ success: true, data, count: data.length });
     } catch (err) {
       next(err);
     }

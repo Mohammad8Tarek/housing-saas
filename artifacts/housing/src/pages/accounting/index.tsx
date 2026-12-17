@@ -67,15 +67,22 @@ type Refusal = {
   details: string;
   username: string;
   timestamp: string;
+  postedEntryNo?: string | null;
 };
 
 /**
  * The modules whose posting can be rebuilt from the saved record. Payroll is
  * absent on purpose: re-approving a run is not the same act as reposting its
- * cost. Supplier invoices are absent because the expense account was never
- * stored on the invoice, so a repost would have to guess it.
+ * cost. A supplier invoice is repostable only when it recorded the account it
+ * posted to; one that never did is refused with a plain reason instead of
+ * posting somewhere guessed.
  */
-const REPOSTABLE_MODULES = new Set(["sports", "restaurant", "memberships"]);
+const REPOSTABLE_MODULES = new Set([
+  "sports",
+  "restaurant",
+  "memberships",
+  "procurement",
+]);
 
 const MODULE_LABELS: Record<string, [string, string]> = {
   front_office: ["Front office", "الاستقبال"],
@@ -825,12 +832,14 @@ export default function AccountingEntriesPage() {
               </h2>
               <p className="mt-1 text-[11.5px] text-muted-foreground">
                 {ar
-                  ? "سجلات حُفظت ولم يدخل قيدها الدفتر: شهر مغلق أو حساب ناقص. السجل نفسه سليم، والنقص في الترحيل وحده."
-                  : "Records that saved while their entry was refused - a closed month or a missing account. The record itself is intact; only the posting is missing."}
+                  ? "سجلات حُفظت ولم يدخل قيدها الدفتر: شهر مغلق أو حساب ناقص. ما رُحِّل بعد ذلك يظهر بالقيد الذي غطّاه، وما لم يُرحَّل بعد يبقى قابلًا للترحيل."
+                  : "Records that saved while their entry was refused - a closed month or a missing account. A line posted since shows the entry that covers it; the rest can be posted from here."}
               </p>
             </div>
             <span className="text-[11.5px] text-muted-foreground">
-              {refusalsQuery.data?.data.length ?? 0}
+              {refusalsQuery.isLoading
+                ? "…"
+                : (refusalsQuery.data?.data.length ?? 0)}
             </span>
           </div>
           <table className="w-full text-[13px]">
@@ -847,15 +856,38 @@ export default function AccountingEntriesPage() {
               </tr>
             </thead>
             <tbody>
-              {(refusalsQuery.data?.data ?? []).length === 0 && (
+              {refusalsQuery.isLoading && (
                 <tr>
                   <td
                     colSpan={6}
                     className="p-4 text-[12.5px] text-muted-foreground"
                   >
+                    {ar ? "جارٍ تحميل السجل…" : "Loading the log…"}
+                  </td>
+                </tr>
+              )}
+              {!refusalsQuery.isLoading &&
+                (refusalsQuery.data?.data ?? []).length === 0 && (
+                  <tr>
+                    <td
+                      colSpan={6}
+                      className="p-4 text-[12.5px] text-muted-foreground"
+                    >
+                      {ar
+                        ? "لا توجد قيود مرفوضة. كل ما حُفظ وصل إلى الدفتر."
+                        : "Nothing was refused. Everything that saved reached the books."}
+                    </td>
+                  </tr>
+                )}
+              {refusalsQuery.isError && (
+                <tr>
+                  <td
+                    colSpan={6}
+                    className="p-4 text-[12.5px] text-destructive"
+                  >
                     {ar
-                      ? "لا توجد قيود مرفوضة. كل ما حُفظ وصل إلى الدفتر."
-                      : "Nothing was refused. Everything that saved reached the books."}
+                      ? "تعذّر تحميل سجل القيود المرفوضة."
+                      : "Could not load the refused-postings log."}
                   </td>
                 </tr>
               )}
@@ -878,15 +910,23 @@ export default function AccountingEntriesPage() {
                     </td>
                     <td className="p-3 text-xs">{row.username || "—"}</td>
                     <td className="p-3 text-end">
-                      {REPOSTABLE_MODULES.has(row.module) && (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          disabled={repostMutation.isPending}
-                          onClick={() => repostMutation.mutate(row.id)}
-                        >
-                          {ar ? "ترحيل" : "Repost"}
-                        </Button>
+                      {row.postedEntryNo ? (
+                        <span className="text-[11.5px] text-muted-foreground">
+                          {ar
+                            ? `مُرحَّل بالقيد ${row.postedEntryNo}`
+                            : `Posted as ${row.postedEntryNo}`}
+                        </span>
+                      ) : (
+                        REPOSTABLE_MODULES.has(row.module) && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={repostMutation.isPending}
+                            onClick={() => repostMutation.mutate(row.id)}
+                          >
+                            {ar ? "ترحيل" : "Repost"}
+                          </Button>
+                        )
                       )}
                     </td>
                   </tr>

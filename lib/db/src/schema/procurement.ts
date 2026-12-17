@@ -274,6 +274,9 @@ export const supplierInvoicesTable = pgTable(
       .default("0"),
     // recorded | partially_paid | paid | void
     status: text("status").notNull().default("recorded"),
+    // the account the bill posted to, kept so a refused posting can be redone
+    // without guessing; '' means it was never recorded (an old invoice)
+    expenseAccountCode: text("expense_account_code").notNull().default(""),
     notes: text("notes").notNull().default(""),
     createdByUserId: integer("created_by_user_id"),
     createdByName: text("created_by_name").notNull().default(""),
