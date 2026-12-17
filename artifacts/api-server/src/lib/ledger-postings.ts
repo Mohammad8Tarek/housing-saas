@@ -255,7 +255,9 @@ export function sportsEnrolmentPosting(
     entryDate: String(enrolment.enrolledAt ?? today),
     descriptionAr: `اشتراك نشاط رياضي #${enrolment.id}`,
     descriptionEn: `Sports enrolment #${enrolment.id}`,
-    sourceType: "membership",
+    // A sports enrolment is its own module's money, not a club membership: the
+    // journal has to say so, or the club's revenue looks like it earned it.
+    sourceType: "sports",
     sourceId: enrolment.id,
     lines: [
       {

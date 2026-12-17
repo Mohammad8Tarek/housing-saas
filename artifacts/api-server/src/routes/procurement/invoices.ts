@@ -24,8 +24,19 @@ import {
   purchaseOrdersTable,
   purchaseOrderItemsTable,
   suppliersTable,
+  glEntriesTable,
+  glLinesTable,
 } from "@workspace/db";
-import { and, count, desc, eq, ilike, or, type SQL } from "drizzle-orm";
+import {
+  and,
+  count,
+  desc,
+  eq,
+  ilike,
+  inArray,
+  or,
+  type SQL,
+} from "drizzle-orm";
 import { getTenantId } from "../../lib/request-utils.js";
 import { requirePermission } from "../../middlewares/permissions.js";
 import { validate } from "../../middlewares/validate.js";
@@ -320,6 +331,146 @@ router.get(
           `supplier-invoices-${new Date().toISOString().slice(0, 10)}.csv`,
         )
         .send(body);
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+// ─── One invoice ──────────────────────────────────────────────────────────
+
+/**
+ * One supplier invoice, on a page of its own: the header, the order it was
+ * recorded against, every payment taken against it, and the journal entries it
+ * produced. The accounting screen links here, so a figure in the books can be
+ * followed back to the bill behind it without hunting through the list.
+ *
+ * The ledger rows are read by (sourceType, sourceId), which is how the posting
+ * wrote them, so the page shows exactly what reached the books - including an
+ * empty list when the posting was refused.
+ */
+router.get(
+  "/:id",
+  requirePermission("procurement", "view"),
+  validate({ params: IdParams }),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+      const id = Number(req.params.id);
+
+      const result = await withTenant(propertyId, async (tenantDb) => {
+        const [invoice] = await tenantDb
+          .select({
+            id: supplierInvoicesTable.id,
+            invoiceNumber: supplierInvoicesTable.invoiceNumber,
+            supplierId: supplierInvoicesTable.supplierId,
+            supplierName: suppliersTable.name,
+            supplierNameAr: suppliersTable.nameAr,
+            orderId: supplierInvoicesTable.orderId,
+            orderNumber: purchaseOrdersTable.orderNumber,
+            invoiceDate: supplierInvoicesTable.invoiceDate,
+            dueDate: supplierInvoicesTable.dueDate,
+            currency: supplierInvoicesTable.currency,
+            subtotal: supplierInvoicesTable.subtotal,
+            taxAmount: supplierInvoicesTable.taxAmount,
+            totalAmount: supplierInvoicesTable.totalAmount,
+            paidAmount: supplierInvoicesTable.paidAmount,
+            status: supplierInvoicesTable.status,
+            notes: supplierInvoicesTable.notes,
+            createdByName: supplierInvoicesTable.createdByName,
+            createdAt: supplierInvoicesTable.createdAt,
+          })
+          .from(supplierInvoicesTable)
+          .leftJoin(
+            suppliersTable,
+            eq(supplierInvoicesTable.supplierId, suppliersTable.id),
+          )
+          .leftJoin(
+            purchaseOrdersTable,
+            eq(supplierInvoicesTable.orderId, purchaseOrdersTable.id),
+          )
+          .where(eq(supplierInvoicesTable.id, id));
+
+        if (!invoice) return null;
+
+        const payments = await tenantDb
+          .select({
+            id: supplierInvoicePaymentsTable.id,
+            amount: supplierInvoicePaymentsTable.amount,
+            method: supplierInvoicePaymentsTable.method,
+            reference: supplierInvoicePaymentsTable.reference,
+            paidAt: supplierInvoicePaymentsTable.paidAt,
+            notes: supplierInvoicePaymentsTable.notes,
+            paidByName: supplierInvoicePaymentsTable.paidByName,
+          })
+          .from(supplierInvoicePaymentsTable)
+          .where(eq(supplierInvoicePaymentsTable.invoiceId, id))
+          .orderBy(supplierInvoicePaymentsTable.paidAt);
+
+        const entries = await tenantDb
+          .select({
+            id: glEntriesTable.id,
+            entryNo: glEntriesTable.entryNo,
+            entryDate: glEntriesTable.entryDate,
+            period: glEntriesTable.period,
+            descriptionAr: glEntriesTable.descriptionAr,
+            descriptionEn: glEntriesTable.descriptionEn,
+            status: glEntriesTable.status,
+            totalDebit: glEntriesTable.totalDebit,
+            totalCredit: glEntriesTable.totalCredit,
+          })
+          .from(glEntriesTable)
+          .where(
+            and(
+              eq(glEntriesTable.sourceType, "procurement"),
+              eq(glEntriesTable.sourceId, id),
+            ),
+          )
+          .orderBy(desc(glEntriesTable.id));
+
+        const lines = entries.length
+          ? await tenantDb
+              .select({
+                entryId: glLinesTable.entryId,
+                accountCode: glLinesTable.accountCode,
+                accountNameAr: glLinesTable.accountNameAr,
+                costCenter: glLinesTable.costCenter,
+                description: glLinesTable.description,
+                debit: glLinesTable.debit,
+                credit: glLinesTable.credit,
+              })
+              .from(glLinesTable)
+              .where(
+                inArray(
+                  glLinesTable.entryId,
+                  entries.map((entry) => entry.id),
+                ),
+              )
+              .orderBy(glLinesTable.id)
+          : [];
+
+        return {
+          invoice: {
+            ...invoice,
+            balance: (
+              Number(invoice.totalAmount) - Number(invoice.paidAmount)
+            ).toFixed(2),
+          },
+          payments,
+          ledger: entries.map((entry) => ({
+            ...entry,
+            lines: lines.filter((line) => line.entryId === entry.id),
+          })),
+        };
+      });
+
+      if (!result) {
+        res.status(404).json({ success: false, message: "Invoice not found" });
+        return;
+      }
+
+      res.json({ success: true, data: result });
     } catch (err) {
       next(err);
     }
