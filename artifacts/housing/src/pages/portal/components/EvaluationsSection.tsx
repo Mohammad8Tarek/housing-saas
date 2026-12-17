@@ -34,6 +34,8 @@ import {
 } from "@/components/ui/dialog";
 import { ListSkeleton, TableSkeleton } from "@/components/ui/page-states";
 import { Badge } from "@/components/ui/badge";
+import { PermissionGate } from "@/components/ui/permission-gate";
+import { usePermission } from "@/hooks/use-permission";
 
 import {
   Star,
@@ -51,6 +53,11 @@ export function EvaluationsSection({
   const { language } = useLanguage();
   const ar = language === "ar";
   const queryClient = useQueryClient();
+  // The API refuses these writes without evaluations.create / .delete / .edit;
+  // checking here keeps the screen from offering a button whose call it will refuse.
+  const { can } = usePermission();
+  const canCreateSurvey = can("evaluations", "create");
+  const canDeleteSurvey = can("evaluations", "delete");
   const [subTab, setSubTab] = useState("pulse");
   const [isOpen, setIsOpen] = useState(false);
   const [responsesOpen, setResponsesOpen] = useState(false);
@@ -114,6 +121,12 @@ export function EvaluationsSection({
 
   const createMutation = useMutation({
     mutationFn: async (data: Record<string, any>) => {
+      if (!canCreateSurvey)
+        throw new Error(
+          ar
+            ? "لا تملك صلاحية إضافة استبيان"
+            : "You do not have permission to add a survey",
+        );
       const r = await fetch("/api/evaluations", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -139,6 +152,11 @@ export function EvaluationsSection({
       });
       setItems([]);
     },
+    onError: (e: any) =>
+      toast.error(
+        e?.message ||
+          (ar ? "تعذّر إضافة الاستبيان" : "Could not add the survey"),
+      ),
   });
 
   const getTitle = (ev: any) =>
@@ -185,6 +203,12 @@ export function EvaluationsSection({
 
   const deleteMutation = useMutation({
     mutationFn: async (id: number) => {
+      if (!canDeleteSurvey)
+        throw new Error(
+          ar
+            ? "لا تملك صلاحية حذف استبيان"
+            : "You do not have permission to delete a survey",
+        );
       const r = await fetch(
         `/api/evaluations/${id}?propertyId=${activePropertyId}`,
         { method: "DELETE" },
@@ -201,7 +225,11 @@ export function EvaluationsSection({
         queryKey: ["evaluations-stats", activePropertyId],
       });
     },
-    onError: () => toast.error("Error deleting"),
+    onError: (e: any) =>
+      toast.error(
+        e?.message ||
+          (ar ? "تعذّر حذف الاستبيان" : "Could not delete the survey"),
+      ),
   });
 
   const addItem = () =>
@@ -264,10 +292,12 @@ export function EvaluationsSection({
                   : "Create custom department surveys and evaluations for profiles to rate"}
               </p>
             </div>
-            <Button size="sm" onClick={() => setIsOpen(true)}>
-              <Plus className="w-4 h-4 mr-2" />{" "}
-              {ar ? "استبيان جديد" : "New Survey"}
-            </Button>
+            <PermissionGate module="evaluations" action="create">
+              <Button size="sm" onClick={() => setIsOpen(true)}>
+                <Plus className="w-4 h-4 mr-2" />{" "}
+                {ar ? "استبيان جديد" : "New Survey"}
+              </Button>
+            </PermissionGate>
           </div>
 
           {/* Summary Stats */}
@@ -377,21 +407,25 @@ export function EvaluationsSection({
                           >
                             <MessageSquare className="w-3.5 h-3.5" />
                           </Button>
-                          <ShareSurveyDialog
-                            templateId={ev.id}
-                            propertyId={activePropertyId}
-                            ar={ar}
-                          />
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            aria-label={ar ? "حذف" : "Delete"}
-                            className="h-7 w-7 text-destructive hover:text-destructive"
-                            onClick={() => deleteMutation.mutate(ev.id)}
-                            disabled={deleteMutation.isPending}
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </Button>
+                          <PermissionGate module="evaluations" action="edit">
+                            <ShareSurveyDialog
+                              templateId={ev.id}
+                              propertyId={activePropertyId}
+                              ar={ar}
+                            />
+                          </PermissionGate>
+                          <PermissionGate module="evaluations" action="delete">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              aria-label={ar ? "حذف" : "Delete"}
+                              className="h-7 w-7 text-destructive hover:text-destructive"
+                              onClick={() => deleteMutation.mutate(ev.id)}
+                              disabled={deleteMutation.isPending}
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </Button>
+                          </PermissionGate>
                         </div>
                       </TableCell>
                     </TableRow>
