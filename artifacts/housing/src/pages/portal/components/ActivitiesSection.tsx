@@ -194,7 +194,8 @@ export function ActivitiesSection({
     },
     onError: (e: any) =>
       toast.error(
-        e?.message || (ar ? "تعذّر إضافة الفعالية" : "Could not add the activity"),
+        e?.message ||
+          (ar ? "تعذّر إضافة الفعالية" : "Could not add the activity"),
       ),
   });
 
@@ -249,7 +250,8 @@ export function ActivitiesSection({
     },
     onError: (e: any) =>
       toast.error(
-        e?.message || (ar ? "تعذّر حذف الفعالية" : "Could not delete the activity"),
+        e?.message ||
+          (ar ? "تعذّر حذف الفعالية" : "Could not delete the activity"),
       ),
   });
 
@@ -363,36 +365,36 @@ export function ActivitiesSection({
                   </div>
                   <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                     <PermissionGate module="activities" action="edit">
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className={`h-7 w-7 ${
-                        act.isPublished
-                          ? "text-emerald-500 hover:text-emerald-600"
-                          : "text-muted-foreground hover:text-foreground"
-                      }`}
-                      title={
-                        act.isPublished
-                          ? ar
-                            ? "إلغاء النشر من بوابة المقيمين"
-                            : "Unpublish from Portal"
-                          : ar
-                            ? "نشر في بوابة المقيمين"
-                            : "Publish to Portal"
-                      }
-                      onClick={() =>
-                        updateMutation.mutate({
-                          id: act.id,
-                          isPublished: !act.isPublished,
-                        })
-                      }
-                    >
-                      {act.isPublished ? (
-                        <CheckCircle className="w-3.5 h-3.5" />
-                      ) : (
-                        <Globe className="w-3.5 h-3.5" />
-                      )}
-                    </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className={`h-7 w-7 ${
+                          act.isPublished
+                            ? "text-emerald-500 hover:text-emerald-600"
+                            : "text-muted-foreground hover:text-foreground"
+                        }`}
+                        title={
+                          act.isPublished
+                            ? ar
+                              ? "إلغاء النشر من بوابة المقيمين"
+                              : "Unpublish from Portal"
+                            : ar
+                              ? "نشر في بوابة المقيمين"
+                              : "Publish to Portal"
+                        }
+                        onClick={() =>
+                          updateMutation.mutate({
+                            id: act.id,
+                            isPublished: !act.isPublished,
+                          })
+                        }
+                      >
+                        {act.isPublished ? (
+                          <CheckCircle className="w-3.5 h-3.5" />
+                        ) : (
+                          <Globe className="w-3.5 h-3.5" />
+                        )}
+                      </Button>
                     </PermissionGate>
                     <Button
                       variant="ghost"
