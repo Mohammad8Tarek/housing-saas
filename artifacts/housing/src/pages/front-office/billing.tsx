@@ -153,6 +153,18 @@ export default function Billing() {
   const [folios, setFolios] = useState<FolioListItem[]>([]);
   const [foliosLoading, setFoliosLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState<"open" | "closed">("open");
+  const [unposted, setUnposted] = useState<
+    {
+      postingId: number;
+      folioId: number;
+      guestName: string;
+      businessDate: string;
+      kind: string;
+      description: string;
+      amount: number;
+      method: string | null;
+    }[]
+  >([]);
   const [query, setQuery] = useState("");
 
   const [folio, setFolio] = useState<Folio | null>(null);
@@ -194,6 +206,40 @@ export default function Billing() {
       setFoliosLoading(false);
     }
   }, [api, propertyId, statusFilter]);
+
+  const loadUnposted = useCallback(async () => {
+    const res = await api("/api/front-office/folios/unposted");
+    if (!res.ok) return;
+    const body = await res.json().catch(() => null);
+    setUnposted(Array.isArray(body?.lines) ? body.lines : []);
+  }, [api]);
+
+  useEffect(() => {
+    void loadUnposted();
+  }, [loadUnposted]);
+
+  const postOutstanding = async (folioId: number, postingId: number) => {
+    const res = await api(
+      `/api/front-office/folios/${folioId}/postings/${postingId}/post`,
+      { method: "POST" },
+    );
+    const body = await res.json().catch(() => null);
+    if (res.ok && body?.ledger?.posted) {
+      toast.success(
+        ar
+          ? `تم الترحيل: ${body.ledger.entryNo}`
+          : `Posted: ${body.ledger.entryNo}`,
+      );
+    } else {
+      toast.error(
+        body?.error ??
+          body?.ledger?.reason ??
+          (ar ? "لم يتم الترحيل" : "Not posted"),
+      );
+    }
+    await loadUnposted();
+    await loadFolios();
+  };
 
   useEffect(() => {
     void loadFolios();
@@ -501,6 +547,49 @@ export default function Billing() {
           </div>
         </CardContent>
       </Card>
+
+      {unposted.length > 0 && (
+        <Card className="border-amber-300 bg-amber-50/40">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-base">
+              {ar
+                ? `غير مرحّل في اليومية (${unposted.length})`
+                : `Not in the books yet (${unposted.length})`}
+            </CardTitle>
+            <CardDescription>
+              {ar
+                ? "سطور على حسابات النزلاء لم تُرحّل إلى دفتر اليومية. راجع الفترة المغلقة أو الحساب الناقص ثم رحّل السطر."
+                : "Guest folio lines with no journal entry. Clear the closed month or the missing account, then post the line."}
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-2">
+            {unposted.slice(0, 10).map((line) => (
+              <div
+                key={line.postingId}
+                className="flex flex-wrap items-center justify-between gap-2 rounded-md border bg-background px-3 py-2 text-xs"
+              >
+                <span className="font-medium">
+                  #{line.folioId} {line.guestName}
+                </span>
+                <span>{line.businessDate}</span>
+                <span className="truncate max-w-[240px]">
+                  {line.description || line.kind}
+                </span>
+                <span className="tabular-nums">{money(line.amount)}</span>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() =>
+                    void postOutstanding(line.folioId, line.postingId)
+                  }
+                >
+                  {ar ? "ترحيل" : "Post"}
+                </Button>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      )}
 
       <Card>
         <CardHeader className="pb-2">

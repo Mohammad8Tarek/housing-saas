@@ -72,14 +72,39 @@ async function postFolioLine(
   const entry = voided ? folioVoidEntry(line) : folioPostingEntry(line);
   if (!entry) return null;
   try {
-    const seen = await tenantDb.execute(
-      sql`SELECT 1 FROM gl_entries
+    // The original entry is the one whose description is not a void.
+    const posted = await tenantDb.execute(
+      sql`SELECT entry_no FROM gl_entries
            WHERE source_type = ${entry.sourceType}
              AND source_id = ${entry.sourceId ?? null}
-             AND description_ar = ${entry.descriptionAr}
+             AND description_ar NOT LIKE 'إلغاء%'
+           ORDER BY id
            LIMIT 1`,
     );
-    if ((seen.rows ?? []).length > 0) return null;
+    const originalEntry = (posted.rows ?? [])[0];
+
+    if (voided) {
+      // Nothing to reverse if the line never reached the books: a reversal on
+      // its own would put money in the ledger that was never taken out.
+      if (!originalEntry) {
+        return {
+          posted: false,
+          reason:
+            "this line never reached the books, so there is nothing to reverse",
+        };
+      }
+      const reversal = await tenantDb.execute(
+        sql`SELECT 1 FROM gl_entries
+             WHERE source_type = ${entry.sourceType}
+               AND source_id = ${entry.sourceId ?? null}
+               AND description_ar LIKE 'إلغاء%'
+             LIMIT 1`,
+      );
+      if ((reversal.rows ?? []).length > 0) return null;
+    } else if (originalEntry) {
+      return null;
+    }
+
     const result = await postToLedger(tenantDb, entry);
     return result.posted
       ? { posted: true, entryNo: result.entryNo }
@@ -1047,6 +1072,14 @@ async function addPosting(req: any, res: any, forcedKind?: string) {
       module: "front_office",
       entityType: "folio_posting",
       entityId: folioId,
+      // A refusal is recorded as a warning so the backlog is visible in the
+      // activity log even when nobody was watching the response.
+      severity: out.ledger && !out.ledger.posted ? "warning" : "info",
+      details: out.ledger?.posted
+        ? `entry ${out.ledger.entryNo}`
+        : out.ledger
+          ? `not posted: ${out.ledger.reason}`
+          : undefined,
     });
     res.status(201).json(out);
   } catch (err) {
@@ -1120,6 +1153,139 @@ router.post(
       res.json(out);
     } catch (err) {
       fail(res, err, "folios/void", "Failed to void the posting");
+    }
+  },
+);
+
+/**
+ * A line that never reached the books is a fact an operator has to be able to
+ * find, not a line in a log. This lists them: every folio line with no journal
+ * entry behind it, with the folio, the guest and the money, so the desk or an
+ * accountant can clear the backlog once the month is reopened or the account is
+ * added. Nothing is posted here.
+ */
+router.get(
+  "/front-office/folios/unposted",
+  requireAnyPermission(["front_office", "view"]),
+  async (req, res): Promise<void> => {
+    const propertyId = resolveProperty(req, res);
+    if (!propertyId) return;
+    try {
+      const rows = await withTenant(propertyId, async (tenantDb) => {
+        const out = await tenantDb.execute(
+          sql`SELECT p.id, p.folio_id, p.business_date, p.kind, p.code,
+                     p.description, p.amount, p.method, f.guest_name
+                FROM folio_postings p
+                JOIN folios f ON f.id = p.folio_id
+               WHERE p.voided_at IS NULL
+                 AND NOT EXISTS (
+                   SELECT 1 FROM gl_entries e
+                    WHERE e.source_type = 'front_office'
+                      AND e.source_id = p.id
+                      AND e.description_ar NOT LIKE 'إلغاء%'
+                 )
+               ORDER BY p.business_date DESC, p.id DESC
+               LIMIT 500`,
+        );
+        return out.rows ?? [];
+      });
+      res.json({
+        count: rows.length,
+        lines: rows.map((r: Row) => ({
+          postingId: Number(r.id),
+          folioId: Number(r.folio_id),
+          guestName: r.guest_name ?? "",
+          businessDate: String(r.business_date),
+          kind: String(r.kind),
+          code: r.code ?? "",
+          description: r.description ?? "",
+          amount: toAmount(r.amount),
+          method: r.method ?? null,
+        })),
+      });
+    } catch (err) {
+      fail(res, err, "folios/unposted", "Failed to load the unposted lines");
+    }
+  },
+);
+
+/**
+ * Post one outstanding line, once. Safe to press twice: the second press finds
+ * the entry already there and says so instead of posting again.
+ */
+router.post(
+  "/front-office/folios/:id/postings/:postingId/post",
+  requireAnyPermission(["front_office", "edit"]),
+  async (req, res): Promise<void> => {
+    const propertyId = resolveProperty(req, res);
+    if (!propertyId) return;
+    const actor = su(req);
+    const folioId = Number(req.params.id);
+    const postingId = Number(req.params.postingId);
+    try {
+      const out = await withTenant(propertyId, async (tenantDb) => {
+        const row = await tenantDb.execute(
+          sql`SELECT id, folio_id, business_date, kind, source, amount, method,
+                     description, voided_at
+                FROM folio_postings
+               WHERE id = ${postingId} AND folio_id = ${folioId}`,
+        );
+        const line = (row.rows ?? [])[0] as Row | undefined;
+        if (!line) return { error: 404 as const, message: "Posting not found" };
+        if (line.voided_at) {
+          return {
+            error: 409 as const,
+            message: "This line is void; there is nothing to post",
+          };
+        }
+        const already = await tenantDb.execute(
+          sql`SELECT entry_no FROM gl_entries
+               WHERE source_type = 'front_office'
+                 AND source_id = ${postingId}
+                 AND description_ar NOT LIKE 'إلغاء%'
+               LIMIT 1`,
+        );
+        const existing = (already.rows ?? [])[0];
+        if (existing) {
+          return {
+            ledger: { posted: true, entryNo: String(existing.entry_no) },
+          };
+        }
+        const ledger = await postFolioLine(tenantDb, {
+          id: Number(line.id),
+          folioId: Number(line.folio_id),
+          businessDate: String(line.business_date),
+          kind: String(line.kind),
+          source: line.source ? String(line.source) : null,
+          amount: String(line.amount),
+          method: line.method ? String(line.method) : null,
+          description: line.description ? String(line.description) : null,
+        });
+        return { ledger };
+      });
+      if ("error" in out) {
+        res.status(Number(out.error) || 500).json({ error: out.message });
+        return;
+      }
+      await logActivity({
+        req,
+        propertyId,
+        username: actor.username,
+        userId: actor.userId,
+        userRole: actor.userRole,
+        action: "ترحيل سطر حساب إلى اليومية",
+        actionType: "UPDATE",
+        module: "front_office",
+        entityType: "folio_posting",
+        entityId: folioId,
+        severity: out.ledger && !out.ledger.posted ? "warning" : "info",
+        details: out.ledger?.posted
+          ? `entry ${out.ledger.entryNo}`
+          : (out.ledger?.reason ?? ""),
+      });
+      res.json(out);
+    } catch (err) {
+      fail(res, err, "folios/repost", "Failed to post the line");
     }
   },
 );
