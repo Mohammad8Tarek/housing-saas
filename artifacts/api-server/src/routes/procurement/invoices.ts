@@ -369,6 +369,7 @@ router.get(
             totalAmount: supplierInvoicesTable.totalAmount,
             paidAmount: supplierInvoicesTable.paidAmount,
             status: supplierInvoicesTable.status,
+            expenseAccountCode: supplierInvoicesTable.expenseAccountCode,
             notes: supplierInvoicesTable.notes,
             createdByName: supplierInvoicesTable.createdByName,
             createdAt: supplierInvoicesTable.createdAt,
@@ -505,10 +506,16 @@ router.post(
           }
         }
 
+        // The account the purchase lands in is decided once, here, and kept on
+        // the invoice: a posting refused by a closed month must still know
+        // where the bill was meant to go, or it can never be posted at all.
+        const expenseAccountCode = String(body.expenseAccountCode ?? "5010");
+
         const [invoice] = await tenantDb
           .insert(supplierInvoicesTable)
           .values({
             invoiceNumber: String(body.invoiceNumber).trim(),
+            expenseAccountCode,
             supplierId,
             orderId: order ? order.id : null,
             invoiceDate: body.invoiceDate || today(),
@@ -535,7 +542,7 @@ router.post(
             id: invoice.id,
             invoiceNumber: invoice.invoiceNumber,
             entryDate: String(body.invoiceDate || today()),
-            expenseAccountCode: String(body.expenseAccountCode ?? "5010"),
+            expenseAccountCode,
             subtotal,
             taxAmount,
             total,
