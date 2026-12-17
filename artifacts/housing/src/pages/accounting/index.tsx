@@ -837,7 +837,9 @@ export default function AccountingEntriesPage() {
               </p>
             </div>
             <span className="text-[11.5px] text-muted-foreground">
-              {refusalsQuery.data?.data.length ?? 0}
+              {refusalsQuery.isLoading
+                ? "…"
+                : (refusalsQuery.data?.data.length ?? 0)}
             </span>
           </div>
           <table className="w-full text-[13px]">
@@ -854,15 +856,38 @@ export default function AccountingEntriesPage() {
               </tr>
             </thead>
             <tbody>
-              {(refusalsQuery.data?.data ?? []).length === 0 && (
+              {refusalsQuery.isLoading && (
                 <tr>
                   <td
                     colSpan={6}
                     className="p-4 text-[12.5px] text-muted-foreground"
                   >
+                    {ar ? "جارٍ تحميل السجل…" : "Loading the log…"}
+                  </td>
+                </tr>
+              )}
+              {!refusalsQuery.isLoading &&
+                (refusalsQuery.data?.data ?? []).length === 0 && (
+                  <tr>
+                    <td
+                      colSpan={6}
+                      className="p-4 text-[12.5px] text-muted-foreground"
+                    >
+                      {ar
+                        ? "لا توجد قيود مرفوضة. كل ما حُفظ وصل إلى الدفتر."
+                        : "Nothing was refused. Everything that saved reached the books."}
+                    </td>
+                  </tr>
+                )}
+              {refusalsQuery.isError && (
+                <tr>
+                  <td
+                    colSpan={6}
+                    className="p-4 text-[12.5px] text-destructive"
+                  >
                     {ar
-                      ? "لا توجد قيود مرفوضة. كل ما حُفظ وصل إلى الدفتر."
-                      : "Nothing was refused. Everything that saved reached the books."}
+                      ? "تعذّر تحميل سجل القيود المرفوضة."
+                      : "Could not load the refused-postings log."}
                   </td>
                 </tr>
               )}
