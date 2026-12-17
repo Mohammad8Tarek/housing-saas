@@ -8,7 +8,12 @@
  * the ledger.
  */
 import { useMemo, useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { Download, Plus, RefreshCw, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -23,6 +28,8 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { EmptyState, TableShell } from "@/components/ui/data-table";
+import { DataPagination } from "@/components/DataPagination";
+import { usePager } from "@/hooks/use-pager";
 import { StatusChip } from "@/components/ui/status-chip";
 import { useLanguage } from "@/context/LanguageContext";
 import { usePermission } from "@/hooks/use-permission";
@@ -120,14 +127,21 @@ export default function StoreItemsPage() {
   const [costCenterId, setCostCenterId] = useState("");
   const [notes, setNotes] = useState("");
 
+  const { page, setPage, pageSize, setPageSize } = usePager([search]);
+
   const items = useQuery({
-    queryKey: ["/api/inventory/items", propertyId, search],
+    queryKey: ["/api/inventory/items", propertyId, search, page, pageSize],
     queryFn: () =>
-      apiGet<{ success: boolean; data: StoreItem[] }>(
-        `/api/inventory/items?search=${encodeURIComponent(search)}`,
+      apiGet<{
+        success: boolean;
+        data: StoreItem[];
+        pagination?: { total: number };
+      }>(
+        `/api/inventory/items?page=${page}&limit=${pageSize}&search=${encodeURIComponent(search)}`,
         propertyId,
       ),
     enabled: !!propertyId,
+    placeholderData: keepPreviousData,
     staleTime: 20_000,
     retry: false,
   });
@@ -146,6 +160,7 @@ export default function StoreItemsPage() {
 
   const costCenters = useCostCenters(propertyId);
   const rows = items.data?.data ?? [];
+  const total = items.data?.pagination?.total ?? rows.length;
   const locationName = useMemo(() => {
     const map = new Map<number, string>();
     (locations.data?.data ?? []).forEach((l) => map.set(l.id, l.name));
@@ -283,6 +298,15 @@ export default function StoreItemsPage() {
       <TableShell
         loading={items.isLoading}
         isEmpty={rows.length === 0}
+        footer={
+          <DataPagination
+            total={total}
+            pageSize={pageSize}
+            currentPage={page}
+            onPageChange={setPage}
+            onPageSizeChange={setPageSize}
+          />
+        }
         skeletonRows={6}
         empty={
           <EmptyState

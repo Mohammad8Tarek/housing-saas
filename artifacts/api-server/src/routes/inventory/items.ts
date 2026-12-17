@@ -98,6 +98,8 @@ const ListItemsQuery = z
     search: z.string().trim().max(120).optional(),
     category: z.string().trim().max(60).optional(),
     status: z.string().trim().max(20).optional(),
+    page: z.coerce.number().int().min(1).max(100_000).optional(),
+    limit: z.coerce.number().int().min(1).max(500).optional(),
   })
   .passthrough();
 
@@ -298,8 +300,14 @@ router.get(
         filters.push(eq(storeItemsTable.status, query.status));
       }
 
-      const rows = await withTenant(propertyId, async (tenantDb) =>
-        tenantDb
+      // The items screen pages with `page`; without it every item comes back
+      // (the move, transfer and purchase pickers rely on that).
+      const page = query.page ?? null;
+      const limit = query.limit ?? 25;
+      const where = filters.length ? and(...filters) : undefined;
+
+      const { rows, total } = await withTenant(propertyId, async (tenantDb) => {
+        const base = tenantDb
           .select({
             id: storeItemsTable.id,
             code: storeItemsTable.code,
@@ -317,11 +325,25 @@ router.get(
             createdAt: storeItemsTable.createdAt,
           })
           .from(storeItemsTable)
-          .where(filters.length ? and(...filters) : undefined)
-          .orderBy(storeItemsTable.code),
-      );
+          .where(where)
+          .orderBy(storeItemsTable.code, storeItemsTable.id);
+        const found = page
+          ? await base.limit(limit).offset((page - 1) * limit)
+          : await base;
+        const [counted] = page
+          ? await tenantDb
+              .select({ total: count() })
+              .from(storeItemsTable)
+              .where(where)
+          : [{ total: found.length }];
+        return { rows: found, total: Number(counted?.total ?? 0) };
+      });
 
-      res.json({ success: true, data: rows });
+      res.json({
+        success: true,
+        data: rows,
+        pagination: { total, page: page ?? 1, limit: page ? limit : total },
+      });
     } catch (err) {
       next(err);
     }
