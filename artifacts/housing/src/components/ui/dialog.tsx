@@ -60,7 +60,7 @@ const DialogContent = React.forwardRef<
         Dialog content
       </DialogPrimitive.Description>
       <div className="overflow-y-auto flex-1 p-4 sm:p-6">{children}</div>
-      <DialogPrimitive.Close className="absolute right-3 top-3 sm:right-4 sm:top-4 rounded-lg min-w-[36px] min-h-[36px] sm:w-8 sm:h-8 flex items-center justify-center opacity-60 ring-offset-background transition-all hover:opacity-100 hover:bg-muted focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none">
+      <DialogPrimitive.Close className="absolute end-3 top-3 sm:end-4 sm:top-4 rounded-lg min-w-[36px] min-h-[36px] sm:w-8 sm:h-8 flex items-center justify-center opacity-60 ring-offset-background transition-all hover:opacity-100 hover:bg-muted focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:pointer-events-none">
         <X className="h-4 w-4" />
         <span className="sr-only">Close</span>
       </DialogPrimitive.Close>
@@ -75,7 +75,7 @@ const DialogHeader = ({
 }: React.HTMLAttributes<HTMLDivElement>) => (
   <div
     className={cn(
-      "flex flex-col space-y-1.5 text-center sm:text-left",
+      "flex flex-col space-y-1.5 text-center sm:text-start",
       className,
     )}
     {...props}

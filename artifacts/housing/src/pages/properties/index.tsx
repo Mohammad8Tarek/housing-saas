@@ -74,7 +74,7 @@ export default function Properties() {
           />
           <PermissionGate module="properties" action="create">
             <Button onClick={openCreate}>
-              <Plus className="w-4 h-4 mr-2" />
+              <Plus className="w-4 h-4 me-2" />
               {ar ? "إضافة عقار" : "Add Property"}
             </Button>
           </PermissionGate>

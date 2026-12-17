@@ -426,7 +426,7 @@ export function DoorLocksSection({
               </span>
             )}
             <PermissionGate module="smart_locks" action="edit">
-              <div className="ml-auto flex gap-2">
+              <div className="ms-auto flex gap-2">
                 <Button
                   type="button"
                   variant="outline"

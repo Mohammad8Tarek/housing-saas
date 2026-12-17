@@ -146,7 +146,7 @@ export default function GuestHosting() {
               }}
             >
               <DialogContent className="max-w-3xl max-h-[95vh] overflow-y-auto">
-                <DialogHeader className="flex flex-row items-center justify-between pr-8">
+                <DialogHeader className="flex flex-row items-center justify-between pe-8">
                   <DialogTitle className="flex items-center gap-2">
                     <Users className="w-5 h-5" />
                     {ar ? "بيانات الضيوف الكاملة" : "Complete Guest Details"}
@@ -283,12 +283,12 @@ export default function GuestHosting() {
                             <div className="flex flex-wrap gap-2 mt-2">
                               {companion.isChild === 1 ? (
                                 <Badge className="bg-blue-500 text-white text-xs py-1 px-2.5">
-                                  <Baby className="w-3 h-3 mr-1" />
+                                  <Baby className="w-3 h-3 me-1" />
                                   {ar ? "طفل" : "Child"}
                                 </Badge>
                               ) : (
                                 <Badge className="bg-amber-600 text-white text-xs py-1 px-2.5">
-                                  <Users className="w-3 h-3 mr-1" />
+                                  <Users className="w-3 h-3 me-1" />
                                   {ar ? "بالغ" : "Adult"}
                                 </Badge>
                               )}
@@ -310,7 +310,7 @@ export default function GuestHosting() {
                               )}
                             </div>
                           </div>
-                          <div className="text-right text-sm text-muted-foreground">
+                          <div className="text-end text-sm text-muted-foreground">
                             {ar ? "الضيف #" : "Guest #"}
                             {idx + 1}
                           </div>
@@ -402,7 +402,7 @@ export default function GuestHosting() {
                                           companion.documentFileName,
                                         );
                                       }}
-                                      className="w-full block text-left"
+                                      className="w-full block text-start"
                                     >
                                       <img
                                         decoding="async"

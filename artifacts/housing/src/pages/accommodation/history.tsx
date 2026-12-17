@@ -1015,7 +1015,7 @@ export default function HistoryPage() {
                       <TableCell className="text-sm">
                         {a.bedNumber ? (
                           <Badge variant="outline" className="text-xs">
-                            <BedDouble className="w-3 h-3 mr-1" />
+                            <BedDouble className="w-3 h-3 me-1" />
                             {a.bedNumber}
                           </Badge>
                         ) : (

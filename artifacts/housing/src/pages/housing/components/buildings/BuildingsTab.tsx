@@ -390,7 +390,7 @@ export function BuildingsTab({ propertyId, buildings, floors, rooms }: Props) {
         </div>
         <PermissionGate module="housing" action="create">
           <Button onClick={openCreateBuilding} size="sm">
-            <Plus className="w-4 h-4 mr-1" />{" "}
+            <Plus className="w-4 h-4 me-1" />{" "}
             {ar ? "إضافة مبنى" : "Add Building"}
           </Button>
         </PermissionGate>
@@ -725,7 +725,7 @@ export function BuildingsTab({ propertyId, buildings, floors, rooms }: Props) {
                         >
                           <div className="flex items-center justify-between px-4 py-2.5 bg-muted/40">
                             <button
-                              className="flex items-center gap-2 flex-1 text-left"
+                              className="flex items-center gap-2 flex-1 text-start"
                               onClick={() => toggleFloorConfig(idx)}
                             >
                               {isOpen ? (
@@ -737,7 +737,7 @@ export function BuildingsTab({ propertyId, buildings, floors, rooms }: Props) {
                               <span className="font-semibold text-sm">
                                 {ar ? "الطابق" : "Floor"} {fc.floorNumber}
                               </span>
-                              <span className="text-xs text-muted-foreground ml-1">
+                              <span className="text-xs text-muted-foreground ms-1">
                                 — {fc.roomsCount} {ar ? "غرفة" : "rooms"} ·{" "}
                                 {fc.roomType} · {fc.roomCapacity}{" "}
                                 {ar ? "سرير" : "beds/room"}
@@ -971,7 +971,7 @@ export function BuildingsTab({ propertyId, buildings, floors, rooms }: Props) {
             >
               {isBuildingGenerating ? (
                 <>
-                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  <Loader2 className="w-4 h-4 me-2 animate-spin" />
                   {ar ? "جاري الإنشاء..." : "Generating..."}
                 </>
               ) : editBuilding ? (

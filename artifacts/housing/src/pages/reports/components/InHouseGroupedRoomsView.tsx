@@ -241,7 +241,7 @@ export function InHouseGroupedRoomsView({
                           variant="outline"
                           className="bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-900/60 dark:text-emerald-300 font-bold text-xs"
                         >
-                          <Bed className="w-3.5 h-3.5 mr-1 ml-1" />
+                          <Bed className="w-3.5 h-3.5 me-1 ms-1" />
                           {ar ? `سرير ${bedNum}` : `Bed ${bedNum}`}
                         </Badge>
                         <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
@@ -278,7 +278,7 @@ export function InHouseGroupedRoomsView({
                           variant="secondary"
                           className="font-bold text-xs"
                         >
-                          <Bed className="w-3.5 h-3.5 mr-1 ml-1 text-primary" />
+                          <Bed className="w-3.5 h-3.5 me-1 ms-1 text-primary" />
                           {ar
                             ? `سرير ${occupant.bedNumber && occupant.bedNumber !== "—" ? occupant.bedNumber : bedNum}`
                             : `Bed ${occupant.bedNumber && occupant.bedNumber !== "—" ? occupant.bedNumber : bedNum}`}

@@ -158,7 +158,7 @@ export function FloorsTab({
         </div>
         <PermissionGate module="housing" action="create">
           <Button onClick={openCreateFloor} size="sm">
-            <Plus className="w-4 h-4 mr-1" /> {ar ? "إضافة طابق" : "Add Floor"}
+            <Plus className="w-4 h-4 me-1" /> {ar ? "إضافة طابق" : "Add Floor"}
           </Button>
         </PermissionGate>
       </div>

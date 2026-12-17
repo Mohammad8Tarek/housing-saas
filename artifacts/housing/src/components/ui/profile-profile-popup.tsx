@@ -444,7 +444,7 @@ export function ProfileProfilePopup({
                           </span>
                           {currentAssignment.bedNumber && (
                             <Badge variant="outline" className="text-xs">
-                              <BedDouble className="w-3 h-3 mr-1" />
+                              <BedDouble className="w-3 h-3 me-1" />
                               {ar ? "سرير" : "Bed"}{" "}
                               {currentAssignment.bedNumber}
                             </Badge>
@@ -454,7 +454,7 @@ export function ProfileProfilePopup({
                           <Calendar className="w-3.5 h-3.5 shrink-0" />
                           {formatDate(currentAssignment.checkInDate)}
                           {daysStayed !== null && (
-                            <span className="ml-1 text-xs">
+                            <span className="ms-1 text-xs">
                               ({daysStayed}
                               {ar ? "د" : "d"})
                             </span>
@@ -711,7 +711,7 @@ export function ProfileProfilePopup({
                               variant="outline"
                               className="text-xs shrink-0"
                             >
-                              <BedDouble className="w-3 h-3 mr-1" />
+                              <BedDouble className="w-3 h-3 me-1" />
                               {rm.bedNumber}
                             </Badge>
                           )}

@@ -136,7 +136,7 @@ export function renderCardsView(
                     className="h-8 text-xs font-semibold text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 dark:hover:bg-emerald-950/40"
                     onClick={() => toggleCategoryGroup(group.id, true)}
                   >
-                    <CheckCheck className="w-3.5 h-3.5 mr-1" />
+                    <CheckCheck className="w-3.5 h-3.5 me-1" />
                     {ar ? "تحديد القسم" : "Select Group"}
                   </Button>
                   <Button
@@ -146,7 +146,7 @@ export function renderCardsView(
                     className="h-8 text-xs font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/40"
                     onClick={() => toggleCategoryGroup(group.id, false)}
                   >
-                    <X className="w-3.5 h-3.5 mr-1" />
+                    <X className="w-3.5 h-3.5 me-1" />
                     {ar ? "إلغاء القسم" : "Clear Group"}
                   </Button>
                 </div>

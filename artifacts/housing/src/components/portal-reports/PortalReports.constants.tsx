@@ -100,7 +100,7 @@ export function CollapsibleSection({
   return (
     <Card>
       <button
-        className="w-full flex items-center justify-between p-4 text-left hover:bg-muted/20 transition-colors"
+        className="w-full flex items-center justify-between p-4 text-start hover:bg-muted/20 transition-colors"
         onClick={onToggle}
       >
         <div className="flex items-center gap-2">

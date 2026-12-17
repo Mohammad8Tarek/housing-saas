@@ -408,7 +408,7 @@ export function TicketsKanbanBoard({
                             <DropdownMenuItem
                               onClick={() => onSelectTicket(ticket.id)}
                             >
-                              <Eye className="w-3.5 h-3.5 mr-2" />
+                              <Eye className="w-3.5 h-3.5 me-2" />
                               {ar
                                 ? "عرض التفاصيل الكاملة"
                                 : "View Full Details"}
@@ -422,7 +422,7 @@ export function TicketsKanbanBoard({
                                   }
                                   className="text-red-600 focus:text-red-600"
                                 >
-                                  <Trash className="w-3.5 h-3.5 mr-2" />
+                                  <Trash className="w-3.5 h-3.5 me-2" />
                                   {ar ? "حذف التذكرة" : "Delete Ticket"}
                                 </DropdownMenuItem>
                               </>

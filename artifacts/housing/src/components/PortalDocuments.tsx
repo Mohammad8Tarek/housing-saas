@@ -197,7 +197,7 @@ export default function PortalDocuments() {
           </p>
         </div>
         <Button size="sm" onClick={() => setIsOpen(true)}>
-          <Upload className="w-4 h-4 mr-2" />
+          <Upload className="w-4 h-4 me-2" />
           {ar ? "رفع مستند" : "Upload Document"}
         </Button>
       </div>
@@ -219,7 +219,7 @@ export default function PortalDocuments() {
                 <TableHead className="font-semibold h-10">
                   {ar ? "تاريخ الرفع" : "Upload Date"}
                 </TableHead>
-                <TableHead className="font-semibold text-right h-10">
+                <TableHead className="font-semibold text-end h-10">
                   {ar ? "الإجراءات" : "Actions"}
                 </TableHead>
               </TableRow>
@@ -266,7 +266,7 @@ export default function PortalDocuments() {
                     <TableCell className="text-xs text-muted-foreground">
                       {formatDate(doc.createdAt)}
                     </TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className="text-end">
                       <Button
                         variant="ghost"
                         size="icon"
