@@ -42,7 +42,10 @@ import {
 } from "drizzle-orm";
 import { getTenantId } from "../../lib/request-utils.js";
 import { requirePermission } from "../../middlewares/permissions.js";
-import { logActivity } from "../../lib/activity-logger.js";
+import {
+  logActivity,
+  postingRefusalFields,
+} from "../../lib/activity-logger.js";
 import { actorOf } from "../procurement/shared.js";
 import { entriesForSource, postToLedger } from "../../lib/ledger.js";
 import { payrollPosting } from "../../lib/ledger-postings.js";
@@ -1889,6 +1892,7 @@ router.post(
         module: "hr",
         entityType: "hr_payroll_run",
         entityId: result.run.id,
+        ...postingRefusalFields(result.ledger),
       });
 
       res.json({ success: true, data: result.run, ledger: result.ledger });

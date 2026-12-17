@@ -58,6 +58,28 @@ import {
   type Entry,
 } from "./shared";
 
+type Refusal = {
+  id: number;
+  action: string;
+  module: string;
+  entityType: string | null;
+  entityId: number | null;
+  details: string;
+  username: string;
+  timestamp: string;
+};
+
+const MODULE_LABELS: Record<string, [string, string]> = {
+  front_office: ["Front office", "الاستقبال"],
+  restaurant: ["Restaurant", "المطعم"],
+  procurement: ["Procurement", "المشتريات"],
+  payroll: ["Payroll", "الرواتب"],
+  hr: ["HR", "الموارد البشرية"],
+  memberships: ["Club memberships", "العضويات"],
+  sports: ["Sports activities", "الأنشطة"],
+  inventory: ["Store", "المخزن"],
+};
+
 type Summary = {
   accounts: { total: number; postable: number };
   entries: { drafts: number; posted: number; postedThisMonth: number };
@@ -129,9 +151,9 @@ export default function AccountingEntriesPage() {
   const { can } = usePermission();
 
   const [period, setPeriod] = useState(new Date().toISOString().slice(0, 7));
-  const [tab, setTab] = useState<"entries" | "trial" | "pnl" | "periods">(
-    "entries",
-  );
+  const [tab, setTab] = useState<
+    "entries" | "trial" | "pnl" | "periods" | "refusals"
+  >("entries");
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search.trim(), 300);
@@ -264,6 +286,18 @@ export default function AccountingEntriesPage() {
         };
       }>(`/api/accounting/vat-return?period=${period}`, propertyId),
     enabled: Boolean(propertyId) && tab === "periods",
+  });
+
+  // What the books refused, from every module: a bill, a payroll run, a check
+  // or a subscription that saved while its entry was declined.
+  const refusalsQuery = useQuery({
+    queryKey: ["accounting", "refusals", propertyId],
+    queryFn: () =>
+      apiGet<{ success: boolean; data: Refusal[] }>(
+        "/api/accounting/posting-refusals?limit=50",
+        propertyId,
+      ),
+    enabled: Boolean(propertyId) && tab === "refusals",
   });
 
   const closePeriod = useMutation({
@@ -452,6 +486,7 @@ export default function AccountingEntriesPage() {
             ["trial", ar ? "ميزان المراجعة" : "Trial balance"],
             ["pnl", ar ? "الأرباح والخسائر" : "Profit & loss"],
             ["periods", ar ? "الفترات والضريبة" : "Periods & VAT"],
+            ["refusals", ar ? "قيود مرفوضة" : "Refused postings"],
           ] as const
         ).map(([key, label]) => (
           <Button
@@ -726,6 +761,74 @@ export default function AccountingEntriesPage() {
             </tbody>
           </table>
         </TableShell>
+      )}
+
+      {tab === "refusals" && (
+        <div className="rounded-xl border border-border bg-card">
+          <div className="flex items-center justify-between border-b border-border p-3">
+            <div>
+              <h2 className="text-[14px] font-semibold">
+                {ar ? "قيود مرفوضة" : "Refused postings"}
+              </h2>
+              <p className="mt-1 text-[11.5px] text-muted-foreground">
+                {ar
+                  ? "سجلات حُفظت ولم يدخل قيدها الدفتر: شهر مغلق أو حساب ناقص. السجل نفسه سليم، والنقص في الترحيل وحده."
+                  : "Records that saved while their entry was refused - a closed month or a missing account. The record itself is intact; only the posting is missing."}
+              </p>
+            </div>
+            <span className="text-[11.5px] text-muted-foreground">
+              {refusalsQuery.data?.data.length ?? 0}
+            </span>
+          </div>
+          <table className="w-full text-[13px]">
+            <thead className="bg-muted/60 text-[10.5px] uppercase tracking-wide text-muted-foreground">
+              <tr>
+                <th className="p-3 text-start w-36">{ar ? "الوقت" : "When"}</th>
+                <th className="p-3 text-start w-36">
+                  {ar ? "الوحدة" : "Module"}
+                </th>
+                <th className="p-3 text-start">{ar ? "الإجراء" : "Action"}</th>
+                <th className="p-3 text-start">{ar ? "السبب" : "Reason"}</th>
+                <th className="p-3 text-start w-28">{ar ? "بواسطة" : "By"}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {(refusalsQuery.data?.data ?? []).length === 0 && (
+                <tr>
+                  <td
+                    colSpan={5}
+                    className="p-4 text-[12.5px] text-muted-foreground"
+                  >
+                    {ar
+                      ? "لا توجد قيود مرفوضة. كل ما حُفظ وصل إلى الدفتر."
+                      : "Nothing was refused. Everything that saved reached the books."}
+                  </td>
+                </tr>
+              )}
+              {(refusalsQuery.data?.data ?? []).map((row) => {
+                const [modEn, modAr] = MODULE_LABELS[row.module] ?? [
+                  row.module,
+                  row.module,
+                ];
+                return (
+                  <tr key={row.id} className="border-t border-border/70">
+                    <td className="p-3 text-xs tabular-nums">
+                      {row.timestamp
+                        ? new Date(row.timestamp).toLocaleString("en-GB")
+                        : "—"}
+                    </td>
+                    <td className="p-3">{ar ? modAr : modEn}</td>
+                    <td className="p-3">{row.action}</td>
+                    <td className="p-3 text-muted-foreground">
+                      {String(row.details ?? "").replace(/^not posted:\s*/, "")}
+                    </td>
+                    <td className="p-3 text-xs">{row.username || "—"}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       )}
 
       {tab === "periods" && (
