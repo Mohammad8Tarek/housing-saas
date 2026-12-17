@@ -35,7 +35,10 @@ import {
   CreateSupplierInvoicePaymentBody,
   ListProcurementQuery,
 } from "../../validation/schemas.js";
-import { logActivity } from "../../lib/activity-logger.js";
+import {
+  logActivity,
+  postingRefusalFields,
+} from "../../lib/activity-logger.js";
 import { actorOf, money, num, today } from "./shared.js";
 import { entriesForSource, postToLedger } from "../../lib/ledger.js";
 import {
@@ -570,6 +573,7 @@ router.post(
         module: "procurement",
         entityType: "supplier_invoice",
         entityId: result.invoice.id,
+        ...postingRefusalFields(result.ledger),
       });
 
       res
@@ -676,6 +680,7 @@ router.post(
         module: "procurement",
         entityType: "supplier_invoice",
         entityId: id,
+        ...postingRefusalFields(result.ledger),
       });
 
       res

@@ -21,6 +21,7 @@ import {
   glEntriesTable,
   glLinesTable,
   glPeriodsTable,
+  activityLogsTable,
 } from "@workspace/db";
 import {
   and,
@@ -35,7 +36,10 @@ import {
 } from "drizzle-orm";
 import { getTenantId } from "../../lib/request-utils.js";
 import { requirePermission } from "../../middlewares/permissions.js";
-import { logActivity } from "../../lib/activity-logger.js";
+import {
+  logActivity,
+  POSTING_REFUSAL_PREFIX,
+} from "../../lib/activity-logger.js";
 import { actorOf } from "../procurement/shared.js";
 import dataRouter from "./data.js";
 import seedRouter from "./seed.js";
@@ -99,6 +103,56 @@ type LineInput = {
 };
 
 // ─── Summary ──────────────────────────────────────────────────────────────
+
+// ─── Refused postings ─────────────────────────────────────────────────────
+
+/**
+ * Every posting the books refused, from every module, in one list.
+ *
+ * A refusal is not a failed request: the bill, the payroll run, the check or
+ * the subscription is saved, and only the entry into the ledger was declined -
+ * a closed month, or a chart without the account. Each module writes that as a
+ * warning on its activity row ("not posted: <reason>"), so an accountant can
+ * find the reason here instead of having to have been watching the response.
+ */
+router.get(
+  "/posting-refusals",
+  requirePermission("accounting", "view"),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+      const limit = Math.min(200, Math.max(1, Number(req.query.limit) || 50));
+
+      const rows = await withTenant(propertyId, async (tenantDb) =>
+        tenantDb
+          .select({
+            id: activityLogsTable.id,
+            action: activityLogsTable.action,
+            module: activityLogsTable.module,
+            entityType: activityLogsTable.entityType,
+            entityId: activityLogsTable.entityId,
+            details: activityLogsTable.details,
+            username: activityLogsTable.username,
+            timestamp: activityLogsTable.timestamp,
+          })
+          .from(activityLogsTable)
+          .where(
+            and(
+              eq(activityLogsTable.severity, "warning"),
+              ilike(activityLogsTable.details, `${POSTING_REFUSAL_PREFIX}%`),
+            ),
+          )
+          .orderBy(desc(activityLogsTable.timestamp))
+          .limit(limit),
+      );
+
+      res.json({ success: true, data: rows, count: rows.length });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
 
 router.get(
   "/summary",
