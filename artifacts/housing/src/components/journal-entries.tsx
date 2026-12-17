@@ -70,7 +70,8 @@ export function JournalEntriesCard({
           {ar ? "قيود الدفتر" : "Journal entries"}
         </h2>
         <span className="text-[11.5px] text-muted-foreground">
-          {entries.length} {ar ? "قيد" : "entries"}
+          {entries.length}{" "}
+          {ar ? "قيد" : entries.length === 1 ? "entry" : "entries"}
         </span>
       </div>
 

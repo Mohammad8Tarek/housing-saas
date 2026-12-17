@@ -368,7 +368,12 @@ export default function MemberDetailPage() {
             {data.subscriptions.map((sub) => (
               <tr key={sub.id} className="border-t border-border">
                 <td className="p-3 font-mono text-[12px]">
-                  {sub.subscriptionNumber ?? `#${sub.id}`}
+                  <Link
+                    href={`/${propertySlug || "all"}/memberships/subscriptions/${sub.id}`}
+                    className="underline decoration-dotted underline-offset-4 hover:text-primary"
+                  >
+                    {sub.subscriptionNumber ?? `#${sub.id}`}
+                  </Link>
                 </td>
                 <td className="p-3">{ar ? sub.tierNameAr : sub.tierNameEn}</td>
                 <td className="p-3 tabular-nums">{sub.startDate}</td>
