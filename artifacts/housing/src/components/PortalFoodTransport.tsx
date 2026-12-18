@@ -31,6 +31,7 @@ import {
 } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { UtensilsCrossed, Bus, Plus, Trash2, Edit } from "lucide-react";
+import { ensureOk } from "@/lib/api-response";
 
 export default function PortalFoodTransport() {
   const { activePropertyId } = useProperty();
@@ -154,10 +155,11 @@ function FoodMenuSection({
 
   const deleteMutation = useMutation({
     mutationFn: async (id) => {
-      await fetch(
+      const r = await fetch(
         `/api/portal-food/admin/menu/${id}?propertyId=${propertyId}`,
         { method: "DELETE" },
       );
+      await ensureOk(r, ar ? "تعذّر الحذف" : "Could not delete");
     },
     onSuccess: () => {
       toast.success(ar ? "تم الحذف" : "Deleted");
@@ -474,10 +476,11 @@ function TransportSection({
 
   const deleteMutation = useMutation({
     mutationFn: async (id: any) => {
-      await fetch(
+      const r = await fetch(
         `/api/portal-food/admin/schedules/${id}?propertyId=${propertyId}`,
         { method: "DELETE" },
       );
+      await ensureOk(r, ar ? "تعذّر الحذف" : "Could not delete");
     },
     onSuccess: () => {
       toast.success(ar ? "تم الحذف" : "Deleted");

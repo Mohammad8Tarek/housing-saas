@@ -4,6 +4,7 @@ import { useLanguage } from "@/context/LanguageContext";
 import { toast } from "sonner";
 import { loadXlsx } from "@/lib/lazy-xlsx";
 import { getExportFileName } from "@/lib/date-utils";
+import { ensureOk, errorMessage } from "@/lib/api-response";
 import { Checkbox } from "@/components/ui/checkbox";
 import { BulkActionBar } from "@/components/ui/bulk-action-bar";
 import {
@@ -93,6 +94,9 @@ export function HousekeepingTab({
   const [oosStartDate, setOosStartDate] = useState("");
   const [oosEndDate, setOosEndDate] = useState("");
   const [isSubmittingOos, setIsSubmittingOos] = useState(false);
+  // Set once the ticket exists, so a retry after a failed room update does not
+  // create a second ticket for the same room.
+  const [oosTicketId, setOosTicketId] = useState<number | null>(null);
 
   // Lookup maps for buildings and floors
   const buildingMap = useMemo(() => {
@@ -447,35 +451,55 @@ export function HousekeepingTab({
     }
 
     setIsSubmittingOos(true);
+    const targetStatus =
+      oosType === "out_of_order" ? "out_of_order" : "out_of_service";
+    let ticketId = oosTicketId;
     try {
       const descriptionWithDates = `[${oosStartDate} to ${oosEndDate}] ${oosReason || (oosType === "out_of_order" ? "Out of Order" : "Out of Service")}`;
 
-      // 1. Create a Maintenance ticket for tracking
-      await fetch("/api/maintenance", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          propertyId,
-          roomId: oosRoom.id,
-          category: "housekeeping",
-          problemType: oosType, // out_of_service or out_of_order
-          description: descriptionWithDates,
-          priority: "high",
-          dueDate: new Date(oosEndDate).toISOString(),
-        }),
-      });
-      // The backend will automatically change the room status to 'out_of_service'
-      // But we also want to support 'out_of_order' properly in the rooms table.
-      // So we make a direct patch to the room just to be safe if it's out_of_order.
-      if (oosType === "out_of_order") {
-        await fetch(`/api/rooms/${oosRoom.id}/status`, {
-          method: "PATCH",
+      // 1. The tracking ticket. Skipped on a retry: a ticket that already saved
+      //    must not be created a second time for the same room.
+      if (ticketId == null) {
+        const ticketRes = await fetch("/api/maintenance", {
+          method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ propertyId, status: "out_of_order" }),
+          body: JSON.stringify({
+            propertyId,
+            roomId: oosRoom.id,
+            category: "housekeeping",
+            problemType: oosType, // out_of_service or out_of_order
+            description: descriptionWithDates,
+            priority: "high",
+            dueDate: new Date(oosEndDate).toISOString(),
+          }),
         });
+        await ensureOk(
+          ticketRes,
+          ar ? "تعذّر إنشاء التذكرة" : "Could not create the ticket",
+        );
+        const created = await ticketRes.json().catch(() => null);
+        const createdId = created?.id ?? created?.data?.id ?? null;
+        if (createdId != null) {
+          ticketId = Number(createdId);
+          setOosTicketId(ticketId);
+        }
       }
 
+      // 2. The room itself. A housekeeping ticket only moves the room to
+      //    dirty/occupied_dirty, so the out-of-service or out-of-order state is
+      //    set here. A refused room update must not be reported as success.
+      const roomRes = await fetch(`/api/rooms/${oosRoom.id}/status`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ propertyId, status: targetStatus }),
+      });
+      await ensureOk(
+        roomRes,
+        ar ? "تعذّر تغيير حالة الغرفة" : "Could not change the room status",
+      );
+
       setOosRoom(null);
+      setOosTicketId(null);
       setOosReason("");
       setOosStartDate("");
       setOosEndDate("");
@@ -487,7 +511,23 @@ export function HousekeepingTab({
           : "Room closed and ticket created",
       );
     } catch (err: any) {
-      toast.error(err.message || "Error");
+      if (ticketId != null) {
+        // Half done: name the half that saved, the half that did not, and that
+        // pressing again retries only the room.
+        const serverMessage = err?.message ? ` (${err.message})` : "";
+        toast.error(
+          ar
+            ? `تم حفظ التذكرة رقم ${ticketId}، لكن حالة الغرفة لم تتغيّر${serverMessage}. اضغط مرة أخرى لإعادة محاولة تغيير حالة الغرفة فقط؛ لن تُنشأ تذكرة ثانية.`
+            : `Ticket #${ticketId} was saved, but the room status did not change${serverMessage}. Press again to retry only the room status; no second ticket will be created.`,
+        );
+      } else {
+        toast.error(
+          errorMessage(
+            err,
+            ar ? "تعذّر إغلاق الغرفة" : "Could not close the room",
+          ),
+        );
+      }
     } finally {
       setIsSubmittingOos(false);
     }
@@ -1256,7 +1296,12 @@ export function HousekeepingTab({
       {/* OOS / OOO Dialog */}
       <Dialog
         open={!!oosRoom}
-        onOpenChange={(open) => !open && setOosRoom(null)}
+        onOpenChange={(open) => {
+          if (!open) {
+            setOosRoom(null);
+            setOosTicketId(null);
+          }
+        }}
       >
         <DialogContent>
           <DialogHeader>
