@@ -12,9 +12,10 @@ second host needs, prepared but not switched on.
 - It talks to the API over **relative** paths (`/api/...`). `VITE_API_URL` is
   deliberately left unset, so the browser calls whatever origin served the page
   and the host has to proxy `/api` to the API.
-- `vercel.json` (repo root) does exactly that today: `/api/:path*` →
-  `https://sunrise-api-production-386a84ca.up.railway.app/api/:path*`, `/ws` →
-  the same host, everything else → `/index.html`.
+- A `vercel.json` does exactly that: `/api/:path*` → the Railway API, `/ws` →
+  the same host, everything else → `/index.html`. The one that matters is
+  `artifacts/housing/vercel.json`, which proxies to
+  `https://housing-saas-production.up.railway.app` (the live API, see below).
 - The session cookie is `sunrise.sid`, httpOnly, `sameSite=lax`, secure in
   production, and has **no Domain attribute** — a host-only cookie for whatever
   host served the response. Nothing is pinned to `.vercel.app`.
@@ -23,16 +24,33 @@ second host needs, prepared but not switched on.
   API directly with a short-lived ws-token (not the cookie). That works from any
   host.
 
+## The API domain: use `housing-saas-production.up.railway.app`
+
+Checked on 19 Dec at 00:19 EET. Two hostnames that appear in this repo are dead
+at Railway's edge: `sunrise-api-production-386a84ca.up.railway.app` and
+`sunrise-api-production-b3f9.up.railway.app` both answer
+`{"status":"error","code":404,"message":"Application not found"}` with
+`server: railway-hikari` — Railway's edge, not the app. The live one is
+`https://housing-saas-production.up.railway.app`: `/api/healthz` returns
+`{"status":"ok","build":"e569059"}` and `/api/portal-auth/ping` returns
+`pong_deployed`.
+
+That hostname is what the deployed admin already uses (`artifacts/housing/vercel.json`),
+so it is the one to proxy to. The stale names are still in the repo root
+`vercel.json`, `docs/DEPLOYMENT.md`, `scripts/deploy/wait-deploy.js` and the
+WebSocket fallback in `artifacts/housing/src/lib/api-origin.ts`; a separate
+change points them at the live host.
+
 ## What a second host needs
 
 1. **Build**: repository root `artifacts/housing`, install with
    `pnpm install --frozen-lockfile`, build with
    `cd artifacts/housing && npx vite build --config vite.config.ts`,
    publish directory `artifacts/housing/dist/public`.
-2. **Proxy** `/api/*` → `https://sunrise-api-production-386a84ca.up.railway.app/api/*`
+2. **Proxy** `/api/*` → `https://housing-saas-production.up.railway.app/api/*`
    (same-origin, so the cookie keeps working and no CORS preflight is needed).
 3. **SPA fallback**: every other path → `/index.html`.
-4. **Environment**: `VITE_WS_URL=wss://sunrise-api-production-386a84ca.up.railway.app`
+4. **Environment**: `VITE_WS_URL=wss://housing-saas-production.up.railway.app`
    (same value the Vercel project uses). No `VITE_API_URL`. `VITE_SENTRY_DSN` is
    optional.
 5. **API side**: add the new origin to `FRONTEND_ORIGINS` on the Railway API
