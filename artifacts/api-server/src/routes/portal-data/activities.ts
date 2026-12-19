@@ -134,7 +134,14 @@ router.post(
     }
 
     try {
-      await withTenant(sess.propertyId, async (tenantDb) => {
+      const notFound = await withTenant(sess.propertyId, async (tenantDb) => {
+        const [activity] = await tenantDb
+          .select({ id: activitiesTable.id })
+          .from(activitiesTable)
+          .where(eq(activitiesTable.id, activityId))
+          .limit(1);
+        if (!activity) return true;
+
         const [existing] = await tenantDb
           .select()
           .from(activityRegistrationsTable)
@@ -156,7 +163,19 @@ router.post(
             status,
           });
         }
+        return false;
       });
+
+      if (notFound) {
+        // A resident asking for an activity that is gone is a normal outcome,
+        // not a server fault - and it used to surface as a bare 500.
+        res.status(404).json({
+          success: false,
+          message: "This activity is not available",
+          messageAr: "هذا النشاط غير متاح",
+        });
+        return;
+      }
 
       res.json({ success: true });
     } catch (err: any) {
