@@ -24,7 +24,7 @@ import {
   storeItemsTable,
   stockMovesTable,
 } from "@workspace/db";
-import { and, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
+import { and, count, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
 import { getTenantId } from "../../lib/request-utils.js";
 import {
   requireAnyPermission,
