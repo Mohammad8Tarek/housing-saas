@@ -48,6 +48,7 @@ import {
   postingRefusalFields,
 } from "../../lib/activity-logger.js";
 import { actorOf } from "../procurement/shared.js";
+import { historyPartsAr, historyPartsEn } from "../../lib/history-labels.js";
 import { entriesForSource, postToLedger } from "../../lib/ledger.js";
 import { payrollPosting } from "../../lib/ledger-postings.js";
 import {
@@ -891,15 +892,15 @@ router.delete(
         // Everything that would go with them. Payroll lines already refused;
         // the rest were ON DELETE CASCADE, so a delete quietly took the
         // person's contracts, leave, attendance and documents with it.
-        const counted = async (table: any, label: string) => {
+        const counted = async (table: any, kind: string) => {
           const [row] = await tenantDb
             .select({ total: sql<number>`count(*)::int` })
             .from(table)
             .where(eq(table.employeeId, id));
           const n = Number(row?.total ?? 0);
-          return n > 0 ? `${n} ${label}${n === 1 ? "" : "s"}` : null;
+          return n > 0 ? { kind, n } : null;
         };
-        const used = (
+        const history = (
           await Promise.all([
             counted(hrPayrollLinesTable, "payroll line"),
             counted(hrContractsTable, "contract"),
@@ -907,8 +908,8 @@ router.delete(
             counted(hrAttendanceTable, "attendance record"),
             counted(hrMemberDocumentsTable, "document"),
           ])
-        ).filter((x): x is string => x !== null);
-        if (used.length > 0) return { blocked: true as const, used };
+        ).filter((x): x is { kind: string; n: number } => x !== null);
+        if (history.length > 0) return { blocked: true as const, history };
         const [row] = await tenantDb
           .delete(hrEmployeesTable)
           .where(eq(hrEmployeesTable.id, id))
@@ -919,8 +920,11 @@ router.delete(
       if (result.blocked) {
         res.status(409).json({
           success: false,
-          message: `this member has ${result.used.join(", ")}; set them to terminated instead of deleting`,
-          used: result.used,
+          message: `this member has ${historyPartsEn(result.history)}; set them to terminated instead of deleting`,
+          messageAr: `لا يمكن حذف الموظف لأن له سجلاً: ${historyPartsAr(result.history)}. اجعله منتهي الخدمة بدلاً من حذفه.`,
+          used: result.history.map(
+            (h) => `${h.n} ${h.kind}${h.n === 1 ? "" : "s"}`,
+          ),
         });
         return;
       }
