@@ -640,8 +640,10 @@ export default function InHouse() {
       if (done > 0) {
         toast.success(
           ar
-            ? `تم تمديد إقامة ${done} مقيم حتى ${bulkExtendDate}`
-            : `Stay extended for ${done} resident(s) until ${bulkExtendDate}`,
+            ? `تم تمديد إقامة ${done} ${done === 1 ? "مقيم" : "مقيمين"} حتى ${bulkExtendDate}`
+            : done === 1
+              ? `Stay extended for 1 resident until ${bulkExtendDate}`
+              : `Stays extended for ${done} residents until ${bulkExtendDate}`,
         );
       }
       if (refused.length > 0) {
@@ -652,8 +654,10 @@ export default function InHouse() {
         );
         toast.error(
           ar
-            ? `تعذّر تمديد إقامة ${refused.length} مقيم: ${reason}`
-            : `${refused.length} stays were not extended: ${reason}`,
+            ? `تعذّر تمديد إقامة ${refused.length} ${refused.length === 1 ? "مقيم" : "مقيمين"}: ${reason}`
+            : refused.length === 1
+              ? `1 stay was not extended: ${reason}`
+              : `${refused.length} stays were not extended: ${reason}`,
         );
       }
       setBulkExtendOpen(false);
