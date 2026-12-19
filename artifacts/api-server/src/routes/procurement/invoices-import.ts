@@ -122,7 +122,7 @@ const COLUMNS: CsvColumn<InvoiceRow>[] = [
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 router.get(
-  "/invoices/import-template.csv",
+  "/import-template.csv",
   requirePermission("procurement", "export"),
   async (_req: Request, res: Response): Promise<void> => {
     const body = csvTemplate(COLUMNS, {
@@ -144,7 +144,7 @@ router.get(
 );
 
 router.post(
-  "/invoices/import",
+  "/import",
   requirePermission("procurement", "create"),
   validate({ body: SupplierInvoicesImportBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
