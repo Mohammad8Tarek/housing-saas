@@ -21,7 +21,7 @@ export const assignmentsTable = pgTable(
       .references(() => profilesTable.id, { onDelete: "cascade" }),
     roomId: integer("room_id")
       .notNull()
-      .references(() => roomsTable.id, { onDelete: "cascade" }),
+      .references(() => roomsTable.id, { onDelete: "restrict" }),
     bedNumber: integer("bed_number"),
     isEntireRoom: boolean("is_entire_room").notNull().default(false),
     checkInDate: text("check_in_date").notNull(),
