@@ -40,6 +40,7 @@ import {
 import { logActivity } from "../../lib/activity-logger.js";
 import { toCsv } from "../../lib/csv.js";
 import {
+  inactiveSupplierRefusal,
   actorOf,
   documentNumber,
   isSystemAdmin,
@@ -777,7 +778,10 @@ router.post(
           .where(eq(suppliersTable.id, Number(body.supplierId)));
         if (!supplier) return { error: "no_supplier" as const };
         if (supplier.status !== "active")
-          return { error: "supplier_inactive" as const };
+          return {
+            error: "supplier_inactive" as const,
+            refusal: inactiveSupplierRefusal(supplier),
+          };
 
         const items = await tenantDb
           .select()
@@ -851,7 +855,13 @@ router.post(
           no_lines: [400, "The request has no lines"],
         } as const;
         const [status, message] = map[result.error as keyof typeof map];
-        res.status(status).json({ success: false, message });
+        const refusal =
+          "refusal" in result ? (result as any).refusal : undefined;
+        res.status(status).json({
+          success: false,
+          message: refusal?.message ?? message,
+          ...(refusal ? { messageAr: refusal.messageAr } : {}),
+        });
         return;
       }
 
