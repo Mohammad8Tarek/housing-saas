@@ -67,6 +67,7 @@ import accountingRouter from "./accounting/index.js";
 import inventoryRouter from "./inventory/index.js";
 import bridgeCredentialsRouter from "./bridge-credentials.js";
 import frontOfficeRouter from "./front-office.js";
+import frontOfficeDataRouter from "./front-office-data.js";
 import frontDeskRouter from "./front-desk.js";
 import { licenseGuard, portalLicenseGuard } from "../lib/licensing.js";
 
@@ -200,6 +201,8 @@ router.use("/accounting", accountingRouter);
 // The hotel store: item master, stores and the stock ledger a receipt posts into.
 router.use("/inventory", inventoryRouter);
 router.use(bridgeCredentialsRouter);
+// before the front office router: its /:id routes would swallow these paths
+router.use(frontOfficeDataRouter);
 router.use(frontOfficeRouter);
 router.use(frontDeskRouter);
 
