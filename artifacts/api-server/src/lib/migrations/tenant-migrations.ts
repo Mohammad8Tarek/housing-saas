@@ -2685,14 +2685,19 @@ We wish you a safe trip and a pleasant stay! ✨';`,
       -- are left alone rather than deleted by a migration.
       DO $$
       BEGIN
-        IF NOT EXISTS (
-          SELECT 1 FROM activity_registrations r
-          LEFT JOIN activities a ON a.id = r.activity_id
-          WHERE a.id IS NULL
-        ) THEN
-          ALTER TABLE IF EXISTS activity_registrations DROP CONSTRAINT IF EXISTS activity_registrations_activity_id_fkey;
-          ALTER TABLE IF EXISTS activity_registrations DROP CONSTRAINT IF EXISTS activity_registrations_activity_fk;
-          ALTER TABLE activity_registrations ADD CONSTRAINT activity_registrations_activity_fk FOREIGN KEY (activity_id) REFERENCES activities(id) ON DELETE RESTRICT;
+        -- Only in a schema that has both tables: a tenant schema without them
+        -- must not fail the migration, and a missing referenced table would.
+        IF to_regclass('activity_registrations') IS NOT NULL
+           AND to_regclass('activities') IS NOT NULL THEN
+          IF NOT EXISTS (
+            SELECT 1 FROM activity_registrations r
+            LEFT JOIN activities a ON a.id = r.activity_id
+            WHERE a.id IS NULL
+          ) THEN
+            ALTER TABLE activity_registrations DROP CONSTRAINT IF EXISTS activity_registrations_activity_id_fkey;
+            ALTER TABLE activity_registrations DROP CONSTRAINT IF EXISTS activity_registrations_activity_fk;
+            ALTER TABLE activity_registrations ADD CONSTRAINT activity_registrations_activity_fk FOREIGN KEY (activity_id) REFERENCES activities(id) ON DELETE RESTRICT;
+          END IF;
         END IF;
       END $$;`,
   },
