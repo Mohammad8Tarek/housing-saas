@@ -1,4 +1,4 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import { useProperty } from "@/context/PropertyContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { toast } from "sonner";
@@ -18,6 +18,7 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 
 import { Plus, Trash2, Globe, Mail, Phone, RefreshCw } from "lucide-react";
+import { ensureOk } from "@/lib/api-response";
 
 export function PortalContactsSection() {
   const { activePropertyId } = useProperty();
@@ -89,9 +90,11 @@ export function PortalContactsSection() {
 
   const deleteMutation = useMutation({
     mutationFn: async (id: number) => {
-      await fetch(`/api/portal-contacts/${id}?propertyId=${activePropertyId}`, {
-        method: "DELETE",
-      });
+      const r = await fetch(
+        `/api/portal-contacts/${id}?propertyId=${activePropertyId}`,
+        { method: "DELETE" },
+      );
+      await ensureOk(r, ar ? "تعذّر الحذف" : "Could not delete");
     },
     onSuccess: () => {
       toast.success(ar ? "تم الحذف" : "Contact deleted");
