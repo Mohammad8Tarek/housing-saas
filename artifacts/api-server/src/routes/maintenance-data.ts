@@ -168,7 +168,10 @@ router.get(
           category: r.category,
           problemType: SERVICE_LABELS[r.problemType]?.ar ?? r.problemType,
           description: r.description,
-          priority: PRIORITY_TO_AR[r.priority] ?? r.priority,
+          // The screen stores some of these in capitals and some in lower case;
+          // the sheet speaks one language, so compare without case.
+          priority:
+            PRIORITY_TO_AR[String(r.priority).toLowerCase()] ?? r.priority,
           reportedBy: r.reportedBy ?? "",
           dueDate: r.dueDate ?? "",
           notes: r.notes ?? "",
