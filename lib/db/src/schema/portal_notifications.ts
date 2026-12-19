@@ -22,6 +22,9 @@ export const portalNotificationsTable = pgTable(
     message: text("message").notNull(),
     messageAr: text("message_ar"),
     type: text("type").notNull().default("announcement"), // activity | evaluation | document | announcement
+    // What this notification is about, when it is about a record: the activity
+    // it announces, so the announcement can be withdrawn with it.
+    relatedActivityId: integer("related_activity_id"),
     priority: text("priority").notNull().default("medium"), // low | medium | high
     targetAll: boolean("target_all").notNull().default(true),
     department: text("department"), // null = all departments
