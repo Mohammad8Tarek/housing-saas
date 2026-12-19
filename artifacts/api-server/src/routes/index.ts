@@ -239,6 +239,8 @@ router.use("/hr-sync", hrSyncRouter);
 // before the evaluations router: its /:id would swallow these paths
 router.use(evaluationsDataRouter);
 router.use(evaluationsRouter);
+// before the documents router: its /:id would swallow these paths
+router.use(documentsDataRouter);
 router.use("/documents", documentsRouter);
 // before the activities router: its /activities/:id would swallow these paths
 router.use(activitiesDataRouter);
