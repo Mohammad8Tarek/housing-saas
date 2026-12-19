@@ -1972,3 +1972,5 @@ export const GateImportBody = erpCsvImportBody;
 export const EvaluationsImportBody = erpCsvImportBody;
 
 export const RatePlansImportBody = erpCsvImportBody;
+
+export const PurchaseOrdersImportBody = erpCsvImportBody;
