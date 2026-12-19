@@ -2677,6 +2677,26 @@ We wish you a safe trip and a pleasant stay! ✨';`,
       ALTER TABLE IF EXISTS profile_vacations ADD CONSTRAINT profile_vacations_profile_fk FOREIGN KEY (profile_id) REFERENCES profiles(id) ON DELETE RESTRICT;`,
   },
   {
+    name: "tenant.activity_registrations.activity_fk",
+    q: `
+      -- Registrations were written without any reference to the activity they
+      -- belong to, so a deleted activity left them pointing at nothing. Add the
+      -- constraint where the existing data can satisfy it; pre-existing orphans
+      -- are left alone rather than deleted by a migration.
+      DO $$
+      BEGIN
+        IF NOT EXISTS (
+          SELECT 1 FROM activity_registrations r
+          LEFT JOIN activities a ON a.id = r.activity_id
+          WHERE a.id IS NULL
+        ) THEN
+          ALTER TABLE IF EXISTS activity_registrations DROP CONSTRAINT IF EXISTS activity_registrations_activity_id_fkey;
+          ALTER TABLE IF EXISTS activity_registrations DROP CONSTRAINT IF EXISTS activity_registrations_activity_fk;
+          ALTER TABLE activity_registrations ADD CONSTRAINT activity_registrations_activity_fk FOREIGN KEY (activity_id) REFERENCES activities(id) ON DELETE RESTRICT;
+        END IF;
+      END $$;`,
+  },
+  {
     name: "tenant.hosting_companions.history_restrict",
     q: `
       ALTER TABLE IF EXISTS hosting_companions DROP CONSTRAINT IF EXISTS hosting_companions_hosting_id_fkey;
