@@ -298,27 +298,45 @@ export function HousekeepingTab({
     setIsBulkLoading(true);
     const targetRooms = rooms.filter((r) => selectedRoomIds.has(r.id));
     try {
-      await Promise.all(
-        targetRooms.map((r) => {
+      // Every room is checked on its own: a refusal on one must not be
+      // reported as "all N cleaned", and the ones that did change are named.
+      const settled = await Promise.allSettled(
+        targetRooms.map(async (r) => {
           const norm = (r.status || "").toLowerCase().trim();
           const nextStatus =
             norm === "occupied_dirty" ? "occupied" : "available";
-          return fetch(`/api/rooms/${r.id}/status`, {
+          const res = await fetch(`/api/rooms/${r.id}/status`, {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ propertyId, status: nextStatus }),
           });
+          await ensureOk(
+            res,
+            ar ? "تعذّر تحديث حالة الغرفة" : "Could not update the room",
+          );
         }),
       );
-      toast.success(
-        ar
-          ? `تم تنظيف وتحديث ${targetRooms.length} غرف بنجاح`
-          : `Successfully marked ${targetRooms.length} rooms as clean`,
-      );
+      const refused = settled.filter((x) => x.status === "rejected");
+      const done = settled.length - refused.length;
+      if (done > 0) {
+        toast.success(
+          ar ? `تم تنظيف وتحديث ${done} غرف` : `Marked ${done} rooms as clean`,
+        );
+      }
+      if (refused.length > 0) {
+        const first = refused[0] as PromiseRejectedResult;
+        const reason = errorMessage(
+          first.reason,
+          ar ? "تعذّر تحديث حالة الغرفة" : "Could not update the room",
+        );
+        toast.error(
+          ar
+            ? `تعذّر تحديث ${refused.length} غرف: ${reason}`
+            : `${refused.length} rooms were not updated: ${reason}`,
+        );
+      }
       setSelectedRoomIds(new Set());
       await refreshHousekeepingData();
-    } catch (err: any) {
-      toast.error(ar ? "حدث خطأ أثناء التنظيف الجماعي" : "Bulk clean failed");
     } finally {
       setIsBulkLoading(false);
     }
@@ -329,24 +347,43 @@ export function HousekeepingTab({
     setIsBulkLoading(true);
     const targetRooms = rooms.filter((r) => selectedRoomIds.has(r.id));
     try {
-      await Promise.all(
-        targetRooms.map((r) =>
-          fetch(`/api/rooms/${r.id}/status`, {
+      // Same as bulk clean: one refusal must not read as "all N marked".
+      const settled = await Promise.allSettled(
+        targetRooms.map(async (r) => {
+          const res = await fetch(`/api/rooms/${r.id}/status`, {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ propertyId, status: "dirty" }),
-          }),
-        ),
+          });
+          await ensureOk(
+            res,
+            ar ? "تعذّر تحديث حالة الغرفة" : "Could not update the room",
+          );
+        }),
       );
-      toast.success(
-        ar
-          ? `تم تحديد ${targetRooms.length} غرف كغير نظيفة`
-          : `Marked ${targetRooms.length} rooms as dirty`,
-      );
+      const refused = settled.filter((x) => x.status === "rejected");
+      const done = settled.length - refused.length;
+      if (done > 0) {
+        toast.success(
+          ar
+            ? `تم تحديد ${done} غرف كغير نظيفة`
+            : `Marked ${done} rooms as dirty`,
+        );
+      }
+      if (refused.length > 0) {
+        const first = refused[0] as PromiseRejectedResult;
+        const reason = errorMessage(
+          first.reason,
+          ar ? "تعذّر تحديث حالة الغرفة" : "Could not update the room",
+        );
+        toast.error(
+          ar
+            ? `تعذّر تحديث ${refused.length} غرف: ${reason}`
+            : `${refused.length} rooms were not updated: ${reason}`,
+        );
+      }
       setSelectedRoomIds(new Set());
       await refreshHousekeepingData();
-    } catch (err: any) {
-      toast.error(ar ? "حدث خطأ أثناء التحديث الجماعي" : "Bulk update failed");
     } finally {
       setIsBulkLoading(false);
     }

@@ -54,6 +54,7 @@ import {
 } from "./components/CheckoutDialog";
 import { BulkExtendDialog } from "./components/BulkExtendDialog";
 import { BulkCheckoutDialog } from "./components/BulkCheckoutDialog";
+import { ensureOk, errorMessage } from "@/lib/api-response";
 import {
   EndingStayFilter,
   type EndingFilter,
@@ -616,24 +617,45 @@ export default function InHouse() {
 
     setBulkExtendLoading(true);
     try {
-      await Promise.all(
-        ids.map((id) =>
-          fetch(`/api/assignments/${id}`, {
+      // Each stay is checked on its own: one refusal must not read as
+      // "all N extended", and the ones that did change are named.
+      const settled = await Promise.allSettled(
+        ids.map(async (id) => {
+          const res = await fetch(`/api/assignments/${id}`, {
             method: "PATCH",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               expectedCheckOutDate: bulkExtendDate,
               notes: bulkExtendNotes || undefined,
             }),
-          }),
-        ),
+          });
+          await ensureOk(
+            res,
+            ar ? "تعذّر تمديد الإقامة" : "Could not extend the stay",
+          );
+        }),
       );
-
-      toast.success(
-        ar
-          ? `تم تمديد إقامة ${ids.length} مقيم حتى ${bulkExtendDate} بنجاح`
-          : `Stay extended for ${ids.length} resident(s) until ${bulkExtendDate}`,
-      );
+      const refused = settled.filter((x) => x.status === "rejected");
+      const done = settled.length - refused.length;
+      if (done > 0) {
+        toast.success(
+          ar
+            ? `تم تمديد إقامة ${done} مقيم حتى ${bulkExtendDate}`
+            : `Stay extended for ${done} resident(s) until ${bulkExtendDate}`,
+        );
+      }
+      if (refused.length > 0) {
+        const first = refused[0] as PromiseRejectedResult;
+        const reason = errorMessage(
+          first.reason,
+          ar ? "تعذّر تمديد الإقامة" : "Could not extend the stay",
+        );
+        toast.error(
+          ar
+            ? `تعذّر تمديد إقامة ${refused.length} مقيم: ${reason}`
+            : `${refused.length} stays were not extended: ${reason}`,
+        );
+      }
       setBulkExtendOpen(false);
       setSelectedRows(new Set());
       setBulkExtendDate("");
