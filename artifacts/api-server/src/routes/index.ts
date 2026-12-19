@@ -17,6 +17,7 @@ import profilesRouter from "./profiles";
 import profilesDataRouter from "./profiles-data.js";
 import assignmentsRouter from "./assignments";
 import reservationsRouter from "./reservations";
+import reservationsDataRouter from "./reservations-data.js";
 import hostingsRouter from "./hostings";
 import hostingsDataRouter from "./hostings-data.js";
 import maintenanceRouter from "./maintenance";
@@ -208,6 +209,8 @@ router.use(roomsRouter);
 router.use(profilesDataRouter);
 router.use(profilesRouter);
 router.use(assignmentsRouter);
+// before the reservations router: its /reservations/:id would swallow these paths
+router.use(reservationsDataRouter);
 router.use(reservationsRouter);
 // before the hostings router: its /hostings/:id would swallow these paths
 router.use(hostingsDataRouter);
