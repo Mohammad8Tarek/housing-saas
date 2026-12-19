@@ -19,6 +19,9 @@ const AR_LABELS: Record<string, { one: string; many: string }> = {
   contract: { one: "عقد", many: "عقود" },
   "leave request": { one: "طلب إجازة", many: "طلبات إجازة" },
   "family visit": { one: "زيارة عائلية", many: "زيارات عائلية" },
+  session: { one: "جلسة", many: "جلسات" },
+  enrolment: { one: "تسجيل", many: "تسجيلات" },
+  registration: { one: "تسجيل", many: "تسجيلات" },
 };
 
 export function historyPartsAr(history: HistoryEntry[]): string {
