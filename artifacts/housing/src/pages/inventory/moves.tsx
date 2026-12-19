@@ -9,6 +9,7 @@
  */
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link } from "wouter";
 import { ArrowLeftRight, Download, Plus, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -25,6 +26,7 @@ import { EmptyState, TableShell } from "@/components/ui/data-table";
 import { PageHeader } from "@/components/ui/page-header";
 import { StatusChip } from "@/components/ui/status-chip";
 import { useLanguage } from "@/context/LanguageContext";
+import { useProperty } from "@/context/PropertyContext";
 import { usePermission } from "@/hooks/use-permission";
 import { formatDate } from "@/lib/date-utils";
 import {
@@ -43,6 +45,7 @@ const MANUAL_KINDS = ["issue", "return", "adjustment", "receipt"] as const;
 export default function StockLedgerPage() {
   const { language } = useLanguage();
   const ar = language === "ar";
+  const { propertySlug } = useProperty() as { propertySlug?: string };
   const propertyId = useActivePropertyId();
   const { can } = usePermission();
   const queryClient = useQueryClient();
@@ -321,13 +324,27 @@ export default function StockLedgerPage() {
                   <td className="px-4 py-2 text-xs text-muted-foreground">
                     {formatDate(row.movedAt)}
                   </td>
+                  {/* The item and the store the movement was posted against,
+                      one click away, filtered to that item. */}
                   <td className="px-4 py-2">
-                    <div className="font-medium">{row.itemName}</div>
+                    <Link
+                      href={`/${propertySlug || "all"}/inventory/items?search=${encodeURIComponent(row.itemCode ?? "")}`}
+                      className="font-medium text-primary hover:underline"
+                    >
+                      {row.itemName}
+                    </Link>
                     <div className="text-xs text-muted-foreground">
                       {row.itemCode}
                     </div>
                   </td>
-                  <td className="px-4 py-2 text-xs">{row.locationName}</td>
+                  <td className="px-4 py-2 text-xs">
+                    <Link
+                      href={`/${propertySlug || "all"}/inventory/locations`}
+                      className="text-primary hover:underline"
+                    >
+                      {row.locationName}
+                    </Link>
+                  </td>
                   <td className="px-4 py-2 text-xs">
                     {ar
                       ? (MOVE_KIND_LABELS[row.kind]?.ar ?? row.kind)
