@@ -37,6 +37,7 @@ import {
   ProfileIdImageBody,
 } from "../../validation/schemas.js";
 import { logger } from "../../lib/logger.js";
+import { historyPartsAr, historyPartsEn } from "../../lib/history-labels.js";
 
 const router: Router = Router();
 
@@ -516,12 +517,9 @@ router.delete(
     }
 
     if ((result as any).hasHistory) {
-      const parts = (result as any).history.map(
-        (h: any) => `${h.n} ${h.kind}${h.n === 1 ? "" : "s"}`,
-      );
       res.status(409).json({
-        error: `لا يمكن حذف الملف الشخصي لأن له سجلاً: ${parts.join(", ")}. أرشفة الملف بدلاً من حذفه.`,
-        errorEn: `this resident has ${parts.join(", ")} on record; archive the profile instead of deleting it`,
+        error: `لا يمكن حذف الملف الشخصي لأن له سجلاً: ${historyPartsAr((result as any).history)}. أرشفة الملف بدلاً من حذفه.`,
+        errorEn: `this resident has ${historyPartsEn((result as any).history)} on record; archive the profile instead of deleting it`,
         code: "PROFILE_HAS_HISTORY",
         history: (result as any).history,
       });
