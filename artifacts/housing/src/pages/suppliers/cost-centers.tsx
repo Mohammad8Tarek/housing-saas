@@ -153,15 +153,12 @@ export default function CostCentersPage() {
         },
         propertyId,
       ),
-    onSuccess: async () => {
+    onSuccess: () => {
       setEditFor(null);
-      queryClient.removeQueries({
-        queryKey: ["/api/suppliers/cost-centers", propertyId],
-      });
-      await queryClient.refetchQueries({
-        queryKey: ["/api/suppliers/cost-centers", propertyId],
-      });
       toast.success(ar ? "تم تحديث مركز التكلفة" : "Cost centre updated");
+      queryClient.invalidateQueries({
+        queryKey: ["/api/suppliers/cost-centers", propertyId],
+      });
     },
     onError: (err: any) =>
       toast.error(err?.message || (ar ? "تعذر الحفظ" : "Failed to save")),
@@ -176,18 +173,24 @@ export default function CostCentersPage() {
         propertyId,
       ),
     // Invalidation alone was not enough: the toast said the centre was gone
-    // while the row stayed on screen until a reload. Drop the cached page and
-    // fetch it again, and do it before the success toast, so "deleted" and the
-    // table can never disagree.
-    onSuccess: async () => {
+    // while the row stayed on screen until a reload. Waiting on a refetch was
+    // not enough either. The row is now removed from the cached list in the
+    // same tick the server confirms, so the table cannot keep showing a centre
+    // the server has already deleted; the invalidate afterwards reconciles.
+    onSuccess: () => {
+      const deletedId = deleteFor?.id;
+      queryClient.setQueryData(
+        ["/api/suppliers/cost-centers", propertyId],
+        (old: { success?: boolean; data?: { id: number }[] } | undefined) =>
+          old && Array.isArray(old.data)
+            ? { ...old, data: old.data.filter((row) => row.id !== deletedId) }
+            : old,
+      );
       setDeleteFor(null);
-      queryClient.removeQueries({
-        queryKey: ["/api/suppliers/cost-centers", propertyId],
-      });
-      await queryClient.refetchQueries({
-        queryKey: ["/api/suppliers/cost-centers", propertyId],
-      });
       toast.success(ar ? "تم حذف مركز التكلفة" : "Cost centre deleted");
+      queryClient.invalidateQueries({
+        queryKey: ["/api/suppliers/cost-centers", propertyId],
+      });
     },
     // A refused delete names what is holding the centre; show that, not a
     // generic failure, so the person knows to deactivate it instead.
