@@ -1960,3 +1960,5 @@ export const ActivitiesImportBody = erpCsvImportBody;
 export const PurchaseRequestsImportBody = erpCsvImportBody;
 
 export const MaintenanceImportBody = erpCsvImportBody;
+
+export const ProfilesImportBody = erpCsvImportBody;
