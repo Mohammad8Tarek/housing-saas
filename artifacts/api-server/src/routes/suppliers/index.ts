@@ -307,6 +307,75 @@ router.delete(
   },
 );
 
+/**
+ * What holds this cost centre, and whether the database itself refuses to
+ * delete it.
+ *
+ * The delete guard counts five tables; this reports the same counts so a
+ * person can see why a delete is refused, and it reads pg_constraint so the
+ * ON DELETE RESTRICT rule can be checked as a fact rather than assumed. A
+ * migration that failed quietly would show up here.
+ */
+router.get(
+  "/cost-centers/:id/references",
+  requirePermission("suppliers", "view"),
+  validate({ params: IdParams }),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+      const id = Number(req.params.id);
+
+      const result = await withTenant(propertyId, async (tenantDb) => {
+        const counted = async (
+          table:
+            | typeof suppliersTable
+            | typeof purchaseRequestsTable
+            | typeof purchaseOrdersTable
+            | typeof storeItemsTable
+            | typeof stockMovesTable,
+          label: string,
+        ) => {
+          const [row] = await tenantDb
+            .select({ n: sql<number>`count(*)::int` })
+            .from(table as any)
+            .where(eq((table as any).costCenterId, id));
+          return { label, count: Number(row?.n ?? 0) };
+        };
+
+        const references = await Promise.all([
+          counted(suppliersTable, "supplier"),
+          counted(purchaseRequestsTable, "request"),
+          counted(purchaseOrdersTable, "order"),
+          counted(storeItemsTable, "item"),
+          counted(stockMovesTable, "stock movement"),
+        ]);
+
+        // confdeltype: a = no action, r = restrict, c = cascade, n = set null,
+        // d = set default. 'r' is what the tenant migration installs.
+        const constraints = await tenantDb.execute(sql`
+          SELECT cl.relname AS table_name, c.conname AS constraint_name,
+                 c.confdeltype AS delete_rule
+            FROM pg_constraint c
+            JOIN pg_class cl ON cl.oid = c.conrelid
+            JOIN pg_namespace n ON n.oid = cl.relnamespace
+           WHERE c.contype = 'f'
+             AND n.nspname = current_schema()
+             AND cl.relname IN ('suppliers', 'purchase_requests',
+                                'purchase_orders', 'store_items', 'stock_moves')
+             AND c.conname LIKE '%cost_center%'
+           ORDER BY cl.relname`);
+
+        return { references, constraints: (constraints as any).rows ?? [] };
+      });
+
+      res.json({ success: true, data: result });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
 // ─── Suppliers ────────────────────────────────────────────────────────────
 
 router.get(
