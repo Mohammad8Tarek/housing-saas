@@ -25,7 +25,7 @@ export const hostingsTable = pgTable(
     actualCheckIn: text("actual_check_in"),
     actualCheckOut: text("actual_check_out"),
     roomId: integer("room_id").references(() => roomsTable.id, {
-      onDelete: "set null",
+      onDelete: "restrict",
     }),
     roomType: text("room_type"),
     status: text("status").notNull().default("PENDING"),
