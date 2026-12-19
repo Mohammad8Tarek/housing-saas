@@ -158,7 +158,7 @@ router.get(
         rows.map((r) => ({
           employeeCode: r.employeeCode ?? "",
           hostingType: TYPE_TO_AR[r.hostingType] ?? r.hostingType,
-          guestsCount: r.guestsCount,
+          guestsCount: String(r.guestsCount ?? ""),
           expectedFrom: r.expectedFrom,
           expectedTo: r.expectedTo,
           roomNumber: r.roomNumber ?? "",
