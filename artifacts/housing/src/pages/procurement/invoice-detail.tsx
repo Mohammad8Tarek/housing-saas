@@ -160,6 +160,15 @@ export default function SupplierInvoiceDetailPage() {
               <RefreshCw className="h-4 w-4 me-2" />
               {ar ? "تحديث" : "Refresh"}
             </Button>
+            {invoice.orderId && (
+              <Link href={`/procurement/orders/${invoice.orderId}`}>
+                <Button variant="outline" size="sm">
+                  {ar
+                    ? `أمر الشراء ${invoice.orderNumber ?? ""}`.trim()
+                    : `Order ${invoice.orderNumber ?? ""}`.trim()}
+                </Button>
+              </Link>
+            )}
           </>
         }
       />

@@ -52,6 +52,9 @@ const HrPayrollRunPage = lazy(() => import("@/pages/hr/payroll-run"));
 const CostCentersPage = lazy(() => import("@/pages/suppliers/cost-centers"));
 const PurchaseRequestsPage = lazy(() => import("@/pages/procurement/requests"));
 const PurchaseOrdersPage = lazy(() => import("@/pages/procurement/orders"));
+const PurchaseOrderDetailPage = lazy(
+  () => import("@/pages/procurement/order-detail"),
+);
 const SupplierInvoicesPage = lazy(() => import("@/pages/procurement/invoices"));
 const SupplierInvoiceDetailPage = lazy(
   () => import("@/pages/procurement/invoice-detail"),
@@ -492,6 +495,11 @@ const APP_ROUTES: AppRouteDef[] = [
     path: "/procurement/requests",
     module: "procurement",
     component: PurchaseRequestsPage,
+  },
+  {
+    path: "/procurement/orders/:id",
+    module: "procurement",
+    component: PurchaseOrderDetailPage,
   },
   {
     path: "/procurement/orders",
