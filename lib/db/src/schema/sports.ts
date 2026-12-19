@@ -74,7 +74,7 @@ export const sportSessionsTable = pgTable(
     id: serial("id").primaryKey(),
     activityId: integer("activity_id")
       .notNull()
-      .references(() => sportActivitiesTable.id, { onDelete: "cascade" }),
+      .references(() => sportActivitiesTable.id, { onDelete: "restrict" }),
     // 0 = Sunday … 6 = Saturday, the way the rest of the app reads a week
     dayOfWeek: integer("day_of_week").notNull(),
     startTime: text("start_time").notNull(),
@@ -99,7 +99,7 @@ export const sportEnrollmentsTable = pgTable(
     id: serial("id").primaryKey(),
     activityId: integer("activity_id")
       .notNull()
-      .references(() => sportActivitiesTable.id, { onDelete: "cascade" }),
+      .references(() => sportActivitiesTable.id, { onDelete: "restrict" }),
     // a member enrolment has member_id; a walk-in has the guest fields instead
     memberId: integer("member_id").references(() => membersTable.id, {
       onDelete: "set null",
