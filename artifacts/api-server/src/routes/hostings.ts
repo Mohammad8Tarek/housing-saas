@@ -749,6 +749,25 @@ router.delete(
       return;
     }
 
+    // A stay carries the names and ID numbers of the people who stayed in it.
+    // Deleting the stay used to take them with it through ON DELETE CASCADE.
+    const companionCount = await withTenant(propertyId, async (tenantDb) => {
+      const [row] = await tenantDb
+        .select({ total: count() })
+        .from(hostingCompanionsTable)
+        .where(eq(hostingCompanionsTable.hostingId, params.data.id));
+      return Number(row?.total ?? 0);
+    });
+
+    if (companionCount > 0) {
+      res.status(409).json({
+        error: `this guest stay has ${companionCount} companion${companionCount === 1 ? "" : "s"} on record; cancel the stay instead of deleting it`,
+        errorAr: `هذه الاستضافة عليها ${companionCount} ${companionCount === 1 ? "مرافق مسجل" : "مرافقين مسجلين"}؛ ألغِ الاستضافة بدل حذفها`,
+        used: [`${companionCount} companion${companionCount === 1 ? "" : "s"}`],
+      });
+      return;
+    }
+
     const existingH = await withTenant(propertyId, async (tenantDb) => {
       const [h] = await tenantDb
         .select()

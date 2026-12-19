@@ -2676,4 +2676,11 @@ We wish you a safe trip and a pleasant stay! ✨';`,
       ALTER TABLE IF EXISTS profile_vacations DROP CONSTRAINT IF EXISTS profile_vacations_profile_fk;
       ALTER TABLE IF EXISTS profile_vacations ADD CONSTRAINT profile_vacations_profile_fk FOREIGN KEY (profile_id) REFERENCES profiles(id) ON DELETE RESTRICT;`,
   },
+  {
+    name: "tenant.hosting_companions.history_restrict",
+    q: `
+      ALTER TABLE IF EXISTS hosting_companions DROP CONSTRAINT IF EXISTS hosting_companions_hosting_id_fkey;
+      ALTER TABLE IF EXISTS hosting_companions DROP CONSTRAINT IF EXISTS hosting_companions_hosting_fk;
+      ALTER TABLE IF EXISTS hosting_companions ADD CONSTRAINT hosting_companions_hosting_fk FOREIGN KEY (hosting_id) REFERENCES hostings(id) ON DELETE RESTRICT;`,
+  },
 ];
