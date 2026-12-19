@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { TabsContent } from "@/components/ui/tabs";
 import { Upload, X } from "lucide-react";
 import type { PropertiesState } from "./usePropertiesState";
+import { PermissionGate } from "@/components/ui/permission-gate";
 
 export function renderHousingConfigTab(s: PropertiesState) {
   const {
@@ -202,19 +203,21 @@ export function renderHousingConfigTab(s: PropertiesState) {
                 : "Use the universal import wizard to upload an Excel file and configure rooms for this property."}
             </p>
           </div>
-          <Button
-            type="button"
-            onClick={() => {
-              setSelectedPropForImport({ id: editingId, name: form.name });
-              setImportWizardOpen(true);
-            }}
-            className="gap-2 text-xs font-bold bg-gradient-to-r from-primary to-indigo-600 text-white shadow-sm"
-          >
-            <FileSpreadsheet className="w-4 h-4" />
-            {ar
-              ? "فتح معالج استيراد الغرف لهذا العقار"
-              : "Open Room Importer for this Property"}
-          </Button>
+          <PermissionGate module="housing" action="create">
+            <Button
+              type="button"
+              onClick={() => {
+                setSelectedPropForImport({ id: editingId, name: form.name });
+                setImportWizardOpen(true);
+              }}
+              className="gap-2 text-xs font-bold bg-gradient-to-r from-primary to-indigo-600 text-white shadow-sm"
+            >
+              <FileSpreadsheet className="w-4 h-4" />
+              {ar
+                ? "فتح معالج استيراد الغرف لهذا العقار"
+                : "Open Room Importer for this Property"}
+            </Button>
+          </PermissionGate>
         </div>
       )}
     </TabsContent>
