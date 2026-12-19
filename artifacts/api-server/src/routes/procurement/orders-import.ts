@@ -195,13 +195,18 @@ router.post(
             name: suppliersTable.name,
             nameAr: suppliersTable.nameAr,
             code: suppliersTable.code,
+            status: suppliersTable.status,
           })
           .from(suppliersTable);
-        const supplierByName = new Map<string, number>();
+        const supplierByName = new Map<
+          string,
+          { id: number; active: boolean }
+        >();
         for (const s of suppliers) {
-          if (s.name) supplierByName.set(String(s.name).trim(), s.id);
-          if (s.nameAr) supplierByName.set(String(s.nameAr).trim(), s.id);
-          if (s.code) supplierByName.set(String(s.code).trim(), s.id);
+          const entry = { id: s.id, active: s.status === "active" };
+          if (s.name) supplierByName.set(String(s.name).trim(), entry);
+          if (s.nameAr) supplierByName.set(String(s.nameAr).trim(), entry);
+          if (s.code) supplierByName.set(String(s.code).trim(), entry);
         }
         const requests = await tenantDb
           .select({
@@ -252,7 +257,19 @@ router.post(
             notes: (values["ملاحظات"] ?? "").trim(),
           };
 
-          const supplierId = supplierByName.get(row.supplier);
+          const supplierEntry = supplierByName.get(row.supplier);
+          const supplierId = supplierEntry?.id;
+          if (supplierEntry && !supplierEntry.active) {
+            issues.push(
+              issue(
+                line,
+                "المورد",
+                "This supplier is retired; choose an active one or reactivate it.",
+                "هذا المورد متوقف؛ اختر مورداً نشطاً أو أعد تفعيله.",
+              ),
+            );
+            continue;
+          }
           if (!row.supplier || supplierId === undefined) {
             issues.push(
               issue(
