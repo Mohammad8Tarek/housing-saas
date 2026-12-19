@@ -18,7 +18,7 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 
 import { Plus, Trash2, Globe, Mail, Phone, RefreshCw } from "lucide-react";
-import { ensureOk } from "@/lib/api-response";
+import { ensureOk, errorMessage } from "@/lib/api-response";
 
 export function PortalContactsSection() {
   const { activePropertyId } = useProperty();
@@ -96,6 +96,13 @@ export function PortalContactsSection() {
       );
       await ensureOk(r, ar ? "تعذّر الحذف" : "Could not delete");
     },
+    onError: (e: any) =>
+      toast.error(
+        errorMessage(
+          e,
+          ar ? "تعذّر حذف جهة الاتصال" : "Could not delete the contact",
+        ),
+      ),
     onSuccess: () => {
       toast.success(ar ? "تم الحذف" : "Contact deleted");
       queryClient.invalidateQueries({
