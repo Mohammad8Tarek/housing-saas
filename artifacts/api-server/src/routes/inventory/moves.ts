@@ -197,7 +197,7 @@ const MOVE_KIND_TO_AR: Record<string, string> = {
 };
 
 type MoveExportRow = {
-  moveNumber: string;
+  moveNumber: string | null;
   itemCode: string;
   itemName: string;
   unit: string;
