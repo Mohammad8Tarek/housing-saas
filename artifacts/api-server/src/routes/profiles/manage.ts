@@ -10,7 +10,7 @@ import {
   propertiesTable,
   lookupValuesTable,
 } from "@workspace/db";
-import { eq, and, or, SQL } from "drizzle-orm";
+import { eq, and, or, sql, SQL } from "drizzle-orm";
 import {
   UpdateProfileBody,
   UpdateProfileParams,
@@ -482,6 +482,26 @@ router.delete(
         };
       }
 
+      // Everything that would go with them. Assignments, hostings, documents
+      // and vacations were all ON DELETE CASCADE, so deleting a former
+      // resident erased the record of where they lived and what they filed.
+      const historyRows = await tenantDb.execute(sql`
+        SELECT 'assignment' AS kind, count(*)::int AS n
+          FROM assignments WHERE profile_id = ${params.data.id}
+        UNION ALL
+        SELECT 'hosting', count(*)::int FROM hostings WHERE profile_id = ${params.data.id}
+        UNION ALL
+        SELECT 'document', count(*)::int FROM profile_documents WHERE profile_id = ${params.data.id}
+        UNION ALL
+        SELECT 'vacation', count(*)::int FROM profile_vacations WHERE profile_id = ${params.data.id}
+      `);
+      const history = ((historyRows as any).rows ?? [])
+        .map((r: any) => ({ kind: String(r.kind), n: Number(r.n ?? 0) }))
+        .filter((r: any) => r.n > 0);
+      if (history.length > 0) {
+        return { hasHistory: true as const, history, emp };
+      }
+
       // Safe to delete
       await tenantDb
         .delete(profilesTable)
@@ -492,6 +512,19 @@ router.delete(
 
     if (result.notFound) {
       res.status(404).json({ error: "Profile not found" });
+      return;
+    }
+
+    if ((result as any).hasHistory) {
+      const parts = (result as any).history.map(
+        (h: any) => `${h.n} ${h.kind}${h.n === 1 ? "" : "s"}`,
+      );
+      res.status(409).json({
+        error: `لا يمكن حذف الملف الشخصي لأن له سجلاً: ${parts.join(", ")}. أرشفة الملف بدلاً من حذفه.`,
+        errorEn: `this resident has ${parts.join(", ")} on record; archive the profile instead of deleting it`,
+        code: "PROFILE_HAS_HISTORY",
+        history: (result as any).history,
+      });
       return;
     }
 

@@ -18,7 +18,7 @@ export const assignmentsTable = pgTable(
     id: serial("id").primaryKey(),
     profileId: integer("profile_id")
       .notNull()
-      .references(() => profilesTable.id, { onDelete: "cascade" }),
+      .references(() => profilesTable.id, { onDelete: "restrict" }),
     roomId: integer("room_id")
       .notNull()
       .references(() => roomsTable.id, { onDelete: "restrict" }),

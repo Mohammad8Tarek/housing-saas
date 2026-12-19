@@ -2655,4 +2655,25 @@ We wish you a safe trip and a pleasant stay! ✨';`,
       ALTER TABLE IF EXISTS room_inventory DROP CONSTRAINT IF EXISTS room_inventory_room_fk;
       ALTER TABLE IF EXISTS room_inventory ADD CONSTRAINT room_inventory_room_fk FOREIGN KEY (room_id) REFERENCES rooms(id) ON DELETE RESTRICT;`,
   },
+
+  // === Residents: a profile that has a history is archived, never deleted ===
+  // Four profile references were ON DELETE CASCADE - assignments, hostings,
+  // documents and vacations - so deleting a former resident erased where they
+  // lived and what they filed. RESTRICT makes the database refuse.
+  {
+    name: "tenant.profiles.history_restrict",
+    q: `
+      ALTER TABLE IF EXISTS assignments DROP CONSTRAINT IF EXISTS assignments_profile_id_fkey;
+      ALTER TABLE IF EXISTS assignments DROP CONSTRAINT IF EXISTS assignments_profile_fk;
+      ALTER TABLE IF EXISTS assignments ADD CONSTRAINT assignments_profile_fk FOREIGN KEY (profile_id) REFERENCES profiles(id) ON DELETE RESTRICT;
+      ALTER TABLE IF EXISTS hostings DROP CONSTRAINT IF EXISTS hostings_profile_id_fkey;
+      ALTER TABLE IF EXISTS hostings DROP CONSTRAINT IF EXISTS hostings_profile_fk;
+      ALTER TABLE IF EXISTS hostings ADD CONSTRAINT hostings_profile_fk FOREIGN KEY (profile_id) REFERENCES profiles(id) ON DELETE RESTRICT;
+      ALTER TABLE IF EXISTS profile_documents DROP CONSTRAINT IF EXISTS profile_documents_profile_id_fkey;
+      ALTER TABLE IF EXISTS profile_documents DROP CONSTRAINT IF EXISTS profile_documents_profile_fk;
+      ALTER TABLE IF EXISTS profile_documents ADD CONSTRAINT profile_documents_profile_fk FOREIGN KEY (profile_id) REFERENCES profiles(id) ON DELETE RESTRICT;
+      ALTER TABLE IF EXISTS profile_vacations DROP CONSTRAINT IF EXISTS profile_vacations_profile_id_fkey;
+      ALTER TABLE IF EXISTS profile_vacations DROP CONSTRAINT IF EXISTS profile_vacations_profile_fk;
+      ALTER TABLE IF EXISTS profile_vacations ADD CONSTRAINT profile_vacations_profile_fk FOREIGN KEY (profile_id) REFERENCES profiles(id) ON DELETE RESTRICT;`,
+  },
 ];

@@ -17,7 +17,7 @@ export const hostingsTable = pgTable(
     id: serial("id").primaryKey(),
     profileId: integer("profile_id")
       .notNull()
-      .references(() => profilesTable.id, { onDelete: "cascade" }),
+      .references(() => profilesTable.id, { onDelete: "restrict" }),
     hostingType: text("hosting_type").notNull().default("SAME_ROOM"),
     guestsCount: integer("guests_count").notNull().default(1),
     expectedFrom: text("expected_from").notNull(),

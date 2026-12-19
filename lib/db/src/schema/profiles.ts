@@ -72,7 +72,7 @@ export const profileDocumentsTable = pgTable(
     id: serial("id").primaryKey(),
     profileId: integer("profile_id")
       .notNull()
-      .references(() => profilesTable.id, { onDelete: "cascade" }),
+      .references(() => profilesTable.id, { onDelete: "restrict" }),
     fileName: text("file_name").notNull(),
     fileType: text("file_type").notNull(),
     fileData: text("file_data").notNull(),
@@ -89,7 +89,7 @@ export const profileVacationsTable = pgTable(
     id: serial("id").primaryKey(),
     profileId: integer("profile_id")
       .notNull()
-      .references(() => profilesTable.id, { onDelete: "cascade" }),
+      .references(() => profilesTable.id, { onDelete: "restrict" }),
     startDate: text("start_date").notNull(),
     endDate: text("end_date").notNull(),
     actualReturnDate: text("actual_return_date"),
