@@ -282,8 +282,16 @@ export default function StoreLocationsPage() {
                 <td className="px-4 py-2 font-mono text-xs text-muted-foreground">
                   {row.code}
                 </td>
-                <td className="px-4 py-2 font-medium text-foreground">
-                  {ar && row.nameAr ? row.nameAr : row.name}
+                {/* Both names, so a rename in the other language shows up. */}
+                <td className="px-4 py-2 text-foreground">
+                  <div className="font-medium">
+                    {ar ? row.nameAr || row.name : row.name || row.nameAr}
+                  </div>
+                  {(ar ? row.name : row.nameAr) && (
+                    <div className="text-[11px] text-muted-foreground">
+                      {ar ? row.name : row.nameAr}
+                    </div>
+                  )}
                 </td>
                 <td className="px-4 py-2 text-muted-foreground">
                   {kindLabel(row.kind, ar)}
