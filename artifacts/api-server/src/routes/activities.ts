@@ -148,6 +148,7 @@ router.post(
               type: "activity",
               priority: "high",
               targetAll: true,
+              relatedActivityId: (inserted as any)?.[0]?.id ?? null,
             });
 
             return inserted;
@@ -380,6 +381,12 @@ router.delete(
         await tenantDb
           .delete(activitiesTable)
           .where(eq(activitiesTable.id, activityId));
+        // The announcement must not outlive the activity it points at: a
+        // resident cannot act on something that no longer exists.
+        await tenantDb
+          .update(portalNotificationsTable)
+          .set({ expiresAt: new Date() })
+          .where(eq(portalNotificationsTable.relatedActivityId, activityId));
         return { missing: false as const, history: [] };
       });
 
