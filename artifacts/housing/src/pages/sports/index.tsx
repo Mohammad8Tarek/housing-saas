@@ -23,6 +23,7 @@ import {
   Search,
   Upload,
   Users,
+  Pencil,
 } from "lucide-react";
 import { toast } from "sonner";
 import { getApiBaseUrl } from "@/lib/api-origin";
@@ -85,6 +86,8 @@ export default function SportsPage() {
   const debouncedSearch = useDebounce(search.trim(), 300);
   const { page, setPage, pageSize, setPageSize } = usePager([debouncedSearch]);
   const [open, setOpen] = useState(false);
+  // null = new activity, an id = correcting that activity.
+  const [editingId, setEditingId] = useState<number | null>(null);
   const [form, setForm] = useState({ ...emptyForm });
 
   const [importOpen, setImportOpen] = useState(false);
@@ -187,8 +190,10 @@ export default function SportsPage() {
   const create = useMutation({
     mutationFn: () =>
       apiSend(
-        "/api/sports/activities",
-        "POST",
+        editingId
+          ? `/api/sports/activities/${editingId}`
+          : "/api/sports/activities",
+        editingId ? "PATCH" : "POST",
         {
           ...form,
           capacity: Number(form.capacity || 0),
@@ -197,8 +202,17 @@ export default function SportsPage() {
         propertyId,
       ),
     onSuccess: () => {
-      toast.success(ar ? "تم إنشاء النشاط" : "Activity created");
+      toast.success(
+        editingId
+          ? ar
+            ? "تم تحديث النشاط"
+            : "Activity updated"
+          : ar
+            ? "تم إنشاء النشاط"
+            : "Activity created",
+      );
       setOpen(false);
+      setEditingId(null);
       setForm({ ...emptyForm });
       queryClient.invalidateQueries({ queryKey: ["/api/sports"] });
     },
@@ -366,6 +380,11 @@ export default function SportsPage() {
               <th className="p-3 text-start w-24">
                 {ar ? "الحالة" : "Status"}
               </th>
+              {can("sports", "edit") && (
+                <th className="p-3 text-start w-20">
+                  {ar ? "إجراءات" : "Actions"}
+                </th>
+              )}
             </tr>
           </thead>
           <tbody>
@@ -382,12 +401,19 @@ export default function SportsPage() {
                     {a.code}
                   </Link>
                 </td>
-                <td className="p-3 font-medium">
-                  {ar ? a.nameAr : a.nameEn}
-                  {a.capacity > 0 && (
-                    <span className="ms-2 text-xs text-muted-foreground">
-                      / {a.capacity}
-                    </span>
+                <td className="p-3">
+                  <div className="font-medium">
+                    {ar ? a.nameAr || a.nameEn : a.nameEn || a.nameAr}
+                    {a.capacity > 0 && (
+                      <span className="ms-2 text-xs text-muted-foreground">
+                        / {a.capacity}
+                      </span>
+                    )}
+                  </div>
+                  {(ar ? a.nameEn : a.nameAr) && (
+                    <div className="text-[11px] text-muted-foreground">
+                      {ar ? a.nameEn : a.nameAr}
+                    </div>
                   )}
                 </td>
                 <td className="p-3">
@@ -412,16 +438,61 @@ export default function SportsPage() {
                     }
                   />
                 </td>
+                {can("sports", "edit") && (
+                  <td className="p-3">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      aria-label={ar ? "تعديل" : "Edit"}
+                      onClick={() => {
+                        setEditingId(a.id);
+                        setForm({
+                          code: a.code ?? "",
+                          nameAr: a.nameAr ?? "",
+                          nameEn: a.nameEn ?? "",
+                          descriptionAr: a.descriptionAr ?? "",
+                          descriptionEn: a.descriptionEn ?? "",
+                          category: a.category ?? "fitness",
+                          coachName: a.coachName ?? "",
+                          venue: a.venue ?? "",
+                          capacity: String(a.capacity ?? 0),
+                          durationMinutes: String(a.durationMinutes ?? 60),
+                          memberPrice: String(a.memberPrice ?? "0"),
+                          nonMemberPrice: String(a.nonMemberPrice ?? "0"),
+                          includedInTiers: Boolean(a.includedInTiers),
+                          status: a.status ?? "running",
+                        });
+                        setOpen(true);
+                      }}
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </Button>
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>
         </table>
       </TableShell>
 
-      <Dialog open={open} onOpenChange={setOpen}>
+      <Dialog
+        open={open}
+        onOpenChange={(v) => {
+          setOpen(v);
+          if (!v) setEditingId(null);
+        }}
+      >
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>{ar ? "نشاط جديد" : "New activity"}</DialogTitle>
+            <DialogTitle>
+              {editingId
+                ? ar
+                  ? "تعديل النشاط"
+                  : "Edit activity"
+                : ar
+                  ? "نشاط جديد"
+                  : "New activity"}
+            </DialogTitle>
             <DialogDescription>
               {ar
                 ? "المواعيد الأسبوعية والمسجلون من صفحة النشاط بعد الحفظ."
