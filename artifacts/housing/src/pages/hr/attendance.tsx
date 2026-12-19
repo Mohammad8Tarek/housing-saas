@@ -7,6 +7,7 @@
  */
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link } from "wouter";
 import { CalendarCheck, Download, Save, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -22,6 +23,7 @@ import {
 import { EmptyState, TableShell } from "@/components/ui/data-table";
 import { PageHeader } from "@/components/ui/page-header";
 import { useLanguage } from "@/context/LanguageContext";
+import { useProperty } from "@/context/PropertyContext";
 import { usePermission } from "@/hooks/use-permission";
 import { getApiBaseUrl } from "@/lib/api-origin";
 import {
@@ -55,6 +57,7 @@ type Draft = Record<
 export default function HrAttendancePage() {
   const { language } = useLanguage();
   const ar = language === "ar";
+  const { propertySlug } = useProperty() as { propertySlug?: string };
   const propertyId = useActivePropertyId();
   const queryClient = useQueryClient();
   const { can } = usePermission();
@@ -272,9 +275,41 @@ export default function HrAttendancePage() {
                 key={row.employeeId}
                 className="border-t border-border hover:bg-muted/40"
               >
-                <td className="p-3 font-mono text-[12px]">{row.code}</td>
-                <td className="p-3 font-medium">{row.fullNameAr}</td>
-                <td className="p-3 text-sm">{row.departmentNameAr ?? "—"}</td>
+                <td className="p-3 font-mono text-[12px]">
+                  <Link
+                    href={`/${propertySlug || "all"}/hr/employees/${row.employeeId}`}
+                    className="text-primary hover:underline"
+                  >
+                    {row.code}
+                  </Link>
+                </td>
+                {/* The employee this attendance line belongs to, one click
+                    away; the department links to the departments screen. */}
+                <td className="p-3 font-medium">
+                  <Link
+                    href={`/${propertySlug || "all"}/hr/employees/${row.employeeId}`}
+                    className="hover:underline"
+                  >
+                    {row.fullNameAr}
+                  </Link>
+                  {row.jobTitleAr && (
+                    <div className="text-[11px] text-muted-foreground">
+                      {row.jobTitleAr}
+                    </div>
+                  )}
+                </td>
+                <td className="p-3 text-sm">
+                  {row.departmentNameAr ? (
+                    <Link
+                      href={`/${propertySlug || "all"}/hr/departments`}
+                      className="text-primary hover:underline"
+                    >
+                      {row.departmentNameAr}
+                    </Link>
+                  ) : (
+                    "—"
+                  )}
+                </td>
                 <td className="p-3">
                   <select
                     value={draft[row.employeeId]?.status ?? "present"}
