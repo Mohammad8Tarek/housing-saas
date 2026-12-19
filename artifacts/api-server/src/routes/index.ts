@@ -14,6 +14,7 @@ import buildingsRouter from "./buildings";
 import floorsRouter from "./floors";
 import roomsRouter from "./rooms";
 import profilesRouter from "./profiles";
+import profilesDataRouter from "./profiles-data.js";
 import assignmentsRouter from "./assignments";
 import reservationsRouter from "./reservations";
 import hostingsRouter from "./hostings";
@@ -202,6 +203,8 @@ router.use(settingsRouter);
 router.use(buildingsRouter);
 router.use(floorsRouter);
 router.use(roomsRouter);
+// before the profiles router: its /profiles/:id would swallow these paths
+router.use(profilesDataRouter);
 router.use(profilesRouter);
 router.use(assignmentsRouter);
 router.use(reservationsRouter);
