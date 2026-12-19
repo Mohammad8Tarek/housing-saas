@@ -18,6 +18,7 @@ import assignmentsRouter from "./assignments";
 import reservationsRouter from "./reservations";
 import hostingsRouter from "./hostings";
 import maintenanceRouter from "./maintenance";
+import maintenanceDataRouter from "./maintenance-data.js";
 import usersRouter from "./users";
 import roleTemplatesRouter from "./role-templates";
 import accessReviewRouter from "./access-review";
@@ -205,6 +206,8 @@ router.use(profilesRouter);
 router.use(assignmentsRouter);
 router.use(reservationsRouter);
 router.use(hostingsRouter);
+// before the maintenance router: its /maintenance/:id would swallow these paths
+router.use(maintenanceDataRouter);
 router.use(maintenanceRouter);
 router.use(accessReviewRouter);
 router.use(globalSearchRouter);
