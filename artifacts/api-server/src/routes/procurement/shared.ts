@@ -59,3 +59,20 @@ export function actorOf(req: any): Actor {
 export function isSystemAdmin(req: any): boolean {
   return Boolean(req?.authUser?.isSystemAdmin);
 }
+
+/**
+ * A supplier that has been retired stays on record - orders, invoices and
+ * payments point at it - but nothing new may be raised against it. The refusal
+ * names the supplier, in both languages, so the person knows which one to
+ * reactivate or which to pick instead.
+ */
+export function inactiveSupplierRefusal(supplier: {
+  name: string;
+  nameAr?: string | null;
+}): { message: string; messageAr: string } {
+  const name = supplier.nameAr || supplier.name;
+  return {
+    message: `Supplier ${supplier.name} is retired; choose an active supplier or reactivate it`,
+    messageAr: `المورد ${name} متوقف؛ اختر مورداً نشطاً أو أعد تفعيله`,
+  };
+}
