@@ -31,7 +31,7 @@ import {
 } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { UtensilsCrossed, Bus, Plus, Trash2, Edit } from "lucide-react";
-import { ensureOk } from "@/lib/api-response";
+import { ensureOk, errorMessage } from "@/lib/api-response";
 
 export default function PortalFoodTransport() {
   const { activePropertyId } = useProperty();
@@ -161,6 +161,10 @@ function FoodMenuSection({
       );
       await ensureOk(r, ar ? "تعذّر الحذف" : "Could not delete");
     },
+    onError: (e: any) =>
+      toast.error(
+        errorMessage(e, ar ? "تعذّر حذف الصنف" : "Could not delete the item"),
+      ),
     onSuccess: () => {
       toast.success(ar ? "تم الحذف" : "Deleted");
       queryClient.invalidateQueries({
@@ -482,6 +486,13 @@ function TransportSection({
       );
       await ensureOk(r, ar ? "تعذّر الحذف" : "Could not delete");
     },
+    onError: (e: any) =>
+      toast.error(
+        errorMessage(
+          e,
+          ar ? "تعذّر حذف الموعد" : "Could not delete the schedule",
+        ),
+      ),
     onSuccess: () => {
       toast.success(ar ? "تم الحذف" : "Deleted");
       queryClient.invalidateQueries({
