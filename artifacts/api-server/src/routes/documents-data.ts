@@ -37,6 +37,7 @@ type ManifestRow = {
   fileName: string;
   fileType: string;
   sizeKb: string;
+  uploadedBy: string;
   addedAt: string;
 };
 
@@ -132,6 +133,7 @@ router.get(
           // the bytes live as base64 text; a base64 character carries 6 bits,
           // so the size in KB is the length times 3/4, divided by 1024
           sizeKb: String(Math.round(((r.fileData?.length ?? 0) * 0.75) / 1024)),
+          uploadedBy: r.uploadedBy ?? "",
           addedAt: r.createdAt
             ? new Date(r.createdAt).toISOString().slice(0, 10)
             : "",
