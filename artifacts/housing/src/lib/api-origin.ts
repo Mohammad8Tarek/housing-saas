@@ -78,6 +78,37 @@ export function ensureCsrfToken(force = false): Promise<string | null> {
 
 const MUTATING = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
+// A write has to say which property it is for: the server refuses one that
+// names none rather than falling back to whatever the session happens to hold,
+// which is how a request created from the Sandbox once landed in another
+// property. The active property is already kept in localStorage for the rest of
+// the app, so the one place every request passes through adds it.
+const PROPERTY_SKIP_PREFIXES = [
+  "/api/auth",
+  "/api/portal",
+  "/api/gate",
+  "/api/hr-sync",
+  "/api/bridge-credentials",
+  "/api/room-service",
+  "/api/public",
+  "/api/licensing",
+];
+
+function activePropertyIdForWrites(): number | null {
+  try {
+    const raw = window.localStorage.getItem("activePropertyId");
+    const parsed = Number(raw);
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function appendPropertyId(url: string, propertyId: number): string {
+  if (/[?&]propertyId=/.test(url)) return url;
+  return `${url}${url.includes("?") ? "&" : "?"}propertyId=${propertyId}`;
+}
+
 let fetchInterceptorInstalled = false;
 
 export function installApiFetchInterceptor(): void {
@@ -139,14 +170,31 @@ export function installApiFetchInterceptor(): void {
       }
     };
 
+    // Name the property on writes that do not name one themselves.
+    let requestUrl: any = finalUrl;
+    if (
+      mutating &&
+      typeof input === "string" &&
+      !PROPERTY_SKIP_PREFIXES.some((p) => targetPath.startsWith(p)) &&
+      !/[?&]propertyId=/.test(urlStr)
+    ) {
+      const propertyId = activePropertyIdForWrites();
+      if (propertyId) {
+        requestUrl =
+          typeof finalUrl === "string"
+            ? appendPropertyId(finalUrl, propertyId)
+            : finalUrl;
+      }
+    }
+
     const token = mutating ? await ensureCsrfToken() : null;
-    let res = await originalFetch(finalUrl as any, buildInit(token));
+    let res = await originalFetch(requestUrl, buildInit(token));
 
     // A session that was recreated (login, expiry, restart) hands out a new
     // token: refresh once and replay the request instead of failing the screen.
     if (mutating && res.status === 403 && (await isCsrfFailure(res))) {
       const fresh = await ensureCsrfToken(true);
-      if (fresh) res = await originalFetch(finalUrl as any, buildInit(fresh));
+      if (fresh) res = await originalFetch(requestUrl, buildInit(fresh));
     }
 
     // Signing in replaces the session, so the token that was just used is dead.
