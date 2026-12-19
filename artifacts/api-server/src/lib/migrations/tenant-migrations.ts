@@ -2599,4 +2599,26 @@ We wish you a safe trip and a pleasant stay! ✨';`,
       ALTER TABLE IF EXISTS purchase_orders DROP CONSTRAINT IF EXISTS purchase_orders_cost_center_fk;
       ALTER TABLE IF EXISTS purchase_orders ADD CONSTRAINT purchase_orders_cost_center_fk FOREIGN KEY (cost_center_id) REFERENCES cost_centers(id) ON DELETE RESTRICT;`,
   },
+
+  // === HR employees: history is not deleted with the person ===
+  // Four employee references were ON DELETE CASCADE, so deleting an employee
+  // silently took their contracts, leave requests, attendance and documents
+  // with them, while payroll lines already refused. History that disappears
+  // without a trace is worse than a delete that says no.
+  {
+    name: "tenant.hr_employees.delete_restrict",
+    q: `
+      ALTER TABLE IF EXISTS hr_contracts DROP CONSTRAINT IF EXISTS hr_contracts_employee_id_fkey;
+      ALTER TABLE IF EXISTS hr_contracts DROP CONSTRAINT IF EXISTS hr_contracts_employee_fk;
+      ALTER TABLE IF EXISTS hr_contracts ADD CONSTRAINT hr_contracts_employee_fk FOREIGN KEY (employee_id) REFERENCES hr_employees(id) ON DELETE RESTRICT;
+      ALTER TABLE IF EXISTS hr_leave_requests DROP CONSTRAINT IF EXISTS hr_leave_requests_employee_id_fkey;
+      ALTER TABLE IF EXISTS hr_leave_requests DROP CONSTRAINT IF EXISTS hr_leave_requests_employee_fk;
+      ALTER TABLE IF EXISTS hr_leave_requests ADD CONSTRAINT hr_leave_requests_employee_fk FOREIGN KEY (employee_id) REFERENCES hr_employees(id) ON DELETE RESTRICT;
+      ALTER TABLE IF EXISTS hr_attendance DROP CONSTRAINT IF EXISTS hr_attendance_employee_id_fkey;
+      ALTER TABLE IF EXISTS hr_attendance DROP CONSTRAINT IF EXISTS hr_attendance_employee_fk;
+      ALTER TABLE IF EXISTS hr_attendance ADD CONSTRAINT hr_attendance_employee_fk FOREIGN KEY (employee_id) REFERENCES hr_employees(id) ON DELETE RESTRICT;
+      ALTER TABLE IF EXISTS hr_member_documents DROP CONSTRAINT IF EXISTS hr_member_documents_employee_id_fkey;
+      ALTER TABLE IF EXISTS hr_member_documents DROP CONSTRAINT IF EXISTS hr_member_documents_employee_fk;
+      ALTER TABLE IF EXISTS hr_member_documents ADD CONSTRAINT hr_member_documents_employee_fk FOREIGN KEY (employee_id) REFERENCES hr_employees(id) ON DELETE RESTRICT;`,
+  },
 ];
