@@ -48,6 +48,38 @@ export default function StockLedgerPage() {
   const queryClient = useQueryClient();
 
   const [kind, setKind] = useState("all");
+
+  // The ledger exports with whatever filter is on screen: the file is the same
+  // view the person is looking at, not a different one.
+  const exportLedger = async () => {
+    const params = new URLSearchParams();
+    if (propertyId) params.set("propertyId", String(propertyId));
+    if (kind !== "all") params.set("kind", kind);
+    const res = await fetch(`/api/inventory/moves/export.csv?${params}`, {
+      credentials: "include",
+    });
+    if (!res.ok) {
+      let message = "";
+      try {
+        const body = await res.json();
+        message = body?.message || body?.error || "";
+      } catch {
+        // Not JSON: the fallback below is enough.
+      }
+      toast.error(
+        message ||
+          (ar ? "تعذّر تصدير سجل الحركة" : "Could not export the ledger"),
+      );
+      return;
+    }
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "stock-ledger.csv";
+    link.click();
+    URL.revokeObjectURL(url);
+  };
   const [open, setOpen] = useState(false);
   const [transferOpen, setTransferOpen] = useState(false);
 
@@ -181,6 +213,17 @@ export default function StockLedgerPage() {
               <RefreshCw className="w-4 h-4 me-2" />
               {ar ? "تحديث" : "Refresh"}
             </Button>
+            {can("inventory", "export") && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={exportLedger}
+                disabled={!propertyId}
+              >
+                <Download className="w-4 h-4 me-2" />
+                {ar ? "تصدير" : "Export"}
+              </Button>
+            )}
             {can("inventory", "create") && (
               <>
                 <Button

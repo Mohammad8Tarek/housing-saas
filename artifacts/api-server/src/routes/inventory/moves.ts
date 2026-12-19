@@ -40,6 +40,7 @@ import { getTenantId } from "../../lib/request-utils.js";
 import { requirePermission } from "../../middlewares/permissions.js";
 import { validate } from "../../middlewares/validate.js";
 import { logActivity } from "../../lib/activity-logger.js";
+import { toCsv, type CsvColumn } from "../../lib/csv.js";
 import { actorOf, num } from "../procurement/shared.js";
 import {
   MOVE_ERROR_MESSAGES,
@@ -175,6 +176,223 @@ router.get(
       );
 
       res.json({ success: true, data: rows });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+// ─── Export the ledger ─────────────────────────────────────────────────────
+// The movement log is what an auditor asks for, so it exports with the same
+// filters the screen offers. Export only: a movement carries value and can
+// never be imported.
+
+const MOVE_KIND_TO_AR: Record<string, string> = {
+  receipt: "استلام",
+  issue: "صرف",
+  transfer_in: "تحويل وارد",
+  transfer_out: "تحويل صادر",
+  adjustment: "تسوية",
+  return: "مرتجع",
+};
+
+type MoveExportRow = {
+  moveNumber: string;
+  itemCode: string;
+  itemName: string;
+  unit: string;
+  locationName: string;
+  kind: string;
+  quantity: string;
+  unitCost: string;
+  value: string;
+  balanceAfter: string;
+  reference: string;
+  department: string;
+  createdByName: string;
+  movedAt: string;
+  notes: string;
+};
+
+const MOVE_EXPORT_COLUMNS: CsvColumn<MoveExportRow>[] = [
+  {
+    key: "moveNumber",
+    headerAr: "رقم الحركة",
+    headerEn: "Move no.",
+    value: (r) => r.moveNumber,
+  },
+  {
+    key: "movedAt",
+    headerAr: "التاريخ",
+    headerEn: "Date",
+    value: (r) => r.movedAt,
+  },
+  {
+    key: "itemCode",
+    headerAr: "كود الصنف",
+    headerEn: "Item code",
+    value: (r) => r.itemCode,
+  },
+  {
+    key: "itemName",
+    headerAr: "الصنف",
+    headerEn: "Item",
+    value: (r) => r.itemName,
+  },
+  {
+    key: "kind",
+    headerAr: "نوع الحركة",
+    headerEn: "Move type",
+    value: (r) => r.kind,
+  },
+  {
+    key: "locationName",
+    headerAr: "المخزن",
+    headerEn: "Store",
+    value: (r) => r.locationName,
+  },
+  {
+    key: "quantity",
+    headerAr: "الكمية",
+    headerEn: "Quantity",
+    value: (r) => r.quantity,
+  },
+  { key: "unit", headerAr: "الوحدة", headerEn: "Unit", value: (r) => r.unit },
+  {
+    key: "unitCost",
+    headerAr: "سعر الوحدة",
+    headerEn: "Unit cost",
+    value: (r) => r.unitCost,
+  },
+  {
+    key: "value",
+    headerAr: "القيمة",
+    headerEn: "Value",
+    value: (r) => r.value,
+  },
+  {
+    key: "balanceAfter",
+    headerAr: "الرصيد بعد الحركة",
+    headerEn: "Balance after",
+    value: (r) => r.balanceAfter,
+  },
+  {
+    key: "reference",
+    headerAr: "المرجع",
+    headerEn: "Reference",
+    value: (r) => r.reference,
+  },
+  {
+    key: "department",
+    headerAr: "الإدارة",
+    headerEn: "Department",
+    value: (r) => r.department,
+  },
+  {
+    key: "createdByName",
+    headerAr: "بواسطة",
+    headerEn: "By",
+    value: (r) => r.createdByName,
+  },
+  {
+    key: "notes",
+    headerAr: "ملاحظات",
+    headerEn: "Notes",
+    value: (r) => r.notes,
+  },
+];
+
+router.get(
+  "/moves/export.csv",
+  requirePermission("inventory", "export"),
+  validate({ query: ListMovesQuery }),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+      const query = req.query as z.infer<typeof ListMovesQuery>;
+
+      const filters: SQL[] = [];
+      if (query.itemId) filters.push(eq(stockMovesTable.itemId, query.itemId));
+      if (query.locationId) {
+        filters.push(eq(stockMovesTable.locationId, query.locationId));
+      }
+      if (query.kind) filters.push(eq(stockMovesTable.kind, query.kind));
+      if (query.from) {
+        filters.push(gte(stockMovesTable.movedAt, new Date(query.from)));
+      }
+      if (query.to) {
+        filters.push(lte(stockMovesTable.movedAt, new Date(query.to)));
+      }
+
+      const rows = await withTenant(propertyId, async (tenantDb) =>
+        tenantDb
+          .select({
+            moveNumber: stockMovesTable.moveNumber,
+            itemCode: storeItemsTable.code,
+            itemName: storeItemsTable.name,
+            unit: storeItemsTable.unit,
+            locationName: storeLocationsTable.name,
+            kind: stockMovesTable.kind,
+            quantity: stockMovesTable.quantity,
+            unitCost: stockMovesTable.unitCost,
+            value: stockMovesTable.value,
+            balanceAfter: stockMovesTable.balanceAfter,
+            referenceNumber: stockMovesTable.referenceNumber,
+            referenceType: stockMovesTable.referenceType,
+            referenceId: stockMovesTable.referenceId,
+            department: stockMovesTable.department,
+            notes: stockMovesTable.notes,
+            movedAt: stockMovesTable.movedAt,
+            createdByName: stockMovesTable.createdByName,
+          })
+          .from(stockMovesTable)
+          .innerJoin(
+            storeItemsTable,
+            eq(storeItemsTable.id, stockMovesTable.itemId),
+          )
+          .innerJoin(
+            storeLocationsTable,
+            eq(storeLocationsTable.id, stockMovesTable.locationId),
+          )
+          .where(filters.length ? and(...filters) : undefined)
+          .orderBy(desc(stockMovesTable.movedAt), desc(stockMovesTable.id))
+          // A guard against an unbounded file, not a page size: the export is
+          // meant to be the whole filtered ledger.
+          .limit(20000),
+      );
+
+      const body = toCsv<MoveExportRow>(
+        rows.map((r) => ({
+          moveNumber: r.moveNumber,
+          itemCode: r.itemCode,
+          itemName: r.itemName,
+          unit: r.unit,
+          locationName: r.locationName,
+          kind: MOVE_KIND_TO_AR[r.kind] ?? r.kind,
+          quantity: String(Number(r.quantity)),
+          unitCost: String(Number(r.unitCost)),
+          value: String(Number(r.value)),
+          balanceAfter: String(Number(r.balanceAfter)),
+          reference:
+            r.referenceNumber ||
+            (r.referenceType
+              ? `${r.referenceType}${r.referenceId ? ` #${r.referenceId}` : ""}`
+              : ""),
+          department: r.department ?? "",
+          createdByName: r.createdByName ?? "",
+          movedAt: r.movedAt
+            ? new Date(r.movedAt).toISOString().slice(0, 19).replace("T", " ")
+            : "",
+          notes: r.notes ?? "",
+        })),
+        MOVE_EXPORT_COLUMNS,
+      );
+
+      res
+        .type("text/csv; charset=utf-8")
+        .attachment(`stock-ledger-${new Date().toISOString().slice(0, 10)}.csv`)
+        .send(body);
     } catch (err) {
       next(err);
     }
