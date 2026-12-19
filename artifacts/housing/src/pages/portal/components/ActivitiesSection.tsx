@@ -1,8 +1,9 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import { formatDate } from "@/lib/date-utils";
 import { useProperty } from "@/context/PropertyContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { toast } from "sonner";
+import { ensureOk } from "@/lib/api-response";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -168,6 +169,10 @@ export function ActivitiesSection({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...data, propertyId: activePropertyId }),
       });
+      await ensureOk(
+        r,
+        ar ? "تعذّر إضافة الفعالية" : "Could not add the activity",
+      );
       return r.json();
     },
     onSuccess: () => {
@@ -215,7 +220,10 @@ export function ActivitiesSection({
           body: JSON.stringify(data),
         },
       );
-      if (!r.ok) throw new Error("Failed");
+      await ensureOk(
+        r,
+        ar ? "تعذّر تحديث الفعالية" : "Could not update the activity",
+      );
       return r.json();
     },
     onSuccess: () => {
@@ -238,9 +246,14 @@ export function ActivitiesSection({
             ? "لا تملك صلاحية حذف فعالية"
             : "You do not have permission to delete an activity",
         );
-      await fetch(`/api/activities/${id}?propertyId=${activePropertyId}`, {
-        method: "DELETE",
-      });
+      const r = await fetch(
+        `/api/activities/${id}?propertyId=${activePropertyId}`,
+        { method: "DELETE" },
+      );
+      await ensureOk(
+        r,
+        ar ? "تعذّر حذف الفعالية" : "Could not delete the activity",
+      );
     },
     onSuccess: () => {
       toast.success(ar ? "تم حذف الفعالية" : "Activity deleted");

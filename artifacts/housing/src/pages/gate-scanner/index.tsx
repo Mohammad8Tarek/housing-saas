@@ -245,6 +245,28 @@ export default function GateScannerPage() {
         body: JSON.stringify(body),
       });
 
+      // A refused scan is not a "denied" verdict. The API answers 403 (or any
+      // other error) with a message, and rendering that as a verdict would tell
+      // the operator the pass is bad when no decision was ever made.
+      if (!res.ok) {
+        let serverMessage = "";
+        try {
+          const errBody = await res.json();
+          serverMessage = errBody?.error || errBody?.message || "";
+        } catch {
+          // Not JSON (proxy error page, empty body): use the fallback below.
+        }
+        setLastVerification(null);
+        setScanInput("");
+        toast.error(
+          serverMessage ||
+            (isAr
+              ? "تعذّر التحقق من التصريح، ولم يُتخذ أي قرار"
+              : "The pass could not be verified; no decision was made"),
+        );
+        return;
+      }
+
       const result = await res.json();
       setLastVerification(result);
       setScanInput("");
@@ -502,18 +524,20 @@ export default function GateScannerPage() {
                 <div className="flex items-center gap-2 flex-wrap">
                   {/* Mode Selector */}
                   <div className="flex items-center gap-1 p-1 bg-background border border-border/80 rounded-2xl shadow-2xs">
-                    <button
-                      type="button"
-                      onClick={() => setScanMode("CAMERA")}
-                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                        scanMode === "CAMERA"
-                          ? "bg-primary text-primary-foreground shadow-xs"
-                          : "text-muted-foreground hover:text-foreground"
-                      }`}
-                    >
-                      <Camera className="w-3.5 h-3.5" />
-                      <span>{isAr ? "كاميرا حية" : "Camera"}</span>
-                    </button>
+                    {canRecord && (
+                      <button
+                        type="button"
+                        onClick={() => setScanMode("CAMERA")}
+                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                          scanMode === "CAMERA"
+                            ? "bg-primary text-primary-foreground shadow-xs"
+                            : "text-muted-foreground hover:text-foreground"
+                        }`}
+                      >
+                        <Camera className="w-3.5 h-3.5" />
+                        <span>{isAr ? "كاميرا حية" : "Camera"}</span>
+                      </button>
+                    )}
 
                     <button
                       type="button"
@@ -533,19 +557,21 @@ export default function GateScannerPage() {
                   </div>
 
                   {/* Fullscreen Camera trigger */}
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setFullscreenCameraOpen(true)}
-                    title={
-                      isAr ? "فتح الكاميرا بملء الشاشة" : "Full Screen Camera"
-                    }
-                    className="h-8 px-2.5 rounded-xl text-xs gap-1 font-semibold hidden sm:flex"
-                  >
-                    <Maximize2 className="w-3.5 h-3.5" />
-                    <span>{isAr ? "شاشة كاملة" : "Full View"}</span>
-                  </Button>
+                  {canRecord && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setFullscreenCameraOpen(true)}
+                      title={
+                        isAr ? "فتح الكاميرا بملء الشاشة" : "Full Screen Camera"
+                      }
+                      className="h-8 px-2.5 rounded-xl text-xs gap-1 font-semibold hidden sm:flex"
+                    >
+                      <Maximize2 className="w-3.5 h-3.5" />
+                      <span>{isAr ? "شاشة كاملة" : "Full View"}</span>
+                    </Button>
+                  )}
 
                   {/* Auto Log Switch */}
                   <div className="flex items-center gap-1.5 ms-1">
@@ -619,7 +645,7 @@ export default function GateScannerPage() {
               </div>
 
               {/* ── CONDITIONAL SCANNER VIEW: CAMERA VS BARCODE/MANUAL ── */}
-              {scanMode === "CAMERA" ? (
+              {scanMode === "CAMERA" && canRecord ? (
                 <div className="space-y-4 pt-1 animate-in fade-in">
                   <GateCameraScanner
                     containerId="gate-camera-viewport-inline"
