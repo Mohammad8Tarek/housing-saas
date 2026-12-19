@@ -1,3 +1,4 @@
+@import "./material-symbols.css";
 @import "tailwindcss";
 
 @theme {
@@ -292,4 +293,11 @@
       background-color var(--transition),
       border-color var(--transition);
   }
+}
+
+/* An icon is a ligature: until its font is loaded the browser paints the name
+   as text ("event", "support_agent"). Nothing shows an icon until the font is
+   actually available, so a slow or failed font leaves a gap, never a word. */
+html:not(.icon-font-ready) .material-symbols-outlined {
+  visibility: hidden;
 }

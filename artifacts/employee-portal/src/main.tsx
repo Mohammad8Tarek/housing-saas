@@ -1,4 +1,17 @@
 import { StrictMode } from "react";
+
+// Icons are ligature text: until the font is loaded the browser paints the
+// icon's name as a word. The stylesheet hides them until this flag is set, so
+// reveal them only once the font has actually arrived.
+if (typeof document !== "undefined" && document.fonts?.load) {
+  document.fonts
+    .load('24px "Material Symbols Outlined"')
+    .then(() => document.documentElement.classList.add("icon-font-ready"))
+    .catch(() => {
+      /* the font never arrived: leave the icons hidden rather than show words */
+    });
+}
+
 import { createRoot } from "react-dom/client";
 import "./index.css";
 import "./mobile-additions.css";
