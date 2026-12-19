@@ -35,6 +35,7 @@ import hrSyncRouter from "./hr-sync";
 import evaluationsRouter from "./evaluations";
 import documentsRouter from "./documents.js";
 import activitiesRouter from "./activities.js";
+import activitiesDataRouter from "./activities/data.js";
 import portalContactsAdminRouter from "./portal-contacts.js";
 import smartLockRouter from "./smart-lock.js";
 import userSignatureRouter from "./user-signature.js";
@@ -220,6 +221,8 @@ router.use(notificationsRouter);
 router.use("/hr-sync", hrSyncRouter);
 router.use(evaluationsRouter);
 router.use("/documents", documentsRouter);
+// before the activities router: its /activities/:id would swallow these paths
+router.use(activitiesDataRouter);
 router.use(activitiesRouter);
 router.use(portalContactsAdminRouter);
 router.use("/hotek", hotekConfigRouter);
