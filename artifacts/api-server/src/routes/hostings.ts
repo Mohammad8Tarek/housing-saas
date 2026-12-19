@@ -749,39 +749,36 @@ router.delete(
       return;
     }
 
-    const outcome = await withTenant(propertyId, async (tenantDb) => {
-      const [h] = await tenantDb
-        .select()
-        .from(hostingsTable)
-        .where(eq(hostingsTable.id, params.data.id));
-      if (!h) return { hosting: null, companions: 0 };
-
-      // A stay carries the names and ID numbers of the people who stayed in it.
-      // Deleting the stay used to take them with it through ON DELETE CASCADE.
-      const [companions] = await tenantDb
+    // A stay carries the names and ID numbers of the people who stayed in it.
+    // Deleting the stay used to take them with it through ON DELETE CASCADE.
+    const companionCount = await withTenant(propertyId, async (tenantDb) => {
+      const [row] = await tenantDb
         .select({ total: count() })
         .from(hostingCompanionsTable)
         .where(eq(hostingCompanionsTable.hostingId, params.data.id));
-      const companionCount = Number(companions?.total ?? 0);
-      if (companionCount > 0) return { hosting: h, companions: companionCount };
-
-      await tenantDb
-        .delete(hostingsTable)
-        .where(eq(hostingsTable.id, params.data.id));
-      return { hosting: h, companions: 0 };
+      return Number(row?.total ?? 0);
     });
 
-    if (outcome.hosting && outcome.companions > 0) {
-      const n = outcome.companions;
+    if (companionCount > 0) {
       res.status(409).json({
-        error: `this guest stay has ${n} companion${n === 1 ? "" : "s"} on record; cancel the stay instead of deleting it`,
-        errorAr: `هذه الاستضافة عليها ${n} ${n === 1 ? "مرافق مسجل" : "مرافقين مسجلين"}؛ ألغِ الاستضافة بدل حذفها`,
-        used: [`${n} companion${n === 1 ? "" : "s"}`],
+        error: `this guest stay has ${companionCount} companion${companionCount === 1 ? "" : "s"} on record; cancel the stay instead of deleting it`,
+        errorAr: `هذه الاستضافة عليها ${companionCount} ${companionCount === 1 ? "مرافق مسجل" : "مرافقين مسجلين"}؛ ألغِ الاستضافة بدل حذفها`,
+        used: [`${companionCount} companion${companionCount === 1 ? "" : "s"}`],
       });
       return;
     }
 
-    const existingH = outcome.hosting;
+    const existingH = await withTenant(propertyId, async (tenantDb) => {
+      const [h] = await tenantDb
+        .select()
+        .from(hostingsTable)
+        .where(eq(hostingsTable.id, params.data.id));
+      if (h)
+        await tenantDb
+          .delete(hostingsTable)
+          .where(eq(hostingsTable.id, params.data.id));
+      return h;
+    });
 
     if (existingH) {
       const s = su(req);
