@@ -8,6 +8,7 @@
  * the ledger.
  */
 import { useMemo, useState } from "react";
+import { useSearch } from "wouter";
 import {
   keepPreviousData,
   useMutation,
