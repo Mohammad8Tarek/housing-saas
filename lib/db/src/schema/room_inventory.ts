@@ -16,7 +16,7 @@ export const roomInventoryTable = pgTable(
     id: serial("id").primaryKey(),
     roomId: integer("room_id")
       .notNull()
-      .references(() => roomsTable.id, { onDelete: "cascade" }),
+      .references(() => roomsTable.id, { onDelete: "restrict" }),
     itemName: text("item_name").notNull(),
     category: text("category").notNull().default("electronics"),
     quantity: integer("quantity").notNull().default(1),
