@@ -21,9 +21,9 @@ import {
 } from "express";
 import { withTenant, maintenanceTable, roomsTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
-import { getTenantId } from "../../lib/request-utils.js";
-import { requirePermission } from "../../middlewares/permissions.js";
-import { validate } from "../../middlewares/validate.js";
+import { getTenantId } from "../lib/request-utils.js";
+import { requirePermission } from "../middlewares/permissions.js";
+import { validate } from "../middlewares/validate.js";
 import {
   csvTemplate,
   issue,
@@ -32,9 +32,9 @@ import {
   toCsv,
   type CsvColumn,
   type ImportIssue,
-} from "../../lib/csv.js";
-import { MaintenanceImportBody } from "../../validation/schemas.js";
-import { SERVICE_LABELS } from "../../lib/maintenance-daily-report.js";
+} from "../lib/csv.js";
+import { MaintenanceImportBody } from "../validation/schemas.js";
+import { SERVICE_LABELS } from "../lib/maintenance-daily-report.js";
 
 const router: Router = Router();
 
