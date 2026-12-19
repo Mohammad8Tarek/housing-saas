@@ -2573,4 +2573,30 @@ We wish you a safe trip and a pleasant stay! ✨';`,
             LIMIT 1)
        WHERE si.expense_account_code = '';`,
   },
+
+  // === Cost centres: the database refuses a delete, not only the route ===
+  // Every cost_center_id foreign key was ON DELETE SET NULL, so a delete that
+  // got past the route blanked the reference on items, movements, suppliers,
+  // requests and orders. The route now counts references, but app code is
+  // bypassed by a script, an import or a direct query. The database is not.
+  // RESTRICT makes that blanking impossible rather than unlikely.
+  {
+    name: "tenant.cost_centers.delete_restrict",
+    q: `
+      ALTER TABLE IF EXISTS store_items DROP CONSTRAINT IF EXISTS store_items_cost_center_id_fkey;
+      ALTER TABLE IF EXISTS store_items DROP CONSTRAINT IF EXISTS store_items_cost_center_fk;
+      ALTER TABLE IF EXISTS store_items ADD CONSTRAINT store_items_cost_center_fk FOREIGN KEY (cost_center_id) REFERENCES cost_centers(id) ON DELETE RESTRICT;
+      ALTER TABLE IF EXISTS stock_moves DROP CONSTRAINT IF EXISTS stock_moves_cost_center_id_fkey;
+      ALTER TABLE IF EXISTS stock_moves DROP CONSTRAINT IF EXISTS stock_moves_cost_center_fk;
+      ALTER TABLE IF EXISTS stock_moves ADD CONSTRAINT stock_moves_cost_center_fk FOREIGN KEY (cost_center_id) REFERENCES cost_centers(id) ON DELETE RESTRICT;
+      ALTER TABLE IF EXISTS suppliers DROP CONSTRAINT IF EXISTS suppliers_cost_center_id_fkey;
+      ALTER TABLE IF EXISTS suppliers DROP CONSTRAINT IF EXISTS suppliers_cost_center_fk;
+      ALTER TABLE IF EXISTS suppliers ADD CONSTRAINT suppliers_cost_center_fk FOREIGN KEY (cost_center_id) REFERENCES cost_centers(id) ON DELETE RESTRICT;
+      ALTER TABLE IF EXISTS purchase_requests DROP CONSTRAINT IF EXISTS purchase_requests_cost_center_id_fkey;
+      ALTER TABLE IF EXISTS purchase_requests DROP CONSTRAINT IF EXISTS purchase_requests_cost_center_fk;
+      ALTER TABLE IF EXISTS purchase_requests ADD CONSTRAINT purchase_requests_cost_center_fk FOREIGN KEY (cost_center_id) REFERENCES cost_centers(id) ON DELETE RESTRICT;
+      ALTER TABLE IF EXISTS purchase_orders DROP CONSTRAINT IF EXISTS purchase_orders_cost_center_id_fkey;
+      ALTER TABLE IF EXISTS purchase_orders DROP CONSTRAINT IF EXISTS purchase_orders_cost_center_fk;
+      ALTER TABLE IF EXISTS purchase_orders ADD CONSTRAINT purchase_orders_cost_center_fk FOREIGN KEY (cost_center_id) REFERENCES cost_centers(id) ON DELETE RESTRICT;`,
+  },
 ];
