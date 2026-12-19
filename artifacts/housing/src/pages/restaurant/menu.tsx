@@ -349,8 +349,18 @@ export default function RestaurantMenuPage() {
                 className="border-t border-border hover:bg-muted/40"
               >
                 <td className="p-3 font-mono text-[12px]">{item.code}</td>
-                <td className="p-3 font-medium">
-                  {ar ? item.nameAr : item.nameEn}
+                {/* Both names, so a rename in the other language shows up. */}
+                <td className="p-3">
+                  <div className="font-medium">
+                    {ar
+                      ? item.nameAr || item.nameEn
+                      : item.nameEn || item.nameAr}
+                  </div>
+                  {(ar ? item.nameEn : item.nameAr) && (
+                    <div className="text-[11px] text-muted-foreground">
+                      {ar ? item.nameEn : item.nameAr}
+                    </div>
+                  )}
                 </td>
                 <td className="p-3 text-muted-foreground">
                   {categories.find((c) => c.id === item.categoryId)?.[

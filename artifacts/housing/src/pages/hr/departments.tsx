@@ -231,10 +231,19 @@ export default function HrDepartmentsPage() {
                 className="border-t border-border hover:bg-muted/40"
               >
                 <td className="p-3 font-mono text-[12px]">{department.code}</td>
-                <td className="p-3 font-medium">
-                  {ar
-                    ? department.nameAr
-                    : department.nameEn || department.nameAr}
+                {/* Both names: a rename in the other language has to be
+                    visible, or the person thinks the save failed. */}
+                <td className="p-3">
+                  <div className="font-medium">
+                    {ar
+                      ? department.nameAr || department.nameEn
+                      : department.nameEn || department.nameAr}
+                  </div>
+                  {(ar ? department.nameEn : department.nameAr) && (
+                    <div className="text-[11px] text-muted-foreground">
+                      {ar ? department.nameEn : department.nameAr}
+                    </div>
+                  )}
                 </td>
                 <td className="p-3 text-sm">{department.costCenter || "—"}</td>
                 <td className="p-3 text-sm tabular-nums">
