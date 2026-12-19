@@ -206,9 +206,14 @@ export default function PurchaseOrderDetailPage() {
         uninvoiced > 0
           ? (ar ? "غير مفوتر: " : "not yet invoiced: ") +
             money(uninvoiced, order.currency)
-          : ar
-            ? "مفوتر بالكامل"
-            : "fully invoiced",
+          : invoiced > total + 0.005
+            ? // An invoice above the order is a three-way-match exception, not
+              // a rounding detail: the auditor needs to see the difference.
+              (ar ? "تتجاوز قيمة الأمر بـ " : "exceeds the order by ") +
+              money(invoiced - total, order.currency)
+            : ar
+              ? "مفوتر بالكامل"
+              : "fully invoiced",
     },
     {
       label: ar ? "المدفوع" : "Paid",
