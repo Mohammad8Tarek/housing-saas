@@ -112,7 +112,12 @@ export default function StoreItemsPage() {
       toast.error(err?.message || (ar ? "فشل الاستيراد" : "Import failed")),
   });
 
-  const [search, setSearch] = useState("");
+  // A link from the stock ledger or a purchase line can land here already
+  // filtered, so the record someone came from is the one they see.
+  const queryString = useSearch();
+  const [search, setSearch] = useState(
+    () => new URLSearchParams(queryString).get("search") ?? "",
+  );
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<StoreItem | null>(null);
 
