@@ -2621,4 +2621,13 @@ We wish you a safe trip and a pleasant stay! ✨';`,
       ALTER TABLE IF EXISTS hr_member_documents DROP CONSTRAINT IF EXISTS hr_member_documents_employee_fk;
       ALTER TABLE IF EXISTS hr_member_documents ADD CONSTRAINT hr_member_documents_employee_fk FOREIGN KEY (employee_id) REFERENCES hr_employees(id) ON DELETE RESTRICT;`,
   },
+
+  // === Sports sessions: attendance is not deleted with the timetable ===
+  {
+    name: "tenant.sport_attendance.session_restrict",
+    q: `
+      ALTER TABLE IF EXISTS sport_attendance DROP CONSTRAINT IF EXISTS sport_attendance_session_id_fkey;
+      ALTER TABLE IF EXISTS sport_attendance DROP CONSTRAINT IF EXISTS sport_attendance_session_fk;
+      ALTER TABLE IF EXISTS sport_attendance ADD CONSTRAINT sport_attendance_session_fk FOREIGN KEY (session_id) REFERENCES sport_sessions(id) ON DELETE RESTRICT;`,
+  },
 ];
