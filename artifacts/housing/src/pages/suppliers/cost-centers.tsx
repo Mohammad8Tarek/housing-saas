@@ -88,7 +88,7 @@ export default function CostCentersPage() {
         setImportFileName("");
         setImportPlan(null);
         queryClient.invalidateQueries({
-          queryKey: ["/api/suppliers/cost-centers"],
+          queryKey: ["/api/suppliers/cost-centers", propertyId],
         });
         costCenters.refetch();
       }
@@ -134,7 +134,7 @@ export default function CostCentersPage() {
       setName("");
       setNameAr("");
       queryClient.invalidateQueries({
-        queryKey: ["/api/suppliers/cost-centers"],
+        queryKey: ["/api/suppliers/cost-centers", propertyId],
       });
     },
     onError: (err: any) =>
@@ -157,7 +157,7 @@ export default function CostCentersPage() {
       toast.success(ar ? "تم تحديث مركز التكلفة" : "Cost centre updated");
       setEditFor(null);
       queryClient.invalidateQueries({
-        queryKey: ["/api/suppliers/cost-centers"],
+        queryKey: ["/api/suppliers/cost-centers", propertyId],
       });
     },
     onError: (err: any) =>
@@ -176,7 +176,7 @@ export default function CostCentersPage() {
       toast.success(ar ? "تم حذف مركز التكلفة" : "Cost centre deleted");
       setDeleteFor(null);
       queryClient.invalidateQueries({
-        queryKey: ["/api/suppliers/cost-centers"],
+        queryKey: ["/api/suppliers/cost-centers", propertyId],
       });
     },
     // A refused delete names what is holding the centre; show that, not a

@@ -24,7 +24,7 @@ import {
   storeItemsTable,
   stockMovesTable,
 } from "@workspace/db";
-import { and, count, desc, eq, ilike, or, type SQL } from "drizzle-orm";
+import { and, count, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
 import { getTenantId } from "../../lib/request-utils.js";
 import {
   requireAnyPermission,
@@ -229,8 +229,11 @@ router.delete(
             | typeof stockMovesTable,
           label: string,
         ) => {
+          // sql`count(*)` rather than drizzle's count(): the guard must read a
+          // number it can trust, and a field-name mismatch here silently reads
+          // zero and lets every delete through.
           const [row] = await tenantDb
-            .select({ n: count() })
+            .select({ n: sql<number>`count(*)::int` })
             .from(table as any)
             .where(eq((table as any).costCenterId, id));
           const n = Number(row?.n ?? 0);
