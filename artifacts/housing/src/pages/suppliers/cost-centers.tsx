@@ -7,7 +7,7 @@
  */
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Download, Plus, Upload } from "lucide-react";
+import { Download, Pencil, Plus, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -102,6 +102,21 @@ export default function CostCentersPage() {
   const [name, setName] = useState("");
   const [nameAr, setNameAr] = useState("");
 
+  // Correcting a row that is already there. The code is not editable: requests,
+  // orders, items and stock moves were recorded against it.
+  const [editFor, setEditFor] = useState<{
+    id: number;
+    code: string;
+    name: string;
+    nameAr: string;
+    status: string;
+  } | null>(null);
+  const [deleteFor, setDeleteFor] = useState<{
+    id: number;
+    code: string;
+    name: string;
+  } | null>(null);
+
   const costCenters = useCostCenters(propertyId);
 
   const createMutation = useMutation({
@@ -124,6 +139,55 @@ export default function CostCentersPage() {
     },
     onError: (err: any) =>
       toast.error(err?.message || (ar ? "تعذر الحفظ" : "Failed to save")),
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: () =>
+      apiSend(
+        `/api/suppliers/cost-centers/${editFor?.id}`,
+        "PATCH",
+        {
+          name: editFor?.name,
+          nameAr: editFor?.nameAr ?? "",
+          status: editFor?.status,
+        },
+        propertyId,
+      ),
+    onSuccess: () => {
+      toast.success(ar ? "تم تحديث مركز التكلفة" : "Cost centre updated");
+      setEditFor(null);
+      queryClient.invalidateQueries({
+        queryKey: ["/api/suppliers/cost-centers"],
+      });
+    },
+    onError: (err: any) =>
+      toast.error(err?.message || (ar ? "تعذر الحفظ" : "Failed to save")),
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: () =>
+      apiSend(
+        `/api/suppliers/cost-centers/${deleteFor?.id}`,
+        "DELETE",
+        undefined,
+        propertyId,
+      ),
+    onSuccess: () => {
+      toast.success(ar ? "تم حذف مركز التكلفة" : "Cost centre deleted");
+      setDeleteFor(null);
+      queryClient.invalidateQueries({
+        queryKey: ["/api/suppliers/cost-centers"],
+      });
+    },
+    // A refused delete names what is holding the centre; show that, not a
+    // generic failure, so the person knows to deactivate it instead.
+    onError: (err: any) => {
+      toast.error(
+        err?.message ||
+          (ar ? "تعذر الحذف" : "Could not delete the cost centre"),
+      );
+      setDeleteFor(null);
+    },
   });
 
   const rows = costCenters.data?.data ?? [];
@@ -201,6 +265,11 @@ export default function CostCentersPage() {
               <th className="p-3 text-start w-24">
                 {ar ? "الحالة" : "Status"}
               </th>
+              {can("suppliers", "edit") && (
+                <th className="p-3 text-start w-28">
+                  {ar ? "إجراءات" : "Actions"}
+                </th>
+              )}
             </tr>
           </thead>
           <tbody>
@@ -225,6 +294,42 @@ export default function CostCentersPage() {
                     }
                   />
                 </td>
+                {can("suppliers", "edit") && (
+                  <td className="p-3">
+                    <div className="flex items-center gap-1">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        aria-label={ar ? "تعديل" : "Edit"}
+                        onClick={() =>
+                          setEditFor({
+                            id: cc.id,
+                            code: cc.code,
+                            name: cc.name,
+                            nameAr: cc.nameAr ?? "",
+                            status: cc.status,
+                          })
+                        }
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        aria-label={ar ? "حذف" : "Delete"}
+                        onClick={() =>
+                          setDeleteFor({
+                            id: cc.id,
+                            code: cc.code,
+                            name: cc.name,
+                          })
+                        }
+                      >
+                        <Trash2 className="h-4 w-4 text-destructive" />
+                      </Button>
+                    </div>
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>
@@ -395,6 +500,129 @@ export default function CostCentersPage() {
               }
             >
               {ar ? "تنفيذ الاستيراد" : "Commit import"}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Correct an existing centre. The code is shown but not editable. */}
+      <Dialog
+        open={!!editFor}
+        onOpenChange={(v) => {
+          if (!v) setEditFor(null);
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              {ar ? "تعديل مركز التكلفة" : "Edit cost centre"}
+            </DialogTitle>
+            <DialogDescription>
+              {ar
+                ? `الكود ${editFor?.code ?? ""} لا يتغير: الطلبات والأوامر والبنود مسجلة عليه.`
+                : `The code ${editFor?.code ?? ""} stays: requests, orders and items were recorded against it.`}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div>
+              <Label>{ar ? "الاسم" : "Name"}</Label>
+              <Input
+                value={editFor?.name ?? ""}
+                onChange={(e) =>
+                  setEditFor((cur) =>
+                    cur ? { ...cur, name: e.target.value } : cur,
+                  )
+                }
+              />
+            </div>
+            <div>
+              <Label>{ar ? "الاسم بالعربية" : "Arabic name"}</Label>
+              <Input
+                value={editFor?.nameAr ?? ""}
+                onChange={(e) =>
+                  setEditFor((cur) =>
+                    cur ? { ...cur, nameAr: e.target.value } : cur,
+                  )
+                }
+              />
+            </div>
+            <div>
+              <Label>{ar ? "الحالة" : "Status"}</Label>
+              <div className="flex gap-2 pt-1">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={editFor?.status === "active" ? "default" : "outline"}
+                  onClick={() =>
+                    setEditFor((cur) =>
+                      cur ? { ...cur, status: "active" } : cur,
+                    )
+                  }
+                >
+                  {ar ? "نشط" : "Active"}
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant={
+                    editFor?.status === "inactive" ? "default" : "outline"
+                  }
+                  onClick={() =>
+                    setEditFor((cur) =>
+                      cur ? { ...cur, status: "inactive" } : cur,
+                    )
+                  }
+                >
+                  {ar ? "موقوف" : "Inactive"}
+                </Button>
+              </div>
+            </div>
+          </div>
+          <div className="flex justify-end gap-2 pt-2">
+            <Button variant="ghost" onClick={() => setEditFor(null)}>
+              {ar ? "إلغاء" : "Cancel"}
+            </Button>
+            <Button
+              onClick={() => updateMutation.mutate()}
+              disabled={
+                updateMutation.isPending || (editFor?.name ?? "").trim() === ""
+              }
+            >
+              {ar ? "حفظ" : "Save"}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Deleting is refused when anything was charged to the centre, and the
+          server's message names what is holding it. */}
+      <Dialog
+        open={!!deleteFor}
+        onOpenChange={(v) => {
+          if (!v) setDeleteFor(null);
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              {ar ? "حذف مركز التكلفة" : "Delete cost centre"}
+            </DialogTitle>
+            <DialogDescription>
+              {ar
+                ? `سيُحذف ${deleteFor?.code ?? ""} نهائياً. إن كان مستخدماً في طلب أو أمر أو صنف أو حركة مخزن، سيُرفض الحذف ويُطلب إيقافه بدلاً من ذلك.`
+                : `${deleteFor?.code ?? ""} will be removed. If a request, order, item or stock movement uses it, the delete is refused and you are asked to deactivate it instead.`}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex justify-end gap-2 pt-2">
+            <Button variant="ghost" onClick={() => setDeleteFor(null)}>
+              {ar ? "إلغاء" : "Cancel"}
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={() => deleteMutation.mutate()}
+              disabled={deleteMutation.isPending}
+            >
+              {ar ? "حذف" : "Delete"}
             </Button>
           </div>
         </DialogContent>
