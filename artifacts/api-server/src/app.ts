@@ -137,6 +137,26 @@ app.set("json replacer", (key: string, value: any) => {
 // 5. استخدام الـ Date Sanitizer بعد تعريف الـ app وقبل الـ Routes ✅
 app.use("/api", sanitizeDates);
 
+// The deployment-scoped values the platform gives the container, allow-listed
+// by name. None of them is a secret; they are here so a deploy can be told
+// apart from the one before it without a build-time marker.
+function deploymentVars(): Record<string, string | null> {
+  const keys = [
+    "RAILWAY_DEPLOYMENT_ID",
+    "RAILWAY_REPLICA_ID",
+    "RAILWAY_SERVICE_NAME",
+    "RAILWAY_ENVIRONMENT_NAME",
+    "RAILWAY_GIT_COMMIT_SHA",
+    "RAILWAY_GIT_BRANCH",
+    "RAILWAY_PROJECT_NAME",
+  ];
+  const out: Record<string, string | null> = {};
+  for (const key of keys) {
+    out[key.replace(/^RAILWAY_/, "").toLowerCase()] = process.env[key] ?? null;
+  }
+  return out;
+}
+
 function readBuildInfo(): { commit: string; builtAt: string } | null {
   try {
     const raw = readFileSync(
@@ -169,6 +189,7 @@ app.get("/api/healthz", async (_req, res) => {
       status: "ok",
       build: info ? info.commit.slice(0, 7) : null,
       builtAt: info ? info.builtAt : null,
+      deploy: deploymentVars(),
     });
   } catch {
     // Railway healthchecks will kill the container if we return 503.
