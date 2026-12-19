@@ -26,6 +26,7 @@ import { count, sql } from "drizzle-orm";
 import { getTenantId } from "../../lib/request-utils.js";
 import { requirePermission } from "../../middlewares/permissions.js";
 import requestsRouter from "./requests.js";
+import requestsImportRouter from "./requests-import.js";
 import ordersRouter from "./orders.js";
 import invoicesRouter from "./invoices.js";
 import matchRouter from "./match.js";
@@ -123,6 +124,8 @@ router.get(
   },
 );
 
+// before the request routes: their /:id would swallow /import-template.csv
+router.use("/requests", requestsImportRouter);
 router.use("/requests", requestsRouter);
 router.use("/orders", ordersRouter);
 router.use("/invoices", invoicesRouter);
