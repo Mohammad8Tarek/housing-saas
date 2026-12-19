@@ -79,6 +79,12 @@ const COLUMNS: CsvColumn<ManifestRow>[] = [
     value: (r) => r.sizeKb,
   },
   {
+    key: "uploadedBy",
+    headerAr: "أضيف بواسطة",
+    headerEn: "Added by",
+    value: (r) => r.uploadedBy,
+  },
+  {
     key: "addedAt",
     headerAr: "تاريخ الإضافة",
     headerEn: "Added",
