@@ -153,12 +153,15 @@ export default function CostCentersPage() {
         },
         propertyId,
       ),
-    onSuccess: () => {
-      toast.success(ar ? "تم تحديث مركز التكلفة" : "Cost centre updated");
+    onSuccess: async () => {
       setEditFor(null);
-      queryClient.invalidateQueries({
+      queryClient.removeQueries({
         queryKey: ["/api/suppliers/cost-centers", propertyId],
       });
+      await queryClient.refetchQueries({
+        queryKey: ["/api/suppliers/cost-centers", propertyId],
+      });
+      toast.success(ar ? "تم تحديث مركز التكلفة" : "Cost centre updated");
     },
     onError: (err: any) =>
       toast.error(err?.message || (ar ? "تعذر الحفظ" : "Failed to save")),
@@ -172,12 +175,19 @@ export default function CostCentersPage() {
         undefined,
         propertyId,
       ),
-    onSuccess: () => {
-      toast.success(ar ? "تم حذف مركز التكلفة" : "Cost centre deleted");
+    // Invalidation alone was not enough: the toast said the centre was gone
+    // while the row stayed on screen until a reload. Drop the cached page and
+    // fetch it again, and do it before the success toast, so "deleted" and the
+    // table can never disagree.
+    onSuccess: async () => {
       setDeleteFor(null);
-      queryClient.invalidateQueries({
+      queryClient.removeQueries({
         queryKey: ["/api/suppliers/cost-centers", propertyId],
       });
+      await queryClient.refetchQueries({
+        queryKey: ["/api/suppliers/cost-centers", propertyId],
+      });
+      toast.success(ar ? "تم حذف مركز التكلفة" : "Cost centre deleted");
     },
     // A refused delete names what is holding the centre; show that, not a
     // generic failure, so the person knows to deactivate it instead.
