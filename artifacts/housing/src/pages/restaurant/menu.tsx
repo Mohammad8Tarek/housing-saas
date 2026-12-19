@@ -11,6 +11,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "wouter";
 import {
   Download,
+  Pencil,
   Plus,
   RefreshCw,
   Upload,
@@ -82,6 +83,8 @@ export default function RestaurantMenuPage() {
   const [importPlan, setImportPlan] = useState<any>(null);
   const [importFileName, setImportFileName] = useState("");
   const [itemForm, setItemForm] = useState({ ...emptyItem });
+  // null = new item, an id = correcting that item on the menu.
+  const [editingItemId, setEditingItemId] = useState<number | null>(null);
 
   const outlets = useQuery({
     queryKey: ["/api/restaurant/outlets", propertyId],
@@ -129,8 +132,10 @@ export default function RestaurantMenuPage() {
   const saveItem = useMutation({
     mutationFn: () =>
       apiSend(
-        "/api/restaurant/menu/items",
-        "POST",
+        editingItemId
+          ? `/api/restaurant/menu/items/${editingItemId}`
+          : "/api/restaurant/menu/items",
+        editingItemId ? "PATCH" : "POST",
         {
           ...itemForm,
           outletId: Number(activeOutlet),
@@ -139,8 +144,17 @@ export default function RestaurantMenuPage() {
         propertyId,
       ),
     onSuccess: () => {
-      toast.success(ar ? "تم حفظ الصنف" : "Item saved");
+      toast.success(
+        editingItemId
+          ? ar
+            ? "تم تحديث الصنف"
+            : "Item updated"
+          : ar
+            ? "تم حفظ الصنف"
+            : "Item saved",
+      );
       setItemOpen(false);
+      setEditingItemId(null);
       setItemForm({ ...emptyItem });
       invalidate();
     },
@@ -321,6 +335,11 @@ export default function RestaurantMenuPage() {
               <th className="p-3 text-start w-24">
                 {ar ? "متاح" : "Available"}
               </th>
+              {can("restaurant", "edit") && (
+                <th className="p-3 text-start w-20">
+                  {ar ? "إجراءات" : "Actions"}
+                </th>
+              )}
             </tr>
           </thead>
           <tbody>
@@ -356,6 +375,32 @@ export default function RestaurantMenuPage() {
                     }
                   />
                 </td>
+                {can("restaurant", "edit") && (
+                  <td className="p-3">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      aria-label={ar ? "تعديل" : "Edit"}
+                      onClick={() => {
+                        setEditingItemId(item.id);
+                        setItemForm({
+                          code: item.code,
+                          nameAr: item.nameAr ?? "",
+                          nameEn: item.nameEn ?? "",
+                          categoryId: item.categoryId
+                            ? String(item.categoryId)
+                            : "",
+                          price: String(item.price ?? "0"),
+                          cost: String(item.cost ?? "0"),
+                          itemKind: item.itemKind ?? "food",
+                        });
+                        setItemOpen(true);
+                      }}
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </Button>
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>
@@ -454,10 +499,24 @@ export default function RestaurantMenuPage() {
         </DialogContent>
       </Dialog>
 
-      <Dialog open={itemOpen} onOpenChange={setItemOpen}>
+      <Dialog
+        open={itemOpen}
+        onOpenChange={(v) => {
+          setItemOpen(v);
+          if (!v) setEditingItemId(null);
+        }}
+      >
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>{ar ? "صنف جديد" : "New item"}</DialogTitle>
+            <DialogTitle>
+              {editingItemId
+                ? ar
+                  ? "تعديل الصنف"
+                  : "Edit item"
+                : ar
+                  ? "صنف جديد"
+                  : "New item"}
+            </DialogTitle>
           </DialogHeader>
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1">
