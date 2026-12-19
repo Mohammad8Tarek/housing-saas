@@ -5,8 +5,6 @@ import {
   activityRegistrationsTable,
   profilesTable,
   portalNotificationsTable,
-  sportSessionsTable,
-  sportEnrollmentsTable,
 } from "@workspace/db";
 import { eq, and, desc, inArray, count } from "drizzle-orm";
 import { z } from "zod";
@@ -366,25 +364,15 @@ router.delete(
           .where(eq(activitiesTable.id, activityId));
         if (!activity) return { missing: true as const };
 
-        // Sessions and enrolments were ON DELETE CASCADE, and registrations
-        // have no reference at all, so deleting an activity quietly took the
-        // members' bookings with it and left registrations pointing nowhere.
-        const [sessions] = await tenantDb
-          .select({ total: count() })
-          .from(sportSessionsTable)
-          .where(eq(sportSessionsTable.activityId, activityId));
-        const [enrolments] = await tenantDb
-          .select({ total: count() })
-          .from(sportEnrollmentsTable)
-          .where(eq(sportEnrollmentsTable.activityId, activityId));
+        // Registrations have no foreign key at all, so a delete left them
+        // pointing at an activity id that no longer existed - silent rot, and
+        // the residents' sign-ups went with it.
         const [registrations] = await tenantDb
           .select({ total: count() })
           .from(activityRegistrationsTable)
           .where(eq(activityRegistrationsTable.activityId, activityId));
 
         const history = [
-          { kind: "session", n: Number(sessions?.total ?? 0) },
-          { kind: "enrolment", n: Number(enrolments?.total ?? 0) },
           { kind: "registration", n: Number(registrations?.total ?? 0) },
         ].filter((h) => h.n > 0);
         if (history.length > 0) return { missing: false as const, history };
