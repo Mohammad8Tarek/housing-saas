@@ -2702,6 +2702,16 @@ We wish you a safe trip and a pleasant stay! ✨';`,
       END $$;`,
   },
   {
+    name: "tenant.portal_notifications.related_activity",
+    q: `
+      DO $$
+      BEGIN
+        IF to_regclass('portal_notifications') IS NOT NULL THEN
+          ALTER TABLE portal_notifications ADD COLUMN IF NOT EXISTS related_activity_id integer;
+        END IF;
+      END $$;`,
+  },
+  {
     name: "tenant.hosting_companions.history_restrict",
     q: `
       ALTER TABLE IF EXISTS hosting_companions DROP CONSTRAINT IF EXISTS hosting_companions_hosting_id_fkey;
