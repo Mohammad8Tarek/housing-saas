@@ -26,9 +26,9 @@ import {
   suppliersTable,
 } from "@workspace/db";
 import { eq } from "drizzle-orm";
-import { getTenantId } from "../lib/request-utils.js";
-import { requirePermission } from "../middlewares/permissions.js";
-import { validate } from "../middlewares/validate.js";
+import { getTenantId } from "../../lib/request-utils.js";
+import { requirePermission } from "../../middlewares/permissions.js";
+import { validate } from "../../middlewares/validate.js";
 import {
   csvTemplate,
   issue,
@@ -36,7 +36,7 @@ import {
   parseCsv,
   type CsvColumn,
   type ImportIssue,
-} from "../lib/csv.js";
+} from "../../lib/csv.js";
 import { PurchaseOrdersImportBody } from "../../validation/schemas.js";
 import { actorOf, documentNumber, money } from "./shared.js";
 
