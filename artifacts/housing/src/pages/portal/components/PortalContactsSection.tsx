@@ -161,11 +161,14 @@ export function PortalContactsSection() {
           <p className="text-sm">
             {ar ? "لا توجد جهات اتصال حتى الآن" : "No contacts added yet"}
           </p>
-          <p className="text-xs mt-1">
-            {ar
-              ? "اضغط «إضافة جهة اتصال» للبدء"
-              : "Click «Add Contact» to get started"}
-          </p>
+          {/* The hint only makes sense to someone who can add one. */}
+          <PermissionGate module="portal_content" action="create">
+            <p className="text-xs mt-1">
+              {ar
+                ? "اضغط «إضافة جهة اتصال» للبدء"
+                : "Click «Add Contact» to get started"}
+            </p>
+          </PermissionGate>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
