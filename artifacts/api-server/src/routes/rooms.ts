@@ -40,6 +40,7 @@ import {
 } from "../lib/cross-property-service.js";
 import { buildRoomSearchConditions } from "../lib/search-helper.js";
 import { safeSchemaName } from "../lib/pg-ident.js";
+import { historyPartsAr, historyPartsEn } from "../lib/history-labels.js";
 import { validate } from "../middlewares/validate.js";
 import {
   IdParams,
@@ -1581,12 +1582,9 @@ router.delete(
       }
 
       if ((result as any).hasHistory) {
-        const parts = (result as any).history.map(
-          (h: any) => `${h.n} ${h.kind}${h.n === 1 ? "" : "s"}`,
-        );
         res.status(409).json({
-          error: `لا يمكن حذف الغرفة لأن لها سجلاً: ${parts.join(", ")}. أوقف الغرفة بدلاً من حذفها.`,
-          message: `this room has ${parts.join(", ")}; deactivate it instead of deleting it`,
+          error: `لا يمكن حذف الغرفة لأن لها سجلاً: ${historyPartsAr((result as any).history)}. أوقف الغرفة بدلاً من حذفها.`,
+          message: `this room has ${historyPartsEn((result as any).history)}; deactivate it instead of deleting it`,
           code: "ROOM_HAS_HISTORY",
           history: (result as any).history,
         });
