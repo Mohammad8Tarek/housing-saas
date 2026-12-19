@@ -37,6 +37,7 @@ import lookupValuesRouter from "./lookup_values";
 import notificationsRouter from "./notifications";
 import hrSyncRouter from "./hr-sync";
 import evaluationsRouter from "./evaluations";
+import evaluationsDataRouter from "./evaluations-data.js";
 import documentsRouter from "./documents.js";
 import activitiesRouter from "./activities.js";
 import activitiesDataRouter from "./activities/data.js";
@@ -234,6 +235,8 @@ router.use(dashboardRouter);
 router.use(lookupValuesRouter);
 router.use(notificationsRouter);
 router.use("/hr-sync", hrSyncRouter);
+// before the evaluations router: its /:id would swallow these paths
+router.use(evaluationsDataRouter);
 router.use(evaluationsRouter);
 router.use("/documents", documentsRouter);
 // before the activities router: its /activities/:id would swallow these paths
