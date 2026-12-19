@@ -437,6 +437,67 @@ router.get(
 
 // ─── Record an invoice ────────────────────────────────────────────────────
 
+/**
+ * The one place a supplier invoice is written: the row, and the ledger entries
+ * that make it a cost the hotel owes. The route below and the CSV import both
+ * come through here, so an invoice can never exist without its posting.
+ */
+export async function recordSupplierInvoice(
+  tenantDb: any,
+  input: {
+    invoiceNumber: string;
+    supplierId: number;
+    supplierCurrency: string;
+    orderId: number | null;
+    orderCurrency?: string | null;
+    invoiceDate: string;
+    dueDate: string;
+    currency?: string;
+    subtotal: number;
+    taxAmount: number;
+    total: number;
+    notes: string;
+    expenseAccountCode: string;
+    actor: { userId: number | null; name: string };
+  },
+): Promise<{ invoice: any; ledger: any }> {
+  const [invoice] = await tenantDb
+    .insert(supplierInvoicesTable)
+    .values({
+      invoiceNumber: input.invoiceNumber.trim(),
+      expenseAccountCode: input.expenseAccountCode,
+      supplierId: input.supplierId,
+      orderId: input.orderId,
+      invoiceDate: input.invoiceDate || today(),
+      dueDate: input.dueDate ?? "",
+      currency: input.currency ?? input.orderCurrency ?? input.supplierCurrency,
+      subtotal: money(input.subtotal),
+      taxAmount: money(input.taxAmount),
+      totalAmount: money(input.total),
+      paidAmount: money(0),
+      status: "recorded",
+      notes: input.notes ?? "",
+      createdByUserId: input.actor.userId,
+      createdByName: input.actor.name,
+    })
+    .returning();
+
+  const ledger = await postToLedger(
+    tenantDb,
+    supplierInvoicePosting({
+      id: invoice.id,
+      invoiceNumber: invoice.invoiceNumber,
+      entryDate: String(input.invoiceDate || today()),
+      expenseAccountCode: input.expenseAccountCode,
+      subtotal: input.subtotal,
+      taxAmount: input.taxAmount,
+      total: input.total,
+    }),
+  );
+
+  return { invoice, ledger };
+}
+
 router.post(
   "/",
   requirePermission("procurement", "create"),
@@ -522,44 +583,23 @@ router.post(
         // where the bill was meant to go, or it can never be posted at all.
         const expenseAccountCode = String(body.expenseAccountCode ?? "5010");
 
-        const [invoice] = await tenantDb
-          .insert(supplierInvoicesTable)
-          .values({
-            invoiceNumber: String(body.invoiceNumber).trim(),
-            expenseAccountCode,
-            supplierId,
-            orderId: order ? order.id : null,
-            invoiceDate: body.invoiceDate || today(),
-            dueDate: body.dueDate ?? "",
-            currency: body.currency ?? order?.currency ?? supplier.currency,
-            subtotal: money(subtotal),
-            taxAmount: money(taxAmount),
-            totalAmount: money(total),
-            paidAmount: money(0),
-            status: "recorded",
-            notes: body.notes ?? "",
-            createdByUserId: actor.userId,
-            createdByName: actor.name,
-          })
-          .returning();
-
-        // A recorded supplier invoice is a cost the hotel now owes: the goods
-        // or services, the input VAT the supplier charged, and the payable.
-        // The account the purchase lands in is the body's expenseAccountCode,
-        // so a food invoice and a maintenance invoice do not have to share one.
-        const ledger = await postToLedger(
-          tenantDb,
-          supplierInvoicePosting({
-            id: invoice.id,
-            invoiceNumber: invoice.invoiceNumber,
-            entryDate: String(body.invoiceDate || today()),
-            expenseAccountCode,
-            subtotal,
-            taxAmount,
-            total,
-          }),
-        );
-
+        const written = await recordSupplierInvoice(tenantDb, {
+          invoiceNumber: String(body.invoiceNumber).trim(),
+          supplierId,
+          supplierCurrency: supplier.currency,
+          orderId: order ? order.id : null,
+          orderCurrency: order?.currency ?? null,
+          invoiceDate: String(body.invoiceDate || today()),
+          dueDate: body.dueDate ?? "",
+          currency: body.currency,
+          subtotal,
+          taxAmount,
+          total,
+          notes: body.notes ?? "",
+          expenseAccountCode,
+          actor,
+        });
+        const { invoice, ledger } = written;
         return { invoice, ledger };
       });
 
