@@ -53,6 +53,7 @@ import roomInventoryRouter from "./room-inventory.js";
 import whatsappRouter from "./whatsapp.js";
 import workersRouter from "./workers.js";
 import gateRouter from "./gate.js";
+import gateDataRouter from "./gate-data.js";
 import licensingRouter from "./licensing.js";
 import suppliersRouter from "./suppliers/index.js";
 import procurementRouter from "./procurement/index.js";
@@ -169,6 +170,8 @@ router.use(
   portalLicenseGuard(),
   portalChatRouter,
 );
+// before the gate router: its /gate/:id would swallow these paths
+router.use(gateDataRouter);
 router.use(gateRouter);
 
 router.use(sessionGate);
