@@ -498,11 +498,29 @@ router.delete(
       if (!propertyId) return;
 
       const id = Number(req.params.id);
-      await withTenant(propertyId, async (tenantDb) => {
+      // Attendance marks hang off the session with ON DELETE CASCADE, so a
+      // plain delete erased who turned up. History is not a side effect of
+      // tidying a timetable.
+      const result = await withTenant(propertyId, async (tenantDb) => {
+        const [marked] = await tenantDb
+          .select({ total: sql<number>`count(*)::int` })
+          .from(sportAttendanceTable)
+          .where(eq(sportAttendanceTable.sessionId, id));
+        const n = Number(marked?.total ?? 0);
+        if (n > 0) return { blocked: true as const, n };
         await tenantDb
           .delete(sportSessionsTable)
           .where(eq(sportSessionsTable.id, id));
+        return { blocked: false as const };
       });
+
+      if (result.blocked) {
+        res.status(409).json({
+          success: false,
+          message: `this session has ${result.n} attendance record${result.n === 1 ? "" : "s"}; keep the session instead of deleting it`,
+        });
+        return;
+      }
 
       res.json({ success: true });
     } catch (err) {
