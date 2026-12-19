@@ -22,7 +22,6 @@ import { logger } from "./lib/logger.js";
 import { parseAllowedOrigins, isOriginAllowed } from "./lib/cors-origins.js";
 import { apiRateLimit } from "./middlewares/rate-limit.js";
 import { auditLogMiddleware } from "./middlewares/audit-log.js";
-import { requireExplicitPropertyForWrites } from "./middlewares/require-explicit-property.js";
 import { sanitizeDates } from "./middlewares/sanitize-date.js";
 import { securityHeadersMiddleware } from "./middlewares/security-headers.js";
 import { csrfProtection } from "./middlewares/csrf.js";
@@ -493,7 +492,6 @@ app.use("/api", (req, res, next) => {
   next();
 });
 app.use("/api", csrfProtection);
-app.use("/api", requireExplicitPropertyForWrites());
 app.use("/api", router);
 
 // 8. معالجة المسارات غير الموجودة (404) — bilingual
