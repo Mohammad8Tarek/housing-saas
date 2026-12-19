@@ -5,8 +5,10 @@ import {
   activityRegistrationsTable,
   profilesTable,
   portalNotificationsTable,
+  sportSessionsTable,
+  sportEnrollmentsTable,
 } from "@workspace/db";
-import { eq, and, desc, inArray } from "drizzle-orm";
+import { eq, and, desc, inArray, count } from "drizzle-orm";
 import { z } from "zod";
 import { broadcastToProperty } from "../lib/websocket.js";
 import { requirePermission } from "../middlewares/permissions.js";
@@ -15,6 +17,7 @@ import { withTableFallback } from "../lib/with-table-fallback.js";
 import { getTenantId } from "../lib/request-utils.js";
 import { validate } from "../middlewares/validate.js";
 import { IdParams } from "../validation/schemas.js";
+import { historyPartsAr, historyPartsEn } from "../lib/history-labels.js";
 
 const router: Router = Router();
 
@@ -355,11 +358,59 @@ router.delete(
           .status(400)
           .json({ success: false, message: "propertyId required" });
 
-      await withTenant(propertyId, async (tenantDb) => {
-        return await tenantDb
+      const activityId = Number(req.params.id);
+      const outcome = await withTenant(propertyId, async (tenantDb) => {
+        const [activity] = await tenantDb
+          .select({ id: activitiesTable.id })
+          .from(activitiesTable)
+          .where(eq(activitiesTable.id, activityId));
+        if (!activity) return { missing: true as const };
+
+        // Sessions and enrolments were ON DELETE CASCADE, and registrations
+        // have no reference at all, so deleting an activity quietly took the
+        // members' bookings with it and left registrations pointing nowhere.
+        const [sessions] = await tenantDb
+          .select({ total: count() })
+          .from(sportSessionsTable)
+          .where(eq(sportSessionsTable.activityId, activityId));
+        const [enrolments] = await tenantDb
+          .select({ total: count() })
+          .from(sportEnrollmentsTable)
+          .where(eq(sportEnrollmentsTable.activityId, activityId));
+        const [registrations] = await tenantDb
+          .select({ total: count() })
+          .from(activityRegistrationsTable)
+          .where(eq(activityRegistrationsTable.activityId, activityId));
+
+        const history = [
+          { kind: "session", n: Number(sessions?.total ?? 0) },
+          { kind: "enrolment", n: Number(enrolments?.total ?? 0) },
+          { kind: "registration", n: Number(registrations?.total ?? 0) },
+        ].filter((h) => h.n > 0);
+        if (history.length > 0) return { missing: false as const, history };
+
+        await tenantDb
           .delete(activitiesTable)
-          .where(eq(activitiesTable.id, Number(req.params.id)));
+          .where(eq(activitiesTable.id, activityId));
+        return { missing: false as const, history: [] };
       });
+
+      if (outcome.missing) {
+        return res
+          .status(404)
+          .json({ success: false, message: "activity not found" });
+      }
+
+      if (outcome.history.length > 0) {
+        return res.status(409).json({
+          success: false,
+          message: `this activity has ${historyPartsEn(outcome.history)}; close it instead of deleting it`,
+          messageAr: `لا يمكن حذف النشاط لأن له سجلاً: ${historyPartsAr(outcome.history)}. أوقف النشاط بدلاً من حذفه.`,
+          used: outcome.history.map(
+            (h) => `${h.n} ${h.kind}${h.n === 1 ? "" : "s"}`,
+          ),
+        });
+      }
 
       broadcastToProperty(propertyId, {
         type: "data_updated",
