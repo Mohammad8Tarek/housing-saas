@@ -52,6 +52,7 @@ import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 import { useProperty } from "@/context/PropertyContext";
 import { PermissionGate } from "@/components/ui/permission-gate";
+import { ensureOk, errorMessage } from "@/lib/api-response";
 
 interface EsignSource {
   id: string;
@@ -172,7 +173,7 @@ export function HrSyncSection({ propertyId, language }: HrSyncSectionProps) {
   const handleToggleActive = async (val: boolean) => {
     setIsActive(val);
     try {
-      await fetch("/api/hr-sync/config", {
+      const res = await fetch("/api/hr-sync/config", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
@@ -181,16 +182,27 @@ export function HrSyncSection({ propertyId, language }: HrSyncSectionProps) {
           isActive: val,
         }),
       });
+      await ensureOk(
+        res,
+        ar ? "تعذّر حفظ حالة الربط" : "Could not save the sync status",
+      );
       toast.success(ar ? "تم تحديث حالة الربط" : "Sync status updated");
-    } catch {
-      toast.error(ar ? "فشل حفظ الحالة" : "Failed to update state");
+    } catch (err: any) {
+      // The switch moved before the save: put it back, or it would read as on.
+      setIsActive(!val);
+      toast.error(
+        errorMessage(
+          err,
+          ar ? "تعذّر حفظ حالة الربط" : "Could not save the sync status",
+        ),
+      );
     }
   };
 
   const handleToggleAutoCheckout = async (val: boolean) => {
     setAutoCheckoutOnDeparture(val);
     try {
-      await fetch("/api/hr-sync/config", {
+      const res = await fetch("/api/hr-sync/config", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
@@ -199,20 +211,30 @@ export function HrSyncSection({ propertyId, language }: HrSyncSectionProps) {
           autoCheckoutOnDeparture: val,
         }),
       });
+      await ensureOk(
+        res,
+        ar ? "تعذّر حفظ الإعداد" : "Could not save the setting",
+      );
       toast.success(
         ar
           ? "تم تحديث إعداد الإخلاء التلقائي"
           : "Auto checkout setting updated",
       );
-    } catch {
-      toast.error(ar ? "فشل حفظ الإعداد" : "Failed to update setting");
+    } catch (err: any) {
+      setAutoCheckoutOnDeparture(!val);
+      toast.error(
+        errorMessage(
+          err,
+          ar ? "تعذّر حفظ الإعداد" : "Could not save the setting",
+        ),
+      );
     }
   };
 
   const handleToggleAutoVacation = async (val: boolean) => {
     setAutoVacationSync(val);
     try {
-      await fetch("/api/hr-sync/config", {
+      const res = await fetch("/api/hr-sync/config", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
@@ -221,11 +243,21 @@ export function HrSyncSection({ propertyId, language }: HrSyncSectionProps) {
           autoVacationSync: val,
         }),
       });
+      await ensureOk(
+        res,
+        ar ? "تعذّر حفظ الإعداد" : "Could not save the setting",
+      );
       toast.success(
         ar ? "تم تحديث إعداد مزامنة الإجازات" : "Auto vacation setting updated",
       );
-    } catch {
-      toast.error(ar ? "فشل حفظ الإعداد" : "Failed to update setting");
+    } catch (err: any) {
+      setAutoVacationSync(!val);
+      toast.error(
+        errorMessage(
+          err,
+          ar ? "تعذّر حفظ الإعداد" : "Could not save the setting",
+        ),
+      );
     }
   };
 
