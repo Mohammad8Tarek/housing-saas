@@ -133,7 +133,7 @@ export const sportAttendanceTable = pgTable(
     id: serial("id").primaryKey(),
     sessionId: integer("session_id")
       .notNull()
-      .references(() => sportSessionsTable.id, { onDelete: "cascade" }),
+      .references(() => sportSessionsTable.id, { onDelete: "restrict" }),
     enrollmentId: integer("enrollment_id")
       .notNull()
       .references(() => sportEnrollmentsTable.id, { onDelete: "cascade" }),
