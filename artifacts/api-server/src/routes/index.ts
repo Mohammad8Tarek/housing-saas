@@ -39,6 +39,7 @@ import hrSyncRouter from "./hr-sync";
 import evaluationsRouter from "./evaluations";
 import evaluationsDataRouter from "./evaluations-data.js";
 import documentsRouter from "./documents.js";
+import documentsDataRouter from "./documents-data.js";
 import activitiesRouter from "./activities.js";
 import activitiesDataRouter from "./activities/data.js";
 import portalContactsAdminRouter from "./portal-contacts.js";
