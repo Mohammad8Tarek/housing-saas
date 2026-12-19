@@ -124,6 +124,7 @@ router.post(
             fileType: cleanText(fileType, 160),
             fileData: normalizedFileData,
             category: cleanText(category ?? "policy", 80),
+            uploadedBy: su(req).username ?? null,
           } as any)
           .returning();
       });

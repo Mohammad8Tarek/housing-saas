@@ -2702,6 +2702,16 @@ We wish you a safe trip and a pleasant stay! ✨';`,
       END $$;`,
   },
   {
+    name: "tenant.portal_documents.uploaded_by",
+    q: `
+      DO $$
+      BEGIN
+        IF to_regclass('portal_documents') IS NOT NULL THEN
+          ALTER TABLE portal_documents ADD COLUMN IF NOT EXISTS uploaded_by text;
+        END IF;
+      END $$;`,
+  },
+  {
     name: "tenant.portal_notifications.related_activity",
     q: `
       DO $$
