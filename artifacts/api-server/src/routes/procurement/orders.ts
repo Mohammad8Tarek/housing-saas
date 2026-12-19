@@ -408,7 +408,16 @@ router.get(
             ...receipt,
             items: receiptLines.filter((l) => l.receiptId === receipt.id),
           })),
-          invoices,
+          // The balance is computed from what was recorded, never read from the
+          // stored column: that column is stale on older invoices (INV-SB-002 in
+          // Sandbox carries balance 0.00 while 456.00 is owed), and an order page
+          // showing 0.00 owed against a live bill is worse than showing nothing.
+          invoices: invoices.map((invoice) => ({
+            ...invoice,
+            balance: (
+              Number(invoice.totalAmount) - Number(invoice.paidAmount)
+            ).toFixed(2),
+          })),
         };
       });
 
