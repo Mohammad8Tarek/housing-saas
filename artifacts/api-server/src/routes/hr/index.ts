@@ -27,6 +27,7 @@ import {
   hrAttendanceTable,
   hrPayrollRunsTable,
   hrPayrollLinesTable,
+  hrMemberDocumentsTable,
 } from "@workspace/db";
 import {
   and,
@@ -887,11 +888,27 @@ router.delete(
       const id = Number(req.params.id);
 
       const result = await withTenant(propertyId, async (tenantDb) => {
-        const [paid] = await tenantDb
-          .select({ total: count() })
-          .from(hrPayrollLinesTable)
-          .where(eq(hrPayrollLinesTable.employeeId, id));
-        if ((paid?.total ?? 0) > 0) return { blocked: true as const };
+        // Everything that would go with them. Payroll lines already refused;
+        // the rest were ON DELETE CASCADE, so a delete quietly took the
+        // person's contracts, leave, attendance and documents with it.
+        const counted = async (table: any, label: string) => {
+          const [row] = await tenantDb
+            .select({ total: sql<number>`count(*)::int` })
+            .from(table)
+            .where(eq(table.employeeId, id));
+          const n = Number(row?.total ?? 0);
+          return n > 0 ? `${n} ${label}${n === 1 ? "" : "s"}` : null;
+        };
+        const used = (
+          await Promise.all([
+            counted(hrPayrollLinesTable, "payroll line"),
+            counted(hrContractsTable, "contract"),
+            counted(hrLeaveRequestsTable, "leave request"),
+            counted(hrAttendanceTable, "attendance record"),
+            counted(hrMemberDocumentsTable, "document"),
+          ])
+        ).filter((x): x is string => x !== null);
+        if (used.length > 0) return { blocked: true as const, used };
         const [row] = await tenantDb
           .delete(hrEmployeesTable)
           .where(eq(hrEmployeesTable.id, id))
@@ -902,8 +919,8 @@ router.delete(
       if (result.blocked) {
         res.status(409).json({
           success: false,
-          message:
-            "this member appears in a payroll run; set them to terminated instead of deleting",
+          message: `this member has ${result.used.join(", ")} on record; set them to terminated instead of deleting`,
+          used: result.used,
         });
         return;
       }
