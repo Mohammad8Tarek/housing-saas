@@ -48,7 +48,7 @@ import {
   postingRefusalFields,
 } from "../../lib/activity-logger.js";
 import { actorOf } from "../procurement/shared.js";
-import { historyPartsAr, historyPartsEn } from "../../../lib/history-labels.js";
+import { historyPartsAr, historyPartsEn } from "../../lib/history-labels.js";
 import { entriesForSource, postToLedger } from "../../lib/ledger.js";
 import { payrollPosting } from "../../lib/ledger-postings.js";
 import {
