@@ -139,7 +139,7 @@ const PRIORITY_FROM_AR: Record<string, string> = Object.fromEntries(
 const IMPORT_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 router.get(
-  "/requests/import-template.csv",
+  "/import-template.csv",
   requirePermission("procurement", "export"),
   async (_req: Request, res: Response): Promise<void> => {
     const body = csvTemplate(IMPORT_COLUMNS, {
@@ -163,7 +163,7 @@ router.get(
 );
 
 router.post(
-  "/requests/import",
+  "/import",
   requirePermission("procurement", "create"),
   validate({ body: PurchaseRequestsImportBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
