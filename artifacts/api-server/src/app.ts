@@ -10,6 +10,7 @@
 import { setSessionStore } from "./lib/session-store-ref.js";
 import "./env.js";
 import { readFileSync } from "node:fs";
+import { requireExplicitPropertyForWrites } from "./middlewares/require-explicit-property.js";
 import express, { type Express, type Request } from "express";
 import cors from "cors";
 import compression from "compression";
@@ -492,6 +493,7 @@ app.use("/api", (req, res, next) => {
   next();
 });
 app.use("/api", csrfProtection);
+app.use("/api", requireExplicitPropertyForWrites());
 app.use("/api", router);
 
 // 8. معالجة المسارات غير الموجودة (404) — bilingual
