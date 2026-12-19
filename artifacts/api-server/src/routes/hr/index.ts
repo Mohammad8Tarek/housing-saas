@@ -919,7 +919,7 @@ router.delete(
       if (result.blocked) {
         res.status(409).json({
           success: false,
-          message: `this member has ${result.used.join(", ")} on record; set them to terminated instead of deleting`,
+          message: `this member has ${result.used.join(", ")}; set them to terminated instead of deleting`,
           used: result.used,
         });
         return;
