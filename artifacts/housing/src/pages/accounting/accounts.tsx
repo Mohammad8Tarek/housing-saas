@@ -8,7 +8,7 @@
  */
 import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Download, Plus, Upload } from "lucide-react";
+import { Download, Plus, Upload, Pencil } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -56,6 +56,8 @@ export default function AccountingAccountsPage() {
   const { can } = usePermission();
 
   const [open, setOpen] = useState(false);
+  // null = new account, an id = correcting that account.
+  const [editingId, setEditingId] = useState<number | null>(null);
   const [importOpen, setImportOpen] = useState(false);
   const [csv, setCsv] = useState("");
   const [plan, setPlan] = useState<Plan | null>(null);
@@ -82,10 +84,26 @@ export default function AccountingAccountsPage() {
 
   const createMutation = useMutation({
     mutationFn: () =>
-      apiSend("/api/accounting/accounts", "POST", form, propertyId),
+      apiSend(
+        editingId
+          ? `/api/accounting/accounts/${editingId}`
+          : "/api/accounting/accounts",
+        editingId ? "PATCH" : "POST",
+        form,
+        propertyId,
+      ),
     onSuccess: () => {
-      toast.success(ar ? "تمت إضافة الحساب" : "Account added");
+      toast.success(
+        editingId
+          ? ar
+            ? "تم تحديث الحساب"
+            : "Account updated"
+          : ar
+            ? "تمت إضافة الحساب"
+            : "Account added",
+      );
       setOpen(false);
+      setEditingId(null);
       setForm({
         code: "",
         nameAr: "",
@@ -217,6 +235,11 @@ export default function AccountingAccountsPage() {
               <th className="p-3 text-start w-24">
                 {ar ? "ترحيل" : "Postable"}
               </th>
+              {can("accounting", "edit") && (
+                <th className="p-3 text-start w-20">
+                  {ar ? "إجراءات" : "Actions"}
+                </th>
+              )}
             </tr>
           </thead>
           <tbody>
@@ -226,8 +249,18 @@ export default function AccountingAccountsPage() {
                 className="border-t border-border hover:bg-muted/40"
               >
                 <td className="p-3 font-mono text-[12px]">{account.code}</td>
-                <td className="p-3 font-medium">
-                  {ar ? account.nameAr : account.nameEn || account.nameAr}
+                {/* Both names: a rename in either language has to be visible. */}
+                <td className="p-3">
+                  <div className="font-medium">
+                    {ar
+                      ? account.nameAr || account.nameEn
+                      : account.nameEn || account.nameAr}
+                  </div>
+                  {(ar ? account.nameEn : account.nameAr) && (
+                    <div className="text-[11px] text-muted-foreground">
+                      {ar ? account.nameEn : account.nameAr}
+                    </div>
+                  )}
                 </td>
                 <td className="p-3 text-sm">
                   {ar
@@ -253,16 +286,52 @@ export default function AccountingAccountsPage() {
                     }
                   />
                 </td>
+                {can("accounting", "edit") && (
+                  <td className="p-3">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      aria-label={ar ? "تعديل" : "Edit"}
+                      onClick={() => {
+                        setEditingId(account.id);
+                        setForm({
+                          code: account.code,
+                          nameAr: account.nameAr ?? "",
+                          nameEn: account.nameEn ?? "",
+                          accountType: account.accountType,
+                          costCenter: account.costCenter ?? "",
+                        });
+                        setOpen(true);
+                      }}
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </Button>
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>
         </table>
       </TableShell>
 
-      <Dialog open={open} onOpenChange={setOpen}>
+      <Dialog
+        open={open}
+        onOpenChange={(v) => {
+          setOpen(v);
+          if (!v) setEditingId(null);
+        }}
+      >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{ar ? "حساب جديد" : "New account"}</DialogTitle>
+            <DialogTitle>
+              {editingId
+                ? ar
+                  ? "تعديل الحساب"
+                  : "Edit account"
+                : ar
+                  ? "حساب جديد"
+                  : "New account"}
+            </DialogTitle>
           </DialogHeader>
           <div className="grid gap-3">
             <div>
