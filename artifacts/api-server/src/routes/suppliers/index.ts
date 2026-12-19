@@ -292,6 +292,16 @@ router.delete(
 
       res.json({ success: true, data: deleted });
     } catch (err) {
+      // The database refuses the delete too (ON DELETE RESTRICT), so a race -
+      // or a caller that got past the counts - still cannot blank a reference.
+      if ((err as { code?: string })?.code === "23503") {
+        res.status(409).json({
+          success: false,
+          message:
+            "This cost centre is still used by other records. Deactivate it instead of deleting it.",
+        });
+        return;
+      }
       next(err);
     }
   },
