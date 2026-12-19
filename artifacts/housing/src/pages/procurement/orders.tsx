@@ -7,6 +7,7 @@
  * first one.
  */
 import { useState } from "react";
+import { useLocation } from "wouter";
 import {
   keepPreviousData,
   useMutation,
@@ -88,6 +89,7 @@ type OrderDetail = OrderRow & {
 export default function PurchaseOrdersPage() {
   const { language } = useLanguage();
   const ar = language === "ar";
+  const navigate = useLocation()[1];
   const propertyId = useActivePropertyId();
   const { can } = usePermission();
   const queryClient = useQueryClient();
@@ -403,7 +405,13 @@ export default function PurchaseOrdersPage() {
             {rows.map((row) => (
               <tr key={row.id} className="border-t hover:bg-muted/20">
                 <td className="p-3 font-mono text-xs">
-                  {row.orderNumber ?? `#${row.id}`}
+                  <button
+                    className="text-primary hover:underline"
+                    onClick={() => navigate(`/procurement/orders/${row.id}`)}
+                    title={ar ? "فتح أمر الشراء" : "Open the purchase order"}
+                  >
+                    {row.orderNumber ?? `#${row.id}`}
+                  </button>
                 </td>
                 <td className="p-3 truncate">
                   <button
