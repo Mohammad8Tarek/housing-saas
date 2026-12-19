@@ -1,6 +1,6 @@
 import { getSecurityHeaders } from "./security-signer";
 
-// Build-window probe: does Vercel accept a production build yet?
+// Build-window probe 2
 const DEFAULT_RAILWAY_API_URL =
   "https://housing-saas-production.up.railway.app";
 
