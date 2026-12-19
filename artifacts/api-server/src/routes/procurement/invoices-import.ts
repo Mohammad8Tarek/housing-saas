@@ -24,9 +24,9 @@ import {
   supplierInvoicesTable,
   suppliersTable,
 } from "@workspace/db";
-import { getTenantId } from "../lib/request-utils.js";
-import { requirePermission } from "../middlewares/permissions.js";
-import { validate } from "../middlewares/validate.js";
+import { getTenantId } from "../../lib/request-utils.js";
+import { requirePermission } from "../../middlewares/permissions.js";
+import { validate } from "../../middlewares/validate.js";
 import {
   csvTemplate,
   issue,
@@ -34,7 +34,7 @@ import {
   parseCsv,
   type CsvColumn,
   type ImportIssue,
-} from "../lib/csv.js";
+} from "../../lib/csv.js";
 import { SupplierInvoicesImportBody } from "../../validation/schemas.js";
 import { actorOf } from "./shared.js";
 import { recordSupplierInvoice } from "./invoices.js";
