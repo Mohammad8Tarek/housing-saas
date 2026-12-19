@@ -185,9 +185,14 @@ app.get("/api/healthz", async (_req, res) => {
     // had no checkout to read, no marker is reported at all - a stale sha is
     // worse than none.
     const info = readBuildInfo();
+    // The compiled-in marker wins; the platform's per-deployment commit is the
+    // fallback. Both were checked against a live deploy, and the platform value
+    // follows the deploy - the earlier "stale" sha came from two containers
+    // answering during a rollout, not from a pinned variable.
+    const build = info?.commit ?? process.env["RAILWAY_GIT_COMMIT_SHA"] ?? null;
     res.json({
       status: "ok",
-      build: info ? info.commit.slice(0, 7) : null,
+      build: build ? build.slice(0, 7) : null,
       builtAt: info ? info.builtAt : null,
       deploy: deploymentVars(),
     });
