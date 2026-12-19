@@ -2630,4 +2630,29 @@ We wish you a safe trip and a pleasant stay! ✨';`,
       ALTER TABLE IF EXISTS sport_attendance DROP CONSTRAINT IF EXISTS sport_attendance_session_fk;
       ALTER TABLE IF EXISTS sport_attendance ADD CONSTRAINT sport_attendance_session_fk FOREIGN KEY (session_id) REFERENCES sport_sessions(id) ON DELETE RESTRICT;`,
   },
+
+  // === Rooms: a room that people lived in is never deleted with its history ===
+  // These five references were ON DELETE CASCADE, and the delete route also
+  // deleted the rows outright inside try/catch blocks. Either way, deleting a
+  // room erased its past residents, reservations, hostings, tickets and
+  // inventory. RESTRICT makes that impossible at the database level.
+  {
+    name: "tenant.rooms.history_restrict",
+    q: `
+      ALTER TABLE IF EXISTS assignments DROP CONSTRAINT IF EXISTS assignments_room_id_fkey;
+      ALTER TABLE IF EXISTS assignments DROP CONSTRAINT IF EXISTS assignments_room_fk;
+      ALTER TABLE IF EXISTS assignments ADD CONSTRAINT assignments_room_fk FOREIGN KEY (room_id) REFERENCES rooms(id) ON DELETE RESTRICT;
+      ALTER TABLE IF EXISTS reservations DROP CONSTRAINT IF EXISTS reservations_room_id_fkey;
+      ALTER TABLE IF EXISTS reservations DROP CONSTRAINT IF EXISTS reservations_room_fk;
+      ALTER TABLE IF EXISTS reservations ADD CONSTRAINT reservations_room_fk FOREIGN KEY (room_id) REFERENCES rooms(id) ON DELETE RESTRICT;
+      ALTER TABLE IF EXISTS hostings DROP CONSTRAINT IF EXISTS hostings_room_id_fkey;
+      ALTER TABLE IF EXISTS hostings DROP CONSTRAINT IF EXISTS hostings_room_fk;
+      ALTER TABLE IF EXISTS hostings ADD CONSTRAINT hostings_room_fk FOREIGN KEY (room_id) REFERENCES rooms(id) ON DELETE RESTRICT;
+      ALTER TABLE IF EXISTS maintenance DROP CONSTRAINT IF EXISTS maintenance_room_id_fkey;
+      ALTER TABLE IF EXISTS maintenance DROP CONSTRAINT IF EXISTS maintenance_room_fk;
+      ALTER TABLE IF EXISTS maintenance ADD CONSTRAINT maintenance_room_fk FOREIGN KEY (room_id) REFERENCES rooms(id) ON DELETE RESTRICT;
+      ALTER TABLE IF EXISTS room_inventory DROP CONSTRAINT IF EXISTS room_inventory_room_id_fkey;
+      ALTER TABLE IF EXISTS room_inventory DROP CONSTRAINT IF EXISTS room_inventory_room_fk;
+      ALTER TABLE IF EXISTS room_inventory ADD CONSTRAINT room_inventory_room_fk FOREIGN KEY (room_id) REFERENCES rooms(id) ON DELETE RESTRICT;`,
+  },
 ];
