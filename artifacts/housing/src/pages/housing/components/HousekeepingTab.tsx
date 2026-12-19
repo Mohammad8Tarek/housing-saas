@@ -331,8 +331,10 @@ export function HousekeepingTab({
         );
         toast.error(
           ar
-            ? `تعذّر تحديث ${refused.length} غرف: ${reason}`
-            : `${refused.length} rooms were not updated: ${reason}`,
+            ? `تعذّر تحديث ${refused.length} ${refused.length === 1 ? "غرفة" : "غرف"}: ${reason}`
+            : refused.length === 1
+              ? `1 room was not updated: ${reason}`
+              : `${refused.length} rooms were not updated: ${reason}`,
         );
       }
       setSelectedRoomIds(new Set());
@@ -366,8 +368,10 @@ export function HousekeepingTab({
       if (done > 0) {
         toast.success(
           ar
-            ? `تم تحديد ${done} غرف كغير نظيفة`
-            : `Marked ${done} rooms as dirty`,
+            ? `تم تحديد ${done} ${done === 1 ? "غرفة" : "غرف"} كغير نظيفة`
+            : done === 1
+              ? "Marked 1 room as dirty"
+              : `Marked ${done} rooms as dirty`,
         );
       }
       if (refused.length > 0) {
@@ -378,8 +382,10 @@ export function HousekeepingTab({
         );
         toast.error(
           ar
-            ? `تعذّر تحديث ${refused.length} غرف: ${reason}`
-            : `${refused.length} rooms were not updated: ${reason}`,
+            ? `تعذّر تحديث ${refused.length} ${refused.length === 1 ? "غرفة" : "غرف"}: ${reason}`
+            : refused.length === 1
+              ? `1 room was not updated: ${reason}`
+              : `${refused.length} rooms were not updated: ${reason}`,
         );
       }
       setSelectedRoomIds(new Set());
