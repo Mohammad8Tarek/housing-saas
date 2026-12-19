@@ -39,7 +39,13 @@ import {
   logActivity,
   postingRefusalFields,
 } from "../../lib/activity-logger.js";
-import { actorOf, money, num, today } from "./shared.js";
+import {
+  actorOf,
+  inactiveSupplierRefusal,
+  money,
+  num,
+  today,
+} from "./shared.js";
 import { entriesForSource, postToLedger } from "../../lib/ledger.js";
 import {
   supplierInvoicePosting,
@@ -468,6 +474,11 @@ router.post(
           .from(suppliersTable)
           .where(eq(suppliersTable.id, supplierId));
         if (!supplier) return { error: "no_supplier" as const };
+        if (supplier.status !== "active")
+          return {
+            error: "supplier_inactive" as const,
+            refusal: inactiveSupplierRefusal(supplier),
+          };
 
         const subtotal = num(body.subtotal);
         const taxAmount = num(body.taxAmount ?? 0);
@@ -560,6 +571,7 @@ router.post(
             "Record the goods receipt before the supplier invoice",
           ],
           no_supplier: [400, "Choose a supplier"],
+          supplier_inactive: [409, "That supplier is retired"],
           bad_total: [400, "The invoice total must be greater than zero"],
           over_invoice: [
             409,
@@ -567,7 +579,13 @@ router.post(
           ],
         } as const;
         const [status, message] = map[result.error as keyof typeof map];
-        res.status(status).json({ success: false, message });
+        const refusal =
+          "refusal" in result ? (result as any).refusal : undefined;
+        res.status(status).json({
+          success: false,
+          message: refusal?.message ?? message,
+          ...(refusal ? { messageAr: refusal.messageAr } : {}),
+        });
         return;
       }
 
