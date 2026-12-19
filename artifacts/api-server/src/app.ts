@@ -9,6 +9,7 @@
 
 import { setSessionStore } from "./lib/session-store-ref.js";
 import "./env.js";
+import { readFileSync } from "node:fs";
 import express, { type Express, type Request } from "express";
 import cors from "cors";
 import compression from "compression";
@@ -136,6 +137,20 @@ app.set("json replacer", (key: string, value: any) => {
 // 5. استخدام الـ Date Sanitizer بعد تعريف الـ app وقبل الـ Routes ✅
 app.use("/api", sanitizeDates);
 
+function readBuildInfo(): { commit: string; builtAt: string } | null {
+  try {
+    const raw = readFileSync(
+      new URL("./build-info.json", import.meta.url),
+      "utf-8",
+    );
+    const parsed = JSON.parse(raw) as { commit?: string; builtAt?: string };
+    if (!parsed.commit) return null;
+    return { commit: parsed.commit, builtAt: parsed.builtAt ?? "" };
+  } catch {
+    return null;
+  }
+}
+
 // 5.5. Health Checks and Utilities
 app.get("/healthz", (_req, res) => {
   res.json({ status: "ok", timestamp: new Date().toISOString() });
@@ -144,13 +159,17 @@ app.get("/healthz", (_req, res) => {
 app.get("/api/healthz", async (_req, res) => {
   try {
     await pool.query("SELECT 1");
-    // Build marker: which commit this container is actually running. Railway
-    // exposes the deployed commit as RAILWAY_GIT_COMMIT_SHA at build time.
-    const build =
-      process.env["RAILWAY_GIT_COMMIT_SHA"]?.slice(0, 7) ??
-      process.env["GIT_COMMIT"]?.slice(0, 7) ??
-      "dev";
-    res.json({ status: "ok", build });
+    // Build marker: which commit this container is actually running. It is
+    // written by build.mjs from the checkout that was compiled, so it cannot
+    // drift from the code the way a service-level variable did. When the build
+    // had no checkout to read, no marker is reported at all - a stale sha is
+    // worse than none.
+    const info = readBuildInfo();
+    res.json({
+      status: "ok",
+      build: info ? info.commit.slice(0, 7) : null,
+      builtAt: info ? info.builtAt : null,
+    });
   } catch {
     // Railway healthchecks will kill the container if we return 503.
     // If the DB is temporarily unreachable due to internal DNS delays, we want to stay alive.
