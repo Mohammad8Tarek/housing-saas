@@ -1958,3 +1958,5 @@ export const StoreItemsImportBody = erpCsvImportBody;
 export const ActivitiesImportBody = erpCsvImportBody;
 
 export const PurchaseRequestsImportBody = erpCsvImportBody;
+
+export const MaintenanceImportBody = erpCsvImportBody;
