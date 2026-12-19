@@ -149,7 +149,7 @@ export const hrContractsTable = pgTable(
     id: serial("id").primaryKey(),
     employeeId: integer("employee_id")
       .notNull()
-      .references(() => hrEmployeesTable.id, { onDelete: "cascade" }),
+      .references(() => hrEmployeesTable.id, { onDelete: "restrict" }),
     contractNo: text("contract_no").notNull(),
     // limited | unlimited | temporary | consultancy
     contractType: text("contract_type").notNull().default("limited"),
@@ -185,7 +185,7 @@ export const hrLeaveRequestsTable = pgTable(
     id: serial("id").primaryKey(),
     employeeId: integer("employee_id")
       .notNull()
-      .references(() => hrEmployeesTable.id, { onDelete: "cascade" }),
+      .references(() => hrEmployeesTable.id, { onDelete: "restrict" }),
     // annual | sick | unpaid | emergency | maternity | hajj
     leaveType: text("leave_type").notNull().default("annual"),
     startDate: date("start_date").notNull(),
@@ -219,7 +219,7 @@ export const hrAttendanceTable = pgTable(
     id: serial("id").primaryKey(),
     employeeId: integer("employee_id")
       .notNull()
-      .references(() => hrEmployeesTable.id, { onDelete: "cascade" }),
+      .references(() => hrEmployeesTable.id, { onDelete: "restrict" }),
     workDate: date("work_date").notNull(),
     // present | absent | late | leave | holiday | remote
     status: text("status").notNull().default("present"),
@@ -336,7 +336,7 @@ export const hrMemberDocumentsTable = pgTable(
     id: serial("id").primaryKey(),
     employeeId: integer("employee_id")
       .notNull()
-      .references(() => hrEmployeesTable.id, { onDelete: "cascade" }),
+      .references(() => hrEmployeesTable.id, { onDelete: "restrict" }),
     // photo | id_front | id_back | contract | certificate | other
     kind: text("kind").notNull().default("other"),
     fileName: text("file_name").notNull().default(""),
