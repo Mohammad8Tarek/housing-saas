@@ -287,7 +287,10 @@ export default function GateScannerPage() {
         // Auto log if enabled
         if (autoLogEnabled && result.resident) {
           logMovementMutation.mutate({
-            propertyId: selectedPropertyId || result.resident.propertyId || 1,
+            // 0 means "not known here": the API falls back to the session
+            // property. A hardcoded 1 used to write into a property that no
+            // longer exists.
+            propertyId: selectedPropertyId || result.resident.propertyId || 0,
             profileId: result.resident.profileId,
             employeeId: result.resident.employeeId,
             fullName: result.resident.fullName,
@@ -310,7 +313,7 @@ export default function GateScannerPage() {
 
         // Record denied attempt in logs
         logMovementMutation.mutate({
-          propertyId: selectedPropertyId || 1,
+          propertyId: selectedPropertyId || 0,
           profileId: result.resident?.profileId || null,
           employeeId: result.resident?.employeeId || rawVal,
           fullName: result.resident?.fullName || `Unknown (${rawVal})`,
