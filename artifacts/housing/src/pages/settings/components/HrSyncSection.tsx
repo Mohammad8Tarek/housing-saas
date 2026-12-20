@@ -82,7 +82,7 @@ export function HrSyncSection({ propertyId, language }: HrSyncSectionProps) {
   const effectiveHotelId =
     typeof propertyId === "number" && propertyId > 0
       ? propertyId
-      : validProperties[0]?.id || 1;
+      : validProperties[0]?.id || 0;
 
   const currentHotel = useMemo(
     () =>

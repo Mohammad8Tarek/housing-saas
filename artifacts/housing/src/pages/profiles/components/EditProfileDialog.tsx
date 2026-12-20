@@ -83,7 +83,7 @@ export function EditProfileDialog({
   const effectivePropertyId =
     typeof propertyId === "number" && propertyId > 0
       ? propertyId
-      : profile.propertyId || 1;
+      : profile.propertyId || 0;
 
   const [form, setForm] = useState<EditEmpForm>({
     profileId: profile.profileId ?? "",
