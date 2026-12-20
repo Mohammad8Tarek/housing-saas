@@ -53,6 +53,7 @@ function requireProperty(req: Request, res: Response): number | null {
 
 type OrderRow = {
   supplier: string;
+  orderRef: string;
   requestNumber: string;
   issueDate: string;
   expectedDate: string;
@@ -70,6 +71,12 @@ const COLUMNS: CsvColumn<OrderRow>[] = [
     headerAr: "المورد",
     headerEn: "Supplier",
     value: (r) => r.supplier,
+  },
+  {
+    key: "orderRef",
+    headerAr: "مرجع الأمر",
+    headerEn: "Order reference",
+    value: (r) => r.orderRef,
   },
   {
     key: "requestNumber",
@@ -130,6 +137,7 @@ router.get(
   async (_req: Request, res: Response): Promise<void> => {
     const body = csvTemplate(COLUMNS, {
       supplier: "",
+      orderRef: "HOTEL-PO-1041",
       requestNumber: "",
       issueDate: new Date().toISOString().slice(0, 10),
       expectedDate: "",
@@ -195,14 +203,49 @@ router.post(
             name: suppliersTable.name,
             nameAr: suppliersTable.nameAr,
             code: suppliersTable.code,
+            status: suppliersTable.status,
           })
           .from(suppliersTable);
-        const supplierByName = new Map<string, number>();
+        // The code is the supplier's identity: names are not unique and two
+        // suppliers sharing one used to resolve to whichever came last.
+        const supplierByCode = new Map<
+          string,
+          { id: number; active: boolean }
+        >();
+        const suppliersByName = new Map<
+          string,
+          { id: number; active: boolean }[]
+        >();
         for (const s of suppliers) {
-          if (s.name) supplierByName.set(String(s.name).trim(), s.id);
-          if (s.nameAr) supplierByName.set(String(s.nameAr).trim(), s.id);
-          if (s.code) supplierByName.set(String(s.code).trim(), s.id);
+          const entry = { id: s.id, active: s.status === "active" };
+          if (s.code) {
+            supplierByCode.set(String(s.code).trim().toLowerCase(), entry);
+          }
+          for (const label of [s.name, s.nameAr]) {
+            const key = String(label ?? "")
+              .trim()
+              .toLowerCase();
+            if (!key) continue;
+            const list = suppliersByName.get(key) ?? [];
+            list.push(entry);
+            suppliersByName.set(key, list);
+          }
         }
+        const resolveSupplier = (
+          raw: string,
+        ):
+          | { entry: { id: number; active: boolean } }
+          | { error: "empty" | "missing" | "ambiguous" } => {
+          const key = raw.trim().toLowerCase();
+          if (!key) return { error: "empty" };
+          const byCode = supplierByCode.get(key);
+          if (byCode) return { entry: byCode };
+          const byName = suppliersByName.get(key);
+          if (!byName || byName.length === 0) return { error: "missing" };
+          const distinctIds = new Set(byName.map((e) => e.id));
+          if (distinctIds.size > 1) return { error: "ambiguous" };
+          return { entry: byName[0] };
+        };
         const requests = await tenantDb
           .select({
             id: purchaseRequestsTable.id,
@@ -219,6 +262,7 @@ router.post(
             orderNumber: purchaseOrdersTable.orderNumber,
             supplierId: purchaseOrdersTable.supplierId,
             issueDate: purchaseOrdersTable.issueDate,
+            sourceRef: purchaseOrdersTable.sourceRef,
           })
           .from(purchaseOrdersTable);
         const existingKeys = new Set(
@@ -226,21 +270,32 @@ router.post(
             (o) => `${o.supplierId}|${String(o.issueDate ?? "").trim()}`,
           ),
         );
+        // An order that carries the hotel's own reference is recognised by it,
+        // so a second import of the same sheet reports it instead of adding a
+        // second copy of the same order.
+        const existingRefs = new Set(
+          existing
+            .filter((o) => o.sourceRef)
+            .map(
+              (o) =>
+                `${o.supplierId}|${String(o.sourceRef).trim().toLowerCase()}`,
+            ),
+        );
 
         const issues: ImportIssue[] = [];
-        const groups = new Map<
-          string,
-          {
-            supplierId: number;
-            header: OrderRow;
-            requestId: number | null;
-            lines: OrderRow[];
-          }
-        >();
+        type Group = {
+          supplierId: number;
+          header: OrderRow;
+          requestId: number | null;
+          rows: { row: OrderRow; line: number }[];
+          sourceRef: string | null;
+        };
+        const groups = new Map<string, Group>();
 
         for (const { line, values } of parsed.rows) {
           const row: OrderRow = {
             supplier: (values["المورد"] ?? "").trim(),
+            orderRef: (values["مرجع الأمر"] ?? "").trim(),
             requestNumber: (values["رقم الطلب"] ?? "").trim(),
             issueDate: (values["تاريخ الإصدار"] ?? "").trim(),
             expectedDate: (values["تاريخ التوريد المتوقع"] ?? "").trim(),
@@ -252,14 +307,35 @@ router.post(
             notes: (values["ملاحظات"] ?? "").trim(),
           };
 
-          const supplierId = supplierByName.get(row.supplier);
-          if (!row.supplier || supplierId === undefined) {
+          const resolved = resolveSupplier(row.supplier);
+          if ("error" in resolved) {
             issues.push(
               issue(
                 line,
                 "المورد",
-                "No supplier has this name.",
-                "لا يوجد مورد بهذا الاسم.",
+                resolved.error === "ambiguous"
+                  ? "More than one supplier has this name; use the supplier code."
+                  : resolved.error === "empty"
+                    ? "Every row needs a supplier."
+                    : "No supplier has this name or code.",
+                resolved.error === "ambiguous"
+                  ? "أكثر من مورد بهذا الاسم؛ اكتب كود المورد."
+                  : resolved.error === "empty"
+                    ? "كل صف يحتاج إلى مورد."
+                    : "لا يوجد مورد بهذا الاسم أو الكود.",
+              ),
+            );
+            continue;
+          }
+          const supplierEntry = resolved.entry;
+          const supplierId = supplierEntry.id;
+          if (!supplierEntry.active) {
+            issues.push(
+              issue(
+                line,
+                "المورد",
+                "This supplier is retired; choose an active one or reactivate it.",
+                "هذا المورد متوقف؛ اختر مورداً نشطاً أو أعد تفعيله.",
               ),
             );
             continue;
@@ -329,8 +405,23 @@ router.post(
               continue;
             }
           }
-          const key = `${supplierId}|${row.issueDate}`;
-          if (existingKeys.has(key)) {
+          const ref = row.orderRef.trim();
+          const key = ref
+            ? `ref|${supplierId}|${ref.toLowerCase()}`
+            : `date|${supplierId}|${row.issueDate}`;
+          if (ref) {
+            if (existingRefs.has(`${supplierId}|${ref.toLowerCase()}`)) {
+              issues.push(
+                issue(
+                  line,
+                  "مرجع الأمر",
+                  `Order ${ref} has already been imported for this supplier; open it on the screen instead.`,
+                  "تم استيراد هذا الأمر لهذا المورد من قبل؛ افتحه من الشاشة بدلاً من استيراده.",
+                ),
+              );
+              continue;
+            }
+          } else if (existingKeys.has(`${supplierId}|${row.issueDate}`)) {
             issues.push(
               issue(
                 line,
@@ -343,19 +434,54 @@ router.post(
           }
           const group = groups.get(key);
           if (group) {
-            group.lines.push(row);
+            group.rows.push({ row, line });
           } else {
             groups.set(key, {
               supplierId,
               header: row,
               requestId,
-              lines: [row],
+              rows: [{ row, line }],
+              sourceRef: ref || null,
             });
           }
         }
 
+        // Without a reference the sheet is grouped by supplier and issue date,
+        // which cannot tell two orders apart when they share both. Rows of one
+        // such group that disagree about the header are more than one order, and
+        // guessing which line belongs to which is how a sheet turns into one
+        // doubled order. Refuse them and ask for the reference instead.
+        for (const [key, group] of [...groups.entries()]) {
+          if (group.sourceRef) continue;
+          const disagrees = (pick: (r: OrderRow) => string) =>
+            new Set(
+              group.rows.map(({ row }) => pick(row).trim()).filter(Boolean),
+            ).size > 1;
+          const field = disagrees((r) => r.expectedDate)
+            ? "تاريخ التوريد المتوقع"
+            : disagrees((r) => r.currency)
+              ? "العملة"
+              : disagrees((r) => r.requestNumber)
+                ? "رقم الطلب"
+                : disagrees((r) => r.notes)
+                  ? "ملاحظات"
+                  : null;
+          if (!field) continue;
+          for (const { line } of group.rows) {
+            issues.push(
+              issue(
+                line,
+                field,
+                "These rows share a supplier and an issue date but disagree, so they look like more than one order. Fill the order reference column so each order can be told apart.",
+                "هذه الصفوف لنفس المورد ونفس التاريخ لكنها مختلفة، فتبدو أكثر من أمر شراء. اكتب مرجع الأمر لكل صف حتى يمكن التمييز بينها.",
+              ),
+            );
+          }
+          groups.delete(key);
+        }
+
         const planned = [...groups.values()];
-        const lineCount = planned.reduce((n, g) => n + g.lines.length, 0);
+        const lineCount = planned.reduce((n, g) => n + g.rows.length, 0);
 
         if (dryRun) {
           return {
@@ -370,7 +496,8 @@ router.post(
         let written = 0;
         for (const group of planned) {
           const header = group.header;
-          const lines = group.lines
+          const lines = group.rows
+            .map(({ row: l }) => l)
             .filter((l) => l.description)
             .map((l, index) => ({
               description: l.description,
@@ -397,6 +524,7 @@ router.post(
               issueDate: header.issueDate,
               expectedDate: header.expectedDate,
               currency: header.currency || "EGP",
+              sourceRef: group.sourceRef,
               subtotal: money(subtotal),
               taxAmount: money(0),
               totalAmount: money(subtotal),

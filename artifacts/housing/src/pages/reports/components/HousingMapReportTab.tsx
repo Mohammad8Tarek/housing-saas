@@ -65,7 +65,7 @@ export function HousingMapReportTab({
   const initialPropId =
     activePropertyId && activePropertyId !== "all"
       ? Number(activePropertyId)
-      : properties[0]?.id || 1;
+      : properties[0]?.id || 0;
 
   const [selectedPropertyId, setSelectedPropertyId] =
     useState<number>(initialPropId);

@@ -2702,6 +2702,16 @@ We wish you a safe trip and a pleasant stay! ✨';`,
       END $$;`,
   },
   {
+    name: "tenant.purchase_orders.source_ref",
+    q: `
+      DO $$
+      BEGIN
+        IF to_regclass('purchase_orders') IS NOT NULL THEN
+          ALTER TABLE purchase_orders ADD COLUMN IF NOT EXISTS source_ref text;
+        END IF;
+      END $$;`,
+  },
+  {
     name: "tenant.portal_documents.uploaded_by",
     q: `
       DO $$

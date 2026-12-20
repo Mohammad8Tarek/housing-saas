@@ -1189,6 +1189,7 @@ export function ProfileDialog({
                           <div className="flex items-center justify-between">
                             <Label className="text-sm font-medium">
                               {ar ? "القسم (إنجليزي)" : "Department (English)"}
+                              <span className="text-destructive"> *</span>
                             </Label>
                             {departments.length > 0 && (
                               <button
@@ -1259,8 +1260,13 @@ export function ProfileDialog({
                               placeholder={
                                 ar ? "القسم بالإنجليزي" : "Department (EN)"
                               }
-                              className="h-9 w-full"
+                              className={`h-9 w-full ${errors.department ? "border-destructive" : ""}`}
                             />
+                          )}
+                          {errors.department && (
+                            <p className="text-xs text-destructive">
+                              {errors.department}
+                            </p>
                           )}
                         </div>
                       </div>
@@ -1325,6 +1331,7 @@ export function ProfileDialog({
                             {ar
                               ? "المسمى الوظيفي (إنجليزي)"
                               : "Job Title (English)"}
+                            <span className="text-destructive"> *</span>
                           </Label>
                           {allJobTitles.length > 0 && (
                             <button
@@ -1400,8 +1407,13 @@ export function ProfileDialog({
                             placeholder={
                               ar ? "المسمى بالإنجليزي" : "Job Title (EN)"
                             }
-                            className="h-9 w-full"
+                            className={`h-9 w-full ${errors.jobTitle ? "border-destructive" : ""}`}
                           />
+                        )}
+                        {errors.jobTitle && (
+                          <p className="text-xs text-destructive">
+                            {errors.jobTitle}
+                          </p>
                         )}
                       </div>
 

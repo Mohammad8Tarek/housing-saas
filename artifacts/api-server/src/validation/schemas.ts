@@ -1974,3 +1974,5 @@ export const EvaluationsImportBody = erpCsvImportBody;
 export const RatePlansImportBody = erpCsvImportBody;
 
 export const PurchaseOrdersImportBody = erpCsvImportBody;
+
+export const SupplierInvoicesImportBody = erpCsvImportBody;

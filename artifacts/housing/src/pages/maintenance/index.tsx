@@ -287,7 +287,7 @@ export default function Tickets() {
   const targetPropertyId =
     activePropertyId && activePropertyId !== "all"
       ? Number(activePropertyId)
-      : properties?.[0]?.id || 1;
+      : properties?.[0]?.id || 0;
 
   // جلب فنيي وعمال الفندق النشط
   const { data: workersData } = useQuery({

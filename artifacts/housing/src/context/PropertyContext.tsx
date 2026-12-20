@@ -188,12 +188,28 @@ export function PropertyProvider({ children }: { children: React.ReactNode }) {
         localStorage.setItem("activePropertyId", String(targetId));
       }
     } else {
-      // Enforce restrictions if they have an activePropertyId
-      if (
+      // A stored or slug-derived id can point at a property that no longer
+      // exists (the legacy slug map still maps the default prefix to 1). Every
+      // screen that writes takes its property from here, so land on a real one.
+      const knownPropertyIds = allProperties.map((p) => Number(p.id));
+      const pointsAtMissingProperty =
+        typeof activePropertyId === "number" &&
+        !knownPropertyIds.includes(activePropertyId);
+
+      if (pointsAtMissingProperty) {
+        const fallback =
+          userPropertyIds.find((id) => knownPropertyIds.includes(id)) ||
+          (allProperties[0] ? Number(allProperties[0].id) : undefined);
+        if (fallback) {
+          setActivePropertyIdState(fallback);
+          localStorage.setItem("activePropertyId", String(fallback));
+        }
+      } else if (
         !isSuperAdmin &&
         (activePropertyId === "all" ||
           !userPropertyIds.includes(activePropertyId as number))
       ) {
+        // Enforce restrictions if they have an activePropertyId
         const fallback = userPropertyIds[0] || properties[0]?.id;
         if (fallback) {
           setActivePropertyIdState(fallback);
