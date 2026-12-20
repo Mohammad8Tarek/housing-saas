@@ -562,7 +562,12 @@ router.patch(
       const actor = actorOf(req);
 
       const patch: Record<string, any> = { updatedAt: new Date() };
-      const fields = [
+      // The edit dialog sends null for every field the user left empty, and
+      // these columns are NOT NULL with a default of "". Writing the null
+      // straight through failed on the constraint and surfaced as a bare 500,
+      // so an empty field now means the empty string. costCenterId is the one
+      // column that may really be empty.
+      const textFields = [
         "name",
         "nameAr",
         "category",
@@ -574,10 +579,17 @@ router.patch(
         "currency",
         "notes",
         "status",
-        "costCenterId",
       ];
-      for (const field of fields) {
-        if (body[field] !== undefined) patch[field] = body[field];
+      for (const field of textFields) {
+        if (body[field] !== undefined) patch[field] = body[field] ?? "";
+      }
+      if (body.costCenterId !== undefined)
+        patch.costCenterId = body.costCenterId ?? null;
+      if (typeof patch.name === "string" && patch.name.trim() === "") {
+        res
+          .status(400)
+          .json({ success: false, message: "The name cannot be empty" });
+        return;
       }
       if (body.paymentTermsDays !== undefined)
         patch.paymentTermsDays = Number(body.paymentTermsDays);
