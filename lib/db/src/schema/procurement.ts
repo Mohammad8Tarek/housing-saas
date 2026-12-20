@@ -134,6 +134,10 @@ export const purchaseOrdersTable = pgTable(
     receivedAmount: numeric("received_amount", { precision: 12, scale: 2 })
       .notNull()
       .default("0"),
+    // The hotel's own reference for the order, from the import sheet. Two rows
+    // with the same reference are one order even when they share a supplier and
+    // an issue date; it is what makes a re-import recognise itself.
+    sourceRef: text("source_ref"),
     notes: text("notes").notNull().default(""),
     createdByUserId: integer("created_by_user_id"),
     createdByName: text("created_by_name").notNull().default(""),
