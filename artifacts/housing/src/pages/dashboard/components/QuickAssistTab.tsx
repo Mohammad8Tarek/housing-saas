@@ -51,9 +51,9 @@ export const QUICK_PAGES: QuickPageItem[] = [
     path: "/housing",
     module: "housing",
     icon: Building2,
-    color: "text-emerald-600 dark:text-emerald-400",
-    bgColor: "bg-emerald-500/10",
-    borderColor: "hover:border-emerald-500/40",
+    color: "text-status-approved-text",
+    bgColor: "bg-status-approved-text/10",
+    borderColor: "hover:border-status-approved-text/40",
   },
   {
     id: "reservations",
@@ -84,9 +84,9 @@ export const QUICK_PAGES: QuickPageItem[] = [
     path: "/maintenance",
     module: "maintenance",
     icon: Wrench,
-    color: "text-amber-600 dark:text-amber-400",
-    bgColor: "bg-amber-500/10",
-    borderColor: "hover:border-amber-500/40",
+    color: "text-status-low-text",
+    bgColor: "bg-status-low-text/10",
+    borderColor: "hover:border-status-low-text/40",
   },
   {
     id: "reports",
@@ -106,9 +106,9 @@ export const QUICK_PAGES: QuickPageItem[] = [
     path: "/housing",
     module: "housekeeping",
     icon: Sparkles,
-    color: "text-rose-600 dark:text-rose-400",
-    bgColor: "bg-rose-500/10",
-    borderColor: "hover:border-rose-500/40",
+    color: "text-status-rejected-text",
+    bgColor: "bg-status-rejected-text/10",
+    borderColor: "hover:border-status-rejected-text/40",
   },
   {
     id: "guest_hosting",
@@ -236,8 +236,8 @@ export function QuickAssistBar({
 
   return (
     <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar pt-0.5">
-      <div className="flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-amber-600 dark:text-amber-400 bg-amber-500/10 rounded-lg shrink-0 border border-amber-500/20 shadow-2xs">
-        <Zap className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
+      <div className="flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-status-low-text bg-status-low-text/10 rounded-lg shrink-0 border border-status-low-text/20 shadow-2xs">
+        <Zap className="w-3.5 h-3.5 fill-status-low-text text-status-low-text" />
         <span>{ar ? "كويك اسيست:" : "Quick Assist:"}</span>
       </div>
       {permittedPages.map((page) => {

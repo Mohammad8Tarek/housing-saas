@@ -24,11 +24,11 @@ export function PageHeader({
         {breadcrumb && (
           <p className="mb-1 text-xs text-muted-foreground">{breadcrumb}</p>
         )}
-        <h1 className="truncate text-[22px] font-semibold tracking-tight text-foreground">
+        <h1 className="truncate text-2xl font-semibold tracking-tight text-foreground">
           {title}
         </h1>
         {subtitle && (
-          <p className="mt-1 max-w-2xl text-[13px] text-muted-foreground">
+          <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
             {subtitle}
           </p>
         )}

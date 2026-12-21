@@ -102,7 +102,7 @@ export function TicketsDualTrackHub({
     const st = (status || "open").toLowerCase();
     if (st === "open") {
       return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-status-low-text/10 text-status-low-text border border-status-low-text/20">
           <Clock className="w-2.5 h-2.5" />
           {ar ? "مفتوحة" : "Open"}
         </span>
@@ -118,7 +118,7 @@ export function TicketsDualTrackHub({
     }
     if (st === "resolved" || st === "closed" || st === "completed") {
       return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-status-approved-text/10 text-status-approved-text border border-status-approved-text/20">
           <CheckCircle2 className="w-2.5 h-2.5" />
           {ar ? "تم الإنجاز" : "Done"}
         </span>
@@ -135,15 +135,15 @@ export function TicketsDualTrackHub({
     const pr = (priority || "medium").toLowerCase();
     if (pr === "urgent") {
       return (
-        <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-xs font-black bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30 animate-pulse">
-          <Flame className="w-2.5 h-2.5 text-rose-500" />
+        <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-xs font-black bg-status-rejected-text/15 text-status-rejected-text border border-status-rejected-text/30 animate-pulse">
+          <Flame className="w-2.5 h-2.5 text-status-rejected-text" />
           {ar ? "عاجل" : "Urgent"}
         </span>
       );
     }
     if (pr === "high") {
       return (
-        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-bold bg-amber-500/15 text-amber-600 dark:text-amber-400">
+        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-xs font-bold bg-status-low-text/15 text-status-low-text">
           {ar ? "مرتفع" : "High"}
         </span>
       );
@@ -164,7 +164,7 @@ export function TicketsDualTrackHub({
             className={cn(
               "w-2.5 h-2.5",
               star <= rating
-                ? "text-amber-400 fill-amber-400"
+                ? "text-status-low-text fill-status-low-text"
                 : "text-muted-foreground/30",
             )}
           />
@@ -217,7 +217,7 @@ export function TicketsDualTrackHub({
                 className={cn(
                   "px-2.5 py-1 rounded-lg font-bold transition-all flex items-center gap-1",
                   activeTab === "maintenance"
-                    ? "bg-background text-amber-600 dark:text-amber-400 shadow-xs"
+                    ? "bg-background text-status-low-text shadow-xs"
                     : "text-muted-foreground hover:text-foreground",
                 )}
               >
@@ -230,7 +230,7 @@ export function TicketsDualTrackHub({
                 className={cn(
                   "px-2.5 py-1 rounded-lg font-bold transition-all flex items-center gap-1",
                   activeTab === "housekeeping"
-                    ? "bg-background text-emerald-600 dark:text-emerald-400 shadow-xs"
+                    ? "bg-background text-status-approved-text shadow-xs"
                     : "text-muted-foreground hover:text-foreground",
                 )}
               >
@@ -263,11 +263,11 @@ export function TicketsDualTrackHub({
           {/* TRACK 1: MAINTENANCE (الصيانة والأعطال)                        */}
           {/* ══════════════════════════════════════════════════════════════ */}
           {(activeTab === "both" || activeTab === "maintenance") && (
-            <div className="rounded-2xl border-2 border-amber-500/25 bg-amber-500/[0.02] p-4 flex flex-col justify-between space-y-4 shadow-xs">
+            <div className="rounded-2xl border-2 border-status-low-text/25 bg-amber-500/[0.02] p-4 flex flex-col justify-between space-y-4 shadow-xs">
               {/* Track Title & Rating Ribbon */}
-              <div className="flex items-start justify-between gap-2 border-b border-amber-500/20 pb-3">
+              <div className="flex items-start justify-between gap-2 border-b border-status-low-text/20 pb-3">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold">
+                  <div className="w-10 h-10 rounded-xl bg-status-low-text/15 text-status-low-text flex items-center justify-center font-bold">
                     <Wrench className="w-5 h-5" />
                   </div>
                   <div>
@@ -275,7 +275,7 @@ export function TicketsDualTrackHub({
                       {ar ? "شق الصيانة والأعطال" : "Maintenance Operations"}
                       <Badge
                         variant="outline"
-                        className="text-xs font-mono border-amber-500/30 text-amber-700 dark:text-amber-300"
+                        className="text-xs font-mono border-status-low-text/30 text-status-low-text"
                       >
                         {mnt?.total ?? 0} {ar ? "بلاغ" : "tickets"}
                       </Badge>
@@ -290,9 +290,9 @@ export function TicketsDualTrackHub({
 
                 {/* Rating & Satisfaction Badge */}
                 <div className="flex flex-col items-end">
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-500/25">
-                    <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-                    <span className="text-xs font-black text-amber-600 dark:text-amber-400 font-mono">
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-status-low-text/10 border border-status-low-text/25">
+                    <Star className="w-3.5 h-3.5 text-status-low-text fill-status-low-text" />
+                    <span className="text-xs font-black text-status-low-text font-mono">
                       {mnt?.ratingStats.avgRating
                         ? mnt.ratingStats.avgRating.toFixed(1)
                         : "—"}
@@ -311,12 +311,12 @@ export function TicketsDualTrackHub({
               {/* 4 KPI Cards Grid */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                 {/* 1. Open */}
-                <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-center">
-                  <div className="flex items-center justify-center gap-1 text-xs font-bold text-amber-700 dark:text-amber-400">
+                <div className="p-2.5 rounded-xl bg-status-low-text/10 border border-status-low-text/20 text-center">
+                  <div className="flex items-center justify-center gap-1 text-xs font-bold text-status-low-text">
                     <Clock className="w-3 h-3" />
                     <span>{ar ? "مفتوحة" : "Open"}</span>
                   </div>
-                  <div className="text-2xl font-black text-amber-700 dark:text-amber-300 font-mono mt-0.5">
+                  <div className="text-2xl font-black text-status-low-text font-mono mt-0.5">
                     {mnt?.open ?? 0}
                   </div>
                   <span className="text-xs text-muted-foreground">
@@ -339,12 +339,12 @@ export function TicketsDualTrackHub({
                 </div>
 
                 {/* 3. Done */}
-                <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-center">
-                  <div className="flex items-center justify-center gap-1 text-xs font-bold text-emerald-700 dark:text-emerald-400">
+                <div className="p-2.5 rounded-xl bg-status-approved-text/10 border border-status-approved-text/20 text-center">
+                  <div className="flex items-center justify-center gap-1 text-xs font-bold text-status-approved-text">
                     <CheckCircle2 className="w-3 h-3" />
                     <span>{ar ? "تم الإنجاز" : "Done"}</span>
                   </div>
-                  <div className="text-2xl font-black text-emerald-700 dark:text-emerald-300 font-mono mt-0.5">
+                  <div className="text-2xl font-black text-status-approved-text font-mono mt-0.5">
                     {mnt?.done ?? 0}
                   </div>
                   <span className="text-xs text-muted-foreground">
@@ -353,12 +353,12 @@ export function TicketsDualTrackHub({
                 </div>
 
                 {/* 4. Urgent */}
-                <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-center">
-                  <div className="flex items-center justify-center gap-1 text-xs font-bold text-rose-700 dark:text-rose-400">
-                    <Flame className="w-3 h-3 text-rose-500" />
+                <div className="p-2.5 rounded-xl bg-status-rejected-text/10 border border-status-rejected-text/20 text-center">
+                  <div className="flex items-center justify-center gap-1 text-xs font-bold text-status-rejected-text">
+                    <Flame className="w-3 h-3 text-status-rejected-text" />
                     <span>{ar ? "عاجلة" : "Urgent"}</span>
                   </div>
-                  <div className="text-2xl font-black text-rose-700 dark:text-rose-400 font-mono mt-0.5">
+                  <div className="text-2xl font-black text-status-rejected-text font-mono mt-0.5">
                     {mnt?.urgent ?? 0}
                   </div>
                   <span className="text-xs text-muted-foreground">
@@ -375,13 +375,13 @@ export function TicketsDualTrackHub({
                       ? "نسبة إنجاز طلبات الصيانة:"
                       : "Maintenance Completion Rate:"}
                   </span>
-                  <span className="font-black font-mono text-amber-600 dark:text-amber-400">
+                  <span className="font-black font-mono text-status-low-text">
                     {mnt?.completionRate ?? 0}%
                   </span>
                 </div>
                 <Progress
                   value={mnt?.completionRate ?? 0}
-                  className="h-2 bg-amber-500/15"
+                  className="h-2 bg-status-low-text/15"
                 />
               </div>
 
@@ -396,7 +396,7 @@ export function TicketsDualTrackHub({
                   <Link
                     href={buildNavHref("/maintenance?category=maintenance")}
                   >
-                    <span className="text-amber-600 dark:text-amber-400 hover:underline cursor-pointer flex items-center gap-1 text-xs">
+                    <span className="text-status-low-text hover:underline cursor-pointer flex items-center gap-1 text-xs">
                       {ar ? "عرض الكل" : "View All"}
                       <ChevronRight className="w-3 h-3" />
                     </span>
@@ -457,11 +457,11 @@ export function TicketsDualTrackHub({
           {/* TRACK 2: HOUSEKEEPING (الهاوس كيبنج والنظافة)                  */}
           {/* ══════════════════════════════════════════════════════════════ */}
           {(activeTab === "both" || activeTab === "housekeeping") && (
-            <div className="rounded-2xl border-2 border-emerald-500/25 bg-emerald-500/[0.02] p-4 flex flex-col justify-between space-y-4 shadow-xs">
+            <div className="rounded-2xl border-2 border-status-approved-text/25 bg-emerald-500/[0.02] p-4 flex flex-col justify-between space-y-4 shadow-xs">
               {/* Track Title & Rating Ribbon */}
-              <div className="flex items-start justify-between gap-2 border-b border-emerald-500/20 pb-3">
+              <div className="flex items-start justify-between gap-2 border-b border-status-approved-text/20 pb-3">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold"></div>
+                  <div className="w-10 h-10 rounded-xl bg-status-approved-text/15 text-status-approved-text flex items-center justify-center font-bold"></div>
                   <div>
                     <h3 className="text-sm font-black text-foreground flex items-center gap-1.5">
                       {ar
@@ -469,7 +469,7 @@ export function TicketsDualTrackHub({
                         : "Housekeeping Operations"}
                       <Badge
                         variant="outline"
-                        className="text-xs font-mono border-emerald-500/30 text-emerald-700 dark:text-emerald-300"
+                        className="text-xs font-mono border-status-approved-text/30 text-status-approved-text"
                       >
                         {hsk?.total ?? 0} {ar ? "طلب" : "orders"}
                       </Badge>
@@ -484,9 +484,9 @@ export function TicketsDualTrackHub({
 
                 {/* Rating & Satisfaction Badge */}
                 <div className="flex flex-col items-end">
-                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/25">
-                    <Star className="w-3.5 h-3.5 text-emerald-600 fill-emerald-600 dark:text-emerald-400 dark:fill-emerald-400" />
-                    <span className="text-xs font-black text-emerald-700 dark:text-emerald-300 font-mono">
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-status-approved-text/10 border border-status-approved-text/25">
+                    <Star className="w-3.5 h-3.5 text-status-approved-text fill-status-approved-text" />
+                    <span className="text-xs font-black text-status-approved-text font-mono">
                       {hsk?.ratingStats.avgRating
                         ? hsk.ratingStats.avgRating.toFixed(1)
                         : "—"}
@@ -505,12 +505,12 @@ export function TicketsDualTrackHub({
               {/* 4 KPI Cards Grid */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                 {/* 1. Open */}
-                <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/20 text-center">
-                  <div className="flex items-center justify-center gap-1 text-xs font-bold text-amber-700 dark:text-amber-400">
+                <div className="p-2.5 rounded-xl bg-status-low-text/10 border border-status-low-text/20 text-center">
+                  <div className="flex items-center justify-center gap-1 text-xs font-bold text-status-low-text">
                     <Clock className="w-3 h-3" />
                     <span>{ar ? "مفتوحة" : "Open"}</span>
                   </div>
-                  <div className="text-2xl font-black text-amber-700 dark:text-amber-300 font-mono mt-0.5">
+                  <div className="text-2xl font-black text-status-low-text font-mono mt-0.5">
                     {hsk?.open ?? 0}
                   </div>
                   <span className="text-xs text-muted-foreground">
@@ -533,12 +533,12 @@ export function TicketsDualTrackHub({
                 </div>
 
                 {/* 3. Done */}
-                <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-center">
-                  <div className="flex items-center justify-center gap-1 text-xs font-bold text-emerald-700 dark:text-emerald-400">
+                <div className="p-2.5 rounded-xl bg-status-approved-text/10 border border-status-approved-text/20 text-center">
+                  <div className="flex items-center justify-center gap-1 text-xs font-bold text-status-approved-text">
                     <CheckCircle2 className="w-3 h-3" />
                     <span>{ar ? "تم الإنجاز" : "Done"}</span>
                   </div>
-                  <div className="text-2xl font-black text-emerald-700 dark:text-emerald-300 font-mono mt-0.5">
+                  <div className="text-2xl font-black text-status-approved-text font-mono mt-0.5">
                     {hsk?.done ?? 0}
                   </div>
                   <span className="text-xs text-muted-foreground">
@@ -547,12 +547,12 @@ export function TicketsDualTrackHub({
                 </div>
 
                 {/* 4. Urgent */}
-                <div className="p-2.5 rounded-xl bg-rose-500/10 border border-rose-500/20 text-center">
-                  <div className="flex items-center justify-center gap-1 text-xs font-bold text-rose-700 dark:text-rose-400">
-                    <Flame className="w-3 h-3 text-rose-500" />
+                <div className="p-2.5 rounded-xl bg-status-rejected-text/10 border border-status-rejected-text/20 text-center">
+                  <div className="flex items-center justify-center gap-1 text-xs font-bold text-status-rejected-text">
+                    <Flame className="w-3 h-3 text-status-rejected-text" />
                     <span>{ar ? "عاجلة" : "Urgent"}</span>
                   </div>
-                  <div className="text-2xl font-black text-rose-700 dark:text-rose-400 font-mono mt-0.5">
+                  <div className="text-2xl font-black text-status-rejected-text font-mono mt-0.5">
                     {hsk?.urgent ?? 0}
                   </div>
                   <span className="text-xs text-muted-foreground">
@@ -569,13 +569,13 @@ export function TicketsDualTrackHub({
                       ? "نسبة إنجاز طلبات النظافة:"
                       : "Housekeeping Resolution Rate:"}
                   </span>
-                  <span className="font-black font-mono text-emerald-600 dark:text-emerald-400">
+                  <span className="font-black font-mono text-status-approved-text">
                     {hsk?.completionRate ?? 0}%
                   </span>
                 </div>
                 <Progress
                   value={hsk?.completionRate ?? 0}
-                  className="h-2 bg-emerald-500/15"
+                  className="h-2 bg-status-approved-text/15"
                 />
               </div>
 
@@ -590,7 +590,7 @@ export function TicketsDualTrackHub({
                   <Link
                     href={buildNavHref("/maintenance?category=housekeeping")}
                   >
-                    <span className="text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer flex items-center gap-1 text-xs">
+                    <span className="text-status-approved-text hover:underline cursor-pointer flex items-center gap-1 text-xs">
                       {ar ? "عرض الكل" : "View All"}
                       <ChevronRight className="w-3 h-3" />
                     </span>
@@ -617,7 +617,7 @@ export function TicketsDualTrackHub({
                         <div className="flex items-center gap-2 min-w-0">
                           <Badge
                             variant="outline"
-                            className="font-mono text-xs px-1.5 py-0 shrink-0 font-bold border-emerald-500/30"
+                            className="font-mono text-xs px-1.5 py-0 shrink-0 font-bold border-status-approved-text/30"
                           >
                             #{t.roomNumber || t.roomId}
                           </Badge>

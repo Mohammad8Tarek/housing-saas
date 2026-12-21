@@ -94,10 +94,10 @@ export function BuildingCapacityMatrix({
                     className={cn(
                       "text-xs font-mono font-bold px-2 py-0.5 rounded-md shrink-0",
                       isHigh
-                        ? "bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20"
+                        ? "bg-status-rejected-text/10 text-status-rejected-text border border-status-rejected-text/20"
                         : isMedium
-                          ? "bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20"
-                          : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20",
+                          ? "bg-status-low-text/10 text-status-low-text border border-status-low-text/20"
+                          : "bg-status-approved-text/10 text-status-approved-text border border-status-approved-text/20",
                     )}
                   >
                     {b.occupancyRate}%

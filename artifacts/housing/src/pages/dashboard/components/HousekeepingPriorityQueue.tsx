@@ -73,19 +73,19 @@ export function HousekeepingPriorityQueue({
       <CardContent className="space-y-3 pt-1">
         {/* KPI Pills */}
         <div className="grid grid-cols-3 gap-2 text-center">
-          <div className="p-2 rounded-lg bg-amber-500/10 border border-amber-500/20">
+          <div className="p-2 rounded-lg bg-status-low-text/10 border border-status-low-text/20">
             <span className="text-xs text-muted-foreground block">
               {ar ? "بحاجة لنظافة" : "Pending Clean"}
             </span>
-            <span className="text-sm sm:text-base font-extrabold text-amber-600 dark:text-amber-400 font-mono">
+            <span className="text-sm sm:text-base font-extrabold text-status-low-text font-mono">
               {pendingClean || dirtyRooms.length}
             </span>
           </div>
-          <div className="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
+          <div className="p-2 rounded-lg bg-status-approved-text/10 border border-status-approved-text/20">
             <span className="text-xs text-muted-foreground block">
               {ar ? "جاهزة ومتاحة" : "Clean & Ready"}
             </span>
-            <span className="text-sm sm:text-base font-extrabold text-emerald-600 dark:text-emerald-400 font-mono">
+            <span className="text-sm sm:text-base font-extrabold text-status-approved-text font-mono">
               {readyCount}
             </span>
           </div>
@@ -106,7 +106,7 @@ export function HousekeepingPriorityQueue({
               <Link key={r.id} href={buildNavHref("/housekeeping")}>
                 <div className="flex items-center justify-between p-2.5 rounded-xl border border-border/40 bg-card/50 hover:bg-muted/70 transition-all duration-200 cursor-pointer text-xs">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-7 h-7 rounded-lg bg-amber-500/10 text-amber-600 flex items-center justify-center shrink-0 font-bold font-mono">
+                    <div className="w-7 h-7 rounded-lg bg-status-low-text/10 text-status-low-text flex items-center justify-center shrink-0 font-bold font-mono">
                       {r.roomNumber}
                     </div>
                     <div className="min-w-0">
@@ -127,7 +127,7 @@ export function HousekeepingPriorityQueue({
                     </span>
                     <Badge
                       variant="outline"
-                      className="text-xs bg-amber-500/10 text-amber-600 border-amber-500/30 px-1.5 py-0"
+                      className="text-xs bg-status-low-text/10 text-status-low-text border-status-low-text/30 px-1.5 py-0"
                     >
                       {ar ? "بحاجة لتنظيف" : "Dirty"}
                     </Badge>
@@ -137,8 +137,8 @@ export function HousekeepingPriorityQueue({
             ))
           ) : (
             <div className="py-6 flex flex-col items-center justify-center text-center text-muted-foreground gap-1.5">
-              <CheckCircle2 className="w-7 h-7 text-emerald-500 opacity-80" />
-              <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+              <CheckCircle2 className="w-7 h-7 text-status-approved-text opacity-80" />
+              <p className="text-xs font-semibold text-status-approved-text">
                 {ar
                   ? "كافة الغرف نظيفة وجاهزة تماماً!"
                   : "All rooms are clean & turnover complete!"}

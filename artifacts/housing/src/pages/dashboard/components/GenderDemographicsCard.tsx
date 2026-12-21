@@ -60,7 +60,7 @@ export function GenderDemographicsCard({
           </div>
           <Badge
             variant="outline"
-            className="text-xs gap-1 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30"
+            className="text-xs gap-1 bg-status-approved-text/10 text-status-approved-text border-status-approved-text/30"
           >
             <ShieldCheck className="w-3 h-3" />
             {ar ? "أجنحة مفصولة" : "Segregated"}
@@ -76,7 +76,7 @@ export function GenderDemographicsCard({
               <User className="w-3.5 h-3.5" />
               {ar ? "ذكور" : "Male"}: {male} ({malePercent}%)
             </span>
-            <span className="text-rose-600 dark:text-rose-400 flex items-center gap-1">
+            <span className="text-status-rejected-text flex items-center gap-1">
               <User className="w-3.5 h-3.5" />
               {ar ? "إناث" : "Female"}: {female} ({femalePercent}%)
             </span>
@@ -111,10 +111,10 @@ export function GenderDemographicsCard({
             </span>
           </div>
 
-          <div className="p-3 rounded-xl border border-rose-500/20 bg-rose-500/5 flex flex-col justify-between">
+          <div className="p-3 rounded-xl border border-status-rejected-text/20 bg-status-rejected-text/5 flex flex-col justify-between">
             <div className="flex items-center justify-between text-muted-foreground text-xs mb-1">
               <span>{ar ? "أجنحة الإناث" : "Female Wings"}</span>
-              <span className="text-rose-600 dark:text-rose-400 font-bold font-mono">
+              <span className="text-status-rejected-text font-bold font-mono">
                 {femalePercent}%
               </span>
             </div>

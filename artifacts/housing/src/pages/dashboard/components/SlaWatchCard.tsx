@@ -97,7 +97,7 @@ export function SlaWatchCard({
       <CardHeader className="pb-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-rose-500/10 flex items-center justify-center text-rose-600 dark:text-rose-400">
+            <div className="w-8 h-8 rounded-xl bg-status-rejected-text/10 flex items-center justify-center text-status-rejected-text">
               <AlarmClock className="w-4 h-4" />
             </div>
             <div>
@@ -113,10 +113,10 @@ export function SlaWatchCard({
           </div>
           {data && (
             <div className="flex flex-wrap gap-1.5 text-xs">
-              <Badge className="bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-500/30 hover:bg-rose-500/10">
+              <Badge className="bg-status-rejected-text/10 text-status-rejected-text border-status-rejected-text/30 hover:bg-status-rejected-text/10">
                 {ar ? "متأخر" : "Late"} {data.overdue}
               </Badge>
-              <Badge className="bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30 hover:bg-amber-500/10">
+              <Badge className="bg-status-low-text/10 text-status-low-text border-status-low-text/30 hover:bg-status-low-text/10">
                 {ar ? "قرّب يتأخر" : "Due soon"} {data.dueSoon}
               </Badge>
               <Badge variant="outline" className="text-muted-foreground">
@@ -135,7 +135,7 @@ export function SlaWatchCard({
           </div>
         ) : data.overdue + data.dueSoon === 0 ? (
           <div className="py-8 text-center text-sm text-muted-foreground flex flex-col items-center gap-2">
-            <CheckCircle2 className="w-8 h-8 text-emerald-500" />
+            <CheckCircle2 className="w-8 h-8 text-status-approved-text" />
             {data.open === 0
               ? ar
                 ? "مفيش بلاغات مفتوحة"
@@ -229,7 +229,7 @@ export function SlaWatchCard({
                       variant="outline"
                       className={
                         g.overdue
-                          ? "border-rose-500/40 text-rose-700 dark:text-rose-400"
+                          ? "border-status-rejected-text/40 text-status-rejected-text"
                           : "text-muted-foreground"
                       }
                     >
@@ -239,7 +239,7 @@ export function SlaWatchCard({
                       variant="outline"
                       className={
                         g.dueSoon
-                          ? "border-amber-500/40 text-amber-700 dark:text-amber-400"
+                          ? "border-status-low-text/40 text-status-low-text"
                           : "text-muted-foreground"
                       }
                     >
