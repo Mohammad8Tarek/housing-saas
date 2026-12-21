@@ -72,6 +72,7 @@ const emptyForm = {
   nonMemberPrice: "0",
   includedInTiers: false,
   status: "running",
+  isActive: true,
 };
 
 export default function SportsPage() {
@@ -461,6 +462,7 @@ export default function SportsPage() {
                           nonMemberPrice: String(a.nonMemberPrice ?? "0"),
                           includedInTiers: Boolean(a.includedInTiers),
                           status: a.status ?? "running",
+                          isActive: a.isActive !== false,
                         });
                         setOpen(true);
                       }}
@@ -591,6 +593,33 @@ export default function SportsPage() {
                   setForm({ ...form, nonMemberPrice: e.target.value })
                 }
               />
+            </div>
+            <div className="space-y-1">
+              <Label>{ar ? "الحالة" : "Status"}</Label>
+              <select
+                value={form.status}
+                onChange={(e) => setForm({ ...form, status: e.target.value })}
+                className="h-9 w-full rounded-md border bg-card px-3 text-[12.5px]"
+              >
+                {Object.entries(ACTIVITY_STATUS_LABELS).map(([key, label]) => (
+                  <option key={key} value={key}>
+                    {ar ? label.ar : label.en}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="space-y-1">
+              <Label>{ar ? "مفتوح للتسجيل" : "Open for enrolment"}</Label>
+              <label className="flex h-9 items-center gap-2 text-[12.5px]">
+                <input
+                  type="checkbox"
+                  checked={form.isActive}
+                  onChange={(e) =>
+                    setForm({ ...form, isActive: e.target.checked })
+                  }
+                />
+                {ar ? "النشاط متاح للتسجيل" : "Activity accepts enrolments"}
+              </label>
             </div>
             <div className="col-span-2 flex items-center gap-4">
               <label className="flex items-center gap-2 text-[12.5px]">
