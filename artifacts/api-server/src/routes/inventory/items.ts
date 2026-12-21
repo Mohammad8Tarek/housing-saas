@@ -49,12 +49,58 @@ const optionalId = z
   .optional()
   .transform((v) => (v === "" || v === null ? undefined : v));
 
+/**
+ * The categories the product can name. The screens render a label for these
+ * and nothing else, so a free-text category from the API lands on an Arabic
+ * screen as a raw English code (an item saved as "general" read exactly that).
+ * The sheet import already refuses unknown categories; the form path did not.
+ */
+const ITEM_CATEGORIES = [
+  "amenities",
+  "cleaning",
+  "linen",
+  "engineering_spares",
+  "fnb",
+  "stationery",
+  "safety",
+  "other",
+] as const;
+
+const ITEM_CATEGORY_BY_AR: Record<string, (typeof ITEM_CATEGORIES)[number]> = {
+  "مستلزمات الغرف": "amenities",
+  نظافة: "cleaning",
+  بياضات: "linen",
+  "قطع غيار": "engineering_spares",
+  "أغذية ومشروبات": "fnb",
+  قرطاسية: "stationery",
+  سلامة: "safety",
+  أخرى: "other",
+};
+
+const categoryField = z
+  .string()
+  .trim()
+  .max(60)
+  .optional()
+  .transform((value, ctx) => {
+    if (value === undefined || value === "") return undefined;
+    const key = ITEM_CATEGORY_BY_AR[value] ?? value;
+    if (!(ITEM_CATEGORIES as readonly string[]).includes(key)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "تصنيف غير معروف: استخدم أحد التصنيفات المعروضة في الشاشة",
+      });
+      return z.NEVER;
+    }
+    return key;
+  });
+
 const StoreItemBody = z
   .object({
     code: z.string().trim().min(1).max(40),
     name: z.string().trim().min(1).max(200),
     nameAr: z.string().trim().max(200).optional(),
-    category: z.string().trim().max(60).optional(),
+    category: categoryField,
     unit: z.string().trim().max(20).optional(),
     minLevel: z.coerce.number().min(0).max(1_000_000).optional(),
     maxLevel: z.coerce.number().min(0).max(1_000_000).optional(),
