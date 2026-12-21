@@ -94,7 +94,7 @@ export function CheckinDialog({
                           {ar ? "غرفة" : "Room"} {r.roomNumber}
                         </p>
                         {rec?.badgeLabelAr && (
-                          <Badge className="bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-300 text-xs px-1.5 py-0 font-medium">
+                          <Badge className="bg-status-approved-bg text-status-approved-text border border-status-approved-text/40 text-xs px-1.5 py-0 font-medium">
                             {ar ? rec.badgeLabelAr : rec.badgeLabelEn}
                           </Badge>
                         )}
@@ -104,7 +104,7 @@ export function CheckinDialog({
                         • {r.currentOccupancy ?? 0}/{r.capacity ?? 1}
                       </p>
                       {isConflict && (
-                        <span className="text-xs text-amber-600 dark:text-amber-400 flex items-center gap-1 font-medium mt-0.5">
+                        <span className="text-xs text-status-low-text flex items-center gap-1 font-medium mt-0.5">
                           <AlertTriangle className="w-3 h-3" />
                           {ar ? "تعارض مع سياسات التسكين" : "Policy conflict"}
                         </span>

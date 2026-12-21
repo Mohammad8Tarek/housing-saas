@@ -133,7 +133,7 @@ export function renderCardsView(
                     type="button"
                     variant="ghost"
                     size="sm"
-                    className="h-8 text-xs font-semibold text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 dark:hover:bg-emerald-950/40"
+                    className="h-8 text-xs font-semibold text-status-approved-text hover:text-status-approved-text hover:bg-status-approved-bg"
                     onClick={() => toggleCategoryGroup(group.id, true)}
                   >
                     <CheckCheck className="w-3.5 h-3.5 me-1" />
@@ -143,7 +143,7 @@ export function renderCardsView(
                     type="button"
                     variant="ghost"
                     size="sm"
-                    className="h-8 text-xs font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 dark:hover:bg-rose-950/40"
+                    className="h-8 text-xs font-semibold text-status-rejected-text hover:text-status-rejected-text hover:bg-status-rejected-bg"
                     onClick={() => toggleCategoryGroup(group.id, false)}
                   >
                     <X className="w-3.5 h-3.5 me-1" />
@@ -238,7 +238,7 @@ export function renderCardsView(
                             {!status.isMasterOn ? (
                               <Badge
                                 variant="outline"
-                                className="text-xs py-0.5 px-2 font-bold border-rose-300 dark:border-rose-900 bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 flex items-center gap-1"
+                                className="text-xs py-0.5 px-2 font-bold border-status-rejected-text/40 bg-status-rejected-bg text-status-rejected-text flex items-center gap-1"
                               >
                                 <Lock className="w-3 h-3" />
                                 <span>
@@ -250,7 +250,7 @@ export function renderCardsView(
                             ) : status.isAllOn ? (
                               <Badge
                                 variant="outline"
-                                className="text-xs py-0.5 px-2 font-bold border-emerald-300 dark:border-emerald-900 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 flex items-center gap-1"
+                                className="text-xs py-0.5 px-2 font-bold border-status-approved-text/40 bg-status-approved-bg text-status-approved-text flex items-center gap-1"
                               >
                                 <Check className="w-3 h-3" />
                                 <span>
@@ -323,9 +323,9 @@ export function renderCardsView(
                                   statusBadge = (
                                     <Badge
                                       variant="outline"
-                                      className="text-xs py-0 px-1 font-bold border-amber-300 dark:border-amber-900 bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 flex items-center gap-0.5"
+                                      className="text-xs py-0 px-1 font-bold border-status-low-text/40 bg-status-low-bg text-status-low-text flex items-center gap-0.5"
                                     >
-                                      <Lock className="w-2.5 h-2.5 text-amber-600" />
+                                      <Lock className="w-2.5 h-2.5 text-status-low-text" />
                                       <span>
                                         {ar ? "غير متاحة لك" : "Unowned"}
                                       </span>
@@ -353,7 +353,7 @@ export function renderCardsView(
                                   statusBadge = (
                                     <Badge
                                       variant="outline"
-                                      className="text-xs py-0 px-1 font-bold border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 flex items-center gap-0.5"
+                                      className="text-xs py-0 px-1 font-bold border-status-approved-text/40 bg-status-approved-bg text-status-approved-text flex items-center gap-0.5"
                                     >
                                       <span>{ar ? "+ مخصص" : "+ Custom"}</span>
                                     </Badge>
@@ -365,9 +365,9 @@ export function renderCardsView(
                                   statusBadge = (
                                     <Badge
                                       variant="outline"
-                                      className="text-xs py-0 px-1 font-bold border-rose-300 dark:border-rose-900 bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 flex items-center gap-0.5"
+                                      className="text-xs py-0 px-1 font-bold border-status-rejected-text/40 bg-status-rejected-bg text-status-rejected-text flex items-center gap-0.5"
                                     >
-                                      <MinusCircle className="w-2.5 h-2.5 text-rose-500" />
+                                      <MinusCircle className="w-2.5 h-2.5 text-status-rejected-text" />
                                       <span>{ar ? "- ملغي" : "- Revoked"}</span>
                                     </Badge>
                                   );

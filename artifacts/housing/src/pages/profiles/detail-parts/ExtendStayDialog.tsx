@@ -47,7 +47,7 @@ export function renderExtendStayDialog(
         </DialogHeader>
 
         {currentAssignment && (
-          <div className="grid grid-cols-2 gap-2 text-xs p-3 rounded-xl bg-amber-500/10 border border-amber-500/20">
+          <div className="grid grid-cols-2 gap-2 text-xs p-3 rounded-xl bg-status-low-text/10 border border-status-low-text/20">
             <div>
               <span className="text-muted-foreground block mb-0.5">
                 {ar ? "تاريخ التسكين:" : "Check-in Date:"}

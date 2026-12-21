@@ -88,8 +88,8 @@ export function OutOfServiceCells(c: ReportRowCtx) {
             variant="outline"
             className={
               row.rawStatus === "out_of_order"
-                ? "bg-rose-50 text-rose-700 border-rose-200 text-xs font-bold"
-                : "bg-amber-50 text-amber-700 border-amber-200 text-xs font-semibold"
+                ? "bg-status-rejected-bg text-status-rejected-text border-status-rejected-text/40 text-xs font-bold"
+                : "bg-status-low-bg text-status-low-text border-status-low-text/40 text-xs font-semibold"
             }
           >
             {row.statusLabel}
@@ -192,7 +192,7 @@ export function ProblemRoomsCells(c: ReportRowCtx) {
           {row.openTickets > 0 ? (
             <Badge
               variant="outline"
-              className="bg-rose-50 text-rose-700 border-rose-200 text-xs font-bold"
+              className="bg-status-rejected-bg text-status-rejected-text border-status-rejected-text/40 text-xs font-bold"
             >
               {row.openTickets}
             </Badge>

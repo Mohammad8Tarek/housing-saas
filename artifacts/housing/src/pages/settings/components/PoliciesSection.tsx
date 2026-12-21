@@ -57,9 +57,9 @@ export function PoliciesSection(props: PoliciesSectionProps) {
             type="button"
             onClick={handleExportExcelTemplate}
             variant="outline"
-            className="gap-1.5 border-emerald-600/40 hover:bg-emerald-50 text-emerald-700 dark:text-emerald-300 font-semibold text-xs shadow-xs"
+            className="gap-1.5 border-status-approved-text/40 hover:bg-status-approved-bg text-status-approved-text font-semibold text-xs shadow-xs"
           >
-            <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
+            <FileSpreadsheet className="w-4 h-4 text-status-approved-text" />
             {ar ? "تصدير نموذج إكسيل" : "Export Excel Template"}
           </Button>
 
@@ -110,7 +110,7 @@ export function PoliciesSection(props: PoliciesSectionProps) {
             value="rules"
             className="flex items-center justify-center gap-2 py-2.5 px-3 text-xs font-semibold data-[state=active]:bg-background data-[state=active]:text-amber-600 data-[state=active]:shadow-xs rounded-lg transition-all"
           >
-            <Clock className="w-4 h-4 text-amber-500" />
+            <Clock className="w-4 h-4 text-status-low-text" />
             <span>{ar ? "المواعيد واللوائح" : "Rules & Curfew"}</span>
           </TabsTrigger>
 

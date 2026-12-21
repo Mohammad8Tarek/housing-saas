@@ -60,15 +60,15 @@ export function renderSummaryCard(s: UserDetailPageState) {
                   </Badge>
                 )}
                 {isLocked ? (
-                  <Badge className="bg-rose-500/15 text-rose-700 border-rose-300 dark:border-rose-800 dark:text-rose-400 gap-1 animate-pulse font-bold">
+                  <Badge className="bg-status-rejected-text/15 text-status-rejected-text border-status-rejected-text/40 gap-1 animate-pulse font-bold">
                     <Lock className="w-3 h-3" />
                     {ar
                       ? `مقفول (${lockoutRemainingMinutes} دقيقة متبقية)`
                       : `Locked (${lockoutRemainingMinutes}m left)`}
                   </Badge>
                 ) : isActive ? (
-                  <Badge className="bg-emerald-500/15 text-emerald-700 border-emerald-300 dark:border-emerald-800 dark:text-emerald-400 gap-1 font-semibold">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                  <Badge className="bg-status-approved-text/15 text-status-approved-text border-status-approved-text/40 gap-1 font-semibold">
+                    <span className="w-2 h-2 rounded-full bg-status-approved-text animate-pulse" />
                     {ar ? "نشط" : "Active"}
                   </Badge>
                 ) : (
@@ -86,8 +86,8 @@ export function renderSummaryCard(s: UserDetailPageState) {
                   {ar ? primaryRoleObj?.labelAr : primaryRoleObj?.label}
                 </span>
                 {jobTitle && jobTitle !== "none" && (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-800 dark:text-amber-300 border border-amber-500/20 font-medium">
-                    <Briefcase className="w-3 h-3 text-amber-600" />
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-status-low-text/10 text-status-low-text border border-status-low-text/20 font-medium">
+                    <Briefcase className="w-3 h-3 text-status-low-text" />
                     {ar ? workflowRoleObj?.labelAr : workflowRoleObj?.label}
                   </span>
                 )}

@@ -292,7 +292,7 @@ export function renderProfileTab(s: UserDetailPageState) {
         <Card>
           <CardHeader>
             <CardTitle className="text-base flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-emerald-600" />
+              <ShieldCheck className="w-4 h-4 text-status-approved-text" />
               {ar ? "حالة تفعيل الحساب" : "Account Status"}
             </CardTitle>
           </CardHeader>
@@ -322,14 +322,14 @@ export function renderProfileTab(s: UserDetailPageState) {
             </div>
 
             {isLocked && (
-              <div className="p-3.5 rounded-xl border border-rose-300 bg-rose-50 dark:bg-rose-950/20 dark:border-rose-900/40 space-y-2">
-                <div className="flex items-center gap-2 text-rose-700 dark:text-rose-400 font-bold text-sm">
+              <div className="p-3.5 rounded-xl border border-status-rejected-text/40 bg-status-rejected-bg space-y-2">
+                <div className="flex items-center gap-2 text-status-rejected-text font-bold text-sm">
                   <Lock className="w-4 h-4" />
                   <span>
                     {ar ? "الحساب مقفول أمنياً" : "Account Security Locked"}
                   </span>
                 </div>
-                <p className="text-xs text-rose-600 dark:text-rose-300">
+                <p className="text-xs text-status-rejected-text">
                   {ar
                     ? `تم قفل الحساب بسبب ${user.failedLoginAttempts} محاولات دخول خاطئة متتالية. يتبقى ${lockoutRemainingMinutes} دقيقة لفك القفل تلقائياً.`
                     : `Locked due to ${user.failedLoginAttempts} failed attempts. ${lockoutRemainingMinutes}m left.`}
@@ -338,7 +338,7 @@ export function renderProfileTab(s: UserDetailPageState) {
                   size="sm"
                   onClick={handleInstantUnlock}
                   disabled={isUnlocking}
-                  className="w-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold"
+                  className="w-full bg-status-rejected-text hover:bg-status-rejected-text/90 text-background text-xs font-bold"
                 >
                   {isUnlocking ? (
                     <RefreshCw className="w-3.5 h-3.5 animate-spin me-1" />
@@ -386,7 +386,7 @@ export function renderProfileTab(s: UserDetailPageState) {
             {!changePassword ? (
               <div className="flex items-center justify-between p-3.5 rounded-lg border border-dashed border-border/80 bg-muted/20">
                 <div className="flex items-center gap-2.5 text-xs text-muted-foreground">
-                  <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0" />
+                  <ShieldCheck className="w-4 h-4 text-status-approved-text shrink-0" />
                   <span>
                     {ar
                       ? "كلمة المرور الحالية آمنة ولن يتم تعديلها عند حفظ التغييرات"
@@ -468,7 +468,7 @@ export function renderProfileTab(s: UserDetailPageState) {
                     className="font-mono text-sm"
                   />
                   {confirmPassword && newPassword !== confirmPassword && (
-                    <p className="text-xs text-rose-500 font-medium">
+                    <p className="text-xs text-status-rejected-text font-medium">
                       {ar
                         ? "كلمتا المرور غير متطابقتين"
                         : "Passwords do not match"}

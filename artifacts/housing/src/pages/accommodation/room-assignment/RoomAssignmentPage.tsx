@@ -973,7 +973,7 @@ export default function RoomAssignment() {
             <div className="space-y-1.5">
               <label className="text-sm font-medium">
                 {ar ? "تاريخ الدخول" : "Check-in Date"}{" "}
-                <span className="text-red-500">*</span>
+                <span className="text-status-rejected-text">*</span>
               </label>
               <DateInput
                 value={checkInDate}

@@ -107,24 +107,24 @@ export function evaluatePassword(password: string): PasswordStrengthResult {
   let score = 1;
   let labelEn = "Weak";
   let labelAr = "ضعيفة";
-  let colorClass = "text-rose-600 dark:text-rose-400";
-  let bgClass = "bg-rose-500";
-  let borderClass = "border-rose-500/30";
+  let colorClass = "text-status-rejected-text";
+  let bgClass = "bg-status-rejected-text";
+  let borderClass = "border-status-rejected-text/30";
 
   if (metCount <= 2 || password.length < 6) {
     score = 1;
     labelEn = "Weak";
     labelAr = "ضعيفة";
-    colorClass = "text-rose-600 dark:text-rose-400";
-    bgClass = "bg-rose-500";
-    borderClass = "border-rose-500/30";
+    colorClass = "text-status-rejected-text";
+    bgClass = "bg-status-rejected-text";
+    borderClass = "border-status-rejected-text/30";
   } else if (metCount === 3 || password.length < 8) {
     score = 2;
     labelEn = "Fair";
     labelAr = "مقبولة";
-    colorClass = "text-amber-600 dark:text-amber-400";
-    bgClass = "bg-amber-500";
-    borderClass = "border-amber-500/30";
+    colorClass = "text-status-low-text";
+    bgClass = "bg-status-low-text";
+    borderClass = "border-status-low-text/30";
   } else if (metCount === 4) {
     score = 3;
     labelEn = "Good";
@@ -136,16 +136,16 @@ export function evaluatePassword(password: string): PasswordStrengthResult {
     score = 4;
     labelEn = "Very Strong";
     labelAr = "قوية جداً";
-    colorClass = "text-emerald-600 dark:text-emerald-400";
-    bgClass = "bg-emerald-500";
-    borderClass = "border-emerald-500/30";
+    colorClass = "text-status-approved-text";
+    bgClass = "bg-status-approved-text";
+    borderClass = "border-status-approved-text/30";
   } else {
     score = 4;
     labelEn = "Strong";
     labelAr = "قوية";
-    colorClass = "text-emerald-600 dark:text-emerald-400";
-    bgClass = "bg-emerald-500";
-    borderClass = "border-emerald-500/30";
+    colorClass = "text-status-approved-text";
+    bgClass = "bg-status-approved-text";
+    borderClass = "border-status-approved-text/30";
   }
 
   return {
@@ -239,12 +239,12 @@ export function PasswordStrengthMeter({
               className={cn(
                 "inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded-full border transition-all duration-200",
                 rule.met
-                  ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 font-medium"
+                  ? "bg-status-approved-text/10 text-status-approved-text border-status-approved-text/30 font-medium"
                   : "bg-muted/30 text-muted-foreground border-border/40",
               )}
             >
               {rule.met ? (
-                <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400 stroke-[2.5]" />
+                <Check className="w-3 h-3 text-status-approved-text stroke-[2.5]" />
               ) : (
                 <X className="w-3 h-3 text-muted-foreground/60" />
               )}

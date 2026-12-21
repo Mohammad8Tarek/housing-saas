@@ -226,7 +226,7 @@ export function HousingReportCard({
           </PermissionGate>
         </div>
         {enabled && count === 0 && (
-          <p className="text-xs text-amber-600">
+          <p className="text-xs text-status-low-text">
             {ar
               ? "التقرير مفعّل لكن لا توجد إيميلات — لن يُرسل شيء."
               : "The report is on but there are no emails, so nothing will be sent."}

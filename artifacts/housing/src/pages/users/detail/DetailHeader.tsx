@@ -48,7 +48,7 @@ export function renderDetailHeader(s: UserDetailPageState) {
             size="sm"
             onClick={handleInstantUnlock}
             disabled={isUnlocking}
-            className="border-rose-300 text-rose-700 hover:bg-rose-50 dark:border-rose-800 dark:text-rose-400"
+            className="border-status-rejected-text/40 text-status-rejected-text hover:bg-status-rejected-bg"
           >
             {isUnlocking ? (
               <RefreshCw className="w-3.5 h-3.5 animate-spin me-1.5" />
@@ -64,7 +64,7 @@ export function renderDetailHeader(s: UserDetailPageState) {
             variant="outline"
             size="sm"
             onClick={() => setDeleteConfirmOpen(true)}
-            className="border-red-200 text-red-600 hover:bg-red-50 hover:border-red-300 dark:border-red-900/40 dark:hover:bg-red-950/30"
+            className="border-status-rejected-text/40 text-status-rejected-text hover:bg-status-rejected-bg hover:border-status-rejected-text/40"
           >
             <Trash2 className="w-3.5 h-3.5 me-1.5" />
             {ar ? "حذف الحساب" : "Delete"}

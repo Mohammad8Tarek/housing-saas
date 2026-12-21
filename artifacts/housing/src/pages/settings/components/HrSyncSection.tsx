@@ -613,7 +613,7 @@ export function HrSyncSection({ propertyId, language }: HrSyncSectionProps) {
           <div className="flex items-center justify-between p-2 border-t sm:border-t-0 sm:border-l border-border/50 rtl:sm:border-l-0 rtl:sm:border-r">
             <div className="space-y-0.5">
               <span className="text-sm font-semibold flex items-center gap-1.5">
-                <AlertTriangle className="w-3.5 h-3.5 text-red-500" />
+                <AlertTriangle className="w-3.5 h-3.5 text-status-rejected-text" />
                 {ar
                   ? "إخلاء الغرفة عند التصفية:"
                   : "Auto-Checkout on Departure:"}
@@ -734,7 +734,7 @@ export function HrSyncSection({ propertyId, language }: HrSyncSectionProps) {
                             className="h-7 text-xs px-2 gap-1"
                             onClick={() => handleTestEsignSource(src)}
                           >
-                            <FlaskConical className="w-3.5 h-3.5 text-amber-500" />
+                            <FlaskConical className="w-3.5 h-3.5 text-status-low-text" />
                             {ar ? "اختبار" : "Test"}
                           </Button>
                         </div>
@@ -752,7 +752,7 @@ export function HrSyncSection({ propertyId, language }: HrSyncSectionProps) {
                             size="icon"
                             aria-label={ar ? "حذف" : "Delete"}
                             variant="ghost"
-                            className="h-7 w-7 hover:text-red-500 hover:bg-red-500/10"
+                            className="h-7 w-7 hover:text-status-rejected-text hover:bg-status-rejected-text/10"
                             onClick={() => handleDeleteEsignSource(src.id)}
                           >
                             <Trash2 className="w-3.5 h-3.5" />
@@ -900,7 +900,7 @@ export function HrSyncSection({ propertyId, language }: HrSyncSectionProps) {
                     </div>
                     <div>
                       {ar ? "ملفات جديدة: " : "Created: "}
-                      <span className="font-bold text-emerald-600 dark:text-emerald-400">
+                      <span className="font-bold text-status-approved-text">
                         {rangeSyncResult.stats?.created || 0}
                       </span>
                     </div>
@@ -920,7 +920,7 @@ export function HrSyncSection({ propertyId, language }: HrSyncSectionProps) {
           <div className="p-4 rounded-xl bg-card border border-border/70 space-y-3 flex flex-col justify-between">
             <div className="space-y-2">
               <div className="flex items-center gap-2">
-                <div className="p-1 rounded-md bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                <div className="p-1 rounded-md bg-status-low-text/10 text-status-low-text">
                   <RefreshCw className="w-4 h-4" />
                 </div>
                 <div>
@@ -1008,12 +1008,12 @@ export function HrSyncSection({ propertyId, language }: HrSyncSectionProps) {
               </PermissionGate>
 
               {batchRefreshResult && (
-                <div className="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-xs space-y-1 text-emerald-800 dark:text-emerald-300">
+                <div className="p-2.5 rounded-lg bg-status-approved-text/10 border border-status-approved-text/30 text-xs space-y-1 text-status-approved-text">
                   <div className="flex items-center justify-between font-semibold">
                     <span>
                       {ar ? "اكتمل التحديث الشامل:" : "Refresh Completed:"}
                     </span>
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                    <CheckCircle2 className="w-4 h-4 text-status-approved-text" />
                   </div>
                   <div className="grid grid-cols-2 gap-1 text-xs pt-1">
                     <div>
@@ -1093,7 +1093,7 @@ export function HrSyncSection({ propertyId, language }: HrSyncSectionProps) {
               {/* Casual to Permanent Upgrade Feature Banner */}
               <div className="p-3 rounded-xl bg-primary/5 border border-primary/20 space-y-1 text-xs">
                 <div className="font-semibold text-primary flex items-center gap-1.5">
-                  <Check className="w-4 h-4 text-emerald-500" />
+                  <Check className="w-4 h-4 text-status-approved-text" />
                   {ar
                     ? "ميزة ترقية العمالة المؤقتة إلى تعيين رسمي (Casual -> Permanent Transition):"
                     : "Automatic Casual to Permanent Worker Transition:"}
@@ -1137,7 +1137,7 @@ export function HrSyncSection({ propertyId, language }: HrSyncSectionProps) {
                       title={ar ? "نسخ الرابط بالكامل" : "Copy full URL"}
                     >
                       {copiedWebhook === "webhook-1" ? (
-                        <CheckCheck className="w-3.5 h-3.5 text-emerald-500" />
+                        <CheckCheck className="w-3.5 h-3.5 text-status-approved-text" />
                       ) : (
                         <Copy className="w-3.5 h-3.5" />
                       )}
@@ -1152,7 +1152,7 @@ export function HrSyncSection({ propertyId, language }: HrSyncSectionProps) {
 
                 {/* Webhook 2 */}
                 <div className="bg-background rounded-xl p-3.5 border text-xs space-y-2.5 shadow-2xs">
-                  <div className="font-semibold text-amber-600 dark:text-amber-400 flex items-center justify-between">
+                  <div className="font-semibold text-status-low-text flex items-center justify-between">
                     <span>
                       {ar
                         ? "2. إشعار إجازة (خروج / عودة)"
@@ -1182,7 +1182,7 @@ export function HrSyncSection({ propertyId, language }: HrSyncSectionProps) {
                       title={ar ? "نسخ الرابط بالكامل" : "Copy full URL"}
                     >
                       {copiedWebhook === "webhook-2" ? (
-                        <CheckCheck className="w-3.5 h-3.5 text-emerald-500" />
+                        <CheckCheck className="w-3.5 h-3.5 text-status-approved-text" />
                       ) : (
                         <Copy className="w-3.5 h-3.5" />
                       )}
@@ -1197,7 +1197,7 @@ export function HrSyncSection({ propertyId, language }: HrSyncSectionProps) {
 
                 {/* Webhook 3 */}
                 <div className="bg-background rounded-xl p-3.5 border text-xs space-y-2.5 shadow-2xs">
-                  <div className="font-semibold text-red-600 dark:text-red-400 flex items-center justify-between">
+                  <div className="font-semibold text-status-rejected-text flex items-center justify-between">
                     <span>
                       {ar ? "3. إشعار تصفية واستقالة" : "3. Departure Notice"}
                     </span>
@@ -1225,7 +1225,7 @@ export function HrSyncSection({ propertyId, language }: HrSyncSectionProps) {
                       title={ar ? "نسخ الرابط بالكامل" : "Copy full URL"}
                     >
                       {copiedWebhook === "webhook-3" ? (
-                        <CheckCheck className="w-3.5 h-3.5 text-emerald-500" />
+                        <CheckCheck className="w-3.5 h-3.5 text-status-approved-text" />
                       ) : (
                         <Copy className="w-3.5 h-3.5" />
                       )}
@@ -1398,18 +1398,18 @@ export function HrSyncSection({ propertyId, language }: HrSyncSectionProps) {
                   size="sm"
                   onClick={handleTestEsign}
                   disabled={testingEsign}
-                  className="gap-1.5 text-xs h-9 border-amber-500/40 hover:bg-amber-500/10 text-amber-600"
+                  className="gap-1.5 text-xs h-9 border-status-low-text/40 hover:bg-status-low-text/10 text-status-low-text"
                 >
                   {testingEsign ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
                   ) : (
-                    <FlaskConical className="w-3.5 h-3.5 text-amber-500" />
+                    <FlaskConical className="w-3.5 h-3.5 text-status-low-text" />
                   )}
                   {ar ? "اختبار الاتصال والفندق" : "Test Hotel Connection"}
                 </Button>
                 {esignTestResult && (
                   <div
-                    className={`p-2 px-3 rounded-lg border text-xs flex items-center gap-2 ${esignTestResult.success ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-700" : "bg-red-500/10 border-red-500/30 text-red-700"}`}
+                    className={`p-2 px-3 rounded-lg border text-xs flex items-center gap-2 ${esignTestResult.success ? "bg-emerald-500/10 border-status-approved-text/30 text-emerald-700" : "bg-red-500/10 border-status-rejected-text/30 text-red-700"}`}
                   >
                     {esignTestResult.success ? (
                       <CheckCircle2 className="w-4 h-4 shrink-0" />
@@ -1443,7 +1443,7 @@ export function HrSyncSection({ propertyId, language }: HrSyncSectionProps) {
       <Dialog open={showBatchConfirm} onOpenChange={setShowBatchConfirm}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-amber-600">
+            <DialogTitle className="flex items-center gap-2 text-status-low-text">
               <AlertTriangle className="w-5 h-5" />
               {ar
                 ? "تأكيد التحديث الشامل لبيانات السكان"

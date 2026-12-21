@@ -22,16 +22,16 @@ export function PolicyExceptionNotice({
     <div
       className={`p-4 rounded-xl border-2 space-y-3 transition-all ${
         policyOverride
-          ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-950 dark:text-emerald-100"
-          : "bg-amber-500/10 border-amber-500/30 text-amber-950 dark:text-amber-100"
+          ? "bg-emerald-500/10 border-status-approved-text/30 text-emerald-950 dark:text-emerald-100"
+          : "bg-amber-500/10 border-status-low-text/30 text-amber-950 dark:text-amber-100"
       }`}
     >
       <div className="flex items-start justify-between gap-3 flex-wrap sm:flex-nowrap">
         <div className="flex items-start gap-2.5">
           {policyOverride ? (
-            <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+            <CheckCircle2 className="w-5 h-5 text-status-approved-text shrink-0 mt-0.5" />
           ) : (
-            <ShieldAlert className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+            <ShieldAlert className="w-5 h-5 text-status-low-text shrink-0 mt-0.5" />
           )}
           <div>
             <span className="font-bold text-sm block">
@@ -54,7 +54,7 @@ export function PolicyExceptionNotice({
               ))}
             </ul>
             {policyOverride && policyOverrideReason && (
-              <p className="text-xs mt-2 text-emerald-800 dark:text-emerald-300 bg-emerald-100/60 dark:bg-emerald-900/40 p-2 rounded-md font-medium">
+              <p className="text-xs mt-2 text-status-approved-text bg-emerald-100/60 p-2 rounded-md font-medium">
                 <strong>{ar ? "سبب الاستثناء:" : "Reason:"}</strong>{" "}
                 {policyOverrideReason}
                 {policyApprovedBy &&
@@ -71,7 +71,7 @@ export function PolicyExceptionNotice({
           onClick={onOpenExceptionModal}
           className={`text-xs shrink-0 ${
             policyOverride
-              ? "border-emerald-500/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50"
+              ? "border-emerald-500/40 text-status-approved-text  hover:bg-emerald-50"
               : "bg-amber-600 hover:bg-amber-700 text-white"
           }`}
         >

@@ -280,7 +280,7 @@ export function DoorLocksSection({
         <div className="flex flex-wrap items-center gap-2">
           <Badge
             variant={serverConfigured ? "default" : "secondary"}
-            className={serverOnline ? "gap-1 bg-emerald-600" : "gap-1"}
+            className={serverOnline ? "gap-1 bg-status-approved-text" : "gap-1"}
           >
             <Server className="h-3.5 w-3.5" />
             {!serverConfigured
@@ -421,7 +421,7 @@ export function DoorLocksSection({
               </span>
             )}
             {selectedServer?.lastError && (
-              <span className="text-xs text-amber-600">
+              <span className="text-xs text-status-low-text">
                 {selectedServer.lastError}
               </span>
             )}

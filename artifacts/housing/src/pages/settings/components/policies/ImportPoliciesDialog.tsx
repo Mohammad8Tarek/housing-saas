@@ -28,7 +28,7 @@ export function renderImportPoliciesDialog(s: PoliciesSectionState) {
       <DialogContent className="max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base font-bold text-primary">
-            <FileSpreadsheet className="w-5 h-5 text-emerald-600" />
+            <FileSpreadsheet className="w-5 h-5 text-status-approved-text" />
             {ar
               ? "استيراد وتحديث السياسات من ملف إكسيل"
               : "Import Policies from Excel"}
@@ -82,7 +82,7 @@ export function renderImportPoliciesDialog(s: PoliciesSectionState) {
           {importData && (
             <div className="rounded-xl border bg-muted/30 p-3.5 space-y-2 text-xs">
               <span className="font-bold flex items-center gap-1.5 text-foreground">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                <CheckCircle2 className="w-4 h-4 text-status-approved-text" />
                 {ar
                   ? "ملخص البيانات المكتشفة في الملف:"
                   : "Detected Excel Content:"}
@@ -135,7 +135,7 @@ export function renderImportPoliciesDialog(s: PoliciesSectionState) {
             size="sm"
             disabled={!importData}
             onClick={handleConfirmImport}
-            className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold gap-1.5"
+            className="bg-status-approved-text hover:bg-status-approved-text/90 text-background font-bold gap-1.5"
           >
             <CheckCircle2 className="w-4 h-4" />
             {ar ? "تطبيق السياسات على الإعدادات" : "Apply to Settings"}

@@ -151,14 +151,14 @@ export function renderPropertiesTab(s: UserDetailPageState) {
                         className={cn(
                           "p-1.5 rounded-lg border transition-colors",
                           isPrimary
-                            ? "bg-amber-500/15 border-amber-500/30 text-amber-600 dark:text-amber-400"
+                            ? "bg-status-low-text/15 border-status-low-text/30 text-status-low-text"
                             : "border-border text-muted-foreground hover:bg-muted",
                         )}
                       >
                         <Star
                           className={cn(
                             "w-4 h-4",
-                            isPrimary && "fill-amber-500",
+                            isPrimary && "fill-status-low-text",
                           )}
                         />
                       </button>
@@ -170,7 +170,7 @@ export function renderPropertiesTab(s: UserDetailPageState) {
                     {isPrimary && (
                       <Badge
                         variant="outline"
-                        className="text-xs border-amber-500/30 text-amber-600 dark:text-amber-400 font-bold"
+                        className="text-xs border-status-low-text/30 text-status-low-text font-bold"
                       >
                         {ar ? "الفرع الأساسي" : "Primary"}
                       </Badge>

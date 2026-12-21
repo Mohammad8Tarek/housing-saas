@@ -333,7 +333,7 @@ export function renderFamilyVisitsTab(s: PoliciesSectionState) {
                           type="button"
                           variant="ghost"
                           size="icon"
-                          className="h-7 w-7 text-rose-500 hover:text-rose-700 hover:bg-rose-50"
+                          className="h-7 w-7 text-status-rejected-text hover:text-status-rejected-text hover:bg-status-rejected-bg"
                           disabled={currentSignaturePolicy.length <= 1}
                           onClick={() => handleDeleteStep(idx)}
                           title={ar ? "حذف" : "Delete"}

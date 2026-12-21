@@ -100,19 +100,19 @@ export function renderAllocationTab(s: PoliciesSectionState) {
               const isL4 = lvl.levelKey === "4" || lvl.id === "level_4";
 
               const badgeBg = isL0
-                ? "bg-amber-500 text-white border-amber-600 font-bold"
+                ? "bg-status-low-text text-background border-status-low-text font-bold"
                 : isL1
-                  ? "bg-amber-500/10 text-amber-700 border-amber-300 dark:text-amber-400"
+                  ? "bg-status-low-text/10 text-status-low-text border-status-low-text/40"
                   : isL2
                     ? "bg-blue-500/10 text-blue-700 border-blue-300 dark:text-blue-400"
                     : isL3
                       ? "bg-indigo-500/10 text-indigo-700 border-indigo-300 dark:text-indigo-400"
                       : isL4
-                        ? "bg-emerald-500/10 text-emerald-700 border-emerald-300 dark:text-emerald-400"
+                        ? "bg-status-approved-text/10 text-status-approved-text border-status-approved-text/40"
                         : "bg-purple-500/10 text-purple-700 border-purple-300 dark:text-purple-400";
 
               const cardBorder = isL0
-                ? "border-amber-300/80 bg-amber-500/5 dark:border-amber-700/60"
+                ? "border-amber-300/80 bg-status-low-text/5"
                 : "border-border bg-card hover:border-primary/40";
 
               const sortedCapacities = [...(lvl.allowedCapacities || [1])].sort(
@@ -258,7 +258,7 @@ export function renderAllocationTab(s: PoliciesSectionState) {
                 <FormItem className="flex items-center justify-between p-3.5 border rounded-lg bg-card">
                   <div className="space-y-0.5 pe-4">
                     <FormLabel className="text-xs font-bold flex items-center gap-1.5">
-                      <ShieldAlert className="w-3.5 h-3.5 text-rose-500" />
+                      <ShieldAlert className="w-3.5 h-3.5 text-status-rejected-text" />
                       {ar
                         ? "منع خلط الأقسام نهائياً (Strict Segregation)"
                         : "Strict Department Segregation"}
@@ -367,10 +367,10 @@ export function renderAllocationTab(s: PoliciesSectionState) {
               control={form.control}
               name="policyRequireExceptionApproval"
               render={({ field }) => (
-                <FormItem className="flex items-center justify-between p-3.5 border rounded-lg bg-amber-50/50 dark:bg-amber-950/20 border-amber-200 dark:border-amber-800">
+                <FormItem className="flex items-center justify-between p-3.5 border rounded-lg bg-amber-50/50 border-status-low-text/40">
                   <div className="space-y-0.5 pe-4">
                     <FormLabel className="text-xs font-bold flex items-center gap-1.5 text-amber-900 dark:text-amber-300">
-                      <ShieldCheck className="w-3.5 h-3.5 text-amber-600" />
+                      <ShieldCheck className="w-3.5 h-3.5 text-status-low-text" />
                       {ar
                         ? "حوكمة واعتماد استثناءات التسكين (Approval Workflow)"
                         : "Require Exception Approval Workflow"}

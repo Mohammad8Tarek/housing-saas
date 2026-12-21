@@ -129,16 +129,19 @@ export function RoleTemplateLink({
             <div className="flex flex-wrap gap-2">
               <Badge
                 variant="outline"
-                className="text-emerald-700 border-emerald-300"
+                className="text-status-approved-text border-status-approved-text/40"
               >
                 +{preview.added.length} {ar ? "صلاحية جديدة" : "added"}
               </Badge>
-              <Badge variant="outline" className="text-red-700 border-red-300">
+              <Badge
+                variant="outline"
+                className="text-status-rejected-text border-status-rejected-text/40"
+              >
                 −{preview.removed.length} {ar ? "صلاحية هتتشال" : "removed"}
               </Badge>
             </div>
             {preview.removed.length > 0 && (
-              <div className="text-red-700 dark:text-red-400 break-words">
+              <div className="text-status-rejected-text break-words">
                 {ar ? "هتتشال: " : "Removed: "}
                 {preview.removed.join(", ")}
               </div>

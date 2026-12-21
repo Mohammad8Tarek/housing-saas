@@ -126,7 +126,7 @@ export function PermissionHistory({
                   {(d.addedPerms?.length || d.removedPerms?.length) && (
                     <div className="flex flex-col gap-1" dir="ltr">
                       {d.addedPerms && d.addedPerms.length > 0 && (
-                        <div className="flex items-start gap-1 text-emerald-600 dark:text-emerald-400">
+                        <div className="flex items-start gap-1 text-status-approved-text">
                           <Plus className="w-3 h-3 mt-0.5 shrink-0" />
                           <span className="break-all">
                             {d.addedPerms.join(", ")}
@@ -134,7 +134,7 @@ export function PermissionHistory({
                         </div>
                       )}
                       {d.removedPerms && d.removedPerms.length > 0 && (
-                        <div className="flex items-start gap-1 text-rose-600 dark:text-rose-400">
+                        <div className="flex items-start gap-1 text-status-rejected-text">
                           <Minus className="w-3 h-3 mt-0.5 shrink-0" />
                           <span className="break-all">
                             {d.removedPerms.join(", ")}
@@ -146,12 +146,12 @@ export function PermissionHistory({
 
                   {(d.addedDenied?.length || d.removedDenied?.length) && (
                     <div className="flex flex-col gap-1" dir="ltr">
-                      <span className="font-medium text-rose-700 dark:text-rose-300 flex items-center gap-1">
+                      <span className="font-medium text-status-rejected-text flex items-center gap-1">
                         <Ban className="w-3 h-3" />
                         {ar ? "المنع الصريح:" : "Explicit deny:"}
                       </span>
                       {d.addedDenied && d.addedDenied.length > 0 && (
-                        <div className="flex items-start gap-1 text-rose-600 dark:text-rose-400">
+                        <div className="flex items-start gap-1 text-status-rejected-text">
                           <Ban className="w-3 h-3 mt-0.5 shrink-0" />
                           <span className="break-all">
                             {d.addedDenied.join(", ")}
@@ -159,7 +159,7 @@ export function PermissionHistory({
                         </div>
                       )}
                       {d.removedDenied && d.removedDenied.length > 0 && (
-                        <div className="flex items-start gap-1 text-emerald-600 dark:text-emerald-400">
+                        <div className="flex items-start gap-1 text-status-approved-text">
                           <ShieldCheck className="w-3 h-3 mt-0.5 shrink-0" />
                           <span className="break-all">
                             {d.removedDenied.join(", ")}

@@ -830,7 +830,7 @@ export function LookupSection({
                   : "Export current lookups to Excel"
               }
             >
-              <FileDown className="w-3.5 h-3.5 text-emerald-600" />
+              <FileDown className="w-3.5 h-3.5 text-status-approved-text" />
               {ar ? "تصدير Excel" : "Export Excel"}
             </Button>
           </PermissionGate>
@@ -1201,7 +1201,7 @@ export function LookupSection({
                               type="button"
                               size="sm"
                               variant="default"
-                              className="h-8 px-2.5 bg-green-600 hover:bg-green-700 text-white gap-1 text-xs"
+                              className="h-8 px-2.5 bg-status-approved-text hover:bg-status-approved-text/90 text-background gap-1 text-xs"
                               onClick={() => saveEdit(v)}
                             >
                               <Check className="w-3.5 h-3.5" />{" "}
@@ -1300,14 +1300,14 @@ export function LookupSection({
                           {isDisabled ? (
                             <Badge
                               variant="secondary"
-                              className="text-xs bg-amber-100 text-amber-800 border-amber-200"
+                              className="text-xs bg-status-low-bg text-status-low-text border-status-low-text/40"
                             >
                               {ar ? "معطل" : "Disabled"}
                             </Badge>
                           ) : (
                             <Badge
                               variant="outline"
-                              className="text-xs bg-emerald-50 text-emerald-700 border-emerald-200"
+                              className="text-xs bg-status-approved-bg text-status-approved-text border-status-approved-text/40"
                             >
                               {ar ? "مفعل" : "Active"}
                             </Badge>

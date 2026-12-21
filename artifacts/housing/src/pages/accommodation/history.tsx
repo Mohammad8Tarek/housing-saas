@@ -69,11 +69,10 @@ import { exportExcel as exportExcelUtil } from "@/pages/reports/utils/export";
 const statusBadge = (status: string) => {
   const map: Record<string, string> = {
     ENDED: "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300",
-    CHECKED_OUT:
-      "bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300",
+    CHECKED_OUT: "bg-status-low-bg text-status-low-text",
     TRANSFERRED:
       "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300",
-    CANCELLED: "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300",
+    CANCELLED: "bg-status-rejected-bg text-status-rejected-text",
   };
   return map[status] ?? "bg-gray-100 text-gray-600";
 };
@@ -717,7 +716,7 @@ export default function HistoryPage() {
             variant="outline"
             size="sm"
             onClick={exportExcel}
-            className="gap-2 text-green-700 border-green-200 hover:bg-green-50"
+            className="gap-2 text-status-approved-text border-status-approved-text/40 hover:bg-status-approved-bg"
           >
             <FileSpreadsheet className="w-4 h-4" />
             {ar ? "تصدير إكسيل" : "Export Excel"}

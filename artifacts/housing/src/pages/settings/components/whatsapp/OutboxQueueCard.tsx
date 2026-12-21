@@ -18,7 +18,7 @@ export function renderOutboxQueueCard(s: WhatsAppSettingsSectionState) {
     <Card
       className={`border-border/60 shadow-sm transition-all ${
         pendingQueueCount > 0
-          ? "border-amber-500/40 bg-amber-500/5 dark:bg-amber-500/10"
+          ? "border-amber-500/40 bg-status-low-text/5 dark:bg-amber-500/10"
           : "bg-muted/20"
       }`}
     >
@@ -42,7 +42,7 @@ export function renderOutboxQueueCard(s: WhatsAppSettingsSectionState) {
                     : "Offline Outbox Queue"}
                 </span>
                 {pendingQueueCount > 0 ? (
-                  <Badge className="bg-amber-500 text-white border-0 text-xs px-2 py-0.5 animate-pulse">
+                  <Badge className="bg-status-low-text text-background border-0 text-xs px-2 py-0.5 animate-pulse">
                     {ar
                       ? `${pendingQueueCount} رسالة معلقة`
                       : `${pendingQueueCount} Pending`}
@@ -50,7 +50,7 @@ export function renderOutboxQueueCard(s: WhatsAppSettingsSectionState) {
                 ) : (
                   <Badge
                     variant="outline"
-                    className="text-emerald-600 border-emerald-500/30 text-xs"
+                    className="text-status-approved-text border-status-approved-text/30 text-xs"
                   >
                     {ar ? "تم إرسال كل العمليات" : "All Processed"}
                   </Badge>
@@ -75,7 +75,7 @@ export function renderOutboxQueueCard(s: WhatsAppSettingsSectionState) {
                 variant="outline"
                 onClick={handleCancelQueue}
                 disabled={processingQueue}
-                className="gap-1.5 text-xs font-semibold text-red-600 border-red-500/30 hover:bg-red-500/10"
+                className="gap-1.5 text-xs font-semibold text-status-rejected-text border-status-rejected-text/30 hover:bg-status-rejected-text/10"
               >
                 <XCircle className="w-3.5 h-3.5" />
                 {ar ? "إلغاء المعلّق" : "Cancel pending"}

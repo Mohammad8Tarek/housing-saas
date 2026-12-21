@@ -295,7 +295,7 @@ export function AccessReviewTab({ ar }: { ar: boolean }) {
       </div>
 
       {permission !== "all" && data && (
-        <div className="flex items-center justify-between gap-3 rounded-lg border border-amber-500/30 bg-amber-500/5 px-4 py-2.5 text-sm">
+        <div className="flex items-center justify-between gap-3 rounded-lg border border-status-low-text/30 bg-status-low-text/5 px-4 py-2.5 text-sm">
           <span>
             <b>{total}</b>{" "}
             {ar
@@ -476,7 +476,7 @@ export function AccessReviewTab({ ar }: { ar: boolean }) {
                           <Badge
                             key={x.m}
                             variant="outline"
-                            className={`text-xs font-normal ${x.n === x.of ? "border-emerald-500/40 text-emerald-700 dark:text-emerald-400" : "border-amber-500/40 text-amber-700 dark:text-amber-400"}`}
+                            className={`text-xs font-normal ${x.n === x.of ? "border-emerald-500/40 text-status-approved-text dark:text-emerald-400" : "border-amber-500/40 text-status-low-text dark:text-amber-400"}`}
                           >
                             {label.module(x.m)} {x.n}/{x.of}
                           </Badge>
@@ -520,7 +520,7 @@ export function AccessReviewTab({ ar }: { ar: boolean }) {
                                   {perms.map((p) => (
                                     <span
                                       key={p}
-                                      className={`text-xs rounded px-1.5 py-0.5 ${held.has(p) ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400" : "bg-muted text-muted-foreground line-through"} ${p === permission ? "ring-1 ring-amber-500" : ""}`}
+                                      className={`text-xs rounded px-1.5 py-0.5 ${held.has(p) ? "bg-emerald-500/10 text-status-approved-text dark:text-emerald-400" : "bg-muted text-muted-foreground line-through"} ${p === permission ? "ring-1 ring-amber-500" : ""}`}
                                     >
                                       {label.action(actionOf(p))}
                                     </span>

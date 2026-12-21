@@ -93,7 +93,7 @@ export function renderRolePresetsBar(
             <button
               type="button"
               onClick={revertToRoleDefaults}
-              className="px-3 py-1.5 rounded-xl text-xs font-semibold border border-gold/40 bg-gold/10 text-amber-800 dark:text-amber-300 hover:bg-gold/20 transition-all flex items-center gap-1.5 shadow-2xs"
+              className="px-3 py-1.5 rounded-xl text-xs font-semibold border border-gold/40 bg-gold/10 text-status-low-text hover:bg-gold/20 transition-all flex items-center gap-1.5 shadow-2xs"
               title={
                 ar
                   ? "استعادة افتراضيات الدور ومسح التخصيصات (وراثة ديناميكية)"
@@ -146,13 +146,13 @@ export function renderRolePresetsBar(
             className="h-8 text-xs font-semibold rounded-xl"
             onClick={selectAll}
           >
-            <Check className="w-3.5 h-3.5 me-1 text-emerald-600" />
+            <Check className="w-3.5 h-3.5 me-1 text-status-approved-text" />
             {ar ? "تحديد الكل" : "Select All"}
           </Button>
           <Button
             size="sm"
             variant="outline"
-            className="h-8 text-xs font-semibold rounded-xl text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30"
+            className="h-8 text-xs font-semibold rounded-xl text-status-rejected-text hover:bg-status-rejected-bg"
             onClick={deselectAll}
           >
             <X className="w-3.5 h-3.5 me-1" />

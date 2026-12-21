@@ -45,12 +45,12 @@ export function renderBuilderHeader(s: ReportConfigurationPageState) {
           variant="outline"
           size="sm"
           onClick={() => setIsLoadModalOpen(true)}
-          className="flex items-center gap-2 rounded-xl border-amber-300 dark:border-amber-700 bg-amber-50/50 dark:bg-amber-950/20 text-amber-900 dark:text-amber-200"
+          className="flex items-center gap-2 rounded-xl border-status-low-text/40 bg-amber-50/50 text-amber-900"
         >
-          <FolderOpen className="w-4 h-4 text-amber-600" />
+          <FolderOpen className="w-4 h-4 text-status-low-text" />
           <span>{ar ? "النماذج المحفوظة" : "Saved Templates"}</span>
           {templates.length > 0 && (
-            <span className="w-5 h-5 rounded-full bg-amber-600 text-white text-xs font-bold flex items-center justify-center">
+            <span className="w-5 h-5 rounded-full bg-status-low-text text-background text-xs font-bold flex items-center justify-center">
               {templates.length}
             </span>
           )}

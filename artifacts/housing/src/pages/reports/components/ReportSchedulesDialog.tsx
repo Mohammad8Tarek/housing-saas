@@ -460,8 +460,8 @@ export function ReportSchedulesDialog({
                           variant="outline"
                           className={
                             s.lastStatus === "sent"
-                              ? "border-emerald-500/40 text-emerald-700 dark:text-emerald-400"
-                              : "border-rose-500/40 text-rose-700 dark:text-rose-400"
+                              ? "border-status-approved-text/40 text-status-approved-text"
+                              : "border-status-rejected-text/40 text-status-rejected-text"
                           }
                         >
                           {s.lastStatus === "sent"
@@ -474,7 +474,7 @@ export function ReportSchedulesDialog({
                           {formatDate(s.lastRunAt)}
                         </Badge>
                         {s.lastError && (
-                          <span className="text-rose-600 ms-2">
+                          <span className="text-status-rejected-text ms-2">
                             {errorText(s.lastError, ar)}
                           </span>
                         )}

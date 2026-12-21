@@ -62,7 +62,7 @@ export function renderCustomGatewayCard(s: WhatsAppSettingsSectionState) {
                 ) : (
                   <Badge
                     variant="outline"
-                    className="bg-amber-500/10 text-amber-600 border-amber-500/30 gap-1.5"
+                    className="bg-status-low-text/10 text-status-low-text border-status-low-text/30 gap-1.5"
                   >
                     <Info className="w-3.5 h-3.5" />
                     {ar ? "بحاجة للرابط (API URL)" : "API URL Required"}

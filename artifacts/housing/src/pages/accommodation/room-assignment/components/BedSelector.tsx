@@ -39,7 +39,7 @@ export function BedSelector({
               ? "هتسكن في أنهي سرير؟ (اختر رقم السرير)"
               : "Where will the resident sleep? (Select Bed)"}
           </span>
-          <span className="text-red-500 font-bold">*</span>
+          <span className="text-status-rejected-text font-bold">*</span>
         </label>
         {isEntireRoom ? (
           <Badge
@@ -161,7 +161,7 @@ export function BedSelector({
           </span>
         </p>
       ) : selectedBed ? (
-        <p className="text-xs text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5 pt-1 font-medium">
+        <p className="text-xs text-status-approved-text flex items-center gap-1.5 pt-1 font-medium">
           <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
           <span>
             {ar
@@ -170,7 +170,7 @@ export function BedSelector({
           </span>
         </p>
       ) : (
-        <p className="text-xs text-amber-600 dark:text-amber-400 flex items-center gap-1.5 pt-1">
+        <p className="text-xs text-status-low-text flex items-center gap-1.5 pt-1">
           <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
           <span>
             {ar

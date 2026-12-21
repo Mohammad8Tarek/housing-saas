@@ -68,8 +68,8 @@ export function renderTemplateEditorCard(s: WhatsAppSettingsSectionState) {
                 ? "قم بتخصيص نص الرسائل التلقائية للتسكين أو تأكيد الحجز مع دعم كامل للرموز التعبيرية والمتغيرات"
                 : "Customize automated messages for check-in or reservations with emojis and dynamic variables"}
             </CardDescription>
-            <div className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border border-emerald-500/20 font-medium">
-              <Globe className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
+            <div className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs bg-status-approved-text/10 text-status-approved-text border border-status-approved-text/20 font-medium">
+              <Globe className="w-3.5 h-3.5 text-status-approved-text flex-shrink-0" />
               <span>
                 {ar
                   ? "تحديد اللغة تلقائي: ترسل الرسالة بالعربية للجنسيات المصرية والعربية، وبالإنجليزية للجنسيات الأجنبية"

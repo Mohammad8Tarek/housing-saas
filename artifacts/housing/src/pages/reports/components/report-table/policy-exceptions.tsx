@@ -123,7 +123,7 @@ export function PolicyExceptionsCells(c: ReportRowCtx) {
       )}
       {isVis("violationType") && (
         <TableCell>
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-rose-700 dark:text-rose-400">
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-status-rejected-text">
             <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
             <span>{row.violationType || "—"}</span>
           </div>
@@ -148,9 +148,9 @@ export function PolicyExceptionsCells(c: ReportRowCtx) {
             variant="outline"
             className={
               row.severity === "حرجة" || row.severity === "Critical"
-                ? "bg-rose-50 text-rose-700 border-rose-300 text-xs font-bold dark:bg-rose-950/40 dark:text-rose-300"
+                ? "bg-status-rejected-bg text-status-rejected-text border-status-rejected-text/40 text-xs font-bold"
                 : row.severity === "مرتفعة" || row.severity === "High"
-                  ? "bg-amber-50 text-amber-700 border-amber-300 text-xs font-semibold dark:bg-amber-950/40 dark:text-amber-300"
+                  ? "bg-status-low-bg text-status-low-text border-status-low-text/40 text-xs font-semibold"
                   : "bg-blue-50 text-blue-700 border-blue-300 text-xs dark:bg-blue-950/40 dark:text-blue-300"
             }
           >
@@ -164,12 +164,12 @@ export function PolicyExceptionsCells(c: ReportRowCtx) {
             variant="secondary"
             className={
               row.isResolved
-                ? "bg-emerald-50 text-emerald-700 border-emerald-300 text-xs font-semibold dark:bg-emerald-950/40 dark:text-emerald-300"
+                ? "bg-status-approved-bg text-status-approved-text border-status-approved-text/40 text-xs font-semibold"
                 : row.isApproved ||
                     row.approvalStatus?.includes("معتمد") ||
                     row.approvalStatus?.includes("Approved")
                   ? "bg-blue-50 text-blue-700 border-blue-300 text-xs font-semibold dark:bg-blue-950/40 dark:text-blue-300"
-                  : "bg-rose-50 text-rose-700 border-rose-300 text-xs font-semibold dark:bg-rose-950/40 dark:text-rose-300"
+                  : "bg-status-rejected-bg text-status-rejected-text border-status-rejected-text/40 text-xs font-semibold"
             }
           >
             {row.approvalStatus || (ar ? "قيد المراجعة" : "Pending")}
@@ -187,7 +187,7 @@ export function PolicyExceptionsCells(c: ReportRowCtx) {
           title={row.resolutionDetails}
         >
           {row.resolutionDetails ? (
-            <span className="text-emerald-700 dark:text-emerald-400 font-medium">
+            <span className="text-status-approved-text font-medium">
               {row.resolutionDetails}
             </span>
           ) : (

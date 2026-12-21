@@ -241,9 +241,9 @@ export function InHouseTableRow({
               <span
                 className={
                   isOverdue
-                    ? "text-sm font-semibold text-red-600"
+                    ? "text-sm font-semibold text-status-rejected-text"
                     : isAlert
-                      ? "text-sm font-semibold text-amber-600"
+                      ? "text-sm font-semibold text-status-low-text"
                       : "text-sm font-medium text-foreground"
                 }
               >
@@ -260,7 +260,7 @@ export function InHouseTableRow({
               {isAlert && !isOverdue && (
                 <Badge
                   variant="outline"
-                  className="text-xs px-1.5 py-0 font-bold border-amber-400 bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300 w-fit mt-0.5"
+                  className="text-xs px-1.5 py-0 font-bold border-status-low-text bg-status-low-bg text-status-low-text w-fit mt-0.5"
                 >
                   {daysRemaining} {ar ? "يوم متبقي" : "d left"}
                 </Badge>
@@ -312,9 +312,9 @@ export function InHouseTableRow({
                 <div className="flex flex-col gap-0.5 items-start">
                   <Badge
                     variant="outline"
-                    className="bg-amber-50 text-amber-800 border-amber-300 dark:bg-amber-950/50 dark:text-amber-300 text-xs font-semibold gap-1 whitespace-nowrap"
+                    className="bg-status-low-bg text-status-low-text border-status-low-text/40 text-xs font-semibold gap-1 whitespace-nowrap"
                   >
-                    <Palmtree className="w-3 h-3 text-amber-600" />
+                    <Palmtree className="w-3 h-3 text-status-low-text" />
                     {ar ? "في إجازة" : "On Vacation"}
                   </Badge>
                   {returnDate && (
@@ -331,9 +331,9 @@ export function InHouseTableRow({
             return (
               <Badge
                 variant="outline"
-                className="bg-emerald-50 text-emerald-800 border-emerald-300 dark:bg-emerald-950/50 dark:text-emerald-300 text-xs font-semibold gap-1 whitespace-nowrap"
+                className="bg-status-approved-bg text-status-approved-text border-status-approved-text/40 text-xs font-semibold gap-1 whitespace-nowrap"
               >
-                <UserCheck className="w-3 h-3 text-emerald-600" />
+                <UserCheck className="w-3 h-3 text-status-approved-text" />
                 {ar ? "مقيم بالسكن" : "In-House"}
               </Badge>
             );
@@ -405,9 +405,9 @@ export function InHouseTableRow({
                 onClick={() => {
                   actions.onGatePass(a.profileId);
                 }}
-                className="font-medium text-emerald-600 dark:text-emerald-400"
+                className="font-medium text-status-approved-text"
               >
-                <QrCode className="w-4 h-4 mr-2 rtl:ml-2 rtl:mr-0 text-emerald-600 dark:text-emerald-400" />
+                <QrCode className="w-4 h-4 mr-2 rtl:ml-2 rtl:mr-0 text-status-approved-text" />
                 {ar ? "تصريح السكن (Gate Pass)" : "Gate QR Pass"}
               </DropdownMenuItem>
               <PermissionGate module="accommodation" action="edit">
@@ -436,19 +436,19 @@ export function InHouseTableRow({
                   className={
                     emp?.status === "VACATION" ||
                     (a as any).profileStatus === "VACATION"
-                      ? "text-emerald-600 font-medium"
-                      : "text-amber-600 font-medium"
+                      ? "text-status-approved-text font-medium"
+                      : "text-status-low-text font-medium"
                   }
                 >
                   {emp?.status === "VACATION" ||
                   (a as any).profileStatus === "VACATION" ? (
                     <>
-                      <CheckCircle className="w-4 h-4 mr-2 rtl:ml-2 rtl:mr-0 text-emerald-600" />
+                      <CheckCircle className="w-4 h-4 mr-2 rtl:ml-2 rtl:mr-0 text-status-approved-text" />
                       {ar ? "تسجيل عودة من الإجازة" : "Return from Vacation"}
                     </>
                   ) : (
                     <>
-                      <Palmtree className="w-4 h-4 mr-2 rtl:ml-2 rtl:mr-0 text-amber-600" />
+                      <Palmtree className="w-4 h-4 mr-2 rtl:ml-2 rtl:mr-0 text-status-low-text" />
                       {ar ? "تسجيل خروج في إجازة" : "Set on Vacation"}
                     </>
                   )}
@@ -465,7 +465,7 @@ export function InHouseTableRow({
                     actions.onWhatsApp(a, emp);
                   }}
                 >
-                  <MessageSquare className="w-4 h-4 mr-2 rtl:ml-2 rtl:mr-0 text-emerald-600" />
+                  <MessageSquare className="w-4 h-4 mr-2 rtl:ml-2 rtl:mr-0 text-status-approved-text" />
                   {ar
                     ? "إرسال تفاصيل التسكين (واتساب)"
                     : "Send WhatsApp Welcome"}

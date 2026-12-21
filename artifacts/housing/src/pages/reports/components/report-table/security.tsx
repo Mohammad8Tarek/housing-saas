@@ -31,8 +31,8 @@ export function GateLogsCells(c: ReportRowCtx) {
           variant="outline"
           className={
             row.direction === "exit" || row.direction === "OUT"
-              ? "bg-amber-50 text-amber-700 border-amber-200 text-xs font-bold"
-              : "bg-emerald-50 text-emerald-700 border-emerald-200 text-xs font-bold"
+              ? "bg-status-low-bg text-status-low-text border-status-low-text/40 text-xs font-bold"
+              : "bg-status-approved-bg text-status-approved-text border-status-approved-text/40 text-xs font-bold"
           }
         >
           {row.action}
@@ -59,8 +59,8 @@ export function GateLogsCells(c: ReportRowCtx) {
           variant="outline"
           className={
             row.isValid
-              ? "bg-emerald-50 text-emerald-700 border-emerald-200 text-xs"
-              : "bg-rose-50 text-rose-700 border-rose-200 text-xs font-bold"
+              ? "bg-status-approved-bg text-status-approved-text border-status-approved-text/40 text-xs"
+              : "bg-status-rejected-bg text-status-rejected-text border-status-rejected-text/40 text-xs font-bold"
           }
         >
           {row.status}
@@ -386,7 +386,7 @@ export function PoliceReportCells(c: ReportRowCtx) {
           {row.status === "VACATION" || row.status === "في إجازة" ? (
             <Badge
               variant="outline"
-              className="bg-amber-50 text-amber-800 border-amber-300 text-xs font-semibold"
+              className="bg-status-low-bg text-status-low-text border-status-low-text/40 text-xs font-semibold"
             >
               {ar ? "في إجازة" : "Vacation"}
             </Badge>
@@ -400,7 +400,7 @@ export function PoliceReportCells(c: ReportRowCtx) {
           ) : (
             <Badge
               variant="outline"
-              className="bg-emerald-50 text-emerald-800 border-emerald-300 text-xs font-medium"
+              className="bg-status-approved-bg text-status-approved-text border-status-approved-text/40 text-xs font-medium"
             >
               {ar ? "مقيم بالسكن" : "In-House"}
             </Badge>

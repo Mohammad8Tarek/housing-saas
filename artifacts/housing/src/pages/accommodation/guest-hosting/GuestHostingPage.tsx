@@ -162,7 +162,7 @@ export default function GuestHosting() {
                         companions,
                       )
                     }
-                    className="gap-2 text-red-700 border-red-200 hover:bg-red-50"
+                    className="gap-2 text-status-rejected-text border-status-rejected-text/40 hover:bg-status-rejected-bg"
                   >
                     <FileText className="w-4 h-4" />
                     {ar ? "تصدير PDF" : "Export PDF"}
@@ -271,7 +271,7 @@ export default function GuestHosting() {
                         className={`p-5 rounded-lg border-2 ${
                           companion.isChild === 1
                             ? "bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-950/30 dark:to-blue-900/30 border-blue-300 dark:border-blue-700"
-                            : "bg-gradient-to-br from-amber-50 to-orange-100 dark:from-amber-950/30 dark:to-orange-900/30 border-amber-300 dark:border-amber-700"
+                            : "bg-gradient-to-br from-amber-50 to-orange-100 dark:from-amber-950/30 dark:to-orange-900/30 border-status-low-text/40 dark:border-amber-700"
                         }`}
                       >
                         {/* Header with Name and Type */}
@@ -287,7 +287,7 @@ export default function GuestHosting() {
                                   {ar ? "طفل" : "Child"}
                                 </Badge>
                               ) : (
-                                <Badge className="bg-amber-600 text-white text-xs py-1 px-2.5">
+                                <Badge className="bg-status-low-text text-background text-xs py-1 px-2.5">
                                   <Users className="w-3 h-3 me-1" />
                                   {ar ? "بالغ" : "Adult"}
                                 </Badge>
@@ -373,8 +373,8 @@ export default function GuestHosting() {
 
                         {/* Documents Section */}
                         {companion.documentImage && (
-                          <div className="bg-white dark:bg-gray-800 p-4 rounded-lg border-2 border-green-300 dark:border-green-700">
-                            <p className="text-sm font-bold text-green-700 dark:text-green-400 mb-3 flex items-center gap-2">
+                          <div className="bg-white dark:bg-gray-800 p-4 rounded-lg border-2 border-status-approved-text/40">
+                            <p className="text-sm font-bold text-status-approved-text mb-3 flex items-center gap-2">
                               <ImageIcon className="w-4 h-4" />
                               {ar ? "المستندات المرفوعة" : "Uploaded Documents"}
                             </p>
@@ -416,7 +416,7 @@ export default function GuestHosting() {
                                             ? "صورة المستند"
                                             : "Document Image")
                                         }
-                                        className="w-full max-h-96 object-contain rounded-lg border-2 border-green-200 dark:border-green-800 p-2 bg-gray-50 dark:bg-gray-700 hover:brightness-95 transition-all"
+                                        className="w-full max-h-96 object-contain rounded-lg border-2 border-status-approved-text/40 p-2 bg-gray-50 dark:bg-gray-700 hover:brightness-95 transition-all"
                                       />
                                     </button>
                                   </div>

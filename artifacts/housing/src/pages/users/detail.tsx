@@ -62,8 +62,8 @@ export default function UserDetailPage() {
   if (isUserError || !user) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4 text-center px-4">
-        <div className="w-16 h-16 rounded-2xl bg-red-500/10 border border-red-500/20 flex items-center justify-center">
-          <UserX className="w-8 h-8 text-red-600" />
+        <div className="w-16 h-16 rounded-2xl bg-status-rejected-text/10 border border-status-rejected-text/20 flex items-center justify-center">
+          <UserX className="w-8 h-8 text-status-rejected-text" />
         </div>
         <div>
           <h2 className="text-xl font-bold text-foreground">
@@ -194,7 +194,7 @@ export default function UserDetailPage() {
       <AlertDialog open={deleteConfirmOpen} onOpenChange={setDeleteConfirmOpen}>
         <AlertDialogContent dir={ar ? "rtl" : "ltr"}>
           <AlertDialogHeader>
-            <AlertDialogTitle className="flex items-center gap-2 text-red-600">
+            <AlertDialogTitle className="flex items-center gap-2 text-status-rejected-text">
               <AlertTriangle className="w-5 h-5" />
               {ar ? "تأكيد حذف حساب المستخدم" : "Confirm User Deletion"}
             </AlertDialogTitle>
@@ -211,7 +211,7 @@ export default function UserDetailPage() {
             <AlertDialogAction
               onClick={handleDeleteUser}
               disabled={deleteMutation.isPending}
-              className="bg-red-600 hover:bg-red-700 text-white"
+              className="bg-status-rejected-text hover:bg-status-rejected-text/90 text-background"
             >
               {deleteMutation.isPending ? (
                 <RefreshCw className="w-4 h-4 animate-spin me-1.5" />

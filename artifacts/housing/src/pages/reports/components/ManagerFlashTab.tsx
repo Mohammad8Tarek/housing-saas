@@ -266,12 +266,12 @@ export function ManagerFlashTab({
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-gradient-to-r from-primary via-navy-hover to-primary text-white p-5 rounded-2xl shadow-sm border border-primary/40 print:bg-white print:text-black print:border-slate-300 print:shadow-none print:p-3">
         <div className="space-y-1.5">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/30">
+            <div className="p-2 rounded-xl bg-status-low-text/20 text-status-low-text border border-status-low-text/30">
               <Hotel className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-amber-300">
+                <span className="text-xs font-bold uppercase tracking-wider text-status-low-text">
                   {currentProperty.name}
                 </span>
                 <span className="text-xs text-slate-400">•</span>
@@ -302,7 +302,7 @@ export function ManagerFlashTab({
               value={selectedPropertyFilter}
               onChange={(e) => setSelectedPropertyFilter(e.target.value)}
               aria-label={ar ? "اختيار الفندق أو السكن" : "Select property"}
-              className="bg-slate-800 text-white text-xs border border-slate-700 rounded-lg px-3 py-1.5 focus:outline-hidden focus:ring-2 focus:ring-amber-400"
+              className="bg-slate-800 text-white text-xs border border-slate-700 rounded-lg px-3 py-1.5 focus:outline-hidden focus:ring-2 focus:ring-status-low-text"
             >
               <option value="all">
                 {ar ? "كافة الفنادق والسكنات" : "All Properties"}
@@ -362,15 +362,15 @@ export function ManagerFlashTab({
         </Card>
 
         {/* Occupancy Rate */}
-        <Card className="border-amber-500/20 bg-amber-500/5 shadow-2xs">
+        <Card className="border-status-low-text/20 bg-status-low-text/5 shadow-2xs">
           <CardContent className="p-4 space-y-1">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-amber-700 dark:text-amber-400">
+              <span className="text-xs font-medium text-status-low-text">
                 {ar ? "نسبة الإشغال الفعلية" : "Occupancy Rate"}
               </span>
-              <Building2 className="w-4 h-4 text-amber-500" />
+              <Building2 className="w-4 h-4 text-status-low-text" />
             </div>
-            <div className="text-2xl font-bold text-amber-600 dark:text-amber-400">
+            <div className="text-2xl font-bold text-status-low-text">
               {metrics.occupancyRate}%
             </div>
             <Progress
@@ -387,9 +387,9 @@ export function ManagerFlashTab({
               <span className="text-xs font-medium text-muted-foreground">
                 {ar ? "الأسرة المشغولة" : "Occupied Beds"}
               </span>
-              <Users className="w-4 h-4 text-emerald-500" />
+              <Users className="w-4 h-4 text-status-approved-text" />
             </div>
-            <div className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">
+            <div className="text-2xl font-bold text-status-approved-text">
               {metrics.occupiedBeds}
             </div>
             <div className="text-xs text-muted-foreground">
@@ -428,7 +428,7 @@ export function ManagerFlashTab({
                 {ar ? "غرف بانتظار النظافة" : "Dirty Rooms"}
               </span>
             </div>
-            <div className="text-2xl font-bold text-rose-600 dark:text-rose-400">
+            <div className="text-2xl font-bold text-status-rejected-text">
               {metrics.vacantDirty + metrics.occupiedDirty}
             </div>
             <div className="text-xs text-muted-foreground">
@@ -446,9 +446,9 @@ export function ManagerFlashTab({
               <span className="text-xs font-medium text-muted-foreground">
                 {ar ? "غرف صيانة (معطلة)" : "Out of Order (OOO)"}
               </span>
-              <Wrench className="w-4 h-4 text-amber-500" />
+              <Wrench className="w-4 h-4 text-status-low-text" />
             </div>
-            <div className="text-2xl font-bold text-amber-600 dark:text-amber-400">
+            <div className="text-2xl font-bold text-status-low-text">
               {metrics.outOfOrder + metrics.outOfService}
             </div>
             <div className="text-xs text-muted-foreground">
@@ -463,16 +463,16 @@ export function ManagerFlashTab({
       {/* ── Movements & Today's Operational Flow ── */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         {/* Arrivals Card */}
-        <Card className="border-emerald-500/20 bg-emerald-500/5 shadow-2xs">
+        <Card className="border-status-approved-text/20 bg-status-approved-text/5 shadow-2xs">
           <CardHeader className="p-4 pb-2">
             <div className="flex items-center justify-between">
-              <CardTitle className="text-sm font-semibold text-emerald-800 dark:text-emerald-400 flex items-center gap-1.5">
+              <CardTitle className="text-sm font-semibold text-status-approved-text flex items-center gap-1.5">
                 <ArrowDownRight className="w-4 h-4" />
                 {ar ? "حركة الوصول اليومية" : "Arrivals Today"}
               </CardTitle>
               <Badge
                 variant="outline"
-                className="border-emerald-500/40 text-emerald-600 text-xs"
+                className="border-status-approved-text/40 text-status-approved-text text-xs"
               >
                 {ar ? "وصول" : "Arrivals"}
               </Badge>
@@ -491,7 +491,7 @@ export function ManagerFlashTab({
               <span className="text-xs text-muted-foreground">
                 {ar ? "تم تسكينهم بالفعل اليوم:" : "Checked-in Today:"}
               </span>
-              <span className="text-sm font-semibold text-emerald-600">
+              <span className="text-sm font-semibold text-status-approved-text">
                 {metrics.arrivalsCheckedIn}
               </span>
             </div>
@@ -499,16 +499,16 @@ export function ManagerFlashTab({
         </Card>
 
         {/* Departures Card */}
-        <Card className="border-rose-500/20 bg-rose-500/5 shadow-2xs">
+        <Card className="border-status-rejected-text/20 bg-status-rejected-text/5 shadow-2xs">
           <CardHeader className="p-4 pb-2">
             <div className="flex items-center justify-between">
-              <CardTitle className="text-sm font-semibold text-rose-800 dark:text-rose-400 flex items-center gap-1.5">
+              <CardTitle className="text-sm font-semibold text-status-rejected-text flex items-center gap-1.5">
                 <ArrowUpRight className="w-4 h-4" />
                 {ar ? "المغادرات والتصفيات" : "Departures Today"}
               </CardTitle>
               <Badge
                 variant="outline"
-                className="border-rose-500/40 text-rose-600 text-xs"
+                className="border-status-rejected-text/40 text-status-rejected-text text-xs"
               >
                 {ar ? "مغادرة" : "Due Out"}
               </Badge>
@@ -527,7 +527,7 @@ export function ManagerFlashTab({
               <span className="text-xs text-muted-foreground">
                 {ar ? "تمت المغادرة الفعلية:" : "Checked-out Today:"}
               </span>
-              <span className="text-sm font-semibold text-rose-600">
+              <span className="text-sm font-semibold text-status-rejected-text">
                 {metrics.departuresCheckedOut}
               </span>
             </div>
@@ -611,7 +611,7 @@ export function ManagerFlashTab({
       <div className="border rounded-2xl bg-card overflow-hidden shadow-xs">
         <div className="p-4 border-b bg-muted/20 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Building2 className="w-4 h-4 text-amber-500" />
+            <Building2 className="w-4 h-4 text-status-low-text" />
             <h3 className="font-bold text-sm text-foreground">
               {ar
                 ? "مصفوفة الطاقة الاستيعابية وإشغال المباني"
@@ -683,7 +683,7 @@ export function ManagerFlashTab({
                   <TableCell className="text-center font-bold text-xs">
                     {row.totalBeds}
                   </TableCell>
-                  <TableCell className="text-center font-semibold text-xs text-emerald-600">
+                  <TableCell className="text-center font-semibold text-xs text-status-approved-text">
                     {row.occupiedBeds}
                   </TableCell>
                   <TableCell className="text-center font-semibold text-xs text-sky-600">
@@ -693,7 +693,7 @@ export function ManagerFlashTab({
                     {row.dirtyCount > 0 ? (
                       <Badge
                         variant="outline"
-                        className="bg-rose-50 text-rose-700 border-rose-200 text-xs"
+                        className="bg-status-rejected-bg text-status-rejected-text border-status-rejected-text/40 text-xs"
                       >
                         {row.dirtyCount}
                       </Badge>
@@ -705,7 +705,7 @@ export function ManagerFlashTab({
                     {row.oooCount > 0 ? (
                       <Badge
                         variant="outline"
-                        className="bg-amber-50 text-amber-700 border-amber-200 text-xs"
+                        className="bg-status-low-bg text-status-low-text border-status-low-text/40 text-xs"
                       >
                         {row.oooCount}
                       </Badge>
@@ -726,10 +726,10 @@ export function ManagerFlashTab({
                       variant="outline"
                       className={
                         row.occPercent >= 90
-                          ? "bg-rose-50 text-rose-700 border-rose-200"
+                          ? "bg-status-rejected-bg text-status-rejected-text border-status-rejected-text/40"
                           : row.occPercent >= 70
-                            ? "bg-amber-50 text-amber-700 border-amber-200"
-                            : "bg-emerald-50 text-emerald-700 border-emerald-200"
+                            ? "bg-status-low-bg text-status-low-text border-status-low-text/40"
+                            : "bg-status-approved-bg text-status-approved-text border-status-approved-text/40"
                       }
                     >
                       {row.occPercent >= 90
@@ -791,7 +791,7 @@ export function ManagerFlashTab({
           <CardHeader className="p-4 pb-2">
             <CardTitle className="text-sm font-semibold flex items-center justify-between">
               <span className="flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-emerald-500" />
+                <ShieldCheck className="w-4 h-4 text-status-approved-text" />
                 {ar ? "توزيع الجنسيات بالسكن" : "Nationalities Distribution"}
               </span>
               <Badge variant="secondary" className="text-xs">

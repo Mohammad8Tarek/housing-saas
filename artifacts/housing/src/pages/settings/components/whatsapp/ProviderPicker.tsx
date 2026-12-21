@@ -63,8 +63,8 @@ export function renderProviderPicker(s: WhatsAppSettingsSectionState) {
         }}
         className={`p-3.5 rounded-2xl border-2 text-start transition-all relative overflow-hidden flex flex-col justify-between gap-3 ${
           provider === "meta_cloud"
-            ? "border-emerald-500 bg-emerald-500/5 shadow-md ring-2 ring-emerald-500/20"
-            : "border-border/70 hover:border-emerald-500/40 bg-card hover:bg-muted/30"
+            ? "border-emerald-500 bg-status-approved-text/5 shadow-md ring-2 ring-emerald-500/20"
+            : "border-border/70 hover:border-status-approved-text/40 bg-card hover:bg-muted/30"
         }`}
       >
         <div className="flex items-start justify-between gap-2 w-full">
@@ -84,7 +84,7 @@ export function renderProviderPicker(s: WhatsAppSettingsSectionState) {
             </div>
           </div>
           {provider === "meta_cloud" && (
-            <div className="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center shrink-0">
+            <div className="w-5 h-5 rounded-full bg-status-approved-text text-background flex items-center justify-center shrink-0">
               <Check className="w-3.5 h-3.5 stroke-[3]" />
             </div>
           )}
@@ -92,7 +92,7 @@ export function renderProviderPicker(s: WhatsAppSettingsSectionState) {
         <div className="flex flex-wrap items-center gap-1">
           <Badge
             variant="outline"
-            className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 text-xs"
+            className="bg-status-approved-text/10 text-status-approved-text border-status-approved-text/30 text-xs"
           >
             {ar ? "أمان 100%" : "Zero-Ban"}
           </Badge>

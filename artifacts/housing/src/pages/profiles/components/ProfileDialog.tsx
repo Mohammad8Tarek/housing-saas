@@ -744,7 +744,7 @@ export function ProfileDialog({
                       {isLookingUpHr ? (
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />
                       ) : (
-                        <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                        <Sparkles className="w-3.5 h-3.5 text-status-low-text" />
                       )}
                       <span>{ar ? "جلب من الـ HR" : "Fetch HR"}</span>
                     </Button>
@@ -931,7 +931,7 @@ export function ProfileDialog({
                 {/* Arabic Names */}
                 <div>
                   <div className="text-xs font-semibold text-muted-foreground mb-1.5 flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-status-approved-text inline-block" />
                     {ar
                       ? "الاسم باللغة العربية (Arabic Name)"
                       : "Arabic Name (Official ID)"}
@@ -1160,7 +1160,7 @@ export function ProfileDialog({
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200/80 dark:border-amber-800/50 rounded-lg">
                     <div className="space-y-1.5">
                       <Label className="text-xs font-semibold text-amber-900 dark:text-amber-200 flex items-center gap-1.5">
-                        <Calendar className="w-3.5 h-3.5 text-amber-600" />
+                        <Calendar className="w-3.5 h-3.5 text-status-low-text" />
                         {ar
                           ? "تاريخ انتهاء العقد (خاص بالسكان الداخليين)"
                           : "Contract End Date (Internal Resident)"}
@@ -1168,7 +1168,7 @@ export function ProfileDialog({
                       <DateInput
                         value={form.contractEndDate || ""}
                         onChange={(iso) => set("contractEndDate", iso)}
-                        className="bg-background border-amber-300 dark:border-amber-700 h-9"
+                        className="bg-background border-status-low-text/40 h-9"
                       />
                     </div>
                     <div className="flex items-center text-xs text-muted-foreground pt-3 sm:pt-0">
@@ -1309,11 +1309,11 @@ export function ProfileDialog({
                                 className={`h-9 bg-muted/60 font-semibold text-primary cursor-not-allowed select-none ${ar ? "pl-7 pr-3" : "pr-7 pl-3"}`}
                               />
                               <Lock
-                                className={`w-3.5 h-3.5 text-amber-500 absolute top-1/2 -translate-y-1/2 pointer-events-none ${ar ? "left-2.5" : "right-2.5"}`}
+                                className={`w-3.5 h-3.5 text-status-low-text absolute top-1/2 -translate-y-1/2 pointer-events-none ${ar ? "left-2.5" : "right-2.5"}`}
                               />
                             </div>
                             <p className="text-xs text-muted-foreground flex items-center gap-1 font-medium">
-                              <Lock className="w-3 h-3 text-amber-500 shrink-0" />
+                              <Lock className="w-3 h-3 text-status-low-text shrink-0" />
                               {ar
                                 ? "يُسحب تلقائياً (غير قابل للتعديل)"
                                 : "Direct level (read-only)"}

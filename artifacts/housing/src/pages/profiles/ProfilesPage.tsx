@@ -792,12 +792,12 @@ export function ProfilesPage() {
                   : "Export all resident profiles to Excel"
               }
             >
-              <FileDown className="w-4 h-4 text-emerald-600" />
+              <FileDown className="w-4 h-4 text-status-approved-text" />
               {ar ? "تصدير Excel" : "Export Excel"}
             </Button>
           </PermissionGate>
           <Button variant="outline" onClick={() => setImportOpen(true)}>
-            <FileSpreadsheet className="w-4 h-4 mr-2 text-green-600" />
+            <FileSpreadsheet className="w-4 h-4 mr-2 text-status-approved-text" />
             {ar ? "استيراد Excel" : "Import Excel"}
           </Button>
           <PermissionGate module="profiles" action="create">
@@ -1228,7 +1228,7 @@ export function ProfilesPage() {
                             {emp.level && (
                               <Badge
                                 variant="outline"
-                                className="bg-amber-50 text-amber-800 border-amber-300 dark:bg-amber-950/50 dark:text-amber-300 font-bold px-1.5 py-0 text-xs rounded-md"
+                                className="bg-status-low-bg text-status-low-text border-status-low-text/40 font-bold px-1.5 py-0 text-xs rounded-md"
                               >
                                 {emp.level}
                               </Badge>
@@ -1311,7 +1311,7 @@ export function ProfilesPage() {
                               </span>
                             )}
                             {emp.contractEndDate && (
-                              <span className="text-amber-700 dark:text-amber-400 font-medium">
+                              <span className="text-status-low-text font-medium">
                                 <span className="text-muted-foreground text-xs">
                                   {ar ? "انتهاء: " : "End: "}
                                 </span>
@@ -1487,7 +1487,7 @@ export function ProfilesPage() {
                     {isColVisible("contractEndDate") && (
                       <TableCell className="text-sm whitespace-nowrap">
                         {!isThirdParty && emp.contractEndDate ? (
-                          <span className="font-medium text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/40 px-2 py-0.5 rounded border border-amber-200 dark:border-amber-800 text-xs">
+                          <span className="font-medium text-status-low-text bg-status-low-bg px-2 py-0.5 rounded border border-status-low-text/40 text-xs">
                             {formatDate(emp.contractEndDate)}
                           </span>
                         ) : (
@@ -1535,9 +1535,9 @@ export function ProfilesPage() {
                                 setSelectedGatePassProfileId(emp.id);
                                 setGatePassOpen(true);
                               }}
-                              className="cursor-pointer font-medium text-emerald-600 dark:text-emerald-400"
+                              className="cursor-pointer font-medium text-status-approved-text"
                             >
-                              <QrCode className="w-4 h-4 mr-2 rtl:ml-2 rtl:mr-0 text-emerald-600 dark:text-emerald-400" />
+                              <QrCode className="w-4 h-4 mr-2 rtl:ml-2 rtl:mr-0 text-status-approved-text" />
                               {ar ? "تصريح السكن (Gate Pass)" : "Gate QR Pass"}
                             </DropdownMenuItem>
                             <PermissionGate module="profiles" action="edit">
@@ -1545,7 +1545,7 @@ export function ProfilesPage() {
                                 onClick={() => setEditingProfile(emp)}
                                 className="cursor-pointer"
                               >
-                                <Pencil className="w-4 h-4 mr-2 rtl:ml-2 rtl:mr-0 text-amber-500" />
+                                <Pencil className="w-4 h-4 mr-2 rtl:ml-2 rtl:mr-0 text-status-low-text" />
                                 {ar ? "تعديل" : "Edit"}
                               </DropdownMenuItem>
                             </PermissionGate>

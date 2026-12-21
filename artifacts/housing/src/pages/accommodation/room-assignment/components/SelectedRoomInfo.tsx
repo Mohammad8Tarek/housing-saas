@@ -23,7 +23,7 @@ export function SelectedRoomInfo({
   return (
     <>
       <div
-        className={`p-3 rounded-lg border flex flex-wrap gap-4 text-sm ${roomFull ? "bg-red-50 border-red-200 dark:bg-red-950/20 dark:border-red-800" : "bg-muted/40"}`}
+        className={`p-3 rounded-lg border flex flex-wrap gap-4 text-sm ${roomFull ? "bg-red-50 border-status-rejected-text/40  dark:border-red-800" : "bg-muted/40"}`}
       >
         <div>
           <span className="text-xs text-muted-foreground block">
@@ -97,7 +97,7 @@ export function SelectedRoomInfo({
           </p>
         </div>
       ) : roomFull ? (
-        <div className="flex items-center gap-2 p-3 rounded-lg bg-red-50 border border-red-200 dark:bg-red-950/20 dark:border-red-800 text-red-700 dark:text-red-400">
+        <div className="flex items-center gap-2 p-3 rounded-lg bg-status-rejected-bg border border-status-rejected-text/40 text-status-rejected-text">
           <AlertTriangle className="w-4 h-4 flex-shrink-0" />
           <p className="text-sm font-medium">
             {ar
@@ -108,8 +108,8 @@ export function SelectedRoomInfo({
       ) : null}
       {/* Single Occupant Authorized Notice */}
       {selectedRoom && singleOccupantRoomsMap.has(selectedRoom.id) && (
-        <div className="flex items-start gap-2 p-3 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-900 dark:text-amber-200 text-xs">
-          <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+        <div className="flex items-start gap-2 p-3 rounded-lg bg-status-low-text/10 border border-status-low-text/30 text-amber-900 text-xs">
+          <AlertTriangle className="w-4 h-4 text-status-low-text shrink-0 mt-0.5" />
           <div>
             <span className="font-bold block">
               {ar
