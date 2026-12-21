@@ -66,6 +66,7 @@ export type StockMove = {
   itemNameAr?: string;
   unit: string;
   locationName: string;
+  locationNameAr?: string;
   kind: string;
   quantity: string;
   unitCost: string;

@@ -352,7 +352,9 @@ export default function StockLedgerPage() {
                       href={`/${propertySlug || "all"}/inventory/locations`}
                       className="text-primary hover:underline"
                     >
-                      {row.locationName}
+                      {ar && row.locationNameAr
+                        ? row.locationNameAr
+                        : row.locationName}
                     </Link>
                   </td>
                   <td className="px-4 py-2 text-xs">
@@ -431,7 +433,7 @@ export default function StockLedgerPage() {
                 <option value="">-</option>
                 {locationList.map((l) => (
                   <option key={l.id} value={l.id}>
-                    {l.name}
+                    {ar && l.nameAr ? l.nameAr : l.name}
                   </option>
                 ))}
               </select>
@@ -535,7 +537,7 @@ export default function StockLedgerPage() {
                 <option value="">-</option>
                 {locationList.map((l) => (
                   <option key={l.id} value={l.id}>
-                    {l.name}
+                    {ar && l.nameAr ? l.nameAr : l.name}
                   </option>
                 ))}
               </select>
@@ -550,7 +552,7 @@ export default function StockLedgerPage() {
                 <option value="">-</option>
                 {locationList.map((l) => (
                   <option key={l.id} value={l.id}>
-                    {l.name}
+                    {ar && l.nameAr ? l.nameAr : l.name}
                   </option>
                 ))}
               </select>
