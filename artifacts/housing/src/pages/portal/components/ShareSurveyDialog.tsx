@@ -77,7 +77,7 @@ export function ShareSurveyDialog({
         <Button
           variant="ghost"
           size="icon"
-          className="h-7 w-7 text-emerald-600"
+          className="h-7 w-7 text-status-approved-text"
           title={ar ? "مشاركة (رابط / QR)" : "Share (link / QR)"}
         >
           <Share2 className="w-3.5 h-3.5" />

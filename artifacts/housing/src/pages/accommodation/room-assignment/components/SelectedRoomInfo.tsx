@@ -23,7 +23,7 @@ export function SelectedRoomInfo({
   return (
     <>
       <div
-        className={`p-3 rounded-lg border flex flex-wrap gap-4 text-sm ${roomFull ? "bg-red-50 border-status-rejected-text/40  dark:border-red-800" : "bg-muted/40"}`}
+        className={`p-3 rounded-lg border flex flex-wrap gap-4 text-sm ${roomFull ? "bg-status-rejected-bg border-status-rejected-text/40" : "bg-muted/40"}`}
       >
         <div>
           <span className="text-xs text-muted-foreground block">
@@ -54,7 +54,7 @@ export function SelectedRoomInfo({
             {ar ? "الطاقة الاستيعابية" : "Capacity"}
           </span>
           <span
-            className={`font-bold ${roomFull ? "text-red-600" : "text-foreground"}`}
+            className={`font-bold ${roomFull ? "text-status-rejected-text" : "text-foreground"}`}
           >
             {selectedRoom.currentOccupancy}/{selectedRoom.capacity}
           </span>

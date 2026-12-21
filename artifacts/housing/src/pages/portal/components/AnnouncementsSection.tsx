@@ -52,9 +52,9 @@ type Announcement = {
 };
 
 const priorityStyle: Record<string, string> = {
-  high: "bg-rose-500/15 text-rose-700 dark:text-rose-400 border-rose-500/30",
+  high: "bg-status-rejected-text/15 text-status-rejected-text border-status-rejected-text/30",
   medium:
-    "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30",
+    "bg-status-low-text/15 text-status-low-text border-status-low-text/30",
   low: "bg-slate-500/15 text-slate-700 dark:text-slate-400 border-slate-500/30",
 };
 
@@ -180,7 +180,7 @@ export function AnnouncementsSection() {
   return (
     <div className="space-y-6">
       <p className="text-sm text-muted-foreground flex items-center gap-2">
-        <Megaphone className="w-4 h-4 text-rose-500" />
+        <Megaphone className="w-4 h-4 text-status-rejected-text" />
         {ar
           ? "ابعث إعلاناً لكل المقيمين أو قسم معيّن — يوصلهم إشعار فوري + داخل البوابة."
           : "Broadcast to all residents or a department — delivered as a push + in-portal notification."}
@@ -191,7 +191,7 @@ export function AnnouncementsSection() {
         <Card className="border shadow-sm">
           <CardHeader className="pb-3">
             <CardTitle className="text-base flex items-center gap-2">
-              <BellRing className="w-4 h-4 text-rose-500" />
+              <BellRing className="w-4 h-4 text-status-rejected-text" />
               {ar ? "إعلان جديد" : "New announcement"}
             </CardTitle>
             <CardDescription>
@@ -428,7 +428,7 @@ export function AnnouncementsSection() {
                       variant="ghost"
                       size="icon"
                       onClick={() => deleteMutation.mutate(a.id)}
-                      className="text-muted-foreground hover:text-rose-600 shrink-0"
+                      className="text-muted-foreground hover:text-status-rejected-text shrink-0"
                       title={ar ? "حذف" : "Delete"}
                     >
                       <Trash2 className="w-4 h-4" />

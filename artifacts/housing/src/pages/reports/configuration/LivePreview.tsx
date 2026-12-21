@@ -189,14 +189,14 @@ export function renderLivePreview(s: ReportConfigurationPageState) {
                                     .toLowerCase()
                                     .includes("available") ||
                                   String(val).toLowerCase().includes("resolved")
-                                    ? "bg-emerald-500/10 text-status-approved-text  border-emerald-300"
+                                    ? "bg-status-approved-text/10 text-status-approved-text border-status-approved-text/40"
                                     : String(val)
                                           .toLowerCase()
                                           .includes("vacation") ||
                                         String(val)
                                           .toLowerCase()
                                           .includes("pending")
-                                      ? "bg-amber-500/10 text-status-low-text  border-amber-300"
+                                      ? "bg-status-low-text/10 text-status-low-text border-status-low-text/40"
                                       : "bg-muted text-muted-foreground"
                                 }`}
                                 variant="outline"

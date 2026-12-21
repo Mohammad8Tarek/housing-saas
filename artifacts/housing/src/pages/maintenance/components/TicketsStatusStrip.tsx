@@ -82,15 +82,15 @@ export function TicketsStatusStrip({
             onClick={() => setStatusFilter("in_progress")}
             className={`flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-lg transition-all shrink-0 ${
               statusFilter === "in_progress"
-                ? "bg-amber-500/10 text-amber-700 dark:text-amber-300 border-b-2 border-amber-500 shadow-xs"
+                ? "bg-status-low-text/10 text-status-low-text border-b-2 border-status-low-text shadow-xs"
                 : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
             }`}
           >
-            <span className="w-2 h-2 rounded-full bg-amber-500" />
+            <span className="w-2 h-2 rounded-full bg-status-low-text" />
             <span>{ar ? "قيد التنفيذ" : "In Progress"}</span>
             <Badge
               variant="secondary"
-              className="text-xs px-1.5 py-0 h-4 font-mono font-bold bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300"
+              className="text-xs px-1.5 py-0 h-4 font-mono font-bold bg-status-low-bg text-status-low-text"
             >
               {inProgressCount}
             </Badge>
@@ -101,15 +101,15 @@ export function TicketsStatusStrip({
             onClick={() => setStatusFilter("resolved")}
             className={`flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-lg transition-all shrink-0 ${
               statusFilter === "resolved"
-                ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-b-2 border-emerald-500 shadow-xs"
+                ? "bg-status-approved-text/10 text-status-approved-text border-b-2 border-status-approved-text shadow-xs"
                 : "text-muted-foreground hover:text-foreground hover:bg-muted/40"
             }`}
           >
-            <span className="w-2 h-2 rounded-full bg-emerald-500" />
+            <span className="w-2 h-2 rounded-full bg-status-approved-text" />
             <span>{ar ? "تم الحل" : "Resolved"}</span>
             <Badge
               variant="secondary"
-              className="text-xs px-1.5 py-0 h-4 font-mono font-bold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300"
+              className="text-xs px-1.5 py-0 h-4 font-mono font-bold bg-status-approved-bg text-status-approved-text"
             >
               {resolvedCount}
             </Badge>
@@ -157,7 +157,7 @@ export function TicketsStatusStrip({
               disabled={isOnlyMaintenance}
               className={`flex items-center gap-1.5 px-3 py-1 text-xs font-bold rounded-lg transition-all ${
                 categoryFilter === "maintenance"
-                  ? "bg-amber-600 text-white shadow-xs"
+                  ? "bg-status-low-text text-background shadow-xs"
                   : "text-muted-foreground hover:text-foreground"
               } ${isOnlyMaintenance ? "cursor-default opacity-90" : ""}`}
             >

@@ -96,7 +96,7 @@ export function TicketRequesterCell({
         {isQr && (
           <Badge
             variant="outline"
-            className="w-fit text-xs px-1 py-0 h-3.5 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-300"
+            className="w-fit text-xs px-1 py-0 h-3.5 bg-status-approved-bg text-status-approved-text border-status-approved-text/40"
           >
             {ar ? "مسح QR الغرفة" : "Room QR Scan"}
           </Badge>
@@ -309,7 +309,7 @@ export function TicketsTable({
                   </div>
                   {req.isOverdue && (
                     <span
-                      className="mt-0.5 inline-block rounded-full bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/30 px-1.5 text-xs font-sans font-semibold"
+                      className="mt-0.5 inline-block rounded-full bg-status-rejected-text/10 text-status-rejected-text border border-status-rejected-text/30 px-1.5 text-xs font-sans font-semibold"
                       title={
                         req.dueAt
                           ? `${ar ? "الموعد المستهدف" : "Due"}: ${new Date(req.dueAt).toLocaleString(ar ? "ar-EG" : "en-GB")}`
@@ -337,10 +337,10 @@ export function TicketsTable({
                       )}
                       {req.floorNumber && (
                         <span
-                          className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 border border-amber-200/60 dark:border-amber-800 text-xs font-medium shrink-0"
+                          className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-status-low-bg text-status-low-text border border-amber-200/60 text-xs font-medium shrink-0"
                           title={ar ? "الدور / الطابق" : "Floor"}
                         >
-                          <Layers className="w-3 h-3 shrink-0 text-amber-600 dark:text-amber-400" />
+                          <Layers className="w-3 h-3 shrink-0 text-status-low-text" />
                           <span>
                             {ar
                               ? `د ${req.floorNumber}`
@@ -474,9 +474,9 @@ export function TicketsTable({
                         req.status === "open"
                           ? "bg-blue-500"
                           : req.status === "in_progress"
-                            ? "bg-amber-500"
+                            ? "bg-status-low-text"
                             : req.status === "resolved"
-                              ? "bg-emerald-500"
+                              ? "bg-status-approved-text"
                               : "bg-slate-400"
                       }`}
                     />
@@ -503,7 +503,7 @@ export function TicketsTable({
                     <span
                       className={`w-1.5 h-1.5 rounded-full shrink-0 ${
                         (req.priority || "").toUpperCase() === "URGENT"
-                          ? "bg-red-600 animate-pulse"
+                          ? "bg-status-rejected-text animate-pulse"
                           : (req.priority || "").toUpperCase() === "HIGH"
                             ? "bg-orange-500"
                             : (req.priority || "").toUpperCase() === "MEDIUM"
@@ -583,8 +583,8 @@ export function TicketsTable({
                 <TableCell className="px-2 overflow-hidden">
                   {req.rating ? (
                     <div className="flex flex-col gap-0.5">
-                      <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 w-fit shadow-2xs">
-                        <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400 shrink-0" />
+                      <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold bg-status-low-bg text-status-low-text border border-status-low-text/40 w-fit shadow-2xs">
+                        <Star className="w-3.5 h-3.5 fill-status-low-text text-status-low-text shrink-0" />
                         <span>{req.rating}/5</span>
                       </div>
                       {req.ratingComment && (
@@ -599,7 +599,7 @@ export function TicketsTable({
                   ) : ["resolved", "closed"].includes(req.status) ? (
                     <Badge
                       variant="outline"
-                      className="text-xs text-amber-600 dark:text-amber-400 border-amber-300 dark:border-amber-700 bg-amber-50/50 dark:bg-amber-950/20 font-medium truncate"
+                      className="text-xs text-status-low-text border-status-low-text/40 bg-amber-50/50 font-medium truncate"
                     >
                       {ar ? "بانتظار التقييم" : "Pending"}
                     </Badge>

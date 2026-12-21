@@ -589,7 +589,7 @@ export default function Billing() {
       </Card>
 
       {unposted.length > 0 && (
-        <Card className="border-amber-300 bg-amber-50/40">
+        <Card className="border-status-low-text/40 bg-amber-50/40">
           <CardHeader className="pb-2">
             <CardTitle className="text-base">
               {ar

@@ -464,7 +464,7 @@ export function RoomQrBatchPrintDialog({
                     className="p-3 rounded-lg border-2 border-primary/20 bg-muted/20 text-center space-y-1.5 shadow-2xs"
                   >
                     <div className="flex items-baseline justify-between border-b pb-1">
-                      <span className="text-xs font-bold text-amber-600 truncate max-w-[80px]">
+                      <span className="text-xs font-bold text-status-low-text truncate max-w-[80px]">
                         {b?.name || "BedOps"}
                       </span>
                       <span className="text-xs text-muted-foreground font-semibold">
@@ -478,7 +478,7 @@ export function RoomQrBatchPrintDialog({
                       {r.roomNumber}
                     </div>
 
-                    <div className="w-20 h-20 mx-auto bg-white p-1 rounded border border-dashed border-amber-400 flex items-center justify-center">
+                    <div className="w-20 h-20 mx-auto bg-white p-1 rounded border border-dashed border-status-low-text flex items-center justify-center">
                       {previewQrMap[r.id] ? (
                         <img
                           decoding="async"

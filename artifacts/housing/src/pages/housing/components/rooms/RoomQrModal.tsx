@@ -326,7 +326,7 @@ export function RoomQrModal({
         {/* Printable Preview Card */}
         <div className="flex flex-col items-center justify-center p-4 rounded-xl border-2 border-primary/20 bg-card text-center space-y-3 shadow-xs">
           <div className="space-y-0.5">
-            <span className="text-xs uppercase font-bold text-amber-600 dark:text-amber-400 tracking-wider">
+            <span className="text-xs uppercase font-bold text-status-low-text tracking-wider">
               {propertyName}
             </span>
             <h3 className="text-2xl font-black text-foreground tracking-tight">
@@ -344,7 +344,7 @@ export function RoomQrModal({
           </div>
 
           {/* QR Code Frame */}
-          <div className="p-3 rounded-xl bg-white border-2 border-dashed border-amber-400/80 shadow-xs flex items-center justify-center min-h-[190px] min-w-[190px]">
+          <div className="p-3 rounded-xl bg-white border-2 border-dashed border-status-low-text/80 shadow-xs flex items-center justify-center min-h-[190px] min-w-[190px]">
             {isLoadingQr || !qrDataUrl ? (
               <div className="w-44 h-44 flex flex-col items-center justify-center gap-2 text-muted-foreground">
                 <span className="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin" />
@@ -394,7 +394,7 @@ export function RoomQrModal({
               title={ar ? "نسخ الرابط" : "Copy URL"}
             >
               {copied ? (
-                <Check className="w-3.5 h-3.5 text-emerald-600" />
+                <Check className="w-3.5 h-3.5 text-status-approved-text" />
               ) : (
                 <Copy className="w-3.5 h-3.5" />
               )}

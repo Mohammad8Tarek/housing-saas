@@ -450,7 +450,7 @@ export function RoomModals({
                   <div className="flex items-center justify-between">
                     <Label>{ar ? "السعة القصوى" : "Max Capacity"}</Label>
                     {isCapacityLocked && (
-                      <span className="text-xs text-emerald-600 dark:text-emerald-400 font-semibold bg-emerald-50 dark:bg-emerald-950/60 px-1.5 py-0.5 rounded border border-emerald-200 dark:border-emerald-800">
+                      <span className="text-xs text-status-approved-text font-semibold bg-status-approved-bg px-1.5 py-0.5 rounded border border-status-approved-text/40">
                         {ar
                           ? `محددة بنوع الغرفة (${configuredCapacity} أسرة)`
                           : `Locked by Type (${configuredCapacity} beds)`}

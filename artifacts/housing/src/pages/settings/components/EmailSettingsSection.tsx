@@ -662,8 +662,8 @@ export function EmailSettingsSection({
             <div
               className={`p-3.5 rounded-lg border text-xs flex items-start gap-2.5 transition-all ${
                 testResult.success
-                  ? "bg-emerald-50 border-status-approved-text/40 text-status-approved-text   dark:text-emerald-200"
-                  : "bg-red-50 border-status-rejected-text/40 text-status-rejected-text   dark:text-red-200"
+                  ? "bg-status-approved-bg border-status-approved-text/40 text-status-approved-text"
+                  : "bg-status-rejected-bg border-status-rejected-text/40 text-status-rejected-text"
               }`}
             >
               {testResult.success ? (

@@ -85,7 +85,7 @@ export function AvailabilityTab({
             </SelectItem>
             <SelectItem value="room_vacant">
               <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+                <span className="w-2 h-2 rounded-full bg-status-approved-text shrink-0" />
                 <span>
                   {ar
                     ? "روم فيكنت (غرف فارغة بالكامل)"
@@ -105,7 +105,7 @@ export function AvailabilityTab({
             </SelectItem>
             <SelectItem value="dirty">
               <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />
+                <span className="w-2 h-2 rounded-full bg-status-low-text shrink-0" />
                 <span>{ar ? "تحتاج تنظيف" : "Vacant Dirty"}</span>
               </div>
             </SelectItem>
@@ -117,7 +117,7 @@ export function AvailabilityTab({
             </SelectItem>
             <SelectItem value="occupied_dirty">
               <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-amber-600 shrink-0" />
+                <span className="w-2 h-2 rounded-full bg-status-low-text shrink-0" />
                 <span>{ar ? "مشغولة (تحتاج تنظيف)" : "Occupied Dirty"}</span>
               </div>
             </SelectItem>
@@ -135,7 +135,7 @@ export function AvailabilityTab({
             </SelectItem>
             <SelectItem value="out_of_order">
               <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-red-500 shrink-0" />
+                <span className="w-2 h-2 rounded-full bg-status-rejected-text shrink-0" />
                 <span>{ar ? "خارج الخدمة" : "Out of Order"}</span>
               </div>
             </SelectItem>

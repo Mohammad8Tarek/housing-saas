@@ -1430,16 +1430,16 @@ export function ExcelImportDialog({
                   </div>
 
                   <div
-                    className={`p-3 rounded-xl border ${skipRows.length > 0 ? "border-amber-300 bg-amber-50/60 dark:bg-amber-950/30 dark:border-amber-800" : "border-muted bg-muted/20"}`}
+                    className={`p-3 rounded-xl border ${skipRows.length > 0 ? "border-status-low-text/40 bg-amber-50/60" : "border-muted bg-muted/20"}`}
                   >
                     <div
-                      className={`text-xs font-medium flex items-center gap-1 mb-1 ${skipRows.length > 0 ? "text-amber-800 dark:text-amber-400" : "text-muted-foreground"}`}
+                      className={`text-xs font-medium flex items-center gap-1 mb-1 ${skipRows.length > 0 ? "text-status-low-text" : "text-muted-foreground"}`}
                     >
                       <AlertTriangle className="w-3.5 h-3.5" />
                       {ar ? "مكرر ومطابق (لن ينزل)" : "Duplicates (Skip)"}
                     </div>
                     <div
-                      className={`text-2xl font-bold font-mono ${skipRows.length > 0 ? "text-amber-800 dark:text-amber-400" : "text-muted-foreground"}`}
+                      className={`text-2xl font-bold font-mono ${skipRows.length > 0 ? "text-status-low-text" : "text-muted-foreground"}`}
                     >
                       {skipRows.length}
                     </div>
@@ -1824,16 +1824,16 @@ export function ExcelImportDialog({
               </div>
 
               <div
-                className={`p-4 rounded-xl border ${importResult.skipped > 0 ? "border-amber-300 bg-amber-50/50 dark:bg-amber-950/20 dark:border-amber-900" : "border-muted bg-muted/20"}`}
+                className={`p-4 rounded-xl border ${importResult.skipped > 0 ? "border-status-low-text/40 bg-amber-50/50" : "border-muted bg-muted/20"}`}
               >
                 <div
-                  className={`text-xs font-medium mb-1 flex items-center gap-1.5 ${importResult.skipped > 0 ? "text-amber-800 dark:text-amber-400" : "text-muted-foreground"}`}
+                  className={`text-xs font-medium mb-1 flex items-center gap-1.5 ${importResult.skipped > 0 ? "text-status-low-text" : "text-muted-foreground"}`}
                 >
                   <AlertTriangle className="w-4 h-4" />
                   {ar ? "مكررات تم تخطيها" : "Duplicates Skipped"}
                 </div>
                 <div
-                  className={`text-3xl font-bold font-mono ${importResult.skipped > 0 ? "text-amber-800 dark:text-amber-400" : "text-muted-foreground"}`}
+                  className={`text-3xl font-bold font-mono ${importResult.skipped > 0 ? "text-status-low-text" : "text-muted-foreground"}`}
                 >
                   {importResult.skipped}
                 </div>

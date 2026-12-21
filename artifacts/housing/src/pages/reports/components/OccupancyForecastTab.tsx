@@ -327,9 +327,9 @@ export function OccupancyForecastTab({
           <p
             className={`text-2xl font-extrabold tracking-tight ${
               aggregateMetrics.netChange > 0
-                ? "text-emerald-600"
+                ? "text-status-approved-text"
                 : aggregateMetrics.netChange < 0
-                  ? "text-amber-600"
+                  ? "text-status-low-text"
                   : "text-foreground"
             }`}
           >
@@ -513,9 +513,9 @@ export function OccupancyForecastTab({
                     <span
                       className={`font-mono text-xs font-bold ${
                         row.netMovement > 0
-                          ? "text-emerald-600"
+                          ? "text-status-approved-text"
                           : row.netMovement < 0
-                            ? "text-rose-600"
+                            ? "text-status-rejected-text"
                             : "text-muted-foreground"
                       }`}
                     >

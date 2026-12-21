@@ -83,10 +83,10 @@ const COLUMNS: ColumnConfig[] = [
     id: "in_progress",
     titleAr: "قيد التنفيذ والعمل",
     titleEn: "In Progress",
-    color: "bg-amber-500",
+    color: "bg-status-low-text",
     borderColor: "border-t-amber-500",
     badgeColor:
-      "bg-amber-50 text-amber-700 dark:bg-amber-950/50 dark:text-amber-300 border-amber-200 dark:border-amber-800",
+      "bg-status-low-bg text-status-low-text border-status-low-text/40",
     nextStatus: "resolved",
     nextLabelAr: "تم الإنجاز",
     nextLabelEn: "Mark Done",
@@ -96,10 +96,10 @@ const COLUMNS: ColumnConfig[] = [
     id: "resolved",
     titleAr: "تم الحل والإصلاح",
     titleEn: "Resolved",
-    color: "bg-emerald-500",
+    color: "bg-status-approved-text",
     borderColor: "border-t-emerald-500",
     badgeColor:
-      "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800",
+      "bg-status-approved-bg text-status-approved-text border-status-approved-text/40",
     nextStatus: "closed",
     nextLabelAr: "إغلاق الطلب",
     nextLabelEn: "Close Ticket",
@@ -162,9 +162,9 @@ export function TicketsKanbanBoard({
     switch ((p || "").toUpperCase()) {
       case "URGENT":
         return {
-          dot: "bg-red-500 animate-pulse",
+          dot: "bg-status-rejected-text animate-pulse",
           badge:
-            "bg-red-50 text-red-700 dark:bg-red-950/50 dark:text-red-300 border-red-200 dark:border-red-800",
+            "bg-status-rejected-bg text-status-rejected-text border-status-rejected-text/40",
         };
       case "HIGH":
         return {
@@ -190,7 +190,7 @@ export function TicketsKanbanBoard({
   const categoryBadgeStyle = (c: string) => {
     switch (c) {
       case "maintenance":
-        return "bg-amber-50 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300 border-amber-200 dark:border-amber-800";
+        return "bg-status-low-bg text-status-low-text border-status-low-text/40";
       case "housekeeping":
         return "bg-sky-50 text-sky-800 dark:bg-sky-950/40 dark:text-sky-300 border-sky-200 dark:border-sky-800";
       default:
@@ -282,7 +282,7 @@ export function TicketsKanbanBoard({
                       <span className="font-mono font-bold text-muted-foreground text-xs flex items-center gap-1">
                         {ticket.ticketNo ?? `#${ticket.id}`}
                         {ticket.isOverdue && (
-                          <span className="rounded-full bg-red-500/10 text-red-600 dark:text-red-400 border border-red-500/30 px-1.5 text-xs font-sans font-semibold">
+                          <span className="rounded-full bg-status-rejected-text/10 text-status-rejected-text border border-status-rejected-text/30 px-1.5 text-xs font-sans font-semibold">
                             {ar ? "متأخر" : "Overdue"}
                           </span>
                         )}
@@ -420,7 +420,7 @@ export function TicketsKanbanBoard({
                                   onClick={() =>
                                     onDeleteTicket(ticket.id, ticket.propertyId)
                                   }
-                                  className="text-red-600 focus:text-red-600"
+                                  className="text-status-rejected-text focus:text-status-rejected-text"
                                 >
                                   <Trash className="w-3.5 h-3.5 me-2" />
                                   {ar ? "حذف التذكرة" : "Delete Ticket"}

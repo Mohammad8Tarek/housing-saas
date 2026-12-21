@@ -18,7 +18,7 @@ export function renderGeneralTab(s: PropertiesState) {
       <div className="space-y-1.5">
         <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
           {ar ? "اسم العقار (داخلي)" : "PROPERTY NAME (INTERNAL)"}{" "}
-          <span className="text-red-500">*</span>
+          <span className="text-status-rejected-text">*</span>
         </Label>
         <Input
           placeholder={ar ? "مثال: كريستال باي" : "e.g. Crystal Bay"}
@@ -31,7 +31,7 @@ export function renderGeneralTab(s: PropertiesState) {
         <div className="space-y-1.5">
           <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
             {ar ? "كود العقار (فريد)" : "PROPERTY CODE (UNIQUE)"}{" "}
-            <span className="text-red-500">*</span>
+            <span className="text-status-rejected-text">*</span>
           </Label>
           <Input
             placeholder="e.g. SCB-01"

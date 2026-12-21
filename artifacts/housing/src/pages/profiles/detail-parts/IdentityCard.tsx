@@ -144,9 +144,9 @@ export function renderIdentityCard(
                 <div
                   className={`h-8 font-semibold text-xs rounded-full px-3 flex items-center gap-2 border shadow-xs ${
                     emp.status === "ACTIVE"
-                      ? "bg-emerald-50 text-status-approved-text border-status-approved-text/40   dark:border-emerald-800"
+                      ? "bg-status-approved-bg text-status-approved-text border-status-approved-text/40"
                       : emp.status === "VACATION"
-                        ? "bg-amber-50 text-status-low-text border-status-low-text/40   dark:border-amber-800"
+                        ? "bg-status-low-bg text-status-low-text border-status-low-text/40"
                         : emp.status === "LEFT"
                           ? "bg-slate-100 text-slate-700 border-slate-300 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700"
                           : "bg-blue-50 text-blue-700 border-blue-300 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800"
@@ -155,9 +155,9 @@ export function renderIdentityCard(
                   <span
                     className={`w-2 h-2 rounded-full ${
                       emp.status === "ACTIVE"
-                        ? "bg-emerald-500 animate-pulse"
+                        ? "bg-status-approved-text animate-pulse"
                         : emp.status === "VACATION"
-                          ? "bg-amber-500"
+                          ? "bg-status-low-text"
                           : emp.status === "LEFT"
                             ? "bg-slate-400"
                             : "bg-blue-500"

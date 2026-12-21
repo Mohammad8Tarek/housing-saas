@@ -1334,7 +1334,7 @@ export function LookupSection({
                                 className={`h-8 w-8 ${
                                   isDisabled
                                     ? "text-muted-foreground hover:bg-muted"
-                                    : "text-green-600 hover:bg-green-50"
+                                    : "text-status-approved-text hover:bg-status-approved-bg"
                                 }`}
                                 onClick={() => toggleDisable(v)}
                                 title={

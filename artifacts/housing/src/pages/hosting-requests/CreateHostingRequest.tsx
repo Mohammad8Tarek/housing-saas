@@ -70,17 +70,17 @@ const STATUS_STYLES: Record<
   in_signing: {
     label: "In Review",
     labelAr: "قيد المراجعة",
-    cls: "bg-amber-100 text-amber-800 border-amber-300",
+    cls: "bg-status-low-bg text-status-low-text border-status-low-text/40",
   },
   approved: {
     label: "Approved",
     labelAr: "مقبول",
-    cls: "bg-emerald-100 text-emerald-800 border-emerald-300",
+    cls: "bg-status-approved-bg text-status-approved-text border-status-approved-text/40",
   },
   rejected: {
     label: "Rejected",
     labelAr: "مرفوض",
-    cls: "bg-rose-100 text-rose-800 border-rose-300",
+    cls: "bg-status-rejected-bg text-status-rejected-text border-status-rejected-text/40",
   },
   returned: {
     label: "Returned",
@@ -485,7 +485,7 @@ export default function CreateHostingRequest() {
                 onChange={(e) => updateField("clockNumber", e.target.value)}
               />
               {form.clockNumber.length >= 2 && !isSearchingEmp && !profile && (
-                <p className="text-xs text-rose-500">
+                <p className="text-xs text-status-rejected-text">
                   {ar
                     ? "لم يُعثر على ساكن بهذا الرقم"
                     : "No profile found with this ID"}
@@ -633,7 +633,7 @@ export default function CreateHostingRequest() {
 
         {/* Date Conflict Warning */}
         {hasDateConflict && (
-          <div className="flex items-start gap-3 p-4 rounded-xl border border-rose-300 bg-rose-50 dark:bg-rose-950/20 dark:border-rose-800 text-rose-800 dark:text-rose-300">
+          <div className="flex items-start gap-3 p-4 rounded-xl border border-status-rejected-text/40 bg-status-rejected-bg text-status-rejected-text">
             <AlertTriangle className="w-5 h-5 mt-0.5 shrink-0" />
             <div>
               <p className="font-semibold text-sm">
@@ -743,14 +743,14 @@ export default function CreateHostingRequest() {
                   {ar ? "غرفة الاستضافة المعينة *" : "Assigned Hosting Room *"}
                 </Label>
                 {assignedRoomInfo?.isOccupied && (
-                  <span className="text-xs bg-red-100 text-red-700 px-2 py-0.5 rounded-full font-bold border border-red-200">
+                  <span className="text-xs bg-status-rejected-bg text-status-rejected-text px-2 py-0.5 rounded-full font-bold border border-status-rejected-text/40">
                     {ar
                       ? "هذه الغرفة ساكنة حالياً!"
                       : "Room is currently occupied!"}
                   </span>
                 )}
                 {assignedRoomInfo?.isReserved && (
-                  <span className="text-xs bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full font-bold border border-amber-200">
+                  <span className="text-xs bg-status-low-bg text-status-low-text px-2 py-0.5 rounded-full font-bold border border-status-low-text/40">
                     {ar
                       ? "يوجد حجز مستقبلي على هذه الغرفة!"
                       : "Room has a future reservation!"}
@@ -847,7 +847,7 @@ export default function CreateHostingRequest() {
               </div>
               <div className="text-center">
                 {form.attachmentData ? (
-                  <p className="font-semibold text-green-600">
+                  <p className="font-semibold text-status-approved-text">
                     {ar ? "تم إرفاق ملف بنجاح" : "File attached successfully"}
                   </p>
                 ) : (

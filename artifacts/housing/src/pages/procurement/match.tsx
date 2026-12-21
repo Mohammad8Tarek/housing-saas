@@ -47,7 +47,7 @@ const STATUS_LABELS: Record<string, { en: string; ar: string; tone: string }> =
     matched: {
       en: "Matched",
       ar: "مطابق",
-      tone: "bg-emerald-50 text-emerald-700 border-emerald-200",
+      tone: "bg-status-approved-bg text-status-approved-text border-status-approved-text/40",
     },
     awaiting_receipt: {
       en: "Awaiting receipt",
@@ -57,22 +57,22 @@ const STATUS_LABELS: Record<string, { en: string; ar: string; tone: string }> =
     awaiting_invoice: {
       en: "Awaiting invoice",
       ar: "بانتظار الفاتورة",
-      tone: "bg-amber-50 text-amber-700 border-amber-200",
+      tone: "bg-status-low-bg text-status-low-text border-status-low-text/40",
     },
     variance: {
       en: "Variance",
       ar: "فرق",
-      tone: "bg-rose-50 text-rose-700 border-rose-200",
+      tone: "bg-status-rejected-bg text-status-rejected-text border-status-rejected-text/40",
     },
     over_invoiced: {
       en: "Billed over received",
       ar: "فاتورة أكبر من المستلم",
-      tone: "bg-rose-50 text-rose-700 border-rose-200",
+      tone: "bg-status-rejected-bg text-status-rejected-text border-status-rejected-text/40",
     },
     over_received: {
       en: "Received over ordered",
       ar: "مستلم أكبر من المطلوب",
-      tone: "bg-amber-50 text-amber-700 border-amber-200",
+      tone: "bg-status-low-bg text-status-low-text border-status-low-text/40",
     },
   };
 
@@ -254,7 +254,9 @@ export default function ThreeWayMatchPage() {
                   </td>
                   <td
                     className={`px-4 py-2 text-end font-mono ${
-                      Math.abs(row.variance) > 0.01 ? "text-rose-600" : ""
+                      Math.abs(row.variance) > 0.01
+                        ? "text-status-rejected-text"
+                        : ""
                     }`}
                   >
                     {row.variance === 0

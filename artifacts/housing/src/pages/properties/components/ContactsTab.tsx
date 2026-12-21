@@ -154,7 +154,7 @@ export function renderContactsTab(s: PropertiesState) {
 
       {/* Housing Managers Grid */}
       <div className="space-y-3 pt-2 border-t">
-        <h4 className="text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
+        <h4 className="text-xs font-bold uppercase tracking-wider text-status-low-text flex items-center gap-1.5">
           <Building2 className="w-3.5 h-3.5" />
           {ar ? "إدارة السكن (Housing Management)" : "Housing Management"}
         </h4>
@@ -162,7 +162,7 @@ export function renderContactsTab(s: PropertiesState) {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           {/* Housing Manager */}
           <div className="p-3.5 rounded-xl border bg-card/60 space-y-2.5 shadow-2xs">
-            <span className="text-xs font-bold uppercase px-2 py-0.5 rounded bg-amber-500/10 text-amber-700 dark:text-amber-300 inline-block">
+            <span className="text-xs font-bold uppercase px-2 py-0.5 rounded bg-status-low-text/10 text-status-low-text inline-block">
               {ar ? "مدير السكن" : "Housing Manager"}
             </span>
             <div className="space-y-1">
@@ -233,7 +233,7 @@ export function renderContactsTab(s: PropertiesState) {
 
           {/* Assistant Housing Manager */}
           <div className="p-3.5 rounded-xl border bg-card/60 space-y-2.5 shadow-2xs">
-            <span className="text-xs font-bold uppercase px-2 py-0.5 rounded bg-amber-500/10 text-amber-700 dark:text-amber-300 inline-block">
+            <span className="text-xs font-bold uppercase px-2 py-0.5 rounded bg-status-low-text/10 text-status-low-text inline-block">
               {ar ? "مساعد مدير السكن" : "Assistant Housing Manager"}
             </span>
             <div className="space-y-1">

@@ -219,9 +219,9 @@ export function PortalAccountsSection() {
         <div className="flex gap-2 items-center flex-wrap">
           <Badge
             variant="outline"
-            className="text-xs bg-emerald-500/10 text-emerald-600 border-emerald-500/20 font-medium"
+            className="text-xs bg-status-approved-text/10 text-status-approved-text border-status-approved-text/20 font-medium"
           >
-            <CheckCircle className="w-3.5 h-3.5 me-1.5 text-emerald-600" />
+            <CheckCircle className="w-3.5 h-3.5 me-1.5 text-status-approved-text" />
             {ar
               ? `${activeCount} حساب مفعّل`
               : `${activeCount} Active Accounts`}
@@ -352,7 +352,7 @@ export function PortalAccountsSection() {
                     <TableCell>
                       <div className="flex flex-col gap-1">
                         {acc.isActive ? (
-                          <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30 text-xs w-fit font-medium">
+                          <Badge className="bg-status-approved-text/15 text-status-approved-text border-status-approved-text/30 text-xs w-fit font-medium">
                             <CheckCircle className="w-3 h-3 me-1" />
                             {ar ? "بوابة مفعّلة" : "Portal Active"}
                           </Badge>
@@ -395,7 +395,7 @@ export function PortalAccountsSection() {
                           >
                             {acc.isActive ? (
                               <>
-                                <UserX className="w-3 h-3 text-red-500" />
+                                <UserX className="w-3 h-3 text-status-rejected-text" />
                                 {ar ? "تعطيل" : "Disable"}
                               </>
                             ) : (
@@ -422,7 +422,7 @@ export function PortalAccountsSection() {
                                 : "Reset password to 1234"
                             }
                           >
-                            <KeyRound className="w-3 h-3 text-amber-500" />
+                            <KeyRound className="w-3 h-3 text-status-low-text" />
                             {ar ? "إعادة كلمة المرور" : "Reset Password"}
                           </Button>
                         </PermissionGate>

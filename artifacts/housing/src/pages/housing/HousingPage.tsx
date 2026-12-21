@@ -485,7 +485,7 @@ export function HousingPage() {
                   : "Export Complete Housing & Rooms Configuration"
               }
             >
-              <FileDown className="w-4 h-4 text-emerald-600" />
+              <FileDown className="w-4 h-4 text-status-approved-text" />
               {ar ? "تصدير كنفجريشن السكن (Excel)" : "Export Housing Config"}
             </Button>
           </PermissionGate>
@@ -563,8 +563,8 @@ export function HousingPage() {
           value={availableRooms}
           sub={`${freeBeds} ${ar ? "سرير شاغر للتسكين" : "vacant beds ready"}${partiallyOccupiedRooms > 0 ? ` · ${partiallyOccupiedRooms} ${ar ? "غرف بها أسرة" : "partial rooms"}` : ""}`}
           icon={BedDouble}
-          color="text-emerald-600 dark:text-emerald-400"
-          bg="bg-emerald-500/10"
+          color="text-status-approved-text"
+          bg="bg-status-approved-text/10"
           delta={{ value: "+3", isPositive: true }}
           sparklineData={[15, 18, 14, 16, 12, 10, availableRooms || 10]}
         />

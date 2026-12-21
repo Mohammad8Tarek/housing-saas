@@ -174,7 +174,7 @@ export function SlaWatchCard({
                       className="flex items-center gap-3 px-3 py-2.5 hover:bg-muted/40"
                     >
                       <span
-                        className={`w-1.5 self-stretch rounded-full shrink-0 ${t.state === "overdue" ? "bg-rose-500" : "bg-amber-500"}`}
+                        className={`w-1.5 self-stretch rounded-full shrink-0 ${t.state === "overdue" ? "bg-status-rejected-text" : "bg-status-low-text"}`}
                       />
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2 text-sm">
@@ -191,7 +191,7 @@ export function SlaWatchCard({
                         </div>
                       </div>
                       <span
-                        className={`text-xs font-bold tabular-nums shrink-0 ${t.state === "overdue" ? "text-rose-600 dark:text-rose-400" : "text-amber-600 dark:text-amber-400"}`}
+                        className={`text-xs font-bold tabular-nums shrink-0 ${t.state === "overdue" ? "text-status-rejected-text" : "text-status-low-text"}`}
                       >
                         {t.state === "overdue"
                           ? ar

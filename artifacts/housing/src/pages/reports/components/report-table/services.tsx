@@ -68,7 +68,7 @@ export function MaintenanceCells(c: ReportRowCtx) {
             row.rawCategory === "housekeeping" ||
             String(row.category).includes("نظافة")
               ? "bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 border border-sky-200"
-              : "bg-amber-50  text-status-low-text  border border-amber-200"
+              : "bg-status-low-bg text-status-low-text border border-status-low-text/40"
           }`}
         >
           {row.category}
@@ -107,7 +107,7 @@ export function MaintenanceCells(c: ReportRowCtx) {
                     key={star}
                     className={`w-3.5 h-3.5 ${
                       star <= row.rating
-                        ? "text-amber-500 fill-amber-500"
+                        ? "text-status-low-text fill-status-low-text"
                         : "text-slate-200 dark:text-slate-700"
                     }`}
                   />
@@ -685,10 +685,10 @@ export function MaintenanceSlaCells(c: ReportRowCtx) {
         <span
           className={`font-bold text-xs px-2 py-1 rounded-full whitespace-nowrap ${
             row.slaBreached
-              ? "bg-rose-100 text-rose-800"
+              ? "bg-status-rejected-bg text-status-rejected-text"
               : row.isOpen
                 ? "bg-sky-100 text-sky-800"
-                : "bg-emerald-100 text-emerald-800"
+                : "bg-status-approved-bg text-status-approved-text"
           }`}
         >
           {row.slaStatus}

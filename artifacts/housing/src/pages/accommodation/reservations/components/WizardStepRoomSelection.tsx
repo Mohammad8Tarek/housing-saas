@@ -387,7 +387,7 @@ export function WizardStepRoomSelection({
                       <span
                         className={`text-xs px-1.5 py-0.5 rounded font-medium border truncate max-w-full ${
                           room.classification.toLowerCase().includes("deluxe")
-                            ? "bg-amber-50 text-status-low-text border-status-low-text/40   dark:border-amber-800"
+                            ? "bg-status-low-bg text-status-low-text border-status-low-text/40"
                             : room.classification
                                   .toLowerCase()
                                   .includes("superior")
@@ -418,9 +418,9 @@ export function WizardStepRoomSelection({
                     <span
                       className={`font-semibold shrink-0 px-1.5 py-0.5 rounded text-xs ${
                         isFull
-                          ? "bg-red-100 text-status-rejected-text  dark:text-red-300"
+                          ? "bg-status-rejected-bg text-status-rejected-text"
                           : freeSpots === cap
-                            ? "bg-emerald-100 text-status-approved-text  dark:text-emerald-300"
+                            ? "bg-status-approved-bg text-status-approved-text"
                             : "bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300"
                       }`}
                     >

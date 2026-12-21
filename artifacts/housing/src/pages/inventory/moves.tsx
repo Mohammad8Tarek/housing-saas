@@ -352,7 +352,9 @@ export default function StockLedgerPage() {
                   </td>
                   <td
                     className={`px-4 py-2 text-end font-mono ${
-                      qty < 0 ? "text-rose-600" : "text-emerald-700"
+                      qty < 0
+                        ? "text-status-rejected-text"
+                        : "text-status-approved-text"
                     }`}
                   >
                     {qty > 0 ? "+" : ""}

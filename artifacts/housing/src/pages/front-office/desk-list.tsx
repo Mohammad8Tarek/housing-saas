@@ -103,17 +103,17 @@ export const STATE_LABELS: Record<
   DEPARTURE: {
     en: "Departure",
     ar: "مغادرة",
-    cls: "border-amber-300 bg-amber-50 text-amber-900",
+    cls: "border-status-low-text/40 bg-status-low-bg text-amber-900",
   },
   IN_HOUSE: {
     en: "In House",
     ar: "مقيم حالياً",
-    cls: "border-emerald-300 bg-emerald-50 text-emerald-800",
+    cls: "border-status-approved-text/40 bg-status-approved-bg text-status-approved-text",
   },
   CHECKED_IN: {
     en: "Checked In",
     ar: "تم التسكين",
-    cls: "border-emerald-300 bg-emerald-50 text-emerald-800",
+    cls: "border-status-approved-text/40 bg-status-approved-bg text-status-approved-text",
   },
   CHECKED_OUT: {
     en: "Checked Out",
@@ -123,7 +123,7 @@ export const STATE_LABELS: Record<
   CANCELLED: {
     en: "Cancelled",
     ar: "ملغي",
-    cls: "border-red-300 bg-red-50 text-red-800",
+    cls: "border-status-rejected-text/40 bg-status-rejected-bg text-status-rejected-text",
   },
   NO_SHOW: {
     en: "No Show",

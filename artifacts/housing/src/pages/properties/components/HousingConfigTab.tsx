@@ -118,7 +118,7 @@ export function renderHousingConfigTab(s: PropertiesState) {
             <div className="p-4 rounded-xl border bg-card space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2.5">
-                  <div className="p-2 rounded-lg bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">
+                  <div className="p-2 rounded-lg bg-status-approved-bg text-status-approved-text">
                     <FileSpreadsheet className="w-5 h-5" />
                   </div>
                   <div>
@@ -135,7 +135,7 @@ export function renderHousingConfigTab(s: PropertiesState) {
                   type="button"
                   variant="ghost"
                   size="sm"
-                  className="h-8 text-xs text-red-500 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30"
+                  className="h-8 text-xs text-status-rejected-text hover:text-status-rejected-text hover:bg-status-rejected-bg"
                   onClick={() => {
                     setHousingConfigFile(null);
                     setHousingConfigParsedRows([]);
@@ -165,11 +165,11 @@ export function renderHousingConfigTab(s: PropertiesState) {
                       {housingConfigStats.floorsCount}
                     </p>
                   </div>
-                  <div className="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
-                    <span className="text-xs text-emerald-800 dark:text-emerald-300 font-semibold">
+                  <div className="p-2 rounded-lg bg-status-approved-text/10 border border-status-approved-text/20">
+                    <span className="text-xs text-status-approved-text font-semibold">
                       {ar ? "الغرف" : "Rooms"}
                     </span>
-                    <p className="text-base font-black text-emerald-600 dark:text-emerald-400">
+                    <p className="text-base font-black text-status-approved-text">
                       {housingConfigStats.roomsCount}
                     </p>
                   </div>

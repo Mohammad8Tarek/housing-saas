@@ -61,7 +61,8 @@ const MAINTENANCE_TYPES = [
     labelAr: "كهرباء وإنارة",
     labelEn: "Electrical & Lights",
     icon: Zap,
-    color: "text-amber-500 bg-amber-500/10 border-amber-200",
+    color:
+      "text-status-low-text bg-status-low-text/10 border-status-low-text/40",
   },
   {
     id: "ac",
@@ -75,7 +76,7 @@ const MAINTENANCE_TYPES = [
     labelAr: "نجارة وأبواب وأثاث",
     labelEn: "Carpentry & Furniture",
     icon: Hammer,
-    color: "text-amber-700 bg-amber-700/10 border-amber-300",
+    color: "text-status-low-text bg-amber-700/10 border-status-low-text/40",
   },
   {
     id: "appliances",
@@ -89,7 +90,8 @@ const MAINTENANCE_TYPES = [
     labelAr: "دهانات ومحارة ومباني",
     labelEn: "Civil & Painting",
     icon: Paintbrush,
-    color: "text-emerald-500 bg-emerald-500/10 border-emerald-200",
+    color:
+      "text-status-approved-text bg-status-approved-text/10 border-status-approved-text/40",
   },
   {
     id: "other",
@@ -106,7 +108,8 @@ const HOUSEKEEPING_TYPES = [
     labelAr: "تنظيف شامل للغرفة",
     labelEn: "Full Room Cleaning",
     icon: Brush,
-    color: "text-emerald-500 bg-emerald-500/10 border-emerald-200",
+    color:
+      "text-status-approved-text bg-status-approved-text/10 border-status-approved-text/40",
   },
   {
     id: "linen_change",
@@ -120,14 +123,16 @@ const HOUSEKEEPING_TYPES = [
     labelAr: "مستلزمات نظافة وحمام",
     labelEn: "Toiletries & Supplies",
     icon: Sparkles,
-    color: "text-amber-500 bg-amber-500/10 border-amber-200",
+    color:
+      "text-status-low-text bg-status-low-text/10 border-status-low-text/40",
   },
   {
     id: "pest_control",
     labelAr: "مكافحة حشرات ورش",
     labelEn: "Pest Control",
     icon: Bug,
-    color: "text-rose-500 bg-rose-500/10 border-rose-200",
+    color:
+      "text-status-rejected-text bg-status-rejected-text/10 border-status-rejected-text/40",
   },
   {
     id: "trash",
@@ -415,14 +420,14 @@ export default function RoomServiceLandingPage() {
         {/* Success Confirmation Card */}
         {!loading && submittedTicket && (
           <div className="w-full max-w-lg bg-card border rounded-2xl p-6 text-center space-y-5 shadow-lg my-auto animate-in fade-in zoom-in-95 duration-200">
-            <div className="w-16 h-16 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
+            <div className="w-16 h-16 rounded-full bg-status-approved-text/10 text-status-approved-text flex items-center justify-center mx-auto">
               <CheckCircle2 className="w-10 h-10" />
             </div>
 
             <div className="space-y-1">
               <Badge
                 variant="outline"
-                className="text-xs font-mono font-bold bg-emerald-500/10 text-emerald-700 border-emerald-300"
+                className="text-xs font-mono font-bold bg-status-approved-text/10 text-status-approved-text border-status-approved-text/40"
               >
                 {ar
                   ? `رقم الطلب: #${submittedTicket.id}`
@@ -526,14 +531,14 @@ export default function RoomServiceLandingPage() {
                     value="maintenance"
                     className="rounded-lg text-xs font-bold gap-1.5 data-[state=active]:bg-background data-[state=active]:text-primary data-[state=active]:shadow-sm"
                   >
-                    <Wrench className="w-4 h-4 text-amber-500" />
+                    <Wrench className="w-4 h-4 text-status-low-text" />
                     <span>{ar ? "صيانة وأعطال" : "Maintenance"}</span>
                   </TabsTrigger>
                   <TabsTrigger
                     value="housekeeping"
                     className="rounded-lg text-xs font-bold gap-1.5 data-[state=active]:bg-background data-[state=active]:text-emerald-600 data-[state=active]:shadow-sm"
                   >
-                    <Brush className="w-4 h-4 text-emerald-500" />
+                    <Brush className="w-4 h-4 text-status-approved-text" />
                     <span>{ar ? "نظافة وغرف" : "Housekeeping"}</span>
                   </TabsTrigger>
                 </TabsList>
@@ -692,7 +697,7 @@ export default function RoomServiceLandingPage() {
                               }
                               className={`p-2.5 rounded-xl border text-start flex items-center gap-2 transition-all ${
                                 isSelected
-                                  ? "border-emerald-500 bg-emerald-500/10 ring-2 ring-emerald-500/20 font-bold"
+                                  ? "border-status-approved-text bg-status-approved-text/10 ring-2 ring-status-approved-text/20 font-bold"
                                   : "hover:bg-muted/40 border-border/80"
                               }`}
                             >
@@ -794,7 +799,7 @@ export default function RoomServiceLandingPage() {
                     disabled={submitting}
                     className={`w-full h-11 text-xs font-bold gap-2 shadow-md ${
                       activeTab === "housekeeping"
-                        ? "bg-emerald-600 hover:bg-emerald-700 text-white"
+                        ? "bg-status-approved-text hover:bg-status-approved-text/90 text-background"
                         : "bg-primary hover:bg-primary/90 text-primary-foreground"
                     }`}
                   >

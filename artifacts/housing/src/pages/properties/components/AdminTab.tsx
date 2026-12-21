@@ -85,7 +85,7 @@ export function renderAdminTab(s: PropertiesState) {
                 </span>
                 <Badge
                   variant="secondary"
-                  className="text-xs font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300"
+                  className="text-xs font-semibold bg-status-approved-bg text-status-approved-text"
                 >
                   {ar ? "مستحسن" : "Recommended"}
                 </Badge>
@@ -202,7 +202,7 @@ export function renderAdminTab(s: PropertiesState) {
                           prev.filter((id) => id !== uid),
                         );
                       }}
-                      className="ml-1 hover:text-rose-500 rounded-full p-0.5"
+                      className="ml-1 hover:text-status-rejected-text rounded-full p-0.5"
                     >
                       <X className="w-3 h-3" />
                     </button>
@@ -287,7 +287,7 @@ export function renderAdminTab(s: PropertiesState) {
                           {isAlreadyInProp && (
                             <Badge
                               variant="outline"
-                              className="text-xs text-emerald-700 border-emerald-300 bg-emerald-50 dark:bg-emerald-950/40"
+                              className="text-xs text-status-approved-text border-status-approved-text/40 bg-status-approved-bg"
                             >
                               {ar ? "معين حالياً" : "Currently Assigned"}
                             </Badge>
@@ -352,7 +352,7 @@ export function renderAdminTab(s: PropertiesState) {
             <div className="space-y-1.5">
               <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 {ar ? "اسم المستخدم" : "USERNAME"}
-                <span className="text-red-500 ml-1">*</span>
+                <span className="text-status-rejected-text ml-1">*</span>
               </Label>
               <Input
                 placeholder={ar ? "مثال: manager.demo" : "e.g. manager.demo"}
@@ -366,7 +366,7 @@ export function renderAdminTab(s: PropertiesState) {
                 autoComplete="off"
               />
               {form.adminUsername.trim().toLowerCase() === "admin" && (
-                <p className="text-xs text-amber-600 dark:text-amber-400">
+                <p className="text-xs text-status-low-text">
                   {ar
                     ? "ملاحظة: حساب 'admin' موجود مسبقاً، وسيتم منحه صلاحية إدارة هذا الفرع الجديد تلقائياً."
                     : "Note: 'admin' account already exists and will be granted access to this new property."}
@@ -376,7 +376,7 @@ export function renderAdminTab(s: PropertiesState) {
             <div className="space-y-1.5">
               <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 {ar ? "كلمة المرور" : "PASSWORD"}
-                <span className="text-red-500 ml-1">*</span>
+                <span className="text-status-rejected-text ml-1">*</span>
               </Label>
               <div className="relative">
                 <Input

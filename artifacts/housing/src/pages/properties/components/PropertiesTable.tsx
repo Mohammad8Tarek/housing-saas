@@ -202,7 +202,7 @@ export function renderPropertiesTable(s: PropertiesState) {
                                 href={`https://wa.me/${String((prop as any).hrContact1Phone).replace(/\D/g, "")}`}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="p-1 rounded hover:bg-emerald-500/20 text-emerald-600 transition-colors"
+                                className="p-1 rounded hover:bg-status-approved-text/20 text-status-approved-text transition-colors"
                                 title="WhatsApp"
                               >
                                 <MessageCircle className="w-3.5 h-3.5" />
@@ -232,7 +232,7 @@ export function renderPropertiesTable(s: PropertiesState) {
                     {(prop as any).housingManager1Name ||
                     (prop as any).housingManager1Phone ||
                     (prop as any).housingManager1Email ? (
-                      <div className="flex items-center justify-between gap-1.5 p-1.5 px-2 rounded-md bg-amber-500/10 border border-amber-500/20 text-xs">
+                      <div className="flex items-center justify-between gap-1.5 p-1.5 px-2 rounded-md bg-status-low-text/10 border border-status-low-text/20 text-xs">
                         <div className="min-w-0 flex-1">
                           <div className="font-semibold truncate text-xs text-foreground">
                             {(prop as any).housingManager1Name ||
@@ -244,7 +244,7 @@ export function renderPropertiesTable(s: PropertiesState) {
                             </div>
                           )}
                           {(prop as any).housingManager1Phone && (
-                            <div className="text-xs font-mono text-amber-700 dark:text-amber-300 flex items-center gap-1 dir-ltr">
+                            <div className="text-xs font-mono text-status-low-text flex items-center gap-1 dir-ltr">
                               <Phone className="w-2.5 h-2.5 opacity-60 shrink-0" />
                               <span>{(prop as any).housingManager1Phone}</span>
                             </div>
@@ -266,7 +266,7 @@ export function renderPropertiesTable(s: PropertiesState) {
                             <>
                               <a
                                 href={`tel:${(prop as any).housingManager1Phone}`}
-                                className="p-1 rounded hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 transition-colors"
+                                className="p-1 rounded hover:bg-status-low-text/20 text-status-low-text transition-colors"
                                 title={ar ? "اتصال" : "Call"}
                               >
                                 <Phone className="w-3.5 h-3.5" />
@@ -275,7 +275,7 @@ export function renderPropertiesTable(s: PropertiesState) {
                                 href={`https://wa.me/${String((prop as any).housingManager1Phone).replace(/\D/g, "")}`}
                                 target="_blank"
                                 rel="noreferrer"
-                                className="p-1 rounded hover:bg-emerald-500/20 text-emerald-600 transition-colors"
+                                className="p-1 rounded hover:bg-status-approved-text/20 text-status-approved-text transition-colors"
                                 title="WhatsApp"
                               >
                                 <MessageCircle className="w-3.5 h-3.5" />
@@ -392,7 +392,7 @@ export function renderPropertiesTable(s: PropertiesState) {
                               deleteMutation.mutate({ id: prop.id });
                           }}
                         >
-                          <Trash className="w-4 h-4 text-red-500" />
+                          <Trash className="w-4 h-4 text-status-rejected-text" />
                         </Button>
                       </PermissionGate>
                     </div>
