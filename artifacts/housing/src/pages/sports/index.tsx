@@ -618,9 +618,7 @@ export default function SportsPage() {
                     setForm({ ...form, isActive: e.target.checked })
                   }
                 />
-                {ar
-                  ? "النشاط متاح للتسجيل"
-                  : "Activity accepts enrolments"}
+                {ar ? "النشاط متاح للتسجيل" : "Activity accepts enrolments"}
               </label>
             </div>
             <div className="col-span-2 flex items-center gap-4">
