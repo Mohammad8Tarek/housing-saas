@@ -581,21 +581,26 @@ router.patch(
 
       const updated = await withTenant(propertyId, async (tenantDb) => {
         const patch: Record<string, unknown> = {};
+        // The edit dialog sends null for every field left empty. String(null)
+        // is the word "null", so clearing a field used to store that word and
+        // the member page printed it. An empty field means the empty string.
+        const text = (value: unknown) =>
+          value === null || value === undefined ? "" : String(value);
         if (body.fullNameAr !== undefined)
-          patch.fullNameAr = String(body.fullNameAr);
+          patch.fullNameAr = text(body.fullNameAr);
         if (body.fullNameEn !== undefined)
-          patch.fullNameEn = String(body.fullNameEn);
+          patch.fullNameEn = text(body.fullNameEn);
         if (body.memberKind !== undefined)
-          patch.memberKind = String(body.memberKind);
-        if (body.phone !== undefined) patch.phone = String(body.phone);
-        if (body.email !== undefined) patch.email = String(body.email);
+          patch.memberKind = text(body.memberKind);
+        if (body.phone !== undefined) patch.phone = text(body.phone);
+        if (body.email !== undefined) patch.email = text(body.email);
         if (body.nationalId !== undefined)
-          patch.nationalId = String(body.nationalId);
-        if (body.address !== undefined) patch.address = String(body.address);
+          patch.nationalId = text(body.nationalId);
+        if (body.address !== undefined) patch.address = text(body.address);
         if (body.companyName !== undefined)
-          patch.companyName = String(body.companyName);
-        if (body.status !== undefined) patch.status = String(body.status);
-        if (body.notes !== undefined) patch.notes = String(body.notes);
+          patch.companyName = text(body.companyName);
+        if (body.status !== undefined) patch.status = text(body.status);
+        if (body.notes !== undefined) patch.notes = text(body.notes);
 
         const [row] = await tenantDb
           .update(membersTable)
