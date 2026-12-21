@@ -45,7 +45,13 @@ import {
   MonitorSmartphone,
   Moon,
   QrCode,
-  Receipt,
+  ConciergeBell,
+  ClipboardList,
+  Globe,
+  Hotel,
+  MoonStar,
+  UsersRound,
+  Wallet,
   Settings,
   ShieldCheck,
   ShoppingCart,
@@ -435,7 +441,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     {
       section: "frontOffice",
       label: ar ? "الاستقبال" : "Front Desk",
-      icon: Receipt,
+      icon: ConciergeBell,
       permissionModule: "front_office",
       subItems: [
         {
@@ -459,7 +465,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     {
       section: "frontOffice",
       label: ar ? "مكتب الحجوزات" : "Reservation Desk",
-      icon: Receipt,
+      icon: ClipboardList,
       permissionModule: "front_office",
       subItems: [
         {
@@ -471,7 +477,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     {
       section: "frontOffice",
       label: ar ? "الكاشير" : "Cashiering",
-      icon: Receipt,
+      icon: Wallet,
       permissionModule: "front_office",
       subItems: [
         {
@@ -487,7 +493,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     {
       section: "frontOffice",
       label: ar ? "نهاية اليوم" : "End of Day",
-      icon: Receipt,
+      icon: MoonStar,
       permissionModule: "front_office",
       subItems: [
         {
@@ -645,7 +651,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     {
       section: "people",
       label: ar ? "المشتركون" : "Members",
-      icon: Users,
+      icon: UsersRound,
       permissionModule: "hr",
       subItems: [
         {
@@ -741,7 +747,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       section: "admin",
       href: "/properties",
       label: ar ? "العقارات" : "Properties",
-      icon: Building2,
+      icon: Hotel,
       permissionModule: "properties",
     },
     {
@@ -757,7 +763,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       section: "admin",
       href: "/portal",
       label: ar ? "البوابة" : "Portal",
-      icon: Trophy,
+      icon: Globe,
       permissionModule: "portal_content",
     },
     {
