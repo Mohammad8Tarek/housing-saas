@@ -61,6 +61,21 @@ const PRIORITY_TO_AR: Record<string, string> = {
   high: "عالية",
   urgent: "عاجلة",
 };
+/** The department a ticket belongs to, in the words the screen uses. */
+const CATEGORY_TO_AR: Record<string, string> = {
+  maintenance: "صيانة",
+  housekeeping: "تدبير منزلي",
+  general: "عام",
+};
+const CATEGORY_FROM_AR: Record<string, string> = {
+  صيانة: "maintenance",
+  "تدبير منزلي": "housekeeping",
+  عام: "general",
+  maintenance: "maintenance",
+  housekeeping: "housekeeping",
+  general: "general",
+};
+
 const PRIORITY_FROM_AR: Record<string, string> = Object.fromEntries(
   Object.entries(PRIORITY_TO_AR).map(([code, ar]) => [ar, code]),
 );
@@ -165,7 +180,8 @@ router.get(
       const body = toCsv(
         rows.map((r) => ({
           roomNumber: r.roomNumber ?? "",
-          category: r.category,
+          category:
+            CATEGORY_TO_AR[String(r.category).toLowerCase()] ?? r.category,
           problemType: SERVICE_LABELS[r.problemType]?.ar ?? r.problemType,
           description: r.description,
           // The screen stores some of these in capitals and some in lower case;
@@ -195,7 +211,7 @@ router.get(
   async (_req: Request, res: Response): Promise<void> => {
     const body = csvTemplate(COLUMNS, {
       roomNumber: "101",
-      category: "maintenance",
+      category: "صيانة",
       problemType: SERVICE_LABELS.plumbing?.ar ?? "سباكة",
       description: "الصنبور يقطر",
       priority: PRIORITY_TO_AR.medium,
@@ -271,7 +287,9 @@ router.post(
         for (const { line, values } of parsed.rows) {
           const row: TicketRow = {
             roomNumber: (values["الغرفة"] ?? "").trim(),
-            category: (values["القسم"] ?? "").trim(),
+            category:
+              CATEGORY_FROM_AR[(values["القسم"] ?? "").trim()] ??
+              (values["القسم"] ?? "").trim(),
             problemType: (values["نوع المشكلة"] ?? "").trim(),
             description: (values["الوصف"] ?? "").trim(),
             priority: (values["الأولوية"] ?? "").trim(),
