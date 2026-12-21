@@ -145,6 +145,7 @@ router.get(
             itemId: stockMovesTable.itemId,
             itemCode: storeItemsTable.code,
             itemName: storeItemsTable.name,
+            itemNameAr: storeItemsTable.nameAr,
             unit: storeItemsTable.unit,
             locationId: stockMovesTable.locationId,
             locationName: storeLocationsTable.name,
@@ -331,6 +332,7 @@ router.get(
             moveNumber: stockMovesTable.moveNumber,
             itemCode: storeItemsTable.code,
             itemName: storeItemsTable.name,
+            itemNameAr: storeItemsTable.nameAr,
             unit: storeItemsTable.unit,
             locationName: storeLocationsTable.name,
             kind: stockMovesTable.kind,
@@ -366,7 +368,9 @@ router.get(
         rows.map((r) => ({
           moveNumber: r.moveNumber,
           itemCode: r.itemCode,
-          itemName: r.itemName,
+          // The sheet is Arabic: an item that carries an Arabic name is named
+          // that way here too, the same as the items list shows it.
+          itemName: r.itemNameAr || r.itemName,
           unit: r.unit,
           locationName: r.locationName,
           kind: MOVE_KIND_TO_AR[r.kind] ?? r.kind,

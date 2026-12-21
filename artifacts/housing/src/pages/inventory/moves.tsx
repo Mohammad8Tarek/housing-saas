@@ -331,7 +331,7 @@ export default function StockLedgerPage() {
                       href={`/${propertySlug || "all"}/inventory/items?search=${encodeURIComponent(row.itemCode ?? "")}`}
                       className="font-medium text-primary hover:underline"
                     >
-                      {row.itemName}
+                      {ar && row.itemNameAr ? row.itemNameAr : row.itemName}
                     </Link>
                     <div className="text-xs text-muted-foreground">
                       {row.itemCode}
