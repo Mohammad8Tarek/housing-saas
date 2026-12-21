@@ -95,9 +95,7 @@ export function HousekeepingBoardFile({
         onImported();
       }
     } catch (err) {
-      toast.error(
-        errorMessage(err) || (ar ? "فشل الاستيراد" : "Import failed"),
-      );
+      toast.error(errorMessage(err, ar ? "فشل الاستيراد" : "Import failed"));
     } finally {
       setBusy(null);
     }
