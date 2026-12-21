@@ -1337,9 +1337,9 @@ export default function TicketDetailModal({
                         }}
                       >
                         {creatingSub ? (
-                          <Loader2 className="w-3 h-3 mr-1 animate-spin" />
+                          <Loader2 className="w-3 h-3 me-1 animate-spin" />
                         ) : (
-                          <Plus className="w-3 h-3 mr-1" />
+                          <Plus className="w-3 h-3 me-1" />
                         )}
                         {ar ? "إنشاء" : "Create"}
                       </Button>

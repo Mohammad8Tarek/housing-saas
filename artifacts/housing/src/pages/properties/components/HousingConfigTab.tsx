@@ -142,7 +142,7 @@ export function renderHousingConfigTab(s: PropertiesState) {
                     setHousingConfigStats(null);
                   }}
                 >
-                  <X className="w-3.5 h-3.5 mr-1" />
+                  <X className="w-3.5 h-3.5 me-1" />
                   {ar ? "إلغاء الملف" : "Remove"}
                 </Button>
               </div>

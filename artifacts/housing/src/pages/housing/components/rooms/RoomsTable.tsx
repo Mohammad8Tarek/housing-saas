@@ -60,25 +60,25 @@ export function RoomsTable({
                 className="w-4 h-4 rounded border-gray-300 text-primary focus:ring-primary cursor-pointer"
               />
             </th>
-            <th className="text-left p-3 font-semibold text-muted-foreground">
+            <th className="text-start p-3 font-semibold text-muted-foreground">
               {ar ? "الغرفة" : "Room"}
             </th>
-            <th className="text-left p-3 font-semibold text-muted-foreground">
+            <th className="text-start p-3 font-semibold text-muted-foreground">
               {ar ? "النوع" : "Type"}
             </th>
-            <th className="text-left p-3 font-semibold text-muted-foreground">
+            <th className="text-start p-3 font-semibold text-muted-foreground">
               {ar ? "التصنيف" : "Classification"}
             </th>
-            <th className="text-left p-3 font-semibold text-muted-foreground">
+            <th className="text-start p-3 font-semibold text-muted-foreground">
               {ar ? "المبنى" : "Building"}
             </th>
-            <th className="text-left p-3 font-semibold text-muted-foreground">
+            <th className="text-start p-3 font-semibold text-muted-foreground">
               {ar ? "الطابق" : "Floor"}
             </th>
-            <th className="text-left p-3 font-semibold text-muted-foreground">
+            <th className="text-start p-3 font-semibold text-muted-foreground">
               {ar ? "الإشغال" : "Occupancy"}
             </th>
-            <th className="text-left p-3 font-semibold text-muted-foreground">
+            <th className="text-start p-3 font-semibold text-muted-foreground">
               {ar ? "الحالة" : "Status"}
             </th>
             <th className="p-3" />

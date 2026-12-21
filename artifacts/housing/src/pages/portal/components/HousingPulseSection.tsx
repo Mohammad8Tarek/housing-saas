@@ -410,7 +410,7 @@ export function HousingPulseSection() {
                     variant="outline"
                     className="bg-emerald-500/10 text-emerald-600 border-emerald-500/30 text-xs"
                   >
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1 animate-pulse" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 me-1 animate-pulse" />
                     {ar ? "الاستطلاع نشط" : "Pulse Active"}
                   </Badge>
                 ) : (
@@ -813,7 +813,7 @@ export function HousingPulseSection() {
           className="h-8 px-2 text-xs text-muted-foreground"
         >
           <RefreshCw
-            className={`w-3.5 h-3.5 mr-1 ${isReportFetching ? "animate-spin" : ""}`}
+            className={`w-3.5 h-3.5 me-1 ${isReportFetching ? "animate-spin" : ""}`}
           />
           <span>{ar ? "تحديث" : "Refresh"}</span>
         </Button>
@@ -875,7 +875,7 @@ export function HousingPulseSection() {
                   <TableHead className="text-xs">
                     {ar ? "الملاحظة / المقترح" : "Feedback / Comment"}
                   </TableHead>
-                  <TableHead className="text-xs text-right">
+                  <TableHead className="text-xs text-end">
                     {ar ? "التاريخ" : "Date"}
                   </TableHead>
                 </TableRow>
@@ -934,7 +934,7 @@ export function HousingPulseSection() {
                           </span>
                         )}
                       </TableCell>
-                      <TableCell className="text-right text-xs text-muted-foreground font-mono">
+                      <TableCell className="text-end text-xs text-muted-foreground font-mono">
                         {formatDate(r.createdAt)}
                       </TableCell>
                     </TableRow>
@@ -1194,7 +1194,7 @@ export function HousingPulseSection() {
               disabled={saveConfigMutation.isPending}
             >
               {saveConfigMutation.isPending ? (
-                <RefreshCw className="w-3.5 h-3.5 animate-spin mr-1" />
+                <RefreshCw className="w-3.5 h-3.5 animate-spin me-1" />
               ) : null}
               <span>{ar ? "حفظ التغييرات" : "Save Settings"}</span>
             </Button>
@@ -1264,9 +1264,9 @@ export function HousingPulseSection() {
               className="bg-emerald-600 hover:bg-emerald-700 text-white"
             >
               {pushSurveyMutation.isPending ? (
-                <RefreshCw className="w-3.5 h-3.5 animate-spin mr-1" />
+                <RefreshCw className="w-3.5 h-3.5 animate-spin me-1" />
               ) : (
-                <Send className="w-3.5 h-3.5 mr-1" />
+                <Send className="w-3.5 h-3.5 me-1" />
               )}
               <span>
                 {ar ? "تأكيد وإرسال للمقيمين الآن" : "Confirm & Push Now"}

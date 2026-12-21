@@ -537,7 +537,7 @@ export default function EditHostingRequest() {
           >
             <Button type="submit" disabled={updateMutation.isPending}>
               {updateMutation.isPending ? (
-                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                <Loader2 className="w-4 h-4 me-2 animate-spin" />
               ) : null}
               {ar ? "تقديم الطلب" : "Submit Request"}
             </Button>

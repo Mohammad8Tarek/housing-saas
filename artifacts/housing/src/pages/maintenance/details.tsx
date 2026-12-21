@@ -246,7 +246,7 @@ export default function MaintenanceDetails() {
       <div className="space-y-5">
         <div className="max-w-7xl mx-auto">
           <Button variant="ghost" onClick={() => goBack()} className="mb-4">
-            <ArrowLeft className="w-4 h-4 mr-2" />
+            <ArrowLeft className="w-4 h-4 me-2" />
             {ar ? "عودة" : "Back"}
           </Button>
           <div className="text-center text-muted-foreground py-16">
@@ -324,7 +324,7 @@ export default function MaintenanceDetails() {
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center gap-4">
             <Button variant="ghost" onClick={() => goBack()}>
-              <ArrowLeft className="w-4 h-4 mr-2" />
+              <ArrowLeft className="w-4 h-4 me-2" />
               {ar ? "عودة" : "Back"}
             </Button>
             <PageHeader
@@ -781,7 +781,7 @@ export default function MaintenanceDetails() {
                         }}
                         className="flex-1"
                       >
-                        <Play className="w-4 h-4 mr-2" />
+                        <Play className="w-4 h-4 me-2" />
                         {ar ? "بدء" : "Start"}
                       </Button>
                     )}
@@ -806,7 +806,7 @@ export default function MaintenanceDetails() {
                         className="flex-1"
                         variant="outline"
                       >
-                        <CheckCircle2 className="w-4 h-4 mr-2" />
+                        <CheckCircle2 className="w-4 h-4 me-2" />
                         {ar ? "حل" : "Resolve"}
                       </Button>
                     )}
@@ -815,7 +815,7 @@ export default function MaintenanceDetails() {
                       variant="default"
                       disabled={!comment.trim() || updateMutation.isPending}
                     >
-                      <MessageSquare className="w-4 h-4 mr-2" />
+                      <MessageSquare className="w-4 h-4 me-2" />
                       {updateMutation.isPending
                         ? ar
                           ? "جاري الحفظ..."

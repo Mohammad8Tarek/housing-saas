@@ -147,7 +147,7 @@ export function PortalContactsSection() {
         </div>
         <PermissionGate module="portal_content" action="create">
           <Button size="sm" onClick={openAdd}>
-            <Plus className="w-4 h-4 mr-2" />{" "}
+            <Plus className="w-4 h-4 me-2" />{" "}
             {ar ? "إضافة جهة اتصال" : "Add Contact"}
           </Button>
         </PermissionGate>

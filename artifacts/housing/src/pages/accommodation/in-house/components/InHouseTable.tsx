@@ -147,7 +147,7 @@ export function InHouseTable({
               >
                 {assignments.length} {ar ? "مقيم" : "residents"}
                 {selectedRows.size > 0 && (
-                  <span className="ml-3 text-primary">
+                  <span className="ms-3 text-primary">
                     · {selectedRows.size} {ar ? "محدد" : "selected"}
                   </span>
                 )}

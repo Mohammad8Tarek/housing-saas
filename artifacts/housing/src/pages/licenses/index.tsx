@@ -242,7 +242,7 @@ export default function LicensesPage() {
           disabled={overview.isFetching}
         >
           <RefreshCw
-            className={`w-4 h-4 mr-2 ${overview.isFetching ? "animate-spin" : ""}`}
+            className={`w-4 h-4 me-2 ${overview.isFetching ? "animate-spin" : ""}`}
           />
           {ar ? "تحديث" : "Refresh"}
         </Button>

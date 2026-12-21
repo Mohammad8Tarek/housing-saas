@@ -54,7 +54,7 @@ export function SelectedProfileCard({
             </Badge>
             {selectedProfile.propertyName && (
               <Badge className="text-xs bg-primary/20 text-primary border border-primary/30">
-                <Building2 className="w-3 h-3 mr-1" />
+                <Building2 className="w-3 h-3 me-1" />
                 {selectedProfile.propertyName}
               </Badge>
             )}

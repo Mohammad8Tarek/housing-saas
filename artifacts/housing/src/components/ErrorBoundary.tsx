@@ -96,7 +96,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
             {/* Error details (dev only) */}
             {import.meta.env.DEV && this.state.error && (
-              <details className="text-left rounded-lg border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/20 p-4">
+              <details className="text-start rounded-lg border border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-900/20 p-4">
                 <summary className="text-sm font-medium text-red-700 dark:text-red-400 cursor-pointer">
                   Error details (dev only)
                 </summary>

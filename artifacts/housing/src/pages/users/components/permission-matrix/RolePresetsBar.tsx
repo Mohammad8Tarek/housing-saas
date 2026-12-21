@@ -146,7 +146,7 @@ export function renderRolePresetsBar(
             className="h-8 text-xs font-semibold rounded-xl"
             onClick={selectAll}
           >
-            <Check className="w-3.5 h-3.5 mr-1 text-emerald-600" />
+            <Check className="w-3.5 h-3.5 me-1 text-emerald-600" />
             {ar ? "تحديد الكل" : "Select All"}
           </Button>
           <Button
@@ -155,7 +155,7 @@ export function renderRolePresetsBar(
             className="h-8 text-xs font-semibold rounded-xl text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30"
             onClick={deselectAll}
           >
-            <X className="w-3.5 h-3.5 mr-1" />
+            <X className="w-3.5 h-3.5 me-1" />
             {ar ? "إلغاء الكل" : "Clear All"}
           </Button>
           <Button
@@ -169,7 +169,7 @@ export function renderRolePresetsBar(
                 : "Export permission summary as JSON"
             }
           >
-            <Download className="w-3.5 h-3.5 mr-1" />
+            <Download className="w-3.5 h-3.5 me-1" />
             {ar ? "تصدير" : "Export"}
           </Button>
           {hasChanges && (
@@ -179,7 +179,7 @@ export function renderRolePresetsBar(
               className="h-8 text-xs font-semibold rounded-xl text-muted-foreground"
               onClick={resetToStored}
             >
-              <RotateCcw className="w-3.5 h-3.5 mr-1" />
+              <RotateCcw className="w-3.5 h-3.5 me-1" />
               {ar ? "استعادة" : "Reset"}
             </Button>
           )}
