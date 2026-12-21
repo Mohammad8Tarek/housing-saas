@@ -363,7 +363,7 @@ export function ActivitiesSection({
                       variant={act.isPublished ? "default" : "outline"}
                       className={`text-xs font-medium transition-colors ${
                         act.isPublished
-                          ? "bg-emerald-600 hover:bg-emerald-700 text-white"
+                          ? "bg-status-approved-text hover:bg-status-approved-text/90 text-background"
                           : "bg-muted text-muted-foreground border-dashed"
                       }`}
                     >
@@ -383,7 +383,7 @@ export function ActivitiesSection({
                         size="icon"
                         className={`h-7 w-7 ${
                           act.isPublished
-                            ? "text-emerald-500 hover:text-emerald-600"
+                            ? "text-status-approved-text hover:text-status-approved-text"
                             : "text-muted-foreground hover:text-foreground"
                         }`}
                         title={
@@ -475,11 +475,11 @@ export function ActivitiesSection({
                   )}
                   {act.registrationCount !== undefined && (
                     <div className="flex items-center gap-2">
-                      <CheckCircle className="w-3 h-3 text-emerald-500" />
+                      <CheckCircle className="w-3 h-3 text-status-approved-text" />
                       <span className="text-muted-foreground">
                         {ar ? "المسجلون:" : "Registered:"}
                       </span>
-                      <span className="font-semibold text-emerald-600">
+                      <span className="font-semibold text-status-approved-text">
                         {act.registrationCount}
                       </span>
                       {act.maxParticipants > 0 && (
@@ -984,7 +984,7 @@ export function ActivitiesSection({
                             </TableCell>
                             <TableCell>
                               {reg.attended ? (
-                                <Badge className="bg-green-500/10 text-green-600 text-xs">
+                                <Badge className="bg-status-approved-text/10 text-status-approved-text text-xs">
                                   <CheckCircle className="w-3 h-3 me-1" />
                                   {ar ? "حاضر" : "Present"}
                                 </Badge>

@@ -113,7 +113,7 @@ export function RoomsTable({
                     <span
                       className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold border ${
                         r.classification.toLowerCase().includes("deluxe")
-                          ? "bg-amber-50 text-amber-800 border-amber-300 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800"
+                          ? "bg-status-low-bg text-status-low-text border-status-low-text/40"
                           : r.classification.toLowerCase().includes("superior")
                             ? "bg-blue-50 text-blue-800 border-blue-300 dark:bg-blue-950/40 dark:text-blue-300 dark:border-blue-800"
                             : r.classification.toLowerCase().includes("family")

@@ -74,7 +74,7 @@ export function renderPropertyDetailsDialog(s: PropertiesState) {
                   }
                   className={
                     selectedPropForDetails.status === "active"
-                      ? "bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300 border-green-200"
+                      ? "bg-status-approved-bg text-status-approved-text border-status-approved-text/40"
                       : "bg-muted text-muted-foreground"
                   }
                 >
@@ -188,7 +188,7 @@ export function renderPropertyDetailsDialog(s: PropertiesState) {
                               href={`https://wa.me/${String(selectedPropForDetails.hrContact1Phone).replace(/\D/g, "")}`}
                               target="_blank"
                               rel="noreferrer"
-                              className="p-1 rounded hover:bg-emerald-500/20 text-emerald-600 transition-colors"
+                              className="p-1 rounded hover:bg-status-approved-text/20 text-status-approved-text transition-colors"
                               title="WhatsApp"
                             >
                               <MessageCircle className="w-3.5 h-3.5" />
@@ -259,7 +259,7 @@ export function renderPropertyDetailsDialog(s: PropertiesState) {
                               href={`https://wa.me/${String(selectedPropForDetails.hrContact2Phone).replace(/\D/g, "")}`}
                               target="_blank"
                               rel="noreferrer"
-                              className="p-1 rounded hover:bg-emerald-500/20 text-emerald-600 transition-colors"
+                              className="p-1 rounded hover:bg-status-approved-text/20 text-status-approved-text transition-colors"
                               title="WhatsApp"
                             >
                               <MessageCircle className="w-3.5 h-3.5" />
@@ -298,15 +298,15 @@ export function renderPropertyDetailsDialog(s: PropertiesState) {
 
                 {/* Housing Department */}
                 <div className="space-y-2.5">
-                  <div className="text-xs font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-amber-500 inline-block" />
+                  <div className="text-xs font-bold text-status-low-text flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full bg-status-low-text inline-block" />
                     {ar ? "إدارة السكن (Housing)" : "Housing Management"}
                   </div>
 
                   {/* Housing Manager */}
-                  <div className="p-3 rounded-lg border bg-amber-500/10 border-amber-500/20 space-y-1.5">
+                  <div className="p-3 rounded-lg border bg-status-low-text/10 border-status-low-text/20 space-y-1.5">
                     <div className="flex items-center justify-between gap-1">
-                      <span className="text-xs uppercase font-bold tracking-wider text-amber-700 dark:text-amber-300">
+                      <span className="text-xs uppercase font-bold tracking-wider text-status-low-text">
                         {ar ? "مدير السكن" : "Housing Manager"}
                       </span>
                     </div>
@@ -318,16 +318,16 @@ export function renderPropertyDetailsDialog(s: PropertiesState) {
                         {selectedPropForDetails.housingManager1Title}
                       </div>
                     )}
-                    <div className="pt-1.5 flex flex-col gap-1 text-xs border-t border-amber-500/15">
+                    <div className="pt-1.5 flex flex-col gap-1 text-xs border-t border-status-low-text/15">
                       {selectedPropForDetails.housingManager1Phone ? (
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-mono dir-ltr text-xs text-amber-700 dark:text-amber-300 font-semibold">
+                          <span className="font-mono dir-ltr text-xs text-status-low-text font-semibold">
                             {selectedPropForDetails.housingManager1Phone}
                           </span>
                           <div className="flex items-center gap-1">
                             <a
                               href={`tel:${selectedPropForDetails.housingManager1Phone}`}
-                              className="p-1 rounded hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 transition-colors"
+                              className="p-1 rounded hover:bg-status-low-text/20 text-status-low-text transition-colors"
                               title={ar ? "اتصال" : "Call"}
                             >
                               <Phone className="w-3.5 h-3.5" />
@@ -336,7 +336,7 @@ export function renderPropertyDetailsDialog(s: PropertiesState) {
                               href={`https://wa.me/${String(selectedPropForDetails.housingManager1Phone).replace(/\D/g, "")}`}
                               target="_blank"
                               rel="noreferrer"
-                              className="p-1 rounded hover:bg-emerald-500/20 text-emerald-600 transition-colors"
+                              className="p-1 rounded hover:bg-status-approved-text/20 text-status-approved-text transition-colors"
                               title="WhatsApp"
                             >
                               <MessageCircle className="w-3.5 h-3.5" />
@@ -396,7 +396,7 @@ export function renderPropertyDetailsDialog(s: PropertiesState) {
                           <div className="flex items-center gap-1">
                             <a
                               href={`tel:${selectedPropForDetails.housingManager2Phone}`}
-                              className="p-1 rounded hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 transition-colors"
+                              className="p-1 rounded hover:bg-status-low-text/20 text-status-low-text transition-colors"
                               title={ar ? "اتصال" : "Call"}
                             >
                               <Phone className="w-3.5 h-3.5" />
@@ -405,7 +405,7 @@ export function renderPropertyDetailsDialog(s: PropertiesState) {
                               href={`https://wa.me/${String(selectedPropForDetails.housingManager2Phone).replace(/\D/g, "")}`}
                               target="_blank"
                               rel="noreferrer"
-                              className="p-1 rounded hover:bg-emerald-500/20 text-emerald-600 transition-colors"
+                              className="p-1 rounded hover:bg-status-approved-text/20 text-status-approved-text transition-colors"
                               title="WhatsApp"
                             >
                               <MessageCircle className="w-3.5 h-3.5" />

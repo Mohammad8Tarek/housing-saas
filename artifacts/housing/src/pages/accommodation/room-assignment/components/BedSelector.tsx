@@ -140,7 +140,7 @@ export function BedSelector({
                 </span>
               ) : (
                 <span
-                  className={`text-xs font-normal ${isSelected ? "text-primary-foreground/90" : "text-emerald-600 dark:text-emerald-400"}`}
+                  className={`text-xs font-normal ${isSelected ? "text-primary-foreground/90" : "text-status-approved-text"}`}
                 >
                   ({ar ? "متاح" : "Free"})
                 </span>

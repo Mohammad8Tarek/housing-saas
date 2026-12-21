@@ -131,7 +131,7 @@ export function renderSummaryCard(s: UserDetailPageState) {
 
             <div className="flex items-center gap-3 p-3 rounded-xl border bg-background/80 min-w-[130px]">
               <div
-                className={`w-8 h-8 rounded-lg flex items-center justify-center ${signaturePreview ? "bg-emerald-500/10 text-emerald-600" : "bg-muted text-muted-foreground"}`}
+                className={`w-8 h-8 rounded-lg flex items-center justify-center ${signaturePreview ? "bg-status-approved-text/10 text-status-approved-text" : "bg-muted text-muted-foreground"}`}
               >
                 <Pen className="w-4 h-4" />
               </div>
@@ -153,7 +153,7 @@ export function renderSummaryCard(s: UserDetailPageState) {
 
             <div className="flex items-center gap-3 p-3 rounded-xl border bg-background/80 min-w-[130px]">
               <div
-                className={`w-8 h-8 rounded-lg flex items-center justify-center ${user.failedLoginAttempts > 0 ? "bg-amber-500/10 text-amber-600" : "bg-emerald-500/10 text-emerald-600"}`}
+                className={`w-8 h-8 rounded-lg flex items-center justify-center ${user.failedLoginAttempts > 0 ? "bg-status-low-text/10 text-status-low-text" : "bg-status-approved-text/10 text-status-approved-text"}`}
               >
                 <ShieldAlert className="w-4 h-4" />
               </div>

@@ -18,7 +18,7 @@ export function renderOutboxQueueCard(s: WhatsAppSettingsSectionState) {
     <Card
       className={`border-border/60 shadow-sm transition-all ${
         pendingQueueCount > 0
-          ? "border-amber-500/40 bg-status-low-text/5 dark:bg-amber-500/10"
+          ? "border-status-low-text/40 bg-status-low-text/5"
           : "bg-muted/20"
       }`}
     >
@@ -28,7 +28,7 @@ export function renderOutboxQueueCard(s: WhatsAppSettingsSectionState) {
             <div
               className={`w-10 h-10 rounded-xl flex items-center justify-center font-bold flex-shrink-0 ${
                 pendingQueueCount > 0
-                  ? "bg-amber-500 text-white shadow-sm"
+                  ? "bg-status-low-text text-background shadow-sm"
                   : "bg-primary/10 text-primary"
               }`}
             >

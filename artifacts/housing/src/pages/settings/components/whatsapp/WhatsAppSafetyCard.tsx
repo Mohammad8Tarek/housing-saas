@@ -137,7 +137,7 @@ export function WhatsAppSafetyCard({
                 disabled={!propertyId || save.isPending || blocked}
                 className={`h-auto flex-col items-start gap-1 py-2.5 px-3 text-start whitespace-normal ${
                   active
-                    ? "border-emerald-500 bg-status-approved-text/10 ring-1 ring-emerald-500/40"
+                    ? "border-status-approved-text bg-status-approved-text/10 ring-1 ring-status-approved-text/40"
                     : "border-border/60"
                 }`}
               >

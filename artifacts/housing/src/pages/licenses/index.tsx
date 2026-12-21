@@ -69,15 +69,15 @@ const overviewKey = ["/api/licensing/overview"];
 
 const STATUS_STYLES: Record<string, string> = {
   active:
-    "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300",
+    "bg-status-approved-bg text-status-approved-text border-status-approved-text/40",
   expired:
-    "bg-red-50 text-red-700 border-red-200 dark:bg-red-950/40 dark:text-red-300",
+    "bg-status-rejected-bg text-status-rejected-text border-status-rejected-text/40",
   suspended:
-    "bg-red-100 text-red-800 border-red-300 dark:bg-red-950/60 dark:text-red-200",
+    "bg-status-rejected-bg text-status-rejected-text border-status-rejected-text/40",
   missing:
     "bg-slate-100 text-slate-700 border-slate-300 dark:bg-slate-900 dark:text-slate-300",
   not_started:
-    "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-300",
+    "bg-status-low-bg text-status-low-text border-status-low-text/40",
 };
 
 export default function LicensesPage() {
@@ -259,13 +259,17 @@ export default function LicensesPage() {
           <p className="text-xs text-muted-foreground uppercase tracking-wide">
             {ar ? "تنتهي خلال ٣٠ يوم" : "Ending within 30 days"}
           </p>
-          <p className="text-2xl font-bold text-amber-600">{totals.expiring}</p>
+          <p className="text-2xl font-bold text-status-low-text">
+            {totals.expiring}
+          </p>
         </div>
         <div className="rounded-xl border bg-card p-4">
           <p className="text-xs text-muted-foreground uppercase tracking-wide">
             {ar ? "مقفولة أو منتهية" : "Locked or expired"}
           </p>
-          <p className="text-2xl font-bold text-red-600">{totals.blocked}</p>
+          <p className="text-2xl font-bold text-status-rejected-text">
+            {totals.blocked}
+          </p>
         </div>
       </div>
 
@@ -347,9 +351,9 @@ export default function LicensesPage() {
                       <span
                         className={
                           (r.daysLeft ?? 0) <= 7
-                            ? "text-red-600 font-semibold"
+                            ? "text-status-rejected-text font-semibold"
                             : (r.daysLeft ?? 0) <= 30
-                              ? "text-amber-600 font-semibold"
+                              ? "text-status-low-text font-semibold"
                               : ""
                         }
                       >
@@ -366,7 +370,7 @@ export default function LicensesPage() {
                       </span>
                     </span>
                     {r.bedsRemaining !== null && r.bedsRemaining < 0 && (
-                      <p className="text-xs text-red-600">
+                      <p className="text-xs text-status-rejected-text">
                         {ar
                           ? `${Math.abs(r.bedsRemaining)} فوق السقف`
                           : `${Math.abs(r.bedsRemaining)} over cap`}
@@ -555,7 +559,7 @@ export default function LicensesPage() {
       >
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle className="text-red-600">
+            <DialogTitle className="text-status-rejected-text">
               {ar ? "إيقاف تشغيل العقار؟" : "Suspend this property?"}
             </DialogTitle>
             <DialogDescription>

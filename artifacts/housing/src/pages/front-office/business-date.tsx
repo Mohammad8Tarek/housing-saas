@@ -292,9 +292,9 @@ export default function BusinessDateScreen() {
           </div>
 
           {lastClose && (
-            <Card className="border-emerald-200 bg-emerald-50/60 dark:border-emerald-900/50 dark:bg-emerald-950/20">
+            <Card className="border-status-approved-text/40 bg-emerald-50/60">
               <CardContent className="py-3 text-xs space-y-1">
-                <p className="font-semibold text-emerald-800 dark:text-emerald-200">
+                <p className="font-semibold text-status-approved-text">
                   {ar
                     ? `تم إغلاق ${lastClose.closedDate} — يوم العمل الآن ${lastClose.businessDate}`
                     : `Closed ${lastClose.closedDate} — business date is now ${lastClose.businessDate}`}
@@ -329,7 +329,7 @@ export default function BusinessDateScreen() {
               </CardHeader>
               <CardContent className="space-y-2">
                 {day.exceptions.length === 0 ? (
-                  <div className="flex items-center gap-2 text-sm text-emerald-700 dark:text-emerald-400">
+                  <div className="flex items-center gap-2 text-sm text-status-approved-text">
                     <CheckCircle2 className="w-4 h-4" />
                     {ar
                       ? "لا توجد استثناءات — اليوم نظيف"
@@ -341,8 +341,8 @@ export default function BusinessDateScreen() {
                       key={`${e.code}-${i}`}
                       className={`flex items-start gap-2 rounded-lg border p-2.5 text-xs ${
                         e.severity === "error"
-                          ? "border-red-200 bg-red-50 text-red-800 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-200"
-                          : "border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200"
+                          ? "border-status-rejected-text/40 bg-status-rejected-bg text-status-rejected-text"
+                          : "border-status-low-text/40 bg-status-low-bg text-amber-900"
                       }`}
                     >
                       <AlertTriangle className="w-3.5 h-3.5 mt-0.5 shrink-0" />
@@ -527,7 +527,7 @@ export default function BusinessDateScreen() {
               <span className="tabular-nums">{warningCount ?? 0}</span>
             </div>
             {!!errorCount && (
-              <p className="rounded-lg border border-red-200 bg-red-50 p-2 text-red-800 dark:border-red-900/50 dark:bg-red-950/30 dark:text-red-200">
+              <p className="rounded-lg border border-status-rejected-text/40 bg-status-rejected-bg p-2 text-status-rejected-text">
                 {ar
                   ? "توجد أخطاء مفتوحة — الإغلاق سيسجّلها مع اليوم المغلق."
                   : "Open errors exist — the close records them against the closed day."}

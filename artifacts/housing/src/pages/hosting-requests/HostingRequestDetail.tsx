@@ -67,9 +67,9 @@ export default function HostingRequestDetail() {
   if (!isSystemAdmin && !canView("hosting_requests")) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] gap-6 p-8 text-center">
-        <div className="w-20 h-20 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center">
+        <div className="w-20 h-20 rounded-full bg-status-rejected-bg flex items-center justify-center">
           <svg
-            className="w-10 h-10 text-red-500"
+            className="w-10 h-10 text-status-rejected-text"
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
@@ -309,7 +309,7 @@ export default function HostingRequestDetail() {
   ) {
     return (
       <div className="p-12 text-center">
-        <div className="mx-auto bg-red-100 dark:bg-red-900/30 text-red-600 rounded-full w-20 h-20 flex items-center justify-center mb-4">
+        <div className="mx-auto bg-status-rejected-bg text-status-rejected-text rounded-full w-20 h-20 flex items-center justify-center mb-4">
           <svg
             className="w-10 h-10"
             fill="none"
@@ -580,7 +580,7 @@ export default function HostingRequestDetail() {
       {/* Background Glow Effects */}
       <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none -z-10">
         <div className="absolute top-[-10%] left-[-10%] w-96 h-96 bg-primary/20 rounded-full blur-[100px] opacity-50 dark:opacity-30"></div>
-        <div className="absolute bottom-[-10%] right-[-10%] w-96 h-96 bg-emerald-500/20 rounded-full blur-[100px] opacity-50 dark:opacity-30"></div>
+        <div className="absolute bottom-[-10%] right-[-10%] w-96 h-96 bg-status-approved-text/20 rounded-full blur-[100px] opacity-50 dark:opacity-30"></div>
       </div>
 
       {/* Header section (Glassmorphism) */}
@@ -625,7 +625,7 @@ export default function HostingRequestDetail() {
           </Button>
           <div className="flex items-center gap-2 bg-background/50 p-1.5 pr-4 rounded-full border shadow-sm">
             <div
-              className={`w-2 h-2 rounded-full ${request.status === "approved" ? "bg-emerald-500 animate-pulse" : request.status === "rejected" ? "bg-red-500" : "bg-amber-500 animate-pulse"}`}
+              className={`w-2 h-2 rounded-full ${request.status === "approved" ? "bg-status-approved-text animate-pulse" : request.status === "rejected" ? "bg-status-rejected-text" : "bg-status-low-text animate-pulse"}`}
             ></div>
             <StatusBadge
               label={ar ? mainStatusLabel.ar : mainStatusLabel.en}
@@ -689,8 +689,8 @@ export default function HostingRequestDetail() {
                   >
                     {(request.profileName ?? "?").charAt(0).toUpperCase()}
                   </div>
-                  <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-emerald-500 border-2 border-background flex items-center justify-center">
-                    <CheckCircle className="w-3 h-3 text-white" />
+                  <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-status-approved-text border-2 border-background flex items-center justify-center">
+                    <CheckCircle className="w-3 h-3 text-background" />
                   </div>
                 </div>
                 {/* Name & Key Info */}
@@ -932,10 +932,10 @@ export default function HostingRequestDetail() {
 
           {/* Housing Card — only show when guestHostingId is linked */}
           {request.status === "approved" && request.guestHostingId && (
-            <Card className="bg-background/60 backdrop-blur-xl border-emerald-500/20 shadow-xl overflow-hidden rounded-2xl">
+            <Card className="bg-background/60 backdrop-blur-xl border-status-approved-text/20 shadow-xl overflow-hidden rounded-2xl">
               <div className="h-1 w-full bg-gradient-to-r from-emerald-500 to-transparent" />
               <CardHeader className="pb-2">
-                <CardTitle className="text-xl font-bold flex items-center gap-2 text-emerald-600 dark:text-emerald-400">
+                <CardTitle className="text-xl font-bold flex items-center gap-2 text-status-approved-text">
                   <Home className="w-5 h-5" />
                   {ar ? "حالة التسكين" : "Housing Status"}
                 </CardTitle>
@@ -943,8 +943,8 @@ export default function HostingRequestDetail() {
               <CardContent className="space-y-4 pt-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
-                    <div className="bg-emerald-100 dark:bg-emerald-900/30 p-2 rounded-lg">
-                      <CheckCircle className="w-5 h-5 text-emerald-600" />
+                    <div className="bg-status-approved-bg p-2 rounded-lg">
+                      <CheckCircle className="w-5 h-5 text-status-approved-text" />
                     </div>
                     <div>
                       <p className="text-sm font-bold text-foreground">
@@ -966,7 +966,7 @@ export default function HostingRequestDetail() {
                     <Button
                       variant="outline"
                       size="sm"
-                      className="rounded-full shadow-sm hover:shadow border-emerald-200 text-emerald-700"
+                      className="rounded-full shadow-sm hover:shadow border-status-approved-text/40 text-status-approved-text"
                       onClick={() =>
                         setLocation(`/accommodation/guest-hosting`)
                       }
@@ -1045,7 +1045,7 @@ export default function HostingRequestDetail() {
                       return (
                         <div key={step.id} className="relative flex gap-4">
                           <div
-                            className={`flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center border-2 bg-background ${signed ? "border-emerald-500 text-emerald-500 shadow-[0_0_15px_rgba(16,185,129,0.3)]" : rejected ? "border-red-500 text-red-500 shadow-[0_0_15px_rgba(239,68,68,0.3)]" : returned ? "border-amber-500 text-amber-500" : active ? "border-primary text-primary shadow-[0_0_15px_rgba(var(--primary),0.3)] animate-pulse" : "border-muted-foreground/30 text-muted-foreground"}`}
+                            className={`flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center border-2 bg-background ${signed ? "border-status-approved-text text-status-approved-text shadow-[0_0_15px_rgba(16,185,129,0.3)]" : rejected ? "border-status-rejected-text text-status-rejected-text shadow-[0_0_15px_rgba(239,68,68,0.3)]" : returned ? "border-status-low-text text-status-low-text" : active ? "border-primary text-primary shadow-[0_0_15px_rgba(var(--primary),0.3)] animate-pulse" : "border-muted-foreground/30 text-muted-foreground"}`}
                           >
                             {signed ? (
                               <CheckCircle className="w-5 h-5" />
@@ -1099,8 +1099,8 @@ export default function HostingRequestDetail() {
                               <div className="mt-4 p-3 rounded-xl bg-background border border-primary/20 shadow-lg shadow-primary/5 space-y-3 relative overflow-hidden">
                                 <div className="absolute top-0 left-0 w-1 h-full bg-primary" />
                                 {!userHasSignature ? (
-                                  <div className="text-center p-2 bg-amber-50 dark:bg-amber-950/30 rounded-lg border border-amber-100 dark:border-amber-900/50">
-                                    <span className="text-xs text-amber-700 block mb-2 font-medium">
+                                  <div className="text-center p-2 bg-status-low-bg rounded-lg border border-amber-100">
+                                    <span className="text-xs text-status-low-text block mb-2 font-medium">
                                       {ar
                                         ? "يرجى إضافة توقيعك في الإعدادات لتتمكن من الاعتماد"
                                         : "Please add your signature in settings to approve"}
@@ -1136,7 +1136,7 @@ export default function HostingRequestDetail() {
                                         <Button
                                           size="sm"
                                           variant="outline"
-                                          className="flex-1 rounded-full text-amber-600 border-amber-200 hover:bg-amber-50"
+                                          className="flex-1 rounded-full text-status-low-text border-status-low-text/40 hover:bg-status-low-bg"
                                           onClick={() =>
                                             setShowRebackDialog(true)
                                           }
@@ -1148,7 +1148,7 @@ export default function HostingRequestDetail() {
                                       <Button
                                         size="sm"
                                         variant="outline"
-                                        className="flex-1 rounded-full text-red-600 border-red-200 hover:bg-red-50"
+                                        className="flex-1 rounded-full text-status-rejected-text border-status-rejected-text/40 hover:bg-status-rejected-bg"
                                         onClick={() =>
                                           setShowRejectDialog(true)
                                         }
@@ -1164,7 +1164,7 @@ export default function HostingRequestDetail() {
 
                             {/* Return/Reject Dialogs (Inline) */}
                             {active && showRebackDialog && (
-                              <div className="mt-2 p-3 bg-amber-50 dark:bg-amber-950/20 border border-amber-200 rounded-xl space-y-2">
+                              <div className="mt-2 p-3 bg-status-low-bg border border-status-low-text/40 rounded-xl space-y-2">
                                 <Textarea
                                   rows={2}
                                   className="text-xs resize-none rounded-lg bg-background"
@@ -1179,7 +1179,7 @@ export default function HostingRequestDetail() {
                                 <div className="flex gap-2">
                                   <Button
                                     size="sm"
-                                    className="flex-1 rounded-full h-7 text-xs bg-amber-600 hover:bg-amber-700"
+                                    className="flex-1 rounded-full h-7 text-xs bg-status-low-text hover:bg-status-low-text/90"
                                     onClick={() => rebackMutation.mutate()}
                                     disabled={
                                       !rebackReason.trim() ||
@@ -1204,7 +1204,7 @@ export default function HostingRequestDetail() {
                             )}
 
                             {active && showRejectDialog && (
-                              <div className="mt-2 p-3 bg-red-50 dark:bg-red-950/20 border border-red-200 rounded-xl space-y-2">
+                              <div className="mt-2 p-3 bg-status-rejected-bg border border-status-rejected-text/40 rounded-xl space-y-2">
                                 <Textarea
                                   rows={2}
                                   className="text-xs resize-none rounded-lg bg-background"

@@ -254,7 +254,7 @@ export default function MaintenanceDetails() {
               <DetailSkeleton className="text-start" />
             ) : (
               <div className="flex flex-col items-center justify-center gap-3">
-                <p className="font-semibold text-rose-600">
+                <p className="font-semibold text-status-rejected-text">
                   {ar ? "لم يتم العثور على البلاغ المطلوب" : "Ticket not found"}
                 </p>
                 <Button
@@ -275,7 +275,7 @@ export default function MaintenanceDetails() {
   const priorityColor = (p: any) => {
     switch ((p || "").toLowerCase()) {
       case "urgent":
-        return "bg-red-100 text-red-800";
+        return "bg-status-rejected-bg text-status-rejected-text";
       case "high":
         return "bg-orange-100 text-orange-800";
       case "medium":
@@ -292,7 +292,7 @@ export default function MaintenanceDetails() {
       case "in_progress":
         return "bg-purple-100 text-purple-800";
       case "resolved":
-        return "bg-green-100 text-green-800";
+        return "bg-status-approved-bg text-status-approved-text";
       case "closed":
         return "bg-muted text-muted-foreground";
       default:
@@ -386,8 +386,8 @@ export default function MaintenanceDetails() {
                         </span>
                       )}
                       {ticket.floorNumber && (
-                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-50 text-amber-700 text-xs">
-                          <Layers className="w-3 h-3 text-amber-600" />
+                        <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-status-low-bg text-status-low-text text-xs">
+                          <Layers className="w-3 h-3 text-status-low-text" />
                           <span>
                             {ar
                               ? `الدور ${ticket.floorNumber}`
@@ -568,7 +568,7 @@ export default function MaintenanceDetails() {
             {/* Service Quality Rating Section */}
             <div className="bg-card rounded-lg shadow-sm border border-border p-6">
               <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
-                <Star className="w-5 h-5 text-amber-500 fill-amber-500" />
+                <Star className="w-5 h-5 text-status-low-text fill-status-low-text" />
                 <span>
                   {ar
                     ? "تقييم جودة الخدمة ورضا النزيل"
@@ -578,23 +578,23 @@ export default function MaintenanceDetails() {
 
               {ticket.rating ? (
                 <div className="space-y-4">
-                  <div className="flex items-center gap-3 p-4 bg-amber-50/60 rounded-xl border border-amber-200">
+                  <div className="flex items-center gap-3 p-4 bg-amber-50/60 rounded-xl border border-status-low-text/40">
                     <div className="flex items-center gap-1">
                       {[1, 2, 3, 4, 5].map((star) => (
                         <Star
                           key={star}
                           className={`w-6 h-6 ${
                             star <= ticket.rating
-                              ? "text-amber-500 fill-amber-500"
+                              ? "text-status-low-text fill-status-low-text"
                               : "text-muted-foreground/60"
                           }`}
                         />
                       ))}
                     </div>
-                    <span className="text-2xl font-bold text-amber-800">
+                    <span className="text-2xl font-bold text-status-low-text">
                       {ticket.rating} / 5
                     </span>
-                    <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">
+                    <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-status-low-bg text-status-low-text">
                       {ticket.rating === 5
                         ? ar
                           ? "ممتاز جداً"
@@ -638,8 +638,8 @@ export default function MaintenanceDetails() {
                   )}
                 </div>
               ) : ["resolved", "closed"].includes(ticket.status) ? (
-                <div className="p-4 bg-amber-50/50 rounded-xl border border-dashed border-amber-300 text-center">
-                  <p className="text-sm font-semibold text-amber-800 mb-1">
+                <div className="p-4 bg-amber-50/50 rounded-xl border border-dashed border-status-low-text/40 text-center">
+                  <p className="text-sm font-semibold text-status-low-text mb-1">
                     {ar
                       ? "بانتظار تقييم الساكن من البوابة"
                       : "Awaiting Resident Rating from Resident Portal"}
@@ -666,7 +666,7 @@ export default function MaintenanceDetails() {
                   {ar ? "الإجراءات" : "Actions"}
                 </h2>
                 {!canEditTicket && (
-                  <span className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded bg-amber-50 text-amber-700 border border-amber-200">
+                  <span className="flex items-center gap-1.5 px-2.5 py-1 text-xs font-semibold rounded bg-status-low-bg text-status-low-text border border-status-low-text/40">
                     <Lock className="w-3.5 h-3.5" />
                     {ar ? "للعرض فقط" : "Read-Only"}
                   </span>

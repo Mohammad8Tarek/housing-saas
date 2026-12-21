@@ -408,9 +408,9 @@ export function HousingPulseSection() {
                 {activeConfig.enabled ? (
                   <Badge
                     variant="outline"
-                    className="bg-emerald-500/10 text-emerald-600 border-emerald-500/30 text-xs"
+                    className="bg-status-approved-text/10 text-status-approved-text border-status-approved-text/30 text-xs"
                   >
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 me-1 animate-pulse" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-status-approved-text me-1 animate-pulse" />
                     {ar ? "الاستطلاع نشط" : "Pulse Active"}
                   </Badge>
                 ) : (
@@ -435,7 +435,7 @@ export function HousingPulseSection() {
             <Button
               size="sm"
               onClick={() => setIsPushConfirmOpen(true)}
-              className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-xs flex items-center gap-1.5"
+              className="bg-status-approved-text hover:bg-status-approved-text/90 text-background font-semibold shadow-xs flex items-center gap-1.5"
             >
               <Send className="w-4 h-4" />
               <span>
@@ -465,7 +465,7 @@ export function HousingPulseSection() {
             disabled={stats.totalRatings === 0}
             className="flex items-center gap-1.5"
           >
-            <Download className="w-4 h-4 text-emerald-600" />
+            <Download className="w-4 h-4 text-status-approved-text" />
             <span>{ar ? "تصدير Excel" : "Export Excel"}</span>
           </Button>
 
@@ -497,7 +497,7 @@ export function HousingPulseSection() {
           </span>
         </div>
         <div className="flex items-center gap-2">
-          <Star className="w-4 h-4 text-amber-500 shrink-0" />
+          <Star className="w-4 h-4 text-status-low-text shrink-0" />
           <span className="text-muted-foreground">
             {ar ? "طريقة الإجابة:" : "Rating Mode:"}
           </span>
@@ -531,7 +531,7 @@ export function HousingPulseSection() {
           </span>
         </div>
         <div className="flex items-center gap-2">
-          <Bell className="w-4 h-4 text-emerald-500 shrink-0" />
+          <Bell className="w-4 h-4 text-status-approved-text shrink-0" />
           <span className="text-muted-foreground">
             {ar ? "آخر إرسال فوري:" : "Last Pushed:"}
           </span>
@@ -564,15 +564,15 @@ export function HousingPulseSection() {
               </div>
             </div>
             <div className="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
-              <span className="flex items-center gap-1 font-semibold text-emerald-600">
+              <span className="flex items-center gap-1 font-semibold text-status-approved-text">
                 <Smile className="w-3.5 h-3.5" /> {stats.satisfiedCount}
               </span>
               <span>•</span>
-              <span className="flex items-center gap-1 font-semibold text-amber-600">
+              <span className="flex items-center gap-1 font-semibold text-status-low-text">
                 <Meh className="w-3.5 h-3.5" /> {stats.neutralCount}
               </span>
               <span>•</span>
-              <span className="flex items-center gap-1 font-semibold text-rose-600">
+              <span className="flex items-center gap-1 font-semibold text-status-rejected-text">
                 <Frown className="w-3.5 h-3.5" /> {stats.dissatisfiedCount}
               </span>
             </div>
@@ -587,11 +587,11 @@ export function HousingPulseSection() {
                 <p className="text-xs font-medium text-muted-foreground">
                   {ar ? "مؤشر الرضا العام" : "Satisfaction Rate"}
                 </p>
-                <h3 className="text-2xl font-bold mt-1 tracking-tight text-emerald-600">
+                <h3 className="text-2xl font-bold mt-1 tracking-tight text-status-approved-text">
                   {stats.satisfactionRate}%
                 </h3>
               </div>
-              <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-xl bg-status-approved-text/10 text-status-approved-text flex items-center justify-center">
                 <TrendingUp className="w-5 h-5" />
               </div>
             </div>
@@ -613,7 +613,7 @@ export function HousingPulseSection() {
                   {ar ? "متوسط التقييم العام" : "Average Score"}
                 </p>
                 <div className="flex items-center gap-1.5 mt-1">
-                  <h3 className="text-2xl font-bold tracking-tight text-amber-600">
+                  <h3 className="text-2xl font-bold tracking-tight text-status-low-text">
                     {stats.averageScore}
                   </h3>
                   <span className="text-xs text-muted-foreground font-semibold">
@@ -621,8 +621,8 @@ export function HousingPulseSection() {
                   </span>
                 </div>
               </div>
-              <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center">
-                <Star className="w-5 h-5 fill-amber-500" />
+              <div className="w-10 h-10 rounded-xl bg-status-low-text/10 text-status-low-text flex items-center justify-center">
+                <Star className="w-5 h-5 fill-status-low-text" />
               </div>
             </div>
             <div className="mt-3 flex items-center gap-1">
@@ -631,7 +631,7 @@ export function HousingPulseSection() {
                   key={star}
                   className={`w-3.5 h-3.5 ${
                     star <= Math.round(Number(stats.averageScore) || 0)
-                      ? "text-amber-400 fill-amber-400"
+                      ? "text-status-low-text fill-status-low-text"
                       : "text-muted-foreground/30"
                   }`}
                 />
@@ -691,21 +691,21 @@ export function HousingPulseSection() {
               {stats.satisfiedPct > 0 && (
                 <div
                   style={{ width: `${stats.satisfiedPct}%` }}
-                  className="bg-emerald-500 h-full transition-all"
+                  className="bg-status-approved-text h-full transition-all"
                   title={`${ar ? "راضي" : "Satisfied"}: ${stats.satisfiedPct}%`}
                 />
               )}
               {stats.neutralPct > 0 && (
                 <div
                   style={{ width: `${stats.neutralPct}%` }}
-                  className="bg-amber-400 h-full transition-all"
+                  className="bg-status-low-text h-full transition-all"
                   title={`${ar ? "متوسط" : "Neutral"}: ${stats.neutralPct}%`}
                 />
               )}
               {stats.dissatisfiedPct > 0 && (
                 <div
                   style={{ width: `${stats.dissatisfiedPct}%` }}
-                  className="bg-rose-500 h-full transition-all"
+                  className="bg-status-rejected-text h-full transition-all"
                   title={`${ar ? "غير راضي" : "Dissatisfied"}: ${stats.dissatisfiedPct}%`}
                 />
               )}
@@ -713,8 +713,8 @@ export function HousingPulseSection() {
 
             {/* Legend Labels */}
             <div className="grid grid-cols-3 gap-2 text-center text-xs">
-              <div className="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
-                <div className="flex items-center justify-center gap-1.5 font-bold text-emerald-600">
+              <div className="p-2 rounded-lg bg-status-approved-text/10 border border-status-approved-text/20">
+                <div className="flex items-center justify-center gap-1.5 font-bold text-status-approved-text">
                   <Smile className="w-4 h-4" />
                   <span>{ar ? "راضي" : "Satisfied"}</span>
                 </div>
@@ -726,8 +726,8 @@ export function HousingPulseSection() {
                 </div>
               </div>
 
-              <div className="p-2 rounded-lg bg-amber-500/10 border border-amber-500/20">
-                <div className="flex items-center justify-center gap-1.5 font-bold text-amber-600">
+              <div className="p-2 rounded-lg bg-status-low-text/10 border border-status-low-text/20">
+                <div className="flex items-center justify-center gap-1.5 font-bold text-status-low-text">
                   <Meh className="w-4 h-4" />
                   <span>{ar ? "متوسط" : "Neutral"}</span>
                 </div>
@@ -739,8 +739,8 @@ export function HousingPulseSection() {
                 </div>
               </div>
 
-              <div className="p-2 rounded-lg bg-rose-500/10 border border-rose-500/20">
-                <div className="flex items-center justify-center gap-1.5 font-bold text-rose-600">
+              <div className="p-2 rounded-lg bg-status-rejected-text/10 border border-status-rejected-text/20">
+                <div className="flex items-center justify-center gap-1.5 font-bold text-status-rejected-text">
                   <Frown className="w-4 h-4" />
                   <span>{ar ? "غير راضي" : "Dissatisfied"}</span>
                 </div>
@@ -833,7 +833,7 @@ export function HousingPulseSection() {
             </Badge>
           </div>
           <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-            <Lock className="w-3 h-3 text-emerald-600" />
+            <Lock className="w-3 h-3 text-status-approved-text" />
             <span>
               {ar
                 ? "السرية التامة: لا يتم تسجيل اسم أو رقم الساكن نهائياً"
@@ -902,18 +902,18 @@ export function HousingPulseSection() {
                       </TableCell>
                       <TableCell>
                         {r.rating === "satisfied" ? (
-                          <Badge className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 gap-1 text-xs">
-                            <Smile className="w-3.5 h-3.5 text-emerald-600" />
+                          <Badge className="bg-status-approved-text/10 text-status-approved-text border-status-approved-text/30 gap-1 text-xs">
+                            <Smile className="w-3.5 h-3.5 text-status-approved-text" />
                             <span>{ar ? "راضي" : "Satisfied"}</span>
                           </Badge>
                         ) : r.rating === "neutral" ? (
-                          <Badge className="bg-amber-500/10 text-amber-700 dark:text-amber-300 border-amber-500/30 gap-1 text-xs">
-                            <Meh className="w-3.5 h-3.5 text-amber-600" />
+                          <Badge className="bg-status-low-text/10 text-status-low-text border-status-low-text/30 gap-1 text-xs">
+                            <Meh className="w-3.5 h-3.5 text-status-low-text" />
                             <span>{ar ? "متوسط" : "Neutral"}</span>
                           </Badge>
                         ) : (
-                          <Badge className="bg-rose-500/10 text-rose-700 dark:text-rose-300 border-rose-500/30 gap-1 text-xs">
-                            <Frown className="w-3.5 h-3.5 text-rose-600" />
+                          <Badge className="bg-status-rejected-text/10 text-status-rejected-text border-status-rejected-text/30 gap-1 text-xs">
+                            <Frown className="w-3.5 h-3.5 text-status-rejected-text" />
                             <span>{ar ? "غير راضي" : "Dissatisfied"}</span>
                           </Badge>
                         )}
@@ -1021,7 +1021,7 @@ export function HousingPulseSection() {
                   }`}
                 >
                   <div className="flex items-center gap-1.5 font-bold text-xs">
-                    <Smile className="w-4 h-4 text-emerald-600" />
+                    <Smile className="w-4 h-4 text-status-approved-text" />
                     <span>{ar ? "وجوه تعبيرية" : "Smiley Faces"}</span>
                   </div>
                   <p className="text-xs text-muted-foreground mt-1">
@@ -1043,7 +1043,7 @@ export function HousingPulseSection() {
                   }`}
                 >
                   <div className="flex items-center gap-1.5 font-bold text-xs">
-                    <Star className="w-4 h-4 text-amber-500 fill-amber-500" />
+                    <Star className="w-4 h-4 text-status-low-text fill-status-low-text" />
                     <span>{ar ? "نجوم (1 إلى 5)" : "5-Star Scale"}</span>
                   </div>
                   <p className="text-xs text-muted-foreground mt-1">
@@ -1209,7 +1209,7 @@ export function HousingPulseSection() {
           srTitle={ar ? "تأكيد إرسال الاستطلاع الآن" : "Confirm Instant Push"}
         >
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-emerald-600">
+            <DialogTitle className="flex items-center gap-2 text-status-approved-text">
               <Send className="w-5 h-5" />
               <span>
                 {ar
@@ -1224,8 +1224,8 @@ export function HousingPulseSection() {
             </DialogDescription>
           </DialogHeader>
 
-          <div className="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-xs text-foreground space-y-1.5">
-            <div className="font-semibold flex items-center gap-1.5 text-emerald-700 dark:text-emerald-300">
+          <div className="p-3 rounded-lg bg-status-approved-text/10 border border-status-approved-text/20 text-xs text-foreground space-y-1.5">
+            <div className="font-semibold flex items-center gap-1.5 text-status-approved-text">
               <span>
                 {ar ? "ماذا يحدث عند التأكيد؟" : "What happens next?"}
               </span>
@@ -1261,7 +1261,7 @@ export function HousingPulseSection() {
               size="sm"
               onClick={() => pushSurveyMutation.mutate()}
               disabled={pushSurveyMutation.isPending}
-              className="bg-emerald-600 hover:bg-emerald-700 text-white"
+              className="bg-status-approved-text hover:bg-status-approved-text/90 text-background"
             >
               {pushSurveyMutation.isPending ? (
                 <RefreshCw className="w-3.5 h-3.5 animate-spin me-1" />

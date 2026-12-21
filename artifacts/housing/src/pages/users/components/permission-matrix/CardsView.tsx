@@ -174,7 +174,7 @@ export function renderCardsView(
                             !status.isMasterOn
                               ? "bg-muted/30"
                               : status.isAllOn
-                                ? "bg-emerald-500/5 dark:bg-emerald-500/10 border-emerald-500/20"
+                                ? "bg-status-approved-text/5 border-status-approved-text/20"
                                 : "bg-primary/5 border-primary/15"
                           }`}
                         >

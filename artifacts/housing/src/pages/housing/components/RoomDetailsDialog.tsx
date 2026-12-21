@@ -362,15 +362,15 @@ export function RoomDetailsDialog({
             </div>
           </div>
           {statusNorm(room.status) === "occupied_vacation" && (
-            <div className="p-3 rounded-xl border border-amber-300 bg-amber-50/90 dark:bg-amber-950/40 text-amber-900 dark:text-amber-200 flex items-center gap-2.5 text-xs font-semibold mt-2">
-              <Palmtree className="w-5 h-5 text-amber-600 flex-shrink-0" />
+            <div className="p-3 rounded-xl border border-status-low-text/40 bg-amber-50/90 text-amber-900 flex items-center gap-2.5 text-xs font-semibold mt-2">
+              <Palmtree className="w-5 h-5 text-status-low-text flex-shrink-0" />
               <div className="flex-1">
                 <p className="font-bold text-sm text-amber-950 dark:text-amber-100">
                   {ar
                     ? "نزيل هذه الغرفة في إجازة حالياً"
                     : "Occupant is currently on vacation"}
                 </p>
-                <p className="text-xs text-amber-800 dark:text-amber-300 mt-0.5">
+                <p className="text-xs text-status-low-text mt-0.5">
                   {ar
                     ? "السرير محجوز له لحين عودته من الإجازة."
                     : "Bed is reserved until their return."}
@@ -404,7 +404,7 @@ export function RoomDetailsDialog({
                 label: ar ? "الإشغال الحالي" : "Occupancy",
                 value: (
                   <span
-                    className={`font-bold ${(room.currentOccupancy ?? 0) >= room.capacity ? "text-red-600" : "text-emerald-600"}`}
+                    className={`font-bold ${(room.currentOccupancy ?? 0) >= room.capacity ? "text-status-rejected-text" : "text-status-approved-text"}`}
                   >
                     {room.currentOccupancy ?? 0} / {room.capacity}
                   </span>
@@ -482,9 +482,9 @@ export function RoomDetailsDialog({
           </div>
           {/* Notes */}
           {room.notes && (
-            <div className="p-3 rounded-lg bg-amber-50/60 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 mt-2">
-              <p className="text-xs text-amber-700 dark:text-amber-400 font-semibold mb-1 flex items-center gap-1.5">
-                <FileText className="w-3.5 h-3.5 text-amber-600" />{" "}
+            <div className="p-3 rounded-lg bg-amber-50/60 border border-status-low-text/40 mt-2">
+              <p className="text-xs text-status-low-text font-semibold mb-1 flex items-center gap-1.5">
+                <FileText className="w-3.5 h-3.5 text-status-low-text" />{" "}
                 {ar ? "ملاحظات:" : "Notes:"}
               </p>
               <p className="text-sm text-amber-900 dark:text-amber-200">
@@ -862,12 +862,12 @@ export function RoomDetailsDialog({
                         <SelectTrigger
                           className={`h-6 text-xs px-1.5 font-bold ${
                             item.condition === "good"
-                              ? "bg-emerald-50 text-emerald-700 border-emerald-300"
+                              ? "bg-status-approved-bg text-status-approved-text border-status-approved-text/40"
                               : item.condition === "fair"
                                 ? "bg-blue-50 text-blue-700 border-blue-300"
                                 : item.condition === "needs_repair"
-                                  ? "bg-amber-50 text-amber-700 border-amber-300"
-                                  : "bg-rose-50 text-rose-700 border-rose-300"
+                                  ? "bg-status-low-bg text-status-low-text border-status-low-text/40"
+                                  : "bg-status-rejected-bg text-status-rejected-text border-status-rejected-text/40"
                           }`}
                         >
                           <SelectValue />
@@ -896,7 +896,7 @@ export function RoomDetailsDialog({
                         <Button
                           size="sm"
                           variant="outline"
-                          className="h-6 px-1.5 text-xs gap-1 text-rose-600 border-rose-200 hover:bg-rose-50"
+                          className="h-6 px-1.5 text-xs gap-1 text-status-rejected-text border-status-rejected-text/40 hover:bg-status-rejected-bg"
                           onClick={() => handleCreateTicket(item.id)}
                           title={
                             ar

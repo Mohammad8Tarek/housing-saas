@@ -210,7 +210,7 @@ export function WorkersTab({
       {/* Header & Summary */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-card border rounded-xl p-4 shadow-xs">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+          <div className="w-10 h-10 rounded-xl bg-status-low-text/10 text-status-low-text flex items-center justify-center">
             <HardHat className="w-5 h-5" />
           </div>
           <div>
@@ -505,7 +505,7 @@ export function WorkersTab({
                           <PermissionGate module="settings" action="edit">
                             <DropdownMenuItem
                               onClick={() => setDeleteTarget(w)}
-                              className="text-red-600 focus:text-red-600"
+                              className="text-status-rejected-text focus:text-status-rejected-text"
                             >
                               <Trash2 className="w-3.5 h-3.5 mr-2 rtl:ml-2" />
                               <span>{ar ? "حذف الفني" : "Delete Worker"}</span>
@@ -533,7 +533,7 @@ export function WorkersTab({
                       <div className="flex items-center gap-2 mt-0.5">
                         <span className="text-xs text-muted-foreground">
                           {w.workerType === "contractor" ? (
-                            <span className="text-amber-700 dark:text-amber-400 font-medium">
+                            <span className="text-status-low-text font-medium">
                               {ar ? "مقاول خارجي" : "Contractor"}
                               {w.companyName ? ` (${w.companyName})` : ""}
                             </span>
@@ -559,7 +559,7 @@ export function WorkersTab({
                         {ar ? "مهام قيد الإصلاح" : "Active Tasks"}
                       </span>
                       <span className="font-bold text-foreground flex items-center gap-1">
-                        <Clock className="w-3 h-3 text-amber-500" />
+                        <Clock className="w-3 h-3 text-status-low-text" />
                         {w.activeTasksCount || 0}
                       </span>
                     </div>
@@ -568,7 +568,7 @@ export function WorkersTab({
                         {ar ? "إجمالي المهام المنجزة" : "Total Handled"}
                       </span>
                       <span className="font-bold text-foreground flex items-center gap-1">
-                        <CheckCircle2 className="w-3 h-3 text-emerald-500" />
+                        <CheckCircle2 className="w-3 h-3 text-status-approved-text" />
                         {w.totalTasksCount || 0}
                       </span>
                     </div>
@@ -602,14 +602,14 @@ export function WorkersTab({
                         asChild
                         variant="outline"
                         size="sm"
-                        className="flex-1 h-8 text-xs gap-1.5 hover:text-emerald-600 hover:border-emerald-500/40"
+                        className="flex-1 h-8 text-xs gap-1.5 hover:text-status-approved-text hover:border-status-approved-text/40"
                       >
                         <a
                           href={`https://wa.me/${phoneClean.startsWith("0") ? "2" + phoneClean : phoneClean}`}
                           target="_blank"
                           rel="noopener noreferrer"
                         >
-                          <MessageCircle className="w-3.5 h-3.5 text-emerald-600" />
+                          <MessageCircle className="w-3.5 h-3.5 text-status-approved-text" />
                           <span>{ar ? "واتساب" : "WhatsApp"}</span>
                         </a>
                       </Button>
@@ -703,7 +703,7 @@ export function WorkersTab({
                             href={`https://wa.me/${phoneClean.startsWith("0") ? "2" + phoneClean : phoneClean}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="text-emerald-600 hover:text-emerald-700 p-1"
+                            className="text-status-approved-text hover:text-status-approved-text p-1"
                             title="WhatsApp"
                           >
                             <MessageCircle className="w-3.5 h-3.5" />
@@ -718,7 +718,7 @@ export function WorkersTab({
 
                     <TableCell className="text-center font-bold text-foreground">
                       <span
-                        className={`inline-flex items-center gap-1 ${w.activeTasksCount ? "text-amber-600 font-bold" : "text-muted-foreground"}`}
+                        className={`inline-flex items-center gap-1 ${w.activeTasksCount ? "text-status-low-text font-bold" : "text-muted-foreground"}`}
                       >
                         <Clock className="w-3 h-3" />
                         {w.activeTasksCount || 0}
@@ -750,7 +750,7 @@ export function WorkersTab({
                           <Button
                             variant="ghost"
                             size="icon"
-                            className="h-7 w-7 text-muted-foreground hover:text-red-600"
+                            className="h-7 w-7 text-muted-foreground hover:text-status-rejected-text"
                             onClick={() => setDeleteTarget(w)}
                             title={ar ? "حذف" : "Delete"}
                           >
@@ -783,7 +783,7 @@ export function WorkersTab({
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle className="text-red-600 flex items-center gap-2">
+            <AlertDialogTitle className="text-status-rejected-text flex items-center gap-2">
               <Trash2 className="w-5 h-5" />
               <span>{ar ? "تأكيد حذف الفني" : "Confirm Worker Deletion"}</span>
             </AlertDialogTitle>
@@ -800,7 +800,7 @@ export function WorkersTab({
             <AlertDialogAction
               onClick={handleDeleteWorker}
               disabled={deleting}
-              className="bg-red-600 hover:bg-red-700 text-white"
+              className="bg-status-rejected-text hover:bg-status-rejected-text/90 text-background"
             >
               {deleting
                 ? ar

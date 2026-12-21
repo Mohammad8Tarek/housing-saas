@@ -60,5 +60,5 @@ export const EMPTY_FORM: PropertyForm = {
 
 export const statusColor = (s: string) =>
   s === "active"
-    ? "bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300"
+    ? "bg-status-approved-bg text-status-approved-text"
     : "bg-muted text-muted-foreground";

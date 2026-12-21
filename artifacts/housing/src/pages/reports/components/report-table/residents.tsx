@@ -248,10 +248,10 @@ export function ExpiringContractsCells(c: ReportRowCtx) {
         <span
           className={`font-bold text-xs px-2 py-1 rounded-full ${
             row.daysRemaining < 0
-              ? "bg-rose-100 text-rose-800"
+              ? "bg-status-rejected-bg text-status-rejected-text"
               : row.daysRemaining <= 30
-                ? "bg-amber-100 text-amber-800"
-                : "bg-emerald-100 text-emerald-800"
+                ? "bg-status-low-bg text-status-low-text"
+                : "bg-status-approved-bg text-status-approved-text"
           }`}
         >
           {row.daysRemaining < 0
@@ -544,7 +544,7 @@ export function BirthdaysCells(c: ReportRowCtx) {
             row.isToday
               ? "bg-pink-100 text-pink-800"
               : row.daysUntil <= 7
-                ? "bg-amber-100 text-amber-800"
+                ? "bg-status-low-bg text-status-low-text"
                 : "bg-muted text-muted-foreground"
           }`}
         >

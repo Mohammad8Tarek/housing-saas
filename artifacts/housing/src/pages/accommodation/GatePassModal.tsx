@@ -150,15 +150,15 @@ export function GatePassModal({
                     variant="outline"
                     className={`font-mono text-xs uppercase px-2.5 py-0.5 border ${
                       gatePass.housing?.isAssigned
-                        ? "bg-emerald-500/20 text-status-approved-text border-emerald-500/40"
-                        : "bg-amber-500/20 text-status-low-text border-amber-500/40"
+                        ? "bg-status-approved-text/20 text-status-approved-text border-status-approved-text/40"
+                        : "bg-status-low-text/20 text-status-low-text border-status-low-text/40"
                     }`}
                   >
                     <span
                       className={`w-1.5 h-1.5 rounded-full mr-1.5 inline-block ${
                         gatePass.housing?.isAssigned
-                          ? "bg-emerald-400"
-                          : "bg-amber-400"
+                          ? "bg-status-approved-text"
+                          : "bg-status-low-text"
                       }`}
                     />
                     {gatePass.housing?.isAssigned

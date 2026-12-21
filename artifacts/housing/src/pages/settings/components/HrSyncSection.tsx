@@ -1409,7 +1409,7 @@ export function HrSyncSection({ propertyId, language }: HrSyncSectionProps) {
                 </Button>
                 {esignTestResult && (
                   <div
-                    className={`p-2 px-3 rounded-lg border text-xs flex items-center gap-2 ${esignTestResult.success ? "bg-emerald-500/10 border-status-approved-text/30 text-emerald-700" : "bg-red-500/10 border-status-rejected-text/30 text-red-700"}`}
+                    className={`p-2 px-3 rounded-lg border text-xs flex items-center gap-2 ${esignTestResult.success ? "bg-status-approved-text/10 border-status-approved-text/30 text-status-approved-text" : "bg-status-rejected-text/10 border-status-rejected-text/30 text-status-rejected-text"}`}
                   >
                     {esignTestResult.success ? (
                       <CheckCircle2 className="w-4 h-4 shrink-0" />

@@ -592,9 +592,9 @@ export function RoomSpaceViewTab({
                         <span
                           className={`text-xs font-extrabold px-2 py-1 rounded-lg ${
                             isFull
-                              ? "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300"
+                              ? "bg-status-rejected-bg text-status-rejected-text"
                               : freeCount === capacity
-                                ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
+                                ? "bg-status-approved-bg text-status-approved-text"
                                 : "bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300"
                           }`}
                         >
@@ -635,14 +635,14 @@ export function RoomSpaceViewTab({
                               key={bedNum}
                               className={`p-2.5 rounded-xl border text-xs flex items-center gap-2.5 transition-all ${
                                 isVacation
-                                  ? "bg-amber-500/10 border-amber-500/30 text-amber-950 dark:text-amber-200"
+                                  ? "bg-status-low-text/10 border-status-low-text/30 text-amber-950"
                                   : "bg-blue-500/5 border-blue-500/20 text-foreground"
                               }`}
                             >
                               <div
                                 className={`w-7 h-7 rounded-lg flex items-center justify-center font-bold text-xs flex-shrink-0 ${
                                   isVacation
-                                    ? "bg-amber-500/20 text-amber-700 dark:text-amber-300"
+                                    ? "bg-status-low-text/20 text-status-low-text"
                                     : "bg-blue-500/20 text-blue-700 dark:text-blue-300"
                                 }`}
                               >
@@ -661,7 +661,7 @@ export function RoomSpaceViewTab({
                                   {displaySubtitle}
                                 </p>
                                 {isVacation && leaveDate && (
-                                  <p className="text-xs font-semibold text-amber-700 dark:text-amber-300 mt-0.5">
+                                  <p className="text-xs font-semibold text-status-low-text mt-0.5">
                                     {ar
                                       ? `إجازة حتى ${formatDate(leaveDate)}`
                                       : `Leave till ${formatDate(leaveDate)}`}
@@ -678,16 +678,16 @@ export function RoomSpaceViewTab({
                             key={bedNum}
                             className={`p-2.5 rounded-xl border border-dashed flex items-center justify-between gap-2 text-xs transition-all ${
                               isOutOfService
-                                ? "border-amber-400/40 bg-amber-50/20 dark:bg-amber-950/10 text-muted-foreground"
-                                : "border-emerald-400/60 dark:border-emerald-700 bg-emerald-50/40 dark:bg-emerald-950/20 group/bed hover:bg-emerald-100/60 dark:hover:bg-emerald-900/30"
+                                ? "border-status-low-text/40 bg-amber-50/20 text-muted-foreground"
+                                : "border-status-approved-text/60 bg-emerald-50/40 group/bed hover:bg-emerald-100/60"
                             }`}
                           >
                             <div className="flex items-center gap-2 min-w-0">
                               <div
                                 className={`w-7 h-7 rounded-lg flex items-center justify-center font-bold text-xs flex-shrink-0 ${
                                   isOutOfService
-                                    ? "bg-amber-500/15 text-amber-700 dark:text-amber-300"
-                                    : "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                                    ? "bg-status-low-text/15 text-status-low-text"
+                                    : "bg-status-approved-text/15 text-status-approved-text"
                                 }`}
                               >
                                 {bedNum}
@@ -695,8 +695,8 @@ export function RoomSpaceViewTab({
                               <span
                                 className={`font-semibold truncate ${
                                   isOutOfService
-                                    ? "text-amber-800 dark:text-amber-300"
-                                    : "text-emerald-800 dark:text-emerald-300"
+                                    ? "text-status-low-text"
+                                    : "text-status-approved-text"
                                 }`}
                               >
                                 {isOutOfService
@@ -713,7 +713,7 @@ export function RoomSpaceViewTab({
                               {isOutOfService ? (
                                 <Badge
                                   variant="outline"
-                                  className="h-6 px-1.5 text-xs font-bold border-amber-300/50 bg-amber-500/10 text-amber-700 dark:text-amber-300"
+                                  className="h-6 px-1.5 text-xs font-bold border-amber-300/50 bg-status-low-text/10 text-status-low-text"
                                 >
                                   <Wrench className="w-2.5 h-2.5 mr-1 rtl:ml-1 rtl:mr-0" />
                                   {ar ? "صيانة" : "Service"}
@@ -751,7 +751,7 @@ export function RoomSpaceViewTab({
                                       onClick={(e) =>
                                         handleQuickAssign(room.id, bedNum, e)
                                       }
-                                      className="h-7 px-2 text-xs font-bold border-emerald-400 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-600 hover:text-white transition-colors"
+                                      className="h-7 px-2 text-xs font-bold border-status-approved-text text-status-approved-text hover:bg-status-approved-text hover:text-background transition-colors"
                                     >
                                       + {ar ? "تسكين" : "Assign"}
                                     </Button>
@@ -768,7 +768,7 @@ export function RoomSpaceViewTab({
                     <div className="p-2.5 bg-muted/10 border-t flex items-center justify-between text-xs text-muted-foreground">
                       <span className="font-medium">
                         {isOutOfService ? (
-                          <span className="text-amber-700 dark:text-amber-400 font-semibold flex items-center gap-1">
+                          <span className="text-status-low-text font-semibold flex items-center gap-1">
                             <Wrench className="w-3 h-3" />
                             {ar
                               ? "الغرفة تحت الصيانة / خارج الخدمة"

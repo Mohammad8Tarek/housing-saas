@@ -61,13 +61,13 @@ export function TicketsBulkActions({
                   </SelectItem>
                   <SelectItem value="in_progress">
                     <div className="flex items-center gap-2">
-                      <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />
+                      <span className="w-2 h-2 rounded-full bg-status-low-text shrink-0" />
                       <span>{ar ? "قيد التنفيذ" : "In Progress"}</span>
                     </div>
                   </SelectItem>
                   <SelectItem value="resolved">
                     <div className="flex items-center gap-2">
-                      <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+                      <span className="w-2 h-2 rounded-full bg-status-approved-text shrink-0" />
                       <span>{ar ? "تم الحل" : "Resolved"}</span>
                     </div>
                   </SelectItem>

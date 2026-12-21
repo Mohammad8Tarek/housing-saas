@@ -330,7 +330,7 @@ export function VacantRoomsOperationalMatrix({
                     variant={tier.vacantBeds > 0 ? "default" : "secondary"}
                     className={`text-xs h-5 px-1.5 font-bold ${
                       tier.vacantBeds > 0
-                        ? "bg-emerald-600 text-white hover:bg-emerald-700"
+                        ? "bg-status-approved-text text-background hover:bg-status-approved-text/90"
                         : "bg-muted text-muted-foreground"
                     }`}
                   >
@@ -407,7 +407,7 @@ export function VacantRoomsOperationalMatrix({
                     <Badge
                       className={`text-xs h-5 px-2 font-bold ${
                         b.vacantBeds > 0
-                          ? "bg-emerald-600 text-white hover:bg-emerald-700"
+                          ? "bg-status-approved-text text-background hover:bg-status-approved-text/90"
                           : "bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
                       }`}
                     >
@@ -441,10 +441,10 @@ export function VacantRoomsOperationalMatrix({
                     <div
                       className={`h-full rounded-full transition-all ${
                         b.occRate >= 95
-                          ? "bg-red-500"
+                          ? "bg-status-rejected-text"
                           : b.occRate >= 80
-                            ? "bg-amber-500"
-                            : "bg-emerald-500"
+                            ? "bg-status-low-text"
+                            : "bg-status-approved-text"
                       }`}
                       style={{ width: `${Math.min(100, b.occRate)}%` }}
                     />

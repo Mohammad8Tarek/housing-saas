@@ -155,7 +155,7 @@ export function NewTicketDialog({
             <div className="space-y-1.5">
               <Label className="text-xs font-semibold">
                 {ar ? "الـ Resident" : "Resident"}{" "}
-                <span className="text-red-500">*</span>
+                <span className="text-status-rejected-text">*</span>
               </Label>
               <Select
                 value={formPropertyId}
@@ -184,7 +184,7 @@ export function NewTicketDialog({
           <div className="space-y-1.5">
             <Label className="text-xs font-semibold">
               {ar ? "نوع الطلب والقسم المختص" : "Ticket Category & Department"}{" "}
-              <span className="text-red-500">*</span>
+              <span className="text-status-rejected-text">*</span>
             </Label>
             {allowedCreateCategories.length > 1 ? (
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -199,11 +199,11 @@ export function NewTicketDialog({
                   }
                   className={`flex items-center justify-center gap-2 p-2.5 rounded-xl border text-xs font-semibold transition-all ${
                     form.category === "maintenance"
-                      ? "bg-amber-500/15 border-amber-500 text-amber-800 dark:text-amber-300 shadow-xs ring-1 ring-amber-500"
+                      ? "bg-status-low-text/15 border-status-low-text text-status-low-text shadow-xs ring-1 ring-status-low-text"
                       : "bg-background hover:bg-muted/50 text-muted-foreground"
                   }`}
                 >
-                  <Wrench className="w-4 h-4 text-amber-600" />
+                  <Wrench className="w-4 h-4 text-status-low-text" />
                   <span>{ar ? "صيانة فنية" : "Maintenance"}</span>
                 </button>
                 <button
@@ -254,7 +254,7 @@ export function NewTicketDialog({
                   </>
                 ) : (
                   <>
-                    <Wrench className="w-4 h-4 text-amber-600" />
+                    <Wrench className="w-4 h-4 text-status-low-text" />
                     <span>
                       {ar ? "بلاغ صيانة وعطل فني" : "Maintenance Work Order"}
                     </span>
@@ -278,7 +278,7 @@ export function NewTicketDialog({
                   : ar
                     ? "التصنيف"
                     : "Classification"}{" "}
-              <span className="text-red-500">*</span>
+              <span className="text-status-rejected-text">*</span>
             </Label>
             <Select
               value={form.problemType}
@@ -306,7 +306,8 @@ export function NewTicketDialog({
           {/* Room Selector */}
           <div className="space-y-1.5">
             <Label className="text-xs font-semibold">
-              {ar ? "الغرفة" : "Room"} <span className="text-red-500">*</span>
+              {ar ? "الغرفة" : "Room"}{" "}
+              <span className="text-status-rejected-text">*</span>
             </Label>
             <Select
               value={form.roomId}
@@ -368,7 +369,7 @@ export function NewTicketDialog({
                       <span
                         className={`w-2 h-2 rounded-full ${
                           p === "URGENT"
-                            ? "bg-red-500"
+                            ? "bg-status-rejected-text"
                             : p === "HIGH"
                               ? "bg-orange-500"
                               : p === "MEDIUM"
@@ -448,7 +449,7 @@ export function NewTicketDialog({
           <div className="space-y-1.5">
             <Label className="text-xs font-semibold">
               {ar ? "تفاصيل الطلب / المشكلة" : "Description & Details"}{" "}
-              <span className="text-red-500">*</span>
+              <span className="text-status-rejected-text">*</span>
             </Label>
             <Textarea
               placeholder={

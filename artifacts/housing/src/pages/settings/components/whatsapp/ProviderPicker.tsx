@@ -63,7 +63,7 @@ export function renderProviderPicker(s: WhatsAppSettingsSectionState) {
         }}
         className={`p-3.5 rounded-2xl border-2 text-start transition-all relative overflow-hidden flex flex-col justify-between gap-3 ${
           provider === "meta_cloud"
-            ? "border-emerald-500 bg-status-approved-text/5 shadow-md ring-2 ring-emerald-500/20"
+            ? "border-status-approved-text bg-status-approved-text/5 shadow-md ring-2 ring-status-approved-text/20"
             : "border-border/70 hover:border-status-approved-text/40 bg-card hover:bg-muted/30"
         }`}
       >

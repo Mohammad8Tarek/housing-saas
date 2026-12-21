@@ -509,10 +509,10 @@ export function DashboardLiveAllProperty({
                           <span
                             className={`font-mono font-bold text-xs px-2 py-0.5 rounded-full ${
                               bedRate >= 85
-                                ? "bg-rose-500/10 text-status-rejected-text dark:text-rose-400"
+                                ? "bg-status-rejected-text/10 text-status-rejected-text"
                                 : bedRate >= 65
-                                  ? "bg-amber-500/10 text-status-low-text dark:text-amber-400"
-                                  : "bg-emerald-500/10 text-status-approved-text dark:text-emerald-400"
+                                  ? "bg-status-low-text/10 text-status-low-text"
+                                  : "bg-status-approved-text/10 text-status-approved-text"
                             }`}
                           >
                             {bedRate}%

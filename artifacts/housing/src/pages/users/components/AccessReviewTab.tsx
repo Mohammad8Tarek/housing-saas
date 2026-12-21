@@ -465,7 +465,7 @@ export function AccessReviewTab({ ar }: { ar: boolean }) {
                       </div>
                       <div className="h-1.5 rounded-full bg-muted mt-1.5 overflow-hidden">
                         <div
-                          className={`h-full rounded-full ${pct >= 75 ? "bg-rose-500" : pct >= 40 ? "bg-amber-500" : "bg-emerald-500"}`}
+                          className={`h-full rounded-full ${pct >= 75 ? "bg-status-rejected-text" : pct >= 40 ? "bg-status-low-text" : "bg-status-approved-text"}`}
                           style={{ width: `${pct}%` }}
                         />
                       </div>
@@ -476,7 +476,7 @@ export function AccessReviewTab({ ar }: { ar: boolean }) {
                           <Badge
                             key={x.m}
                             variant="outline"
-                            className={`text-xs font-normal ${x.n === x.of ? "border-emerald-500/40 text-status-approved-text dark:text-emerald-400" : "border-amber-500/40 text-status-low-text dark:text-amber-400"}`}
+                            className={`text-xs font-normal ${x.n === x.of ? "border-status-approved-text/40 text-status-approved-text" : "border-status-low-text/40 text-status-low-text"}`}
                           >
                             {label.module(x.m)} {x.n}/{x.of}
                           </Badge>
@@ -520,7 +520,7 @@ export function AccessReviewTab({ ar }: { ar: boolean }) {
                                   {perms.map((p) => (
                                     <span
                                       key={p}
-                                      className={`text-xs rounded px-1.5 py-0.5 ${held.has(p) ? "bg-emerald-500/10 text-status-approved-text dark:text-emerald-400" : "bg-muted text-muted-foreground line-through"} ${p === permission ? "ring-1 ring-amber-500" : ""}`}
+                                      className={`text-xs rounded px-1.5 py-0.5 ${held.has(p) ? "bg-status-approved-text/10 text-status-approved-text" : "bg-muted text-muted-foreground line-through"} ${p === permission ? "ring-1 ring-status-low-text" : ""}`}
                                     >
                                       {label.action(actionOf(p))}
                                     </span>

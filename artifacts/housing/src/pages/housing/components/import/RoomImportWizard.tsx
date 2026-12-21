@@ -535,7 +535,7 @@ export function RoomImportWizard({
                 <div className="space-y-2">
                   <Label className="text-xs font-bold">
                     {ar ? "اختر الفندق / السكن" : "Select Property"}{" "}
-                    <span className="text-red-500">*</span>
+                    <span className="text-status-rejected-text">*</span>
                   </Label>
                   <Select
                     value={selectedPropertyId}
@@ -675,8 +675,8 @@ export function RoomImportWizard({
                   </p>
                 </div>
                 {file && (
-                  <div className="mt-2 px-3 py-1.5 rounded-lg bg-emerald-100 text-emerald-900 border border-emerald-300 font-bold text-xs flex items-center gap-2">
-                    <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
+                  <div className="mt-2 px-3 py-1.5 rounded-lg bg-status-approved-bg text-emerald-900 border border-status-approved-text/40 font-bold text-xs flex items-center gap-2">
+                    <FileSpreadsheet className="w-4 h-4 text-status-approved-text" />
                     <span>{file.name}</span>
                     <span className="opacity-70">
                       ({(file.size / 1024).toFixed(1)} KB)
@@ -712,9 +712,9 @@ export function RoomImportWizard({
               )}
 
               {rawRows.length > 0 && (
-                <div className="p-4 rounded-xl border bg-emerald-50/50 dark:bg-emerald-950/20 border-emerald-500/20 flex items-center justify-between text-xs font-semibold">
-                  <div className="flex items-center gap-2 text-emerald-800 dark:text-emerald-300">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                <div className="p-4 rounded-xl border bg-emerald-50/50 border-status-approved-text/20 flex items-center justify-between text-xs font-semibold">
+                  <div className="flex items-center gap-2 text-status-approved-text">
+                    <CheckCircle2 className="w-4 h-4 text-status-approved-text" />
                     <span>
                       {ar
                         ? `تم التعرف على ${rawRows.length} صف و ${rawHeaders.length} عمود بنجاح`
@@ -1009,7 +1009,7 @@ export function RoomImportWizard({
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-black text-sm text-foreground flex items-center gap-1.5">
-                      <AlertTriangle className="w-4 h-4 text-amber-500" />
+                      <AlertTriangle className="w-4 h-4 text-status-low-text" />
                       {ar ? "مزامنة كاملة واستبدال" : "Replace Configuration"}
                     </span>
                     {importMode === "replace" && (
@@ -1039,19 +1039,19 @@ export function RoomImportWizard({
                     {validationResult.totalRows}
                   </p>
                 </div>
-                <div className="p-3 rounded-xl border bg-emerald-500/10 border-emerald-500/20 text-center">
-                  <span className="text-xs text-emerald-800 dark:text-emerald-300 font-bold">
+                <div className="p-3 rounded-xl border bg-status-approved-text/10 border-status-approved-text/20 text-center">
+                  <span className="text-xs text-status-approved-text font-bold">
                     {ar ? "صفوف سليمة" : "Valid"}
                   </span>
-                  <p className="text-xl font-black text-emerald-600 dark:text-emerald-400">
+                  <p className="text-xl font-black text-status-approved-text">
                     {validationResult.validRows}
                   </p>
                 </div>
-                <div className="p-3 rounded-xl border bg-red-500/10 border-red-500/20 text-center">
-                  <span className="text-xs text-red-800 dark:text-red-300 font-bold">
+                <div className="p-3 rounded-xl border bg-status-rejected-text/10 border-status-rejected-text/20 text-center">
+                  <span className="text-xs text-status-rejected-text font-bold">
                     {ar ? "بها أخطاء" : "Invalid"}
                   </span>
-                  <p className="text-xl font-black text-red-600 dark:text-red-400">
+                  <p className="text-xl font-black text-status-rejected-text">
                     {validationResult.invalidRows}
                   </p>
                 </div>
@@ -1063,11 +1063,11 @@ export function RoomImportWizard({
                     {validationResult.newRoomsCount}
                   </p>
                 </div>
-                <div className="p-3 rounded-xl border bg-amber-500/10 border-amber-500/20 text-center col-span-2 sm:col-span-1">
-                  <span className="text-xs text-amber-800 dark:text-amber-300 font-bold">
+                <div className="p-3 rounded-xl border bg-status-low-text/10 border-status-low-text/20 text-center col-span-2 sm:col-span-1">
+                  <span className="text-xs text-status-low-text font-bold">
                     {ar ? "مسجلة مسبقاً" : "Existing"}
                   </span>
-                  <p className="text-xl font-black text-amber-600 dark:text-amber-400">
+                  <p className="text-xl font-black text-status-low-text">
                     {validationResult.existingRoomsCount}
                   </p>
                 </div>
@@ -1184,9 +1184,9 @@ export function RoomImportWizard({
                             key={row.rowNumber}
                             className={`transition-colors ${
                               !row.isValid
-                                ? "bg-red-500/10 hover:bg-red-500/15"
+                                ? "bg-status-rejected-text/10 hover:bg-status-rejected-text/15"
                                 : row.isExisting
-                                  ? "bg-amber-500/5 hover:bg-amber-500/10"
+                                  ? "bg-status-low-text/5 hover:bg-status-low-text/10"
                                   : "hover:bg-muted/20"
                             }`}
                           >
@@ -1219,20 +1219,20 @@ export function RoomImportWizard({
                                   {row.errors.map((e, idx) => (
                                     <span
                                       key={idx}
-                                      className="inline-block px-2 py-0.5 rounded text-xs font-bold bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300"
+                                      className="inline-block px-2 py-0.5 rounded text-xs font-bold bg-status-rejected-bg text-status-rejected-text"
                                     >
                                       {ar ? e.errorAr : e.errorEn}
                                     </span>
                                   ))}
                                 </div>
                               ) : row.isExisting ? (
-                                <span className="px-2 py-0.5 rounded text-xs font-bold bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200">
+                                <span className="px-2 py-0.5 rounded text-xs font-bold bg-status-low-bg text-amber-900">
                                   {ar
                                     ? "موجودة (سيتم التحديث)"
                                     : "Existing (Update)"}
                                 </span>
                               ) : (
-                                <span className="px-2 py-0.5 rounded text-xs font-bold bg-emerald-100 text-emerald-900 dark:bg-emerald-950 dark:text-emerald-200">
+                                <span className="px-2 py-0.5 rounded text-xs font-bold bg-status-approved-bg text-emerald-900">
                                   {ar ? "جاهزة للإنشاء" : "Ready"}
                                 </span>
                               )}
@@ -1275,7 +1275,7 @@ export function RoomImportWizard({
           {/* STEP 7: RESULTS */}
           {step === "result" && importResult && (
             <div className="py-8 space-y-6 text-center animate-in fade-in">
-              <div className="w-16 h-16 mx-auto rounded-full bg-emerald-100 text-emerald-600 dark:bg-emerald-950 dark:text-emerald-300 flex items-center justify-center shadow-lg">
+              <div className="w-16 h-16 mx-auto rounded-full bg-status-approved-bg text-status-approved-text flex items-center justify-center shadow-lg">
                 <CheckCircle2 className="w-8 h-8" />
               </div>
 
@@ -1293,7 +1293,7 @@ export function RoomImportWizard({
               </div>
 
               <div className="grid grid-cols-3 gap-3 max-w-md mx-auto">
-                <div className="p-3.5 rounded-xl border bg-emerald-500/10 text-emerald-800 dark:text-emerald-300">
+                <div className="p-3.5 rounded-xl border bg-status-approved-text/10 text-status-approved-text">
                   <span className="text-xs font-bold">
                     {ar ? "غرف جديدة" : "Created"}
                   </span>
@@ -1435,7 +1435,7 @@ export function RoomImportWizard({
                 size="sm"
                 disabled={!validationResult || validationResult.validRows === 0}
                 onClick={handleExecuteImport}
-                className="gap-1.5 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-md"
+                className="gap-1.5 text-xs font-bold bg-status-approved-text hover:bg-status-approved-text/90 text-background shadow-md"
               >
                 <CheckCircle2 className="w-4 h-4" />
                 {ar

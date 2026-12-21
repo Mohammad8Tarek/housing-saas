@@ -358,9 +358,7 @@ export default function PurchaseOrderDetailPage() {
                     <td className="px-4 py-2 text-end tabular-nums">{got}</td>
                     <td
                       className={`px-4 py-2 text-end tabular-nums ${
-                        remaining > 0
-                          ? "text-amber-600 dark:text-amber-400"
-                          : ""
+                        remaining > 0 ? "text-status-low-text" : ""
                       }`}
                     >
                       {remaining}

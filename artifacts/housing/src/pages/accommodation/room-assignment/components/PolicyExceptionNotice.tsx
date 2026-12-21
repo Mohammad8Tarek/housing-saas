@@ -22,8 +22,8 @@ export function PolicyExceptionNotice({
     <div
       className={`p-4 rounded-xl border-2 space-y-3 transition-all ${
         policyOverride
-          ? "bg-emerald-500/10 border-status-approved-text/30 text-emerald-950 dark:text-emerald-100"
-          : "bg-amber-500/10 border-status-low-text/30 text-amber-950 dark:text-amber-100"
+          ? "bg-status-approved-text/10 border-status-approved-text/30 text-emerald-950"
+          : "bg-status-low-text/10 border-status-low-text/30 text-amber-950"
       }`}
     >
       <div className="flex items-start justify-between gap-3 flex-wrap sm:flex-nowrap">
@@ -71,8 +71,8 @@ export function PolicyExceptionNotice({
           onClick={onOpenExceptionModal}
           className={`text-xs shrink-0 ${
             policyOverride
-              ? "border-emerald-500/40 text-status-approved-text  hover:bg-emerald-50"
-              : "bg-amber-600 hover:bg-amber-700 text-white"
+              ? "border-status-approved-text/40 text-status-approved-text hover:bg-status-approved-bg"
+              : "bg-status-low-text hover:bg-status-low-text/90 text-background"
           }`}
         >
           <ShieldAlert className="w-3.5 h-3.5 mr-1 rtl:ml-1 rtl:mr-0" />

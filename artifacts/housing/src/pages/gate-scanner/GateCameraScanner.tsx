@@ -376,7 +376,7 @@ export function GateCameraScanner({
             onClick={toggleCameraActive}
             className={`h-8 px-3 rounded-xl text-xs font-bold gap-1.5 transition-all ${
               isCameraActive
-                ? "bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs"
+                ? "bg-status-approved-text hover:bg-status-approved-text/90 text-background shadow-xs"
                 : "border-border text-muted-foreground"
             }`}
           >
@@ -420,7 +420,7 @@ export function GateCameraScanner({
               onClick={() => onDirectionChange("IN")}
               className={`px-3 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
                 direction === "IN"
-                  ? "bg-emerald-600 text-white shadow-xs scale-[1.02]"
+                  ? "bg-status-approved-text text-background shadow-xs scale-[1.02]"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -470,7 +470,9 @@ export function GateCameraScanner({
               onClick={toggleTorch}
               title={isAr ? "فلاش الكاميرا" : "Flashlight"}
               className={`h-8 w-8 p-0 rounded-xl ${
-                isTorchOn ? "bg-amber-500 hover:bg-amber-600 text-white" : ""
+                isTorchOn
+                  ? "bg-status-low-text hover:bg-status-low-text text-background"
+                  : ""
               }`}
             >
               {isTorchOn ? (
@@ -528,7 +530,7 @@ export function GateCameraScanner({
                 }
                 className={`font-mono text-xs px-3.5 py-1 font-bold rounded-full shadow-lg transition-all flex items-center gap-1.5 border cursor-pointer ${
                   direction === "IN"
-                    ? "bg-emerald-600/90 hover:bg-emerald-600 text-white border-emerald-400/60"
+                    ? "bg-status-approved-text/90 hover:bg-status-approved-text text-background border-status-approved-text/60"
                     : "bg-blue-600/90 hover:bg-blue-600 text-white border-blue-400/60"
                 }`}
                 title={
@@ -558,10 +560,10 @@ export function GateCameraScanner({
             {/* Viewfinder Target Box */}
             <div className="relative w-[85%] h-[85%] border-2 border-primary/60 rounded-3xl overflow-hidden shadow-[0_0_0_9999px_rgba(0,0,0,0.45)]">
               {/* Corner Accents */}
-              <div className="absolute top-0 start-0 w-6 h-6 border-t-4 border-s-4 border-emerald-400 rounded-ss-xl" />
-              <div className="absolute top-0 end-0 w-6 h-6 border-t-4 border-e-4 border-emerald-400 rounded-se-xl" />
-              <div className="absolute bottom-0 start-0 w-6 h-6 border-b-4 border-s-4 border-emerald-400 rounded-es-xl" />
-              <div className="absolute bottom-0 end-0 w-6 h-6 border-b-4 border-e-4 border-emerald-400 rounded-ee-xl" />
+              <div className="absolute top-0 start-0 w-6 h-6 border-t-4 border-s-4 border-status-approved-text rounded-ss-xl" />
+              <div className="absolute top-0 end-0 w-6 h-6 border-t-4 border-e-4 border-status-approved-text rounded-se-xl" />
+              <div className="absolute bottom-0 start-0 w-6 h-6 border-b-4 border-s-4 border-status-approved-text rounded-es-xl" />
+              <div className="absolute bottom-0 end-0 w-6 h-6 border-b-4 border-e-4 border-status-approved-text rounded-ee-xl" />
 
               {/* Animated Laser Scan Bar */}
               <div className="w-full h-0.5 bg-gradient-to-r from-transparent via-emerald-400 to-transparent shadow-[0_0_12px_#34d399] animate-[bounce_2s_infinite]" />
@@ -573,7 +575,7 @@ export function GateCameraScanner({
                 variant="secondary"
                 className="bg-black/70 backdrop-blur-md text-white border-white/20 text-xs px-3 py-1 font-mono flex items-center gap-1.5 shadow-lg"
               >
-                <ScanLine className="w-3.5 h-3.5 text-emerald-400 animate-pulse" />
+                <ScanLine className="w-3.5 h-3.5 text-status-approved-text animate-pulse" />
                 <span>
                   {cooldownRemaining > 0
                     ? isAr
@@ -628,8 +630,8 @@ export function GateCameraScanner({
 
         {/* Error State */}
         {cameraError && (
-          <div className="flex flex-col items-center justify-center p-6 text-center text-rose-300 space-y-3 bg-rose-950/40 m-4 rounded-2xl border border-rose-500/30">
-            <AlertCircle className="w-8 h-8 text-rose-400" />
+          <div className="flex flex-col items-center justify-center p-6 text-center text-status-rejected-text space-y-3 bg-rose-950/40 m-4 rounded-2xl border border-status-rejected-text/30">
+            <AlertCircle className="w-8 h-8 text-status-rejected-text" />
             <p className="text-xs font-medium leading-relaxed max-w-[280px]">
               {cameraError}
             </p>
@@ -639,7 +641,7 @@ export function GateCameraScanner({
                 variant="outline"
                 size="sm"
                 onClick={() => startCamera(selectedCameraId)}
-                className="h-8 px-3 text-xs bg-rose-500/20 hover:bg-rose-500/30 border-rose-500/40 text-rose-200"
+                className="h-8 px-3 text-xs bg-status-rejected-text/20 hover:bg-status-rejected-text/30 border-status-rejected-text/40 text-rose-200"
               >
                 <RefreshCw className="w-3.5 h-3.5 me-1" />
                 {isAr ? "إعادة المحاولة" : "Retry"}
@@ -651,7 +653,7 @@ export function GateCameraScanner({
         {/* Cooldown / Verified Flash Indicator */}
         {cooldownRemaining > 0 && (
           <div className="absolute top-3 end-3 z-20 animate-in fade-in">
-            <Badge className="bg-emerald-500 text-white font-bold text-xs px-2.5 py-1 gap-1 shadow-lg">
+            <Badge className="bg-status-approved-text text-background font-bold text-xs px-2.5 py-1 gap-1 shadow-lg">
               <CheckCircle2 className="w-3.5 h-3.5" />
               <span>{isAr ? "تم التقاط الكود" : "Code Captured"}</span>
             </Badge>

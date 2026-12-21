@@ -435,17 +435,17 @@ export default function GateScannerPage() {
       {/* ── 2. TOP METRICS CARDS ── */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {/* Today Entries */}
-        <Card className="rounded-2xl border bg-card/60 backdrop-blur-md shadow-2xs hover:border-emerald-500/40 transition-all">
+        <Card className="rounded-2xl border bg-card/60 backdrop-blur-md shadow-2xs hover:border-status-approved-text/40 transition-all">
           <CardContent className="p-4 flex items-center justify-between">
             <div>
               <p className="text-xs font-semibold text-muted-foreground">
                 {isAr ? "دخول السكن اليوم" : "Today's Entries"}
               </p>
-              <h3 className="text-2xl font-black font-mono text-emerald-600 dark:text-emerald-400 mt-1">
+              <h3 className="text-2xl font-black font-mono text-status-approved-text mt-1">
                 {stats.todayEntries}
               </h3>
             </div>
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-status-approved-text/10 text-status-approved-text flex items-center justify-center">
               <LogIn className="w-5 h-5" />
             </div>
           </CardContent>
@@ -486,17 +486,17 @@ export default function GateScannerPage() {
         </Card>
 
         {/* Denied Attempts */}
-        <Card className="rounded-2xl border bg-card/60 backdrop-blur-md shadow-2xs hover:border-rose-500/40 transition-all">
+        <Card className="rounded-2xl border bg-card/60 backdrop-blur-md shadow-2xs hover:border-status-rejected-text/40 transition-all">
           <CardContent className="p-4 flex items-center justify-between">
             <div>
               <p className="text-xs font-semibold text-muted-foreground">
                 {isAr ? "محاولات مرفوضة" : "Denied Scans"}
               </p>
-              <h3 className="text-2xl font-black font-mono text-rose-600 dark:text-rose-400 mt-1">
+              <h3 className="text-2xl font-black font-mono text-status-rejected-text mt-1">
                 {stats.todayDenied}
               </h3>
             </div>
-            <div className="w-10 h-10 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-status-rejected-text/10 text-status-rejected-text flex items-center justify-center">
               <XCircle className="w-5 h-5" />
             </div>
           </CardContent>
@@ -604,14 +604,14 @@ export default function GateScannerPage() {
                     onClick={() => handleSetDirection("IN")}
                     className={`flex items-center justify-center gap-3 p-4 rounded-2xl font-bold transition-all border-2 text-sm sm:text-base cursor-pointer ${
                       direction === "IN"
-                        ? "bg-emerald-500/15 border-emerald-500 text-emerald-700 dark:text-emerald-300 shadow-md scale-[1.01]"
-                        : "bg-card border-border/70 text-muted-foreground hover:border-emerald-500/40"
+                        ? "bg-status-approved-text/15 border-status-approved-text text-status-approved-text shadow-md scale-[1.01]"
+                        : "bg-card border-border/70 text-muted-foreground hover:border-status-approved-text/40"
                     }`}
                   >
                     <div
                       className={`w-9 h-9 rounded-xl flex items-center justify-center ${
                         direction === "IN"
-                          ? "bg-emerald-500 text-white"
+                          ? "bg-status-approved-text text-background"
                           : "bg-muted text-muted-foreground"
                       }`}
                     >
@@ -764,7 +764,7 @@ export default function GateScannerPage() {
                     <button
                       type="button"
                       onClick={() => handleVerify("99999", "MANUAL")}
-                      className="px-2.5 py-1 rounded-lg bg-muted hover:bg-red-500/15 hover:text-red-500 transition-colors font-mono font-bold cursor-pointer"
+                      className="px-2.5 py-1 rounded-lg bg-muted hover:bg-status-rejected-text/15 hover:text-status-rejected-text transition-colors font-mono font-bold cursor-pointer"
                     >
                       EMP #99999 (Invalid)
                     </button>
@@ -781,25 +781,25 @@ export default function GateScannerPage() {
             <div
               className={`rounded-3xl border-2 p-5 sm:p-6 shadow-xl transition-all duration-300 animate-in fade-in zoom-in-95 ${
                 lastVerification.verdict === "GRANTED"
-                  ? "bg-emerald-500/10 border-emerald-500/60 shadow-emerald-500/10"
+                  ? "bg-status-approved-text/10 border-status-approved-text/60 shadow-emerald-500/10"
                   : lastVerification.verdict === "WARNING"
-                    ? "bg-amber-500/10 border-amber-500/60 shadow-amber-500/10"
-                    : "bg-rose-500/10 border-rose-500/60 shadow-rose-500/10"
+                    ? "bg-status-low-text/10 border-status-low-text/60 shadow-amber-500/10"
+                    : "bg-status-rejected-text/10 border-status-rejected-text/60 shadow-rose-500/10"
               }`}
             >
               {/* Verdict Header Badge */}
               <div className="flex items-center justify-between gap-2 pb-4 border-b border-border/60">
                 <div className="flex items-center gap-2.5">
                   {lastVerification.verdict === "GRANTED" ? (
-                    <div className="w-10 h-10 rounded-2xl bg-emerald-500 text-white flex items-center justify-center shadow-md">
+                    <div className="w-10 h-10 rounded-2xl bg-status-approved-text text-background flex items-center justify-center shadow-md">
                       <CheckCircle2 className="w-6 h-6" />
                     </div>
                   ) : lastVerification.verdict === "WARNING" ? (
-                    <div className="w-10 h-10 rounded-2xl bg-amber-500 text-white flex items-center justify-center shadow-md">
+                    <div className="w-10 h-10 rounded-2xl bg-status-low-text text-background flex items-center justify-center shadow-md">
                       <AlertTriangle className="w-6 h-6" />
                     </div>
                   ) : (
-                    <div className="w-10 h-10 rounded-2xl bg-rose-500 text-white flex items-center justify-center shadow-md">
+                    <div className="w-10 h-10 rounded-2xl bg-status-rejected-text text-background flex items-center justify-center shadow-md">
                       <XCircle className="w-6 h-6" />
                     </div>
                   )}
@@ -808,10 +808,10 @@ export default function GateScannerPage() {
                     <h3
                       className={`text-lg font-black ${
                         lastVerification.verdict === "GRANTED"
-                          ? "text-emerald-600 dark:text-emerald-400"
+                          ? "text-status-approved-text"
                           : lastVerification.verdict === "WARNING"
-                            ? "text-amber-600 dark:text-amber-400"
-                            : "text-rose-600 dark:text-rose-400"
+                            ? "text-status-low-text"
+                            : "text-status-rejected-text"
                       }`}
                     >
                       {lastVerification.verdict === "GRANTED"
@@ -835,7 +835,7 @@ export default function GateScannerPage() {
                 <Badge
                   className={`font-mono text-xs px-3 py-1 uppercase rounded-full ${
                     direction === "IN"
-                      ? "bg-emerald-500 text-white"
+                      ? "bg-status-approved-text text-background"
                       : "bg-blue-500 text-white"
                   }`}
                 >
@@ -898,7 +898,7 @@ export default function GateScannerPage() {
                       <span className="text-xs text-primary font-bold uppercase">
                         {isAr ? "رقم الغرفة" : "Room Number"}
                       </span>
-                      <p className="text-xl font-black font-mono text-emerald-600 dark:text-emerald-400">
+                      <p className="text-xl font-black font-mono text-status-approved-text">
                         {lastVerification.resident.roomNumber || "—"}
                       </p>
                     </div>
@@ -1101,7 +1101,7 @@ export default function GateScannerPage() {
                           <Badge
                             className={`font-mono text-xs font-bold px-2.5 py-0.5 rounded-md ${
                               log.direction === "IN"
-                                ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30"
+                                ? "bg-status-approved-text/15 text-status-approved-text border border-status-approved-text/30"
                                 : "bg-blue-500/15 text-blue-700 dark:text-blue-300 border border-blue-500/30"
                             }`}
                           >
@@ -1127,7 +1127,7 @@ export default function GateScannerPage() {
                           >
                             {log.scanMethod === "CAMERA_SCAN" ? (
                               <>
-                                <Camera className="w-3 h-3 text-emerald-500" />
+                                <Camera className="w-3 h-3 text-status-approved-text" />
                                 <span>{isAr ? "كاميرا" : "Camera"}</span>
                               </>
                             ) : log.scanMethod === "QR_SCAN" ? (
@@ -1159,7 +1159,7 @@ export default function GateScannerPage() {
                         <TableCell>
                           {log.roomNumber ? (
                             <div className="text-xs">
-                              <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                              <span className="font-mono font-bold text-status-approved-text">
                                 {isAr ? "غرفة " : "Room "}
                                 {log.roomNumber}
                               </span>
@@ -1186,7 +1186,7 @@ export default function GateScannerPage() {
                             }
                             className={`text-xs font-bold uppercase rounded-full ${
                               log.status === "GRANTED"
-                                ? "bg-emerald-600 hover:bg-emerald-600"
+                                ? "bg-status-approved-text hover:bg-status-approved-text"
                                 : ""
                             }`}
                           >
@@ -1239,7 +1239,7 @@ export default function GateScannerPage() {
                   onClick={() => handleSetDirection("IN")}
                   className={`px-3 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
                     direction === "IN"
-                      ? "bg-emerald-600 text-white shadow-xs"
+                      ? "bg-status-approved-text text-background shadow-xs"
                       : "text-muted-foreground hover:text-foreground"
                   }`}
                 >

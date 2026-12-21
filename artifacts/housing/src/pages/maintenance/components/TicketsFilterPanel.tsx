@@ -228,7 +228,7 @@ export function TicketsFilterPanel({
                       <span
                         className={`w-1.5 h-1.5 rounded-full ${
                           p === "URGENT"
-                            ? "bg-red-500"
+                            ? "bg-status-rejected-text"
                             : p === "HIGH"
                               ? "bg-orange-500"
                               : p === "MEDIUM"

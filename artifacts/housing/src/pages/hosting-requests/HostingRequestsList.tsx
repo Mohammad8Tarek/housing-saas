@@ -25,8 +25,8 @@ const statusLabels: Record<string, Record<string, string>> = {
 const statusColors: Record<string, string> = {
   all: "",
   in_signing: "bg-muted-foreground",
-  approved: "bg-green-500",
-  rejected: "bg-red-500",
+  approved: "bg-status-approved-text",
+  rejected: "bg-status-rejected-text",
 };
 
 const statusBadgeVariant: Record<

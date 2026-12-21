@@ -197,7 +197,7 @@ export function renderMatrixHeader(
                                     className={`text-xs px-1 py-0.5 rounded-full font-bold ${
                                       isSelected
                                         ? "bg-emerald-300 text-slate-950"
-                                        : "bg-emerald-100 text-status-approved-text  dark:text-emerald-300"
+                                        : "bg-status-approved-bg text-status-approved-text"
                                     }`}
                                   >
                                     +C

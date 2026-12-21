@@ -280,7 +280,7 @@ export function WorkerDialog({
             <div className="space-y-1.5">
               <Label className="text-xs font-semibold">
                 {ar ? "اسم الفني / العامل" : "Worker Name"}{" "}
-                <span className="text-red-500">*</span>
+                <span className="text-status-rejected-text">*</span>
               </Label>
               <Input
                 required
@@ -315,7 +315,7 @@ export function WorkerDialog({
             <div className="space-y-1.5">
               <Label className="text-xs font-semibold">
                 {ar ? "التخصص المهني" : "Trade / Specialty"}{" "}
-                <span className="text-red-500">*</span>
+                <span className="text-status-rejected-text">*</span>
               </Label>
               <Select
                 value={formData.specialty}

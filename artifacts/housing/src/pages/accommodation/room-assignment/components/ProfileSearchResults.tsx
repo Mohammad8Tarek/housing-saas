@@ -92,7 +92,7 @@ export function ProfileSearchResults({
                 onClick={() => selectProfile(emp)}
                 className={`p-3.5 rounded-xl border-2 transition-all cursor-pointer group shadow-2xs hover:shadow-md flex flex-col justify-between gap-3 ${
                   isOtherBranch
-                    ? "border-amber-500/30 bg-amber-500/[0.02] hover:border-status-low-text hover:bg-amber-500/[0.06]"
+                    ? "border-status-low-text/30 bg-amber-500/[0.02] hover:border-status-low-text hover:bg-amber-500/[0.06]"
                     : "border-border/80 bg-card hover:border-primary hover:bg-muted/30"
                 }`}
               >
@@ -133,7 +133,7 @@ export function ProfileSearchResults({
                         variant="secondary"
                         className={`text-xs py-0 px-1.5 h-4.5 font-semibold flex items-center gap-1 ${
                           isOtherBranch
-                            ? "bg-amber-500/15 text-status-low-text  border-amber-500/30"
+                            ? "bg-status-low-text/15 text-status-low-text border-status-low-text/30"
                             : "bg-primary/10 text-primary border-primary/25"
                         }`}
                       >

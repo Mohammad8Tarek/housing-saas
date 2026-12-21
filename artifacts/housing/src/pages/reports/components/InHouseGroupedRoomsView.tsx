@@ -213,7 +213,7 @@ export function InHouseGroupedRoomsView({
                   className={`text-xs px-2.5 py-1 font-bold ${
                     isFull
                       ? "bg-slate-700 text-white dark:bg-slate-800"
-                      : "bg-emerald-600 text-white"
+                      : "bg-status-approved-text text-background"
                   }`}
                 >
                   {isFull

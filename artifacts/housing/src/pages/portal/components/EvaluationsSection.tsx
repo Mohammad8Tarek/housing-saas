@@ -260,7 +260,7 @@ export function EvaluationsSection({
             value="pulse"
             className="flex items-center gap-2 text-xs font-semibold"
           >
-            <HeartHandshake className="w-4 h-4 text-emerald-600" />
+            <HeartHandshake className="w-4 h-4 text-status-approved-text" />
             <span>
               {ar ? "استطلاع نبض السكن الأسبوعي" : "Housing Satisfaction Pulse"}
             </span>
@@ -269,7 +269,7 @@ export function EvaluationsSection({
             value="templates"
             className="flex items-center gap-2 text-xs font-semibold"
           >
-            <Star className="w-4 h-4 text-amber-500" />
+            <Star className="w-4 h-4 text-status-low-text" />
             <span>
               {ar ? "نماذج الاستبيانات المخصصة" : "Custom Survey Templates"}
             </span>
@@ -312,7 +312,7 @@ export function EvaluationsSection({
             </Card>
             <Card>
               <CardContent className="pt-4 text-center">
-                <div className="text-2xl font-bold text-green-500">
+                <div className="text-2xl font-bold text-status-approved-text">
                   {responded}
                 </div>
                 <div className="text-xs text-muted-foreground">
@@ -322,8 +322,8 @@ export function EvaluationsSection({
             </Card>
             <Card>
               <CardContent className="pt-4 text-center">
-                <div className="text-2xl font-bold text-amber-500 flex items-center justify-center gap-1">
-                  <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
+                <div className="text-2xl font-bold text-status-low-text flex items-center justify-center gap-1">
+                  <Star className="w-4 h-4 fill-status-low-text text-status-low-text" />
                   {avgRating}
                 </div>
                 <div className="text-xs text-muted-foreground">

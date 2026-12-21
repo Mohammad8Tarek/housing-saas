@@ -45,7 +45,7 @@ export function KeysTab({
 
       <div className="space-y-1.5">
         <label className="text-sm font-medium flex items-center gap-2">
-          <Key className="w-4 h-4 text-amber-600" />
+          <Key className="w-4 h-4 text-status-low-text" />
           {ar ? "اختر الغرفة لإدارة مفاتيحها" : "Select Room to Manage Keys"}
         </label>
         <Select value={selectedKeyRoomId} onValueChange={setSelectedKeyRoomId}>
@@ -105,7 +105,7 @@ export function KeysTab({
           return (
             <div className="max-w-lg space-y-2">
               {activeAssignment && assignedProfile && (
-                <div className="flex items-center gap-2 rounded-lg border bg-amber-50 px-3 py-2 text-xs text-amber-800">
+                <div className="flex items-center gap-2 rounded-lg border bg-status-low-bg px-3 py-2 text-xs text-status-low-text">
                   <span className="font-semibold">المقيم الحالي:</span>
                   <span>
                     {assignedProfile.firstName} {assignedProfile.lastName}

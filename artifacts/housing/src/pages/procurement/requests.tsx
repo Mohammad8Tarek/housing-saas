@@ -891,7 +891,7 @@ export default function PurchaseRequestsPage() {
               </tbody>
             </table>
             {detail.data?.data?.rejectionReason ? (
-              <p className="text-sm text-rose-600">
+              <p className="text-sm text-status-rejected-text">
                 {ar ? "سبب الرفض" : "Rejection"}:{" "}
                 {detail.data.data.rejectionReason}
               </p>

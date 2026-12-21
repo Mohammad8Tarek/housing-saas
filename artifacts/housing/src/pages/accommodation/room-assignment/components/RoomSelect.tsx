@@ -125,9 +125,9 @@ export function RoomSelect({
                         isEntireReserved
                           ? "bg-purple-700 text-white border-purple-800"
                           : isBlockedBySingleOcc
-                            ? "bg-amber-500/10 text-status-low-text  border-amber-500/30"
+                            ? "bg-status-low-text/10 text-status-low-text border-status-low-text/30"
                             : isSingleOccRoom
-                              ? "bg-amber-100 text-status-low-text   border-amber-300"
+                              ? "bg-status-low-bg text-status-low-text border-status-low-text/40"
                               : ""
                       }`}
                     >
@@ -153,7 +153,7 @@ export function RoomSelect({
                       <span
                         className={`text-xs px-1.5 py-0.2 rounded font-semibold border ${
                           r.classification.toLowerCase().includes("deluxe")
-                            ? "bg-amber-50 text-status-low-text border-status-low-text/40   dark:border-amber-800"
+                            ? "bg-status-low-bg text-status-low-text border-status-low-text/40"
                             : r.classification
                                   .toLowerCase()
                                   .includes("superior")
@@ -169,7 +169,7 @@ export function RoomSelect({
                       </span>
                     )}
                     <span
-                      className={`text-xs font-medium ${isFull ? "text-red-500" : isBlockedBySingleOcc ? "text-amber-600 font-bold" : "text-muted-foreground"}`}
+                      className={`text-xs font-medium ${isFull ? "text-status-rejected-text" : isBlockedBySingleOcc ? "text-status-low-text font-bold" : "text-muted-foreground"}`}
                     >
                       {r.currentOccupancy}/{r.capacity}
                     </span>

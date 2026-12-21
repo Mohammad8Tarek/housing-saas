@@ -72,7 +72,7 @@ export function RoomLogDialog({ room, onClose, assignments, profiles }: Props) {
                 const checkOut =
                   a.checkOutDate || (a as any).actualCheckOutDate;
                 const statusColors: Record<string, string> = {
-                  ACTIVE: "bg-green-100 text-green-700",
+                  ACTIVE: "bg-status-approved-bg text-status-approved-text",
                   ENDED: "bg-gray-100 text-gray-600",
                   TRANSFERRED: "bg-blue-100 text-blue-700",
                 };
