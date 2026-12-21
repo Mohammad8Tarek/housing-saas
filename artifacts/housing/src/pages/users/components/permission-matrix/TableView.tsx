@@ -128,7 +128,7 @@ export function renderTableView(
                               type="button"
                               variant="ghost"
                               size="sm"
-                              className="h-6 text-xs font-bold text-emerald-600 hover:text-emerald-700"
+                              className="h-6 text-xs font-bold text-status-approved-text hover:text-status-approved-text"
                               onClick={() =>
                                 toggleCategoryGroup(group.id, true)
                               }
@@ -139,7 +139,7 @@ export function renderTableView(
                               type="button"
                               variant="ghost"
                               size="sm"
-                              className="h-6 text-xs font-bold text-rose-600 hover:text-rose-700"
+                              className="h-6 text-xs font-bold text-status-rejected-text hover:text-status-rejected-text"
                               onClick={() =>
                                 toggleCategoryGroup(group.id, false)
                               }
@@ -235,7 +235,7 @@ export function renderTableView(
 
                             if (!canGrant) {
                               badgeIcon = (
-                                <Lock className="w-2 h-2 text-amber-600" />
+                                <Lock className="w-2 h-2 text-status-low-text" />
                               );
                               tooltipDesc = ar
                                 ? "غير متاحة لك لمنحها"
@@ -249,14 +249,14 @@ export function renderTableView(
                                 : "Role Default";
                             } else if (isChecked && !isRoleDefault) {
                               badgeIcon = (
-                                <Sparkles className="w-2 h-2 text-emerald-500" />
+                                <Sparkles className="w-2 h-2 text-status-approved-text" />
                               );
                               tooltipDesc = ar
                                 ? "+ منح مخصص"
                                 : "+ Custom Grant";
                             } else if (!isChecked && isRoleDefault) {
                               badgeIcon = (
-                                <MinusCircle className="w-2 h-2 text-rose-500" />
+                                <MinusCircle className="w-2 h-2 text-status-rejected-text" />
                               );
                               tooltipDesc = ar
                                 ? "- ملغي من الدور"
@@ -333,10 +333,10 @@ export function renderTableView(
                                       "border-blue-300 dark:border-blue-900 bg-blue-50/70 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300";
                                   } else if (isChecked && !isRoleDefault) {
                                     pillBadge =
-                                      "border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300";
+                                      "border-status-approved-text/40 bg-status-approved-bg text-status-approved-text";
                                   } else if (!isChecked && isRoleDefault) {
                                     pillBadge =
-                                      "border-rose-300 dark:border-rose-900 bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400";
+                                      "border-status-rejected-text/40 bg-status-rejected-bg text-status-rejected-text";
                                   } else {
                                     pillBadge =
                                       "border-border bg-card text-muted-foreground hover:bg-muted";
@@ -367,7 +367,7 @@ export function renderTableView(
                                           {isChecked ? (
                                             <Check className="w-2.5 h-2.5" />
                                           ) : isRoleDefault ? (
-                                            <MinusCircle className="w-2.5 h-2.5 text-rose-500" />
+                                            <MinusCircle className="w-2.5 h-2.5 text-status-rejected-text" />
                                           ) : null}
                                         </button>
                                       </TooltipTrigger>

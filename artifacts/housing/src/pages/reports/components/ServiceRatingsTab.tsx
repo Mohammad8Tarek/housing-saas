@@ -323,8 +323,8 @@ export function ServiceRatingsTab({
       {/* Header & Actions Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-card p-4 rounded-xl border shadow-xs">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
-            <Star className="w-6 h-6 fill-amber-500" />
+          <div className="p-2.5 rounded-xl bg-status-low-text/10 text-status-low-text border border-status-low-text/20">
+            <Star className="w-6 h-6 fill-status-low-text" />
           </div>
           <div>
             <h2 className="text-lg font-bold text-foreground">
@@ -422,8 +422,8 @@ export function ServiceRatingsTab({
             <span className="text-xs font-semibold text-muted-foreground">
               {ar ? "متوسط التقييم العام" : "Average Rating"}
             </span>
-            <div className="p-1.5 rounded-lg bg-amber-500/10 text-amber-500">
-              <Star className="w-4 h-4 fill-amber-500" />
+            <div className="p-1.5 rounded-lg bg-status-low-text/10 text-status-low-text">
+              <Star className="w-4 h-4 fill-status-low-text" />
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
@@ -446,12 +446,12 @@ export function ServiceRatingsTab({
             <span className="text-xs font-semibold text-muted-foreground">
               {ar ? "نسبة الرضا والإيجابية" : "Satisfaction Rate"}
             </span>
-            <div className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-500">
+            <div className="p-1.5 rounded-lg bg-status-approved-text/10 text-status-approved-text">
               <ThumbsUp className="w-4 h-4" />
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-3xl font-extrabold text-emerald-600 dark:text-emerald-400">
+            <span className="text-3xl font-extrabold text-status-approved-text">
               {summary.satisfactionRate}%
             </span>
           </div>
@@ -510,12 +510,12 @@ export function ServiceRatingsTab({
             <span className="text-xs font-semibold text-muted-foreground">
               {ar ? "بانتظار التقييم" : "Pending Rating"}
             </span>
-            <div className="p-1.5 rounded-lg bg-amber-500/10 text-amber-500">
+            <div className="p-1.5 rounded-lg bg-status-low-text/10 text-status-low-text">
               <Clock className="w-4 h-4" />
             </div>
           </div>
           <div className="mt-3 flex items-baseline gap-2">
-            <span className="text-3xl font-extrabold text-amber-600 dark:text-amber-400">
+            <span className="text-3xl font-extrabold text-status-low-text">
               {summary.unratedCount}
             </span>
           </div>
@@ -553,7 +553,7 @@ export function ServiceRatingsTab({
                   <div className="flex items-center justify-between text-xs">
                     <div className="flex items-center gap-1.5 font-semibold">
                       <span className="w-3 text-center">{stars}</span>
-                      <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                      <Star className="w-3.5 h-3.5 fill-status-low-text text-status-low-text" />
                     </div>
                     <div className="flex items-center gap-2 text-muted-foreground font-mono">
                       <span>{count}</span>
@@ -582,7 +582,7 @@ export function ServiceRatingsTab({
         <div className="bg-card p-5 rounded-xl border shadow-xs space-y-4 lg:col-span-2">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <div className="p-1.5 rounded-lg bg-amber-500/10 text-amber-600">
+              <div className="p-1.5 rounded-lg bg-status-low-text/10 text-status-low-text">
                 <Award className="w-4 h-4" />
               </div>
               <h3 className="font-bold text-sm text-foreground">
@@ -649,12 +649,12 @@ export function ServiceRatingsTab({
                         {w.totalRated}
                       </TableCell>
                       <TableCell className="text-center">
-                        <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-xs font-bold font-mono">
-                          <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
+                        <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-status-low-bg text-status-low-text border border-status-low-text/40 text-xs font-bold font-mono">
+                          <Star className="w-3 h-3 fill-status-low-text text-status-low-text" />
                           <span>{w.averageRating}</span>
                         </div>
                       </TableCell>
-                      <TableCell className="text-end font-mono text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                      <TableCell className="text-end font-mono text-xs font-bold text-status-approved-text">
                         {w.satisfactionRate}%
                       </TableCell>
                     </TableRow>
@@ -789,8 +789,8 @@ export function ServiceRatingsTab({
                       {t.workerName || (ar ? "غير محدد" : "Unassigned")}
                     </TableCell>
                     <TableCell>
-                      <div className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-xs font-bold w-fit">
-                        <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                      <div className="flex items-center gap-1 px-2 py-0.5 rounded-full bg-status-low-bg text-status-low-text border border-status-low-text/40 text-xs font-bold w-fit">
+                        <Star className="w-3.5 h-3.5 fill-status-low-text text-status-low-text" />
                         <span>{t.rating} / 5</span>
                       </div>
                     </TableCell>

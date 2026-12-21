@@ -43,7 +43,7 @@ export function PolicyExceptionDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-amber-600">
+          <DialogTitle className="flex items-center gap-2 text-status-low-text">
             <ShieldAlert className="w-5 h-5" />
             {ar
               ? "اعتماد استثناء إداري لسياسة التسكين"
@@ -58,9 +58,9 @@ export function PolicyExceptionDialog({
 
         <div className="space-y-4 py-2">
           {/* List of violations */}
-          <div className="bg-amber-500/10 border border-amber-500/20 p-3 rounded-lg space-y-1.5 text-xs text-amber-950 dark:text-amber-100">
+          <div className="bg-status-low-text/10 border border-status-low-text/20 p-3 rounded-lg space-y-1.5 text-xs text-amber-950">
             <span className="font-bold block flex items-center gap-1.5">
-              <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
+              <AlertTriangle className="w-3.5 h-3.5 text-status-low-text" />
               {ar ? "المخالفات المرصودة آلياً:" : "Detected Policy Violations:"}
             </span>
             <ul className="list-disc list-inside space-y-1">
@@ -142,7 +142,7 @@ export function PolicyExceptionDialog({
           </Button>
           <Button
             type="button"
-            className="bg-amber-600 hover:bg-amber-700 text-white font-bold"
+            className="bg-status-low-text hover:bg-status-low-text/90 text-background font-bold"
             onClick={onApprove}
             disabled={
               !canApprove ||

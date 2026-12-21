@@ -364,17 +364,13 @@ export function CreateUserDialog({ properties }: CreateUserDialogProps) {
           <Crown className="w-4 h-4 text-purple-600 dark:text-purple-400" />
         );
       case "admin":
-        return (
-          <ShieldAlert className="w-4 h-4 text-red-600 dark:text-red-400" />
-        );
+        return <ShieldAlert className="w-4 h-4 text-status-rejected-text" />;
       case "manager":
         return (
           <Building2 className="w-4 h-4 text-blue-600 dark:text-blue-400" />
         );
       case "receptionist":
-        return (
-          <Headphones className="w-4 h-4 text-green-600 dark:text-green-400" />
-        );
+        return <Headphones className="w-4 h-4 text-status-approved-text" />;
       case "maintenance_staff":
         return (
           <Wrench className="w-4 h-4 text-orange-600 dark:text-orange-400" />
@@ -568,11 +564,11 @@ export function CreateUserDialog({ properties }: CreateUserDialogProps) {
           <div className="bg-slate-50/60 dark:bg-slate-900/40 border border-border/70 rounded-xl p-4.5 space-y-4">
             <div className="flex items-center justify-between pb-2 border-b border-border/50">
               <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center font-bold text-xs">
+                <div className="w-7 h-7 rounded-lg bg-status-low-text/10 text-status-low-text flex items-center justify-center font-bold text-xs">
                   2
                 </div>
                 <h3 className="text-sm font-semibold text-foreground flex items-center gap-1.5">
-                  <Lock className="w-4 h-4 text-amber-500" />
+                  <Lock className="w-4 h-4 text-status-low-text" />
                   {ar ? "الأمان وكلمة المرور" : "Security & Password"}
                 </h3>
               </div>
@@ -809,11 +805,11 @@ export function CreateUserDialog({ properties }: CreateUserDialogProps) {
           <div className="bg-slate-50/60 dark:bg-slate-900/40 border border-border/70 rounded-xl p-4.5 space-y-4">
             <div className="flex items-center justify-between pb-2 border-b border-border/50">
               <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center font-bold text-xs">
+                <div className="w-7 h-7 rounded-lg bg-status-approved-text/10 text-status-approved-text flex items-center justify-center font-bold text-xs">
                   4
                 </div>
                 <h3 className="text-sm font-semibold text-foreground flex items-center gap-1.5">
-                  <Building className="w-4 h-4 text-emerald-500" />
+                  <Building className="w-4 h-4 text-status-approved-text" />
                   {ar
                     ? "تعيين الفروع الفندقية والمجمعات"
                     : "Property Assignment"}
@@ -925,14 +921,14 @@ export function CreateUserDialog({ properties }: CreateUserDialogProps) {
                             className={cn(
                               "p-1.5 rounded-lg transition-colors ml-1 rtl:ml-0 rtl:mr-1 shrink-0",
                               isPrimary
-                                ? "text-amber-500 bg-amber-500/10"
-                                : "text-muted-foreground/40 hover:text-amber-500 hover:bg-amber-500/10",
+                                ? "text-status-low-text bg-status-low-text/10"
+                                : "text-muted-foreground/40 hover:text-status-low-text hover:bg-status-low-text/10",
                             )}
                           >
                             <Star
                               className={cn(
                                 "w-4 h-4",
-                                isPrimary && "fill-amber-500",
+                                isPrimary && "fill-status-low-text",
                               )}
                             />
                           </button>
@@ -974,11 +970,11 @@ export function CreateUserDialog({ properties }: CreateUserDialogProps) {
                 className={cn(
                   "p-3 rounded-xl border flex items-center gap-3 cursor-pointer transition-all select-none",
                   form.status === "ACTIVE"
-                    ? "bg-emerald-500/10 border-emerald-500/40 ring-1 ring-emerald-500/30 text-emerald-950 dark:text-emerald-200"
+                    ? "bg-status-approved-text/10 border-status-approved-text/40 ring-1 ring-status-approved-text/30 text-emerald-950"
                     : "bg-muted/20 border-border/50 hover:bg-muted/40 text-muted-foreground",
                 )}
               >
-                <div className="w-3 h-3 rounded-full bg-emerald-500 shrink-0 shadow-xs" />
+                <div className="w-3 h-3 rounded-full bg-status-approved-text shrink-0 shadow-xs" />
                 <div>
                   <span className="text-xs font-semibold block">
                     {ar ? "حساب نشط (Active)" : "Active Account"}

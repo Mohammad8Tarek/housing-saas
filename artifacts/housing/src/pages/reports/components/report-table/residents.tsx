@@ -137,7 +137,7 @@ export function ProfilesCells(c: ReportRowCtx) {
           {row.contractEndDate !== "—" ? (
             <Badge
               variant="outline"
-              className="bg-amber-50 text-amber-800 border-amber-300 text-xs font-mono"
+              className="bg-status-low-bg text-status-low-text border-status-low-text/40 text-xs font-mono"
             >
               {row.contractEndDate}
             </Badge>
@@ -151,14 +151,14 @@ export function ProfilesCells(c: ReportRowCtx) {
           {row.rawStatus === "VACATION" ? (
             <Badge
               variant="outline"
-              className="bg-amber-50 text-amber-700 border-amber-300 text-xs font-semibold"
+              className="bg-status-low-bg text-status-low-text border-status-low-text/40 text-xs font-semibold"
             >
               {ar ? "في إجازة" : "On Vacation"}
             </Badge>
           ) : row.rawStatus === "ACTIVE" ? (
             <Badge
               variant="outline"
-              className="bg-green-50 text-green-700 border-green-200 text-xs font-semibold"
+              className="bg-status-approved-bg text-status-approved-text border-status-approved-text/40 text-xs font-semibold"
             >
               {ar ? "مقيم بالسكن" : "In-House"}
             </Badge>
@@ -239,7 +239,7 @@ export function ExpiringContractsCells(c: ReportRowCtx) {
       <TableCell>
         <Badge
           variant="outline"
-          className="bg-amber-50 text-amber-900 border-amber-400 font-mono font-bold text-xs"
+          className="bg-status-low-bg text-amber-900 border-status-low-text font-mono font-bold text-xs"
         >
           {row.contractEndDate}
         </Badge>
@@ -306,9 +306,9 @@ export function ReservationsCells(c: ReportRowCtx) {
           variant="outline"
           className={
             row.status === "UPCOMING"
-              ? "bg-amber-50 text-amber-800 border-amber-300"
+              ? "bg-status-low-bg text-status-low-text border-status-low-text/40"
               : row.status === "CHECKED_IN"
-                ? "bg-green-50 text-green-800 border-green-300"
+                ? "bg-status-approved-bg text-status-approved-text border-status-approved-text/40"
                 : "bg-muted text-muted-foreground"
           }
         >
@@ -359,7 +359,7 @@ export function HostingsCells(c: ReportRowCtx) {
       <TableCell className="text-xs">{row.checkInDate}</TableCell>
       <TableCell className="text-xs">{row.checkOutDate}</TableCell>
       <TableCell className="text-xs">{row.dailyRate}</TableCell>
-      <TableCell className="text-xs font-bold text-emerald-600">
+      <TableCell className="text-xs font-bold text-status-approved-text">
         {row.totalAmount}
       </TableCell>
       <TableCell>
@@ -456,7 +456,7 @@ export function VacationsCells(c: ReportRowCtx) {
       {isVis("actualReturnDate") && (
         <TableCell className="text-xs font-mono font-medium">
           {row.actualReturnDate && row.actualReturnDate !== "—" ? (
-            <span className="text-emerald-600 font-semibold">
+            <span className="text-status-approved-text font-semibold">
               {formatDate(row.actualReturnDate)}
             </span>
           ) : (
@@ -475,10 +475,10 @@ export function VacationsCells(c: ReportRowCtx) {
             variant="outline"
             className={
               row.statusKey === "COMPLETED"
-                ? "bg-emerald-50 text-emerald-700 border-emerald-200 text-xs font-semibold dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800"
+                ? "bg-status-approved-bg text-status-approved-text border-status-approved-text/40 text-xs font-semibold"
                 : row.statusKey === "OVERDUE"
-                  ? "bg-rose-50 text-rose-700 border-rose-200 text-xs font-bold animate-pulse dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800"
-                  : "bg-amber-50 text-amber-700 border-amber-200 text-xs font-semibold dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800"
+                  ? "bg-status-rejected-bg text-status-rejected-text border-status-rejected-text/40 text-xs font-bold animate-pulse"
+                  : "bg-status-low-bg text-status-low-text border-status-low-text/40 text-xs font-semibold"
             }
           >
             {row.status}

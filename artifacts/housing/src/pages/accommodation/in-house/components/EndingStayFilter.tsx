@@ -54,9 +54,9 @@ export function EndingStayFilter({
     },
   ];
   const toneClass: Record<string, string> = {
-    rose: "border-rose-500/40 text-rose-700 dark:text-rose-400 bg-rose-500/5",
+    rose: "border-status-rejected-text/40 text-status-rejected-text bg-status-rejected-text/5",
     amber:
-      "border-amber-500/40 text-amber-700 dark:text-amber-400 bg-amber-500/5",
+      "border-status-low-text/40 text-status-low-text bg-status-low-text/5",
     sky: "border-sky-500/40 text-sky-700 dark:text-sky-400 bg-sky-500/5",
     slate: "border-border text-foreground bg-muted/40",
   };

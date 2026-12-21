@@ -102,7 +102,7 @@ export function WhatsAppSafetyCard({
           />
         )}
         <div className="flex items-center gap-2.5">
-          <div className="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center flex-shrink-0">
+          <div className="w-9 h-9 rounded-xl bg-status-approved-text/10 text-status-approved-text flex items-center justify-center flex-shrink-0">
             <ShieldCheck className="w-5 h-5" />
           </div>
           <div className="min-w-0">
@@ -137,7 +137,7 @@ export function WhatsAppSafetyCard({
                 disabled={!propertyId || save.isPending || blocked}
                 className={`h-auto flex-col items-start gap-1 py-2.5 px-3 text-start whitespace-normal ${
                   active
-                    ? "border-emerald-500 bg-emerald-500/10 ring-1 ring-emerald-500/40"
+                    ? "border-emerald-500 bg-status-approved-text/10 ring-1 ring-emerald-500/40"
                     : "border-border/60"
                 }`}
               >

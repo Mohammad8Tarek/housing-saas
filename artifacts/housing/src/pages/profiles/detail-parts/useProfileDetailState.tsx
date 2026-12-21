@@ -876,7 +876,7 @@ export function buildProfileDetailView(
             : null,
     },
     {
-      icon: <Clock className="w-4 h-4 text-amber-500" />,
+      icon: <Clock className="w-4 h-4 text-status-low-text" />,
       label: ar ? "تاريخ انتهاء العقد" : "Contract End Date",
       value:
         emp.employmentType !== "THIRD_PARTY" && emp.contractEndDate

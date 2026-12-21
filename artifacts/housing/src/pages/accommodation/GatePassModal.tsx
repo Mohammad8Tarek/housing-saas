@@ -105,7 +105,7 @@ export function GatePassModal({
               <Skeleton className="h-48 w-full rounded-2xl" />
             </div>
           ) : isError || !gatePass ? (
-            <div className="p-6 text-center space-y-3 bg-red-500/10 border border-red-500/20 rounded-2xl text-destructive">
+            <div className="p-6 text-center space-y-3 bg-status-rejected-text/10 border border-status-rejected-text/20 rounded-2xl text-destructive">
               <AlertCircle className="w-10 h-10 mx-auto" />
               <p className="text-sm font-semibold">
                 {error instanceof Error
@@ -150,8 +150,8 @@ export function GatePassModal({
                     variant="outline"
                     className={`font-mono text-xs uppercase px-2.5 py-0.5 border ${
                       gatePass.housing?.isAssigned
-                        ? "bg-emerald-500/20 text-emerald-300 border-emerald-500/40"
-                        : "bg-amber-500/20 text-amber-300 border-amber-500/40"
+                        ? "bg-emerald-500/20 text-status-approved-text border-emerald-500/40"
+                        : "bg-amber-500/20 text-status-low-text border-amber-500/40"
                     }`}
                   >
                     <span
@@ -224,7 +224,7 @@ export function GatePassModal({
                     <div className="text-xs text-[#E0C070] font-medium">
                       {isAr ? "رقم الغرفة" : "Room No."}
                     </div>
-                    <div className="text-sm font-black font-mono text-emerald-400 mt-0.5">
+                    <div className="text-sm font-black font-mono text-status-approved-text mt-0.5">
                       {gatePass.housing?.roomNumber || "—"}
                     </div>
                   </div>

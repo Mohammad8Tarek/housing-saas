@@ -170,7 +170,7 @@ export function TransferDialog({
           <div className="space-y-1.5">
             <Label>
               {ar ? "الغرفة الجديدة" : "New Room"}{" "}
-              <span className="text-red-500">*</span>
+              <span className="text-status-rejected-text">*</span>
             </Label>
             <div className="relative mb-2">
               <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-muted-foreground" />
@@ -217,13 +217,13 @@ export function TransferDialog({
                             {r.roomType}
                           </span>
                           {rec?.badgeLabelAr && (
-                            <Badge className="bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-300 text-xs px-1.5 py-0 font-medium">
+                            <Badge className="bg-status-approved-bg text-status-approved-text border border-status-approved-text/40 text-xs px-1.5 py-0 font-medium">
                               {ar ? rec.badgeLabelAr : rec.badgeLabelEn}
                             </Badge>
                           )}
                         </div>
                         {isConflict && (
-                          <span className="text-xs text-amber-600 dark:text-amber-400 flex items-center gap-1 font-medium">
+                          <span className="text-xs text-status-low-text flex items-center gap-1 font-medium">
                             <AlertTriangle className="w-3 h-3" />
                             {ar
                               ? "تحذير: مخالفة سياسة التسكين"
@@ -251,7 +251,7 @@ export function TransferDialog({
                 <Label className="text-sm font-medium flex items-center gap-1.5">
                   <BedDouble className="w-4 h-4 text-muted-foreground" />
                   {ar ? "السرير في الغرفة الجديدة" : "Bed in New Room"}{" "}
-                  <span className="text-red-500">*</span>
+                  <span className="text-status-rejected-text">*</span>
                 </Label>
                 <span className="text-xs font-mono text-muted-foreground">
                   {Math.max(0, bedOptions.length - targetOccupiedBeds.size)} /{" "}
@@ -283,7 +283,7 @@ export function TransferDialog({
                       }
                       className={`relative flex flex-col items-center justify-center min-w-[90px] px-3 py-2 rounded-lg border text-sm font-semibold transition-all ${
                         isTaken
-                          ? "bg-muted/40 border-red-200 dark:border-red-900/40 text-muted-foreground cursor-not-allowed opacity-50 pointer-events-none select-none"
+                          ? "bg-muted/40 border-status-rejected-text/40  text-muted-foreground cursor-not-allowed opacity-50 pointer-events-none select-none"
                           : isSelected
                             ? "bg-primary text-primary-foreground border-primary shadow-sm ring-2 ring-primary/20"
                             : "bg-card hover:bg-muted border-border cursor-pointer"
@@ -294,7 +294,7 @@ export function TransferDialog({
                         {isTaken && (
                           <Badge
                             variant="outline"
-                            className="text-xs px-1 py-0 bg-red-100 dark:bg-red-950/60 text-red-700 dark:text-red-400 border-red-300 font-bold"
+                            className="text-xs px-1 py-0 bg-status-rejected-bg text-status-rejected-text border-status-rejected-text/40 font-bold"
                           >
                             {occupantInfo?.isOnVacation
                               ? ar
@@ -312,8 +312,8 @@ export function TransferDialog({
                         </span>
                       )}
                       {isTaken && (
-                        <span className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-red-500 flex items-center justify-center shadow-xs">
-                          <X className="w-2.5 h-2.5 text-white" />
+                        <span className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded-full bg-status-rejected-text flex items-center justify-center shadow-xs">
+                          <X className="w-2.5 h-2.5 text-background" />
                         </span>
                       )}
                     </button>
@@ -322,7 +322,7 @@ export function TransferDialog({
               </div>
               {selectedTransferBed && (
                 <p className="text-xs text-muted-foreground flex items-center gap-1">
-                  <Check className="w-3.5 h-3.5 text-green-600" />
+                  <Check className="w-3.5 h-3.5 text-status-approved-text" />
                   {ar
                     ? `تم اختيار سرير ${selectedTransferBed}`
                     : `Bed ${selectedTransferBed} selected`}
@@ -334,9 +334,9 @@ export function TransferDialog({
           {/* Cross-property transfer profile fate choice */}
           {transferPropertyId &&
             String(transferPropertyId) !== String(activePropertyId) && (
-              <div className="p-3 rounded-xl border-2 border-amber-500/50 bg-amber-50/70 dark:bg-amber-950/30 space-y-2.5">
+              <div className="p-3 rounded-xl border-2 border-status-low-text/50 bg-amber-50/70 space-y-2.5">
                 <div className="flex items-center gap-2 text-amber-900 dark:text-amber-200">
-                  <ArrowRightLeft className="w-4 h-4 text-amber-600 shrink-0" />
+                  <ArrowRightLeft className="w-4 h-4 text-status-low-text shrink-0" />
                   <span className="text-xs font-bold">
                     {ar
                       ? "نقل ساكن إلى فرع/فندق آخر (Cross-Property Transfer)"

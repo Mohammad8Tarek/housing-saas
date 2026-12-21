@@ -277,14 +277,14 @@ export function HousingRatingsTab({
             <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
               {ar ? "نسبة الرضا العامة" : "Satisfaction Rate"}
             </span>
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-status-approved-text/10 text-status-approved-text flex items-center justify-center">
               <HeartHandshake className="w-5 h-5" />
             </div>
           </div>
           <div className="mt-3">
             <div className="text-3xl font-black tracking-tight text-foreground flex items-baseline gap-2">
               <span>{stats.satisfactionRate}%</span>
-              <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400 flex items-center gap-0.5">
+              <span className="text-xs font-medium text-status-approved-text flex items-center gap-0.5">
                 <Smile className="w-3.5 h-3.5" />
                 {stats.satisfiedCount} {ar ? "راضي" : "Satisfied"}
               </span>
@@ -302,8 +302,8 @@ export function HousingRatingsTab({
             <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
               {ar ? "متوسط التقييم العام" : "Average Score"}
             </span>
-            <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center">
-              <Star className="w-5 h-5 fill-amber-400 text-amber-500" />
+            <div className="w-10 h-10 rounded-xl bg-status-low-text/10 text-status-low-text flex items-center justify-center">
+              <Star className="w-5 h-5 fill-status-low-text text-status-low-text" />
             </div>
           </div>
           <div className="mt-3">
@@ -314,7 +314,7 @@ export function HousingRatingsTab({
               </span>
             </div>
             <p className="text-xs text-muted-foreground mt-2 flex items-center gap-1.5">
-              <TrendingUp className="w-3.5 h-3.5 text-amber-500" />
+              <TrendingUp className="w-3.5 h-3.5 text-status-low-text" />
               <span>
                 {ar
                   ? "مقياس جودة السكن الأسبوعي"
@@ -391,29 +391,29 @@ export function HousingRatingsTab({
           {stats.satisfiedPct > 0 && (
             <div
               style={{ width: `${stats.satisfiedPct}%` }}
-              className="bg-emerald-500 transition-all duration-500"
+              className="bg-status-approved-text transition-all duration-500"
               title={`${ar ? "راضي" : "Satisfied"}: ${stats.satisfiedCount} (${stats.satisfiedPct}%)`}
             />
           )}
           {stats.neutralPct > 0 && (
             <div
               style={{ width: `${stats.neutralPct}%` }}
-              className="bg-amber-500 transition-all duration-500"
+              className="bg-status-low-text transition-all duration-500"
               title={`${ar ? "متوسط" : "Neutral"}: ${stats.neutralCount} (${stats.neutralPct}%)`}
             />
           )}
           {stats.dissatisfiedPct > 0 && (
             <div
               style={{ width: `${stats.dissatisfiedPct}%` }}
-              className="bg-rose-500 transition-all duration-500"
+              className="bg-status-rejected-text transition-all duration-500"
               title={`${ar ? "غير راضي" : "Dissatisfied"}: ${stats.dissatisfiedCount} (${stats.dissatisfiedPct}%)`}
             />
           )}
         </div>
 
         <div className="grid grid-cols-3 gap-2 pt-1 text-center text-xs">
-          <div className="p-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20">
-            <div className="font-bold text-emerald-700 dark:text-emerald-300 flex items-center justify-center gap-1">
+          <div className="p-2 rounded-xl bg-status-approved-text/10 border border-status-approved-text/20">
+            <div className="font-bold text-status-approved-text flex items-center justify-center gap-1">
               <Smile className="w-3.5 h-3.5" />
               <span>{ar ? "راضي" : "Satisfied"}</span>
             </div>
@@ -422,8 +422,8 @@ export function HousingRatingsTab({
             </div>
           </div>
 
-          <div className="p-2 rounded-xl bg-amber-500/10 border border-amber-500/20">
-            <div className="font-bold text-amber-700 dark:text-amber-300 flex items-center justify-center gap-1">
+          <div className="p-2 rounded-xl bg-status-low-text/10 border border-status-low-text/20">
+            <div className="font-bold text-status-low-text flex items-center justify-center gap-1">
               <Meh className="w-3.5 h-3.5" />
               <span>{ar ? "متوسط" : "Neutral"}</span>
             </div>
@@ -432,8 +432,8 @@ export function HousingRatingsTab({
             </div>
           </div>
 
-          <div className="p-2 rounded-xl bg-rose-500/10 border border-rose-500/20">
-            <div className="font-bold text-rose-700 dark:text-rose-300 flex items-center justify-center gap-1">
+          <div className="p-2 rounded-xl bg-status-rejected-text/10 border border-status-rejected-text/20">
+            <div className="font-bold text-status-rejected-text flex items-center justify-center gap-1">
               <Frown className="w-3.5 h-3.5" />
               <span>{ar ? "غير راضي" : "Dissatisfied"}</span>
             </div>
@@ -468,13 +468,13 @@ export function HousingRatingsTab({
                   <TableHead className="text-center font-bold">
                     {ar ? "إجمالي التقييمات" : "Total Ratings"}
                   </TableHead>
-                  <TableHead className="text-center font-bold text-emerald-600 dark:text-emerald-400">
+                  <TableHead className="text-center font-bold text-status-approved-text">
                     {ar ? "راضي" : "Satisfied"}
                   </TableHead>
-                  <TableHead className="text-center font-bold text-amber-600 dark:text-amber-400">
+                  <TableHead className="text-center font-bold text-status-low-text">
                     {ar ? "متوسط" : "Neutral"}
                   </TableHead>
-                  <TableHead className="text-center font-bold text-rose-600 dark:text-rose-400">
+                  <TableHead className="text-center font-bold text-status-rejected-text">
                     {ar ? "غير راضي" : "Dissatisfied"}
                   </TableHead>
                   <TableHead className="text-center font-bold">
@@ -495,21 +495,21 @@ export function HousingRatingsTab({
                     <TableCell className="text-center font-mono font-medium">
                       {pb.total}
                     </TableCell>
-                    <TableCell className="text-center font-medium text-emerald-600 dark:text-emerald-400">
+                    <TableCell className="text-center font-medium text-status-approved-text">
                       {pb.satisfied} (
                       {pb.total > 0
                         ? Math.round((pb.satisfied / pb.total) * 100)
                         : 0}
                       %)
                     </TableCell>
-                    <TableCell className="text-center font-medium text-amber-600 dark:text-amber-400">
+                    <TableCell className="text-center font-medium text-status-low-text">
                       {pb.neutral} (
                       {pb.total > 0
                         ? Math.round((pb.neutral / pb.total) * 100)
                         : 0}
                       %)
                     </TableCell>
-                    <TableCell className="text-center font-medium text-rose-600 dark:text-rose-400">
+                    <TableCell className="text-center font-medium text-status-rejected-text">
                       {pb.dissatisfied} (
                       {pb.total > 0
                         ? Math.round((pb.dissatisfied / pb.total) * 100)
@@ -519,7 +519,7 @@ export function HousingRatingsTab({
                     <TableCell className="text-center font-bold">
                       <Badge
                         variant="outline"
-                        className="font-mono bg-amber-500/10 text-amber-600 border-amber-300"
+                        className="font-mono bg-status-low-text/10 text-status-low-text border-status-low-text/40"
                       >
                         {pb.averageScore} / 5
                       </Badge>
@@ -754,17 +754,17 @@ export function HousingRatingsTab({
                       </TableCell>
                       <TableCell className="text-center">
                         {isSatisfied ? (
-                          <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 font-medium text-xs gap-1">
+                          <Badge className="bg-status-approved-text/15 text-status-approved-text border-status-approved-text/30 font-medium text-xs gap-1">
                             <Smile className="w-3 h-3" />
                             <span>{ar ? "راضي" : "Satisfied"}</span>
                           </Badge>
                         ) : isNeutral ? (
-                          <Badge className="bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30 font-medium text-xs gap-1">
+                          <Badge className="bg-status-low-text/15 text-status-low-text border-status-low-text/30 font-medium text-xs gap-1">
                             <Meh className="w-3 h-3" />
                             <span>{ar ? "متوسط" : "Neutral"}</span>
                           </Badge>
                         ) : (
-                          <Badge className="bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30 font-medium text-xs gap-1">
+                          <Badge className="bg-status-rejected-text/15 text-status-rejected-text border-status-rejected-text/30 font-medium text-xs gap-1">
                             <Frown className="w-3 h-3" />
                             <span>{ar ? "غير راضي" : "Dissatisfied"}</span>
                           </Badge>

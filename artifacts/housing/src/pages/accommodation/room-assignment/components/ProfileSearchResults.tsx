@@ -92,7 +92,7 @@ export function ProfileSearchResults({
                 onClick={() => selectProfile(emp)}
                 className={`p-3.5 rounded-xl border-2 transition-all cursor-pointer group shadow-2xs hover:shadow-md flex flex-col justify-between gap-3 ${
                   isOtherBranch
-                    ? "border-amber-500/30 bg-amber-500/[0.02] hover:border-amber-500 hover:bg-amber-500/[0.06]"
+                    ? "border-amber-500/30 bg-amber-500/[0.02] hover:border-status-low-text hover:bg-amber-500/[0.06]"
                     : "border-border/80 bg-card hover:border-primary hover:bg-muted/30"
                 }`}
               >
@@ -133,7 +133,7 @@ export function ProfileSearchResults({
                         variant="secondary"
                         className={`text-xs py-0 px-1.5 h-4.5 font-semibold flex items-center gap-1 ${
                           isOtherBranch
-                            ? "bg-amber-500/15 text-amber-800 dark:text-amber-300 border-amber-500/30"
+                            ? "bg-amber-500/15 text-status-low-text  border-amber-500/30"
                             : "bg-primary/10 text-primary border-primary/25"
                         }`}
                       >
@@ -143,7 +143,7 @@ export function ProfileSearchResults({
                         </span>
                       </Badge>
                       {isOtherBranch && (
-                        <Badge className="text-xs py-0 px-1 h-4 bg-amber-500 text-white">
+                        <Badge className="text-xs py-0 px-1 h-4 bg-status-low-text text-background">
                           {ar ? "تحويل فندق" : "Cross-Hotel"}
                         </Badge>
                       )}
@@ -187,9 +187,9 @@ export function ProfileSearchResults({
                   {emp.accommodationRoom ? (
                     <Badge
                       variant="outline"
-                      className="text-xs py-0.5 px-2 bg-amber-500/10 text-amber-800 dark:text-amber-300 border-amber-500/30 flex items-center gap-1 font-medium"
+                      className="text-xs py-0.5 px-2 bg-status-low-text/10 text-status-low-text border-status-low-text/30 flex items-center gap-1 font-medium"
                     >
-                      <Home className="w-3 h-3 text-amber-600 flex-shrink-0" />
+                      <Home className="w-3 h-3 text-status-low-text flex-shrink-0" />
                       <span className="truncate">
                         {ar
                           ? `مقيم: ${emp.accommodationBuilding ? `${emp.accommodationBuilding} - ` : ""}غ ${emp.accommodationRoom}`
@@ -199,9 +199,9 @@ export function ProfileSearchResults({
                   ) : (
                     <Badge
                       variant="outline"
-                      className="text-xs py-0.5 px-2 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 border-emerald-500/30 flex items-center gap-1 font-medium"
+                      className="text-xs py-0.5 px-2 bg-status-approved-text/10 text-status-approved-text border-status-approved-text/30 flex items-center gap-1 font-medium"
                     >
-                      <CheckCircle2 className="w-3 h-3 text-emerald-600 flex-shrink-0" />
+                      <CheckCircle2 className="w-3 h-3 text-status-approved-text flex-shrink-0" />
                       <span>{ar ? "متاح للتسكين" : "Unassigned / Ready"}</span>
                     </Badge>
                   )}

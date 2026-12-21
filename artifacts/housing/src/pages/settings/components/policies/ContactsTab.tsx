@@ -204,14 +204,14 @@ export function renderContactsTab(s: PoliciesSectionState) {
 
           {/* Housing Managers */}
           <div>
-            <h4 className="text-xs font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1.5 mb-3">
+            <h4 className="text-xs font-bold text-status-low-text flex items-center gap-1.5 mb-3">
               <Building className="w-3.5 h-3.5" />
               {ar ? "إدارة السكن (Housing Management)" : "Housing Management"}
             </h4>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Housing Manager */}
               <div className="p-3.5 border rounded-lg bg-card space-y-3">
-                <span className="text-xs font-bold text-amber-700 dark:text-amber-300 uppercase">
+                <span className="text-xs font-bold text-status-low-text uppercase">
                   {ar ? "مدير السكن" : "Housing Manager"}
                 </span>
                 <FormField
@@ -284,7 +284,7 @@ export function renderContactsTab(s: PoliciesSectionState) {
 
               {/* Assistant Housing Manager */}
               <div className="p-3.5 border rounded-lg bg-card space-y-3">
-                <span className="text-xs font-bold text-amber-700 dark:text-amber-300 uppercase">
+                <span className="text-xs font-bold text-status-low-text uppercase">
                   {ar ? "مساعد مدير السكن" : "Assistant Housing Manager"}
                 </span>
                 <FormField

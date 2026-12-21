@@ -106,17 +106,17 @@ export function AnalyticsTab({
   const occRate = analytics?.occRate ?? 0;
   const occColorClass =
     occRate >= 90
-      ? "text-red-600 dark:text-red-400"
+      ? "text-status-rejected-text"
       : occRate >= 75
-        ? "text-amber-600 dark:text-amber-400"
-        : "text-emerald-600 dark:text-emerald-400";
+        ? "text-status-low-text"
+        : "text-status-approved-text";
 
   const occBgClass =
     occRate >= 90
-      ? "bg-red-500"
+      ? "bg-status-rejected-text"
       : occRate >= 75
-        ? "bg-amber-500"
-        : "bg-emerald-500";
+        ? "bg-status-low-text"
+        : "bg-status-approved-text";
 
   const totalRooms = rooms?.length ?? 0;
   const availRooms = analytics?.availableRooms ?? 0;
@@ -356,7 +356,7 @@ export function AnalyticsTab({
             </span>
             <Badge
               variant="outline"
-              className="text-xs bg-emerald-50 dark:bg-emerald-950/30 text-emerald-600 border-emerald-300 font-bold"
+              className="text-xs bg-status-approved-bg text-status-approved-text border-status-approved-text/40 font-bold"
             >
               {ar ? "جاهزية التسكين:" : "Clean Ready:"}{" "}
               {analytics?.cleanReadyRooms ?? 0}
@@ -366,18 +366,18 @@ export function AnalyticsTab({
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
           <div className="bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-200/60 rounded-lg p-2">
-            <span className="text-xs text-emerald-700 dark:text-emerald-300 block font-medium">
+            <span className="text-xs text-status-approved-text block font-medium">
               {ar ? "شاغرة جاهزة للتسكين" : "Clean & Ready"}
             </span>
-            <strong className="text-base font-extrabold text-emerald-600 tabular-nums">
+            <strong className="text-base font-extrabold text-status-approved-text tabular-nums">
               {analytics?.cleanReadyRooms ?? 0} {ar ? "غرفة" : "rooms"}
             </strong>
           </div>
           <div className="bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200/60 rounded-lg p-2">
-            <span className="text-xs text-amber-700 dark:text-amber-300 block font-medium">
+            <span className="text-xs text-status-low-text block font-medium">
               {ar ? "شاغرة تحتاج تنظيف" : "Dirty Pending"}
             </span>
-            <strong className="text-base font-extrabold text-amber-600 tabular-nums">
+            <strong className="text-base font-extrabold text-status-low-text tabular-nums">
               {analytics?.dirtyRooms ?? 0} {ar ? "غرفة" : "rooms"}
             </strong>
           </div>
@@ -390,10 +390,10 @@ export function AnalyticsTab({
             </strong>
           </div>
           <div className="bg-rose-50/70 dark:bg-rose-950/20 border border-rose-200/60 rounded-lg p-2">
-            <span className="text-xs text-rose-700 dark:text-rose-300 block font-medium">
+            <span className="text-xs text-status-rejected-text block font-medium">
               {ar ? "مشغولة وتحتاج نظافة" : "Occupied Dirty"}
             </span>
-            <strong className="text-base font-extrabold text-rose-600 tabular-nums">
+            <strong className="text-base font-extrabold text-status-rejected-text tabular-nums">
               {analytics?.occupiedDirtyRooms ?? 0} {ar ? "غرفة" : "rooms"}
             </strong>
           </div>
@@ -417,7 +417,7 @@ export function AnalyticsTab({
           <div className="flex items-center gap-2">
             <span className="text-xs text-muted-foreground">
               {ar ? "السعة الشاغرة المتاحة:" : "Available Beds:"}{" "}
-              <strong className="text-emerald-600 font-bold tabular-nums">
+              <strong className="text-status-approved-text font-bold tabular-nums">
                 {availBeds}
               </strong>
             </span>
@@ -596,10 +596,10 @@ export function AnalyticsTab({
                     const bRate = b.rate ?? 0;
                     const color =
                       bRate >= 90
-                        ? "bg-red-500 text-red-600 dark:text-red-400"
+                        ? "bg-status-rejected-text text-status-rejected-text"
                         : bRate >= 75
-                          ? "bg-amber-500 text-amber-600 dark:text-amber-400"
-                          : "bg-emerald-500 text-emerald-600 dark:text-emerald-400";
+                          ? "bg-status-low-text text-status-low-text"
+                          : "bg-status-approved-text text-status-approved-text";
                     return (
                       <div
                         key={b.id}
@@ -645,10 +645,10 @@ export function AnalyticsTab({
                   const fRate = f.rate ?? 0;
                   const color =
                     fRate >= 90
-                      ? "text-red-600 dark:text-red-400"
+                      ? "text-status-rejected-text"
                       : fRate >= 75
-                        ? "text-amber-600 dark:text-amber-400"
-                        : "text-emerald-600 dark:text-emerald-400";
+                        ? "text-status-low-text"
+                        : "text-status-approved-text";
                   return (
                     <div
                       key={f.id}
@@ -822,10 +822,10 @@ export function AnalyticsTab({
                       const rate = t.rate ?? 0;
                       const badgeColor =
                         rate >= 90
-                          ? "bg-red-100 text-red-700 dark:bg-red-950/50 dark:text-red-400"
+                          ? "bg-status-rejected-bg text-status-rejected-text"
                           : rate >= 75
-                            ? "bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:text-amber-400"
-                            : "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400";
+                            ? "bg-status-low-bg text-status-low-text"
+                            : "bg-status-approved-bg text-status-approved-text";
                       return (
                         <TableRow key={t.type} className="hover:bg-muted/30">
                           <TableCell className="font-semibold text-xs py-2">
@@ -980,7 +980,7 @@ export function AnalyticsTab({
                       <TableCell className="text-center py-2 tabular-nums text-xs font-bold text-blue-600 dark:text-blue-400">
                         {d.occupiedBeds ?? 0}
                       </TableCell>
-                      <TableCell className="text-center py-2 tabular-nums text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                      <TableCell className="text-center py-2 tabular-nums text-xs font-bold text-status-approved-text">
                         {d.availableBeds ?? 0}
                       </TableCell>
                       <TableCell className="text-center py-2 tabular-nums text-xs text-muted-foreground">
@@ -1034,7 +1034,7 @@ export function AnalyticsTab({
                   <TableCell className="text-center py-2.5 tabular-nums text-blue-600 dark:text-blue-400 font-bold">
                     {totalDeptOccupiedBeds}
                   </TableCell>
-                  <TableCell className="text-center py-2.5 tabular-nums text-emerald-600 dark:text-emerald-400 font-bold">
+                  <TableCell className="text-center py-2.5 tabular-nums text-status-approved-text font-bold">
                     {totalDeptAvailableBeds}
                   </TableCell>
                   <TableCell className="text-center py-2.5 tabular-nums">
@@ -1080,18 +1080,18 @@ export function AnalyticsTab({
             {/* Open / In Progress */}
             <div className="grid grid-cols-2 gap-2 mb-3">
               <div className="bg-red-50/80 dark:bg-red-950/30 border border-red-200/60 dark:border-red-900/40 rounded-lg p-2 text-center">
-                <p className="text-base font-black text-red-600 dark:text-red-400 tabular-nums">
+                <p className="text-base font-black text-status-rejected-text tabular-nums">
                   {analytics?.openMaint ?? 0}
                 </p>
-                <p className="text-xs text-red-700 dark:text-red-300 font-medium">
+                <p className="text-xs text-status-rejected-text font-medium">
                   {ar ? "بلاغات مفتوحة" : "Open Tickets"}
                 </p>
               </div>
               <div className="bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200/60 dark:border-amber-900/40 rounded-lg p-2 text-center">
-                <p className="text-base font-black text-amber-600 dark:text-amber-400 tabular-nums">
+                <p className="text-base font-black text-status-low-text tabular-nums">
                   {analytics?.inProg ?? 0}
                 </p>
-                <p className="text-xs text-amber-700 dark:text-amber-300 font-medium">
+                <p className="text-xs text-status-low-text font-medium">
                   {ar ? "قيد المعالجة" : "In Progress"}
                 </p>
               </div>
@@ -1100,10 +1100,10 @@ export function AnalyticsTab({
             {/* Maintenance Priorities Matrix */}
             <div className="grid grid-cols-4 gap-1 text-center text-xs mb-2.5">
               <div className="bg-red-100/60 dark:bg-red-950/30 rounded p-1">
-                <span className="text-xs text-red-700 dark:text-red-300 block">
+                <span className="text-xs text-status-rejected-text block">
                   {ar ? "طارئة" : "Emerg"}
                 </span>
-                <strong className="tabular-nums text-red-700 dark:text-red-400">
+                <strong className="tabular-nums text-status-rejected-text">
                   {analytics?.byPriority?.emergency ?? 0}
                 </strong>
               </div>
@@ -1116,10 +1116,10 @@ export function AnalyticsTab({
                 </strong>
               </div>
               <div className="bg-amber-100/60 dark:bg-amber-950/30 rounded p-1">
-                <span className="text-xs text-amber-700 dark:text-amber-300 block">
+                <span className="text-xs text-status-low-text block">
                   {ar ? "متوسطة" : "Med"}
                 </span>
-                <strong className="tabular-nums text-amber-700 dark:text-amber-400">
+                <strong className="tabular-nums text-status-low-text">
                   {analytics?.byPriority?.medium ?? 0}
                 </strong>
               </div>
@@ -1219,15 +1219,15 @@ export function AnalyticsTab({
         <div className="bg-card border border-border/70 rounded-xl p-4 shadow-xs flex flex-col justify-between">
           <div>
             <h3 className="font-bold text-sm mb-3 flex items-center gap-2">
-              <Star className="w-4 h-4 text-amber-500 fill-amber-500" />
+              <Star className="w-4 h-4 text-status-low-text fill-status-low-text" />
               {ar
                 ? "مؤشرات جودة الخدمة ورضا النزلاء"
                 : "Quality & Resident Satisfaction"}
             </h3>
 
             <div className="bg-amber-50/50 dark:bg-amber-950/20 border border-amber-200/50 dark:border-amber-900/30 rounded-xl p-3 text-center mb-3">
-              <div className="text-2xl font-black text-amber-600 dark:text-amber-400 tabular-nums flex items-center justify-center gap-1">
-                <Star className="w-5 h-5 fill-amber-500 text-amber-500" />
+              <div className="text-2xl font-black text-status-low-text tabular-nums flex items-center justify-center gap-1">
+                <Star className="w-5 h-5 fill-status-low-text text-status-low-text" />
                 <span>{evalStats?.average ? evalStats.average : "4.8"}</span>
                 <span className="text-xs text-muted-foreground font-normal">
                   / 5.0
@@ -1242,18 +1242,18 @@ export function AnalyticsTab({
 
             <div className="grid grid-cols-2 gap-2 text-center text-xs">
               <div className="bg-emerald-50/60 dark:bg-emerald-950/20 border border-emerald-200/50 rounded-lg p-2">
-                <p className="text-sm font-bold text-emerald-600 tabular-nums">
+                <p className="text-sm font-bold text-status-approved-text tabular-nums">
                   {evalStats?.positive || 0}
                 </p>
-                <p className="text-xs text-emerald-700 dark:text-emerald-300 font-medium">
+                <p className="text-xs text-status-approved-text font-medium">
                   {ar ? "إيجابي (4-5 نجوم)" : "Positive (4-5)"}
                 </p>
               </div>
               <div className="bg-rose-50/60 dark:bg-rose-950/20 border border-rose-200/50 rounded-lg p-2">
-                <p className="text-sm font-bold text-rose-600 tabular-nums">
+                <p className="text-sm font-bold text-status-rejected-text tabular-nums">
                   {evalStats?.negative || 0}
                 </p>
-                <p className="text-xs text-rose-700 dark:text-rose-300 font-medium">
+                <p className="text-xs text-status-rejected-text font-medium">
                   {ar ? "ملاحظات (نجمتان أو أقل)" : "Critical (≤2)"}
                 </p>
               </div>

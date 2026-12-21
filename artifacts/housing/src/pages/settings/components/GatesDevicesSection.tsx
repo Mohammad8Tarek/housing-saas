@@ -246,9 +246,9 @@ export function GatesDevicesSection({
 
       {/* One-time key reveal */}
       {revealedKey && (
-        <Card className="border-amber-400/60 bg-amber-50/60 dark:bg-amber-950/20">
+        <Card className="border-status-low-text/60 bg-amber-50/60">
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm flex items-center gap-2 text-amber-700 dark:text-amber-400">
+            <CardTitle className="text-sm flex items-center gap-2 text-status-low-text">
               <KeyRound className="w-4 h-4" />
               {ar
                 ? "مفتاح الجهاز — يُعرض مرة واحدة"

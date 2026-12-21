@@ -84,7 +84,7 @@ export default function ReportConfigurationPage() {
       <div className="flex gap-1 bg-muted/40 rounded-lg p-1 flex-wrap">
         <Link href={`/${propertySlug || "all"}/reports`}>
           <button className="flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-all text-muted-foreground hover:text-foreground hover:bg-background/50">
-            <FileBarChart2 className="w-4 h-4 text-amber-500" />
+            <FileBarChart2 className="w-4 h-4 text-status-low-text" />
             {ar ? "مركز التقارير الشاملة" : "All Reports"}
           </button>
         </Link>

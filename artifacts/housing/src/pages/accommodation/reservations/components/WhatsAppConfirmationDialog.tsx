@@ -46,8 +46,8 @@ export function WhatsAppConfirmationDialog({
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base">
-            <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-600 flex items-center justify-center border border-emerald-500/20">
-              <MessageSquare className="w-4 h-4 text-emerald-600" />
+            <div className="w-8 h-8 rounded-lg bg-status-approved-text/10 text-status-approved-text flex items-center justify-center border border-status-approved-text/20">
+              <MessageSquare className="w-4 h-4 text-status-approved-text" />
             </div>
             {ar ? "إرسال تأكيد الحجز (واتساب)" : "Send WhatsApp Confirmation"}
           </DialogTitle>
@@ -94,8 +94,8 @@ export function WhatsAppConfirmationDialog({
             </div>
 
             {!whatsAppPhone.trim() && (
-              <div className="flex items-center gap-2 p-2.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs">
-                <AlertTriangle className="w-4 h-4 shrink-0 text-amber-500" />
+              <div className="flex items-center gap-2 p-2.5 rounded-lg bg-status-low-text/10 border border-status-low-text/30 text-status-low-text text-xs">
+                <AlertTriangle className="w-4 h-4 shrink-0 text-status-low-text" />
                 <span>
                   {ar
                     ? "تنبيه: لا يوجد رقم هاتف مسجل لهذا الحجز. يرجى إدخال الرقم أدناه:"
@@ -140,7 +140,7 @@ export function WhatsAppConfirmationDialog({
               <Button
                 onClick={handleSendWhatsAppConfirmation}
                 disabled={isSendingWhatsApp || !whatsAppPhone.trim()}
-                className="gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold"
+                className="gap-2 bg-status-approved-text hover:bg-status-approved-text/90 text-background font-semibold"
               >
                 {isSendingWhatsApp ? (
                   <>

@@ -312,10 +312,10 @@ export function EmailSettingsSection({
     <div className="space-y-6">
       {notConfigured && (
         <div
-          className="flex items-start gap-2.5 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/30 dark:text-amber-200"
+          className="flex items-start gap-2.5 rounded-lg border border-status-low-text/40 bg-status-low-bg px-4 py-3 text-amber-900"
           dir={ar ? "rtl" : "ltr"}
         >
-          <Info className="w-4 h-4 mt-0.5 shrink-0 text-amber-600" />
+          <Info className="w-4 h-4 mt-0.5 shrink-0 text-status-low-text" />
           <div className="space-y-1">
             <p className="text-xs font-semibold">
               {ar
@@ -370,10 +370,11 @@ export function EmailSettingsSection({
                 type="button"
                 variant="outline"
                 size="sm"
-                className="h-8 text-xs gap-1.5 hover:bg-red-50 hover:text-red-600 hover:border-red-200 dark:hover:bg-red-950/30 transition-colors"
+                className="h-8 text-xs gap-1.5 hover:bg-status-rejected-bg hover:text-status-rejected-text hover:border-status-rejected-text/40 transition-colors"
                 onClick={() => applyPreset("gmail")}
               >
-                <span className="font-bold text-red-500">G</span> Google / Gmail
+                <span className="font-bold text-status-rejected-text">G</span>{" "}
+                Google / Gmail
               </Button>
               <Button
                 type="button"
@@ -501,7 +502,7 @@ export function EmailSettingsSection({
                     : "Password / App Password"}
                 </span>
                 {hasExistingPass && (
-                  <span className="text-xs text-emerald-600 font-normal">
+                  <span className="text-xs text-status-approved-text font-normal">
                     {ar ? "✓ مسجلة سابقاً" : "✓ Saved"}
                   </span>
                 )}
@@ -530,7 +531,7 @@ export function EmailSettingsSection({
                 </button>
               </div>
               <p className="text-xs text-muted-foreground flex items-center gap-1">
-                <Info className="w-3 h-3 text-amber-500 shrink-0" />
+                <Info className="w-3 h-3 text-status-low-text shrink-0" />
                 {ar
                   ? "لحسابات Gmail يلزم استخدام App Password من إعدادات أمان Google"
                   : "For Gmail, use a 16-character App Password generated from Google Account"}
@@ -661,14 +662,14 @@ export function EmailSettingsSection({
             <div
               className={`p-3.5 rounded-lg border text-xs flex items-start gap-2.5 transition-all ${
                 testResult.success
-                  ? "bg-emerald-50 border-emerald-200 text-emerald-800 dark:bg-emerald-950/40 dark:border-emerald-800 dark:text-emerald-200"
-                  : "bg-red-50 border-red-200 text-red-800 dark:bg-red-950/40 dark:border-red-800 dark:text-red-200"
+                  ? "bg-emerald-50 border-status-approved-text/40 text-status-approved-text   dark:text-emerald-200"
+                  : "bg-red-50 border-status-rejected-text/40 text-status-rejected-text   dark:text-red-200"
               }`}
             >
               {testResult.success ? (
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-status-approved-text mt-0.5 shrink-0" />
               ) : (
-                <AlertTriangle className="w-4 h-4 text-red-600 mt-0.5 shrink-0" />
+                <AlertTriangle className="w-4 h-4 text-status-rejected-text mt-0.5 shrink-0" />
               )}
               <div className="space-y-1">
                 <p className="font-semibold">

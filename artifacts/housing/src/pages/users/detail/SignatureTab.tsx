@@ -49,7 +49,7 @@ export function renderSignatureTab(s: UserDetailPageState) {
                   />
                 </div>
                 <div className="flex items-center justify-center gap-3">
-                  <Badge className="bg-emerald-500/15 text-emerald-700 border-emerald-300 dark:border-emerald-800 dark:text-emerald-400 font-semibold">
+                  <Badge className="bg-status-approved-text/15 text-status-approved-text border-status-approved-text/40 font-semibold">
                     <Check className="w-3.5 h-3.5 me-1" />
                     {ar ? "التوقيع مسجل ومعتمد" : "Signature Registered"}
                   </Badge>
@@ -58,7 +58,7 @@ export function renderSignatureTab(s: UserDetailPageState) {
                     size="sm"
                     onClick={handleDeleteSig}
                     disabled={isDeletingSig}
-                    className="text-red-600 hover:bg-red-50 border-red-200 text-xs"
+                    className="text-status-rejected-text hover:bg-status-rejected-bg border-status-rejected-text/40 text-xs"
                   >
                     {isDeletingSig ? (
                       <RefreshCw className="w-3.5 h-3.5 animate-spin me-1" />

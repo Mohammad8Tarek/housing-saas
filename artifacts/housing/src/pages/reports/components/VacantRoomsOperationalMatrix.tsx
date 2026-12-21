@@ -241,7 +241,7 @@ export function VacantRoomsOperationalMatrix({
       {/* Header Banner */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-2 border-b">
         <div className="flex items-center gap-2.5">
-          <div className="p-2 rounded-lg bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">
+          <div className="p-2 rounded-lg bg-status-approved-bg text-status-approved-text">
             <BedDouble className="w-5 h-5" />
           </div>
           <div>
@@ -253,7 +253,7 @@ export function VacantRoomsOperationalMatrix({
               </span>
               <Badge
                 variant="outline"
-                className="bg-emerald-50 text-emerald-700 border-emerald-300 font-bold text-xs"
+                className="bg-status-approved-bg text-status-approved-text border-status-approved-text/40 font-bold text-xs"
               >
                 {totalVacantBedsAll}{" "}
                 {ar ? "سرير شاغر حالياً" : "Vacant Beds Total"}
@@ -268,8 +268,8 @@ export function VacantRoomsOperationalMatrix({
         </div>
 
         <div className="flex items-center gap-2 shrink-0 text-xs">
-          <div className="flex items-center gap-1.5 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 px-3 py-1.5 rounded-md border border-emerald-200 dark:border-emerald-800">
-            <CheckCircle className="w-3.5 h-3.5 text-emerald-600" />
+          <div className="flex items-center gap-1.5 bg-status-approved-bg text-status-approved-text px-3 py-1.5 rounded-md border border-status-approved-text/40">
+            <CheckCircle className="w-3.5 h-3.5 text-status-approved-text" />
             <span>
               {totalFullyVacantRoomsAll}{" "}
               {ar ? "غرفة شاغرة كلياً" : "Fully Vacant Rooms"}
@@ -345,7 +345,7 @@ export function VacantRoomsOperationalMatrix({
                       {tier.totalRooms}
                     </span>
                   </div>
-                  <div className="flex justify-between text-emerald-700 dark:text-emerald-400">
+                  <div className="flex justify-between text-status-approved-text">
                     <span>{ar ? "شاغرة كلياً:" : "Fully Vacant:"}</span>
                     <span className="font-bold">{tier.fullyVacantRooms}</span>
                   </div>
@@ -369,7 +369,7 @@ export function VacantRoomsOperationalMatrix({
         <div className="pt-2">
           <div className="flex items-center justify-between mb-2">
             <span className="text-xs font-bold text-muted-foreground flex items-center gap-1.5">
-              <Building className="w-3.5 h-3.5 text-amber-500" />
+              <Building className="w-3.5 h-3.5 text-status-low-text" />
               {ar
                 ? "الأسرة الشاغرة موزعة حسب المبنى (Vacant Beds per Building):"
                 : "Vacant Beds Breakdown by Building:"}
@@ -421,7 +421,7 @@ export function VacantRoomsOperationalMatrix({
                       <span className="font-semibold text-foreground">
                         {b.totalVacantRooms} {ar ? "غرفة" : "rooms"}
                         {b.fullyVacantRooms > 0 && (
-                          <span className="text-emerald-600 text-xs mr-1 ml-1 font-normal">
+                          <span className="text-status-approved-text text-xs mr-1 ml-1 font-normal">
                             ({b.fullyVacantRooms} {ar ? "شاغرة تماماً" : "full"}
                             )
                           </span>

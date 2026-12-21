@@ -52,13 +52,13 @@ export function renderDeliveryLogsCard(s: WhatsAppSettingsSectionState) {
                 </div>
                 <div className="text-end flex-shrink-0">
                   {log.status === "SENT" ? (
-                    <Badge className="bg-emerald-500/15 text-emerald-600 border-emerald-500/30 text-xs px-1.5 py-0.5">
+                    <Badge className="bg-status-approved-text/15 text-status-approved-text border-status-approved-text/30 text-xs px-1.5 py-0.5">
                       {ar ? "تم الإرسال" : "Sent"}
                     </Badge>
                   ) : log.status === "QUEUED" ? (
                     <Badge
                       variant="outline"
-                      className="bg-amber-500/15 text-amber-600 border-amber-500/30 text-xs px-1.5 py-0.5 gap-1"
+                      className="bg-status-low-text/15 text-status-low-text border-status-low-text/30 text-xs px-1.5 py-0.5 gap-1"
                     >
                       <Clock className="w-2.5 h-2.5 animate-spin" />
                       {ar ? "في الانتظار" : "Queued"}
@@ -66,7 +66,7 @@ export function renderDeliveryLogsCard(s: WhatsAppSettingsSectionState) {
                   ) : log.status === "NOT_REGISTERED" ? (
                     <Badge
                       variant="outline"
-                      className="text-amber-600 border-amber-500/30 text-xs px-1.5 py-0.5"
+                      className="text-status-low-text border-status-low-text/30 text-xs px-1.5 py-0.5"
                     >
                       {ar ? "غير مسجل بواتساب" : "No WhatsApp"}
                     </Badge>

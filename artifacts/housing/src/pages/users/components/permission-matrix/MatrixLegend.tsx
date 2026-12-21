@@ -36,12 +36,12 @@ export function renderMatrixLegend(
                 : `Save Permissions for ${activeUser.username}`}
             </span>
             {diffStats.customGranted > 0 && (
-              <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 text-xs py-0 px-1.5 font-bold">
+              <Badge className="bg-status-approved-text/15 text-status-approved-text border-status-approved-text/30 text-xs py-0 px-1.5 font-bold">
                 +{diffStats.customGranted} {ar ? "مخصص" : "custom"}
               </Badge>
             )}
             {diffStats.revoked > 0 && (
-              <Badge className="bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30 text-xs py-0 px-1.5 font-bold">
+              <Badge className="bg-status-rejected-text/15 text-status-rejected-text border-status-rejected-text/30 text-xs py-0 px-1.5 font-bold">
                 -{diffStats.revoked} {ar ? "ملغي" : "revoked"}
               </Badge>
             )}

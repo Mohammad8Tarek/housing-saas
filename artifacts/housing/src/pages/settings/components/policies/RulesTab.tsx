@@ -27,7 +27,7 @@ export function renderRulesTab(s: PoliciesSectionState) {
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
-            <Clock className="w-4 h-4 text-amber-500" />
+            <Clock className="w-4 h-4 text-status-low-text" />
             {ar
               ? "3. قواعد السكن ومواعيد الإغلاق (Housing Rules & Curfew)"
               : "3. Housing Rules & Curfew"}

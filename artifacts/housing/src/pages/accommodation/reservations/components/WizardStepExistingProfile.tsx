@@ -160,14 +160,14 @@ export function WizardStepExistingProfile({
                     )}
                     {emp.employmentType !== "THIRD_PARTY" &&
                       emp.contractEndDate && (
-                        <span className="text-xs bg-amber-50 text-amber-700 border border-amber-200 px-1.5 py-0.5 rounded-full">
+                        <span className="text-xs bg-status-low-bg text-status-low-text border border-status-low-text/40 px-1.5 py-0.5 rounded-full">
                           {ar ? "انتهاء العقد:" : "Contract End:"}{" "}
                           {emp.contractEndDate}
                         </span>
                       )}
                     {emp.accommodationRoom && (
-                      <span className="text-xs bg-red-50 text-red-700 dark:bg-red-950/40 dark:text-red-400 border border-red-200 dark:border-red-800 px-2 py-0.5 rounded-full font-semibold inline-flex items-center gap-1.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-red-600" />
+                      <span className="text-xs bg-status-rejected-bg text-status-rejected-text border border-status-rejected-text/40 px-2 py-0.5 rounded-full font-semibold inline-flex items-center gap-1.5">
+                        <span className="w-1.5 h-1.5 rounded-full bg-status-rejected-text" />
                         {ar
                           ? `مقيم حالياً: غرفة #${emp.accommodationRoom}`
                           : `In-House: Room #${emp.accommodationRoom}`}
@@ -200,7 +200,7 @@ export function WizardStepExistingProfile({
               </p>
               {selectedProfile.employmentType !== "THIRD_PARTY" &&
                 selectedProfile.contractEndDate && (
-                  <p className="text-xs text-amber-700 dark:text-amber-400 font-medium mt-0.5">
+                  <p className="text-xs text-status-low-text font-medium mt-0.5">
                     {ar ? "تاريخ انتهاء العقد:" : "Contract End Date:"}{" "}
                     {selectedProfile.contractEndDate}
                   </p>
@@ -223,15 +223,15 @@ export function WizardStepExistingProfile({
             )}
           </div>
           {selectedProfile.accommodationRoom && !isCrossProperty && (
-            <div className="mt-3 p-3 rounded-lg border border-red-300 bg-red-50/90 dark:bg-red-950/40 text-red-800 dark:text-red-300 text-xs flex items-start gap-2.5">
-              <X className="w-4 h-4 text-red-600 flex-shrink-0 mt-0.5" />
+            <div className="mt-3 p-3 rounded-lg border border-status-rejected-text/40 bg-red-50/90 text-status-rejected-text text-xs flex items-start gap-2.5">
+              <X className="w-4 h-4 text-status-rejected-text flex-shrink-0 mt-0.5" />
               <div>
                 <p className="font-bold">
                   {ar
                     ? `تنبيه: هذا الساكن مقيم بالفعل بالسكن في غرفة رقم #${selectedProfile.accommodationRoom} ${selectedProfile.accommodationBuilding ? `(${selectedProfile.accommodationBuilding})` : ""}`
                     : `Warning: This resident is already residing in Room #${selectedProfile.accommodationRoom}`}
                 </p>
-                <p className="mt-1 text-red-700 dark:text-red-400">
+                <p className="mt-1 text-status-rejected-text">
                   {ar
                     ? "لا يمكن تسكينه مرتين في نفس الفندق. لنقل الساكن لغرفة أخرى، يرجى استخدام خيار (نقل لغرفة أخرى) من صفحة المقيمين بالسكن."
                     : "Cannot be double-assigned in same hotel. Use 'Room Move' from In-House page instead."}
@@ -242,9 +242,9 @@ export function WizardStepExistingProfile({
 
           {/* ── كارت التسكين العابر للفنادق (Cross-Property Transfer Card) ── */}
           {isCrossProperty && (
-            <div className="mt-3 p-3.5 rounded-xl border-2 border-amber-500/60 bg-amber-50/80 dark:bg-amber-950/40 space-y-3">
+            <div className="mt-3 p-3.5 rounded-xl border-2 border-status-low-text/60 bg-amber-50/80 space-y-3">
               <div className="flex items-start gap-2.5">
-                <div className="p-2 rounded-lg bg-amber-500 text-white shrink-0 shadow-2xs">
+                <div className="p-2 rounded-lg bg-status-low-text text-background shrink-0 shadow-2xs">
                   <ArrowRightLeft className="w-4 h-4" />
                 </div>
                 <div className="flex-1 min-w-0">
@@ -256,7 +256,7 @@ export function WizardStepExistingProfile({
                     </span>
                     <Badge
                       variant="outline"
-                      className="text-xs font-semibold border-amber-500/60 bg-amber-100/60 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200"
+                      className="text-xs font-semibold border-status-low-text/60 bg-amber-100/60 text-status-low-text"
                     >
                       {selectedProfile.propertyName ||
                         (ar ? "فندق خارجي" : "Foreign Hotel")}{" "}
@@ -275,8 +275,8 @@ export function WizardStepExistingProfile({
 
               {/* تنبيه إذا كان مقيماً في الفندق القديم */}
               {selectedProfile.accommodationRoom && (
-                <div className="p-2.5 rounded-lg border border-amber-500/50 bg-amber-100/80 dark:bg-amber-900/50 text-amber-950 dark:text-amber-100 text-xs flex items-start gap-2">
-                  <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                <div className="p-2.5 rounded-lg border border-status-low-text/50 bg-amber-100/80 text-amber-950 text-xs flex items-start gap-2">
+                  <AlertTriangle className="w-4 h-4 text-status-low-text shrink-0 mt-0.5" />
                   <div>
                     <p className="font-bold text-xs">
                       {ar

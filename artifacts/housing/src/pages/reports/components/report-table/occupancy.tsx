@@ -57,7 +57,7 @@ export function OccupancyForecastCells(c: ReportRowCtx) {
       <TableCell className="text-center font-mono">
         <Badge
           variant="secondary"
-          className="bg-emerald-50 text-emerald-700 border-emerald-200 font-bold"
+          className="bg-status-approved-bg text-status-approved-text border-status-approved-text/40 font-bold"
         >
           +{row.dayArrivals}
         </Badge>
@@ -65,7 +65,7 @@ export function OccupancyForecastCells(c: ReportRowCtx) {
       <TableCell className="text-center font-mono">
         <Badge
           variant="secondary"
-          className="bg-rose-50 text-rose-700 border-rose-200 font-bold"
+          className="bg-status-rejected-bg text-status-rejected-text border-status-rejected-text/40 font-bold"
         >
           -{row.dayDepartures}
         </Badge>
@@ -76,7 +76,7 @@ export function OccupancyForecastCells(c: ReportRowCtx) {
       <TableCell className="text-center font-mono font-bold text-sm">
         {row.projectedOccupied}
       </TableCell>
-      <TableCell className="text-center font-mono font-semibold text-emerald-600">
+      <TableCell className="text-center font-mono font-semibold text-status-approved-text">
         {row.projectedVacant}
       </TableCell>
       <TableCell className="text-center font-mono font-bold text-xs">
@@ -253,7 +253,7 @@ export function AssignmentsCells(c: ReportRowCtx) {
           {row.contractEndDate !== "—" ? (
             <Badge
               variant="outline"
-              className="bg-amber-50 text-amber-800 border-amber-300 text-xs font-mono"
+              className="bg-status-low-bg text-status-low-text border-status-low-text/40 text-xs font-mono"
             >
               {row.contractEndDate}
             </Badge>
@@ -279,7 +279,7 @@ export function AssignmentsCells(c: ReportRowCtx) {
             <div className="flex flex-col gap-0.5 items-start">
               <Badge
                 variant="outline"
-                className="bg-amber-50 text-amber-800 border-amber-300 dark:bg-amber-950/40 dark:text-amber-300 text-xs font-semibold"
+                className="bg-status-low-bg text-status-low-text border-status-low-text/40 text-xs font-semibold"
               >
                 {ar ? "في إجازة" : "On Vacation"}
               </Badge>
@@ -309,7 +309,7 @@ export function AssignmentsCells(c: ReportRowCtx) {
             <div className="flex flex-wrap items-center gap-1">
               <Badge
                 variant="outline"
-                className="bg-green-50 text-green-700 border-green-200 text-xs font-semibold"
+                className="bg-status-approved-bg text-status-approved-text border-status-approved-text/40 text-xs font-semibold"
               >
                 {ar ? "مقيم بالسكن" : "In-House"}
               </Badge>
@@ -368,12 +368,12 @@ export function VacantRoomsCells(c: ReportRowCtx) {
         {row.currentOccupancy}
       </TableCell>
       <TableCell className="text-center">
-        <Badge className="bg-emerald-600 text-white font-bold text-xs">
+        <Badge className="bg-status-approved-text text-background font-bold text-xs">
           {row.vacantBedsCount} {ar ? "سرير شاغر" : "beds free"}
         </Badge>
       </TableCell>
       <TableCell>
-        <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded">
+        <span className="text-xs font-semibold text-status-approved-text bg-status-approved-bg px-2 py-0.5 rounded">
           {row.availableBedsText}
         </span>
       </TableCell>
@@ -436,7 +436,7 @@ export function DepartmentOccupancyCells(c: ReportRowCtx) {
       <TableCell className="text-center">
         <Badge
           variant="outline"
-          className="bg-emerald-50 text-emerald-700 border-emerald-200 font-bold"
+          className="bg-status-approved-bg text-status-approved-text border-status-approved-text/40 font-bold"
         >
           {row.shareOfHousing}
         </Badge>

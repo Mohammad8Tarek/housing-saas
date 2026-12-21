@@ -66,7 +66,7 @@ export function UserTwoFactorCard({
         ) : data.enabled ? (
           <>
             <div className="text-sm flex items-center gap-2">
-              <Badge className="bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-500/30 hover:bg-emerald-500/10">
+              <Badge className="bg-status-approved-text/10 text-status-approved-text border-status-approved-text/30 hover:bg-status-approved-text/10">
                 {ar ? "مفعّل" : "On"}
               </Badge>
               {data.enabledAt && (

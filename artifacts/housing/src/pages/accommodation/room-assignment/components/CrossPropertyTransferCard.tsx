@@ -20,9 +20,9 @@ export function CrossPropertyTransferCard({
   setTransferType: (v: "PERMANENT" | "TASK_FORCE") => void;
 }) {
   return (
-    <div className="mt-4 p-4 rounded-xl border-2 border-amber-500/50 bg-amber-50/70 dark:bg-amber-950/30 space-y-3.5 animate-in fade-in shadow-xs">
+    <div className="mt-4 p-4 rounded-xl border-2 border-status-low-text/50 bg-amber-50/70 space-y-3.5 animate-in fade-in shadow-xs">
       <div className="flex items-start gap-3">
-        <div className="p-2.5 rounded-xl bg-amber-500 text-white flex-shrink-0 shadow-xs">
+        <div className="p-2.5 rounded-xl bg-status-low-text text-background flex-shrink-0 shadow-xs">
           <ArrowRightLeft className="w-5 h-5" />
         </div>
         <div className="flex-1 min-w-0">
@@ -34,7 +34,7 @@ export function CrossPropertyTransferCard({
             </span>
             <Badge
               variant="outline"
-              className="text-xs font-semibold border-amber-500/60 bg-amber-100/60 dark:bg-amber-900/40 text-amber-800 dark:text-amber-200"
+              className="text-xs font-semibold border-status-low-text/60 bg-amber-100/60 text-status-low-text"
             >
               {selectedProfile.propertyName ||
                 (ar ? "فندق خارجي" : "Foreign Hotel")}{" "}
@@ -51,8 +51,8 @@ export function CrossPropertyTransferCard({
 
       {/* تنبيه الإقامة الحالية في الفندق القديم */}
       {(selectedProfile as any).accommodationRoom && (
-        <div className="p-3 rounded-lg border-2 border-amber-500/60 bg-amber-100/90 dark:bg-amber-900/60 text-amber-950 dark:text-amber-100 flex items-start gap-2.5 shadow-2xs">
-          <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+        <div className="p-3 rounded-lg border-2 border-status-low-text/60 bg-amber-100/90 text-amber-950 flex items-start gap-2.5 shadow-2xs">
+          <AlertTriangle className="w-4 h-4 text-status-low-text flex-shrink-0 mt-0.5" />
           <div className="text-xs space-y-0.5">
             <p className="font-bold">
               {ar

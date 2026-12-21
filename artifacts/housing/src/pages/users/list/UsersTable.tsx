@@ -288,8 +288,8 @@ export function renderUsersTable(s: UsersPageState) {
                   {isUVisible("workflowRole") && (
                     <TableCell>
                       {u.jobTitle ? (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-300 dark:bg-amber-900/30 dark:text-amber-300 dark:border-amber-700 whitespace-nowrap">
-                          <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-xs font-semibold bg-status-low-bg text-status-low-text border border-status-low-text/40 whitespace-nowrap">
+                          <span className="w-1.5 h-1.5 rounded-full bg-status-low-text" />
                           {(() => {
                             const roleObj = WORKFLOW_ROLES.find(
                               (r: any) => r.value === u.jobTitle,
@@ -320,7 +320,7 @@ export function renderUsersTable(s: UsersPageState) {
                         }
                       >
                         {u.hasSignature ? (
-                          <span className="inline-flex items-center gap-1 text-xs font-medium text-green-600 dark:text-green-400">
+                          <span className="inline-flex items-center gap-1 text-xs font-medium text-status-approved-text">
                             <Pen className="w-3.5 h-3.5" />
                             {ar ? "موجود" : "Yes"}
                           </span>
@@ -389,14 +389,14 @@ export function renderUsersTable(s: UsersPageState) {
                               <button
                                 type="button"
                                 onClick={() => openUserSheet(u, "permissions")}
-                                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 hover:bg-amber-500/20 transition-colors w-fit cursor-pointer"
+                                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-status-low-text/10 text-status-low-text border border-status-low-text/20 hover:bg-status-low-text/20 transition-colors w-fit cursor-pointer"
                                 title={
                                   ar
                                     ? "مدير النظام - انقر للاطلاع"
                                     : "Super Admin - Click to view"
                                 }
                               >
-                                <Crown className="w-3.5 h-3.5 text-amber-500" />
+                                <Crown className="w-3.5 h-3.5 text-status-low-text" />
                                 <span>
                                   {ar
                                     ? "مدير النظام (شامل)"
@@ -422,7 +422,7 @@ export function renderUsersTable(s: UsersPageState) {
                                   onClick={() =>
                                     openUserSheet(u, "permissions")
                                   }
-                                  className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg text-xs font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 hover:bg-rose-500/20 transition-colors w-fit cursor-pointer"
+                                  className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg text-xs font-bold bg-status-rejected-text/10 text-status-rejected-text border border-status-rejected-text/20 hover:bg-status-rejected-text/20 transition-colors w-fit cursor-pointer"
                                   title={
                                     ar
                                       ? "انقر لتعديل الصلاحيات"
@@ -512,15 +512,15 @@ export function renderUsersTable(s: UsersPageState) {
                         <div className="flex items-center gap-2">
                           {isUserLocked(u) ? (
                             <>
-                              <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
-                              <span className="text-xs font-semibold text-red-600 dark:text-red-400">
+                              <div className="w-2 h-2 rounded-full bg-status-rejected-text animate-pulse" />
+                              <span className="text-xs font-semibold text-status-rejected-text">
                                 {ar ? "مقفول" : "Locked"}
                               </span>
                             </>
                           ) : isUserActive(u) ? (
                             <>
-                              <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-                              <span className="text-xs font-semibold text-green-700 dark:text-green-400">
+                              <div className="w-2 h-2 rounded-full bg-status-approved-text animate-pulse" />
+                              <span className="text-xs font-semibold text-status-approved-text">
                                 {ar ? "نشط" : "Active"}
                               </span>
                             </>
@@ -538,14 +538,14 @@ export function renderUsersTable(s: UsersPageState) {
                         {u.failedLoginAttempts > 0 && (
                           <div className="flex items-center gap-1">
                             <span
-                              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-bold bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30"
+                              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-xs font-bold bg-status-low-text/15 text-status-low-text border border-status-low-text/30"
                               title={
                                 ar
                                   ? `${u.failedLoginAttempts} محاولات دخول فاشلة`
                                   : `${u.failedLoginAttempts} failed login attempts`
                               }
                             >
-                              <AlertTriangle className="w-2.5 h-2.5 text-amber-500" />
+                              <AlertTriangle className="w-2.5 h-2.5 text-status-low-text" />
                               {u.failedLoginAttempts}{" "}
                               {ar ? "محاولة فاشلة" : "failed"}
                             </span>
@@ -574,7 +574,7 @@ export function renderUsersTable(s: UsersPageState) {
                                 e.stopPropagation();
                                 handleUnlockUser(u);
                               }}
-                              className="h-6 px-2 text-xs font-medium text-amber-700 bg-amber-50 hover:bg-amber-100 border-amber-300 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800 rounded-md gap-1 shadow-none"
+                              className="h-6 px-2 text-xs font-medium text-status-low-text bg-status-low-bg hover:bg-status-low-bg border-status-low-text/40 rounded-md gap-1 shadow-none"
                               title={
                                 ar
                                   ? "فك قفل الحساب فوراً"
@@ -582,9 +582,9 @@ export function renderUsersTable(s: UsersPageState) {
                               }
                             >
                               {unlockingUserId === u.id ? (
-                                <RefreshCw className="w-3 h-3 animate-spin text-amber-600" />
+                                <RefreshCw className="w-3 h-3 animate-spin text-status-low-text" />
                               ) : (
-                                <Unlock className="w-3 h-3 text-amber-600" />
+                                <Unlock className="w-3 h-3 text-status-low-text" />
                               )}
                               <span>{ar ? "فك القفل" : "Unlock"}</span>
                             </Button>
@@ -602,7 +602,7 @@ export function renderUsersTable(s: UsersPageState) {
                             <Button
                               variant="outline"
                               size="sm"
-                              className="h-8 px-2 text-xs font-semibold text-amber-700 bg-amber-50 hover:bg-amber-100 border-amber-300 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800 rounded-lg gap-1.5 transition-all shadow-sm"
+                              className="h-8 px-2 text-xs font-semibold text-status-low-text bg-status-low-bg hover:bg-status-low-bg border-status-low-text/40 rounded-lg gap-1.5 transition-all shadow-sm"
                               onClick={() => handleUnlockUser(u)}
                               disabled={unlockingUserId === u.id}
                               title={
@@ -693,7 +693,7 @@ export function renderUsersTable(s: UsersPageState) {
                                   onClick={() => openUserSheet(u, "properties")}
                                   className="cursor-pointer"
                                 >
-                                  <Building2 className="w-4 h-4 me-2 text-green-600" />
+                                  <Building2 className="w-4 h-4 me-2 text-status-approved-text" />
                                   <span>
                                     {ar
                                       ? "الفنادق المصرح بها"
@@ -747,7 +747,7 @@ export function renderUsersTable(s: UsersPageState) {
                                 <DropdownMenuItem
                                   onClick={() => handleUnlockUser(u)}
                                   disabled={unlockingUserId === u.id}
-                                  className="cursor-pointer font-medium text-amber-600 dark:text-amber-400 bg-amber-50/60 dark:bg-amber-950/20"
+                                  className="cursor-pointer font-medium text-status-low-text bg-amber-50/60"
                                 >
                                   {unlockingUserId === u.id ? (
                                     <RefreshCw className="w-4 h-4 me-2 animate-spin" />
@@ -769,7 +769,7 @@ export function renderUsersTable(s: UsersPageState) {
                               <DropdownMenuItem
                                 onClick={() => setDeleteUser(u)}
                                 disabled={u.username === currentUser?.username}
-                                className="cursor-pointer text-red-600 dark:text-red-400 focus:text-red-700"
+                                className="cursor-pointer text-status-rejected-text focus:text-status-rejected-text"
                               >
                                 <Trash className="w-4 h-4 me-2" />
                                 <span>

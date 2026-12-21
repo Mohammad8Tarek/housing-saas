@@ -668,8 +668,8 @@ export default function Reports() {
                   </div>
                 </div>
                 <div className="flex items-center gap-2 flex-wrap shrink-0 text-xs font-semibold">
-                  <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-red-100 text-red-800 border border-red-200">
-                    <span className="w-2 h-2 rounded-full bg-red-600 animate-pulse" />
+                  <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-status-rejected-bg text-status-rejected-text border border-status-rejected-text/40">
+                    <span className="w-2 h-2 rounded-full bg-status-rejected-text animate-pulse" />
                     {ar ? "أولوية 1: مغادرة شاملة" : "Priority 1: Turnover"}
                   </span>
                   <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-blue-100 text-blue-800 border border-blue-200">
@@ -731,16 +731,16 @@ export default function Reports() {
                   </div>
                 </div>
                 <div className="flex items-center gap-2 flex-wrap shrink-0 text-xs font-semibold">
-                  <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-amber-100 text-amber-800 border border-amber-200 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800">
-                    <span className="w-2 h-2 rounded-full bg-amber-600 animate-pulse" />
+                  <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-status-low-bg text-status-low-text border border-status-low-text/40">
+                    <span className="w-2 h-2 rounded-full bg-status-low-text animate-pulse" />
                     {ar ? "في إجازة حالياً" : "On Vacation"}
                   </span>
-                  <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-emerald-100 text-emerald-800 border border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-300 dark:border-emerald-800">
-                    <span className="w-2 h-2 rounded-full bg-emerald-600" />
+                  <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-status-approved-bg text-status-approved-text border border-status-approved-text/40">
+                    <span className="w-2 h-2 rounded-full bg-status-approved-text" />
                     {ar ? "عاد للعمل" : "Returned"}
                   </span>
-                  <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-rose-100 text-rose-800 border border-rose-200 dark:bg-rose-950/40 dark:text-rose-300 dark:border-rose-800">
-                    <span className="w-2 h-2 rounded-full bg-rose-600" />
+                  <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-status-rejected-bg text-status-rejected-text border border-status-rejected-text/40">
+                    <span className="w-2 h-2 rounded-full bg-status-rejected-text" />
                     {ar ? "متأخر عن العودة" : "Overdue"}
                   </span>
                 </div>

@@ -55,9 +55,9 @@ export function InHouseToolbar({
               variant="outline"
               size="sm"
               onClick={onBroadcastAll}
-              className="gap-1.5 font-semibold text-xs h-9 border-emerald-500/40 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 bg-background shadow-xs"
+              className="gap-1.5 font-semibold text-xs h-9 border-status-approved-text/40 text-status-approved-text hover:bg-status-approved-bg bg-background shadow-xs"
             >
-              <Radio className="w-3.5 h-3.5 text-emerald-500 animate-pulse" />
+              <Radio className="w-3.5 h-3.5 text-status-approved-text animate-pulse" />
               {ar ? "إرسال جماعي (واتساب)" : "Broadcast WhatsApp"}
             </Button>
           </PermissionGate>
@@ -93,9 +93,9 @@ export function InHouseToolbar({
                 variant="outline"
                 size="sm"
                 onClick={onBroadcastSelected}
-                className="gap-1.5 font-semibold text-xs h-8 text-emerald-600 border-emerald-500/40 hover:bg-emerald-50 bg-background"
+                className="gap-1.5 font-semibold text-xs h-8 text-status-approved-text border-status-approved-text/40 hover:bg-status-approved-bg bg-background"
               >
-                <Radio className="w-3.5 h-3.5 text-emerald-500" />
+                <Radio className="w-3.5 h-3.5 text-status-approved-text" />
                 {ar ? "واتساب للمحددين" : "WhatsApp Selected"}
               </Button>
             </PermissionGate>

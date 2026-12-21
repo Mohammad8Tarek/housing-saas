@@ -13,9 +13,9 @@ export function RecommendationBanner({
   onSelectBest: () => void;
 }) {
   return (
-    <div className="p-4 rounded-2xl border-2 border-amber-400 bg-gradient-to-r from-amber-500/15 via-amber-500/5 to-transparent flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm animate-in fade-in">
+    <div className="p-4 rounded-2xl border-2 border-status-low-text bg-gradient-to-r from-amber-500/15 via-amber-500/5 to-transparent flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm animate-in fade-in">
       <div className="flex items-start gap-3.5">
-        <div className="p-3 rounded-xl bg-amber-500 text-white shadow-md"></div>
+        <div className="p-3 rounded-xl bg-status-low-text text-background shadow-md"></div>
         <div>
           <div className="flex items-center gap-2 flex-wrap">
             <span className="font-extrabold text-sm text-foreground">
@@ -23,7 +23,7 @@ export function RecommendationBanner({
                 ? "أفضل غرفة مقترحة تلقائياً للساكن:"
                 : "Best Recommended Room for Resident:"}
             </span>
-            <span className="px-2 py-0.5 rounded-full text-xs font-black bg-amber-500 text-white shadow-sm">
+            <span className="px-2 py-0.5 rounded-full text-xs font-black bg-status-low-text text-background shadow-sm">
               {ar
                 ? recommendation.recommendedMap[recommendation.bestRoom.id]
                     ?.badgeLabelAr || "موصى بها"
@@ -50,7 +50,7 @@ export function RecommendationBanner({
       <Button
         type="button"
         onClick={onSelectBest}
-        className="bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs gap-1.5 shadow-md flex-shrink-0"
+        className="bg-status-low-text hover:bg-status-low-text/90 text-background font-bold text-xs gap-1.5 shadow-md flex-shrink-0"
       >
         {ar ? "اختيار هذه الغرفة وتسكينه فوراً" : "Select Recommended Room"}
       </Button>

@@ -363,7 +363,7 @@ export function JobTitlesImportDialog({
                     }
                     className="gap-2 font-semibold text-xs h-9 shadow-xs"
                   >
-                    <FileSpreadsheet className="w-4 h-4 text-emerald-600" />
+                    <FileSpreadsheet className="w-4 h-4 text-status-approved-text" />
                     {ar ? "نموذج Excel (.xlsx)" : "Excel (.xlsx)"}
                   </Button>
                   <Button
@@ -417,9 +417,9 @@ export function JobTitlesImportDialog({
 
               {/* Feature Highlights */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2">
-                <div className="p-3.5 rounded-xl border border-emerald-500/20 bg-emerald-500/5 space-y-1">
-                  <div className="flex items-center gap-2 text-xs font-bold text-emerald-700 dark:text-emerald-300">
-                    <PlusCircle className="w-4 h-4 text-emerald-600" />
+                <div className="p-3.5 rounded-xl border border-status-approved-text/20 bg-status-approved-text/5 space-y-1">
+                  <div className="flex items-center gap-2 text-xs font-bold text-status-approved-text">
+                    <PlusCircle className="w-4 h-4 text-status-approved-text" />
                     <span>{ar ? "إنشاء جديد (Create)" : "Create New"}</span>
                   </div>
                   <p className="text-xs text-muted-foreground">
@@ -465,14 +465,14 @@ export function JobTitlesImportDialog({
             <div className="space-y-4">
               {/* 4 Smart Metrics Cards */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div className="p-3.5 rounded-xl border bg-emerald-500/10 border-emerald-500/20 shadow-2xs">
+                <div className="p-3.5 rounded-xl border bg-status-approved-text/10 border-status-approved-text/20 shadow-2xs">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs text-emerald-800 dark:text-emerald-300 font-bold">
+                    <span className="text-xs text-status-approved-text font-bold">
                       {ar ? "إنشاء جديد" : "To Create"}
                     </span>
-                    <PlusCircle className="w-3.5 h-3.5 text-emerald-600" />
+                    <PlusCircle className="w-3.5 h-3.5 text-status-approved-text" />
                   </div>
-                  <p className="text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-1">
+                  <p className="text-2xl font-black text-status-approved-text mt-1">
                     {parseResult.createCount}
                   </p>
                   <span className="text-xs text-muted-foreground">
@@ -567,7 +567,7 @@ export function JobTitlesImportDialog({
                     variant={actionFilter === "create" ? "default" : "outline"}
                     size="sm"
                     onClick={() => setActionFilter("create")}
-                    className="h-7 text-xs px-2.5 font-semibold text-emerald-700 dark:text-emerald-300 border-emerald-500/30"
+                    className="h-7 text-xs px-2.5 font-semibold text-status-approved-text border-status-approved-text/30"
                   >
                     {ar ? "جديد" : "New"} ({parseResult.createCount})
                   </Button>
@@ -717,8 +717,8 @@ export function JobTitlesImportDialog({
                           </TableCell>
                           <TableCell className="text-center">
                             {r.action === "create" && (
-                              <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20 text-xs gap-1 font-semibold border-0">
-                                <PlusCircle className="w-3 h-3 text-emerald-600" />
+                              <Badge className="bg-status-approved-text/15 text-status-approved-text hover:bg-status-approved-text/20 text-xs gap-1 font-semibold border-0">
+                                <PlusCircle className="w-3 h-3 text-status-approved-text" />
                                 {ar ? "إنشاء جديد" : "Create New"}
                               </Badge>
                             )}
@@ -801,7 +801,7 @@ export function JobTitlesImportDialog({
           {/* STEP 4: COMPLETE */}
           {step === "complete" && importStats && (
             <div className="py-8 text-center space-y-6">
-              <div className="w-16 h-16 mx-auto rounded-full bg-emerald-500/10 text-emerald-600 flex items-center justify-center shadow-sm">
+              <div className="w-16 h-16 mx-auto rounded-full bg-status-approved-text/10 text-status-approved-text flex items-center justify-center shadow-sm">
                 <Check className="w-8 h-8" />
               </div>
               <div className="space-y-1">
@@ -819,11 +819,11 @@ export function JobTitlesImportDialog({
 
               {/* Summary Cards */}
               <div className="grid grid-cols-3 gap-3 max-w-md mx-auto">
-                <div className="p-3.5 rounded-xl border bg-emerald-500/10 border-emerald-500/20">
-                  <span className="text-xs font-bold text-emerald-800 dark:text-emerald-300">
+                <div className="p-3.5 rounded-xl border bg-status-approved-text/10 border-status-approved-text/20">
+                  <span className="text-xs font-bold text-status-approved-text">
                     {ar ? "تم إنشاؤها (جديدة)" : "Created New"}
                   </span>
-                  <p className="text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-1">
+                  <p className="text-2xl font-black text-status-approved-text mt-1">
                     {importStats.insertedCount}
                   </p>
                 </div>

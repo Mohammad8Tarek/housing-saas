@@ -482,12 +482,12 @@ export function usePermissionMatrixCenterState({
       case "view":
         return "bg-blue-100 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300 border-blue-200 dark:border-blue-800/50";
       case "create":
-        return "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800/50";
+        return "bg-status-approved-bg text-status-approved-text border-status-approved-text/40";
       case "edit":
-        return "bg-amber-100 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300 border-amber-200 dark:border-amber-800/50";
+        return "bg-status-low-bg text-status-low-text border-status-low-text/40";
       case "delete":
       case "bulk_delete":
-        return "bg-rose-100 text-rose-700 dark:bg-rose-950/40 dark:text-rose-300 border-rose-200 dark:border-rose-800/50";
+        return "bg-status-rejected-bg text-status-rejected-text border-status-rejected-text/40";
       case "approve":
         return "bg-purple-100 text-purple-700 dark:bg-purple-950/40 dark:text-purple-300 border-purple-200 dark:border-purple-800/50";
       case "export":

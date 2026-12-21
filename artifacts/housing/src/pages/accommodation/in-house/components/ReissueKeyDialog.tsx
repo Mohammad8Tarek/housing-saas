@@ -57,7 +57,7 @@ export function ReissueKeyDialog({
       <DialogContent className="max-w-xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Key className="w-5 h-5 text-amber-600" />
+            <Key className="w-5 h-5 text-status-low-text" />
             {ar ? "إعادة إصدار مفتاح" : "Re-issue Key Card"}
           </DialogTitle>
         </DialogHeader>

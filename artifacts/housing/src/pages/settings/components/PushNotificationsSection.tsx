@@ -111,14 +111,14 @@ export function PushNotificationsSection({
         </div>
       </div>
       {ok ? (
-        <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30 gap-1">
+        <Badge className="bg-status-approved-text/15 text-status-approved-text border-status-approved-text/30 gap-1">
           <CheckCircle2 className="w-3.5 h-3.5" />
           {ar ? "مفعّل" : "Active"}
         </Badge>
       ) : (
         <Badge
           variant="outline"
-          className="text-rose-700 dark:text-rose-400 border-rose-500/30 gap-1"
+          className="text-status-rejected-text border-status-rejected-text/30 gap-1"
         >
           <XCircle className="w-3.5 h-3.5" />
           {ar ? "غير مفعّل" : "Off"}
@@ -133,7 +133,7 @@ export function PushNotificationsSection({
         <div className="flex items-center justify-between gap-2">
           <div>
             <CardTitle className="flex items-center gap-2">
-              <BellRing className="w-5 h-5 text-rose-500" />
+              <BellRing className="w-5 h-5 text-status-rejected-text" />
               {ar ? "إشعارات بوابة السكان" : "Resident Portal Notifications"}
             </CardTitle>
             <CardDescription>
@@ -226,7 +226,7 @@ export function PushNotificationsSection({
             </div>
 
             {!data.webPush && (
-              <div className="flex items-start gap-2 p-3 rounded-lg border border-amber-500/30 bg-amber-50/50 dark:bg-amber-950/20 text-xs text-amber-800 dark:text-amber-300">
+              <div className="flex items-start gap-2 p-3 rounded-lg border border-status-low-text/30 bg-amber-50/50 text-xs text-status-low-text">
                 <Info className="w-4 h-4 mt-0.5 shrink-0" />
                 <span>
                   {ar
@@ -239,7 +239,7 @@ export function PushNotificationsSection({
             <PermissionGate module="portal_notifications" action="create">
               <div className="pt-3 border-t space-y-2">
                 <Label className="text-sm font-semibold flex items-center gap-1.5">
-                  <Bell className="w-4 h-4 text-rose-500" />
+                  <Bell className="w-4 h-4 text-status-rejected-text" />
                   {ar ? "إرسال إشعار تجريبي" : "Send a test notification"}
                 </Label>
                 <p className="text-xs text-muted-foreground">

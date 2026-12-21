@@ -51,8 +51,8 @@ export function WhatsAppDialog({
         }
       >
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-emerald-600">
-            <MessageSquare className="w-5 h-5 text-emerald-600" />
+          <DialogTitle className="flex items-center gap-2 text-status-approved-text">
+            <MessageSquare className="w-5 h-5 text-status-approved-text" />
             {ar
               ? "إرسال تفاصيل التسكين عبر الواتساب"
               : "Send WhatsApp Check-in Details"}
@@ -87,8 +87,8 @@ export function WhatsAppDialog({
         )}
 
         {!whatsAppDialog.emp?.phone && (
-          <div className="flex items-start gap-2 p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-900 dark:text-amber-200">
-            <Info className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
+          <div className="flex items-start gap-2 p-3 rounded-xl bg-status-low-text/10 border border-status-low-text/20 text-xs text-amber-900">
+            <Info className="w-4 h-4 text-status-low-text flex-shrink-0 mt-0.5" />
             <div>
               <p className="font-bold">
                 {ar
@@ -136,7 +136,7 @@ export function WhatsAppDialog({
             </Button>
             <Button
               type="button"
-              className="bg-emerald-600 hover:bg-emerald-700 text-white gap-2"
+              className="bg-status-approved-text hover:bg-status-approved-text/90 text-background gap-2"
               onClick={handleSendWhatsApp}
               disabled={isSendingWhatsApp || !whatsAppPhone.trim()}
             >

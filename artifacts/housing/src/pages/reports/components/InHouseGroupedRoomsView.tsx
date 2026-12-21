@@ -234,23 +234,23 @@ export function InHouseGroupedRoomsView({
                   return (
                     <div
                       key={`vacant-${bedNum}`}
-                      className="rounded-lg border-2 border-dashed border-emerald-300 dark:border-emerald-800/80 bg-emerald-50/40 dark:bg-emerald-950/20 p-3.5 flex flex-col justify-between"
+                      className="rounded-lg border-2 border-dashed border-status-approved-text/40 bg-emerald-50/40 p-3.5 flex flex-col justify-between"
                     >
                       <div className="flex items-center justify-between mb-2">
                         <Badge
                           variant="outline"
-                          className="bg-emerald-100 text-emerald-800 border-emerald-300 dark:bg-emerald-900/60 dark:text-emerald-300 font-bold text-xs"
+                          className="bg-status-approved-bg text-status-approved-text border-status-approved-text/40 font-bold text-xs"
                         >
                           <Bed className="w-3.5 h-3.5 me-1 ms-1" />
                           {ar ? `سرير ${bedNum}` : `Bed ${bedNum}`}
                         </Badge>
-                        <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
+                        <span className="text-xs font-bold text-status-approved-text">
                           {ar ? "شاغر ومتاح" : "Vacant & Ready"}
                         </span>
                       </div>
                       <div className="py-2 text-center">
-                        <CheckCircle className="w-6 h-6 mx-auto text-emerald-500 mb-1" />
-                        <p className="text-xs font-semibold text-emerald-800 dark:text-emerald-300">
+                        <CheckCircle className="w-6 h-6 mx-auto text-status-approved-text mb-1" />
+                        <p className="text-xs font-semibold text-status-approved-text">
                           {ar ? "سرير فارغ متاح للتسكين" : "Available Bed Slot"}
                         </p>
                         <p className="text-xs text-muted-foreground mt-0.5">
@@ -296,14 +296,14 @@ export function InHouseGroupedRoomsView({
                       {isVacation ? (
                         <Badge
                           variant="outline"
-                          className="bg-amber-50 text-amber-800 border-amber-300 dark:bg-amber-950/60 dark:text-amber-300 text-xs font-bold"
+                          className="bg-status-low-bg text-status-low-text border-status-low-text/40 text-xs font-bold"
                         >
                           {ar ? "في إجازة" : "On Vacation"}
                         </Badge>
                       ) : (
                         <Badge
                           variant="outline"
-                          className="bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 text-xs font-bold"
+                          className="bg-status-approved-bg text-status-approved-text border-status-approved-text/40 text-xs font-bold"
                         >
                           {ar ? "مقيم بالسكن" : "In-House"}
                         </Badge>
@@ -363,7 +363,7 @@ export function InHouseGroupedRoomsView({
                       </div>
                       {occupant.contractEndDate &&
                         occupant.contractEndDate !== "—" && (
-                          <div className="flex items-center gap-1 text-amber-700 dark:text-amber-400">
+                          <div className="flex items-center gap-1 text-status-low-text">
                             <ShieldCheck className="w-3 h-3" />
                             <span>{ar ? "عقد:" : "Contract:"}</span>
                             <span className="font-medium">

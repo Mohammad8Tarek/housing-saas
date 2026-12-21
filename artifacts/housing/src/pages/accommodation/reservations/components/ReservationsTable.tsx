@@ -295,11 +295,11 @@ export function ReservationsTable({
                     <TableCell className="py-2.5 min-w-0">
                       <div className="flex flex-col text-xs gap-0.5 min-w-0">
                         <div className="flex items-center gap-1 font-medium whitespace-nowrap">
-                          <span className="text-emerald-700 dark:text-emerald-400 font-semibold">
+                          <span className="text-status-approved-text font-semibold">
                             {formatDate(res.checkInDate)}
                           </span>
                           <span className="text-muted-foreground">←</span>
-                          <span className="text-amber-700 dark:text-amber-400 font-semibold">
+                          <span className="text-status-low-text font-semibold">
                             {formatDate(res.checkOutDate)}
                           </span>
                         </div>
@@ -342,7 +342,7 @@ export function ReservationsTable({
                               )}
                             </span>
                           ) : (
-                            <span className="text-xs text-amber-600 dark:text-amber-400 font-semibold flex items-center gap-1">
+                            <span className="text-xs text-status-low-text font-semibold flex items-center gap-1">
                               <BedDouble className="w-3.5 h-3.5 shrink-0 opacity-80" />
                               <span>
                                 {ar ? "لم تُحدد بعد" : "Not Assigned"}
@@ -444,9 +444,9 @@ export function ReservationsTable({
                             >
                               <DropdownMenuItem
                                 onClick={() => handleStartCheckin(res)}
-                                className="cursor-pointer font-medium text-emerald-600"
+                                className="cursor-pointer font-medium text-status-approved-text"
                               >
-                                <CheckCircle className="w-4 h-4 mr-2 rtl:ml-2 rtl:mr-0 text-emerald-500" />
+                                <CheckCircle className="w-4 h-4 mr-2 rtl:ml-2 rtl:mr-0 text-status-approved-text" />
                                 {ar ? "تسكين" : "Check-In"}
                               </DropdownMenuItem>
                             </PermissionGate>
@@ -460,9 +460,9 @@ export function ReservationsTable({
                             >
                               <DropdownMenuItem
                                 onClick={() => handleOpenWhatsAppDialog(res)}
-                                className="cursor-pointer font-medium text-emerald-600 focus:text-emerald-700 focus:bg-emerald-50"
+                                className="cursor-pointer font-medium text-status-approved-text focus:text-status-approved-text focus:bg-status-approved-bg"
                               >
-                                <MessageSquare className="w-4 h-4 mr-2 rtl:ml-2 rtl:mr-0 text-emerald-500" />
+                                <MessageSquare className="w-4 h-4 mr-2 rtl:ml-2 rtl:mr-0 text-status-approved-text" />
                                 {ar
                                   ? "إرسال تأكيد الحجز (واتساب)"
                                   : "Send WhatsApp Confirmation"}
@@ -474,7 +474,7 @@ export function ReservationsTable({
                               onClick={() => openEdit(res)}
                               className="cursor-pointer"
                             >
-                              <Pencil className="w-4 h-4 mr-2 rtl:ml-2 rtl:mr-0 text-amber-500" />
+                              <Pencil className="w-4 h-4 mr-2 rtl:ml-2 rtl:mr-0 text-status-low-text" />
                               {ar ? "تعديل" : "Edit"}
                             </DropdownMenuItem>
                           </PermissionGate>

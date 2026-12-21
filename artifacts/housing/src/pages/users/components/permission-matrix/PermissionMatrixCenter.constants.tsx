@@ -35,7 +35,7 @@ export const SYSTEM_ROLE_PRESETS: SystemRolePreset[] = [
     labelEn: "Property Admin",
     labelAr: "مدير النظام",
     badgeClass:
-      "bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300 border-red-300",
+      "bg-status-rejected-bg text-status-rejected-text border-status-rejected-text/40",
   },
   {
     value: "manager",
@@ -49,7 +49,7 @@ export const SYSTEM_ROLE_PRESETS: SystemRolePreset[] = [
     labelEn: "Receptionist",
     labelAr: "ساكن استقبال",
     badgeClass:
-      "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300 border-emerald-300",
+      "bg-status-approved-bg text-status-approved-text border-status-approved-text/40",
   },
   {
     value: "maintenance_staff",
@@ -84,6 +84,6 @@ export const SYSTEM_ROLE_PRESETS: SystemRolePreset[] = [
     labelEn: "Security Staff",
     labelAr: "ساكن أمن",
     badgeClass:
-      "bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300 border-amber-300",
+      "bg-status-low-bg text-status-low-text border-status-low-text/40",
   },
 ];

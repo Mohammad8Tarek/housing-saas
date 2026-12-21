@@ -239,9 +239,9 @@ export function ReportPrintStudioModal({
                 variant="outline"
                 size="sm"
                 onClick={handleExportExcel}
-                className="gap-2 h-9 text-xs font-semibold bg-emerald-950/40 border-emerald-700/50 text-emerald-300 hover:bg-emerald-900/60 hover:text-white"
+                className="gap-2 h-9 text-xs font-semibold bg-emerald-950/40 border-emerald-700/50 text-status-approved-text hover:bg-emerald-900/60 hover:text-white"
               >
-                <FileSpreadsheet className="w-4 h-4 text-emerald-400" />
+                <FileSpreadsheet className="w-4 h-4 text-status-approved-text" />
                 <span>{isAr ? "تصدير Excel" : "Export Excel"}</span>
               </Button>
 
@@ -581,7 +581,7 @@ export function ReportPrintStudioModal({
         {/* Bottom Footer Info Bar */}
         <div className="border-t border-slate-800 bg-slate-900 px-6 py-2.5 flex items-center justify-between text-xs text-slate-400">
           <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="w-2 h-2 rounded-full bg-status-approved-text animate-pulse" />
             <span>
               {isAr
                 ? "معاينة مطابقة تماماً لمخرجات الطابعة وملفات الـ PDF المتجهية عالية الجودة (Vector A4)"

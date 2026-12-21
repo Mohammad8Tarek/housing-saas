@@ -89,12 +89,12 @@ export function OnboardingStatusCard({
         {
           label: ar ? "سجّلوا دخول" : "Registered",
           value: summary.registered,
-          tone: "text-emerald-600",
+          tone: "text-status-approved-text",
         },
         {
           label: ar ? "لم يسجّلوا" : "Not registered",
           value: summary.notRegistered,
-          tone: "text-rose-600",
+          tone: "text-status-rejected-text",
         },
       ]
     : [];
@@ -198,20 +198,20 @@ export function OnboardingStatusCard({
                 </div>
                 <div className="flex-shrink-0 text-end">
                   {r.registered ? (
-                    <Badge className="bg-emerald-500/15 text-emerald-600 border-emerald-500/30 text-xs px-1.5 py-0.5">
+                    <Badge className="bg-status-approved-text/15 text-status-approved-text border-status-approved-text/30 text-xs px-1.5 py-0.5">
                       {ar ? "مسجّل" : "Registered"}
                     </Badge>
                   ) : r.hasAccount ? (
                     <Badge
                       variant="outline"
-                      className="text-amber-600 border-amber-500/30 text-xs px-1.5 py-0.5"
+                      className="text-status-low-text border-status-low-text/30 text-xs px-1.5 py-0.5"
                     >
                       {ar ? "حساب بدون دخول" : "Never logged in"}
                     </Badge>
                   ) : (
                     <Badge
                       variant="outline"
-                      className="text-rose-600 border-rose-500/30 text-xs px-1.5 py-0.5"
+                      className="text-status-rejected-text border-status-rejected-text/30 text-xs px-1.5 py-0.5"
                     >
                       {ar ? "بدون حساب" : "No account"}
                     </Badge>

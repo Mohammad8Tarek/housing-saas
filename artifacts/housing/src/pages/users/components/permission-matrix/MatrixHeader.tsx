@@ -64,12 +64,12 @@ export function renderMatrixHeader(
                   : "Permission Control Center"}
               </h2>
               {hasChanges && (
-                <Badge className="bg-amber-500 text-slate-950 font-bold animate-pulse text-xs">
+                <Badge className="bg-status-low-text text-slate-950 font-bold animate-pulse text-xs">
                   {ar ? "تغييرات غير محفوظة" : "Unsaved Changes"}
                 </Badge>
               )}
               {isSuper && (
-                <Badge className="bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 font-bold text-xs">
+                <Badge className="bg-status-approved-text/20 text-emerald-200 border border-status-approved-text/40 font-bold text-xs">
                   {ar
                     ? "مدير النظام: صلاحيات كاملة دائماً (لا يمكن تقييدها)"
                     : "Super admin: always full access (cannot be restricted)"}
@@ -197,7 +197,7 @@ export function renderMatrixHeader(
                                     className={`text-xs px-1 py-0.5 rounded-full font-bold ${
                                       isSelected
                                         ? "bg-emerald-300 text-slate-950"
-                                        : "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
+                                        : "bg-emerald-100 text-status-approved-text  dark:text-emerald-300"
                                     }`}
                                   >
                                     +C
@@ -219,12 +219,12 @@ export function renderMatrixHeader(
               {/* Active Diff Indicators */}
               <div className="flex items-center gap-1.5 flex-wrap">
                 {diffStats.customGranted > 0 && (
-                  <Badge className="bg-emerald-500/20 text-emerald-300 border-emerald-500/40 text-xs py-0.5 px-2 font-bold gap-1">
+                  <Badge className="bg-status-approved-text/20 text-status-approved-text border-status-approved-text/40 text-xs py-0.5 px-2 font-bold gap-1">
                     +{diffStats.customGranted} {ar ? "منح مخصص" : "custom"}
                   </Badge>
                 )}
                 {diffStats.revoked > 0 && (
-                  <Badge className="bg-rose-500/20 text-rose-300 border-rose-500/40 text-xs py-0.5 px-2 font-bold gap-1">
+                  <Badge className="bg-status-rejected-text/20 text-status-rejected-text border-status-rejected-text/40 text-xs py-0.5 px-2 font-bold gap-1">
                     <MinusCircle className="w-3 h-3" />-{diffStats.revoked}{" "}
                     {ar ? "ملغي من الدور" : "revoked"}
                   </Badge>

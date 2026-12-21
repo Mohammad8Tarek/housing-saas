@@ -81,16 +81,16 @@ export function renderAutoDispatchCard(s: WhatsAppSettingsSectionState) {
         </div>
 
         {/* Broadcast Launch Banner */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4 rounded-xl bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-blue-500/10 border border-emerald-500/20">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 p-4 rounded-xl bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-blue-500/10 border border-status-approved-text/20">
           <div className="space-y-0.5">
             <div className="font-semibold text-sm flex items-center gap-2 text-foreground">
-              <Radio className="w-4 h-4 text-emerald-600 animate-pulse" />
+              <Radio className="w-4 h-4 text-status-approved-text animate-pulse" />
               <span>
                 {ar
                   ? "خدمة البث والإرسال الجماعي (Broadcast Messages)"
                   : "Targeted WhatsApp Broadcast Messaging"}
               </span>
-              <Badge className="bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-0 text-xs">
+              <Badge className="bg-status-approved-text/20 text-status-approved-text border-0 text-xs">
                 {ar ? "جديد" : "New"}
               </Badge>
             </div>

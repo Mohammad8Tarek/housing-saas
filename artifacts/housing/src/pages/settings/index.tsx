@@ -217,7 +217,7 @@ export default function Settings() {
           labelAr: "السياسات واللوائح",
           labelEn: "Policies",
           icon: Scale,
-          colorClass: "text-amber-600",
+          colorClass: "text-status-low-text",
           allowed: canPolicies,
         },
         {
@@ -240,7 +240,7 @@ export default function Settings() {
           labelAr: "الفنيين والعمال",
           labelEn: "Workers",
           icon: HardHat,
-          colorClass: "text-amber-500",
+          colorClass: "text-status-low-text",
           allowed: canWorkers,
         },
         {
@@ -284,7 +284,7 @@ export default function Settings() {
           labelAr: "الواتساب",
           labelEn: "WhatsApp",
           icon: MessageSquare,
-          colorClass: "text-emerald-500",
+          colorClass: "text-status-approved-text",
           allowed: canWhatsApp,
         },
         {
@@ -300,7 +300,7 @@ export default function Settings() {
           labelAr: "الإشعارات",
           labelEn: "Notifications",
           icon: Bell,
-          colorClass: "text-rose-500",
+          colorClass: "text-status-rejected-text",
           allowed: canNotifications,
         },
       ].filter((t) => t.allowed),

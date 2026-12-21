@@ -137,16 +137,16 @@ export function renderIdentityCard(
                     onClick={() => setEditProfileOpen(true)}
                     className="gap-1.5 shadow-xs font-semibold h-8"
                   >
-                    <Pencil className="w-3.5 h-3.5 text-amber-500" />
+                    <Pencil className="w-3.5 h-3.5 text-status-low-text" />
                     <span>{ar ? "تعديل الملف" : "Edit Profile"}</span>
                   </Button>
                 </PermissionGate>
                 <div
                   className={`h-8 font-semibold text-xs rounded-full px-3 flex items-center gap-2 border shadow-xs ${
                     emp.status === "ACTIVE"
-                      ? "bg-emerald-50 text-emerald-700 border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800"
+                      ? "bg-emerald-50 text-status-approved-text border-status-approved-text/40   dark:border-emerald-800"
                       : emp.status === "VACATION"
-                        ? "bg-amber-50 text-amber-700 border-amber-300 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800"
+                        ? "bg-amber-50 text-status-low-text border-status-low-text/40   dark:border-amber-800"
                         : emp.status === "LEFT"
                           ? "bg-slate-100 text-slate-700 border-slate-300 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700"
                           : "bg-blue-50 text-blue-700 border-blue-300 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800"

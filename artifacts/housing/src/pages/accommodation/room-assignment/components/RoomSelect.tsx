@@ -40,7 +40,7 @@ export function RoomSelect({
     <div className="space-y-1.5">
       <label className="text-sm font-medium">
         {ar ? "اختر الغرفة" : "Select Room"}{" "}
-        <span className="text-red-500">*</span>
+        <span className="text-status-rejected-text">*</span>
         {filteredRooms.length > 0 && (
           <span className="ms-2 text-xs text-muted-foreground font-normal">
             ({filteredRooms.length} {ar ? "غرفة" : "rooms"})
@@ -68,7 +68,7 @@ export function RoomSelect({
         >
           {filteredRooms.length === 0 ? (
             <div className="p-4 text-center">
-              <AlertTriangle className="w-6 h-6 text-amber-500 mx-auto mb-2 opacity-50" />
+              <AlertTriangle className="w-6 h-6 text-status-low-text mx-auto mb-2 opacity-50" />
               <p className="text-xs text-muted-foreground">
                 {ar
                   ? "لا توجد غرف متاحة تطابق خيارات البحث"
@@ -99,7 +99,7 @@ export function RoomSelect({
                       {r.roomNumber}
                     </span>
                     {recommendation?.recommendedMap[r.id]?.levelMatch && (
-                      <span className="text-xs px-1.5 py-0.2 rounded font-extrabold bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-400 flex items-center gap-1">
+                      <span className="text-xs px-1.5 py-0.2 rounded font-extrabold bg-status-low-text/20 text-status-low-text border border-status-low-text flex items-center gap-1">
                         {ar
                           ? recommendation.recommendedMap[r.id].badgeLabelAr
                           : recommendation.recommendedMap[r.id].badgeLabelEn}
@@ -125,9 +125,9 @@ export function RoomSelect({
                         isEntireReserved
                           ? "bg-purple-700 text-white border-purple-800"
                           : isBlockedBySingleOcc
-                            ? "bg-amber-500/10 text-amber-800 dark:text-amber-300 border-amber-500/30"
+                            ? "bg-amber-500/10 text-status-low-text  border-amber-500/30"
                             : isSingleOccRoom
-                              ? "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 border-amber-300"
+                              ? "bg-amber-100 text-status-low-text   border-amber-300"
                               : ""
                       }`}
                     >
@@ -153,7 +153,7 @@ export function RoomSelect({
                       <span
                         className={`text-xs px-1.5 py-0.2 rounded font-semibold border ${
                           r.classification.toLowerCase().includes("deluxe")
-                            ? "bg-amber-50 text-amber-800 border-amber-300 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800"
+                            ? "bg-amber-50 text-status-low-text border-status-low-text/40   dark:border-amber-800"
                             : r.classification
                                   .toLowerCase()
                                   .includes("superior")

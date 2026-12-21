@@ -290,7 +290,7 @@ export function RoomMovesTab({
     const c = (code || "").toUpperCase();
     if (c === "MAINTENANCE") {
       return (
-        <Badge className="bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30 text-xs gap-1 font-medium">
+        <Badge className="bg-status-rejected-text/15 text-status-rejected-text border-status-rejected-text/30 text-xs gap-1 font-medium">
           <Wrench className="w-3 h-3" />
           <span>{ar ? "صيانة وعطل" : "Maintenance"}</span>
         </Badge>
@@ -298,7 +298,7 @@ export function RoomMovesTab({
     }
     if (c === "UPGRADE") {
       return (
-        <Badge className="bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30 text-xs gap-1 font-medium">
+        <Badge className="bg-status-low-text/15 text-status-low-text border-status-low-text/30 text-xs gap-1 font-medium">
           <TrendingUp className="w-3 h-3" />
           <span>{ar ? "ترقية فئة" : "Upgrade"}</span>
         </Badge>
@@ -314,7 +314,7 @@ export function RoomMovesTab({
     }
     if (c === "REQUEST") {
       return (
-        <Badge className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 text-xs gap-1 font-medium">
+        <Badge className="bg-status-approved-text/15 text-status-approved-text border-status-approved-text/30 text-xs gap-1 font-medium">
           <span>{ar ? "طلب شخصي" : "Personal Request"}</span>
         </Badge>
       );
@@ -361,12 +361,12 @@ export function RoomMovesTab({
             <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
               {ar ? "حركات اليوم" : "Today's Moves"}
             </span>
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-status-approved-text/10 text-status-approved-text flex items-center justify-center">
               <Clock className="w-5 h-5" />
             </div>
           </div>
           <div className="mt-3">
-            <div className="text-3xl font-black tracking-tight text-emerald-600 dark:text-emerald-400">
+            <div className="text-3xl font-black tracking-tight text-status-approved-text">
               {stats.todayMoves}
             </div>
             <p className="text-xs text-muted-foreground mt-2 flex items-center gap-1.5">
@@ -385,7 +385,7 @@ export function RoomMovesTab({
             <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
               {ar ? "نقل بسبب الصيانة والأعطال" : "Maintenance Moves"}
             </span>
-            <div className="w-10 h-10 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-status-rejected-text/10 text-status-rejected-text flex items-center justify-center">
               <Wrench className="w-5 h-5" />
             </div>
           </div>
@@ -409,7 +409,7 @@ export function RoomMovesTab({
             <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
               {ar ? "ترقيات الفئات والدرجات" : "Upgrade & Reallocations"}
             </span>
-            <div className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-status-low-text/10 text-status-low-text flex items-center justify-center">
               <TrendingUp className="w-5 h-5" />
             </div>
           </div>
@@ -716,7 +716,7 @@ export function RoomMovesTab({
                       <TableCell>
                         <div className="space-y-0.5 opacity-90">
                           <div className="flex items-center gap-1.5 font-semibold text-muted-foreground">
-                            <span className="text-xs font-mono line-through text-rose-600 dark:text-rose-400">
+                            <span className="text-xs font-mono line-through text-status-rejected-text">
                               {m.oldRoomNumber}
                             </span>
                             {m.oldBedNumber && (

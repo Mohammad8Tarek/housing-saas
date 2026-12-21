@@ -63,12 +63,12 @@ export function renderBaileysQrCard(s: WhatsAppSettingsSectionState) {
                   ? "ربط واتساب السكن المباشر (QR Code)"
                   : "Direct WhatsApp Phone Integration"}
                 {status === "connected" ? (
-                  <Badge className="bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 gap-1.5">
+                  <Badge className="bg-status-approved-text/15 text-status-approved-text border-status-approved-text/30 gap-1.5">
                     <CheckCircle2 className="w-3.5 h-3.5" />
                     {ar ? "متصل وجاهز" : "Connected"}
                   </Badge>
                 ) : status === "pairing" ? (
-                  <Badge className="bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/30 gap-1.5 animate-pulse">
+                  <Badge className="bg-status-low-text/15 text-status-low-text border-status-low-text/30 gap-1.5 animate-pulse">
                     <QrCode className="w-3.5 h-3.5" />
                     {ar ? "بانتظار المسح (QR Code)" : "Pairing"}
                   </Badge>
@@ -77,7 +77,7 @@ export function renderBaileysQrCard(s: WhatsAppSettingsSectionState) {
                     variant="outline"
                     className="text-muted-foreground gap-1.5"
                   >
-                    <XCircle className="w-3.5 h-3.5 text-rose-500" />
+                    <XCircle className="w-3.5 h-3.5 text-status-rejected-text" />
                     {ar ? "غير متصل" : "Disconnected"}
                   </Badge>
                 )}
@@ -131,7 +131,7 @@ export function renderBaileysQrCard(s: WhatsAppSettingsSectionState) {
       {antiBanInfo && (
         <div className="px-6 -mt-2 pb-4 space-y-2">
           {antiBanInfo.banned && (
-            <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-xs text-red-700 dark:text-red-300 flex items-start gap-2">
+            <div className="p-3 rounded-lg bg-status-rejected-text/10 border border-status-rejected-text/30 text-xs text-status-rejected-text flex items-start gap-2">
               <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5" />
               {ar
                 ? "واتساب رفض الاتصال بهذا الرقم (403) — غالباً تم حظره أو تقييده. توقف الإرسال وإعادة الاتصال التلقائي. افتح واتساب على الهاتف للتأكد، ثم أعد الربط أو استخدم رقماً آخر."
@@ -139,7 +139,7 @@ export function renderBaileysQrCard(s: WhatsAppSettingsSectionState) {
             </div>
           )}
           {antiBanInfo.sendingPausedUntil && (
-            <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/30 text-xs text-amber-700 dark:text-amber-300">
+            <div className="p-3 rounded-lg bg-status-low-text/10 border border-status-low-text/30 text-xs text-status-low-text">
               {ar
                 ? "الإرسال متوقف مؤقتاً لمدة ساعة لأن واتساب حدّ من الرقم؛ سيُستأنف تلقائياً."
                 : "Sending is paused for an hour because WhatsApp throttled the number; it resumes automatically."}
@@ -148,7 +148,7 @@ export function renderBaileysQrCard(s: WhatsAppSettingsSectionState) {
           {antiBanInfo.quota && (
             <div className="flex flex-wrap gap-2 text-xs">
               <Badge variant="outline" className="gap-1">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+                <ShieldCheck className="w-3.5 h-3.5 text-status-approved-text" />
                 {ar
                   ? `آخر 24 ساعة: ${antiBanInfo.quota.sentLast24h}/${antiBanInfo.quota.dayLimit}`
                   : `Last 24h: ${antiBanInfo.quota.sentLast24h}/${antiBanInfo.quota.dayLimit}`}
@@ -162,7 +162,7 @@ export function renderBaileysQrCard(s: WhatsAppSettingsSectionState) {
               {antiBanInfo.quota.warmup && (
                 <Badge
                   variant="outline"
-                  className="gap-1 border-amber-400 text-amber-700"
+                  className="gap-1 border-status-low-text text-status-low-text"
                 >
                   {ar
                     ? "رقم جديد: حدود أقل أول 14 يوم"
@@ -183,9 +183,9 @@ export function renderBaileysQrCard(s: WhatsAppSettingsSectionState) {
 
       <CardContent className="pt-0 space-y-4">
         {/* Golden Anti-Ban Rules Banner */}
-        <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-amber-950 dark:text-amber-200 text-xs space-y-2">
-          <div className="flex items-center gap-1.5 font-bold text-amber-800 dark:text-amber-300">
-            <ShieldAlert className="w-4 h-4 text-amber-600 shrink-0" />
+        <div className="p-3.5 rounded-xl bg-status-low-text/10 border border-status-low-text/25 text-amber-950 text-xs space-y-2">
+          <div className="flex items-center gap-1.5 font-bold text-status-low-text">
+            <ShieldAlert className="w-4 h-4 text-status-low-text shrink-0" />
             <span>
               {ar
                 ? "نصائح ذهبية لتجنب الحظر المؤقت في وضع الربط المباشر:"
@@ -217,24 +217,24 @@ export function renderBaileysQrCard(s: WhatsAppSettingsSectionState) {
         </div>
 
         {status === "connected" && (
-          <div className="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="p-4 rounded-xl bg-status-approved-text/10 border border-status-approved-text/20 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-emerald-500 text-white flex items-center justify-center font-bold">
+              <div className="w-10 h-10 rounded-full bg-status-approved-text text-background flex items-center justify-center font-bold">
                 <Smartphone className="w-5 h-5" />
               </div>
               <div>
-                <div className="text-sm font-semibold text-emerald-800 dark:text-emerald-200">
+                <div className="text-sm font-semibold text-status-approved-text">
                   {ar
                     ? "رقم الواتساب المتصل حالياً:"
                     : "Connected Phone Number:"}
                 </div>
-                <div className="text-lg font-bold font-mono tracking-wide text-emerald-700 dark:text-emerald-300">
+                <div className="text-lg font-bold font-mono tracking-wide text-status-approved-text">
                   {phoneNumber || (ar ? "جاهز للإرسال" : "Ready to send")}
                 </div>
               </div>
             </div>
             <div className="text-xs text-muted-foreground flex items-center gap-1.5">
-              <ShieldCheck className="w-4 h-4 text-emerald-600" />
+              <ShieldCheck className="w-4 h-4 text-status-approved-text" />
               <span>
                 {ar
                   ? "حماية مكافحة الحظر مفعلة بالكامل"
@@ -330,9 +330,9 @@ export function renderBaileysQrCard(s: WhatsAppSettingsSectionState) {
                           : "Point your phone camera to the QR Code on screen."}
                       </li>
                     </ol>
-                    <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/25 text-amber-900 dark:text-amber-200 text-xs space-y-1">
+                    <div className="p-3 rounded-xl bg-status-low-text/10 border border-status-low-text/25 text-amber-900 text-xs space-y-1">
                       <div className="flex items-center gap-1.5 font-bold">
-                        <Info className="w-3.5 h-3.5 shrink-0 text-amber-600" />
+                        <Info className="w-3.5 h-3.5 shrink-0 text-status-low-text" />
                         <span>
                           {ar
                             ? "إذا ظهرت لك رسالة (couldn't link):"
@@ -460,14 +460,14 @@ export function renderBaileysQrCard(s: WhatsAppSettingsSectionState) {
         <div className="pt-2 space-y-2">
           <div className="flex items-center justify-between text-xs text-muted-foreground px-0.5">
             <span className="font-bold text-foreground flex items-center gap-1.5">
-              <ShieldCheck className="w-4 h-4 text-emerald-600" />
+              <ShieldCheck className="w-4 h-4 text-status-approved-text" />
               {ar
                 ? "نظام الحماية ضد الحظر (Anti-Ban Engine)"
                 : "Anti-Ban Protection Suite"}
             </span>
             <Badge
               variant="outline"
-              className="bg-emerald-500/10 text-emerald-600 border-emerald-500/30 text-xs py-0 px-2 font-mono"
+              className="bg-status-approved-text/10 text-status-approved-text border-status-approved-text/30 text-xs py-0 px-2 font-mono"
             >
               {ar ? "نشط وتلقائي 100%" : "100% Automated & Active"}
             </Badge>
@@ -490,7 +490,7 @@ export function renderBaileysQrCard(s: WhatsAppSettingsSectionState) {
             </div>
 
             <div className="p-3 rounded-xl bg-card border flex items-start gap-3 shadow-2xs">
-              <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-600 flex items-center justify-center flex-shrink-0 mt-0.5">
+              <div className="w-8 h-8 rounded-lg bg-status-approved-text/10 text-status-approved-text flex items-center justify-center flex-shrink-0 mt-0.5">
                 <Clock className="w-4 h-4" />
               </div>
               <div className="text-xs space-y-0.5">
@@ -506,7 +506,7 @@ export function renderBaileysQrCard(s: WhatsAppSettingsSectionState) {
             </div>
 
             <div className="p-3 rounded-xl bg-card border flex items-start gap-3 shadow-2xs">
-              <div className="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-600 flex items-center justify-center flex-shrink-0 mt-0.5">
+              <div className="w-8 h-8 rounded-lg bg-status-low-text/10 text-status-low-text flex items-center justify-center flex-shrink-0 mt-0.5">
                 <Timer className="w-4 h-4" />
               </div>
               <div className="text-xs space-y-0.5">

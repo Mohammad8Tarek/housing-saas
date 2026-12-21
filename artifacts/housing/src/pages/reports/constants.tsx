@@ -36,19 +36,19 @@ export const TABS: TabConfig[] = [
     id: "manager_flash",
     label: "Morning Operations Report",
     labelAr: "التقرير الصباحي الشامل",
-    icon: <FileBarChart2 className="w-4 h-4 text-amber-500" />,
+    icon: <FileBarChart2 className="w-4 h-4 text-status-low-text" />,
   },
   {
     id: "arrivals_manifest",
     label: "Reservations & Arrivals",
     labelAr: "الحجوزات والمتوقع وصولهم",
-    icon: <UserCheck className="w-4 h-4 text-emerald-500" />,
+    icon: <UserCheck className="w-4 h-4 text-status-approved-text" />,
   },
   {
     id: "departures_manifest",
     label: "Due Out & Departures",
     labelAr: "كشف المغادرات والتصفيات",
-    icon: <LogOut className="w-4 h-4 text-rose-500" />,
+    icon: <LogOut className="w-4 h-4 text-status-rejected-text" />,
   },
   {
     id: "housekeeping_sheet",
@@ -60,7 +60,7 @@ export const TABS: TabConfig[] = [
     id: "room_discrepancy",
     label: "Room Discrepancy & Audit",
     labelAr: "تدقيق ومطابقة الغرف",
-    icon: <AlertOctagon className="w-4 h-4 text-red-500" />,
+    icon: <AlertOctagon className="w-4 h-4 text-status-rejected-text" />,
   },
   {
     id: "occupancy_forecast",
@@ -84,7 +84,7 @@ export const TABS: TabConfig[] = [
     id: "vacant_rooms",
     label: "Vacant Beds & Operational Capacity",
     labelAr: "مصفوفة السعة والأسرة الشاغرة",
-    icon: <BedDouble className="w-4 h-4 text-emerald-500" />,
+    icon: <BedDouble className="w-4 h-4 text-status-approved-text" />,
   },
   {
     id: "housing",
@@ -102,7 +102,7 @@ export const TABS: TabConfig[] = [
     id: "department_occupancy",
     label: "Department Occupancy",
     labelAr: "إشغال الأقسام",
-    icon: <Briefcase className="w-4 h-4 text-emerald-600" />,
+    icon: <Briefcase className="w-4 h-4 text-status-approved-text" />,
   },
   {
     id: "gate_logs",
@@ -132,7 +132,7 @@ export const TABS: TabConfig[] = [
     id: "expiring_contracts",
     label: "Contract Expirations",
     labelAr: "انتهاء العقود",
-    icon: <Clock className="w-4 h-4 text-amber-500" />,
+    icon: <Clock className="w-4 h-4 text-status-low-text" />,
   },
   {
     id: "hostings",
@@ -144,7 +144,7 @@ export const TABS: TabConfig[] = [
     id: "maintenance",
     label: "Maintenance",
     labelAr: "طلبات الصيانة",
-    icon: <Wrench className="w-4 h-4 text-rose-500" />,
+    icon: <Wrench className="w-4 h-4 text-status-rejected-text" />,
   },
   {
     id: "maintenance_sla",
@@ -162,7 +162,7 @@ export const TABS: TabConfig[] = [
     id: "service_ratings",
     label: "Service Quality & Ratings",
     labelAr: "تقييمات جودة الصيانة والنظافة",
-    icon: <Star className="w-4 h-4 text-amber-500" />,
+    icon: <Star className="w-4 h-4 text-status-low-text" />,
   },
   {
     id: "housing_map",
@@ -192,25 +192,25 @@ export const TABS: TabConfig[] = [
     id: "overstay",
     label: "Overstay Report",
     labelAr: "الإقامات المتجاوزة",
-    icon: <CalendarClock className="w-4 h-4 text-red-500" />,
+    icon: <CalendarClock className="w-4 h-4 text-status-rejected-text" />,
   },
   {
     id: "checkout_log",
     label: "Checkout Log by Reason",
     labelAr: "سجل المغادرات بالسبب",
-    icon: <LogOut className="w-4 h-4 text-rose-600" />,
+    icon: <LogOut className="w-4 h-4 text-status-rejected-text" />,
   },
   {
     id: "out_of_service",
     label: "Out of Service Rooms",
     labelAr: "الغرف خارج الخدمة",
-    icon: <AlertOctagon className="w-4 h-4 text-red-600" />,
+    icon: <AlertOctagon className="w-4 h-4 text-status-rejected-text" />,
   },
   {
     id: "problem_rooms",
     label: "Problem Rooms",
     labelAr: "الغرف كثيرة الأعطال",
-    icon: <Wrench className="w-4 h-4 text-amber-600" />,
+    icon: <Wrench className="w-4 h-4 text-status-low-text" />,
   },
   {
     id: "awaiting_housing",
@@ -222,7 +222,7 @@ export const TABS: TabConfig[] = [
     id: "available_beds",
     label: "Available Beds Summary",
     labelAr: "ملخّص الأسرّة الشاغرة المتاحة",
-    icon: <BedDouble className="w-4 h-4 text-green-600" />,
+    icon: <BedDouble className="w-4 h-4 text-status-approved-text" />,
   },
   {
     id: "monthly_movement",
@@ -246,19 +246,19 @@ export const TABS: TabConfig[] = [
     id: "vacations",
     label: "Vacations",
     labelAr: "الإجازات",
-    icon: <Palmtree className="w-4 h-4 text-emerald-600" />,
+    icon: <Palmtree className="w-4 h-4 text-status-approved-text" />,
   },
   {
     id: "policy_exceptions",
     label: "Policy Exceptions & Level Audit",
     labelAr: "تقرير استثناءات ومخالفات السياسة",
-    icon: <Scale className="w-4 h-4 text-rose-600" />,
+    icon: <Scale className="w-4 h-4 text-status-rejected-text" />,
   },
   {
     id: "housing_ratings",
     label: "Weekly Housing Pulse",
     labelAr: "استطلاع جودة السكن الأسبوعي",
-    icon: <HeartHandshake className="w-4 h-4 text-emerald-500" />,
+    icon: <HeartHandshake className="w-4 h-4 text-status-approved-text" />,
   },
   {
     id: "room_moves",

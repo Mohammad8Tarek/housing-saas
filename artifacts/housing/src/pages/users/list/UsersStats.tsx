@@ -34,9 +34,8 @@ export function renderUsersStats(s: UsersPageState) {
           label: ar ? "أدمن" : "Admin",
           count: stats.admin,
           icon: ShieldCheck,
-          color:
-            "from-red-500/10 to-red-600/5 border-red-200 dark:border-red-800/40",
-          iconColor: "text-red-600 dark:text-red-400",
+          color: "from-red-500/10 to-red-600/5 border-status-rejected-text/40",
+          iconColor: "text-status-rejected-text",
         },
         {
           label: ar ? "مدير" : "Manager",
@@ -51,8 +50,8 @@ export function renderUsersStats(s: UsersPageState) {
           count: stats.receptionist,
           icon: Headphones,
           color:
-            "from-green-500/10 to-green-600/5 border-green-200 dark:border-green-800/40",
-          iconColor: "text-green-600 dark:text-green-400",
+            "from-green-500/10 to-green-600/5 border-status-approved-text/40",
+          iconColor: "text-status-approved-text",
         },
         {
           label: ar ? "صيانة" : "Maintenance",

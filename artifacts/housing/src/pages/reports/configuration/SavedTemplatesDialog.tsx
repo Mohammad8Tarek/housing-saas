@@ -27,7 +27,7 @@ export function renderSavedTemplatesDialog(s: ReportConfigurationPageState) {
       <DialogContent className="max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-base font-bold">
-            <FolderOpen className="w-5 h-5 text-amber-600" />
+            <FolderOpen className="w-5 h-5 text-status-low-text" />
             {ar ? "النماذج المحفوظة المسبقة" : "Saved Report Templates"}
           </DialogTitle>
         </DialogHeader>
@@ -99,7 +99,7 @@ export function renderSavedTemplatesDialog(s: ReportConfigurationPageState) {
                         variant="ghost"
                         size="icon"
                         onClick={() => deleteTemplateMutation.mutate(tmpl.id)}
-                        className="h-8 w-8 text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/20"
+                        className="h-8 w-8 text-status-rejected-text hover:bg-status-rejected-bg"
                         title={ar ? "حذف النموذج" : "Delete"}
                       >
                         <Trash2 className="w-3.5 h-3.5" />

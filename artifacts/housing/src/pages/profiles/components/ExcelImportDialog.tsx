@@ -1298,7 +1298,7 @@ export function ExcelImportDialog({
       >
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <FileSpreadsheet className="w-5 h-5 text-emerald-600" />
+            <FileSpreadsheet className="w-5 h-5 text-status-approved-text" />
             {ar
               ? "استيراد وتحديث ملفات السكان (Create & Update)"
               : "Import & Update Profiles from Excel"}
@@ -1362,7 +1362,7 @@ export function ExcelImportDialog({
 
                 {fileName && (
                   <span className="text-sm text-muted-foreground flex items-center gap-2 px-3 py-1 bg-muted rounded-lg">
-                    <FileSpreadsheet className="w-4 h-4 text-emerald-600 shrink-0" />
+                    <FileSpreadsheet className="w-4 h-4 text-status-approved-text shrink-0" />
                     <span className="truncate max-w-xs">{fileName}</span>
                     <button
                       onClick={() => {
@@ -1409,12 +1409,12 @@ export function ExcelImportDialog({
                     </div>
                   </div>
 
-                  <div className="p-3 rounded-xl border border-emerald-200 bg-emerald-50/50 dark:bg-emerald-950/20 dark:border-emerald-900">
-                    <div className="text-xs text-emerald-700 dark:text-emerald-400 font-medium flex items-center gap-1 mb-1">
+                  <div className="p-3 rounded-xl border border-status-approved-text/40 bg-emerald-50/50">
+                    <div className="text-xs text-status-approved-text font-medium flex items-center gap-1 mb-1">
                       <PlusCircle className="w-3.5 h-3.5" />
                       {ar ? "إضافة جديد (Create)" : "To Create (New)"}
                     </div>
-                    <div className="text-2xl font-bold font-mono text-emerald-700 dark:text-emerald-400">
+                    <div className="text-2xl font-bold font-mono text-status-approved-text">
                       {createRows.length}
                     </div>
                   </div>
@@ -1448,8 +1448,8 @@ export function ExcelImportDialog({
 
                 {/* Duplicates Notice */}
                 {skipRows.length > 0 && (
-                  <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200 flex items-start gap-2.5 text-xs">
-                    <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                  <div className="p-3 rounded-xl bg-status-low-bg border border-status-low-text/40 text-amber-900 flex items-start gap-2.5 text-xs">
+                    <AlertTriangle className="w-4 h-4 text-status-low-text shrink-0 mt-0.5" />
                     <div>
                       <span className="font-bold">
                         {ar
@@ -1478,7 +1478,7 @@ export function ExcelImportDialog({
                     <button
                       type="button"
                       onClick={() => setPreviewFilter("create")}
-                      className={`px-3 py-1.5 rounded-md font-medium transition-colors ${previewFilter === "create" ? "bg-background text-emerald-700 shadow-sm font-semibold" : "text-muted-foreground hover:text-foreground"}`}
+                      className={`px-3 py-1.5 rounded-md font-medium transition-colors ${previewFilter === "create" ? "bg-background text-status-approved-text shadow-sm font-semibold" : "text-muted-foreground hover:text-foreground"}`}
                     >
                       {ar
                         ? `إضافة جديد (${createRows.length})`
@@ -1496,7 +1496,7 @@ export function ExcelImportDialog({
                     <button
                       type="button"
                       onClick={() => setPreviewFilter("skip")}
-                      className={`px-3 py-1.5 rounded-md font-medium transition-colors ${previewFilter === "skip" ? "bg-background text-amber-800 shadow-sm font-semibold" : "text-muted-foreground hover:text-foreground"}`}
+                      className={`px-3 py-1.5 rounded-md font-medium transition-colors ${previewFilter === "skip" ? "bg-background text-status-low-text shadow-sm font-semibold" : "text-muted-foreground hover:text-foreground"}`}
                     >
                       {ar
                         ? `مكرر ومطابق (${skipRows.length})`
@@ -1580,7 +1580,7 @@ export function ExcelImportDialog({
                                 {row.action === "create" && (
                                   <Badge
                                     variant="outline"
-                                    className="bg-emerald-50 text-emerald-700 border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-700 text-xs gap-1 font-semibold"
+                                    className="bg-status-approved-bg text-status-approved-text border-status-approved-text/40 text-xs gap-1 font-semibold"
                                   >
                                     <PlusCircle className="w-3 h-3" />
                                     {ar ? "إضافة جديد" : "New"}
@@ -1600,7 +1600,7 @@ export function ExcelImportDialog({
                                     variant="outline"
                                     className="bg-slate-100 text-slate-700 border-slate-300 dark:bg-slate-800 dark:text-slate-300 text-xs gap-1 font-semibold"
                                   >
-                                    <AlertTriangle className="w-3 h-3 text-amber-600" />
+                                    <AlertTriangle className="w-3 h-3 text-status-low-text" />
                                     {ar ? "مكرر (لن ينزل)" : "Duplicate (Skip)"}
                                   </Badge>
                                 )}
@@ -1686,7 +1686,7 @@ export function ExcelImportDialog({
                 disabled={
                   allParsedRows.length === 0 || actionableRows.length === 0
                 }
-                className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold gap-2"
+                className="bg-status-approved-text hover:bg-status-approved-text/90 text-background font-semibold gap-2"
               >
                 <FileSpreadsheet className="w-4 h-4" />
                 {actionableRows.length > 0
@@ -1742,7 +1742,7 @@ export function ExcelImportDialog({
             {/* Real-time counters summary */}
             <div className="flex flex-wrap items-center justify-center gap-4 text-xs text-muted-foreground pt-2">
               <div>
-                <span className="font-bold text-emerald-600 font-mono">
+                <span className="font-bold text-status-approved-text font-mono">
                   {createRows.length}
                 </span>{" "}
                 {ar ? "ملف جديد للإضافة" : "to create"}
@@ -1756,7 +1756,7 @@ export function ExcelImportDialog({
               </div>
               <div className="w-1 h-1 rounded-full bg-muted-foreground" />
               <div>
-                <span className="font-bold text-amber-700 dark:text-amber-400 font-mono">
+                <span className="font-bold text-status-low-text font-mono">
                   {skipRows.length}
                 </span>{" "}
                 {ar ? "مكرر مستبعد" : "duplicates skipped"}
@@ -1775,8 +1775,8 @@ export function ExcelImportDialog({
         {step === "result" && importResult && (
           <div className="space-y-5 py-2">
             {/* Header Status Card */}
-            <div className="p-5 rounded-xl border bg-gradient-to-br from-emerald-50 to-background dark:from-emerald-950/20 dark:to-background border-emerald-200 dark:border-emerald-900 flex flex-col sm:flex-row items-center gap-4 text-center sm:text-start">
-              <div className="w-12 h-12 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
+            <div className="p-5 rounded-xl border bg-gradient-to-br from-emerald-50 to-background dark:from-emerald-950/20 dark:to-background border-status-approved-text/40 flex flex-col sm:flex-row items-center gap-4 text-center sm:text-start">
+              <div className="w-12 h-12 rounded-full bg-status-approved-bg text-status-approved-text flex items-center justify-center shrink-0">
                 <CheckCircle2 className="w-6 h-6" />
               </div>
               <div className="space-y-1">
@@ -1795,12 +1795,12 @@ export function ExcelImportDialog({
 
             {/* Stat Counters */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="p-4 rounded-xl border border-emerald-200 bg-emerald-50/50 dark:bg-emerald-950/20 dark:border-emerald-900">
-                <div className="text-xs text-emerald-700 dark:text-emerald-400 font-medium mb-1 flex items-center gap-1.5">
+              <div className="p-4 rounded-xl border border-status-approved-text/40 bg-emerald-50/50">
+                <div className="text-xs text-status-approved-text font-medium mb-1 flex items-center gap-1.5">
                   <PlusCircle className="w-4 h-4" />
                   {ar ? "تمت الإضافة بنجاح" : "Successfully Added"}
                 </div>
-                <div className="text-3xl font-bold font-mono text-emerald-700 dark:text-emerald-400">
+                <div className="text-3xl font-bold font-mono text-status-approved-text">
                   {importResult.created}
                 </div>
                 <div className="text-xs text-muted-foreground mt-1">
@@ -1875,7 +1875,7 @@ export function ExcelImportDialog({
                       variant="outline"
                       size="sm"
                       onClick={downloadSkippedDuplicatesExcel}
-                      className="gap-2 text-xs border-amber-200 text-amber-900 hover:bg-amber-100 dark:border-amber-800 dark:text-amber-300"
+                      className="gap-2 text-xs border-status-low-text/40 text-amber-900 hover:bg-status-low-bg"
                     >
                       <FileDown className="w-3.5 h-3.5" />
                       {ar
@@ -1934,7 +1934,7 @@ export function ExcelImportDialog({
                               <td className="p-2 whitespace-nowrap">
                                 <Badge
                                   variant="outline"
-                                  className="bg-amber-100/80 text-amber-800 border-amber-300 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-700 text-xs"
+                                  className="bg-amber-100/80 text-status-low-text border-status-low-text/40 text-xs"
                                 >
                                   {item.reason}
                                 </Badge>

@@ -41,7 +41,7 @@ export function HousingCells(c: ReportRowCtx) {
         <span
           className={
             row.vacantBeds > 0
-              ? "text-emerald-600 font-bold"
+              ? "text-status-approved-text font-bold"
               : "text-muted-foreground"
           }
         >

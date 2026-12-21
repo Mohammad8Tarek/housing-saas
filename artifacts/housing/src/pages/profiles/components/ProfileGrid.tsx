@@ -339,7 +339,7 @@ export function ProfileGrid({
                 <Button
                   variant="outline"
                   size="sm"
-                  className="h-8 px-2.5 text-xs text-muted-foreground hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/40"
+                  className="h-8 px-2.5 text-xs text-muted-foreground hover:text-status-low-text hover:bg-status-low-bg"
                   onClick={() => onEdit(emp)}
                   title={ar ? "تعديل" : "Edit"}
                 >
@@ -373,7 +373,7 @@ export function ProfileGrid({
                       onClick={() => onEdit(emp)}
                       className="cursor-pointer"
                     >
-                      <Pencil className="w-4 h-4 mr-2 rtl:ml-2 rtl:mr-0 text-amber-500" />
+                      <Pencil className="w-4 h-4 mr-2 rtl:ml-2 rtl:mr-0 text-status-low-text" />
                       {ar ? "تعديل الملف الشخصي" : "Edit Profile"}
                     </DropdownMenuItem>
                   </PermissionGate>

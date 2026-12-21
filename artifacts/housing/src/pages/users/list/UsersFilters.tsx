@@ -71,7 +71,7 @@ export function renderUsersFilters(s: UsersPageState) {
               label: ar ? "نشط" : "Active",
               value: stats.active,
               icon: ShieldCheck,
-              tone: "text-emerald-600 bg-emerald-50 border-emerald-100 dark:bg-emerald-950/20 dark:border-emerald-800/40",
+              tone: "text-status-approved-text bg-status-approved-bg border-emerald-100",
               active: statusFilter === "ACTIVE",
               onClick: () => {
                 setStatusFilter((prev) =>
@@ -85,7 +85,7 @@ export function renderUsersFilters(s: UsersPageState) {
               label: ar ? "مقفول" : "Locked",
               value: stats.locked,
               icon: LockKeyhole,
-              tone: "text-rose-600 bg-rose-50 border-rose-100 dark:bg-rose-950/20 dark:border-rose-800/40",
+              tone: "text-status-rejected-text bg-status-rejected-bg border-rose-100",
               active: statusFilter === "LOCKED",
               onClick: () => {
                 setStatusFilter((prev) =>
@@ -99,7 +99,7 @@ export function renderUsersFilters(s: UsersPageState) {
               label: ar ? "أدوار اعتماد" : "Approval roles",
               value: stats.workflowUsers,
               icon: ClipboardCheck,
-              tone: "text-amber-700 bg-amber-50 border-amber-100 dark:bg-amber-950/20 dark:border-amber-800/40",
+              tone: "text-status-low-text bg-status-low-bg border-amber-100",
               active: workflowFilter === "workflow",
               onClick: () => {
                 setWorkflowFilter((prev) =>

@@ -51,7 +51,7 @@ export function renderLivePreview(s: ReportConfigurationPageState) {
               onClick={handleExportPDF}
               disabled={isLoading || isFetchingStudio || !reportRows.length}
               size="sm"
-              className="bg-rose-600 hover:bg-rose-700 active:bg-rose-800 text-white rounded-xl shadow-xs flex items-center gap-1.5"
+              className="bg-status-rejected-text hover:bg-status-rejected-text/90 active:bg-status-rejected-text/90 text-background rounded-xl shadow-xs flex items-center gap-1.5"
             >
               <Printer className="w-4 h-4" />
               <span>{ar ? "استوديو الطباعة و PDF" : "Print Studio & PDF"}</span>
@@ -61,9 +61,9 @@ export function renderLivePreview(s: ReportConfigurationPageState) {
               onClick={handleExportExcel}
               disabled={isLoading || !reportRows.length}
               size="sm"
-              className="bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white rounded-xl shadow-xs font-bold flex items-center gap-1.5 border-0"
+              className="bg-status-approved-text hover:bg-status-approved-text/90 active:bg-status-approved-text/90 text-background rounded-xl shadow-xs font-bold flex items-center gap-1.5 border-0"
             >
-              <FileSpreadsheet className="w-4 h-4 text-white" />
+              <FileSpreadsheet className="w-4 h-4 text-background" />
               <span>{ar ? "تصدير إكسيل" : "Export Excel (.xlsx)"}</span>
             </Button>
           </div>
@@ -153,9 +153,9 @@ export function renderLivePreview(s: ReportConfigurationPageState) {
                                     .map((item, idx) => (
                                       <span
                                         key={idx}
-                                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-semibold bg-amber-500/10 text-amber-800 dark:text-amber-300 border border-amber-300/40 shadow-xs"
+                                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-semibold bg-status-low-text/10 text-status-low-text border border-amber-300/40 shadow-xs"
                                       >
-                                        <Users className="w-3 h-3 text-amber-600 dark:text-amber-400 shrink-0" />
+                                        <Users className="w-3 h-3 text-status-low-text shrink-0" />
                                         <span>{item}</span>
                                       </span>
                                     ))}
@@ -189,14 +189,14 @@ export function renderLivePreview(s: ReportConfigurationPageState) {
                                     .toLowerCase()
                                     .includes("available") ||
                                   String(val).toLowerCase().includes("resolved")
-                                    ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-300"
+                                    ? "bg-emerald-500/10 text-status-approved-text  border-emerald-300"
                                     : String(val)
                                           .toLowerCase()
                                           .includes("vacation") ||
                                         String(val)
                                           .toLowerCase()
                                           .includes("pending")
-                                      ? "bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-300"
+                                      ? "bg-amber-500/10 text-status-low-text  border-amber-300"
                                       : "bg-muted text-muted-foreground"
                                 }`}
                                 variant="outline"

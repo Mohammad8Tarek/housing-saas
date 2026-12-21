@@ -76,17 +76,17 @@ export function SelectedProfileCard({
             {selectedProfile.phone ? (
               <Badge
                 variant="outline"
-                className="text-xs bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border-emerald-500/30 flex items-center gap-1.5 font-mono py-0.5"
+                className="text-xs bg-status-approved-text/10 text-status-approved-text border-status-approved-text/30 flex items-center gap-1.5 font-mono py-0.5"
               >
-                <Phone className="w-3 h-3 text-emerald-600" />
+                <Phone className="w-3 h-3 text-status-approved-text" />
                 <span>{selectedProfile.phone}</span>
                 <span className="text-xs text-muted-foreground font-sans">
                   ({ar ? "سيصل له إشعار الواتساب" : "WhatsApp active"})
                 </span>
               </Badge>
             ) : (
-              <div className="flex items-center gap-2 flex-wrap text-xs bg-amber-500/10 border border-amber-500/30 text-amber-900 dark:text-amber-200 px-2.5 py-1.5 rounded-lg">
-                <Info className="w-3.5 h-3.5 text-amber-600 flex-shrink-0" />
+              <div className="flex items-center gap-2 flex-wrap text-xs bg-status-low-text/10 border border-status-low-text/30 text-amber-900 px-2.5 py-1.5 rounded-lg">
+                <Info className="w-3.5 h-3.5 text-status-low-text flex-shrink-0" />
                 <span className="font-semibold">
                   {ar ? "لا يوجد رقم هاتف:" : "No phone:"}
                 </span>

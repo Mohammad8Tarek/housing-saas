@@ -56,14 +56,14 @@ export function renderMetaCloudCard(s: WhatsAppSettingsSectionState) {
                   ? "إعدادات Meta WhatsApp Cloud API"
                   : "Meta WhatsApp Cloud API Configuration"}
                 {metaPhoneNumberId && hasMetaToken ? (
-                  <Badge className="bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 gap-1.5">
+                  <Badge className="bg-status-approved-text/15 text-status-approved-text border-status-approved-text/30 gap-1.5">
                     <CheckCircle2 className="w-3.5 h-3.5" />
                     {ar ? "معتمد وجاهز للإرسال" : "Authorized & Ready"}
                   </Badge>
                 ) : (
                   <Badge
                     variant="outline"
-                    className="bg-amber-500/10 text-amber-600 border-amber-500/30 gap-1.5"
+                    className="bg-status-low-text/10 text-status-low-text border-status-low-text/30 gap-1.5"
                   >
                     <Info className="w-3.5 h-3.5" />
                     {ar ? "بحاجة لبيانات الاعتماد" : "Credentials Required"}
@@ -86,7 +86,7 @@ export function renderMetaCloudCard(s: WhatsAppSettingsSectionState) {
               onClick={() => setShowMetaGuide(!showMetaGuide)}
               className="gap-1.5 text-xs font-semibold"
             >
-              <HelpCircle className="w-4 h-4 text-emerald-600" />
+              <HelpCircle className="w-4 h-4 text-status-approved-text" />
               <span>
                 {showMetaGuide
                   ? ar
@@ -102,7 +102,7 @@ export function renderMetaCloudCard(s: WhatsAppSettingsSectionState) {
                 size="sm"
                 onClick={() => handleSaveConfig("meta_cloud")}
                 disabled={saving}
-                className="bg-emerald-600 hover:bg-emerald-700 text-white gap-1.5 font-semibold text-xs shadow-sm"
+                className="bg-status-approved-text hover:bg-status-approved-text/90 text-background gap-1.5 font-semibold text-xs shadow-sm"
               >
                 {saving ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -118,9 +118,9 @@ export function renderMetaCloudCard(s: WhatsAppSettingsSectionState) {
 
       <CardContent className="space-y-5 pt-0">
         {/* Status Reassurance Banner */}
-        <div className="p-4 rounded-xl bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-blue-500/10 border border-emerald-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="p-4 rounded-xl bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-blue-500/10 border border-status-approved-text/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-full bg-emerald-500 text-white flex items-center justify-center font-bold shrink-0">
+            <div className="w-10 h-10 rounded-full bg-status-approved-text text-background flex items-center justify-center font-bold shrink-0">
               <Award className="w-5 h-5" />
             </div>
             <div>
@@ -130,7 +130,7 @@ export function renderMetaCloudCard(s: WhatsAppSettingsSectionState) {
                     ? "الحل النهائي والدائم لمشكلة الحظر"
                     : "The Permanent Zero-Ban Solution"}
                 </span>
-                <Badge className="bg-emerald-500 text-white text-xs">
+                <Badge className="bg-status-approved-text text-background text-xs">
                   Meta Verified
                 </Badge>
               </div>
@@ -141,8 +141,8 @@ export function renderMetaCloudCard(s: WhatsAppSettingsSectionState) {
               </div>
             </div>
           </div>
-          <div className="text-xs font-semibold text-emerald-700 dark:text-emerald-300 shrink-0 flex items-center gap-1.5">
-            <Zap className="w-4 h-4 text-amber-500 fill-amber-500" />
+          <div className="text-xs font-semibold text-status-approved-text shrink-0 flex items-center gap-1.5">
+            <Zap className="w-4 h-4 text-status-low-text fill-status-low-text" />
             <span>
               {ar ? "1,000 محادثة مجانية شهرياً" : "1,000 Free msgs/month"}
             </span>
@@ -164,7 +164,7 @@ export function renderMetaCloudCard(s: WhatsAppSettingsSectionState) {
                 href="https://developers.facebook.com"
                 target="_blank"
                 rel="noreferrer"
-                className="text-xs text-emerald-600 hover:underline flex items-center gap-1 font-semibold"
+                className="text-xs text-status-approved-text hover:underline flex items-center gap-1 font-semibold"
               >
                 <span>
                   {ar ? "فتح Meta Developers" : "Open Meta Developers"}
@@ -176,7 +176,7 @@ export function renderMetaCloudCard(s: WhatsAppSettingsSectionState) {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs leading-relaxed">
               <div className="p-3 rounded-xl bg-background border space-y-1.5">
                 <div className="font-bold text-foreground flex items-center gap-1.5">
-                  <span className="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-700 text-xs flex items-center justify-center font-bold">
+                  <span className="w-5 h-5 rounded-full bg-status-approved-text/20 text-status-approved-text text-xs flex items-center justify-center font-bold">
                     1
                   </span>
                   <span>
@@ -192,7 +192,7 @@ export function renderMetaCloudCard(s: WhatsAppSettingsSectionState) {
 
               <div className="p-3 rounded-xl bg-background border space-y-1.5">
                 <div className="font-bold text-foreground flex items-center gap-1.5">
-                  <span className="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-700 text-xs flex items-center justify-center font-bold">
+                  <span className="w-5 h-5 rounded-full bg-status-approved-text/20 text-status-approved-text text-xs flex items-center justify-center font-bold">
                     2
                   </span>
                   <span>
@@ -208,7 +208,7 @@ export function renderMetaCloudCard(s: WhatsAppSettingsSectionState) {
 
               <div className="p-3 rounded-xl bg-background border space-y-1.5">
                 <div className="font-bold text-foreground flex items-center gap-1.5">
-                  <span className="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-700 text-xs flex items-center justify-center font-bold">
+                  <span className="w-5 h-5 rounded-full bg-status-approved-text/20 text-status-approved-text text-xs flex items-center justify-center font-bold">
                     3
                   </span>
                   <span>
@@ -224,7 +224,7 @@ export function renderMetaCloudCard(s: WhatsAppSettingsSectionState) {
 
               <div className="p-3 rounded-xl bg-background border space-y-1.5">
                 <div className="font-bold text-foreground flex items-center gap-1.5">
-                  <span className="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-700 text-xs flex items-center justify-center font-bold">
+                  <span className="w-5 h-5 rounded-full bg-status-approved-text/20 text-status-approved-text text-xs flex items-center justify-center font-bold">
                     4
                   </span>
                   <span>
@@ -247,7 +247,7 @@ export function renderMetaCloudCard(s: WhatsAppSettingsSectionState) {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-1.5">
             <Label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
-              <Smartphone className="w-3.5 h-3.5 text-emerald-600" />
+              <Smartphone className="w-3.5 h-3.5 text-status-approved-text" />
               <span>
                 {ar
                   ? "معرّف رقم الهاتف (Phone Number ID):"
@@ -272,7 +272,7 @@ export function renderMetaCloudCard(s: WhatsAppSettingsSectionState) {
 
           <div className="space-y-1.5">
             <Label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
-              <KeyRound className="w-3.5 h-3.5 text-emerald-600" />
+              <KeyRound className="w-3.5 h-3.5 text-status-approved-text" />
               <span>
                 {ar
                   ? "معرّف حساب الأعمال (WABA ID):"
@@ -298,7 +298,7 @@ export function renderMetaCloudCard(s: WhatsAppSettingsSectionState) {
           <div className="md:col-span-2 space-y-1.5">
             <div className="flex items-center justify-between">
               <Label className="text-xs font-semibold text-foreground flex items-center gap-1.5">
-                <KeyRound className="w-3.5 h-3.5 text-emerald-600" />
+                <KeyRound className="w-3.5 h-3.5 text-status-approved-text" />
                 <span>
                   {ar
                     ? "رمز الوصول الدائم (Meta Access Token):"
@@ -308,7 +308,7 @@ export function renderMetaCloudCard(s: WhatsAppSettingsSectionState) {
               {hasMetaToken && (
                 <Badge
                   variant="outline"
-                  className="bg-emerald-500/10 text-emerald-600 border-emerald-500/30 text-xs gap-1"
+                  className="bg-status-approved-text/10 text-status-approved-text border-status-approved-text/30 text-xs gap-1"
                 >
                   <Check className="w-3 h-3" />
                   {ar ? "التوكن محفوظ ومفعل بنجاح" : "Token Saved"}

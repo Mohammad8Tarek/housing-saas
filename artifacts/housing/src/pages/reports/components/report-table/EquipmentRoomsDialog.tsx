@@ -65,7 +65,7 @@ export function EquipmentRoomsDialog({
               <div className="text-muted-foreground text-xs">
                 {ar ? "سليم / ممتاز" : "Good"}
               </div>
-              <div className="font-bold text-sm text-emerald-600">
+              <div className="font-bold text-sm text-status-approved-text">
                 {item?.goodCount || 0}
               </div>
             </div>
@@ -73,7 +73,7 @@ export function EquipmentRoomsDialog({
               <div className="text-muted-foreground text-xs">
                 {ar ? "بحاجة لصيانة" : "Needs Repair"}
               </div>
-              <div className="font-bold text-sm text-amber-600">
+              <div className="font-bold text-sm text-status-low-text">
                 {item?.needsRepairCount || 0}
               </div>
             </div>
@@ -81,7 +81,7 @@ export function EquipmentRoomsDialog({
               <div className="text-muted-foreground text-xs">
                 {ar ? "تالف / مفقود" : "Damaged / Missing"}
               </div>
-              <div className="font-bold text-sm text-rose-600">
+              <div className="font-bold text-sm text-status-rejected-text">
                 {(item?.damagedCount || 0) + (item?.missingCount || 0)}
               </div>
             </div>
@@ -126,12 +126,12 @@ export function EquipmentRoomsDialog({
                         variant="outline"
                         className={
                           rm.condition === "good"
-                            ? "bg-emerald-50 text-emerald-700 border-emerald-200 text-xs font-semibold"
+                            ? "bg-status-approved-bg text-status-approved-text border-status-approved-text/40 text-xs font-semibold"
                             : rm.condition === "fair"
                               ? "bg-blue-50 text-blue-700 border-blue-200 text-xs"
                               : rm.condition === "needs_repair"
-                                ? "bg-amber-50 text-amber-700 border-amber-200 text-xs font-bold"
-                                : "bg-rose-50 text-rose-700 border-rose-200 text-xs font-bold"
+                                ? "bg-status-low-bg text-status-low-text border-status-low-text/40 text-xs font-bold"
+                                : "bg-status-rejected-bg text-status-rejected-text border-status-rejected-text/40 text-xs font-bold"
                         }
                       >
                         {ar

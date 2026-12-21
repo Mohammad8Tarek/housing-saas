@@ -47,7 +47,7 @@ export function KeyIssuancePromptDialog({
       <DialogContent className="max-w-xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Key className="w-5 h-5 text-amber-600" />
+            <Key className="w-5 h-5 text-status-low-text" />
             {ar ? "إصدار مفاتيح الغرفة" : "Issue Room Keys"}
           </DialogTitle>
         </DialogHeader>
@@ -64,7 +64,7 @@ export function KeyIssuancePromptDialog({
               </p>
               <p className="text-xs text-muted-foreground">
                 {ar ? "عدد المفاتيح المطلوبة" : "Keys needed"}:{" "}
-                <span className="font-bold text-amber-600">
+                <span className="font-bold text-status-low-text">
                   {selectedRoom?.capacity}
                 </span>
               </p>

@@ -44,7 +44,7 @@ export function CrossPropertyConfirmDialog({
       <DialogContent className="max-w-lg">
         <DialogHeader>
           <DialogTitle className="text-base flex items-center gap-2">
-            <ArrowRightLeft className="w-5 h-5 text-amber-500 flex-shrink-0" />
+            <ArrowRightLeft className="w-5 h-5 text-status-low-text flex-shrink-0" />
             <span>
               {ar
                 ? "تأكيد نقل وتسكين ساكن من فندق آخر"
@@ -73,7 +73,7 @@ export function CrossPropertyConfirmDialog({
               </div>
               <Badge
                 variant="outline"
-                className="border-amber-500/50 bg-amber-500/10 text-amber-800 dark:text-amber-200 text-xs font-semibold shrink-0"
+                className="border-status-low-text/50 bg-status-low-text/10 text-status-low-text text-xs font-semibold shrink-0"
               >
                 {selectedProfile.propertyName ||
                   (ar ? "فندق خارجي" : "Old Hotel")}{" "}
@@ -83,8 +83,8 @@ export function CrossPropertyConfirmDialog({
 
             {/* تنبيه إذا كان مقيماً في الفندق القديم */}
             {(selectedProfile as any).accommodationRoom && (
-              <div className="p-3 rounded-lg border-2 border-amber-500/60 bg-amber-100/90 dark:bg-amber-900/60 text-amber-950 dark:text-amber-100 flex items-start gap-2.5 shadow-2xs">
-                <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 flex-shrink-0 mt-0.5" />
+              <div className="p-3 rounded-lg border-2 border-status-low-text/60 bg-amber-100/90 text-amber-950 flex items-start gap-2.5 shadow-2xs">
+                <AlertTriangle className="w-4 h-4 text-status-low-text flex-shrink-0 mt-0.5" />
                 <div className="text-xs space-y-0.5">
                   <p className="font-bold">
                     {ar

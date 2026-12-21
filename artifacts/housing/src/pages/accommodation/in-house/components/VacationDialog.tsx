@@ -59,14 +59,14 @@ export function VacationDialog({
         srTitle={ar ? "تسجيل إجازة ساكن" : "Record Resident Vacation"}
       >
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-amber-600">
+          <DialogTitle className="flex items-center gap-2 text-status-low-text">
             <Palmtree className="w-5 h-5" />
             {ar ? "تسجيل خروج في إجازة" : "Set Resident on Vacation"}
           </DialogTitle>
         </DialogHeader>
 
         {vacationDialog.emp && (
-          <div className="flex items-center gap-3 p-3 rounded-xl bg-amber-500/10 border border-amber-500/20">
+          <div className="flex items-center gap-3 p-3 rounded-xl bg-status-low-text/10 border border-status-low-text/20">
             <EmpAvatar emp={vacationDialog.emp} />
             <div className="flex-1 min-w-0">
               <p className="font-bold text-sm text-foreground truncate">
@@ -166,7 +166,7 @@ export function VacationDialog({
               disabled={
                 vacationSubmitting || !vacationStartDate || !vacationEndDate
               }
-              className="bg-amber-600 hover:bg-amber-700 text-white gap-2 font-semibold"
+              className="bg-status-low-text hover:bg-status-low-text/90 text-background gap-2 font-semibold"
             >
               <Palmtree className="w-4 h-4" />
               {vacationSubmitting

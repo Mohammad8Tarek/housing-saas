@@ -34,7 +34,7 @@ export function VacationOverrideDialog({
     >
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-amber-600">
+          <DialogTitle className="flex items-center gap-2 text-status-low-text">
             <AlertTriangle className="w-5 h-5" />
             {ar
               ? "تصريح إدارة السكن: تسكين مؤقت بديل إجازة"
@@ -51,7 +51,7 @@ export function VacationOverrideDialog({
                 }.`
               : `Bed #${selectedBed} is assigned to ${vacationPromptData?.occupantName} who is currently on vacation.`}
           </p>
-          <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/30 text-xs space-y-1 text-amber-900 dark:text-amber-200">
+          <div className="p-3 rounded-lg bg-status-low-text/10 border border-status-low-text/30 text-xs space-y-1 text-amber-900">
             <p className="font-bold">
               {ar
                 ? "ضوابط التسكين المؤقت وفقاً لسياسة السكن:"
@@ -105,7 +105,7 @@ export function VacationOverrideDialog({
           </Button>
           <Button
             onClick={onConfirm}
-            className="bg-amber-600 hover:bg-amber-700 text-white font-bold gap-1.5"
+            className="bg-status-low-text hover:bg-status-low-text/90 text-background font-bold gap-1.5"
           >
             <CheckCircle2 className="w-4 h-4" />
             {ar

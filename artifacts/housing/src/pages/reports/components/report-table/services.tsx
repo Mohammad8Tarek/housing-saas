@@ -43,7 +43,7 @@ export function MaintenanceCells(c: ReportRowCtx) {
             {row.buildingName}
           </span>
           <span className="text-xs text-muted-foreground flex items-center gap-1">
-            <Layers className="w-3 h-3 text-amber-600 shrink-0" />
+            <Layers className="w-3 h-3 text-status-low-text shrink-0" />
             {row.floorName}
           </span>
         </div>
@@ -68,7 +68,7 @@ export function MaintenanceCells(c: ReportRowCtx) {
             row.rawCategory === "housekeeping" ||
             String(row.category).includes("نظافة")
               ? "bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 border border-sky-200"
-              : "bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200"
+              : "bg-amber-50  text-status-low-text  border border-amber-200"
           }`}
         >
           {row.category}
@@ -84,7 +84,7 @@ export function MaintenanceCells(c: ReportRowCtx) {
             row.priority === "Urgent" ||
             row.priority === "عاجلة" ||
             row.rawPriority?.toLowerCase() === "urgent"
-              ? "bg-rose-50 text-rose-700 border-rose-200 text-xs font-bold"
+              ? "bg-status-rejected-bg text-status-rejected-text border-status-rejected-text/40 text-xs font-bold"
               : row.priority === "High" || row.priority === "عالية"
                 ? "bg-orange-50 text-orange-700 border-orange-200 text-xs font-semibold"
                 : "text-xs"
@@ -181,8 +181,8 @@ export function HousekeepingCells(c: ReportRowCtx) {
           variant="outline"
           className={
             row.vacantBeds === 0
-              ? "bg-red-50 text-red-700 border-red-200 text-xs"
-              : "bg-emerald-50 text-emerald-700 border-emerald-200 text-xs"
+              ? "bg-status-rejected-bg text-status-rejected-text border-status-rejected-text/40 text-xs"
+              : "bg-status-approved-bg text-status-approved-text border-status-approved-text/40 text-xs"
           }
         >
           {row.vacantBeds}
@@ -195,9 +195,9 @@ export function HousekeepingCells(c: ReportRowCtx) {
             row.status?.toLowerCase() === "dirty"
               ? "bg-orange-50 text-orange-700 border-orange-200 text-xs"
               : row.status?.toLowerCase() === "occupied_dirty"
-                ? "bg-red-50 text-red-700 border-red-200 text-xs"
+                ? "bg-status-rejected-bg text-status-rejected-text border-status-rejected-text/40 text-xs"
                 : row.status?.toLowerCase() === "available"
-                  ? "bg-green-50 text-green-700 border-green-200 text-xs"
+                  ? "bg-status-approved-bg text-status-approved-text border-status-approved-text/40 text-xs"
                   : row.status?.toLowerCase() === "occupied"
                     ? "bg-blue-50 text-blue-700 border-blue-200 text-xs"
                     : row.status?.toLowerCase() === "maintenance"
@@ -213,9 +213,9 @@ export function HousekeepingCells(c: ReportRowCtx) {
           variant="outline"
           className={
             row.hkPriority === "high"
-              ? "bg-rose-50 text-rose-700 border-rose-200 text-xs font-bold"
+              ? "bg-status-rejected-bg text-status-rejected-text border-status-rejected-text/40 text-xs font-bold"
               : row.hkPriority === "none"
-                ? "bg-green-50 text-green-700 border-green-200 text-xs"
+                ? "bg-status-approved-bg text-status-approved-text border-status-approved-text/40 text-xs"
                 : row.hkPriority === "maintenance"
                   ? "bg-yellow-50 text-yellow-700 border-yellow-200 text-xs"
                   : "text-xs"
@@ -250,7 +250,7 @@ export function HousekeepingCells(c: ReportRowCtx) {
         {row.openHkTickets > 0 ? (
           <Badge
             variant="outline"
-            className="bg-rose-50 text-rose-700 border-rose-200 text-xs font-bold"
+            className="bg-status-rejected-bg text-status-rejected-text border-status-rejected-text/40 text-xs font-bold"
           >
             {row.openHkTickets}
           </Badge>
@@ -337,7 +337,7 @@ export function EquipmentInventoryCells(c: ReportRowCtx) {
           {row.goodCount > 0 && (
             <Badge
               variant="outline"
-              className="bg-emerald-50 text-emerald-700 border-emerald-200 text-xs font-semibold"
+              className="bg-status-approved-bg text-status-approved-text border-status-approved-text/40 text-xs font-semibold"
             >
               {ar ? "سليم" : "Good"}: {row.goodCount}
             </Badge>
@@ -345,7 +345,7 @@ export function EquipmentInventoryCells(c: ReportRowCtx) {
           {row.needsRepairCount > 0 && (
             <Badge
               variant="outline"
-              className="bg-amber-50 text-amber-700 border-amber-200 text-xs font-bold"
+              className="bg-status-low-bg text-status-low-text border-status-low-text/40 text-xs font-bold"
             >
               {ar ? "صيانة" : "Repair"}: {row.needsRepairCount}
             </Badge>
@@ -353,7 +353,7 @@ export function EquipmentInventoryCells(c: ReportRowCtx) {
           {row.damagedCount > 0 && (
             <Badge
               variant="outline"
-              className="bg-rose-50 text-rose-700 border-rose-200 text-xs font-bold"
+              className="bg-status-rejected-bg text-status-rejected-text border-status-rejected-text/40 text-xs font-bold"
             >
               {ar ? "تالف" : "Damaged"}: {row.damagedCount}
             </Badge>
@@ -446,13 +446,13 @@ export function EquipmentInventoryCells(c: ReportRowCtx) {
           variant="outline"
           className={
             row.condition === "good"
-              ? "bg-emerald-50 text-emerald-700 border-emerald-200 text-xs font-semibold"
+              ? "bg-status-approved-bg text-status-approved-text border-status-approved-text/40 text-xs font-semibold"
               : row.condition === "fair"
                 ? "bg-blue-50 text-blue-700 border-blue-200 text-xs"
                 : row.condition === "needs_repair"
-                  ? "bg-amber-50 text-amber-700 border-amber-200 text-xs font-bold"
+                  ? "bg-status-low-bg text-status-low-text border-status-low-text/40 text-xs font-bold"
                   : row.condition === "damaged"
-                    ? "bg-rose-50 text-rose-700 border-rose-200 text-xs font-bold"
+                    ? "bg-status-rejected-bg text-status-rejected-text border-status-rejected-text/40 text-xs font-bold"
                     : "bg-purple-50 text-purple-700 border-purple-200 text-xs font-bold"
           }
         >

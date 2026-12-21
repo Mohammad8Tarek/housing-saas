@@ -248,14 +248,14 @@ export function OccupancyForecastTab({
           </p>
         </div>
 
-        <div className="border rounded-2xl p-3.5 bg-rose-500/5 shadow-xs border-rose-500/20 backdrop-blur-xl flex flex-col justify-between">
-          <div className="flex items-center justify-between text-xs font-semibold text-rose-700 dark:text-rose-300 mb-1">
+        <div className="border rounded-2xl p-3.5 bg-status-rejected-text/5 shadow-xs border-status-rejected-text/20 backdrop-blur-xl flex flex-col justify-between">
+          <div className="flex items-center justify-between text-xs font-semibold text-status-rejected-text mb-1">
             <span>{ar ? "أعلى إشغال (الذروة)" : "Peak Occupancy"}</span>
-            <div className="p-1.5 rounded-lg bg-rose-500/10 text-rose-600">
+            <div className="p-1.5 rounded-lg bg-status-rejected-text/10 text-status-rejected-text">
               <ArrowUpRight className="w-3.5 h-3.5" />
             </div>
           </div>
-          <p className="text-2xl font-extrabold tracking-tight text-rose-600 dark:text-rose-400">
+          <p className="text-2xl font-extrabold tracking-tight text-status-rejected-text">
             {aggregateMetrics.peakOcc}%
           </p>
           <p
@@ -266,14 +266,14 @@ export function OccupancyForecastTab({
           </p>
         </div>
 
-        <div className="border rounded-2xl p-3.5 bg-emerald-500/5 shadow-xs border-emerald-500/20 backdrop-blur-xl flex flex-col justify-between">
-          <div className="flex items-center justify-between text-xs font-semibold text-emerald-700 dark:text-emerald-300 mb-1">
+        <div className="border rounded-2xl p-3.5 bg-status-approved-text/5 shadow-xs border-status-approved-text/20 backdrop-blur-xl flex flex-col justify-between">
+          <div className="flex items-center justify-between text-xs font-semibold text-status-approved-text mb-1">
             <span>{ar ? "إجمالي القادمين" : "Total Due In"}</span>
-            <div className="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-600">
+            <div className="p-1.5 rounded-lg bg-status-approved-text/10 text-status-approved-text">
               <Users className="w-3.5 h-3.5" />
             </div>
           </div>
-          <p className="text-2xl font-extrabold tracking-tight text-emerald-600 dark:text-emerald-400">
+          <p className="text-2xl font-extrabold tracking-tight text-status-approved-text">
             +{aggregateMetrics.totalArrivals}
           </p>
           <p className="text-xs text-muted-foreground mt-0.5">
@@ -281,14 +281,14 @@ export function OccupancyForecastTab({
           </p>
         </div>
 
-        <div className="border rounded-2xl p-3.5 bg-amber-500/5 shadow-xs border-amber-500/20 backdrop-blur-xl flex flex-col justify-between">
-          <div className="flex items-center justify-between text-xs font-semibold text-amber-700 dark:text-amber-300 mb-1">
+        <div className="border rounded-2xl p-3.5 bg-status-low-text/5 shadow-xs border-status-low-text/20 backdrop-blur-xl flex flex-col justify-between">
+          <div className="flex items-center justify-between text-xs font-semibold text-status-low-text mb-1">
             <span>{ar ? "إجمالي المغادرين" : "Total Due Out"}</span>
-            <div className="p-1.5 rounded-lg bg-amber-500/10 text-amber-600">
+            <div className="p-1.5 rounded-lg bg-status-low-text/10 text-status-low-text">
               <LogOut className="w-3.5 h-3.5" />
             </div>
           </div>
-          <p className="text-2xl font-extrabold tracking-tight text-amber-600 dark:text-amber-400">
+          <p className="text-2xl font-extrabold tracking-tight text-status-low-text">
             -{aggregateMetrics.totalDepartures}
           </p>
           <p className="text-xs text-muted-foreground mt-0.5">
@@ -356,15 +356,15 @@ export function OccupancyForecastTab({
           </div>
           <div className="flex items-center gap-3 text-xs text-muted-foreground">
             <span className="flex items-center gap-1">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
+              <span className="w-2.5 h-2.5 rounded-full bg-status-approved-text" />
               {ar ? "طبيعي (<75%)" : "Normal"}
             </span>
             <span className="flex items-center gap-1">
-              <span className="w-2.5 h-2.5 rounded-full bg-amber-500" />
+              <span className="w-2.5 h-2.5 rounded-full bg-status-low-text" />
               {ar ? "مرتفع (75-89%)" : "Busy"}
             </span>
             <span className="flex items-center gap-1">
-              <span className="w-2.5 h-2.5 rounded-full bg-rose-500" />
+              <span className="w-2.5 h-2.5 rounded-full bg-status-rejected-text" />
               {ar ? "ذروة (>=90%)" : "Peak"}
             </span>
           </div>
@@ -375,10 +375,10 @@ export function OccupancyForecastTab({
           {forecastData.slice(0, 14).map((d) => {
             const barColor =
               d.occPercent >= 90
-                ? "bg-rose-500"
+                ? "bg-status-rejected-text"
                 : d.occPercent >= 75
-                  ? "bg-amber-500"
-                  : "bg-emerald-500";
+                  ? "bg-status-low-text"
+                  : "bg-status-approved-text";
             return (
               <div
                 key={d.dateIso}
@@ -483,7 +483,7 @@ export function OccupancyForecastTab({
                     {row.dayArrivals > 0 ? (
                       <Badge
                         variant="secondary"
-                        className="font-mono bg-emerald-50 text-emerald-700 border-emerald-200 font-bold"
+                        className="font-mono bg-status-approved-bg text-status-approved-text border-status-approved-text/40 font-bold"
                       >
                         +{row.dayArrivals}
                       </Badge>
@@ -498,7 +498,7 @@ export function OccupancyForecastTab({
                     {row.dayDepartures > 0 ? (
                       <Badge
                         variant="secondary"
-                        className="font-mono bg-rose-50 text-rose-700 border-rose-200 font-bold"
+                        className="font-mono bg-status-rejected-bg text-status-rejected-text border-status-rejected-text/40 font-bold"
                       >
                         -{row.dayDepartures}
                       </Badge>
@@ -529,7 +529,7 @@ export function OccupancyForecastTab({
                     {row.projectedOccupied}
                   </TableCell>
 
-                  <TableCell className="text-center font-mono text-sm font-semibold text-emerald-600 dark:text-emerald-400">
+                  <TableCell className="text-center font-mono text-sm font-semibold text-status-approved-text">
                     {row.projectedVacant}
                   </TableCell>
 
@@ -547,12 +547,12 @@ export function OccupancyForecastTab({
                       variant="outline"
                       className={
                         row.demand === "CRITICAL"
-                          ? "bg-rose-100 text-rose-800 border-rose-300 font-bold"
+                          ? "bg-status-rejected-bg text-status-rejected-text border-status-rejected-text/40 font-bold"
                           : row.demand === "HIGH"
-                            ? "bg-amber-100 text-amber-800 border-amber-300 font-semibold"
+                            ? "bg-status-low-bg text-status-low-text border-status-low-text/40 font-semibold"
                             : row.demand === "LOW"
                               ? "bg-blue-50 text-blue-700 border-blue-200"
-                              : "bg-emerald-50 text-emerald-700 border-emerald-200"
+                              : "bg-status-approved-bg text-status-approved-text border-status-approved-text/40"
                       }
                     >
                       {row.demand === "CRITICAL"

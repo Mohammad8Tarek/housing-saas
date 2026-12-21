@@ -221,7 +221,7 @@ export function MaintenanceDualTrackReportRibbon({
             className={cn(
               "text-xs font-semibold h-7 px-3 rounded-md transition-all",
               filterCategory === "maintenance"
-                ? "bg-amber-500 text-white shadow-xs"
+                ? "bg-status-low-text text-background shadow-xs"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
@@ -253,7 +253,7 @@ export function MaintenanceDualTrackReportRibbon({
           className={cn(
             "border transition-all shadow-xs relative overflow-hidden",
             filterCategory === "maintenance"
-              ? "ring-2 ring-amber-500 border-amber-300 dark:border-amber-700"
+              ? "ring-2 ring-status-low-text border-status-low-text/40"
               : "",
           )}
         >
@@ -261,7 +261,7 @@ export function MaintenanceDualTrackReportRibbon({
           <CardContent className="p-4 space-y-3.5">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
-                <div className="p-2 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                <div className="p-2 rounded-lg bg-status-low-text/10 text-status-low-text">
                   <Wrench className="w-4 h-4" />
                 </div>
                 <div>
@@ -279,7 +279,7 @@ export function MaintenanceDualTrackReportRibbon({
               </div>
               <Badge
                 variant="outline"
-                className="font-mono text-xs font-bold bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border-amber-200"
+                className="font-mono text-xs font-bold bg-status-low-bg text-status-low-text border-status-low-text/40"
               >
                 {mnt.total} {ar ? "طلب" : "orders"}
               </Badge>
@@ -288,11 +288,11 @@ export function MaintenanceDualTrackReportRibbon({
             {/* KPI Counts Grid */}
             <div className="grid grid-cols-4 gap-2 text-center">
               <div className="bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200/60 rounded-lg p-2">
-                <div className="flex items-center justify-center gap-1 text-amber-600 text-xs font-medium mb-0.5">
+                <div className="flex items-center justify-center gap-1 text-status-low-text text-xs font-medium mb-0.5">
                   <Clock className="w-3 h-3" />
                   <span>{ar ? "مفتوح" : "Open"}</span>
                 </div>
-                <span className="text-base font-bold text-amber-700 dark:text-amber-300 font-mono">
+                <span className="text-base font-bold text-status-low-text font-mono">
                   {mnt.open}
                 </span>
               </div>
@@ -308,21 +308,21 @@ export function MaintenanceDualTrackReportRibbon({
               </div>
 
               <div className="bg-emerald-50/60 dark:bg-emerald-950/20 border border-emerald-200/60 rounded-lg p-2">
-                <div className="flex items-center justify-center gap-1 text-emerald-600 text-xs font-medium mb-0.5">
+                <div className="flex items-center justify-center gap-1 text-status-approved-text text-xs font-medium mb-0.5">
                   <CheckCircle2 className="w-3 h-3" />
                   <span>{ar ? "منجز" : "Done"}</span>
                 </div>
-                <span className="text-base font-bold text-emerald-700 dark:text-emerald-300 font-mono">
+                <span className="text-base font-bold text-status-approved-text font-mono">
                   {mnt.done}
                 </span>
               </div>
 
               <div className="bg-rose-50/60 dark:bg-rose-950/20 border border-rose-200/60 rounded-lg p-2">
-                <div className="flex items-center justify-center gap-1 text-rose-600 text-xs font-medium mb-0.5">
+                <div className="flex items-center justify-center gap-1 text-status-rejected-text text-xs font-medium mb-0.5">
                   <Flame className="w-3 h-3" />
                   <span>{ar ? "عاجل" : "Urgent"}</span>
                 </div>
-                <span className="text-base font-bold text-rose-700 dark:text-rose-300 font-mono">
+                <span className="text-base font-bold text-status-rejected-text font-mono">
                   {mnt.urgent}
                 </span>
               </div>
@@ -331,8 +331,8 @@ export function MaintenanceDualTrackReportRibbon({
             {/* Rating & Completion Ribbon */}
             <div className="flex items-center justify-between pt-2 border-t text-xs">
               <div className="flex items-center gap-2">
-                <div className="flex items-center gap-1 text-amber-500">
-                  <Star className="w-4 h-4 fill-amber-500" />
+                <div className="flex items-center gap-1 text-status-low-text">
+                  <Star className="w-4 h-4 fill-status-low-text" />
                   <span className="font-bold text-sm text-foreground font-mono">
                     {mnt.ratingStats?.avgRating
                       ? mnt.ratingStats.avgRating
@@ -350,7 +350,7 @@ export function MaintenanceDualTrackReportRibbon({
                 <span className="text-xs text-muted-foreground">
                   {ar ? "نسبة الإنجاز:" : "Completion:"}
                 </span>
-                <span className="font-bold font-mono text-emerald-600">
+                <span className="font-bold font-mono text-status-approved-text">
                   {mnt.completionRate}%
                 </span>
               </div>
@@ -396,11 +396,11 @@ export function MaintenanceDualTrackReportRibbon({
             {/* KPI Counts Grid */}
             <div className="grid grid-cols-4 gap-2 text-center">
               <div className="bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200/60 rounded-lg p-2">
-                <div className="flex items-center justify-center gap-1 text-amber-600 text-xs font-medium mb-0.5">
+                <div className="flex items-center justify-center gap-1 text-status-low-text text-xs font-medium mb-0.5">
                   <Clock className="w-3 h-3" />
                   <span>{ar ? "مفتوح" : "Open"}</span>
                 </div>
-                <span className="text-base font-bold text-amber-700 dark:text-amber-300 font-mono">
+                <span className="text-base font-bold text-status-low-text font-mono">
                   {hsk.open}
                 </span>
               </div>
@@ -416,21 +416,21 @@ export function MaintenanceDualTrackReportRibbon({
               </div>
 
               <div className="bg-emerald-50/60 dark:bg-emerald-950/20 border border-emerald-200/60 rounded-lg p-2">
-                <div className="flex items-center justify-center gap-1 text-emerald-600 text-xs font-medium mb-0.5">
+                <div className="flex items-center justify-center gap-1 text-status-approved-text text-xs font-medium mb-0.5">
                   <CheckCircle2 className="w-3 h-3" />
                   <span>{ar ? "منجز" : "Done"}</span>
                 </div>
-                <span className="text-base font-bold text-emerald-700 dark:text-emerald-300 font-mono">
+                <span className="text-base font-bold text-status-approved-text font-mono">
                   {hsk.done}
                 </span>
               </div>
 
               <div className="bg-rose-50/60 dark:bg-rose-950/20 border border-rose-200/60 rounded-lg p-2">
-                <div className="flex items-center justify-center gap-1 text-rose-600 text-xs font-medium mb-0.5">
+                <div className="flex items-center justify-center gap-1 text-status-rejected-text text-xs font-medium mb-0.5">
                   <Flame className="w-3 h-3" />
                   <span>{ar ? "عاجل" : "Urgent"}</span>
                 </div>
-                <span className="text-base font-bold text-rose-700 dark:text-rose-300 font-mono">
+                <span className="text-base font-bold text-status-rejected-text font-mono">
                   {hsk.urgent}
                 </span>
               </div>
@@ -439,8 +439,8 @@ export function MaintenanceDualTrackReportRibbon({
             {/* Rating & Completion Ribbon */}
             <div className="flex items-center justify-between pt-2 border-t text-xs">
               <div className="flex items-center gap-2">
-                <div className="flex items-center gap-1 text-amber-500">
-                  <Star className="w-4 h-4 fill-amber-500" />
+                <div className="flex items-center gap-1 text-status-low-text">
+                  <Star className="w-4 h-4 fill-status-low-text" />
                   <span className="font-bold text-sm text-foreground font-mono">
                     {hsk.ratingStats?.avgRating
                       ? hsk.ratingStats.avgRating
@@ -458,7 +458,7 @@ export function MaintenanceDualTrackReportRibbon({
                 <span className="text-xs text-muted-foreground">
                   {ar ? "نسبة الإنجاز:" : "Completion:"}
                 </span>
-                <span className="font-bold font-mono text-emerald-600">
+                <span className="font-bold font-mono text-status-approved-text">
                   {hsk.completionRate}%
                 </span>
               </div>

@@ -144,9 +144,9 @@ export function renderPermissionsTab(s: UserDetailPageState) {
       </div>
 
       {/* Explicit Deny legend */}
-      <div className="flex items-start gap-2 p-3 rounded-lg border border-rose-500/30 bg-rose-50/50 dark:bg-rose-950/20">
-        <ShieldX className="w-4 h-4 text-rose-600 mt-0.5 shrink-0" />
-        <p className="text-xs text-rose-800 dark:text-rose-300 leading-relaxed">
+      <div className="flex items-start gap-2 p-3 rounded-lg border border-status-rejected-text/30 bg-rose-50/50">
+        <ShieldX className="w-4 h-4 text-status-rejected-text mt-0.5 shrink-0" />
+        <p className="text-xs text-status-rejected-text leading-relaxed">
           {ar ? (
             <>
               زر <Ban className="inline w-3 h-3 mx-0.5 -mt-0.5" /> يفرض{" "}
@@ -197,7 +197,7 @@ export function renderPermissionsTab(s: UserDetailPageState) {
           <CardHeader className="p-4 pb-2">
             <CardTitle className="text-sm flex items-center justify-between">
               <span className="flex items-center gap-1.5">
-                <Zap className="w-4 h-4 text-amber-500" />
+                <Zap className="w-4 h-4 text-status-low-text" />
                 {ar ? "محاكي الوصول اللحظي" : "Live Access Simulator"}
               </span>
               <button
@@ -252,14 +252,14 @@ export function renderPermissionsTab(s: UserDetailPageState) {
                     className={cn(
                       "p-2 rounded-lg text-xs font-semibold flex items-center gap-2",
                       simulatorResult.allowed
-                        ? "bg-emerald-50 text-emerald-800 border border-emerald-200 dark:bg-emerald-950/30 dark:text-emerald-300"
-                        : "bg-rose-50 text-rose-800 border border-rose-200 dark:bg-rose-950/30 dark:text-rose-300",
+                        ? "bg-status-approved-bg text-status-approved-text border border-status-approved-text/40"
+                        : "bg-status-rejected-bg text-status-rejected-text border border-status-rejected-text/40",
                     )}
                   >
                     {simulatorResult.allowed ? (
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                      <CheckCircle2 className="w-3.5 h-3.5 text-status-approved-text shrink-0" />
                     ) : (
-                      <XCircle className="w-3.5 h-3.5 text-rose-600 shrink-0" />
+                      <XCircle className="w-3.5 h-3.5 text-status-rejected-text shrink-0" />
                     )}
                     <span>{simulatorResult.reason}</span>
                   </div>
@@ -351,13 +351,13 @@ export function renderPermissionsTab(s: UserDetailPageState) {
             <div className="flex items-center gap-2">
               <Badge
                 variant="outline"
-                className="text-xs border-emerald-500/30 text-emerald-700 dark:text-emerald-400 bg-emerald-50/50"
+                className="text-xs border-status-approved-text/30 text-status-approved-text bg-emerald-50/50"
               >
                 +{diffStats.added} {ar ? "صلاحيات إضافية" : "granted"}
               </Badge>
               <Badge
                 variant="outline"
-                className="text-xs border-rose-500/30 text-rose-700 dark:text-rose-400 bg-rose-50/50"
+                className="text-xs border-status-rejected-text/30 text-status-rejected-text bg-rose-50/50"
               >
                 -{diffStats.revoked} {ar ? "صلاحيات ملغاة" : "revoked"}
               </Badge>
@@ -497,7 +497,7 @@ export function renderPermissionsTab(s: UserDetailPageState) {
                         {deniedCount > 0 && (
                           <Badge
                             variant="outline"
-                            className="text-xs px-1.5 py-0 font-semibold border-rose-500/40 text-rose-700 dark:text-rose-400 bg-rose-50/60 dark:bg-rose-950/30 flex items-center gap-0.5"
+                            className="text-xs px-1.5 py-0 font-semibold border-status-rejected-text/40 text-status-rejected-text bg-rose-50/60 flex items-center gap-0.5"
                             title={
                               ar ? "صلاحيات ممنوعة صراحةً" : "Explicitly denied"
                             }
@@ -557,7 +557,7 @@ export function renderPermissionsTab(s: UserDetailPageState) {
                               className={cn(
                                 "flex items-center gap-2 p-2 rounded-lg border text-xs font-medium transition-colors",
                                 isDenied
-                                  ? "border-rose-500/60 bg-rose-500/15 text-rose-800 dark:text-rose-300"
+                                  ? "border-status-rejected-text/60 bg-status-rejected-text/15 text-status-rejected-text"
                                   : !canGrant && !isChecked
                                     ? "opacity-50 bg-muted/20"
                                     : isChecked
@@ -565,10 +565,10 @@ export function renderPermissionsTab(s: UserDetailPageState) {
                                       : "border-border/50 text-muted-foreground hover:bg-muted/30",
                                 !isDenied &&
                                   isAdded &&
-                                  "border-emerald-500/50 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300",
+                                  "border-status-approved-text/50 bg-status-approved-text/10 text-status-approved-text",
                                 !isDenied &&
                                   isRevoked &&
-                                  "border-rose-500/50 bg-rose-500/10 text-rose-800 dark:text-rose-300",
+                                  "border-status-rejected-text/50 bg-status-rejected-text/10 text-status-rejected-text",
                               )}
                             >
                               <Checkbox
@@ -579,7 +579,7 @@ export function renderPermissionsTab(s: UserDetailPageState) {
                               />
                               <span className="truncate flex-1 flex items-center gap-1">
                                 {!canGrant && !isDenied && (
-                                  <Lock className="w-3 h-3 text-amber-500 shrink-0" />
+                                  <Lock className="w-3 h-3 text-status-low-text shrink-0" />
                                 )}
                                 <span
                                   className={cn(
@@ -596,17 +596,17 @@ export function renderPermissionsTab(s: UserDetailPageState) {
                                 </span>
                               </span>
                               {isDenied && (
-                                <span className="text-xs font-black text-rose-700 dark:text-rose-300 bg-rose-100 dark:bg-rose-950/60 px-1 rounded">
+                                <span className="text-xs font-black text-status-rejected-text bg-status-rejected-bg px-1 rounded">
                                   {ar ? "ممنوع" : "Denied"}
                                 </span>
                               )}
                               {!isDenied && isAdded && (
-                                <span className="text-xs font-black text-emerald-600 bg-emerald-100 dark:bg-emerald-950/60 px-1 rounded">
+                                <span className="text-xs font-black text-status-approved-text bg-status-approved-bg px-1 rounded">
                                   +{ar ? "إضافي" : "Added"}
                                 </span>
                               )}
                               {!isDenied && isRevoked && (
-                                <span className="text-xs font-black text-rose-600 bg-rose-100 dark:bg-rose-950/60 px-1 rounded">
+                                <span className="text-xs font-black text-status-rejected-text bg-status-rejected-bg px-1 rounded">
                                   -{ar ? "ملغي" : "Revoked"}
                                 </span>
                               )}
@@ -708,8 +708,8 @@ export function renderPermissionsTab(s: UserDetailPageState) {
                                 className={cn(
                                   "shrink-0 p-1 rounded-md border transition-colors",
                                   isDenied
-                                    ? "bg-rose-600 text-white border-rose-600 hover:bg-rose-700"
-                                    : "border-border/60 text-muted-foreground hover:text-rose-600 hover:border-rose-400",
+                                    ? "bg-status-rejected-text text-background border-status-rejected-text hover:bg-status-rejected-text/90"
+                                    : "border-border/60 text-muted-foreground hover:text-status-rejected-text hover:border-status-rejected-text",
                                 )}
                               >
                                 <Ban className="w-3 h-3" />

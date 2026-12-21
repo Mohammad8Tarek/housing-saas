@@ -125,8 +125,8 @@ export function WizardStepRoomSelection({
             selectedProfile?.contractEndDate) ||
             (newForm.employmentType === "INTERNAL" &&
               newForm.contractEndDate)) && (
-            <p className="text-xs text-amber-700 dark:text-amber-400 font-medium flex items-center gap-1.5 mt-0.5">
-              <FileText className="w-3.5 h-3.5 shrink-0 text-amber-600" />
+            <p className="text-xs text-status-low-text font-medium flex items-center gap-1.5 mt-0.5">
+              <FileText className="w-3.5 h-3.5 shrink-0 text-status-low-text" />
               <span>
                 {ar
                   ? "مرتبط تلقائياً بتاريخ انتهاء عقد الساكن الداخلي"
@@ -333,7 +333,7 @@ export function WizardStepRoomSelection({
                       </div>
                     ) : isBlockedBySingleOcc ? (
                       <div
-                        className="w-5 h-5 rounded-full bg-amber-500/10 text-amber-600 flex items-center justify-center shrink-0"
+                        className="w-5 h-5 rounded-full bg-status-low-text/10 text-status-low-text flex items-center justify-center shrink-0"
                         title={
                           ar ? "يتطلب صلاحية إدارية" : "Permission required"
                         }
@@ -360,7 +360,7 @@ export function WizardStepRoomSelection({
                       </span>
                     ) : isBlockedBySingleOcc ? (
                       <span
-                        className="inline-flex items-center gap-1 text-xs font-bold px-1.5 py-0.5 rounded-md bg-amber-500/10 text-amber-800 dark:text-amber-300 border border-amber-500/30 truncate max-w-full"
+                        className="inline-flex items-center gap-1 text-xs font-bold px-1.5 py-0.5 rounded-md bg-status-low-text/10 text-status-low-text border border-status-low-text/30 truncate max-w-full"
                         title={
                           ar
                             ? `يشغلها بمفرده: ${singleResidentInfo?.residentName || ""}`
@@ -375,7 +375,7 @@ export function WizardStepRoomSelection({
                         </span>
                       </span>
                     ) : isSingleOccRoom ? (
-                      <span className="inline-flex items-center gap-1 text-xs font-bold px-1.5 py-0.5 rounded-md bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300 border border-amber-300 truncate max-w-full">
+                      <span className="inline-flex items-center gap-1 text-xs font-bold px-1.5 py-0.5 rounded-md bg-status-low-bg text-status-low-text border border-status-low-text/40 truncate max-w-full">
                         <span></span>
                         <span className="truncate">
                           {ar
@@ -387,7 +387,7 @@ export function WizardStepRoomSelection({
                       <span
                         className={`text-xs px-1.5 py-0.5 rounded font-medium border truncate max-w-full ${
                           room.classification.toLowerCase().includes("deluxe")
-                            ? "bg-amber-50 text-amber-800 border-amber-300 dark:bg-amber-950/40 dark:text-amber-300 dark:border-amber-800"
+                            ? "bg-amber-50 text-status-low-text border-status-low-text/40   dark:border-amber-800"
                             : room.classification
                                   .toLowerCase()
                                   .includes("superior")
@@ -418,9 +418,9 @@ export function WizardStepRoomSelection({
                     <span
                       className={`font-semibold shrink-0 px-1.5 py-0.5 rounded text-xs ${
                         isFull
-                          ? "bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-300"
+                          ? "bg-red-100 text-status-rejected-text  dark:text-red-300"
                           : freeSpots === cap
-                            ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
+                            ? "bg-emerald-100 text-status-approved-text  dark:text-emerald-300"
                             : "bg-blue-100 text-blue-800 dark:bg-blue-950 dark:text-blue-300"
                       }`}
                     >
@@ -440,8 +440,8 @@ export function WizardStepRoomSelection({
         <div className="space-y-3 p-3.5 rounded-xl border bg-muted/20">
           {/* Single Occupant Authorized Notice */}
           {singleOccupantRoomsMap.has(parseInt(selectedRoomId)) && (
-            <div className="flex items-start gap-2 p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-900 dark:text-amber-200 text-xs">
-              <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+            <div className="flex items-start gap-2 p-3 rounded-xl bg-status-low-text/10 border border-status-low-text/30 text-amber-900 text-xs">
+              <AlertTriangle className="w-4 h-4 text-status-low-text shrink-0 mt-0.5" />
               <div>
                 <span className="font-bold block">
                   {ar
@@ -467,14 +467,14 @@ export function WizardStepRoomSelection({
             <span className="text-xs text-primary font-medium inline-flex items-center gap-1">
               {selectedBed === "ALL" ? (
                 <>
-                  <CheckCircle className="w-3.5 h-3.5 text-emerald-600" />
+                  <CheckCircle className="w-3.5 h-3.5 text-status-approved-text" />
                   <span>
                     {ar ? "تم اختيار الغرفة كاملة" : "Full room selected"}
                   </span>
                 </>
               ) : selectedBed ? (
                 <>
-                  <CheckCircle className="w-3.5 h-3.5 text-emerald-600" />
+                  <CheckCircle className="w-3.5 h-3.5 text-status-approved-text" />
                   <span>
                     {ar
                       ? `تم اختيار سرير رقم ${selectedBed}`

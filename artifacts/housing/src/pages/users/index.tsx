@@ -142,7 +142,7 @@ export default function UsersPage() {
             </span>
             <Badge
               variant="outline"
-              className="text-xs px-2 py-0 font-semibold border-amber-500/30 text-amber-600 dark:text-amber-400 ms-1"
+              className="text-xs px-2 py-0 font-semibold border-status-low-text/30 text-status-low-text ms-1"
             >
               {stats.customPermissionUsers} {ar ? "مخصص" : "custom"}
             </Badge>

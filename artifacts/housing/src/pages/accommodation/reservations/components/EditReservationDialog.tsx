@@ -359,7 +359,7 @@ export function EditReservationDialog({
                     </div>
                     <Badge
                       variant="outline"
-                      className="border-emerald-500/30 text-emerald-600 bg-emerald-500/10 text-xs"
+                      className="border-status-approved-text/30 text-status-approved-text bg-status-approved-text/10 text-xs"
                     >
                       {ar ? "غرفة محجوزة" : "Reserved"}
                     </Badge>
@@ -369,7 +369,7 @@ export function EditReservationDialog({
             ) : (
               <div className="flex items-center justify-between p-2.5 rounded-lg border border-dashed text-xs text-muted-foreground bg-background/50">
                 <div className="flex items-center gap-2">
-                  <AlertCircle className="w-4 h-4 text-amber-500" />
+                  <AlertCircle className="w-4 h-4 text-status-low-text" />
                   <span>
                     {ar
                       ? "لم يتم تحديد غرفة لهذا الحجز بعد."
@@ -493,8 +493,8 @@ export function EditReservationDialog({
                               <span
                                 className={
                                   occ >= cap
-                                    ? "text-amber-600 font-medium"
-                                    : "text-emerald-600 font-medium"
+                                    ? "text-status-low-text font-medium"
+                                    : "text-status-approved-text font-medium"
                                 }
                               >
                                 {occ}/{cap}

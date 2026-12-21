@@ -45,25 +45,25 @@ export function ManagerFlashCells(c: ReportRowCtx) {
       <TableCell className="text-center font-mono font-semibold">
         {row.totalBeds}
       </TableCell>
-      <TableCell className="text-center font-mono text-emerald-600 font-semibold">
+      <TableCell className="text-center font-mono text-status-approved-text font-semibold">
         {row.occupiedBeds}
       </TableCell>
       <TableCell className="text-center font-mono text-sky-600 font-semibold">
         {row.vacantBeds}
       </TableCell>
-      <TableCell className="text-center font-mono text-rose-600 font-semibold">
+      <TableCell className="text-center font-mono text-status-rejected-text font-semibold">
         {row.dirtyRooms}
       </TableCell>
-      <TableCell className="text-center font-mono text-amber-600 font-semibold">
+      <TableCell className="text-center font-mono text-status-low-text font-semibold">
         {row.oooRooms}
       </TableCell>
-      <TableCell className="text-center font-mono font-bold text-amber-600">
+      <TableCell className="text-center font-mono font-bold text-status-low-text">
         {row.occupancyRate}
       </TableCell>
       <TableCell>
         <Badge
           variant="outline"
-          className="bg-amber-50 text-amber-700 border-amber-200 text-xs"
+          className="bg-status-low-bg text-status-low-text border-status-low-text/40 text-xs"
         >
           {row.status}
         </Badge>
@@ -124,7 +124,7 @@ export function ArrivalsManifestCells(c: ReportRowCtx) {
       <TableCell>
         <Badge
           variant="secondary"
-          className="font-mono text-emerald-700 bg-emerald-50 border-emerald-200"
+          className="font-mono text-status-approved-text bg-status-approved-bg border-status-approved-text/40"
         >
           {row.checkInDate}
         </Badge>
@@ -146,7 +146,7 @@ export function ArrivalsManifestCells(c: ReportRowCtx) {
       <TableCell>
         <Badge
           variant="outline"
-          className="bg-emerald-50 text-emerald-700 border-emerald-300 text-xs"
+          className="bg-status-approved-bg text-status-approved-text border-status-approved-text/40 text-xs"
         >
           {row.status}
         </Badge>
@@ -210,7 +210,7 @@ export function DeparturesManifestCells(c: ReportRowCtx) {
       <TableCell>
         <Badge
           variant="secondary"
-          className="font-mono text-rose-700 bg-rose-50 border-rose-200 font-bold"
+          className="font-mono text-status-rejected-text bg-status-rejected-bg border-status-rejected-text/40 font-bold"
         >
           {row.checkOutDate}
         </Badge>
@@ -221,10 +221,10 @@ export function DeparturesManifestCells(c: ReportRowCtx) {
           className={
             row.departureCategory?.includes("تصفية") ||
             row.departureCategory?.includes("Departed")
-              ? "bg-red-100 text-red-800 border-red-200 font-semibold"
+              ? "bg-status-rejected-bg text-status-rejected-text border-status-rejected-text/40 font-semibold"
               : row.departureCategory?.includes("Due Out") ||
                   row.departureCategory?.includes("اليوم")
-                ? "bg-amber-100 text-amber-800 border-amber-200 font-semibold"
+                ? "bg-status-low-bg text-status-low-text border-status-low-text/40 font-semibold"
                 : "bg-blue-50 text-blue-700 border-blue-200"
           }
         >
@@ -293,7 +293,7 @@ export function HousekeepingSheetCells(c: ReportRowCtx) {
           className={
             row.foStatus === "مشغول" || row.foStatus === "Occupied"
               ? "bg-blue-50 text-blue-700 border-blue-200"
-              : "bg-emerald-50 text-emerald-700 border-emerald-200"
+              : "bg-status-approved-bg text-status-approved-text border-status-approved-text/40"
           }
         >
           {row.foStatus} ({row.activeCount}/{row.capacity})
@@ -304,10 +304,10 @@ export function HousekeepingSheetCells(c: ReportRowCtx) {
           variant="secondary"
           className={
             row.hkStatus === "dirty" || row.hkStatus === "occupied_dirty"
-              ? "bg-rose-100 text-rose-800 border-rose-200"
+              ? "bg-status-rejected-bg text-status-rejected-text border-status-rejected-text/40"
               : row.hkStatus === "clean" || row.hkStatus === "inspected"
-                ? "bg-emerald-100 text-emerald-800 border-emerald-200"
-                : "bg-amber-100 text-amber-800 border-amber-200"
+                ? "bg-status-approved-bg text-status-approved-text border-status-approved-text/40"
+                : "bg-status-low-bg text-status-low-text border-status-low-text/40"
           }
         >
           {getRoomStatusLabel(row.hkStatus, ar)}
@@ -318,7 +318,7 @@ export function HousekeepingSheetCells(c: ReportRowCtx) {
           variant="outline"
           className={
             row.taskPriority === 1
-              ? "bg-red-50 text-red-700 border-red-300 font-semibold"
+              ? "bg-status-rejected-bg text-status-rejected-text border-status-rejected-text/40 font-semibold"
               : row.taskPriority === 2
                 ? "bg-blue-50 text-blue-700 border-blue-300"
                 : "bg-slate-50 text-slate-600 border-slate-200"
@@ -382,9 +382,9 @@ export function RoomDiscrepancyCells(c: ReportRowCtx) {
           variant="default"
           className={
             row.severity === "CRITICAL"
-              ? "bg-rose-600 hover:bg-rose-600 text-white font-bold"
+              ? "bg-status-rejected-text hover:bg-status-rejected-text text-background font-bold"
               : row.severity === "WARNING"
-                ? "bg-amber-500 hover:bg-amber-500 text-white font-semibold"
+                ? "bg-status-low-text hover:bg-status-low-text text-background font-semibold"
                 : "bg-sky-500 hover:bg-sky-500 text-white"
           }
         >
@@ -396,8 +396,8 @@ export function RoomDiscrepancyCells(c: ReportRowCtx) {
           <AlertTriangle
             className={
               row.severity === "CRITICAL"
-                ? "w-4 h-4 text-rose-600 shrink-0"
-                : "w-4 h-4 text-amber-500 shrink-0"
+                ? "w-4 h-4 text-status-rejected-text shrink-0"
+                : "w-4 h-4 text-status-low-text shrink-0"
             }
           />
           <span className="font-bold text-sm text-foreground">
@@ -427,7 +427,7 @@ export function RoomDiscrepancyCells(c: ReportRowCtx) {
       <TableCell>
         <Badge
           variant="outline"
-          className="bg-amber-50 text-amber-700 border-amber-200 text-xs"
+          className="bg-status-low-bg text-status-low-text border-status-low-text/40 text-xs"
         >
           {row.hkStatus}
         </Badge>
@@ -439,7 +439,7 @@ export function RoomDiscrepancyCells(c: ReportRowCtx) {
         {row.impactedResidents}
       </TableCell>
       <TableCell>
-        <p className="text-xs text-emerald-800 dark:text-emerald-300 font-medium bg-emerald-50 dark:bg-emerald-950/40 px-2 py-1 rounded border border-emerald-200 dark:border-emerald-800/50">
+        <p className="text-xs text-status-approved-text font-medium bg-status-approved-bg px-2 py-1 rounded border border-status-approved-text/40">
           {row.recommendedAction}
         </p>
       </TableCell>
@@ -471,9 +471,9 @@ export function DailyMovementCells(c: ReportRowCtx) {
           variant="outline"
           className={
             row.typeKey === "check_in"
-              ? "bg-emerald-50 text-emerald-700 border-emerald-200 text-xs font-semibold"
+              ? "bg-status-approved-bg text-status-approved-text border-status-approved-text/40 text-xs font-semibold"
               : row.typeKey === "check_out"
-                ? "bg-rose-50 text-rose-700 border-rose-200 text-xs font-semibold"
+                ? "bg-status-rejected-bg text-status-rejected-text border-status-rejected-text/40 text-xs font-semibold"
                 : row.typeKey === "transfer"
                   ? "bg-blue-50 text-blue-700 border-blue-200 text-xs font-semibold"
                   : "bg-purple-50 text-purple-700 border-purple-200 text-xs font-semibold"

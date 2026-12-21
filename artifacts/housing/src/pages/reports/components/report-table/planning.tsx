@@ -73,7 +73,7 @@ export function AvailableBedsCells(c: ReportRowCtx) {
         <TableCell className="whitespace-nowrap px-3 py-2 text-center">
           <Badge
             variant="outline"
-            className="bg-emerald-50 text-emerald-700 border-emerald-200 text-xs font-bold"
+            className="bg-status-approved-bg text-status-approved-text border-status-approved-text/40 text-xs font-bold"
           >
             {row.freeBeds}
           </Badge>
@@ -127,7 +127,7 @@ export function MonthlyMovementCells(c: ReportRowCtx) {
         <TableCell className="whitespace-nowrap px-3 py-2 text-center">
           <Badge
             variant="outline"
-            className="bg-emerald-50 text-emerald-700 border-emerald-200 text-xs font-bold"
+            className="bg-status-approved-bg text-status-approved-text border-status-approved-text/40 text-xs font-bold"
           >
             {row.checkIns}
           </Badge>
@@ -137,7 +137,7 @@ export function MonthlyMovementCells(c: ReportRowCtx) {
         <TableCell className="whitespace-nowrap px-3 py-2 text-center">
           <Badge
             variant="outline"
-            className="bg-rose-50 text-rose-700 border-rose-200 text-xs font-bold"
+            className="bg-status-rejected-bg text-status-rejected-text border-status-rejected-text/40 text-xs font-bold"
           >
             {row.checkOuts}
           </Badge>
@@ -148,9 +148,9 @@ export function MonthlyMovementCells(c: ReportRowCtx) {
           <span
             className={
               row.net > 0
-                ? "text-xs font-bold text-emerald-700"
+                ? "text-xs font-bold text-status-approved-text"
                 : row.net < 0
-                  ? "text-xs font-bold text-rose-700"
+                  ? "text-xs font-bold text-status-rejected-text"
                   : "text-xs font-semibold text-muted-foreground"
             }
           >

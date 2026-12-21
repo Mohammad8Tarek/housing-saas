@@ -49,7 +49,7 @@ export function CancelReservationDialog({
                 : `Are you sure you want to cancel the reservation for "${cancelDialog.reservation?.firstName || ""} ${cancelDialog.reservation?.lastName || ""}"?`}
             </span>
             {cancelDialog.reservation?.roomId && (
-              <span className="block mt-1 text-amber-600 dark:text-amber-400 font-medium">
+              <span className="block mt-1 text-status-low-text font-medium">
                 {ar
                   ? `ملاحظة: سيتم تحرير الغرفة والسرير المحجوزين تلقائياً.`
                   : `Note: The reserved room and bed will be released automatically.`}

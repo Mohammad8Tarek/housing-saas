@@ -62,9 +62,9 @@ export function renderUsersBulkBar(s: UsersPageState) {
               size="sm"
               onClick={handleBulkUnlock}
               disabled={isBulkExecuting}
-              className="gap-1.5 h-8 text-xs font-semibold bg-background border-emerald-500/30 text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/20"
+              className="gap-1.5 h-8 text-xs font-semibold bg-background border-status-approved-text/30 text-status-approved-text hover:bg-status-approved-bg"
             >
-              <KeyRound className="w-3.5 h-3.5 text-emerald-500" />
+              <KeyRound className="w-3.5 h-3.5 text-status-approved-text" />
               {ar ? "فك القفل" : "Unlock"}
             </Button>
           </PermissionGate>
