@@ -40,7 +40,10 @@ import {
 } from "drizzle-orm";
 import { getTenantId } from "../../lib/request-utils.js";
 import { requirePermission } from "../../middlewares/permissions.js";
-import { logActivity } from "../../lib/activity-logger.js";
+import {
+  logActivity,
+  postingRefusalFields,
+} from "../../lib/activity-logger.js";
 import { actorOf } from "../procurement/shared.js";
 import { entriesForSource, postToLedger } from "../../lib/ledger.js";
 import { membershipDuesPosting } from "../../lib/ledger-postings.js";
@@ -788,6 +791,7 @@ router.post(
         module: "memberships",
         entityType: "member_subscription",
         entityId: created.subscription.id,
+        ...postingRefusalFields(created.ledger),
       });
 
       res.status(201).json({
@@ -851,7 +855,18 @@ router.get(
           .from(membershipTiersTable)
           .where(eq(membershipTiersTable.id, subscription.tierId));
 
-        const ledger = await entriesForSource(tenantDb, "membership", id);
+        // Club subscriptions and sports enrolments both used to post as source
+        // "membership", so an old sports row can share this id and would look
+        // like this subscription's money. Only the rows that name a membership
+        // subscription belong on this page; a sports enrolment has its own
+        // page and keeps its own entry.
+        const ledger = (
+          await entriesForSource(tenantDb, "membership", id)
+        ).filter((entry) =>
+          /(?:اشتراك عضوية|Membership subscription)/.test(
+            entry.descriptionAr || entry.descriptionEn || "",
+          ),
+        );
 
         return {
           subscription,

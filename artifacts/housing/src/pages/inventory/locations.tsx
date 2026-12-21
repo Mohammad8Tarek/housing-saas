@@ -8,7 +8,7 @@
  */
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Download, Plus, RefreshCw, Upload } from "lucide-react";
+import { Download, Pencil, Plus, RefreshCw, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -102,6 +102,8 @@ export default function StoreLocationsPage() {
   });
 
   const [creating, setCreating] = useState(false);
+  // null = creating, an id = correcting that store.
+  const [editingId, setEditingId] = useState<number | null>(null);
   const [code, setCode] = useState("");
   const [name, setName] = useState("");
   const [nameAr, setNameAr] = useState("");
@@ -123,22 +125,44 @@ export default function StoreLocationsPage() {
 
   const create = useMutation({
     mutationFn: () =>
-      apiSend(
-        "/api/inventory/locations",
-        "POST",
-        {
-          code: code.trim(),
-          name: name.trim(),
-          nameAr: nameAr.trim(),
-          kind,
-          department: department.trim(),
-          notes: notes.trim(),
-        },
-        propertyId,
-      ),
+      editingId
+        ? apiSend(
+            `/api/inventory/locations/${editingId}`,
+            "PATCH",
+            {
+              name: name.trim(),
+              nameAr: nameAr.trim(),
+              kind,
+              department: department.trim(),
+              notes: notes.trim(),
+            },
+            propertyId,
+          )
+        : apiSend(
+            "/api/inventory/locations",
+            "POST",
+            {
+              code: code.trim(),
+              name: name.trim(),
+              nameAr: nameAr.trim(),
+              kind,
+              department: department.trim(),
+              notes: notes.trim(),
+            },
+            propertyId,
+          ),
     onSuccess: () => {
-      toast.success(ar ? "تم إنشاء المخزن" : "Store created");
+      toast.success(
+        editingId
+          ? ar
+            ? "تم تحديث المخزن"
+            : "Store updated"
+          : ar
+            ? "تم إنشاء المخزن"
+            : "Store created",
+      );
       setCreating(false);
+      setEditingId(null);
       setCode("");
       setName("");
       setNameAr("");
@@ -242,6 +266,11 @@ export default function StoreLocationsPage() {
               <th className="text-start px-4 py-2">
                 {ar ? "الحالة" : "Status"}
               </th>
+              {can("inventory", "edit") && (
+                <th className="text-start px-4 py-2">
+                  {ar ? "إجراءات" : "Actions"}
+                </th>
+              )}
             </tr>
           </thead>
           <tbody>
@@ -253,8 +282,16 @@ export default function StoreLocationsPage() {
                 <td className="px-4 py-2 font-mono text-xs text-muted-foreground">
                   {row.code}
                 </td>
-                <td className="px-4 py-2 font-medium text-foreground">
-                  {ar && row.nameAr ? row.nameAr : row.name}
+                {/* Both names, so a rename in the other language shows up. */}
+                <td className="px-4 py-2 text-foreground">
+                  <div className="font-medium">
+                    {ar ? row.nameAr || row.name : row.name || row.nameAr}
+                  </div>
+                  {(ar ? row.name : row.nameAr) && (
+                    <div className="text-[11px] text-muted-foreground">
+                      {ar ? row.name : row.nameAr}
+                    </div>
+                  )}
                 </td>
                 <td className="px-4 py-2 text-muted-foreground">
                   {kindLabel(row.kind, ar)}
@@ -276,16 +313,51 @@ export default function StoreLocationsPage() {
                     }
                   />
                 </td>
+                {can("inventory", "edit") && (
+                  <td className="px-4 py-2">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      aria-label={ar ? "تعديل" : "Edit"}
+                      onClick={() => {
+                        setEditingId(row.id);
+                        setCode(row.code);
+                        setName(row.name);
+                        setNameAr(row.nameAr ?? "");
+                        setKind(row.kind);
+                        setDepartment(row.department ?? "");
+                        setNotes(row.notes ?? "");
+                        setCreating(true);
+                      }}
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </Button>
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>
         </table>
       </TableShell>
 
-      <Dialog open={creating} onOpenChange={setCreating}>
+      <Dialog
+        open={creating}
+        onOpenChange={(v) => {
+          setCreating(v);
+          if (!v) setEditingId(null);
+        }}
+      >
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>{ar ? "مخزن جديد" : "New store"}</DialogTitle>
+            <DialogTitle>
+              {editingId
+                ? ar
+                  ? "تعديل المخزن"
+                  : "Edit store"
+                : ar
+                  ? "مخزن جديد"
+                  : "New store"}
+            </DialogTitle>
             <DialogDescription>
               {ar
                 ? "المخزن هو المكان الذي تُسجَّل عليه الحركة."

@@ -15,7 +15,7 @@ export const reservationsTable = pgTable(
   {
     id: serial("id").primaryKey(),
     roomId: integer("room_id").references(() => roomsTable.id, {
-      onDelete: "set null",
+      onDelete: "restrict",
     }),
     roomType: text("room_type"),
     firstName: text("first_name").notNull(),

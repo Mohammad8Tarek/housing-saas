@@ -10,7 +10,7 @@ import {
   propertiesTable,
   lookupValuesTable,
 } from "@workspace/db";
-import { eq, and, or, SQL } from "drizzle-orm";
+import { eq, and, or, sql, SQL } from "drizzle-orm";
 import {
   UpdateProfileBody,
   UpdateProfileParams,
@@ -37,6 +37,7 @@ import {
   ProfileIdImageBody,
 } from "../../validation/schemas.js";
 import { logger } from "../../lib/logger.js";
+import { historyPartsAr, historyPartsEn } from "../../lib/history-labels.js";
 
 const router: Router = Router();
 
@@ -477,9 +478,29 @@ router.delete(
         return {
           cannotDelete: true,
           roomNumber: activeAssignment?.roomNumber || null,
-          messageAr: `لا يمكن حذف هذا الملف الشخصي لأن الموظف (${emp.firstName} ${emp.lastName}) مقيم حالياً في ${roomDesc}. يجب إجراء تسجيل مغادرة (Check-out) أولاً قبل حذف الملف الشخصي.`,
+          messageAr: `لا يمكن حذف هذا الملف الشخصي لأن الموظف (${emp.firstName} ${emp.lastName}) مقيم حالياً في ${roomDesc}. يجب إجراء تسجيل مغادرة أولاً قبل حذف الملف الشخصي.`,
           messageEn: `Cannot delete profile (${emp.firstName} ${emp.lastName}) because they are currently residing in ${activeAssignment?.roomNumber ? `room ${activeAssignment.roomNumber}` : "a room"}. Please perform check-out first.`,
         };
+      }
+
+      // Everything that would go with them. Assignments, hostings, documents
+      // and vacations were all ON DELETE CASCADE, so deleting a former
+      // resident erased the record of where they lived and what they filed.
+      const historyRows = await tenantDb.execute(sql`
+        SELECT 'assignment' AS kind, count(*)::int AS n
+          FROM assignments WHERE profile_id = ${params.data.id}
+        UNION ALL
+        SELECT 'hosting', count(*)::int FROM hostings WHERE profile_id = ${params.data.id}
+        UNION ALL
+        SELECT 'document', count(*)::int FROM profile_documents WHERE profile_id = ${params.data.id}
+        UNION ALL
+        SELECT 'vacation', count(*)::int FROM profile_vacations WHERE profile_id = ${params.data.id}
+      `);
+      const history = ((historyRows as any).rows ?? [])
+        .map((r: any) => ({ kind: String(r.kind), n: Number(r.n ?? 0) }))
+        .filter((r: any) => r.n > 0);
+      if (history.length > 0) {
+        return { hasHistory: true as const, history, emp };
       }
 
       // Safe to delete
@@ -492,6 +513,16 @@ router.delete(
 
     if (result.notFound) {
       res.status(404).json({ error: "Profile not found" });
+      return;
+    }
+
+    if ((result as any).hasHistory) {
+      res.status(409).json({
+        error: `لا يمكن حذف الملف الشخصي لأن له سجلاً: ${historyPartsAr((result as any).history)}. أرشفة الملف بدلاً من حذفه.`,
+        errorEn: `this resident has ${historyPartsEn((result as any).history)} on record; archive the profile instead of deleting it`,
+        code: "PROFILE_HAS_HISTORY",
+        history: (result as any).history,
+      });
       return;
     }
 

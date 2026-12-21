@@ -1,4 +1,4 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import { useProperty } from "@/context/PropertyContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { toast } from "sonner";
@@ -18,6 +18,8 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 
 import { Plus, Trash2, Globe, Mail, Phone, RefreshCw } from "lucide-react";
+import { ensureOk, errorMessage } from "@/lib/api-response";
+import { PermissionGate } from "@/components/ui/permission-gate";
 
 export function PortalContactsSection() {
   const { activePropertyId } = useProperty();
@@ -89,10 +91,19 @@ export function PortalContactsSection() {
 
   const deleteMutation = useMutation({
     mutationFn: async (id: number) => {
-      await fetch(`/api/portal-contacts/${id}?propertyId=${activePropertyId}`, {
-        method: "DELETE",
-      });
+      const r = await fetch(
+        `/api/portal-contacts/${id}?propertyId=${activePropertyId}`,
+        { method: "DELETE" },
+      );
+      await ensureOk(r, ar ? "تعذّر الحذف" : "Could not delete");
     },
+    onError: (e: any) =>
+      toast.error(
+        errorMessage(
+          e,
+          ar ? "تعذّر حذف جهة الاتصال" : "Could not delete the contact",
+        ),
+      ),
     onSuccess: () => {
       toast.success(ar ? "تم الحذف" : "Contact deleted");
       queryClient.invalidateQueries({
@@ -134,10 +145,12 @@ export function PortalContactsSection() {
               : "Add multiple contacts visible to profiles (Housing Supervisor, HR, etc.)"}
           </p>
         </div>
-        <Button size="sm" onClick={openAdd}>
-          <Plus className="w-4 h-4 me-2" />{" "}
-          {ar ? "إضافة جهة اتصال" : "Add Contact"}
-        </Button>
+        <PermissionGate module="portal_content" action="create">
+          <Button size="sm" onClick={openAdd}>
+            <Plus className="w-4 h-4 me-2" />{" "}
+            {ar ? "إضافة جهة اتصال" : "Add Contact"}
+          </Button>
+        </PermissionGate>
       </div>
 
       {isLoading ? (
@@ -148,11 +161,14 @@ export function PortalContactsSection() {
           <p className="text-sm">
             {ar ? "لا توجد جهات اتصال حتى الآن" : "No contacts added yet"}
           </p>
-          <p className="text-xs mt-1">
-            {ar
-              ? "اضغط «إضافة جهة اتصال» للبدء"
-              : "Click «Add Contact» to get started"}
-          </p>
+          {/* The hint only makes sense to someone who can add one. */}
+          <PermissionGate module="portal_content" action="create">
+            <p className="text-xs mt-1">
+              {ar
+                ? "اضغط «إضافة جهة اتصال» للبدء"
+                : "Click «Add Contact» to get started"}
+            </p>
+          </PermissionGate>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -174,24 +190,28 @@ export function PortalContactsSection() {
                     )}
                   </div>
                   <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      aria-label={ar ? "تعديل" : "Edit"}
-                      className="h-7 w-7"
-                      onClick={() => openEdit(c)}
-                    >
-                      <RefreshCw className="w-3.5 h-3.5" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      aria-label={ar ? "حذف" : "Delete"}
-                      className="h-7 w-7 text-destructive hover:text-destructive"
-                      onClick={() => deleteMutation.mutate(c.id)}
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </Button>
+                    <PermissionGate module="portal_content" action="edit">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={ar ? "تعديل" : "Edit"}
+                        className="h-7 w-7"
+                        onClick={() => openEdit(c)}
+                      >
+                        <RefreshCw className="w-3.5 h-3.5" />
+                      </Button>
+                    </PermissionGate>
+                    <PermissionGate module="portal_content" action="delete">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={ar ? "حذف" : "Delete"}
+                        className="h-7 w-7 text-destructive hover:text-destructive"
+                        onClick={() => deleteMutation.mutate(c.id)}
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </Button>
+                    </PermissionGate>
                   </div>
                 </div>
                 <Separator />

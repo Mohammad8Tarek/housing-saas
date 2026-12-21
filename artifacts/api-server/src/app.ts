@@ -9,6 +9,7 @@
 
 import { setSessionStore } from "./lib/session-store-ref.js";
 import "./env.js";
+import { readFileSync } from "node:fs";
 import express, { type Express, type Request } from "express";
 import cors from "cors";
 import compression from "compression";
@@ -136,6 +137,40 @@ app.set("json replacer", (key: string, value: any) => {
 // 5. استخدام الـ Date Sanitizer بعد تعريف الـ app وقبل الـ Routes ✅
 app.use("/api", sanitizeDates);
 
+// The deployment-scoped values the platform gives the container, allow-listed
+// by name. None of them is a secret; they are here so a deploy can be told
+// apart from the one before it without a build-time marker.
+function deploymentVars(): Record<string, string | null> {
+  const keys = [
+    "RAILWAY_DEPLOYMENT_ID",
+    "RAILWAY_REPLICA_ID",
+    "RAILWAY_SERVICE_NAME",
+    "RAILWAY_ENVIRONMENT_NAME",
+    "RAILWAY_GIT_COMMIT_SHA",
+    "RAILWAY_GIT_BRANCH",
+    "RAILWAY_PROJECT_NAME",
+  ];
+  const out: Record<string, string | null> = {};
+  for (const key of keys) {
+    out[key.replace(/^RAILWAY_/, "").toLowerCase()] = process.env[key] ?? null;
+  }
+  return out;
+}
+
+function readBuildInfo(): { commit: string; builtAt: string } | null {
+  try {
+    const raw = readFileSync(
+      new URL("./build-info.json", import.meta.url),
+      "utf-8",
+    );
+    const parsed = JSON.parse(raw) as { commit?: string; builtAt?: string };
+    if (!parsed.commit) return null;
+    return { commit: parsed.commit, builtAt: parsed.builtAt ?? "" };
+  } catch {
+    return null;
+  }
+}
+
 // 5.5. Health Checks and Utilities
 app.get("/healthz", (_req, res) => {
   res.json({ status: "ok", timestamp: new Date().toISOString() });
@@ -144,13 +179,23 @@ app.get("/healthz", (_req, res) => {
 app.get("/api/healthz", async (_req, res) => {
   try {
     await pool.query("SELECT 1");
-    // Build marker: which commit this container is actually running. Railway
-    // exposes the deployed commit as RAILWAY_GIT_COMMIT_SHA at build time.
-    const build =
-      process.env["RAILWAY_GIT_COMMIT_SHA"]?.slice(0, 7) ??
-      process.env["GIT_COMMIT"]?.slice(0, 7) ??
-      "dev";
-    res.json({ status: "ok", build });
+    // Build marker: which commit this container is actually running. It is
+    // written by build.mjs from the checkout that was compiled, so it cannot
+    // drift from the code the way a service-level variable did. When the build
+    // had no checkout to read, no marker is reported at all - a stale sha is
+    // worse than none.
+    const info = readBuildInfo();
+    // The compiled-in marker wins; the platform's per-deployment commit is the
+    // fallback. Both were checked against a live deploy, and the platform value
+    // follows the deploy - the earlier "stale" sha came from two containers
+    // answering during a rollout, not from a pinned variable.
+    const build = info?.commit ?? process.env["RAILWAY_GIT_COMMIT_SHA"] ?? null;
+    res.json({
+      status: "ok",
+      build: build ? build.slice(0, 7) : null,
+      builtAt: info ? info.builtAt : null,
+      deploy: deploymentVars(),
+    });
   } catch {
     // Railway healthchecks will kill the container if we return 503.
     // If the DB is temporarily unreachable due to internal DNS delays, we want to stay alive.

@@ -1954,3 +1954,25 @@ export const SportActivitiesImportBody = erpCsvImportBody;
 export const SportSessionsImportBody = erpCsvImportBody;
 
 export const StoreItemsImportBody = erpCsvImportBody;
+
+export const ActivitiesImportBody = erpCsvImportBody;
+
+export const PurchaseRequestsImportBody = erpCsvImportBody;
+
+export const MaintenanceImportBody = erpCsvImportBody;
+
+export const ProfilesImportBody = erpCsvImportBody;
+
+export const HostingsImportBody = erpCsvImportBody;
+
+export const ReservationsImportBody = erpCsvImportBody;
+
+export const GateImportBody = erpCsvImportBody;
+
+export const EvaluationsImportBody = erpCsvImportBody;
+
+export const RatePlansImportBody = erpCsvImportBody;
+
+export const PurchaseOrdersImportBody = erpCsvImportBody;
+
+export const SupplierInvoicesImportBody = erpCsvImportBody;

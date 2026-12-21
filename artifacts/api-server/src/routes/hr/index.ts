@@ -27,6 +27,7 @@ import {
   hrAttendanceTable,
   hrPayrollRunsTable,
   hrPayrollLinesTable,
+  hrMemberDocumentsTable,
 } from "@workspace/db";
 import {
   and,
@@ -42,8 +43,12 @@ import {
 } from "drizzle-orm";
 import { getTenantId } from "../../lib/request-utils.js";
 import { requirePermission } from "../../middlewares/permissions.js";
-import { logActivity } from "../../lib/activity-logger.js";
+import {
+  logActivity,
+  postingRefusalFields,
+} from "../../lib/activity-logger.js";
 import { actorOf } from "../procurement/shared.js";
+import { historyPartsAr, historyPartsEn } from "../../lib/history-labels.js";
 import { entriesForSource, postToLedger } from "../../lib/ledger.js";
 import { payrollPosting } from "../../lib/ledger-postings.js";
 import {
@@ -884,11 +889,27 @@ router.delete(
       const id = Number(req.params.id);
 
       const result = await withTenant(propertyId, async (tenantDb) => {
-        const [paid] = await tenantDb
-          .select({ total: count() })
-          .from(hrPayrollLinesTable)
-          .where(eq(hrPayrollLinesTable.employeeId, id));
-        if ((paid?.total ?? 0) > 0) return { blocked: true as const };
+        // Everything that would go with them. Payroll lines already refused;
+        // the rest were ON DELETE CASCADE, so a delete quietly took the
+        // person's contracts, leave, attendance and documents with it.
+        const counted = async (table: any, kind: string) => {
+          const [row] = await tenantDb
+            .select({ total: sql<number>`count(*)::int` })
+            .from(table)
+            .where(eq(table.employeeId, id));
+          const n = Number(row?.total ?? 0);
+          return n > 0 ? { kind, n } : null;
+        };
+        const history = (
+          await Promise.all([
+            counted(hrPayrollLinesTable, "payroll line"),
+            counted(hrContractsTable, "contract"),
+            counted(hrLeaveRequestsTable, "leave request"),
+            counted(hrAttendanceTable, "attendance record"),
+            counted(hrMemberDocumentsTable, "document"),
+          ])
+        ).filter((x): x is { kind: string; n: number } => x !== null);
+        if (history.length > 0) return { blocked: true as const, history };
         const [row] = await tenantDb
           .delete(hrEmployeesTable)
           .where(eq(hrEmployeesTable.id, id))
@@ -899,8 +920,11 @@ router.delete(
       if (result.blocked) {
         res.status(409).json({
           success: false,
-          message:
-            "this member appears in a payroll run; set them to terminated instead of deleting",
+          message: `this member has ${historyPartsEn(result.history)}; set them to terminated instead of deleting`,
+          messageAr: `لا يمكن حذف الموظف لأن له سجلاً: ${historyPartsAr(result.history)}. اجعله منتهي الخدمة بدلاً من حذفه.`,
+          used: result.history.map(
+            (h) => `${h.n} ${h.kind}${h.n === 1 ? "" : "s"}`,
+          ),
         });
         return;
       }
@@ -1889,6 +1913,7 @@ router.post(
         module: "hr",
         entityType: "hr_payroll_run",
         entityId: result.run.id,
+        ...postingRefusalFields(result.ledger),
       });
 
       res.json({ success: true, data: result.run, ledger: result.ledger });

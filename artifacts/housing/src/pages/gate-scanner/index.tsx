@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { usePermission } from "@/hooks/use-permission";
 import { useLanguage } from "@/context/LanguageContext";
 import { useProperty } from "@/context/PropertyContext";
 import {
@@ -80,6 +81,8 @@ export default function GateScannerPage() {
   const isAr = language === "ar";
   const { selectedPropertyId } = useProperty();
   const queryClient = useQueryClient();
+  const { can } = usePermission();
+  const canRecord = can("gate", "create");
 
   // State
   const [direction, setDirection] = useState<"IN" | "OUT">("IN");
@@ -172,6 +175,12 @@ export default function GateScannerPage() {
   // Log movement mutation
   const logMovementMutation = useMutation({
     mutationFn: async (payload: any) => {
+      if (!canRecord)
+        throw new Error(
+          isAr
+            ? "لا تملك صلاحية تسجيل حركة على البوابة"
+            : "You do not have permission to record a gate movement",
+        );
       const res = await fetch("/api/gate/log", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -205,6 +214,17 @@ export default function GateScannerPage() {
     methodOverride?: string,
     dirOverride?: "IN" | "OUT",
   ) => {
+    // The API refuses a gate write without gate.create; saying so here means the
+    // scanner does not look like it accepted a scan that never reached the books.
+    if (!canRecord) {
+      toast.error(
+        isAr
+          ? "لا تملك صلاحية تسجيل حركة على البوابة"
+          : "You do not have permission to record a gate movement",
+      );
+      return;
+    }
+
     const rawVal = (
       valueToVerify !== undefined ? valueToVerify : scanInput
     ).trim();
@@ -224,6 +244,28 @@ export default function GateScannerPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
       });
+
+      // A refused scan is not a "denied" verdict. The API answers 403 (or any
+      // other error) with a message, and rendering that as a verdict would tell
+      // the operator the pass is bad when no decision was ever made.
+      if (!res.ok) {
+        let serverMessage = "";
+        try {
+          const errBody = await res.json();
+          serverMessage = errBody?.error || errBody?.message || "";
+        } catch {
+          // Not JSON (proxy error page, empty body): use the fallback below.
+        }
+        setLastVerification(null);
+        setScanInput("");
+        toast.error(
+          serverMessage ||
+            (isAr
+              ? "تعذّر التحقق من التصريح، ولم يُتخذ أي قرار"
+              : "The pass could not be verified; no decision was made"),
+        );
+        return;
+      }
 
       const result = await res.json();
       setLastVerification(result);
@@ -245,7 +287,10 @@ export default function GateScannerPage() {
         // Auto log if enabled
         if (autoLogEnabled && result.resident) {
           logMovementMutation.mutate({
-            propertyId: selectedPropertyId || result.resident.propertyId || 1,
+            // 0 means "not known here": the API falls back to the session
+            // property. A hardcoded 1 used to write into a property that no
+            // longer exists.
+            propertyId: selectedPropertyId || result.resident.propertyId || 0,
             profileId: result.resident.profileId,
             employeeId: result.resident.employeeId,
             fullName: result.resident.fullName,
@@ -268,7 +313,7 @@ export default function GateScannerPage() {
 
         // Record denied attempt in logs
         logMovementMutation.mutate({
-          propertyId: selectedPropertyId || 1,
+          propertyId: selectedPropertyId || 0,
           profileId: result.resident?.profileId || null,
           employeeId: result.resident?.employeeId || rawVal,
           fullName: result.resident?.fullName || `Unknown (${rawVal})`,
@@ -373,15 +418,17 @@ export default function GateScannerPage() {
             {isAr ? "تحديث" : "Refresh"}
           </Button>
 
-          <Button
-            variant="outline"
-            size="sm"
-            className="gap-1.5 rounded-xl text-xs font-bold"
-            onClick={handleExportExcel}
-          >
-            <Download className="w-3.5 h-3.5" />
-            {isAr ? "تصدير Excel" : "Export Excel"}
-          </Button>
+          {can("gate", "export") && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="gap-1.5 rounded-xl text-xs font-bold"
+              onClick={handleExportExcel}
+            >
+              <Download className="w-3.5 h-3.5" />
+              {isAr ? "تصدير Excel" : "Export Excel"}
+            </Button>
+          )}
         </div>
       </div>
 
@@ -480,18 +527,20 @@ export default function GateScannerPage() {
                 <div className="flex items-center gap-2 flex-wrap">
                   {/* Mode Selector */}
                   <div className="flex items-center gap-1 p-1 bg-background border border-border/80 rounded-2xl shadow-2xs">
-                    <button
-                      type="button"
-                      onClick={() => setScanMode("CAMERA")}
-                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                        scanMode === "CAMERA"
-                          ? "bg-primary text-primary-foreground shadow-xs"
-                          : "text-muted-foreground hover:text-foreground"
-                      }`}
-                    >
-                      <Camera className="w-3.5 h-3.5" />
-                      <span>{isAr ? "كاميرا حية" : "Camera"}</span>
-                    </button>
+                    {canRecord && (
+                      <button
+                        type="button"
+                        onClick={() => setScanMode("CAMERA")}
+                        className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                          scanMode === "CAMERA"
+                            ? "bg-primary text-primary-foreground shadow-xs"
+                            : "text-muted-foreground hover:text-foreground"
+                        }`}
+                      >
+                        <Camera className="w-3.5 h-3.5" />
+                        <span>{isAr ? "كاميرا حية" : "Camera"}</span>
+                      </button>
+                    )}
 
                     <button
                       type="button"
@@ -511,19 +560,21 @@ export default function GateScannerPage() {
                   </div>
 
                   {/* Fullscreen Camera trigger */}
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setFullscreenCameraOpen(true)}
-                    title={
-                      isAr ? "فتح الكاميرا بملء الشاشة" : "Full Screen Camera"
-                    }
-                    className="h-8 px-2.5 rounded-xl text-xs gap-1 font-semibold hidden sm:flex"
-                  >
-                    <Maximize2 className="w-3.5 h-3.5" />
-                    <span>{isAr ? "شاشة كاملة" : "Full View"}</span>
-                  </Button>
+                  {canRecord && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setFullscreenCameraOpen(true)}
+                      title={
+                        isAr ? "فتح الكاميرا بملء الشاشة" : "Full Screen Camera"
+                      }
+                      className="h-8 px-2.5 rounded-xl text-xs gap-1 font-semibold hidden sm:flex"
+                    >
+                      <Maximize2 className="w-3.5 h-3.5" />
+                      <span>{isAr ? "شاشة كاملة" : "Full View"}</span>
+                    </Button>
+                  )}
 
                   {/* Auto Log Switch */}
                   <div className="flex items-center gap-1.5 ms-1">
@@ -597,7 +648,7 @@ export default function GateScannerPage() {
               </div>
 
               {/* ── CONDITIONAL SCANNER VIEW: CAMERA VS BARCODE/MANUAL ── */}
-              {scanMode === "CAMERA" ? (
+              {scanMode === "CAMERA" && canRecord ? (
                 <div className="space-y-4 pt-1 animate-in fade-in">
                   <GateCameraScanner
                     containerId="gate-camera-viewport-inline"

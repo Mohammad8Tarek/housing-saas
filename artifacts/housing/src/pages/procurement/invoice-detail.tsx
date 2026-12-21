@@ -41,6 +41,7 @@ type InvoiceDetail = {
     paidAmount: string;
     balance: string;
     status: string;
+    expenseAccountCode: string;
     notes: string;
     createdByName: string;
     createdAt: string;
@@ -159,6 +160,15 @@ export default function SupplierInvoiceDetailPage() {
               <RefreshCw className="h-4 w-4 me-2" />
               {ar ? "تحديث" : "Refresh"}
             </Button>
+            {invoice.orderId && (
+              <Link href={`/procurement/orders/${invoice.orderId}`}>
+                <Button variant="outline" size="sm">
+                  {ar
+                    ? `أمر الشراء ${invoice.orderNumber ?? ""}`.trim()
+                    : `Order ${invoice.orderNumber ?? ""}`.trim()}
+                </Button>
+              </Link>
+            )}
           </>
         }
       />
@@ -195,6 +205,11 @@ export default function SupplierInvoiceDetailPage() {
             <Row
               label={ar ? "ضريبة المدخلات" : "Input VAT"}
               value={money(invoice.taxAmount, invoice.currency)}
+            />
+            <Row
+              label={ar ? "حساب المصروف" : "Expense account"}
+              value={invoice.expenseAccountCode || "—"}
+              plain
             />
             <Row
               label={ar ? "الإجمالي" : "Total"}

@@ -58,6 +58,43 @@ import {
   type Entry,
 } from "./shared";
 
+type Refusal = {
+  id: number;
+  action: string;
+  module: string;
+  entityType: string | null;
+  entityId: number | null;
+  details: string;
+  username: string;
+  timestamp: string;
+  postedEntryNo?: string | null;
+};
+
+/**
+ * The modules whose posting can be rebuilt from the saved record. Payroll is
+ * absent on purpose: re-approving a run is not the same act as reposting its
+ * cost. A supplier invoice is repostable only when it recorded the account it
+ * posted to; one that never did is refused with a plain reason instead of
+ * posting somewhere guessed.
+ */
+const REPOSTABLE_MODULES = new Set([
+  "sports",
+  "restaurant",
+  "memberships",
+  "procurement",
+]);
+
+const MODULE_LABELS: Record<string, [string, string]> = {
+  front_office: ["Front office", "الاستقبال"],
+  restaurant: ["Restaurant", "المطعم"],
+  procurement: ["Procurement", "المشتريات"],
+  payroll: ["Payroll", "الرواتب"],
+  hr: ["HR", "الموارد البشرية"],
+  memberships: ["Club memberships", "العضويات"],
+  sports: ["Sports activities", "الأنشطة"],
+  inventory: ["Store", "المخزن"],
+};
+
 type Summary = {
   accounts: { total: number; postable: number };
   entries: { drafts: number; posted: number; postedThisMonth: number };
@@ -98,6 +135,10 @@ function sourceHref(entry: {
   if (entry.sourceType === "procurement") return `/procurement/invoices/${id}`;
   // A payroll entry's source id is the run, and a run has its own page.
   if (entry.sourceType === "payroll") return `/hr/payroll/${id}`;
+  // A sports entry's source id is the enrolment. Older enrolments still post
+  // as "membership" and are handled above, so anything labelled sports here is
+  // an enrolment that has its own page.
+  if (entry.sourceType === "sports") return `/sports/enrollments/${id}`;
   // A club subscription posts as "اشتراك عضوية SUB-…". Sports enrolments
   // written before they had their own source type still say "membership", so
   // the description decides here, not the source alone: linking an old sports
@@ -129,9 +170,9 @@ export default function AccountingEntriesPage() {
   const { can } = usePermission();
 
   const [period, setPeriod] = useState(new Date().toISOString().slice(0, 7));
-  const [tab, setTab] = useState<"entries" | "trial" | "pnl" | "periods">(
-    "entries",
-  );
+  const [tab, setTab] = useState<
+    "entries" | "trial" | "pnl" | "periods" | "refusals"
+  >("entries");
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search.trim(), 300);
@@ -264,6 +305,59 @@ export default function AccountingEntriesPage() {
         };
       }>(`/api/accounting/vat-return?period=${period}`, propertyId),
     enabled: Boolean(propertyId) && tab === "periods",
+  });
+
+  // What the books refused, from every module: a bill, a payroll run, a check
+  // or a subscription that saved while its entry was declined.
+  const refusalsQuery = useQuery({
+    queryKey: ["accounting", "refusals", propertyId],
+    queryFn: () =>
+      apiGet<{ success: boolean; data: Refusal[] }>(
+        "/api/accounting/posting-refusals?limit=50",
+        propertyId,
+      ),
+    enabled: Boolean(propertyId) && tab === "refusals",
+  });
+
+  // Reposting a refused line: the source record is saved and only the entry is
+  // missing, so the entry can be rebuilt from the record - once.
+  const repostMutation = useMutation({
+    mutationFn: (logId: number) =>
+      apiSend<{
+        success: boolean;
+        alreadyPosted?: boolean;
+        entryNo?: string;
+        message?: string;
+        ledger?: { posted: boolean; entryNo?: string; reason?: string };
+      }>(
+        `/api/accounting/posting-refusals/${logId}/repost`,
+        "POST",
+        {},
+        propertyId,
+      ),
+    onSuccess: (res) => {
+      if (res.alreadyPosted) {
+        toast.info(
+          ar
+            ? `مُرحَّل بالفعل بالقيد ${res.entryNo}، لم يُضَف شيء`
+            : `Already posted as ${res.entryNo}; nothing was added`,
+        );
+      } else if (res.ledger?.posted) {
+        toast.success(
+          ar
+            ? `تم الترحيل بالقيد ${res.ledger.entryNo}`
+            : `Posted as ${res.ledger.entryNo}`,
+        );
+      } else {
+        toast.warning(
+          ar
+            ? `لم يُرحَّل: ${res.ledger?.reason ?? ""}`
+            : `Not posted: ${res.ledger?.reason ?? ""}`,
+        );
+      }
+      queryClient.invalidateQueries({ queryKey: ["accounting"] });
+    },
+    onError: (err: Error) => toast.error(err.message),
   });
 
   const closePeriod = useMutation({
@@ -452,6 +546,7 @@ export default function AccountingEntriesPage() {
             ["trial", ar ? "ميزان المراجعة" : "Trial balance"],
             ["pnl", ar ? "الأرباح والخسائر" : "Profit & loss"],
             ["periods", ar ? "الفترات والضريبة" : "Periods & VAT"],
+            ["refusals", ar ? "قيود مرفوضة" : "Refused postings"],
           ] as const
         ).map(([key, label]) => (
           <Button
@@ -726,6 +821,120 @@ export default function AccountingEntriesPage() {
             </tbody>
           </table>
         </TableShell>
+      )}
+
+      {tab === "refusals" && (
+        <div className="rounded-xl border border-border bg-card">
+          <div className="flex items-center justify-between border-b border-border p-3">
+            <div>
+              <h2 className="text-[14px] font-semibold">
+                {ar ? "قيود مرفوضة" : "Refused postings"}
+              </h2>
+              <p className="mt-1 text-[11.5px] text-muted-foreground">
+                {ar
+                  ? "سجلات حُفظت ولم يدخل قيدها الدفتر: شهر مغلق أو حساب ناقص. ما رُحِّل بعد ذلك يظهر بالقيد الذي غطّاه، وما لم يُرحَّل بعد يبقى قابلًا للترحيل."
+                  : "Records that saved while their entry was refused - a closed month or a missing account. A line posted since shows the entry that covers it; the rest can be posted from here."}
+              </p>
+            </div>
+            <span className="text-[11.5px] text-muted-foreground">
+              {refusalsQuery.isLoading
+                ? "…"
+                : (refusalsQuery.data?.data.length ?? 0)}
+            </span>
+          </div>
+          <table className="w-full text-[13px]">
+            <thead className="bg-muted/60 text-[10.5px] uppercase tracking-wide text-muted-foreground">
+              <tr>
+                <th className="p-3 text-start w-36">{ar ? "الوقت" : "When"}</th>
+                <th className="p-3 text-start w-36">
+                  {ar ? "الوحدة" : "Module"}
+                </th>
+                <th className="p-3 text-start">{ar ? "الإجراء" : "Action"}</th>
+                <th className="p-3 text-start">{ar ? "السبب" : "Reason"}</th>
+                <th className="p-3 text-start w-28">{ar ? "بواسطة" : "By"}</th>
+                <th className="p-3 text-end w-32" />
+              </tr>
+            </thead>
+            <tbody>
+              {refusalsQuery.isLoading && (
+                <tr>
+                  <td
+                    colSpan={6}
+                    className="p-4 text-[12.5px] text-muted-foreground"
+                  >
+                    {ar ? "جارٍ تحميل السجل…" : "Loading the log…"}
+                  </td>
+                </tr>
+              )}
+              {!refusalsQuery.isLoading &&
+                (refusalsQuery.data?.data ?? []).length === 0 && (
+                  <tr>
+                    <td
+                      colSpan={6}
+                      className="p-4 text-[12.5px] text-muted-foreground"
+                    >
+                      {ar
+                        ? "لا توجد قيود مرفوضة. كل ما حُفظ وصل إلى الدفتر."
+                        : "Nothing was refused. Everything that saved reached the books."}
+                    </td>
+                  </tr>
+                )}
+              {refusalsQuery.isError && (
+                <tr>
+                  <td
+                    colSpan={6}
+                    className="p-4 text-[12.5px] text-destructive"
+                  >
+                    {ar
+                      ? "تعذّر تحميل سجل القيود المرفوضة."
+                      : "Could not load the refused-postings log."}
+                  </td>
+                </tr>
+              )}
+              {(refusalsQuery.data?.data ?? []).map((row) => {
+                const [modEn, modAr] = MODULE_LABELS[row.module] ?? [
+                  row.module,
+                  row.module,
+                ];
+                return (
+                  <tr key={row.id} className="border-t border-border/70">
+                    <td className="p-3 text-xs tabular-nums">
+                      {row.timestamp
+                        ? new Date(row.timestamp).toLocaleString("en-GB")
+                        : "—"}
+                    </td>
+                    <td className="p-3">{ar ? modAr : modEn}</td>
+                    <td className="p-3">{row.action}</td>
+                    <td className="p-3 text-muted-foreground">
+                      {String(row.details ?? "").replace(/^not posted:\s*/, "")}
+                    </td>
+                    <td className="p-3 text-xs">{row.username || "—"}</td>
+                    <td className="p-3 text-end">
+                      {row.postedEntryNo ? (
+                        <span className="text-[11.5px] text-muted-foreground">
+                          {ar
+                            ? `مُرحَّل بالقيد ${row.postedEntryNo}`
+                            : `Posted as ${row.postedEntryNo}`}
+                        </span>
+                      ) : (
+                        REPOSTABLE_MODULES.has(row.module) && (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={repostMutation.isPending}
+                            onClick={() => repostMutation.mutate(row.id)}
+                          >
+                            {ar ? "ترحيل" : "Repost"}
+                          </Button>
+                        )
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       )}
 
       {tab === "periods" && (

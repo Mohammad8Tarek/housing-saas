@@ -242,6 +242,36 @@ export function queueActivity(opts: ActivityLogOptions): void {
  * HTTP routes awaiting logActivity(...) complete immediately (0ms latency penalty).
  * Set `sync: true` in opts if synchronous persistence is strictly required.
  */
+/**
+ * One fixed prefix for every ledger refusal, so the accounting screen can list
+ * them all - every module, one list - by reading the activity log. A refusal is
+ * not a failed request: the record saved and the books declined it, and that
+ * reason must exist somewhere an accountant can find it, not only in a response
+ * nobody was watching.
+ */
+export const POSTING_REFUSAL_PREFIX = "not posted: ";
+
+/**
+ * The severity and detail a module's activity row carries after it posted.
+ * Spread it into logActivity: a refusal becomes a warning with its reason, a
+ * posting names its entry, and a module with nothing to post says nothing.
+ */
+export function postingRefusalFields(
+  ledger?: { posted: boolean; entryNo?: string; reason?: string } | null,
+): { severity: "warning" | "info"; details?: string } {
+  if (!ledger) return { severity: "info" };
+  if (ledger.posted) {
+    return {
+      severity: "info",
+      details: `entry ${ledger.entryNo ?? ""}`.trim(),
+    };
+  }
+  return {
+    severity: "warning",
+    details: `${POSTING_REFUSAL_PREFIX}${ledger.reason ?? "refused"}`,
+  };
+}
+
 export async function logActivity(opts: ActivityLogOptions): Promise<void> {
   try {
     // Mark the request synchronously: the generic audit middleware checks this

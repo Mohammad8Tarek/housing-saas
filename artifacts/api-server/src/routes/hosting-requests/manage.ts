@@ -193,6 +193,27 @@ router.delete(
           return;
         }
 
+        // Signed approvals are an audit trail: who signed, when, what they
+        // wrote. Deleting the request used to take them with it silently.
+        const signed = await client.query(
+          `SELECT count(*)::int AS n FROM public.hosting_request_approval_steps
+            WHERE request_id = $1 AND (signed_at IS NOT NULL OR status <> 'pending')`,
+          [requestId],
+        );
+        const signedCount = Number(signed.rows[0]?.n ?? 0);
+        if (signedCount > 0) {
+          await client.query("ROLLBACK");
+          res.status(409).json({
+            success: false,
+            message: `this request has ${signedCount} signed approval${signedCount === 1 ? "" : "s"} on record; cancel the request instead of deleting it`,
+            messageAr: `لا يمكن حذف الطلب لأن عليه ${signedCount} ${signedCount === 1 ? "موافقة موقعة" : "موافقات موقعة"}؛ ألغِ الطلب بدل حذفه`,
+            used: [
+              `${signedCount} signed approval${signedCount === 1 ? "" : "s"}`,
+            ],
+          });
+          return;
+        }
+
         await client.query(
           "DELETE FROM public.hosting_request_approval_steps WHERE request_id = $1",
           [requestId],

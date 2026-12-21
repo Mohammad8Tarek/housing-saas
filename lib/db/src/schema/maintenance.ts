@@ -24,7 +24,7 @@ export const maintenanceTable = pgTable(
     }),
     roomId: integer("room_id")
       .notNull()
-      .references(() => roomsTable.id, { onDelete: "cascade" }),
+      .references(() => roomsTable.id, { onDelete: "restrict" }),
     category: text("category").notNull().default("maintenance"),
     problemType: text("problem_type").notNull(),
     description: text("description").notNull().default(""),

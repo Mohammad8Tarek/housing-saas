@@ -10,6 +10,7 @@ import {
   familyVisitApprovalStepsTable,
   familyVisitRequestsTable,
   activityLogsTable,
+  propertiesTable,
 } from "@workspace/db";
 import { eq, and, sql, or, not, ilike, inArray, desc } from "drizzle-orm";
 import bcrypt from "bcryptjs";
@@ -561,6 +562,31 @@ router.post(
 
     const pids: number[] =
       propertyIds ?? (userData.propertyId ? [userData.propertyId] : []);
+
+    // A property id that does not exist used to reach the insert and fail on the
+    // foreign key, which surfaced as a bare 500 with no explanation. Name it.
+    const namedPropertyIds = Array.from(
+      new Set(
+        [userData.propertyId, ...pids].filter(
+          (v: unknown): v is number => typeof v === "number" && v > 0,
+        ),
+      ),
+    );
+    if (namedPropertyIds.length > 0) {
+      const knownProperties = await db
+        .select({ id: propertiesTable.id })
+        .from(propertiesTable);
+      const knownIds = new Set(knownProperties.map((row) => row.id));
+      const unknownIds = namedPropertyIds.filter((id) => !knownIds.has(id));
+      if (unknownIds.length > 0) {
+        res.status(400).json({
+          error: `Unknown property: ${unknownIds.join(", ")}`,
+          errorEn: `Unknown property: ${unknownIds.join(", ")}`,
+          errorAr: `الفرع غير موجود: ${unknownIds.join("، ")}`,
+        });
+        return;
+      }
+    }
 
     const escalationCheck = validateNoPrivilegeEscalation(
       actor,

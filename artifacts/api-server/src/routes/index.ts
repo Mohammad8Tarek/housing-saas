@@ -14,10 +14,14 @@ import buildingsRouter from "./buildings";
 import floorsRouter from "./floors";
 import roomsRouter from "./rooms";
 import profilesRouter from "./profiles";
+import profilesDataRouter from "./profiles-data.js";
 import assignmentsRouter from "./assignments";
 import reservationsRouter from "./reservations";
+import reservationsDataRouter from "./reservations-data.js";
 import hostingsRouter from "./hostings";
+import hostingsDataRouter from "./hostings-data.js";
 import maintenanceRouter from "./maintenance";
+import maintenanceDataRouter from "./maintenance-data.js";
 import usersRouter from "./users";
 import roleTemplatesRouter from "./role-templates";
 import accessReviewRouter from "./access-review";
@@ -33,8 +37,11 @@ import lookupValuesRouter from "./lookup_values";
 import notificationsRouter from "./notifications";
 import hrSyncRouter from "./hr-sync";
 import evaluationsRouter from "./evaluations";
+import evaluationsDataRouter from "./evaluations-data.js";
 import documentsRouter from "./documents.js";
+import documentsDataRouter from "./documents-data.js";
 import activitiesRouter from "./activities.js";
+import activitiesDataRouter from "./activities/data.js";
 import portalContactsAdminRouter from "./portal-contacts.js";
 import smartLockRouter from "./smart-lock.js";
 import userSignatureRouter from "./user-signature.js";
@@ -48,6 +55,7 @@ import roomInventoryRouter from "./room-inventory.js";
 import whatsappRouter from "./whatsapp.js";
 import workersRouter from "./workers.js";
 import gateRouter from "./gate.js";
+import gateDataRouter from "./gate-data.js";
 import licensingRouter from "./licensing.js";
 import suppliersRouter from "./suppliers/index.js";
 import procurementRouter from "./procurement/index.js";
@@ -59,6 +67,7 @@ import accountingRouter from "./accounting/index.js";
 import inventoryRouter from "./inventory/index.js";
 import bridgeCredentialsRouter from "./bridge-credentials.js";
 import frontOfficeRouter from "./front-office.js";
+import frontOfficeDataRouter from "./front-office-data.js";
 import frontDeskRouter from "./front-desk.js";
 import { licenseGuard, portalLicenseGuard } from "../lib/licensing.js";
 
@@ -164,6 +173,8 @@ router.use(
   portalLicenseGuard(),
   portalChatRouter,
 );
+// before the gate router: its /gate/:id would swallow these paths
+router.use(gateDataRouter);
 router.use(gateRouter);
 
 router.use(sessionGate);
@@ -190,6 +201,8 @@ router.use("/accounting", accountingRouter);
 // The hotel store: item master, stores and the stock ledger a receipt posts into.
 router.use("/inventory", inventoryRouter);
 router.use(bridgeCredentialsRouter);
+// before the front office router: its /:id routes would swallow these paths
+router.use(frontOfficeDataRouter);
 router.use(frontOfficeRouter);
 router.use(frontDeskRouter);
 
@@ -200,10 +213,18 @@ router.use(settingsRouter);
 router.use(buildingsRouter);
 router.use(floorsRouter);
 router.use(roomsRouter);
+// before the profiles router: its /profiles/:id would swallow these paths
+router.use(profilesDataRouter);
 router.use(profilesRouter);
 router.use(assignmentsRouter);
+// before the reservations router: its /reservations/:id would swallow these paths
+router.use(reservationsDataRouter);
 router.use(reservationsRouter);
+// before the hostings router: its /hostings/:id would swallow these paths
+router.use(hostingsDataRouter);
 router.use(hostingsRouter);
+// before the maintenance router: its /maintenance/:id would swallow these paths
+router.use(maintenanceDataRouter);
 router.use(maintenanceRouter);
 router.use(accessReviewRouter);
 router.use(globalSearchRouter);
@@ -218,8 +239,14 @@ router.use(dashboardRouter);
 router.use(lookupValuesRouter);
 router.use(notificationsRouter);
 router.use("/hr-sync", hrSyncRouter);
+// before the evaluations router: its /:id would swallow these paths
+router.use(evaluationsDataRouter);
 router.use(evaluationsRouter);
+// before the documents router: its /:id would swallow these paths
+router.use(documentsDataRouter);
 router.use("/documents", documentsRouter);
+// before the activities router: its /activities/:id would swallow these paths
+router.use(activitiesDataRouter);
 router.use(activitiesRouter);
 router.use(portalContactsAdminRouter);
 router.use("/hotek", hotekConfigRouter);

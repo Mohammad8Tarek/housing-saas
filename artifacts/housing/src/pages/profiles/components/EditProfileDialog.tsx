@@ -55,6 +55,7 @@ import {
   translateJobTitle,
 } from "@/lib/bilingual-hospitality-dict";
 import { useCheckDuplicates } from "@/hooks/use-check-duplicates";
+import { ensureOk, errorMessage } from "@/lib/api-response";
 import {
   DocumentPreviewModal,
   type PreviewableDocument,
@@ -82,7 +83,7 @@ export function EditProfileDialog({
   const effectivePropertyId =
     typeof propertyId === "number" && propertyId > 0
       ? propertyId
-      : profile.propertyId || 1;
+      : profile.propertyId || 0;
 
   const [form, setForm] = useState<EditEmpForm>({
     profileId: profile.profileId ?? "",
@@ -340,15 +341,24 @@ export function EditProfileDialog({
     const reader = new FileReader();
     reader.onload = async () => {
       try {
-        await fetch(`/api/profiles/${profile.id}/photo`, {
+        const res = await fetch(`/api/profiles/${profile.id}/photo`, {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ photoUrl: reader.result }),
         });
+        await ensureOk(
+          res,
+          ar ? "تعذّر حفظ الصورة" : "Could not save the photo",
+        );
         toast.success(ar ? "تم تحديث الصورة" : "Photo updated");
         invalidate();
-      } catch {
-        toast.error(ar ? "خطأ في الرفع" : "Upload error");
+      } catch (err: any) {
+        toast.error(
+          errorMessage(
+            err,
+            ar ? "تعذّر حفظ الصورة" : "Could not save the photo",
+          ),
+        );
       } finally {
         setUploading(false);
         if (fileRef.current) fileRef.current.value = "";

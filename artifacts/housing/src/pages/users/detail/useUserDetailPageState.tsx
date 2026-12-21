@@ -842,7 +842,7 @@ export function useUserDetailPageState() {
     queryKey: ["user-audit-logs", user?.username],
     queryFn: async () => {
       if (!user?.username) return [];
-      const propId = contextProperties?.[0]?.id || 1;
+      const propId = contextProperties?.[0]?.id || 0;
       const res = await fetch(
         `/api/activity-logs?propertyId=${propId}&search=${encodeURIComponent(user.username)}&limit=30`,
       );

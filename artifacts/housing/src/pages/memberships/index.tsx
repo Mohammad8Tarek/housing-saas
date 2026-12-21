@@ -25,6 +25,7 @@ import {
   UserCheck,
   Snowflake,
   CalendarClock,
+  Pencil,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -95,6 +96,8 @@ export default function MembersPage() {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("all");
   const [open, setOpen] = useState(false);
+  // null = new member, an id = correcting that member.
+  const [editingId, setEditingId] = useState<number | null>(null);
   const [importOpen, setImportOpen] = useState(false);
   const [importCsv, setImportCsv] = useState("");
   const [importPlan, setImportPlan] = useState<any>(null);
@@ -145,8 +148,10 @@ export default function MembersPage() {
   const create = useMutation({
     mutationFn: () =>
       apiSend(
-        "/api/memberships/members",
-        "POST",
+        editingId
+          ? `/api/memberships/members/${editingId}`
+          : "/api/memberships/members",
+        editingId ? "PATCH" : "POST",
         {
           ...form,
           fullNameEn: form.fullNameEn || null,
@@ -160,8 +165,17 @@ export default function MembersPage() {
         propertyId,
       ),
     onSuccess: () => {
-      toast.success(ar ? "تم تسجيل العضو" : "Member added");
+      toast.success(
+        editingId
+          ? ar
+            ? "تم تحديث العضو"
+            : "Member updated"
+          : ar
+            ? "تم تسجيل العضو"
+            : "Member added",
+      );
       setOpen(false);
+      setEditingId(null);
       setForm({ ...emptyForm });
       queryClient.invalidateQueries({ queryKey: ["/api/memberships"] });
     },
@@ -412,6 +426,11 @@ export default function MembersPage() {
               <th className="p-3 text-start w-28">
                 {ar ? "الحالة" : "Status"}
               </th>
+              {can("memberships", "edit") && (
+                <th className="p-3 text-start w-20">
+                  {ar ? "إجراءات" : "Actions"}
+                </th>
+              )}
             </tr>
           </thead>
           <tbody>
@@ -430,8 +449,15 @@ export default function MembersPage() {
                 </td>
                 <td className="p-3">
                   <div className="font-medium">
-                    {ar ? m.fullNameAr : m.fullNameEn || m.fullNameAr}
+                    {ar
+                      ? m.fullNameAr || m.fullNameEn
+                      : m.fullNameEn || m.fullNameAr}
                   </div>
+                  {(ar ? m.fullNameEn : m.fullNameAr) && (
+                    <div className="text-[11px] text-muted-foreground">
+                      {ar ? m.fullNameEn : m.fullNameAr}
+                    </div>
+                  )}
                   {m.memberKind === "corporate" && m.companyName && (
                     <div className="text-xs text-muted-foreground">
                       {m.companyName}
@@ -465,16 +491,58 @@ export default function MembersPage() {
                     }
                   />
                 </td>
+                {can("memberships", "edit") && (
+                  <td className="p-3">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      aria-label={ar ? "تعديل" : "Edit"}
+                      onClick={() => {
+                        setEditingId(m.id);
+                        setForm({
+                          fullNameAr: m.fullNameAr ?? "",
+                          fullNameEn: m.fullNameEn ?? "",
+                          memberKind: m.memberKind ?? "individual",
+                          phone: m.phone ?? "",
+                          email: m.email ?? "",
+                          nationalId: m.nationalId ?? "",
+                          address: m.address ?? "",
+                          companyName: m.companyName ?? "",
+                          joinDate: m.joinDate ?? "",
+                          status: m.status ?? "active",
+                          notes: m.notes ?? "",
+                        });
+                        setOpen(true);
+                      }}
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </Button>
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>
         </table>
       </TableShell>
 
-      <Dialog open={open} onOpenChange={setOpen}>
+      <Dialog
+        open={open}
+        onOpenChange={(v) => {
+          setOpen(v);
+          if (!v) setEditingId(null);
+        }}
+      >
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle>{ar ? "عضو جديد" : "New member"}</DialogTitle>
+            <DialogTitle>
+              {editingId
+                ? ar
+                  ? "تعديل العضو"
+                  : "Edit member"
+                : ar
+                  ? "عضو جديد"
+                  : "New member"}
+            </DialogTitle>
             <DialogDescription>
               {ar
                 ? "الاشتراك والكارنيه من صفحة العضو بعد الحفظ."

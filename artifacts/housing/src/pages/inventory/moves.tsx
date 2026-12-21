@@ -9,7 +9,8 @@
  */
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeftRight, Plus, RefreshCw } from "lucide-react";
+import { Link } from "wouter";
+import { ArrowLeftRight, Download, Plus, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -25,6 +26,7 @@ import { EmptyState, TableShell } from "@/components/ui/data-table";
 import { PageHeader } from "@/components/ui/page-header";
 import { StatusChip } from "@/components/ui/status-chip";
 import { useLanguage } from "@/context/LanguageContext";
+import { useProperty } from "@/context/PropertyContext";
 import { usePermission } from "@/hooks/use-permission";
 import { formatDate } from "@/lib/date-utils";
 import {
@@ -43,11 +45,44 @@ const MANUAL_KINDS = ["issue", "return", "adjustment", "receipt"] as const;
 export default function StockLedgerPage() {
   const { language } = useLanguage();
   const ar = language === "ar";
+  const { propertySlug } = useProperty() as { propertySlug?: string };
   const propertyId = useActivePropertyId();
   const { can } = usePermission();
   const queryClient = useQueryClient();
 
   const [kind, setKind] = useState("all");
+
+  // The ledger exports with whatever filter is on screen: the file is the same
+  // view the person is looking at, not a different one.
+  const exportLedger = async () => {
+    const params = new URLSearchParams();
+    if (propertyId) params.set("propertyId", String(propertyId));
+    if (kind !== "all") params.set("kind", kind);
+    const res = await fetch(`/api/inventory/moves/export.csv?${params}`, {
+      credentials: "include",
+    });
+    if (!res.ok) {
+      let message = "";
+      try {
+        const body = await res.json();
+        message = body?.message || body?.error || "";
+      } catch {
+        // Not JSON: the fallback below is enough.
+      }
+      toast.error(
+        message ||
+          (ar ? "تعذّر تصدير سجل الحركة" : "Could not export the ledger"),
+      );
+      return;
+    }
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "stock-ledger.csv";
+    link.click();
+    URL.revokeObjectURL(url);
+  };
   const [open, setOpen] = useState(false);
   const [transferOpen, setTransferOpen] = useState(false);
 
@@ -181,6 +216,17 @@ export default function StockLedgerPage() {
               <RefreshCw className="w-4 h-4 me-2" />
               {ar ? "تحديث" : "Refresh"}
             </Button>
+            {can("inventory", "export") && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={exportLedger}
+                disabled={!propertyId}
+              >
+                <Download className="w-4 h-4 me-2" />
+                {ar ? "تصدير" : "Export"}
+              </Button>
+            )}
             {can("inventory", "create") && (
               <>
                 <Button
@@ -278,13 +324,27 @@ export default function StockLedgerPage() {
                   <td className="px-4 py-2 text-xs text-muted-foreground">
                     {formatDate(row.movedAt)}
                   </td>
+                  {/* The item and the store the movement was posted against,
+                      one click away, filtered to that item. */}
                   <td className="px-4 py-2">
-                    <div className="font-medium">{row.itemName}</div>
+                    <Link
+                      href={`/${propertySlug || "all"}/inventory/items?search=${encodeURIComponent(row.itemCode ?? "")}`}
+                      className="font-medium text-primary hover:underline"
+                    >
+                      {row.itemName}
+                    </Link>
                     <div className="text-xs text-muted-foreground">
                       {row.itemCode}
                     </div>
                   </td>
-                  <td className="px-4 py-2 text-xs">{row.locationName}</td>
+                  <td className="px-4 py-2 text-xs">
+                    <Link
+                      href={`/${propertySlug || "all"}/inventory/locations`}
+                      className="text-primary hover:underline"
+                    >
+                      {row.locationName}
+                    </Link>
+                  </td>
                   <td className="px-4 py-2 text-xs">
                     {ar
                       ? (MOVE_KIND_LABELS[row.kind]?.ar ?? row.kind)

@@ -1,8 +1,9 @@
-﻿import { useState } from "react";
+import { useState } from "react";
 import { formatDate } from "@/lib/date-utils";
 import { useProperty } from "@/context/PropertyContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { toast } from "sonner";
+import { ensureOk } from "@/lib/api-response";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -32,6 +33,8 @@ import {
 } from "@/components/ui/dialog";
 import { CardSkeleton, ListSkeleton } from "@/components/ui/page-states";
 import { Badge } from "@/components/ui/badge";
+import { PermissionGate } from "@/components/ui/permission-gate";
+import { usePermission } from "@/hooks/use-permission";
 
 import {
   Plus,
@@ -109,6 +112,14 @@ export function ActivitiesSection({
   };
   const [coverPreview, setCoverPreview] = useState("");
 
+  // The API refuses each of these writes without the matching activities.*
+  // permission; checking here means the screen does not offer a button whose
+  // call is going to be refused.
+  const { can } = usePermission();
+  const canCreateActivity = can("activities", "create");
+  const canEditActivity = can("activities", "edit");
+  const canDeleteActivity = can("activities", "delete");
+
   const handleCoverUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -147,11 +158,21 @@ export function ActivitiesSection({
 
   const createMutation = useMutation({
     mutationFn: async (data: Record<string, any>) => {
+      if (!canCreateActivity)
+        throw new Error(
+          ar
+            ? "لا تملك صلاحية إضافة فعالية"
+            : "You do not have permission to add an activity",
+        );
       const r = await fetch("/api/activities", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...data, propertyId: activePropertyId }),
       });
+      await ensureOk(
+        r,
+        ar ? "تعذّر إضافة الفعالية" : "Could not add the activity",
+      );
       return r.json();
     },
     onSuccess: () => {
@@ -176,10 +197,21 @@ export function ActivitiesSection({
       });
       setCoverPreview("");
     },
+    onError: (e: any) =>
+      toast.error(
+        e?.message ||
+          (ar ? "تعذّر إضافة الفعالية" : "Could not add the activity"),
+      ),
   });
 
   const updateMutation = useMutation({
     mutationFn: async (data: any) => {
+      if (!canEditActivity)
+        throw new Error(
+          ar
+            ? "لا تملك صلاحية تعديل فعالية"
+            : "You do not have permission to edit an activity",
+        );
       const r = await fetch(
         `/api/activities/${data.id}?propertyId=${activePropertyId}`,
         {
@@ -188,7 +220,10 @@ export function ActivitiesSection({
           body: JSON.stringify(data),
         },
       );
-      if (!r.ok) throw new Error("Failed");
+      await ensureOk(
+        r,
+        ar ? "تعذّر تحديث الفعالية" : "Could not update the activity",
+      );
       return r.json();
     },
     onSuccess: () => {
@@ -199,14 +234,26 @@ export function ActivitiesSection({
       setEditOpen(false);
       setEditForm(null);
     },
-    onError: () => toast.error(ar ? "خطأ في التحديث" : "Update failed"),
+    onError: (e: any) =>
+      toast.error(e?.message || (ar ? "خطأ في التحديث" : "Update failed")),
   });
 
   const deleteMutation = useMutation({
     mutationFn: async (id) => {
-      await fetch(`/api/activities/${id}?propertyId=${activePropertyId}`, {
-        method: "DELETE",
-      });
+      if (!canDeleteActivity)
+        throw new Error(
+          ar
+            ? "لا تملك صلاحية حذف فعالية"
+            : "You do not have permission to delete an activity",
+        );
+      const r = await fetch(
+        `/api/activities/${id}?propertyId=${activePropertyId}`,
+        { method: "DELETE" },
+      );
+      await ensureOk(
+        r,
+        ar ? "تعذّر حذف الفعالية" : "Could not delete the activity",
+      );
     },
     onSuccess: () => {
       toast.success(ar ? "تم حذف الفعالية" : "Activity deleted");
@@ -214,6 +261,11 @@ export function ActivitiesSection({
         queryKey: ["activities", activePropertyId],
       });
     },
+    onError: (e: any) =>
+      toast.error(
+        e?.message ||
+          (ar ? "تعذّر حذف الفعالية" : "Could not delete the activity"),
+      ),
   });
 
   const openEdit = (act: any) => {
@@ -268,10 +320,12 @@ export function ActivitiesSection({
               {ar ? "تقرير الفعاليات" : "Activities Report"}
             </Button>
           )}
-          <Button size="sm" onClick={() => setIsOpen(true)}>
-            <Plus className="w-4 h-4 me-2" />{" "}
-            {ar ? "إضافة فعالية" : "Add Activity"}
-          </Button>
+          <PermissionGate module="activities" action="create">
+            <Button size="sm" onClick={() => setIsOpen(true)}>
+              <Plus className="w-4 h-4 me-2" />{" "}
+              {ar ? "إضافة فعالية" : "Add Activity"}
+            </Button>
+          </PermissionGate>
         </div>
       </div>
 
@@ -323,36 +377,38 @@ export function ActivitiesSection({
                     </Badge>
                   </div>
                   <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className={`h-7 w-7 ${
-                        act.isPublished
-                          ? "text-emerald-500 hover:text-emerald-600"
-                          : "text-muted-foreground hover:text-foreground"
-                      }`}
-                      title={
-                        act.isPublished
-                          ? ar
-                            ? "إلغاء النشر من بوابة المقيمين"
-                            : "Unpublish from Portal"
-                          : ar
-                            ? "نشر في بوابة المقيمين"
-                            : "Publish to Portal"
-                      }
-                      onClick={() =>
-                        updateMutation.mutate({
-                          id: act.id,
-                          isPublished: !act.isPublished,
-                        })
-                      }
-                    >
-                      {act.isPublished ? (
-                        <CheckCircle className="w-3.5 h-3.5" />
-                      ) : (
-                        <Globe className="w-3.5 h-3.5" />
-                      )}
-                    </Button>
+                    <PermissionGate module="activities" action="edit">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className={`h-7 w-7 ${
+                          act.isPublished
+                            ? "text-emerald-500 hover:text-emerald-600"
+                            : "text-muted-foreground hover:text-foreground"
+                        }`}
+                        title={
+                          act.isPublished
+                            ? ar
+                              ? "إلغاء النشر من بوابة المقيمين"
+                              : "Unpublish from Portal"
+                            : ar
+                              ? "نشر في بوابة المقيمين"
+                              : "Publish to Portal"
+                        }
+                        onClick={() =>
+                          updateMutation.mutate({
+                            id: act.id,
+                            isPublished: !act.isPublished,
+                          })
+                        }
+                      >
+                        {act.isPublished ? (
+                          <CheckCircle className="w-3.5 h-3.5" />
+                        ) : (
+                          <Globe className="w-3.5 h-3.5" />
+                        )}
+                      </Button>
+                    </PermissionGate>
                     <Button
                       variant="ghost"
                       size="icon"
@@ -365,24 +421,28 @@ export function ActivitiesSection({
                     >
                       <Users className="w-3.5 h-3.5" />
                     </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-7 w-7"
-                      title={ar ? "تعديل" : "Edit"}
-                      onClick={() => openEdit(act)}
-                    >
-                      <RefreshCw className="w-3.5 h-3.5" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      aria-label={ar ? "حذف" : "Delete"}
-                      className="h-7 w-7 text-destructive"
-                      onClick={() => deleteMutation.mutate(act.id)}
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </Button>
+                    <PermissionGate module="activities" action="edit">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-7 w-7"
+                        title={ar ? "تعديل" : "Edit"}
+                        onClick={() => openEdit(act)}
+                      >
+                        <RefreshCw className="w-3.5 h-3.5" />
+                      </Button>
+                    </PermissionGate>
+                    <PermissionGate module="activities" action="delete">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={ar ? "حذف" : "Delete"}
+                        className="h-7 w-7 text-destructive"
+                        onClick={() => deleteMutation.mutate(act.id)}
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </Button>
+                    </PermissionGate>
                   </div>
                 </div>
                 <CardTitle className="text-base">

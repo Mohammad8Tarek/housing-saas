@@ -17,6 +17,7 @@ import {
   User,
   ShieldAlert,
 } from "lucide-react";
+import { ensureOk, errorMessage } from "@/lib/api-response";
 
 export default function PortalChat() {
   const { activePropertyId } = useProperty();
@@ -70,11 +71,23 @@ export default function PortalChat() {
 
   const deleteMessage = useMutation({
     mutationFn: async (msgId: number | string) => {
-      await fetch(
+      const r = await fetch(
         `/api/portal-chat/admin/messages/${msgId}?propertyId=${activePropertyId}`,
         { method: "DELETE" },
       );
+      await ensureOk(
+        r,
+        ar ? "تعذّر حذف الرسالة" : "Could not delete the message",
+      );
     },
+    onError: (e: any) =>
+      toast({
+        title: errorMessage(
+          e,
+          ar ? "تعذّر حذف الرسالة" : "Could not delete the message",
+        ),
+        variant: "destructive",
+      }),
     onSuccess: () => {
       toast({ title: ar ? "تم حذف الرسالة" : "Message deleted" });
       if (selectedConv) viewMessages(selectedConv);
@@ -91,8 +104,20 @@ export default function PortalChat() {
           body: JSON.stringify({ content }),
         },
       );
+      await ensureOk(
+        r,
+        ar ? "تعذّر إرسال الرسالة" : "Could not send the message",
+      );
       return await r.json();
     },
+    onError: (e: any) =>
+      toast({
+        title: errorMessage(
+          e,
+          ar ? "تعذّر إرسال الرسالة" : "Could not send the message",
+        ),
+        variant: "destructive",
+      }),
     onSuccess: () => {
       setReplyText("");
       if (selectedConv) viewMessages(selectedConv);

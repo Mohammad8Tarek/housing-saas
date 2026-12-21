@@ -122,6 +122,8 @@ export default function PurchaseRequestsPage() {
     status,
   ]);
   const [creating, setCreating] = useState(false);
+  // null = a new request, an id = correcting a draft or rejected one.
+  const [editingId, setEditingId] = useState<number | null>(null);
   const [detailFor, setDetailFor] = useState<number | null>(null);
   const [convertFor, setConvertFor] = useState<RequestRow | null>(null);
   const [convertSupplierId, setConvertSupplierId] = useState<string>("");
@@ -200,8 +202,10 @@ export default function PurchaseRequestsPage() {
   const createMutation = useMutation({
     mutationFn: () =>
       apiSend(
-        "/api/procurement/requests",
-        "POST",
+        editingId
+          ? `/api/procurement/requests/${editingId}`
+          : "/api/procurement/requests",
+        editingId ? "PATCH" : "POST",
         {
           title,
           department: department || null,
@@ -221,8 +225,17 @@ export default function PurchaseRequestsPage() {
         propertyId,
       ),
     onSuccess: () => {
-      toast.success(ar ? "تم حفظ الطلب" : "Request saved");
+      toast.success(
+        editingId
+          ? ar
+            ? "تم تحديث الطلب"
+            : "Request updated"
+          : ar
+            ? "تم حفظ الطلب"
+            : "Request saved",
+      );
       setCreating(false);
+      setEditingId(null);
       setTitle("");
       setLines([{ ...emptyLine }]);
       setNotes("");
@@ -502,6 +515,48 @@ export default function PurchaseRequestsPage() {
                 </td>
                 <td className="p-3">
                   <div className="flex flex-wrap gap-1">
+                    {canEdit &&
+                      (row.status === "draft" || row.status === "rejected") && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={async () => {
+                            // The list row has no lines, so the record is read
+                            // once before the dialog opens: an edit that lost
+                            // the lines would be worse than no edit.
+                            const res = await apiGet<{
+                              data: RequestDetail;
+                            }>(
+                              `/api/procurement/requests/${row.id}`,
+                              propertyId,
+                            );
+                            const detail = res.data;
+                            setEditingId(row.id);
+                            setTitle(detail.title);
+                            setDepartment(detail.department ?? "");
+                            setCostCenterId(
+                              detail.costCenterId
+                                ? String(detail.costCenterId)
+                                : "",
+                            );
+                            setPriority(detail.priority ?? "normal");
+                            setNeededByDate(detail.neededByDate ?? "");
+                            setNotes(detail.notes ?? "");
+                            setLines(
+                              (detail.items ?? []).map((item) => ({
+                                id: item.id,
+                                description: item.description,
+                                unit: item.unit,
+                                quantity: String(item.quantity),
+                                unitPrice: String(item.unitPrice),
+                              })),
+                            );
+                            setCreating(true);
+                          }}
+                        >
+                          {ar ? "تعديل" : "Edit"}
+                        </Button>
+                      )}
                     {canEdit && row.status === "draft" && (
                       <Button
                         size="sm"
@@ -546,11 +601,23 @@ export default function PurchaseRequestsPage() {
       </TableShell>
 
       {/* Create */}
-      <Dialog open={creating} onOpenChange={setCreating}>
+      <Dialog
+        open={creating}
+        onOpenChange={(v) => {
+          setCreating(v);
+          if (!v) setEditingId(null);
+        }}
+      >
         <DialogContent className="max-w-3xl">
           <DialogHeader>
             <DialogTitle>
-              {ar ? "طلب شراء جديد" : "New purchase request"}
+              {editingId
+                ? ar
+                  ? "تعديل طلب الشراء"
+                  : "Edit purchase request"
+                : ar
+                  ? "طلب شراء جديد"
+                  : "New purchase request"}
             </DialogTitle>
             <DialogDescription>
               {ar

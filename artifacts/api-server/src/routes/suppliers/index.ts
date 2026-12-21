@@ -15,8 +15,16 @@ import {
   type Response,
   type NextFunction,
 } from "express";
-import { withTenant, suppliersTable, costCentersTable } from "@workspace/db";
-import { and, count, desc, eq, ilike, or, type SQL } from "drizzle-orm";
+import {
+  withTenant,
+  suppliersTable,
+  costCentersTable,
+  purchaseRequestsTable,
+  purchaseOrdersTable,
+  storeItemsTable,
+  stockMovesTable,
+} from "@workspace/db";
+import { and, count, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
 import { getTenantId } from "../../lib/request-utils.js";
 import {
   requireAnyPermission,
@@ -107,6 +115,261 @@ router.post(
       });
 
       res.status(201).json({ success: true, data: created });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+// ─── Cost centres: correct and remove ─────────────────────────────────────
+
+/**
+ * A cost centre can be created and imported, so it must also be correctable.
+ * Until now a mistaken row - an import with the wrong name, a centre that
+ * closed - could only be retired by re-importing it as inactive, and a row
+ * that should never have existed could not be removed at all.
+ *
+ * Editing keeps the code, because the code is what requests, orders, items
+ * and stock moves were recorded against.
+ */
+router.patch(
+  "/cost-centers/:id",
+  requirePermission("suppliers", "edit"),
+  validate({ params: IdParams }),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+      const id = Number(req.params.id);
+      const body = req.body as Record<string, any>;
+
+      const patch: Record<string, any> = { updatedAt: new Date() };
+      for (const field of ["name", "nameAr", "status", "notes"]) {
+        if (body[field] !== undefined) patch[field] = body[field];
+      }
+      if (typeof patch.status === "string") {
+        if (patch.status !== "active" && patch.status !== "inactive") {
+          res.status(400).json({
+            success: false,
+            message: "status must be active or inactive",
+          });
+          return;
+        }
+      }
+      if (typeof patch.name === "string" && patch.name.trim() === "") {
+        res
+          .status(400)
+          .json({ success: false, message: "The name cannot be empty" });
+        return;
+      }
+
+      const updated = await withTenant(propertyId, async (tenantDb) => {
+        const [row] = await tenantDb
+          .update(costCentersTable)
+          .set(patch as any)
+          .where(eq(costCentersTable.id, id))
+          .returning();
+        return row ?? null;
+      });
+
+      if (!updated) {
+        res
+          .status(404)
+          .json({ success: false, message: "Cost centre not found" });
+        return;
+      }
+
+      await logActivity({
+        req,
+        propertyId,
+        username: actorOf(req).name,
+        userId: actorOf(req).userId,
+        action: `Updated cost centre ${updated.code}`,
+        module: "suppliers",
+        entityType: "cost_center",
+        entityId: updated.id,
+      });
+
+      res.json({ success: true, data: updated });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+/**
+ * Deleting a cost centre that anything was charged to would silently blank
+ * the reference on those records (every foreign key is ON DELETE SET NULL),
+ * so it is refused with a 409 that names what is holding it, and the caller
+ * is told to deactivate it instead.
+ */
+router.delete(
+  "/cost-centers/:id",
+  requirePermission("suppliers", "edit"),
+  validate({ params: IdParams }),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+      const id = Number(req.params.id);
+
+      const result = await withTenant(propertyId, async (tenantDb) => {
+        const [centre] = await tenantDb
+          .select()
+          .from(costCentersTable)
+          .where(eq(costCentersTable.id, id));
+        if (!centre) return { missing: true as const };
+
+        const counted = async (
+          table:
+            | typeof suppliersTable
+            | typeof purchaseRequestsTable
+            | typeof purchaseOrdersTable
+            | typeof storeItemsTable
+            | typeof stockMovesTable,
+          label: string,
+        ) => {
+          // sql`count(*)` rather than drizzle's count(): the guard must read a
+          // number it can trust, and a field-name mismatch here silently reads
+          // zero and lets every delete through.
+          const [row] = await tenantDb
+            .select({ n: sql<number>`count(*)::int` })
+            .from(table as any)
+            .where(eq((table as any).costCenterId, id));
+          const n = Number(row?.n ?? 0);
+          return n > 0 ? { label, n } : null;
+        };
+
+        const used = (
+          await Promise.all([
+            counted(suppliersTable, "supplier"),
+            counted(purchaseRequestsTable, "request"),
+            counted(purchaseOrdersTable, "order"),
+            counted(storeItemsTable, "item"),
+            counted(stockMovesTable, "stock movement"),
+          ])
+        ).filter((x): x is { label: string; n: number } => x !== null);
+
+        if (used.length > 0) return { used };
+
+        await tenantDb
+          .delete(costCentersTable)
+          .where(eq(costCentersTable.id, id));
+        return { deleted: centre };
+      });
+
+      if ("missing" in result) {
+        res
+          .status(404)
+          .json({ success: false, message: "Cost centre not found" });
+        return;
+      }
+      if ("used" in result && result.used) {
+        const parts = result.used.map(
+          (u) => `${u.n} ${u.label}${u.n === 1 ? "" : "s"}`,
+        );
+        res.status(409).json({
+          success: false,
+          message: `This cost centre is used by ${parts.join(", ")}. Deactivate it instead of deleting it.`,
+          used: result.used,
+        });
+        return;
+      }
+
+      const deleted = (
+        result as { deleted: typeof costCentersTable.$inferSelect }
+      ).deleted;
+      await logActivity({
+        req,
+        propertyId,
+        username: actorOf(req).name,
+        userId: actorOf(req).userId,
+        action: `Deleted cost centre ${deleted.code}`,
+        module: "suppliers",
+        entityType: "cost_center",
+        entityId: deleted.id,
+      });
+
+      res.json({ success: true, data: deleted });
+    } catch (err) {
+      // The database refuses the delete too (ON DELETE RESTRICT), so a race -
+      // or a caller that got past the counts - still cannot blank a reference.
+      if ((err as { code?: string })?.code === "23503") {
+        res.status(409).json({
+          success: false,
+          message:
+            "This cost centre is still used by other records. Deactivate it instead of deleting it.",
+        });
+        return;
+      }
+      next(err);
+    }
+  },
+);
+
+/**
+ * What holds this cost centre, and whether the database itself refuses to
+ * delete it.
+ *
+ * The delete guard counts five tables; this reports the same counts so a
+ * person can see why a delete is refused, and it reads pg_constraint so the
+ * ON DELETE RESTRICT rule can be checked as a fact rather than assumed. A
+ * migration that failed quietly would show up here.
+ */
+router.get(
+  "/cost-centers/:id/references",
+  requirePermission("suppliers", "view"),
+  validate({ params: IdParams }),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+      const id = Number(req.params.id);
+
+      const result = await withTenant(propertyId, async (tenantDb) => {
+        const counted = async (
+          table:
+            | typeof suppliersTable
+            | typeof purchaseRequestsTable
+            | typeof purchaseOrdersTable
+            | typeof storeItemsTable
+            | typeof stockMovesTable,
+          label: string,
+        ) => {
+          const [row] = await tenantDb
+            .select({ n: sql<number>`count(*)::int` })
+            .from(table as any)
+            .where(eq((table as any).costCenterId, id));
+          return { label, count: Number(row?.n ?? 0) };
+        };
+
+        const references = await Promise.all([
+          counted(suppliersTable, "supplier"),
+          counted(purchaseRequestsTable, "request"),
+          counted(purchaseOrdersTable, "order"),
+          counted(storeItemsTable, "item"),
+          counted(stockMovesTable, "stock movement"),
+        ]);
+
+        // confdeltype: a = no action, r = restrict, c = cascade, n = set null,
+        // d = set default. 'r' is what the tenant migration installs.
+        const constraints = await tenantDb.execute(sql`
+          SELECT cl.relname AS table_name, c.conname AS constraint_name,
+                 c.confdeltype AS delete_rule
+            FROM pg_constraint c
+            JOIN pg_class cl ON cl.oid = c.conrelid
+            JOIN pg_namespace n ON n.oid = cl.relnamespace
+           WHERE c.contype = 'f'
+             AND n.nspname = current_schema()
+             AND cl.relname IN ('suppliers', 'purchase_requests',
+                                'purchase_orders', 'store_items', 'stock_moves')
+             AND c.conname LIKE '%cost_center%'
+           ORDER BY cl.relname`);
+
+        return { references, constraints: (constraints as any).rows ?? [] };
+      });
+
+      res.json({ success: true, data: result });
     } catch (err) {
       next(err);
     }
@@ -299,7 +562,12 @@ router.patch(
       const actor = actorOf(req);
 
       const patch: Record<string, any> = { updatedAt: new Date() };
-      const fields = [
+      // The edit dialog sends null for every field the user left empty, and
+      // these columns are NOT NULL with a default of "". Writing the null
+      // straight through failed on the constraint and surfaced as a bare 500,
+      // so an empty field now means the empty string. costCenterId is the one
+      // column that may really be empty.
+      const textFields = [
         "name",
         "nameAr",
         "category",
@@ -311,10 +579,17 @@ router.patch(
         "currency",
         "notes",
         "status",
-        "costCenterId",
       ];
-      for (const field of fields) {
-        if (body[field] !== undefined) patch[field] = body[field];
+      for (const field of textFields) {
+        if (body[field] !== undefined) patch[field] = body[field] ?? "";
+      }
+      if (body.costCenterId !== undefined)
+        patch.costCenterId = body.costCenterId ?? null;
+      if (typeof patch.name === "string" && patch.name.trim() === "") {
+        res
+          .status(400)
+          .json({ success: false, message: "The name cannot be empty" });
+        return;
       }
       if (body.paymentTermsDays !== undefined)
         patch.paymentTermsDays = Number(body.paymentTermsDays);

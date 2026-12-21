@@ -21,6 +21,11 @@ import {
   glEntriesTable,
   glLinesTable,
   glPeriodsTable,
+  activityLogsTable,
+  sportEnrollmentsTable,
+  restaurantChecksTable,
+  memberSubscriptionsTable,
+  supplierInvoicesTable,
 } from "@workspace/db";
 import {
   and,
@@ -35,8 +40,19 @@ import {
 } from "drizzle-orm";
 import { getTenantId } from "../../lib/request-utils.js";
 import { requirePermission } from "../../middlewares/permissions.js";
-import { logActivity } from "../../lib/activity-logger.js";
-import { actorOf } from "../procurement/shared.js";
+import {
+  logActivity,
+  postingRefusalFields,
+  POSTING_REFUSAL_PREFIX,
+} from "../../lib/activity-logger.js";
+import { actorOf, today } from "../procurement/shared.js";
+import { postToLedger } from "../../lib/ledger.js";
+import {
+  membershipDuesPosting,
+  restaurantCheckPosting,
+  sportsEnrolmentPosting,
+  supplierInvoicePosting,
+} from "../../lib/ledger-postings.js";
 import dataRouter from "./data.js";
 import seedRouter from "./seed.js";
 import periodsRouter from "./periods.js";
@@ -99,6 +115,351 @@ type LineInput = {
 };
 
 // ─── Summary ──────────────────────────────────────────────────────────────
+
+// ─── Refused postings ─────────────────────────────────────────────────────
+
+/**
+ * Every posting the books refused, from every module, in one list.
+ *
+ * A refusal is not a failed request: the bill, the payroll run, the check or
+ * the subscription is saved, and only the entry into the ledger was declined -
+ * a closed month, or a chart without the account. Each module writes that as a
+ * warning on its activity row ("not posted: <reason>"), so an accountant can
+ * find the reason here instead of having to have been watching the response.
+ */
+// ─── Repost a refused line ────────────────────────────────────────────────
+
+/**
+ * Post one refused line again, once.
+ *
+ * A refusal is not a failure to retry blindly: the source record is saved and
+ * only the entry is missing, so the entry can be rebuilt from the record. The
+ * rules are the front office's, applied here for the modules that can rebuild
+ * their own posting:
+ *
+ *   - the row must still be a refusal (warning + "not posted:"), and the
+ *     module must be one that can rebuild its posting from the record;
+ *   - if an entry already exists for that record, nothing is posted and the
+ *     answer names the entry - a second press cannot double-post;
+ *   - a closed month answers with the ledger's own reason and changes nothing;
+ *   - the repost is written to the activity log with who did it.
+ *
+ * Payroll is deliberately absent: re-approving a run is not the same act as
+ * reposting its cost, and a run that posted twice is worse than one that needs
+ * a person. Supplier invoices are absent too: the expense account came from the
+ * request and is not stored on the invoice, so a repost would have to guess it.
+ */
+router.post(
+  "/posting-refusals/:id/repost",
+  requirePermission("accounting", "edit"),
+  validate({ params: IdParams }),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+      const logId = Number(req.params.id);
+      const actor = actorOf(req);
+
+      const result = await withTenant(propertyId, async (tenantDb) => {
+        const [row] = await tenantDb
+          .select()
+          .from(activityLogsTable)
+          .where(eq(activityLogsTable.id, logId));
+        if (!row) return { error: "not_found" as const };
+        if (
+          row.severity !== "warning" ||
+          !String(row.details ?? "").startsWith(POSTING_REFUSAL_PREFIX) ||
+          !row.entityId
+        ) {
+          return { error: "not_a_refusal" as const };
+        }
+
+        const entityId = Number(row.entityId);
+
+        // One press at a time per record, so two clicks cannot both pass the
+        // "no entry yet" check.
+        await tenantDb.execute(
+          sql`select pg_advisory_xact_lock(hashtext(${`repost:${row.module}:${entityId}`}))`,
+        );
+
+        const alreadyPosted = async (sourceType: string) => {
+          const [existing] = await tenantDb
+            .select({ entryNo: glEntriesTable.entryNo })
+            .from(glEntriesTable)
+            .where(
+              and(
+                eq(glEntriesTable.sourceType, sourceType),
+                eq(glEntriesTable.sourceId, entityId),
+              ),
+            )
+            .limit(1);
+          return existing?.entryNo ?? null;
+        };
+
+        if (row.module === "sports") {
+          const entryNo = await alreadyPosted("sports");
+          if (entryNo) return { already: entryNo };
+          const [enrolment] = await tenantDb
+            .select()
+            .from(sportEnrollmentsTable)
+            .where(eq(sportEnrollmentsTable.id, entityId));
+          if (!enrolment) return { error: "record_gone" as const };
+          const request = sportsEnrolmentPosting(enrolment, today());
+          if (!request) return { error: "nothing_to_post" as const };
+          return { ledger: await postToLedger(tenantDb, request) };
+        }
+
+        if (row.module === "restaurant") {
+          const entryNo = await alreadyPosted("restaurant");
+          if (entryNo) return { already: entryNo };
+          const [check] = await tenantDb
+            .select()
+            .from(restaurantChecksTable)
+            .where(eq(restaurantChecksTable.id, entityId));
+          if (!check) return { error: "record_gone" as const };
+          return {
+            ledger: await postToLedger(
+              tenantDb,
+              restaurantCheckPosting(check, check.paymentMethod || "cash"),
+            ),
+          };
+        }
+
+        if (row.module === "memberships") {
+          const entryNo = await alreadyPosted("membership");
+          if (entryNo) return { already: entryNo };
+          const [subscription] = await tenantDb
+            .select()
+            .from(memberSubscriptionsTable)
+            .where(eq(memberSubscriptionsTable.id, entityId));
+          if (!subscription) return { error: "record_gone" as const };
+          const request = membershipDuesPosting(
+            subscription,
+            subscription.startDate,
+          );
+          if (!request) return { error: "nothing_to_post" as const };
+          return { ledger: await postToLedger(tenantDb, request) };
+        }
+
+        if (row.module === "procurement") {
+          // An invoice and a payment against it share the invoice as their
+          // source, so "already posted" must mean the invoice's own entry, not
+          // a payment that settled part of it.
+          const [existingInvoiceEntry] = await tenantDb
+            .select({ entryNo: glEntriesTable.entryNo })
+            .from(glEntriesTable)
+            .where(
+              and(
+                eq(glEntriesTable.sourceType, "procurement"),
+                eq(glEntriesTable.sourceId, entityId),
+                ilike(glEntriesTable.descriptionAr, "فاتورة مورد%"),
+              ),
+            )
+            .limit(1);
+          if (existingInvoiceEntry)
+            return { already: existingInvoiceEntry.entryNo };
+
+          const [invoice] = await tenantDb
+            .select()
+            .from(supplierInvoicesTable)
+            .where(eq(supplierInvoicesTable.id, entityId));
+          if (!invoice) return { error: "record_gone" as const };
+          if (invoice.status === "void")
+            return { error: "nothing_to_post" as const };
+          // The account the bill was meant to hit; an invoice from before the
+          // column existed has none, and guessing it would post to the wrong
+          // place, so it stays unrepostable with a plain reason.
+          if (!invoice.expenseAccountCode)
+            return { error: "account_unknown" as const };
+
+          return {
+            ledger: await postToLedger(
+              tenantDb,
+              supplierInvoicePosting({
+                id: invoice.id,
+                invoiceNumber: invoice.invoiceNumber,
+                entryDate: invoice.invoiceDate || today(),
+                expenseAccountCode: invoice.expenseAccountCode,
+                subtotal: Number(invoice.subtotal),
+                taxAmount: Number(invoice.taxAmount),
+                total: Number(invoice.totalAmount),
+              }),
+            ),
+          };
+        }
+
+        return { error: "module_not_supported" as const };
+      });
+
+      if ("error" in result) {
+        const map = {
+          not_found: [404, "No refusal with that id in this property"],
+          not_a_refusal: [
+            409,
+            "That row is not a refused posting; nothing to repost",
+          ],
+          record_gone: [404, "The record behind this refusal no longer exists"],
+          nothing_to_post: [
+            409,
+            "That record collected nothing, so there is no entry to post",
+          ],
+          module_not_supported: [
+            409,
+            "Reposting is not available for this module yet",
+          ],
+          account_unknown: [
+            409,
+            "This invoice never recorded the account it posted to, so it cannot be reposted",
+          ],
+        } as const;
+        const [status, message] = map[result.error as keyof typeof map];
+        res.status(status).json({ success: false, message });
+        return;
+      }
+
+      if ("already" in result) {
+        await logActivity({
+          req,
+          propertyId,
+          username: actor.name,
+          userId: actor.userId,
+          action: `Repost refused: entry ${result.already} already exists`,
+          module: "accounting",
+          entityType: "posting_refusal",
+          entityId: logId,
+        });
+        res.json({
+          success: true,
+          alreadyPosted: true,
+          entryNo: result.already,
+          message: `Already posted as ${result.already}; nothing was added`,
+        });
+        return;
+      }
+
+      const ledger = result.ledger;
+      await logActivity({
+        req,
+        propertyId,
+        username: actor.name,
+        userId: actor.userId,
+        action: ledger.posted
+          ? `Reposted a refused line as ${ledger.entryNo}`
+          : "Repost refused",
+        module: "accounting",
+        entityType: "posting_refusal",
+        entityId: logId,
+        ...postingRefusalFields(ledger),
+      });
+
+      res.json({ success: true, ledger });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+router.get(
+  "/posting-refusals",
+  requirePermission("accounting", "view"),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+      const limit = Math.min(200, Math.max(1, Number(req.query.limit) || 50));
+
+      const rows = await withTenant(propertyId, async (tenantDb) =>
+        tenantDb
+          .select({
+            id: activityLogsTable.id,
+            action: activityLogsTable.action,
+            module: activityLogsTable.module,
+            entityType: activityLogsTable.entityType,
+            entityId: activityLogsTable.entityId,
+            details: activityLogsTable.details,
+            username: activityLogsTable.username,
+            timestamp: activityLogsTable.timestamp,
+          })
+          .from(activityLogsTable)
+          .where(
+            and(
+              eq(activityLogsTable.severity, "warning"),
+              ilike(activityLogsTable.details, `${POSTING_REFUSAL_PREFIX}%`),
+            ),
+          )
+          .orderBy(desc(activityLogsTable.timestamp))
+          .limit(limit),
+      );
+
+      // A refusal is history, not necessarily an outstanding item: the line may
+      // have been posted since, by a repost or by hand. Each row says which
+      // entry now covers its source, so the list can show "posted as JE-..."
+      // instead of offering to post it again.
+      const sourceOf: Record<string, string> = {
+        sports: "sports",
+        restaurant: "restaurant",
+        memberships: "membership",
+        procurement: "procurement",
+        front_office: "front_office",
+      };
+      const pairs = rows
+        .filter((row) => sourceOf[row.module] && row.entityId)
+        .map((row) => ({
+          sourceType: sourceOf[row.module],
+          sourceId: Number(row.entityId),
+        }));
+
+      const posted = pairs.length
+        ? await withTenant(propertyId, async (tenantDb) =>
+            tenantDb
+              .select({
+                sourceType: glEntriesTable.sourceType,
+                sourceId: glEntriesTable.sourceId,
+                entryNo: glEntriesTable.entryNo,
+                descriptionAr: glEntriesTable.descriptionAr,
+              })
+              .from(glEntriesTable)
+              .where(
+                or(
+                  ...pairs.map((pair) =>
+                    and(
+                      eq(glEntriesTable.sourceType, pair.sourceType),
+                      eq(glEntriesTable.sourceId, pair.sourceId),
+                    ),
+                  ),
+                ),
+              )
+              .orderBy(asc(glEntriesTable.id)),
+          )
+        : [];
+
+      const entryFor = (module: string, entityId: number | null) => {
+        if (!entityId) return null;
+        const sourceType = sourceOf[module];
+        if (!sourceType) return null;
+        const match = posted.find(
+          (entry) =>
+            entry.sourceType === sourceType &&
+            Number(entry.sourceId) === Number(entityId) &&
+            // An invoice and a payment against it share the invoice as source;
+            // only the invoice's own entry means the bill posted.
+            (module !== "procurement" ||
+              String(entry.descriptionAr ?? "").startsWith("فاتورة مورد")),
+        );
+        return match?.entryNo ?? null;
+      };
+
+      const data = rows.map((row) => ({
+        ...row,
+        postedEntryNo: entryFor(row.module, row.entityId),
+      }));
+
+      res.json({ success: true, data, count: data.length });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
 
 router.get(
   "/summary",

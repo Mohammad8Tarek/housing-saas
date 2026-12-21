@@ -6,7 +6,7 @@ import {
   profilesTable,
   portalNotificationsTable,
 } from "@workspace/db";
-import { eq, and, desc, inArray } from "drizzle-orm";
+import { eq, and, desc, inArray, count } from "drizzle-orm";
 import { z } from "zod";
 import { broadcastToProperty } from "../lib/websocket.js";
 import { requirePermission } from "../middlewares/permissions.js";
@@ -15,6 +15,7 @@ import { withTableFallback } from "../lib/with-table-fallback.js";
 import { getTenantId } from "../lib/request-utils.js";
 import { validate } from "../middlewares/validate.js";
 import { IdParams } from "../validation/schemas.js";
+import { historyPartsAr, historyPartsEn } from "../lib/history-labels.js";
 
 const router: Router = Router();
 
@@ -147,6 +148,7 @@ router.post(
               type: "activity",
               priority: "high",
               targetAll: true,
+              relatedActivityId: (inserted as any)?.[0]?.id ?? null,
             });
 
             return inserted;
@@ -355,11 +357,55 @@ router.delete(
           .status(400)
           .json({ success: false, message: "propertyId required" });
 
-      await withTenant(propertyId, async (tenantDb) => {
-        return await tenantDb
+      const activityId = Number(req.params.id);
+      const outcome = await withTenant(propertyId, async (tenantDb) => {
+        const [activity] = await tenantDb
+          .select({ id: activitiesTable.id })
+          .from(activitiesTable)
+          .where(eq(activitiesTable.id, activityId));
+        if (!activity) return { missing: true as const };
+
+        // Registrations have no foreign key at all, so a delete left them
+        // pointing at an activity id that no longer existed - silent rot, and
+        // the residents' sign-ups went with it.
+        const [registrations] = await tenantDb
+          .select({ total: count() })
+          .from(activityRegistrationsTable)
+          .where(eq(activityRegistrationsTable.activityId, activityId));
+
+        const history = [
+          { kind: "registration", n: Number(registrations?.total ?? 0) },
+        ].filter((h) => h.n > 0);
+        if (history.length > 0) return { missing: false as const, history };
+
+        await tenantDb
           .delete(activitiesTable)
-          .where(eq(activitiesTable.id, Number(req.params.id)));
+          .where(eq(activitiesTable.id, activityId));
+        // The announcement must not outlive the activity it points at: a
+        // resident cannot act on something that no longer exists.
+        await tenantDb
+          .update(portalNotificationsTable)
+          .set({ expiresAt: new Date() })
+          .where(eq(portalNotificationsTable.relatedActivityId, activityId));
+        return { missing: false as const, history: [] };
       });
+
+      if (outcome.missing) {
+        return res
+          .status(404)
+          .json({ success: false, message: "activity not found" });
+      }
+
+      if (outcome.history.length > 0) {
+        return res.status(409).json({
+          success: false,
+          message: `this activity has ${historyPartsEn(outcome.history)}; close it instead of deleting it`,
+          messageAr: `لا يمكن حذف النشاط لأن له سجلاً: ${historyPartsAr(outcome.history)}. أوقف النشاط بدلاً من حذفه.`,
+          used: outcome.history.map(
+            (h) => `${h.n} ${h.kind}${h.n === 1 ? "" : "s"}`,
+          ),
+        });
+      }
 
       broadcastToProperty(propertyId, {
         type: "data_updated",

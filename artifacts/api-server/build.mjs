@@ -113,7 +113,7 @@ async function buildAll() {
     sourcemap: "linked",
     plugins: [
       // pino relies on workers to handle logging, instead of externalizing it we use a plugin to handle it
-      esbuildPluginPino({ transports: ["pino-pretty"] })
+      esbuildPluginPino({ transports: ["pino-pretty"] }),
     ],
     // Make sure packages that are cjs only (e.g. express) but are bundled continue to work in our esm output file
     banner: {
@@ -150,7 +150,50 @@ globalThis.__dirname = __bannerPath.dirname(globalThis.__filename);
   });
 }
 
-buildAll().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+/**
+ * Write the marker healthz reports.
+ *
+ * The commit comes from the checkout being compiled - git when the binary is
+ * there, otherwise .git/HEAD read directly - never from an environment variable
+ * that a service setting can pin to an older value. If neither is available the
+ * marker is simply not written, and healthz reports no build instead of a
+ * stale one.
+ */
+async function writeBuildInfo(distDir) {
+  const { execFileSync } = await import("node:child_process");
+  const { readFile, writeFile } = await import("node:fs/promises");
+  const repoRoot = path.resolve(artifactDir, "../..");
+  let commit = "";
+  try {
+    commit = execFileSync("git", ["rev-parse", "HEAD"], {
+      cwd: repoRoot,
+      encoding: "utf-8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+  } catch {
+    try {
+      const head = (
+        await readFile(path.join(repoRoot, ".git/HEAD"), "utf-8")
+      ).trim();
+      commit = head.startsWith("ref: ")
+        ? (
+            await readFile(path.join(repoRoot, ".git", head.slice(5)), "utf-8")
+          ).trim()
+        : head;
+    } catch {
+      commit = "";
+    }
+  }
+  if (!commit) return;
+  await writeFile(
+    path.join(distDir, "build-info.json"),
+    JSON.stringify({ commit, builtAt: new Date().toISOString() }, null, 2),
+  );
+}
+
+buildAll()
+  .then(() => writeBuildInfo(path.resolve(artifactDir, "dist")))
+  .catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });

@@ -40,6 +40,7 @@ import {
 } from "../lib/cross-property-service.js";
 import { buildRoomSearchConditions } from "../lib/search-helper.js";
 import { safeSchemaName } from "../lib/pg-ident.js";
+import { historyPartsAr, historyPartsEn } from "../lib/history-labels.js";
 import { validate } from "../middlewares/validate.js";
 import {
   IdParams,
@@ -1530,7 +1531,31 @@ router.delete(
           return { hasActiveResidents: true, count, room };
         }
 
-        // Clean up dependent child records to prevent foreign key errors
+        // This used to delete the room's history outright - past assignments,
+        // reservations, hostings, tickets and inventory - inside try/catch
+        // blocks that hid any failure. A room that people lived in is not a
+        // tidying-up operation. History is counted first and the delete is
+        // refused, so the room is deactivated instead.
+        const historyRows = await tenantDb.execute(sql`
+          SELECT 'assignment' AS kind, count(*)::int AS n
+            FROM assignments WHERE room_id = ${roomId}
+          UNION ALL
+          SELECT 'reservation', count(*)::int FROM reservations WHERE room_id = ${roomId}
+          UNION ALL
+          SELECT 'hosting', count(*)::int FROM hostings WHERE room_id = ${roomId}
+          UNION ALL
+          SELECT 'maintenance ticket', count(*)::int FROM maintenance WHERE room_id = ${roomId}
+          UNION ALL
+          SELECT 'inventory line', count(*)::int FROM room_inventory WHERE room_id = ${roomId}
+        `);
+        const history = ((historyRows as any).rows ?? [])
+          .map((r: any) => ({ kind: String(r.kind), n: Number(r.n ?? 0) }))
+          .filter((r: any) => r.n > 0);
+        if (history.length > 0) {
+          return { hasHistory: true as const, history, room };
+        }
+
+        // Only the room's own structure goes with it: its beds and keys.
         try {
           await tenantDb.execute(
             sql`DELETE FROM room_beds WHERE room_id = ${roomId}`,
@@ -1546,31 +1571,6 @@ router.delete(
             sql`DELETE FROM room_locks WHERE room_id = ${roomId}`,
           );
         } catch {}
-        try {
-          await tenantDb.execute(
-            sql`DELETE FROM reservations WHERE room_id = ${roomId}`,
-          );
-        } catch {}
-        try {
-          await tenantDb.execute(
-            sql`DELETE FROM assignments WHERE room_id = ${roomId} AND status != 'ACTIVE'`,
-          );
-        } catch {}
-        try {
-          await tenantDb.execute(
-            sql`DELETE FROM hostings WHERE room_id = ${roomId}`,
-          );
-        } catch {}
-        try {
-          await tenantDb.execute(
-            sql`DELETE FROM maintenance WHERE room_id = ${roomId}`,
-          );
-        } catch {}
-        try {
-          await tenantDb.execute(
-            sql`DELETE FROM room_inventory WHERE room_id = ${roomId}`,
-          );
-        } catch {}
 
         await tenantDb.delete(roomsTable).where(eq(roomsTable.id, roomId));
         return { success: true, room };
@@ -1578,6 +1578,16 @@ router.delete(
 
       if (result.notFound) {
         res.status(404).json({ error: "Room not found" });
+        return;
+      }
+
+      if ((result as any).hasHistory) {
+        res.status(409).json({
+          error: `لا يمكن حذف الغرفة لأن لها سجلاً: ${historyPartsAr((result as any).history)}. أوقف الغرفة بدلاً من حذفها.`,
+          message: `this room has ${historyPartsEn((result as any).history)}; deactivate it instead of deleting it`,
+          code: "ROOM_HAS_HISTORY",
+          history: (result as any).history,
+        });
         return;
       }
 

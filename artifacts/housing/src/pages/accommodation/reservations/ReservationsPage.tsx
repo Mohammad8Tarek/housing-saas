@@ -68,6 +68,7 @@ import { WizardStepNewProfile } from "./components/WizardStepNewProfile";
 import { WizardStepRoomSelection } from "./components/WizardStepRoomSelection";
 import { CheckinDialog } from "./components/CheckinDialog";
 import { WhatsAppConfirmationDialog } from "./components/WhatsAppConfirmationDialog";
+import { ensureOk } from "@/lib/api-response";
 import { EditReservationDialog } from "./components/EditReservationDialog";
 import { CancelReservationDialog } from "./components/CancelReservationDialog";
 import { DeleteReservationDialog } from "./components/DeleteReservationDialog";
@@ -1002,13 +1003,24 @@ export default function ReservationsPage() {
         // Upload photo if selected
         if (photoData && np.id) {
           try {
-            await fetch(`/api/profiles/${np.id}/photo`, {
+            const res = await fetch(`/api/profiles/${np.id}/photo`, {
               method: "PATCH",
               headers: { "Content-Type": "application/json" },
               credentials: "include",
               body: JSON.stringify({ photoUrl: photoData }),
             });
-          } catch (_) {}
+            await ensureOk(
+              res,
+              ar ? "تعذّر حفظ الصورة" : "Could not save the photo",
+            );
+          } catch (err: any) {
+            // The booking continues: say only that the photo did not save.
+            toast.error(
+              ar
+                ? "تم حفظ الملف الشخصي، لكن الصورة لم تُحفظ"
+                : "The profile was saved, but the photo did not",
+            );
+          }
         }
 
         // Invalidate profiles list so the new profile immediately appears in /profiles

@@ -1623,7 +1623,7 @@ export function ProfilesPage() {
           propertyId={
             typeof activePropertyId === "number" && activePropertyId > 0
               ? activePropertyId
-              : editingProfile.propertyId || 1
+              : editingProfile.propertyId || 0
           }
           onClose={() => setEditingProfile(null)}
         />

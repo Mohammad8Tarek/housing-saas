@@ -16,7 +16,7 @@ export const hostingCompanionsTable = pgTable(
     id: serial("id").primaryKey(),
     hostingId: integer("hosting_id")
       .notNull()
-      .references(() => hostingsTable.id, { onDelete: "cascade" }),
+      .references(() => hostingsTable.id, { onDelete: "restrict" }),
     name: text("name").notNull(),
     idNumber: text("id_number"),
     documentType: text("document_type"),

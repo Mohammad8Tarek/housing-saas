@@ -31,6 +31,7 @@ import {
   getProfileDisplayDepartment,
 } from "@/lib/profile-display-utils";
 import { useAllRows } from "@/lib/use-all-rows";
+import { ensureOk, errorMessage } from "@/lib/api-response";
 
 export function useProfileDetailState() {
   const { id } = useParams();
@@ -520,7 +521,7 @@ export function useProfileDetailState() {
         const photoUrl = effectivePropId
           ? `/api/profiles/${profileId}/photo?propertyId=${effectivePropId}`
           : `/api/profiles/${profileId}/photo`;
-        await fetch(photoUrl, {
+        const res = await fetch(photoUrl, {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
@@ -528,10 +529,19 @@ export function useProfileDetailState() {
             propertyId: effectivePropId,
           }),
         });
+        await ensureOk(
+          res,
+          ar ? "تعذّر حفظ الصورة" : "Could not save the photo",
+        );
         toast.success(ar ? "تم رفع الصورة" : "Photo uploaded");
         refetch();
-      } catch {
-        toast.error(ar ? "خطأ في الرفع" : "Upload error");
+      } catch (err: any) {
+        toast.error(
+          errorMessage(
+            err,
+            ar ? "تعذّر حفظ الصورة" : "Could not save the photo",
+          ),
+        );
       } finally {
         setUploading(false);
         if (fileRef.current) fileRef.current.value = "";

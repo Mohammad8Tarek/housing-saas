@@ -134,6 +134,10 @@ export const purchaseOrdersTable = pgTable(
     receivedAmount: numeric("received_amount", { precision: 12, scale: 2 })
       .notNull()
       .default("0"),
+    // The hotel's own reference for the order, from the import sheet. Two rows
+    // with the same reference are one order even when they share a supplier and
+    // an issue date; it is what makes a re-import recognise itself.
+    sourceRef: text("source_ref"),
     notes: text("notes").notNull().default(""),
     createdByUserId: integer("created_by_user_id"),
     createdByName: text("created_by_name").notNull().default(""),
@@ -274,6 +278,9 @@ export const supplierInvoicesTable = pgTable(
       .default("0"),
     // recorded | partially_paid | paid | void
     status: text("status").notNull().default("recorded"),
+    // the account the bill posted to, kept so a refused posting can be redone
+    // without guessing; '' means it was never recorded (an old invoice)
+    expenseAccountCode: text("expense_account_code").notNull().default(""),
     notes: text("notes").notNull().default(""),
     createdByUserId: integer("created_by_user_id"),
     createdByName: text("created_by_name").notNull().default(""),

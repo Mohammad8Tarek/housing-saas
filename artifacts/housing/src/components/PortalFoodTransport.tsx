@@ -31,6 +31,7 @@ import {
 } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
 import { UtensilsCrossed, Bus, Plus, Trash2, Edit } from "lucide-react";
+import { ensureOk, errorMessage } from "@/lib/api-response";
 
 export default function PortalFoodTransport() {
   const { activePropertyId } = useProperty();
@@ -154,11 +155,16 @@ function FoodMenuSection({
 
   const deleteMutation = useMutation({
     mutationFn: async (id) => {
-      await fetch(
+      const r = await fetch(
         `/api/portal-food/admin/menu/${id}?propertyId=${propertyId}`,
         { method: "DELETE" },
       );
+      await ensureOk(r, ar ? "تعذّر الحذف" : "Could not delete");
     },
+    onError: (e: any) =>
+      toast.error(
+        errorMessage(e, ar ? "تعذّر حذف الصنف" : "Could not delete the item"),
+      ),
     onSuccess: () => {
       toast.success(ar ? "تم الحذف" : "Deleted");
       queryClient.invalidateQueries({
@@ -474,11 +480,19 @@ function TransportSection({
 
   const deleteMutation = useMutation({
     mutationFn: async (id: any) => {
-      await fetch(
+      const r = await fetch(
         `/api/portal-food/admin/schedules/${id}?propertyId=${propertyId}`,
         { method: "DELETE" },
       );
+      await ensureOk(r, ar ? "تعذّر الحذف" : "Could not delete");
     },
+    onError: (e: any) =>
+      toast.error(
+        errorMessage(
+          e,
+          ar ? "تعذّر حذف الموعد" : "Could not delete the schedule",
+        ),
+      ),
     onSuccess: () => {
       toast.success(ar ? "تم الحذف" : "Deleted");
       queryClient.invalidateQueries({

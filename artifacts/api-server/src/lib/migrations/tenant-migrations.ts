@@ -2548,4 +2548,194 @@ We wish you a safe trip and a pleasant stay! ✨';`,
       ALTER TABLE IF EXISTS portal_transport_bookings ADD COLUMN IF NOT EXISTS property_id INTEGER;
       ALTER TABLE IF EXISTS portal_transport_schedules ADD COLUMN IF NOT EXISTS property_id INTEGER;`,
   },
+  {
+    // The expense account a supplier invoice posted to was taken from the
+    // request and never stored, so a refused invoice had no record of where it
+    // was meant to land and could not be reposted without guessing. The column
+    // is additive and the backfill reads the truth from the ledger itself: the
+    // debit line of the invoice's own entry that is neither input VAT (1070)
+    // nor the payable (2010). Invoices with no such line keep '' and stay
+    // unrepostable. The UPDATE only touches rows where the code is still empty,
+    // so running it again on every boot changes nothing.
+    name: "tenant.supplier_invoices.expense_account_code",
+    q: `
+      ALTER TABLE IF EXISTS supplier_invoices ADD COLUMN IF NOT EXISTS expense_account_code TEXT NOT NULL DEFAULT '';
+      UPDATE supplier_invoices si
+         SET expense_account_code = (
+           SELECT l.account_code
+             FROM gl_entries e
+             JOIN gl_lines l ON l.entry_id = e.id
+            WHERE e.source_type = 'procurement'
+              AND e.source_id = si.id
+              AND l.debit > 0
+              AND l.account_code NOT IN ('1070', '2010')
+            ORDER BY e.id
+            LIMIT 1)
+       WHERE si.expense_account_code = '';`,
+  },
+
+  // === Cost centres: the database refuses a delete, not only the route ===
+  // Every cost_center_id foreign key was ON DELETE SET NULL, so a delete that
+  // got past the route blanked the reference on items, movements, suppliers,
+  // requests and orders. The route now counts references, but app code is
+  // bypassed by a script, an import or a direct query. The database is not.
+  // RESTRICT makes that blanking impossible rather than unlikely.
+  {
+    name: "tenant.cost_centers.delete_restrict",
+    q: `
+      ALTER TABLE IF EXISTS store_items DROP CONSTRAINT IF EXISTS store_items_cost_center_id_fkey;
+      ALTER TABLE IF EXISTS store_items DROP CONSTRAINT IF EXISTS store_items_cost_center_fk;
+      ALTER TABLE IF EXISTS store_items ADD CONSTRAINT store_items_cost_center_fk FOREIGN KEY (cost_center_id) REFERENCES cost_centers(id) ON DELETE RESTRICT;
+      ALTER TABLE IF EXISTS stock_moves DROP CONSTRAINT IF EXISTS stock_moves_cost_center_id_fkey;
+      ALTER TABLE IF EXISTS stock_moves DROP CONSTRAINT IF EXISTS stock_moves_cost_center_fk;
+      ALTER TABLE IF EXISTS stock_moves ADD CONSTRAINT stock_moves_cost_center_fk FOREIGN KEY (cost_center_id) REFERENCES cost_centers(id) ON DELETE RESTRICT;
+      ALTER TABLE IF EXISTS suppliers DROP CONSTRAINT IF EXISTS suppliers_cost_center_id_fkey;
+      ALTER TABLE IF EXISTS suppliers DROP CONSTRAINT IF EXISTS suppliers_cost_center_fk;
+      ALTER TABLE IF EXISTS suppliers ADD CONSTRAINT suppliers_cost_center_fk FOREIGN KEY (cost_center_id) REFERENCES cost_centers(id) ON DELETE RESTRICT;
+      ALTER TABLE IF EXISTS purchase_requests DROP CONSTRAINT IF EXISTS purchase_requests_cost_center_id_fkey;
+      ALTER TABLE IF EXISTS purchase_requests DROP CONSTRAINT IF EXISTS purchase_requests_cost_center_fk;
+      ALTER TABLE IF EXISTS purchase_requests ADD CONSTRAINT purchase_requests_cost_center_fk FOREIGN KEY (cost_center_id) REFERENCES cost_centers(id) ON DELETE RESTRICT;
+      ALTER TABLE IF EXISTS purchase_orders DROP CONSTRAINT IF EXISTS purchase_orders_cost_center_id_fkey;
+      ALTER TABLE IF EXISTS purchase_orders DROP CONSTRAINT IF EXISTS purchase_orders_cost_center_fk;
+      ALTER TABLE IF EXISTS purchase_orders ADD CONSTRAINT purchase_orders_cost_center_fk FOREIGN KEY (cost_center_id) REFERENCES cost_centers(id) ON DELETE RESTRICT;`,
+  },
+
+  // === HR employees: history is not deleted with the person ===
+  // Four employee references were ON DELETE CASCADE, so deleting an employee
+  // silently took their contracts, leave requests, attendance and documents
+  // with them, while payroll lines already refused. History that disappears
+  // without a trace is worse than a delete that says no.
+  {
+    name: "tenant.hr_employees.delete_restrict",
+    q: `
+      ALTER TABLE IF EXISTS hr_contracts DROP CONSTRAINT IF EXISTS hr_contracts_employee_id_fkey;
+      ALTER TABLE IF EXISTS hr_contracts DROP CONSTRAINT IF EXISTS hr_contracts_employee_fk;
+      ALTER TABLE IF EXISTS hr_contracts ADD CONSTRAINT hr_contracts_employee_fk FOREIGN KEY (employee_id) REFERENCES hr_employees(id) ON DELETE RESTRICT;
+      ALTER TABLE IF EXISTS hr_leave_requests DROP CONSTRAINT IF EXISTS hr_leave_requests_employee_id_fkey;
+      ALTER TABLE IF EXISTS hr_leave_requests DROP CONSTRAINT IF EXISTS hr_leave_requests_employee_fk;
+      ALTER TABLE IF EXISTS hr_leave_requests ADD CONSTRAINT hr_leave_requests_employee_fk FOREIGN KEY (employee_id) REFERENCES hr_employees(id) ON DELETE RESTRICT;
+      ALTER TABLE IF EXISTS hr_attendance DROP CONSTRAINT IF EXISTS hr_attendance_employee_id_fkey;
+      ALTER TABLE IF EXISTS hr_attendance DROP CONSTRAINT IF EXISTS hr_attendance_employee_fk;
+      ALTER TABLE IF EXISTS hr_attendance ADD CONSTRAINT hr_attendance_employee_fk FOREIGN KEY (employee_id) REFERENCES hr_employees(id) ON DELETE RESTRICT;
+      ALTER TABLE IF EXISTS hr_member_documents DROP CONSTRAINT IF EXISTS hr_member_documents_employee_id_fkey;
+      ALTER TABLE IF EXISTS hr_member_documents DROP CONSTRAINT IF EXISTS hr_member_documents_employee_fk;
+      ALTER TABLE IF EXISTS hr_member_documents ADD CONSTRAINT hr_member_documents_employee_fk FOREIGN KEY (employee_id) REFERENCES hr_employees(id) ON DELETE RESTRICT;`,
+  },
+
+  // === Sports sessions: attendance is not deleted with the timetable ===
+  {
+    name: "tenant.sport_attendance.session_restrict",
+    q: `
+      ALTER TABLE IF EXISTS sport_attendance DROP CONSTRAINT IF EXISTS sport_attendance_session_id_fkey;
+      ALTER TABLE IF EXISTS sport_attendance DROP CONSTRAINT IF EXISTS sport_attendance_session_fk;
+      ALTER TABLE IF EXISTS sport_attendance ADD CONSTRAINT sport_attendance_session_fk FOREIGN KEY (session_id) REFERENCES sport_sessions(id) ON DELETE RESTRICT;`,
+  },
+
+  // === Rooms: a room that people lived in is never deleted with its history ===
+  // These five references were ON DELETE CASCADE, and the delete route also
+  // deleted the rows outright inside try/catch blocks. Either way, deleting a
+  // room erased its past residents, reservations, hostings, tickets and
+  // inventory. RESTRICT makes that impossible at the database level.
+  {
+    name: "tenant.rooms.history_restrict",
+    q: `
+      ALTER TABLE IF EXISTS assignments DROP CONSTRAINT IF EXISTS assignments_room_id_fkey;
+      ALTER TABLE IF EXISTS assignments DROP CONSTRAINT IF EXISTS assignments_room_fk;
+      ALTER TABLE IF EXISTS assignments ADD CONSTRAINT assignments_room_fk FOREIGN KEY (room_id) REFERENCES rooms(id) ON DELETE RESTRICT;
+      ALTER TABLE IF EXISTS reservations DROP CONSTRAINT IF EXISTS reservations_room_id_fkey;
+      ALTER TABLE IF EXISTS reservations DROP CONSTRAINT IF EXISTS reservations_room_fk;
+      ALTER TABLE IF EXISTS reservations ADD CONSTRAINT reservations_room_fk FOREIGN KEY (room_id) REFERENCES rooms(id) ON DELETE RESTRICT;
+      ALTER TABLE IF EXISTS hostings DROP CONSTRAINT IF EXISTS hostings_room_id_fkey;
+      ALTER TABLE IF EXISTS hostings DROP CONSTRAINT IF EXISTS hostings_room_fk;
+      ALTER TABLE IF EXISTS hostings ADD CONSTRAINT hostings_room_fk FOREIGN KEY (room_id) REFERENCES rooms(id) ON DELETE RESTRICT;
+      ALTER TABLE IF EXISTS maintenance DROP CONSTRAINT IF EXISTS maintenance_room_id_fkey;
+      ALTER TABLE IF EXISTS maintenance DROP CONSTRAINT IF EXISTS maintenance_room_fk;
+      ALTER TABLE IF EXISTS maintenance ADD CONSTRAINT maintenance_room_fk FOREIGN KEY (room_id) REFERENCES rooms(id) ON DELETE RESTRICT;
+      ALTER TABLE IF EXISTS room_inventory DROP CONSTRAINT IF EXISTS room_inventory_room_id_fkey;
+      ALTER TABLE IF EXISTS room_inventory DROP CONSTRAINT IF EXISTS room_inventory_room_fk;
+      ALTER TABLE IF EXISTS room_inventory ADD CONSTRAINT room_inventory_room_fk FOREIGN KEY (room_id) REFERENCES rooms(id) ON DELETE RESTRICT;`,
+  },
+
+  // === Residents: a profile that has a history is archived, never deleted ===
+  // Four profile references were ON DELETE CASCADE - assignments, hostings,
+  // documents and vacations - so deleting a former resident erased where they
+  // lived and what they filed. RESTRICT makes the database refuse.
+  {
+    name: "tenant.profiles.history_restrict",
+    q: `
+      ALTER TABLE IF EXISTS assignments DROP CONSTRAINT IF EXISTS assignments_profile_id_fkey;
+      ALTER TABLE IF EXISTS assignments DROP CONSTRAINT IF EXISTS assignments_profile_fk;
+      ALTER TABLE IF EXISTS assignments ADD CONSTRAINT assignments_profile_fk FOREIGN KEY (profile_id) REFERENCES profiles(id) ON DELETE RESTRICT;
+      ALTER TABLE IF EXISTS hostings DROP CONSTRAINT IF EXISTS hostings_profile_id_fkey;
+      ALTER TABLE IF EXISTS hostings DROP CONSTRAINT IF EXISTS hostings_profile_fk;
+      ALTER TABLE IF EXISTS hostings ADD CONSTRAINT hostings_profile_fk FOREIGN KEY (profile_id) REFERENCES profiles(id) ON DELETE RESTRICT;
+      ALTER TABLE IF EXISTS profile_documents DROP CONSTRAINT IF EXISTS profile_documents_profile_id_fkey;
+      ALTER TABLE IF EXISTS profile_documents DROP CONSTRAINT IF EXISTS profile_documents_profile_fk;
+      ALTER TABLE IF EXISTS profile_documents ADD CONSTRAINT profile_documents_profile_fk FOREIGN KEY (profile_id) REFERENCES profiles(id) ON DELETE RESTRICT;
+      ALTER TABLE IF EXISTS profile_vacations DROP CONSTRAINT IF EXISTS profile_vacations_profile_id_fkey;
+      ALTER TABLE IF EXISTS profile_vacations DROP CONSTRAINT IF EXISTS profile_vacations_profile_fk;
+      ALTER TABLE IF EXISTS profile_vacations ADD CONSTRAINT profile_vacations_profile_fk FOREIGN KEY (profile_id) REFERENCES profiles(id) ON DELETE RESTRICT;`,
+  },
+  {
+    name: "tenant.activity_registrations.activity_fk",
+    q: `
+      -- Registrations were written without any reference to the activity they
+      -- belong to, so a deleted activity left them pointing at nothing. Add the
+      -- constraint where the existing data can satisfy it; pre-existing orphans
+      -- are left alone rather than deleted by a migration.
+      DO $$
+      BEGIN
+        -- Only in a schema that has both tables: a tenant schema without them
+        -- must not fail the migration, and a missing referenced table would.
+        IF to_regclass('activity_registrations') IS NOT NULL
+           AND to_regclass('activities') IS NOT NULL THEN
+          IF NOT EXISTS (
+            SELECT 1 FROM activity_registrations r
+            LEFT JOIN activities a ON a.id = r.activity_id
+            WHERE a.id IS NULL
+          ) THEN
+            ALTER TABLE activity_registrations DROP CONSTRAINT IF EXISTS activity_registrations_activity_id_fkey;
+            ALTER TABLE activity_registrations DROP CONSTRAINT IF EXISTS activity_registrations_activity_fk;
+            ALTER TABLE activity_registrations ADD CONSTRAINT activity_registrations_activity_fk FOREIGN KEY (activity_id) REFERENCES activities(id) ON DELETE RESTRICT;
+          END IF;
+        END IF;
+      END $$;`,
+  },
+  {
+    name: "tenant.purchase_orders.source_ref",
+    q: `
+      DO $$
+      BEGIN
+        IF to_regclass('purchase_orders') IS NOT NULL THEN
+          ALTER TABLE purchase_orders ADD COLUMN IF NOT EXISTS source_ref text;
+        END IF;
+      END $$;`,
+  },
+  {
+    name: "tenant.portal_documents.uploaded_by",
+    q: `
+      DO $$
+      BEGIN
+        IF to_regclass('portal_documents') IS NOT NULL THEN
+          ALTER TABLE portal_documents ADD COLUMN IF NOT EXISTS uploaded_by text;
+        END IF;
+      END $$;`,
+  },
+  {
+    name: "tenant.portal_notifications.related_activity",
+    q: `
+      DO $$
+      BEGIN
+        IF to_regclass('portal_notifications') IS NOT NULL THEN
+          ALTER TABLE portal_notifications ADD COLUMN IF NOT EXISTS related_activity_id integer;
+        END IF;
+      END $$;`,
+  },
+  {
+    name: "tenant.hosting_companions.history_restrict",
+    q: `
+      ALTER TABLE IF EXISTS hosting_companions DROP CONSTRAINT IF EXISTS hosting_companions_hosting_id_fkey;
+      ALTER TABLE IF EXISTS hosting_companions DROP CONSTRAINT IF EXISTS hosting_companions_hosting_fk;
+      ALTER TABLE IF EXISTS hosting_companions ADD CONSTRAINT hosting_companions_hosting_fk FOREIGN KEY (hosting_id) REFERENCES hostings(id) ON DELETE RESTRICT;`,
+  },
 ];

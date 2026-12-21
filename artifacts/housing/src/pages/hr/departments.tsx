@@ -7,7 +7,7 @@
  */
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Download, Plus, Upload } from "lucide-react";
+import { Download, Pencil, Plus, Upload } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -96,6 +96,8 @@ export default function HrDepartmentsPage() {
   });
 
   const [open, setOpen] = useState(false);
+  // null means the dialog is creating; an id means it is correcting that row.
+  const [editingId, setEditingId] = useState<number | null>(null);
   const [form, setForm] = useState({
     code: "",
     nameAr: "",
@@ -115,13 +117,26 @@ export default function HrDepartmentsPage() {
 
   const departments = departmentsQuery.data?.data ?? [];
 
-  const createMutation = useMutation({
-    mutationFn: () => apiSend("/api/hr/departments", "POST", form, propertyId),
+  const saveMutation = useMutation({
+    mutationFn: () =>
+      editingId
+        ? apiSend(`/api/hr/departments/${editingId}`, "PATCH", form, propertyId)
+        : apiSend("/api/hr/departments", "POST", form, propertyId),
     onSuccess: () => {
-      toast.success(ar ? "تمت إضافة الإدارة" : "Department added");
+      toast.success(
+        editingId
+          ? ar
+            ? "تم تحديث الإدارة"
+            : "Department updated"
+          : ar
+            ? "تمت إضافة الإدارة"
+            : "Department added",
+      );
       setOpen(false);
+      setEditingId(null);
       setForm({ code: "", nameAr: "", nameEn: "", costCenter: "" });
       queryClient.invalidateQueries({ queryKey: ["hr"] });
+      departmentsQuery.refetch();
     },
     onError: (err: Error) => toast.error(err.message),
   });
@@ -202,6 +217,11 @@ export default function HrDepartmentsPage() {
               <th className="p-3 text-start w-28">
                 {ar ? "العاملون" : "Headcount"}
               </th>
+              {can("hr", "edit") && (
+                <th className="p-3 text-start w-20">
+                  {ar ? "إجراءات" : "Actions"}
+                </th>
+              )}
             </tr>
           </thead>
           <tbody>
@@ -211,25 +231,69 @@ export default function HrDepartmentsPage() {
                 className="border-t border-border hover:bg-muted/40"
               >
                 <td className="p-3 font-mono text-[12px]">{department.code}</td>
-                <td className="p-3 font-medium">
-                  {ar
-                    ? department.nameAr
-                    : department.nameEn || department.nameAr}
+                {/* Both names: a rename in the other language has to be
+                    visible, or the person thinks the save failed. */}
+                <td className="p-3">
+                  <div className="font-medium">
+                    {ar
+                      ? department.nameAr || department.nameEn
+                      : department.nameEn || department.nameAr}
+                  </div>
+                  {(ar ? department.nameEn : department.nameAr) && (
+                    <div className="text-[11px] text-muted-foreground">
+                      {ar ? department.nameEn : department.nameAr}
+                    </div>
+                  )}
                 </td>
                 <td className="p-3 text-sm">{department.costCenter || "—"}</td>
                 <td className="p-3 text-sm tabular-nums">
                   {department.headcount}
                 </td>
+                {can("hr", "edit") && (
+                  <td className="p-3">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      aria-label={ar ? "تعديل" : "Edit"}
+                      onClick={() => {
+                        setEditingId(department.id);
+                        setForm({
+                          code: department.code,
+                          nameAr: department.nameAr ?? "",
+                          nameEn: department.nameEn ?? "",
+                          costCenter: department.costCenter ?? "",
+                        });
+                        setOpen(true);
+                      }}
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </Button>
+                  </td>
+                )}
               </tr>
             ))}
           </tbody>
         </table>
       </TableShell>
 
-      <Dialog open={open} onOpenChange={setOpen}>
+      <Dialog
+        open={open}
+        onOpenChange={(v) => {
+          setOpen(v);
+          if (!v) setEditingId(null);
+        }}
+      >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{ar ? "إدارة جديدة" : "New department"}</DialogTitle>
+            <DialogTitle>
+              {editingId
+                ? ar
+                  ? "تعديل الإدارة"
+                  : "Edit department"
+                : ar
+                  ? "إدارة جديدة"
+                  : "New department"}
+            </DialogTitle>
           </DialogHeader>
           <div className="grid gap-3">
             <div>
@@ -268,8 +332,8 @@ export default function HrDepartmentsPage() {
               {ar ? "إلغاء" : "Cancel"}
             </Button>
             <Button
-              onClick={() => createMutation.mutate()}
-              disabled={createMutation.isPending}
+              onClick={() => saveMutation.mutate()}
+              disabled={saveMutation.isPending}
             >
               {ar ? "حفظ" : "Save"}
             </Button>

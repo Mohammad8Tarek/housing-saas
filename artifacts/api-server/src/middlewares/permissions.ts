@@ -825,9 +825,14 @@ export function requirePermission(
       if (!user) return;
 
       if (!hasPermission(user, module, action)) {
-        res
-          .status(403)
-          .json({ error: `Permission denied: ${module}.${action}` });
+        // The screen speaks Arabic; a refusal that only reads in English leaves
+        // the person looking at a sentence they cannot act on.
+        res.status(403).json({
+          success: false,
+          error: `Permission denied: ${module}.${action}`,
+          errorAr: `ليس لديك صلاحية ${module}.${action}`,
+          code: "PERMISSION_DENIED",
+        });
         return;
       }
 

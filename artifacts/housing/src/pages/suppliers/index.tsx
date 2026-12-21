@@ -480,6 +480,22 @@ export default function SuppliersPage() {
               </select>
             </div>
             <div>
+              <Label>{ar ? "الحالة" : "Status"}</Label>
+              <select
+                value={form.status}
+                onChange={(e) => setForm({ ...form, status: e.target.value })}
+                className="w-full h-9 rounded-md border bg-background px-3 text-sm"
+              >
+                <option value="active">{ar ? "نشط" : "Active"}</option>
+                <option value="inactive">{ar ? "متوقف" : "Retired"}</option>
+              </select>
+              <p className="text-xs text-muted-foreground mt-1">
+                {ar
+                  ? "المورد المتوقف يبقى في السجل ولا يُستخدم في طلبات جديدة."
+                  : "A retired supplier stays on record and is not used for new requests."}
+              </p>
+            </div>
+            <div>
               <Label>{ar ? "مسؤول التواصل" : "Contact"}</Label>
               <Input
                 value={form.contactName}

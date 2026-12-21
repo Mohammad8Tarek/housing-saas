@@ -31,6 +31,7 @@ const MembersPage = lazy(() => import("@/pages/memberships/index"));
 const MembershipTiersPage = lazy(() => import("@/pages/memberships/tiers"));
 const SportsPage = lazy(() => import("@/pages/sports/index"));
 const SportActivityPage = lazy(() => import("@/pages/sports/activity-detail"));
+const SportEnrolmentPage = lazy(() => import("@/pages/sports/enrolment"));
 const RestaurantBoardPage = lazy(() => import("@/pages/restaurant/index"));
 const RestaurantMenuPage = lazy(() => import("@/pages/restaurant/menu"));
 const RestaurantCheckPage = lazy(() => import("@/pages/restaurant/check"));
@@ -51,6 +52,9 @@ const HrPayrollRunPage = lazy(() => import("@/pages/hr/payroll-run"));
 const CostCentersPage = lazy(() => import("@/pages/suppliers/cost-centers"));
 const PurchaseRequestsPage = lazy(() => import("@/pages/procurement/requests"));
 const PurchaseOrdersPage = lazy(() => import("@/pages/procurement/orders"));
+const PurchaseOrderDetailPage = lazy(
+  () => import("@/pages/procurement/order-detail"),
+);
 const SupplierInvoicesPage = lazy(() => import("@/pages/procurement/invoices"));
 const SupplierInvoiceDetailPage = lazy(
   () => import("@/pages/procurement/invoice-detail"),
@@ -407,6 +411,12 @@ const APP_ROUTES: AppRouteDef[] = [
     component: SportsPage,
   },
   {
+    path: "/sports/enrollments/:id",
+    module: "sports",
+    action: "view",
+    component: SportEnrolmentPage,
+  },
+  {
     path: "/sports/:id",
     module: "sports",
     action: "view",
@@ -485,6 +495,11 @@ const APP_ROUTES: AppRouteDef[] = [
     path: "/procurement/requests",
     module: "procurement",
     component: PurchaseRequestsPage,
+  },
+  {
+    path: "/procurement/orders/:id",
+    module: "procurement",
+    component: PurchaseOrderDetailPage,
   },
   {
     path: "/procurement/orders",
