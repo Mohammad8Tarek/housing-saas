@@ -318,7 +318,9 @@ export default function MemberDetailPage() {
           <div className="text-xs uppercase tracking-wide text-muted-foreground">
             {ar ? "الانضمام" : "Joined"}
           </div>
-          <div className="mt-1 text-[13px] tabular-nums">{m.joinDate}</div>
+          <div className="mt-1 text-[13px] tabular-nums">
+            {m.joinDate || "—"}
+          </div>
           {m.email && (
             <div className="text-xs text-muted-foreground">{m.email}</div>
           )}
