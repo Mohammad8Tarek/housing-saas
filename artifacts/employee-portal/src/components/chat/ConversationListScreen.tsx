@@ -56,7 +56,7 @@ export function renderConversationListScreen(chat: TabChatState) {
             {isRtl ? "محادثات السكن" : "BedOps"}
           </h1>
           {totalUnread > 0 && (
-            <span className="bg-[#25d366] text-white text-[11px] font-bold px-2 py-0.5 rounded-full shadow-xs">
+            <span className="bg-[#25d366] text-white text-xs font-bold px-2 py-0.5 rounded-full shadow-xs">
               {totalUnread}
             </span>
           )}
@@ -162,7 +162,7 @@ export function renderConversationListScreen(chat: TabChatState) {
         >
           <span>{isRtl ? "غير مقروءة" : "Unread"}</span>
           {totalUnread > 0 && (
-            <span className="bg-[#25d366] text-white text-[10px] font-bold px-1.5 py-0.2 rounded-full">
+            <span className="bg-[#25d366] text-white text-xs font-bold px-1.5 py-0.2 rounded-full">
               {totalUnread}
             </span>
           )}
@@ -312,7 +312,7 @@ export function renderConversationListScreen(chat: TabChatState) {
                     </span>
                     {conv.lastMessage && (
                       <span
-                        className={`text-[11.5px] flex-shrink-0 ${
+                        className={`text-xs flex-shrink-0 ${
                           hasUnread
                             ? "font-bold text-[#25d366]"
                             : "text-gray-500 dark:text-gray-400"
@@ -363,7 +363,7 @@ export function renderConversationListScreen(chat: TabChatState) {
 
                     {/* Circular WhatsApp Green Badge */}
                     {hasUnread && (
-                      <span className="bg-[#25d366] text-white text-[11px] font-bold min-w-[20px] h-[20px] rounded-full flex items-center justify-center px-1 flex-shrink-0 shadow-xs">
+                      <span className="bg-[#25d366] text-white text-xs font-bold min-w-[20px] h-[20px] rounded-full flex items-center justify-center px-1 flex-shrink-0 shadow-xs">
                         {conv.unreadCount > 99 ? "99+" : conv.unreadCount}
                       </span>
                     )}

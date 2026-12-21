@@ -295,7 +295,7 @@ export default function PublicSurvey() {
         {desc && (
           <p className="text-white/70 text-[13px] leading-relaxed">{desc}</p>
         )}
-        <p className="text-[11px] text-white/50 mt-2">
+        <p className="text-xs text-white/50 mt-2">
           {ar
             ? "إجاباتك سرية تماماً — لا نطلب أي بيانات تعريفية."
             : "Your answers are completely confidential — no personal data requested."}

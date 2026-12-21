@@ -164,7 +164,7 @@ export default function ChangePassword() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="text-[11px] font-bold uppercase tracking-widest text-muted2 block mb-2">
+            <label className="text-xs font-bold uppercase tracking-widest text-muted2 block mb-2">
               {t("changepw.newPassword")}
             </label>
             <div className="relative">
@@ -191,7 +191,7 @@ export default function ChangePassword() {
           </div>
 
           <div>
-            <label className="text-[11px] font-bold uppercase tracking-widest text-muted2 block mb-2">
+            <label className="text-xs font-bold uppercase tracking-widest text-muted2 block mb-2">
               {t("changepw.confirmPassword")}
             </label>
             <div className="relative">
@@ -221,7 +221,7 @@ export default function ChangePassword() {
           </button>
         </form>
 
-        <p className="mt-6 text-center text-[10px] text-muted2 uppercase tracking-widest leading-relaxed">
+        <p className="mt-6 text-center text-xs text-muted2 uppercase tracking-widest leading-relaxed">
           {t("changepw.securityNote")}
         </p>
       </div>

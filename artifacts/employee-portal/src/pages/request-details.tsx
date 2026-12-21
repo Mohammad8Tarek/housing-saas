@@ -252,7 +252,7 @@ export default function RequestDetails() {
           </h1>
         </div>
         <span
-          className={`flex items-center gap-1 text-[10px] font-bold px-2.5 py-1 rounded-full ${si.cls}`}
+          className={`flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full ${si.cls}`}
         >
           {si.icon}
           {sLabel}
@@ -287,10 +287,10 @@ export default function RequestDetails() {
             <div className="w-8 h-8 rounded-full bg-accent2 text-accent2-foreground flex items-center justify-center font-bold text-xs shadow-sm">
               <CheckCircle2 className="w-4 h-4" />
             </div>
-            <span className="text-[11px] font-bold text-foreground">
+            <span className="text-xs font-bold text-foreground">
               {isRtl ? "تم الإبلاغ" : "Reported"}
             </span>
-            <span className="text-[9px] text-muted2 font-mono">
+            <span className="text-xs text-muted2 font-mono">
               {new Date(request.reportedAt).toLocaleDateString(
                 isRtl ? "ar-EG" : "en-US",
                 { month: "numeric", day: "numeric" },
@@ -309,10 +309,10 @@ export default function RequestDetails() {
             >
               <Clock className="w-4 h-4" />
             </div>
-            <span className="text-[11px] font-bold text-foreground">
+            <span className="text-xs font-bold text-foreground">
               {isRtl ? "تمت الجدولة" : "Scheduled"}
             </span>
-            <span className="text-[9px] text-muted2 truncate max-w-[72px]">
+            <span className="text-xs text-muted2 truncate max-w-[72px]">
               {request.technicianName ||
                 (isRtl ? "فريق المرافق" : "Facilities")}
             </span>
@@ -331,10 +331,10 @@ export default function RequestDetails() {
                 className={`w-4 h-4 ${isInProgress ? "animate-spin" : ""}`}
               />
             </div>
-            <span className="text-[11px] font-bold text-foreground">
+            <span className="text-xs font-bold text-foreground">
               {isRtl ? "جاري الإصلاح" : "In Progress"}
             </span>
-            <span className="text-[9px] text-muted2">
+            <span className="text-xs text-muted2">
               {request.startedAt
                 ? formatDMY(request.startedAt, "")
                 : isInProgress
@@ -358,10 +358,10 @@ export default function RequestDetails() {
             >
               <CheckCheck className="w-4 h-4" />
             </div>
-            <span className="text-[11px] font-bold text-foreground">
+            <span className="text-xs font-bold text-foreground">
               {isRtl ? "تم الإنجاز" : "Resolved"}
             </span>
-            <span className="text-[9px] text-muted2">
+            <span className="text-xs text-muted2">
               {request.resolvedAt
                 ? formatDMY(request.resolvedAt, isRtl ? "مكتمل" : "Done")
                 : isRtl
@@ -389,7 +389,7 @@ export default function RequestDetails() {
                         ? "تقييم جودة الخدمة"
                         : "Service Quality Evaluation"}
                     </h3>
-                    <p className="text-[11px] text-muted2">
+                    <p className="text-xs text-muted2">
                       {isRtl
                         ? "شكراً لمشاركتنا رأيك في هذه الخدمة"
                         : "Thank you for sharing your feedback"}
@@ -446,7 +446,7 @@ export default function RequestDetails() {
                 </div>
 
                 {request.ratedAt && (
-                  <span className="text-[11px] text-muted2 font-mono">
+                  <span className="text-xs text-muted2 font-mono">
                     {new Date(request.ratedAt).toLocaleDateString(
                       isRtl ? "ar-EG" : "en-US",
                       {
@@ -482,7 +482,7 @@ export default function RequestDetails() {
                         ? "تقييم جودة الخدمة المكتملة"
                         : "Rate Completed Service Quality"}
                     </h3>
-                    <p className="text-[11px] text-muted2">
+                    <p className="text-xs text-muted2">
                       {isRtl
                         ? "تقييمك إلزامي لمساعدتنا في تحسين الأداء ومتابعة الفنيين"
                         : "Your feedback is essential to monitor performance and improve services"}
@@ -549,7 +549,7 @@ export default function RequestDetails() {
 
               {/* Quick Feedback Chips */}
               <div className="space-y-2">
-                <label className="text-[11px] font-bold text-muted2 uppercase tracking-wider block">
+                <label className="text-xs font-bold text-muted2 uppercase tracking-wider block">
                   {isRtl
                     ? "عبارات سريعة (انقر للإضافة)"
                     : "Quick Tags (Tap to add)"}
@@ -605,7 +605,7 @@ export default function RequestDetails() {
 
               {/* Comment Textarea */}
               <div className="space-y-2">
-                <label className="text-[11px] font-bold text-muted2 uppercase tracking-wider block">
+                <label className="text-xs font-bold text-muted2 uppercase tracking-wider block">
                   {isRtl
                     ? "ملاحظات إضافية (اختياري)"
                     : "Additional Comments (Optional)"}
@@ -680,7 +680,7 @@ export default function RequestDetails() {
             }
             return (
               <div className="bg-card border border-border2 rounded-3xl p-4">
-                <h3 className="text-[11px] font-bold uppercase tracking-widest text-muted2 mb-3">
+                <h3 className="text-xs font-bold uppercase tracking-widest text-muted2 mb-3">
                   {isRtl
                     ? `الصور المرفقة (${photos.length})`
                     : `Attached Photos (${photos.length})`}
@@ -730,7 +730,7 @@ export default function RequestDetails() {
 
         <div className="lg:col-span-1 space-y-4">
           <div className="bg-card border border-border2 rounded-3xl p-6">
-            <h3 className="text-[11px] font-bold uppercase tracking-widest text-muted2 mb-2">
+            <h3 className="text-xs font-bold uppercase tracking-widest text-muted2 mb-2">
               {t("request.priority")}
             </h3>
             <span
@@ -742,7 +742,7 @@ export default function RequestDetails() {
 
           <div className="bg-card border border-border2 rounded-3xl p-6 space-y-3">
             <div>
-              <h3 className="text-[11px] font-bold uppercase tracking-widest text-muted2 mb-1">
+              <h3 className="text-xs font-bold uppercase tracking-widest text-muted2 mb-1">
                 {isRtl ? "تاريخ الإبلاغ" : "Reported Date"}
               </h3>
               <p className="text-foreground text-sm">
@@ -753,7 +753,7 @@ export default function RequestDetails() {
             </div>
             {request.resolvedAt && (
               <div>
-                <h3 className="text-[11px] font-bold uppercase tracking-widest text-muted2 mb-1">
+                <h3 className="text-xs font-bold uppercase tracking-widest text-muted2 mb-1">
                   {isRtl ? "تاريخ الحل" : "Resolved Date"}
                 </h3>
                 <p className="text-foreground text-sm">
@@ -766,7 +766,7 @@ export default function RequestDetails() {
           </div>
 
           <div className="bg-card border border-border2 rounded-3xl p-6">
-            <h3 className="text-[11px] font-bold uppercase tracking-widest text-muted2 mb-2">
+            <h3 className="text-xs font-bold uppercase tracking-widest text-muted2 mb-2">
               {t("request.type")}
             </h3>
             <span className="text-sm font-bold text-foreground capitalize">

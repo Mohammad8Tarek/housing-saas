@@ -99,13 +99,13 @@ function Stat({
         {icon}
       </div>
       <div className="min-w-0">
-        <div className="text-[10px] font-bold uppercase tracking-wider text-muted2">
+        <div className="text-xs font-bold uppercase tracking-wider text-muted2">
           {label}
         </div>
         <div className="text-sm font-bold text-foreground truncate">
           {value}
         </div>
-        {sub && <div className="text-[11px] text-muted2 truncate">{sub}</div>}
+        {sub && <div className="text-xs text-muted2 truncate">{sub}</div>}
       </div>
     </div>
   );
@@ -186,7 +186,7 @@ export default function TabMyRoom({ onRequestTab, onRoommatesTab }: Props) {
         <div className="absolute -top-10 -end-10 w-40 h-40 rounded-full bg-[#59B7A8]/10 blur-2xl" />
         <div className="flex items-start justify-between gap-3 relative">
           <div className="min-w-0">
-            <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#59B7A8]">
+            <div className="text-xs font-bold uppercase tracking-[0.2em] text-[#59B7A8]">
               {room.property?.name ||
                 (isRtl ? "إدارة الإقامة" : "Accommodation Management")}
             </div>
@@ -210,7 +210,7 @@ export default function TabMyRoom({ onRequestTab, onRoommatesTab }: Props) {
           </div>
           {status && (
             <span
-              className={`shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold border ${status.cls}`}
+              className={`shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold border ${status.cls}`}
             >
               {isRtl ? status.ar : status.en}
             </span>
@@ -282,7 +282,7 @@ export default function TabMyRoom({ onRequestTab, onRoommatesTab }: Props) {
           <div className="text-sm font-bold text-foreground">
             {isRtl ? "زملاء الغرفة" : "Roommates"}
           </div>
-          <div className="text-[11px] text-muted2 truncate">
+          <div className="text-xs text-muted2 truncate">
             {roommates.length === 0
               ? isRtl
                 ? "لا يوجد زملاء حالياً"
@@ -311,7 +311,7 @@ export default function TabMyRoom({ onRequestTab, onRoommatesTab }: Props) {
           <div className="text-xs font-bold text-foreground">
             {isRtl ? "بلّغ عن عطل بالغرفة" : "Report a room issue"}
           </div>
-          <div className="text-[10px] text-muted2">
+          <div className="text-xs text-muted2">
             {isRtl ? "صيانة أو نظافة" : "Maintenance or cleaning"}
           </div>
         </button>
@@ -320,7 +320,7 @@ export default function TabMyRoom({ onRequestTab, onRoommatesTab }: Props) {
           <div className="text-xs font-bold text-foreground">
             {isRtl ? "حالة النظافة" : "Housekeeping"}
           </div>
-          <div className="text-[10px] text-muted2">
+          <div className="text-xs text-muted2">
             {status
               ? isRtl
                 ? status.ar
@@ -332,7 +332,7 @@ export default function TabMyRoom({ onRequestTab, onRoommatesTab }: Props) {
         </div>
       </div>
 
-      <div className="flex items-start gap-2 text-[11px] text-muted2 px-1">
+      <div className="flex items-start gap-2 text-xs text-muted2 px-1">
         <Info className="w-3.5 h-3.5 mt-0.5 shrink-0" />
         <span>
           {isRtl

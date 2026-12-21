@@ -164,7 +164,7 @@ export default function PWAInstallBanner({
                 ? "تثبيت تطبيق بوابة المقيمين"
                 : "Install Resident Portal App"}
             </h4>
-            <span className="px-1.5 py-0.5 rounded bg-[#D4B060]/20 text-[#E0C070] font-mono text-[10px] font-bold">
+            <span className="px-1.5 py-0.5 rounded bg-[#D4B060]/20 text-[#E0C070] font-mono text-xs font-bold">
               PWA
             </span>
           </div>

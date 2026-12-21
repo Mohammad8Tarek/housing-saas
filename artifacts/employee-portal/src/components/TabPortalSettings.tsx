@@ -268,7 +268,7 @@ export default function TabPortalSettings() {
         >
           {isRtl ? "الإعدادات والأمان" : "Settings & Security"}
         </h2>
-        <p className="text-[11px] text-muted2 mt-0.5">
+        <p className="text-xs text-muted2 mt-0.5">
           {isRtl
             ? "إدارة تفضيلات الحساب وإعدادات الأمان"
             : "Manage your account preferences and security protocols."}
@@ -311,7 +311,7 @@ export default function TabPortalSettings() {
                 <div className="text-[12px] font-semibold text-foreground">
                   {isRtl ? "اللغة" : "Language"}
                 </div>
-                <div className="text-[10px] text-muted2">
+                <div className="text-xs text-muted2">
                   {isRtl ? "الإنجليزية" : "English"}
                 </div>
               </div>
@@ -319,7 +319,7 @@ export default function TabPortalSettings() {
             <div className="flex bg-surface rounded-lg p-1 border border-border2">
               <button
                 onClick={() => setLang("en")}
-                className={`px-3 py-1.5 rounded-md text-[10px] font-bold transition-all ${
+                className={`px-3 py-1.5 rounded-md text-xs font-bold transition-all ${
                   !isRtl
                     ? "bg-accent2 text-accent2-foreground shadow-sm"
                     : "text-muted2 hover:text-foreground"
@@ -329,7 +329,7 @@ export default function TabPortalSettings() {
               </button>
               <button
                 onClick={() => setLang("ar")}
-                className={`px-3 py-1.5 rounded-md text-[10px] font-bold transition-all ${
+                className={`px-3 py-1.5 rounded-md text-xs font-bold transition-all ${
                   isRtl
                     ? "bg-accent2 text-accent2-foreground shadow-sm"
                     : "text-muted2 hover:text-foreground"
@@ -354,7 +354,7 @@ export default function TabPortalSettings() {
                 <div className="text-[12px] font-semibold text-foreground">
                   {isRtl ? "المظهر" : "Theme"}
                 </div>
-                <div className="text-[10px] text-muted2">
+                <div className="text-xs text-muted2">
                   {theme === "dark"
                     ? isRtl
                       ? "داكن"
@@ -368,7 +368,7 @@ export default function TabPortalSettings() {
             <div className="flex bg-surface rounded-lg p-1 border border-border2">
               <button
                 onClick={() => setTheme("light")}
-                className={`px-3 py-1.5 rounded-md text-[10px] font-bold transition-all ${
+                className={`px-3 py-1.5 rounded-md text-xs font-bold transition-all ${
                   theme === "light"
                     ? "bg-accent2 text-accent2-foreground shadow-sm"
                     : "text-muted2 hover:text-foreground"
@@ -378,7 +378,7 @@ export default function TabPortalSettings() {
               </button>
               <button
                 onClick={() => setTheme("dark")}
-                className={`px-3 py-1.5 rounded-md text-[10px] font-bold transition-all ${
+                className={`px-3 py-1.5 rounded-md text-xs font-bold transition-all ${
                   theme === "dark"
                     ? "bg-accent2 text-accent2-foreground shadow-sm"
                     : "text-muted2 hover:text-foreground"
@@ -411,7 +411,7 @@ export default function TabPortalSettings() {
                   <div className="text-[12px] font-semibold text-foreground">
                     {t("settings.password")}
                   </div>
-                  <div className="text-[10px] text-muted2">
+                  <div className="text-xs text-muted2">
                     {t("settings.lastChanged")}
                   </div>
                 </div>
@@ -425,7 +425,7 @@ export default function TabPortalSettings() {
                     confirmPassword: "",
                   }))
                 }
-                className="px-3 py-1.5 rounded-lg bg-accent2/10 text-accent2 text-[10px] font-bold hover:bg-accent2/20 transition-all"
+                className="px-3 py-1.5 rounded-lg bg-accent2/10 text-accent2 text-xs font-bold hover:bg-accent2/20 transition-all"
               >
                 {t("settings.update")}
               </button>
@@ -438,7 +438,7 @@ export default function TabPortalSettings() {
                 className="mt-4 pt-4 border-t border-border2 space-y-3"
               >
                 <div>
-                  <label className="text-[10px] font-semibold uppercase tracking-wider text-muted2 block mb-1">
+                  <label className="text-xs font-semibold uppercase tracking-wider text-muted2 block mb-1">
                     {t("changepw.current")}
                   </label>
                   <div className="relative">
@@ -466,7 +466,7 @@ export default function TabPortalSettings() {
                   </div>
                 </div>
                 <div>
-                  <label className="text-[10px] font-semibold uppercase tracking-wider text-muted2 block mb-1">
+                  <label className="text-xs font-semibold uppercase tracking-wider text-muted2 block mb-1">
                     {t("changepw.new")}
                   </label>
                   <input
@@ -478,7 +478,7 @@ export default function TabPortalSettings() {
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] font-semibold uppercase tracking-wider text-muted2 block mb-1">
+                  <label className="text-xs font-semibold uppercase tracking-wider text-muted2 block mb-1">
                     {t("changepw.confirm")}
                   </label>
                   <input
@@ -524,7 +524,7 @@ export default function TabPortalSettings() {
                   <div className="text-[12px] font-semibold text-foreground">
                     {t("settings.biometric")}
                   </div>
-                  <div className="text-[10px] text-muted2">
+                  <div className="text-xs text-muted2">
                     {t("settings.useFaceId")}
                   </div>
                 </div>
@@ -558,7 +558,7 @@ export default function TabPortalSettings() {
           {t("settings.privacy")}
         </h3>
         <div className="bg-card border border-border2 rounded-xl p-4 mb-3">
-          <p className="text-[11px] text-muted2 leading-relaxed">
+          <p className="text-xs text-muted2 leading-relaxed">
             {t("settings.privacyDesc")}
           </p>
         </div>
@@ -624,7 +624,7 @@ export default function TabPortalSettings() {
                   ? "تطبيق بيد أوبس · إدارة الإقامة"
                   : "BedOps Accommodation Management Portal"}
               </div>
-              <p className="text-[11px] text-muted2 mt-0.5 leading-relaxed">
+              <p className="text-xs text-muted2 mt-0.5 leading-relaxed">
                 {isRtl
                   ? "قم بتثبيت التطبيق على شاشتك الرئيسية للوصول الفوري، دعم العمل بدون اتصال، وتجربة سلسة وسريعة بدون متصفح."
                   : "Install the app on your home screen for instant access, offline support, and a fast native experience."}
@@ -656,7 +656,7 @@ export default function TabPortalSettings() {
               </button>
 
               {isIOS() ? (
-                <div className="p-3 rounded-lg bg-surface border border-border2 space-y-1.5 text-[11px] text-muted2">
+                <div className="p-3 rounded-lg bg-surface border border-border2 space-y-1.5 text-xs text-muted2">
                   <div className="font-bold text-foreground flex items-center gap-1.5">
                     <MaterialIcon
                       icon="ios_share"
@@ -688,7 +688,7 @@ export default function TabPortalSettings() {
                   </ol>
                 </div>
               ) : !installPrompt ? (
-                <div className="flex items-center gap-2 p-2.5 rounded-lg bg-surface border border-border2 text-[11px] text-muted2">
+                <div className="flex items-center gap-2 p-2.5 rounded-lg bg-surface border border-border2 text-xs text-muted2">
                   <MaterialIcon
                     icon="info"
                     size={16}
@@ -732,7 +732,7 @@ export default function TabPortalSettings() {
                 <div className="text-[12px] font-semibold text-foreground">
                   {isRtl ? "إشعارات الموبايل المباشرة" : "Mobile Push Alerts"}
                 </div>
-                <div className="text-[10px] text-muted2">
+                <div className="text-xs text-muted2">
                   {notifEnabled
                     ? isRtl
                       ? "مفعّلة - ستصلك التنبيهات فوراً"
@@ -746,7 +746,7 @@ export default function TabPortalSettings() {
             <button
               onClick={handleToggleNotifications}
               disabled={isNotifLoading}
-              className={`px-3 py-1.5 rounded-lg text-[11px] font-bold transition-all ${
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                 notifEnabled
                   ? "bg-green-500/10 text-green-400 border border-green-500/20"
                   : "bg-accent2 text-accent2-foreground shadow-sm hover:brightness-110"
@@ -769,14 +769,14 @@ export default function TabPortalSettings() {
           </div>
 
           <div className="pt-2 border-t border-border2 flex items-center justify-between">
-            <span className="text-[11px] text-muted2">
+            <span className="text-xs text-muted2">
               {isRtl
                 ? "اختبار وصول الإشعار لهاتفك:"
                 : "Test alert delivery on your phone:"}
             </span>
             <button
               onClick={handleSendTestNotification}
-              className="px-2.5 py-1 rounded-md bg-surface border border-border2 text-[11px] font-semibold text-foreground hover:bg-accent2/10 hover:text-accent2 transition-all flex items-center gap-1.5"
+              className="px-2.5 py-1 rounded-md bg-surface border border-border2 text-xs font-semibold text-foreground hover:bg-accent2/10 hover:text-accent2 transition-all flex items-center gap-1.5"
             >
               <MaterialIcon icon="send" size={14} />
               <span>{isRtl ? "إرسال إشعار تجريبي" : "Send Test Alert"}</span>
@@ -815,7 +815,7 @@ export default function TabPortalSettings() {
               </p>
             ) : (
               <div className="bg-surface border border-border2 rounded-xl px-4 py-3">
-                <p className="text-[10px] font-semibold uppercase tracking-wider text-muted2 mb-1">
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted2 mb-1">
                   {isRtl ? "آخر تسجيل دخول" : "Last login"}
                 </p>
                 <p

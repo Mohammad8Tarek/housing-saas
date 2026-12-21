@@ -117,7 +117,7 @@ export default function TabRoommates({ roommates, room }: Props) {
                     <h3 className="text-sm font-bold text-foreground truncate">
                       {roommate.firstName} {roommate.lastName}
                     </h3>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-muted text-muted-foreground font-semibold">
+                    <span className="text-xs font-mono px-2 py-0.5 rounded-full bg-muted text-muted-foreground font-semibold">
                       {roommate.employeeCode}
                     </span>
                   </div>
@@ -128,7 +128,7 @@ export default function TabRoommates({ roommates, room }: Props) {
 
                   <div className="flex items-center gap-1.5 mt-1.5">
                     <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                    <span className="text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
+                    <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
                       {isRtl ? "مُقيم نشط" : "In Residence"}
                     </span>
                   </div>
