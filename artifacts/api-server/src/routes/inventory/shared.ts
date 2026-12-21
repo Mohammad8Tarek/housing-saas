@@ -151,8 +151,20 @@ export function documentNumberOf(id: number): string {
   return `SM-${year}-${String(id).padStart(4, "0")}`;
 }
 
-export const MOVE_ERROR_MESSAGES: Record<string, [number, string]> = {
-  bad_quantity: [400, "Quantity must not be zero"],
-  insufficient_stock: [409, "There is not enough stock in that location"],
-  not_found: [404, "Store item or location not found"],
+export const MOVE_ERROR_MESSAGES: Record<string, [number, string, string]> = {
+  bad_quantity: [
+    400,
+    "Quantity must not be zero",
+    "الكمية لا يمكن أن تكون صفراً",
+  ],
+  insufficient_stock: [
+    409,
+    "There is not enough stock in that location",
+    "الرصيد في هذا المخزن لا يكفي لهذه الكمية",
+  ],
+  not_found: [
+    404,
+    "Store item or location not found",
+    "الصنف أو المخزن غير موجود",
+  ],
 };

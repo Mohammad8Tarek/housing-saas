@@ -453,9 +453,9 @@ router.post(
       });
 
       if (!result.ok) {
-        const [status, message] =
+        const [status, message, messageAr] =
           MOVE_ERROR_MESSAGES[result.error] ?? MOVE_ERROR_MESSAGES.not_found;
-        res.status(status).json({ success: false, message });
+        res.status(status).json({ success: false, message, messageAr });
         return;
       }
 
@@ -543,9 +543,9 @@ router.post(
       });
 
       if (!result.ok) {
-        const [status, message] =
+        const [status, message, messageAr] =
           MOVE_ERROR_MESSAGES[result.error] ?? MOVE_ERROR_MESSAGES.not_found;
-        res.status(status).json({ success: false, message });
+        res.status(status).json({ success: false, message, messageAr });
         return;
       }
 
