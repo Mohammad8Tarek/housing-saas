@@ -258,7 +258,7 @@ export default function TabNotifications({ onChangeTab }: Props) {
       key={id}
       onClick={() => setFilter(id)}
       aria-pressed={filter === id}
-      className={`shrink-0 px-3 py-1.5 rounded-lg text-[11px] font-bold transition-colors ${
+      className={`shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
         filter === id
           ? "bg-accent2 text-accent2-foreground"
           : "bg-surface border border-border2 text-muted2 hover:text-foreground"
@@ -280,7 +280,7 @@ export default function TabNotifications({ onChangeTab }: Props) {
           >
             {isRtl ? "مركز الإشعارات" : "Notifications Center"}
           </h2>
-          <p className="text-[11px] text-muted2 mt-0.5">
+          <p className="text-xs text-muted2 mt-0.5">
             {isRtl
               ? "تابع آخر التحديثات والإعلانات"
               : "Stay updated with your latest alerts and announcements."}
@@ -307,7 +307,7 @@ export default function TabNotifications({ onChangeTab }: Props) {
             <h3 className="text-[13px] font-bold text-foreground">
               {isRtl ? "تفضيلات الفئات" : "Category Preferences"}
             </h3>
-            <span className="text-[10px] text-muted2">
+            <span className="text-xs text-muted2">
               {isRtl ? "أطفئ الفئات غير المرغوبة" : "Mute what you don't need"}
             </span>
           </div>
@@ -368,7 +368,7 @@ export default function TabNotifications({ onChangeTab }: Props) {
                 onClick={() =>
                   push.isSubscribed ? push.unsubscribe() : push.subscribe()
                 }
-                className={`px-3 py-1.5 rounded-lg text-[11px] font-bold transition-colors ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
                   push.isSubscribed
                     ? "bg-green-400/10 text-green-400"
                     : "bg-surface border border-border2 text-muted2 hover:text-foreground"
@@ -433,7 +433,7 @@ export default function TabNotifications({ onChangeTab }: Props) {
               <button
                 onClick={markAllRead}
                 disabled={markingAll}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-accent2/10 text-accent2 text-[11px] font-bold hover:bg-accent2/20 transition-all disabled:opacity-50"
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-accent2/10 text-accent2 text-xs font-bold hover:bg-accent2/20 transition-all disabled:opacity-50"
               >
                 {markingAll ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -447,7 +447,7 @@ export default function TabNotifications({ onChangeTab }: Props) {
               <button
                 onClick={archiveAllRead}
                 aria-label={isRtl ? "أرشفة المقروء" : "Archive read"}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg hover:bg-surface text-muted2 hover:text-foreground transition-colors text-[11px] font-bold"
+                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg hover:bg-surface text-muted2 hover:text-foreground transition-colors text-xs font-bold"
               >
                 <MaterialIcon icon="archive" size={16} />
                 <span className="hidden sm:inline">
@@ -471,7 +471,7 @@ export default function TabNotifications({ onChangeTab }: Props) {
           archivedCount > 0 && (
             <button
               onClick={clearArchive}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-surface text-muted2 hover:text-foreground transition-colors text-[11px] font-bold ms-auto"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg hover:bg-surface text-muted2 hover:text-foreground transition-colors text-xs font-bold ms-auto"
             >
               <MaterialIcon icon="delete_sweep" size={16} />
               {isRtl ? "إفراغ الأرشيف" : "Clear archive"}
@@ -555,7 +555,7 @@ export default function TabNotifications({ onChangeTab }: Props) {
                               {!n.isRead && (
                                 <span className="w-1.5 h-1.5 rounded-full bg-accent2" />
                               )}
-                              <span className="text-[9px] text-muted2 whitespace-nowrap">
+                              <span className="text-xs text-muted2 whitespace-nowrap">
                                 {timeStr}
                               </span>
                               <button
@@ -586,7 +586,7 @@ export default function TabNotifications({ onChangeTab }: Props) {
                               </button>
                             </div>
                           </div>
-                          <p className="text-[11px] text-muted2 mt-1 leading-relaxed">
+                          <p className="text-xs text-muted2 mt-1 leading-relaxed">
                             {isRtl ? n.messageAr || n.message : n.message}
                           </p>
                         </div>
@@ -653,14 +653,14 @@ export default function TabNotifications({ onChangeTab }: Props) {
         >
           {isRtl ? "تحتاج مساعدة؟" : "Need Assistance?"}
         </h3>
-        <p className="text-white/60 text-[11px] mb-3 leading-relaxed">
+        <p className="text-white/60 text-xs mb-3 leading-relaxed">
           {isRtl
             ? "إذا كان لديك استفسار، فريق الموارد البشرية جاهز للمساعدة."
             : "If you have any questions, our Concierge HR team is here to help."}
         </p>
         <button
           onClick={() => onChangeTab?.("chat")}
-          className="px-4 py-2 rounded-lg bg-[#2AA8AB] text-white text-[11px] font-bold hover:bg-[#1E8385] transition-all"
+          className="px-4 py-2 rounded-lg bg-[#2AA8AB] text-white text-xs font-bold hover:bg-[#1E8385] transition-all"
         >
           {isRtl ? "تواصل مع الموارد البشرية" : "Contact HR Concierge"}
         </button>

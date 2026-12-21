@@ -150,7 +150,7 @@ export default function TabTransport() {
                   ? "لا توجد مواعيد باصات منشورة"
                   : "No shuttle schedules published"}
               </p>
-              <p className="text-[11px] text-muted2 mt-1 leading-relaxed">
+              <p className="text-xs text-muted2 mt-1 leading-relaxed">
                 {isRtl
                   ? "عند إضافة خطوط ومواعيد الباصات من الإدارة ستظهر هنا ويمكنك حجز مقعدك."
                   : "Once Housing adds routes and times they will appear here and you can book a seat."}
@@ -184,7 +184,7 @@ export default function TabTransport() {
                         ? (s as any).routeAr
                         : s.route}
                     </div>
-                    <div className="text-[11px] text-muted2 mt-0.5 flex items-center gap-1.5">
+                    <div className="text-xs text-muted2 mt-0.5 flex items-center gap-1.5">
                       <MaterialIcon icon="schedule" size={12} />
                       {(s as any).departure}
                     </div>
@@ -195,7 +195,7 @@ export default function TabTransport() {
                     {(s as any).capacity} {isRtl ? "مقاعد" : "seats"}
                   </div>
                   {(s as any).requiresBooking && (
-                    <div className="text-[10px] text-muted2 bg-surface-hover px-1.5 rounded-sm mt-1">
+                    <div className="text-xs text-muted2 bg-surface-hover px-1.5 rounded-sm mt-1">
                       {isRtl ? "طلب حجز" : "Booking Req."}
                     </div>
                   )}
@@ -228,7 +228,7 @@ export default function TabTransport() {
                 {selected.arrival ? ` → ${selected.arrival}` : ""}
               </div>
               <div>
-                <label className="text-[10px] font-semibold uppercase tracking-wider text-muted2 block mb-1">
+                <label className="text-xs font-semibold uppercase tracking-wider text-muted2 block mb-1">
                   {isRtl ? "تاريخ الحجز" : "Booking Date"}
                 </label>
                 <PortalDateInput
@@ -278,7 +278,7 @@ export default function TabTransport() {
                     {isRtl ? `حجز #${b.id}` : `Booking #${b.id}`}
                   </div>
                   <span
-                    className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                    className={`text-xs font-bold px-2 py-0.5 rounded-full ${
                       b.status === "cancelled"
                         ? "bg-red-400/10 text-red-400"
                         : b.status === "boarded"
@@ -289,9 +289,7 @@ export default function TabTransport() {
                     {b.status}
                   </span>
                 </div>
-                <div className="text-[11px] text-muted2 mt-1">
-                  {b.bookingDate}
-                </div>
+                <div className="text-xs text-muted2 mt-1">{b.bookingDate}</div>
               </div>
             ))
           )}

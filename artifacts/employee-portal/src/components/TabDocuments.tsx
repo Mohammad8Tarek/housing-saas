@@ -181,7 +181,7 @@ export default function TabDocuments({ documents }: Props) {
               </h3>
               <button
                 onClick={() => setShowAll((v) => !v)}
-                className="text-[10px] font-bold text-accent2 hover:text-accent2/80 transition-colors flex items-center gap-1"
+                className="text-xs font-bold text-accent2 hover:text-accent2/80 transition-colors flex items-center gap-1"
               >
                 {showAll
                   ? isRtl
@@ -218,14 +218,14 @@ export default function TabDocuments({ documents }: Props) {
                           <div className="text-[13px] font-semibold text-foreground leading-snug">
                             {getTitle(doc)}
                           </div>
-                          <div className="text-[10px] text-muted2 mt-0.5">
+                          <div className="text-xs text-muted2 mt-0.5">
                             {isRtl ? "تم الرفع: " : "Uploaded: "}
                             {formatDate(doc.createdAt)}
                           </div>
                         </div>
                       </div>
                       <div className="flex items-center gap-2">
-                        <span className="text-[10px] px-2 py-1 rounded-lg bg-accent2/10 text-accent2 font-semibold flex items-center gap-1">
+                        <span className="text-xs px-2 py-1 rounded-lg bg-accent2/10 text-accent2 font-semibold flex items-center gap-1">
                           <MaterialIcon icon="download" size={12} />
                           {isRtl ? "عرض" : "View"}
                         </span>
@@ -243,7 +243,7 @@ export default function TabDocuments({ documents }: Props) {
               {isRtl ? "جميع المستندات" : "All Documents"}
             </h3>
             <div className="bg-card border border-border2 rounded-xl overflow-hidden">
-              <div className="hidden sm:grid grid-cols-4 gap-4 px-4 py-2.5 bg-surface border-b border-border2 text-[10px] font-bold uppercase tracking-wider text-muted2">
+              <div className="hidden sm:grid grid-cols-4 gap-4 px-4 py-2.5 bg-surface border-b border-border2 text-xs font-bold uppercase tracking-wider text-muted2">
                 <span>{isRtl ? "اسم المستند" : "Document Name"}</span>
                 <span>{isRtl ? "تاريخ الرفع" : "Date Uploaded"}</span>
                 <span>{isRtl ? "النوع" : "Type"}</span>
@@ -272,12 +272,12 @@ export default function TabDocuments({ documents }: Props) {
                           {getTitle(doc)}
                         </div>
                       </div>
-                      <div className="text-[11px] text-muted2 hidden sm:block">
+                      <div className="text-xs text-muted2 hidden sm:block">
                         {formatDate(doc.createdAt)}
                       </div>
                       <div className="hidden sm:block">
                         <span
-                          className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                          className={`text-xs font-bold px-2 py-0.5 rounded-full ${
                             doc.category === "policy"
                               ? "bg-blue-400/10 text-blue-400"
                               : doc.category === "payroll"

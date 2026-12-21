@@ -171,7 +171,7 @@ export function renderNewConversationScreen(chat: TabChatState) {
                       {emp.firstName} {emp.lastName}
                     </div>
                     {onlineEmployees.has(emp.id) && (
-                      <span className="text-[11px] font-semibold text-[#00a884] flex items-center gap-1 flex-shrink-0">
+                      <span className="text-xs font-semibold text-[#00a884] flex items-center gap-1 flex-shrink-0">
                         <span className="w-1.5 h-1.5 rounded-full bg-[#25d366] animate-pulse"></span>
                         {isRtl ? "متصل الآن" : "Online"}
                       </span>

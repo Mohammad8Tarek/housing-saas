@@ -376,7 +376,7 @@ export function renderConversationScreen(
         {/* WhatsApp Centered Date Pill */}
         <div className="flex justify-center my-2">
           <span
-            className="px-3 py-1 rounded-lg text-[11.5px] font-medium shadow-xs"
+            className="px-3 py-1 rounded-lg text-xs font-medium shadow-xs"
             style={{
               backgroundColor: isDark ? "#182229e6" : "#ffffffd9",
               color: isDark ? "#8696a0" : "#54656f",
@@ -424,7 +424,7 @@ export function renderConversationScreen(
                 {/* Avatar for group chats if not me and first in chain */}
                 {!isMe && !isSameSender && activeConv.isGroup && (
                   <div
-                    className="w-7 h-7 rounded-full flex items-center justify-center text-white font-bold text-[11px] me-1 self-end mb-1 flex-shrink-0 shadow-xs"
+                    className="w-7 h-7 rounded-full flex items-center justify-center text-white font-bold text-xs me-1 self-end mb-1 flex-shrink-0 shadow-xs"
                     style={{
                       background: isAdmin
                         ? "linear-gradient(135deg, #2563eb, #1d4ed8)"
@@ -468,7 +468,7 @@ export function renderConversationScreen(
                   {/* Sender Name in group */}
                   {!isMe && activeConv.isGroup && !isSameSender && (
                     <div
-                      className="text-[11.5px] font-bold mb-0.5"
+                      className="text-xs font-bold mb-0.5"
                       style={{
                         color: isAdmin ? "#3b82f6" : "#00a884",
                       }}
@@ -548,7 +548,7 @@ export function renderConversationScreen(
                             <div className="text-sm font-semibold truncate leading-tight">
                               {fileName}
                             </div>
-                            <div className="text-[11px] opacity-70 mt-0.5">
+                            <div className="text-xs opacity-70 mt-0.5">
                               {fileSize || ext}
                             </div>
                           </div>
@@ -613,7 +613,7 @@ export function renderConversationScreen(
                               })}
                             </div>
 
-                            <div className="flex justify-between items-center text-[10.5px] opacity-75 font-mono">
+                            <div className="flex justify-between items-center text-xs opacity-75 font-mono">
                               <span>
                                 {isPlaying
                                   ? isRtl
@@ -704,7 +704,7 @@ export function renderConversationScreen(
                                   ? "مكالمة صوتية منتهية"
                                   : "Voice Call Ended"}
                             </div>
-                            <div className="text-[11px] opacity-70 font-mono">
+                            <div className="text-xs opacity-70 font-mono">
                               {callDur}
                             </div>
                           </div>
@@ -760,7 +760,7 @@ export function renderConversationScreen(
                   {/* Metadata: Time + WhatsApp checks */}
                   <div className="flex items-center justify-end gap-1 mt-0.5 select-none">
                     <span
-                      className="text-[10.5px]"
+                      className="text-xs"
                       style={{
                         color: isDark ? "#8696a0" : "#667781",
                       }}
@@ -814,7 +814,7 @@ export function renderConversationScreen(
               <div className="w-12 h-12 rounded-full bg-gradient-to-tr from-pink-500 to-rose-500 text-white flex items-center justify-center shadow-md">
                 <Camera className="w-6 h-6" />
               </div>
-              <span className="text-[11px] font-medium text-gray-700 dark:text-gray-300">
+              <span className="text-xs font-medium text-gray-700 dark:text-gray-300">
                 {isRtl ? "الكاميرا" : "Camera"}
               </span>
             </button>
@@ -831,7 +831,7 @@ export function renderConversationScreen(
               <div className="w-12 h-12 rounded-full bg-gradient-to-tr from-purple-500 to-indigo-500 text-white flex items-center justify-center shadow-md">
                 <ImageIcon className="w-6 h-6" />
               </div>
-              <span className="text-[11px] font-medium text-gray-700 dark:text-gray-300">
+              <span className="text-xs font-medium text-gray-700 dark:text-gray-300">
                 {isRtl ? "المعرض" : "Photos"}
               </span>
             </button>
@@ -848,7 +848,7 @@ export function renderConversationScreen(
               <div className="w-12 h-12 rounded-full bg-gradient-to-tr from-blue-500 to-cyan-500 text-white flex items-center justify-center shadow-md">
                 <FileText className="w-6 h-6" />
               </div>
-              <span className="text-[11px] font-medium text-gray-700 dark:text-gray-300">
+              <span className="text-xs font-medium text-gray-700 dark:text-gray-300">
                 {isRtl ? "مستند" : "Document"}
               </span>
             </button>
@@ -862,7 +862,7 @@ export function renderConversationScreen(
               <div className="w-12 h-12 rounded-full bg-gradient-to-tr from-emerald-500 to-teal-500 text-white flex items-center justify-center shadow-md">
                 <MapPin className="w-6 h-6" />
               </div>
-              <span className="text-[11px] font-medium text-gray-700 dark:text-gray-300">
+              <span className="text-xs font-medium text-gray-700 dark:text-gray-300">
                 {isRtl ? "الموقع" : "Location"}
               </span>
             </button>

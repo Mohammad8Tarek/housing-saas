@@ -357,12 +357,12 @@ export default function TabEvaluations({ evaluations, onCommentAdded }: Props) {
                     {title || evaluation.category}
                   </h3>
                   <span
-                    className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${category.bg} ${category.text}`}
+                    className={`text-xs font-bold px-2 py-0.5 rounded-full ${category.bg} ${category.text}`}
                   >
                     {isRtl ? category.labelAr : category.label}
                   </span>
                   {evaluation.department && (
-                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-blue-400/10 text-blue-400">
+                    <span className="text-xs px-2 py-0.5 rounded-full bg-blue-400/10 text-blue-400">
                       {evaluation.department}
                     </span>
                   )}

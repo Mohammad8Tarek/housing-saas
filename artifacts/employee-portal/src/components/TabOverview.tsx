@@ -217,11 +217,11 @@ export default function TabOverview({
                     ? "خدمة مكتملة بانتظار تقييمك!"
                     : "Completed Service Awaiting Rating!"}
                 </span>
-                <span className="text-[10px] px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-700 dark:text-amber-300 font-mono shrink-0">
+                <span className="text-xs px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-700 dark:text-amber-300 font-mono shrink-0">
                   #{unratedRequest.id}
                 </span>
               </h4>
-              <p className="text-[11px] text-muted2 mt-0.5 truncate">
+              <p className="text-xs text-muted2 mt-0.5 truncate">
                 {unratedRequest.problemType ||
                   unratedRequest.description ||
                   (isRtl ? "طلب صيانة" : "Maintenance request")}
@@ -253,7 +253,7 @@ export default function TabOverview({
                     ? "تم استلام تقييمك بنجاح، شكراً لك!"
                     : "Thank you! Your rating has been received."}
                 </h4>
-                <p className="text-[11px] text-muted-foreground mt-0.5">
+                <p className="text-xs text-muted-foreground mt-0.5">
                   {isRtl
                     ? "تقييمك سري ومجهول الهوية 100% ويساعدنا في تحسين جودة السكن."
                     : "Your feedback is 100% anonymous and helps improve housing quality."}
@@ -276,11 +276,11 @@ export default function TabOverview({
                           : housingRatingStatus?.config?.titleEn ||
                             "Weekly Housing Quality Pulse"}
                       </span>
-                      <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-medium">
+                      <span className="text-xs px-1.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-medium">
                         {isRtl ? "سري تماماً" : "100% Anonymous"}
                       </span>
                     </h4>
-                    <p className="text-[11px] text-muted-foreground mt-0.5">
+                    <p className="text-xs text-muted-foreground mt-0.5">
                       {isRtl
                         ? housingRatingStatus?.config?.questionAr ||
                           "ما مدى رضاك عن مستوى السكن ونظافته وخدماته هذا الأسبوع؟"
@@ -354,7 +354,7 @@ export default function TabOverview({
                       </span>
                     )}
                     {!selectedHousingScore && (
-                      <span className="text-muted-foreground text-[11px]">
+                      <span className="text-muted-foreground text-xs">
                         {isRtl
                           ? "اضغط على النجوم للتقييم من 1 إلى 5"
                           : "Tap the stars to rate from 1 to 5"}
@@ -462,7 +462,7 @@ export default function TabOverview({
 
               {/* Action Bar */}
               <div className="flex items-center justify-between pt-1">
-                <span className="text-[11px] text-muted-foreground flex items-center gap-1">
+                <span className="text-xs text-muted-foreground flex items-center gap-1">
                   <Lock className="w-3 h-3 text-muted-foreground/70" />
                   {isRtl
                     ? "بياناتك محمية وسرية 100%"
@@ -514,10 +514,10 @@ export default function TabOverview({
               <ShieldCheck className="w-4 h-4 text-[#59B7A8]" />
             </div>
             <div>
-              <span className="text-[10px] uppercase font-bold tracking-[0.15em] text-[#59B7A8]">
+              <span className="text-xs uppercase font-bold tracking-[0.15em] text-[#59B7A8]">
                 BEDOPS RESIDENT PASS
               </span>
-              <div className="text-[11px] font-mono text-white/60">
+              <div className="text-xs font-mono text-white/60">
                 ID: {staffCode}
               </div>
             </div>
@@ -579,7 +579,7 @@ export default function TabOverview({
             </div>
 
             <div className="min-w-0">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-white/60">
+              <div className="text-xs font-bold uppercase tracking-wider text-white/60">
                 {isRtl ? "مقر السكن المخصص" : "Assigned Housing"}
               </div>
               <div className="text-sm font-bold text-white truncate">
@@ -608,7 +608,7 @@ export default function TabOverview({
           <div className="shrink-0 text-end">
             <span
               className={cn(
-                "inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold font-mono",
+                "inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold font-mono",
                 isAssigned
                   ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30"
                   : "bg-amber-500/20 text-amber-300 border border-amber-500/30",
@@ -640,7 +640,7 @@ export default function TabOverview({
             <div className="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
               <UtensilsCrossed className="w-4 h-4" />
             </div>
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400">
+            <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400">
               {isRtl ? "مطعم السكن" : "Dining"}
             </span>
           </div>
@@ -648,7 +648,7 @@ export default function TabOverview({
             <h4 className="text-xs font-bold text-foreground">
               {isRtl ? "وجبة اليوم القادمة" : "Upcoming Meal"}
             </h4>
-            <p className="text-[11px] text-muted-foreground mt-0.5">
+            <p className="text-xs text-muted-foreground mt-0.5">
               {isRtl ? "بوفيه العاملين مفتوح الآن" : "Staff buffet active"}
             </p>
           </div>
@@ -660,7 +660,7 @@ export default function TabOverview({
             <div className="w-8 h-8 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center">
               <Bus className="w-4 h-4" />
             </div>
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400">
+            <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-600 dark:text-blue-400">
               {isRtl ? "باص الفندق" : "Shuttle"}
             </span>
           </div>
@@ -668,7 +668,7 @@ export default function TabOverview({
             <h4 className="text-xs font-bold text-foreground">
               {isRtl ? "مواعيد الأتوبيس" : "Next Departure"}
             </h4>
-            <p className="text-[11px] text-muted-foreground mt-0.5">
+            <p className="text-xs text-muted-foreground mt-0.5">
               {isRtl ? "كل 30 دقيقة للفنادق" : "Every 30 mins to resort"}
             </p>
           </div>
@@ -690,7 +690,7 @@ export default function TabOverview({
             <div className="text-lg font-extrabold text-foreground font-mono leading-none">
               {docCount}
             </div>
-            <div className="text-[10px] text-muted-foreground font-semibold mt-1">
+            <div className="text-xs text-muted-foreground font-semibold mt-1">
               {isRtl ? "المستندات" : "Documents"}
             </div>
           </div>
@@ -709,7 +709,7 @@ export default function TabOverview({
             <div className="text-lg font-extrabold text-foreground font-mono leading-none">
               {pendingRequestsCount}
             </div>
-            <div className="text-[10px] text-muted-foreground font-semibold mt-1">
+            <div className="text-xs text-muted-foreground font-semibold mt-1">
               {isRtl ? "الطلبات" : "Requests"}
             </div>
           </div>
@@ -728,7 +728,7 @@ export default function TabOverview({
             <div className="text-lg font-extrabold text-foreground font-mono leading-none">
               {roommates.length}
             </div>
-            <div className="text-[10px] text-muted-foreground font-semibold mt-1">
+            <div className="text-xs text-muted-foreground font-semibold mt-1">
               {isRtl ? "زملاء السكن" : "Roommates"}
             </div>
           </div>
@@ -751,7 +751,7 @@ export default function TabOverview({
                 ? "محادثة الموارد البشرية وإدارة السكن"
                 : "HR & Housing Support Chat"}
             </h4>
-            <p className="text-[11px] text-muted-foreground truncate mt-0.5">
+            <p className="text-xs text-muted-foreground truncate mt-0.5">
               {isRtl
                 ? "تواصل مباشر وفوري مع فريق الإشراف والمتابعة"
                 : "Instant direct assistance from the housing coordinators"}
@@ -775,7 +775,7 @@ export default function TabOverview({
                 ? "مسؤولو الموارد البشرية وإدارة السكن"
                 : "Official HR & Housing Contacts"}
             </h3>
-            <span className="text-[10px] font-medium text-muted-foreground">
+            <span className="text-xs font-medium text-muted-foreground">
               {isRtl ? "تواصل مباشر" : "Direct Support"}
             </span>
           </div>
@@ -788,7 +788,7 @@ export default function TabOverview({
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <span className="inline-block px-2 py-0.5 rounded-md text-[10px] font-bold bg-primary/10 text-primary mb-1">
+                    <span className="inline-block px-2 py-0.5 rounded-md text-xs font-bold bg-primary/10 text-primary mb-1">
                       {isRtl ? c.roleAr : c.roleEn}
                     </span>
                     <h4 className="text-xs font-bold text-foreground truncate">
@@ -796,7 +796,7 @@ export default function TabOverview({
                         (isRtl ? "المسؤول المعتمد" : "Authorized Contact")}
                     </h4>
                     {c.title && (
-                      <p className="text-[11px] text-muted-foreground truncate mt-0.5">
+                      <p className="text-xs text-muted-foreground truncate mt-0.5">
                         {c.title}
                       </p>
                     )}
@@ -808,7 +808,7 @@ export default function TabOverview({
                     <>
                       <a
                         href={`tel:${c.phone}`}
-                        className="flex-1 py-1.5 px-2 rounded-xl bg-primary/10 hover:bg-primary/20 text-primary text-[11px] font-bold flex items-center justify-center gap-1 transition-colors"
+                        className="flex-1 py-1.5 px-2 rounded-xl bg-primary/10 hover:bg-primary/20 text-primary text-xs font-bold flex items-center justify-center gap-1 transition-colors"
                         title={isRtl ? "اتصال هاتفي" : "Call"}
                       >
                         <Phone className="w-3.5 h-3.5" />
@@ -818,22 +818,22 @@ export default function TabOverview({
                         href={`https://wa.me/${c.phone.replace(/\D/g, "")}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="py-1.5 px-2.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-[11px] font-bold flex items-center justify-center gap-1 transition-colors"
+                        className="py-1.5 px-2.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-xs font-bold flex items-center justify-center gap-1 transition-colors"
                         title="WhatsApp"
                       >
                         <MessageCircle className="w-3.5 h-3.5" />
-                        <span className="text-[10px]">واتساب</span>
+                        <span className="text-xs">واتساب</span>
                       </a>
                     </>
                   )}
                   {c.email && (
                     <a
                       href={`mailto:${c.email}`}
-                      className="py-1.5 px-2.5 rounded-xl bg-blue-500/10 hover:bg-blue-500/20 text-blue-600 dark:text-blue-400 text-[11px] font-bold flex items-center justify-center gap-1 transition-colors"
+                      className="py-1.5 px-2.5 rounded-xl bg-blue-500/10 hover:bg-blue-500/20 text-blue-600 dark:text-blue-400 text-xs font-bold flex items-center justify-center gap-1 transition-colors"
                       title={c.email}
                     >
                       <Mail className="w-3.5 h-3.5" />
-                      <span className="text-[10px]">
+                      <span className="text-xs">
                         {isRtl ? "إيميل" : "Email"}
                       </span>
                     </a>
@@ -867,7 +867,7 @@ export default function TabOverview({
                   <h4 className="text-xs font-bold text-foreground truncate">
                     {notif.title || (isRtl ? "إشعار جديد" : "New Notice")}
                   </h4>
-                  <p className="text-[11px] text-muted-foreground line-clamp-2 mt-0.5 leading-relaxed">
+                  <p className="text-xs text-muted-foreground line-clamp-2 mt-0.5 leading-relaxed">
                     {notif.message || notif.body}
                   </p>
                 </div>
@@ -898,7 +898,7 @@ export default function TabOverview({
             </div>
 
             <div>
-              <div className="text-[10px] font-bold uppercase tracking-widest text-primary mb-1">
+              <div className="text-xs font-bold uppercase tracking-widest text-primary mb-1">
                 {isRtl ? "تصريح المقيم المعتمد" : "OFFICIAL RESIDENT PASS"}
               </div>
               <h3 className="text-base font-bold text-foreground">
@@ -928,14 +928,14 @@ export default function TabOverview({
               {loadingPass && !gatePass?.qrDataUrl && (
                 <div className="absolute inset-0 bg-white/75 backdrop-blur-[1px] rounded-2xl flex flex-col items-center justify-center gap-1.5 pointer-events-none animate-in fade-in">
                   <Loader2 className="w-5 h-5 animate-spin text-primary" />
-                  <span className="text-[10px] font-bold text-foreground/80">
+                  <span className="text-xs font-bold text-foreground/80">
                     {isRtl ? "جاري التحديث..." : "Updating..."}
                   </span>
                 </div>
               )}
             </div>
 
-            <p className="text-[11px] text-muted-foreground leading-relaxed max-w-[240px]">
+            <p className="text-xs text-muted-foreground leading-relaxed max-w-[240px]">
               {isRtl
                 ? "رمز مشفّر معتمد للمرور الفوري عبر البوابات الإلكترونية ومطاعم السكن"
                 : "Cryptographically verified QR code for electronic gate & facility access"}

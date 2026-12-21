@@ -300,7 +300,7 @@ export default function TabRequests() {
           >
             {isRtl ? "طلبات الخدمة" : "Service Requests"}
           </h2>
-          <p className="text-[11px] text-muted2 mt-0.5">
+          <p className="text-xs text-muted2 mt-0.5">
             {isRtl
               ? "تقديم طلبات الصيانة والخدمات مباشرة لفريق المرافق"
               : "Request maintenance, housekeeping, or report issues directly to the facilities team."}
@@ -322,7 +322,7 @@ export default function TabRequests() {
             <div className="text-lg font-bold text-foreground">
               {pendingCount}
             </div>
-            <div className="text-[10px] text-muted2 uppercase tracking-wider">
+            <div className="text-xs text-muted2 uppercase tracking-wider">
               {isRtl ? "قيد الانتظار" : "Pending"}
             </div>
           </div>
@@ -335,7 +335,7 @@ export default function TabRequests() {
             <div className="text-lg font-bold text-foreground">
               {requests.length}
             </div>
-            <div className="text-[10px] text-muted2 uppercase tracking-wider">
+            <div className="text-xs text-muted2 uppercase tracking-wider">
               {isRtl ? "الإجمالي" : "Total"}
             </div>
           </div>
@@ -370,11 +370,11 @@ export default function TabRequests() {
                   <div className="font-bold text-sm text-foreground">
                     {c.title}
                   </div>
-                  <div className="text-[11px] text-muted2 mt-0.5 leading-relaxed">
+                  <div className="text-xs text-muted2 mt-0.5 leading-relaxed">
                     {c.desc}
                   </div>
                 </div>
-                <div className="flex items-center gap-1 text-[11px] font-bold text-accent2 opacity-0 group-hover:opacity-100 transition-all">
+                <div className="flex items-center gap-1 text-xs font-bold text-accent2 opacity-0 group-hover:opacity-100 transition-all">
                   {c.action} <MaterialIcon icon="arrow_forward" size={16} />
                 </div>
               </div>
@@ -399,7 +399,7 @@ export default function TabRequests() {
           <form onSubmit={handleSubmit} className="space-y-4">
             <StaggerItem index={0}>
               <div>
-                <label className="text-[10px] font-semibold uppercase tracking-wider text-muted2 block mb-2">
+                <label className="text-xs font-semibold uppercase tracking-wider text-muted2 block mb-2">
                   {isRtl ? "نوع المشكلة" : "Problem Type"}
                 </label>
                 <select
@@ -422,7 +422,7 @@ export default function TabRequests() {
             <StaggerItem index={1}>
               <div className="space-y-4">
                 <div>
-                  <label className="text-[10px] font-semibold uppercase tracking-wider text-muted2 block mb-2">
+                  <label className="text-xs font-semibold uppercase tracking-wider text-muted2 block mb-2">
                     {isRtl ? "مستوى الأولوية" : "Priority Level"}
                   </label>
                   <div className="grid grid-cols-3 gap-2">
@@ -469,7 +469,7 @@ export default function TabRequests() {
                 </div>
 
                 <div>
-                  <label className="text-[10px] font-semibold uppercase tracking-wider text-muted2 block mb-2">
+                  <label className="text-xs font-semibold uppercase tracking-wider text-muted2 block mb-2">
                     {isRtl ? "الوصف" : "Description"}
                   </label>
                   <textarea
@@ -488,7 +488,7 @@ export default function TabRequests() {
 
             <StaggerItem index={2}>
               <div>
-                <label className="text-[10px] font-semibold uppercase tracking-wider text-muted2 block mb-2">
+                <label className="text-xs font-semibold uppercase tracking-wider text-muted2 block mb-2">
                   {isRtl ? "المرفقات" : "Attachments"}
                 </label>
                 <div className="flex items-center gap-2 flex-wrap">
@@ -526,7 +526,7 @@ export default function TabRequests() {
                         size={20}
                         className="text-accent2"
                       />
-                      <span className="text-[9px] text-muted2">
+                      <span className="text-xs text-muted2">
                         {isRtl ? "صورة" : "Photo"}
                       </span>
                       <input
@@ -555,7 +555,7 @@ export default function TabRequests() {
                     </label>
                   )}
                 </div>
-                <p className="text-[10px] text-muted2 mt-1.5">
+                <p className="text-xs text-muted2 mt-1.5">
                   {isRtl
                     ? `يمكنك إرفاق حتى ${MAX_PHOTOS} صور`
                     : `Attach up to ${MAX_PHOTOS} photos`}
@@ -640,7 +640,7 @@ export default function TabRequests() {
                   key={id}
                   onClick={() => setStatusFilter(id)}
                   aria-pressed={statusFilter === id}
-                  className={`shrink-0 px-3 py-1.5 rounded-lg text-[11px] font-bold transition-colors ${
+                  className={`shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold transition-colors ${
                     statusFilter === id
                       ? "bg-accent2 text-accent2-foreground"
                       : "bg-surface border border-border2 text-muted2 hover:text-foreground"
@@ -666,7 +666,7 @@ export default function TabRequests() {
                     ? `لديك ${unratedRequests.length} طلب مكتمل بانتظار تقييمك`
                     : `You have ${unratedRequests.length} completed request(s) awaiting your rating`}
                 </p>
-                <p className="text-[10px] text-muted2 mt-0.5">
+                <p className="text-xs text-muted2 mt-0.5">
                   {isRtl
                     ? "تقييمك مهم جداً لمراقبة جودة الصيانة وخدمة الغرف"
                     : "Your feedback is vital to evaluate maintenance & housekeeping quality"}
@@ -704,7 +704,7 @@ export default function TabRequests() {
                   ? "لا توجد طلبات"
                   : "No requests yet"}
             </p>
-            <p className="text-[11px] text-muted2/60 mt-1">
+            <p className="text-xs text-muted2/60 mt-1">
               {requests.length > 0
                 ? isRtl
                   ? "جرّب تغيير الفلتر أو البحث"
@@ -750,18 +750,18 @@ export default function TabRequests() {
                         </h4>
                         <div className="flex items-center gap-1.5 shrink-0">
                           {req.rating ? (
-                            <span className="flex items-center gap-0.5 text-[10px] font-bold text-amber-500 bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/20">
+                            <span className="flex items-center gap-0.5 text-xs font-bold text-amber-500 bg-amber-500/10 px-2 py-0.5 rounded-full border border-amber-500/20">
                               <Star className="w-2.5 h-2.5 fill-amber-500" />
                               {req.rating}/5
                             </span>
                           ) : isRequestCompleted(req.status) ? (
-                            <span className="flex items-center gap-0.5 text-[10px] font-bold text-amber-600 dark:text-amber-400 bg-amber-500/15 px-2 py-0.5 rounded-full border border-amber-500/30 animate-pulse">
+                            <span className="flex items-center gap-0.5 text-xs font-bold text-amber-600 dark:text-amber-400 bg-amber-500/15 px-2 py-0.5 rounded-full border border-amber-500/30 animate-pulse">
                               <Star className="w-2.5 h-2.5 fill-amber-400" />
                               {isRtl ? "قيّم الآن" : "Rate Now"}
                             </span>
                           ) : null}
                           <span
-                            className={`text-[10px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap ${si.cls || "text-gray-500"} bg-opacity-10 dark:bg-opacity-20`}
+                            className={`text-xs font-bold px-2 py-0.5 rounded-full whitespace-nowrap ${si.cls || "text-gray-500"} bg-opacity-10 dark:bg-opacity-20`}
                           >
                             {sLabel}
                           </span>
@@ -809,7 +809,7 @@ export default function TabRequests() {
                             title={isRtl ? "مكتمل" : "Resolved"}
                           />
                         </div>
-                        <span className="text-[10px] font-semibold text-muted2 shrink-0">
+                        <span className="text-xs font-semibold text-muted2 shrink-0">
                           {req.status === "resolved" || req.status === "closed"
                             ? isRtl
                               ? "مكتمل"
@@ -833,7 +833,7 @@ export default function TabRequests() {
 
         {/* Request summary footer */}
         {requests.length > 0 && (
-          <div className="flex items-center justify-center gap-4 mt-3 px-3 py-2 text-[10px] text-muted2/50">
+          <div className="flex items-center justify-center gap-4 mt-3 px-3 py-2 text-xs text-muted2/50">
             <span>
               {
                 requests.filter(

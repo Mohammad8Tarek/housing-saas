@@ -330,10 +330,8 @@ export default function TabProfile({
             <p className="text-[13px] text-accent2 font-semibold">
               {employee?.jobTitle || (isRtl ? "موظف" : "Employee")}
             </p>
-            <p className="text-[11px] text-muted2">
-              {employee?.department || ""}
-            </p>
-            <p className="text-[10px] text-muted2/60 mt-1">
+            <p className="text-xs text-muted2">{employee?.department || ""}</p>
+            <p className="text-xs text-muted2/60 mt-1">
               ID:{" "}
               {employee?.employeeId ||
                 employee?.profileId ||
@@ -411,7 +409,7 @@ export default function TabProfile({
                 </div>
                 {row.badge ? (
                   <span
-                    className={`text-[11px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1 ${row.badge.color}`}
+                    className={`text-xs font-bold px-2 py-0.5 rounded-full flex items-center gap-1 ${row.badge.color}`}
                   >
                     <span className="w-1.5 h-1.5 bg-current rounded-full" />
                     {row.badge.label}
@@ -434,7 +432,7 @@ export default function TabProfile({
           {isRtl ? "المستندات الأساسية" : "Key Documents"}
           <button
             onClick={() => onDocTab?.()}
-            className="ms-auto text-[10px] font-bold text-accent2 hover:text-accent2/80 transition-colors flex items-center gap-1"
+            className="ms-auto text-xs font-bold text-accent2 hover:text-accent2/80 transition-colors flex items-center gap-1"
           >
             {isRtl ? "عرض المستندات" : "View Vault"}
             <MaterialIcon
@@ -483,7 +481,7 @@ export default function TabProfile({
             {isRtl ? "تعديل البيانات" : "Edit Details"}
           </h3>
           <div>
-            <label className="text-[10px] font-semibold uppercase tracking-wider text-muted2 block mb-1">
+            <label className="text-xs font-semibold uppercase tracking-wider text-muted2 block mb-1">
               {isRtl ? "الهاتف" : "Phone"}
             </label>
             <input
@@ -496,7 +494,7 @@ export default function TabProfile({
             />
           </div>
           <div>
-            <label className="text-[10px] font-semibold uppercase tracking-wider text-muted2 block mb-1">
+            <label className="text-xs font-semibold uppercase tracking-wider text-muted2 block mb-1">
               {isRtl ? "العنوان" : "Address"}
             </label>
             <input
@@ -509,7 +507,7 @@ export default function TabProfile({
             />
           </div>
           <div>
-            <label className="text-[10px] font-semibold uppercase tracking-wider text-muted2 block mb-1">
+            <label className="text-xs font-semibold uppercase tracking-wider text-muted2 block mb-1">
               {isRtl ? "البريد الإلكتروني" : "Email"}
             </label>
             <input
@@ -522,7 +520,7 @@ export default function TabProfile({
             />
           </div>
           <div>
-            <label className="text-[10px] font-semibold uppercase tracking-wider text-muted2 block mb-1">
+            <label className="text-xs font-semibold uppercase tracking-wider text-muted2 block mb-1">
               {isRtl ? "جهة الاتصال الطارئة" : "Emergency Contact"}
             </label>
             <input

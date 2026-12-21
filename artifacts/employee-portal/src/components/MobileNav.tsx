@@ -352,7 +352,7 @@ export default function MobileNav({
                     {label}
                   </h4>
                   {desc && (
-                    <p className="text-[10px] text-muted-foreground truncate mt-0.5">
+                    <p className="text-xs text-muted-foreground truncate mt-0.5">
                       {desc}
                     </p>
                   )}

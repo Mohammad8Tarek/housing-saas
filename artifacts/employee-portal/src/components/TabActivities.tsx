@@ -227,7 +227,7 @@ export default function TabActivities() {
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-card/80 to-transparent" />
                     <span
-                      className={`absolute bottom-3 start-3 text-[10px] font-bold px-2 py-0.5 rounded-full ${statusColor(a.status)}`}
+                      className={`absolute bottom-3 start-3 text-xs font-bold px-2 py-0.5 rounded-full ${statusColor(a.status)}`}
                     >
                       {statusLabel(a.status)}
                     </span>
@@ -242,7 +242,7 @@ export default function TabActivities() {
                           {getTitle(a)}
                         </h3>
                         <span
-                          className={`inline-block mt-2 text-[10px] font-bold px-2 py-0.5 rounded-full ${statusColor(a.status)}`}
+                          className={`inline-block mt-2 text-xs font-bold px-2 py-0.5 rounded-full ${statusColor(a.status)}`}
                         >
                           {statusLabel(a.status)}
                         </span>
@@ -257,7 +257,7 @@ export default function TabActivities() {
                   )}
 
                   {a.category && (
-                    <span className="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-accent2/10 text-accent2">
+                    <span className="inline-block text-xs font-bold px-2 py-0.5 rounded-full bg-accent2/10 text-accent2">
                       {getCategoryLabel(a.category)}
                     </span>
                   )}
