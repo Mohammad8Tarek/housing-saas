@@ -14,6 +14,7 @@ import { logActivity } from "../../lib/activity-logger.js";
 import { logger } from "../../lib/logger.js";
 import {
   requirePermission,
+  requireAnyPermission,
   hasPermission,
 } from "../../middlewares/permissions.js";
 import { broadcastToProperty } from "../../lib/websocket.js";
@@ -720,7 +721,12 @@ router.post(
 // ─── POST /assignments/:id/send-whatsapp ─────────────────────────────────
 router.post(
   "/assignments/:id/send-whatsapp",
-  requirePermission("accommodation", "view"),
+  // Sending a message to a resident is not reading the in-house list. The
+  // button that opens this dialog is already behind whatsapp.create or
+  // accommodation.edit; the route asked only for accommodation.view, so a
+  // viewer could post the message straight to the API. Same gate on both
+  // sides, and the same pair the reservations route uses for its own send.
+  requireAnyPermission(["whatsapp", "create"], ["accommodation", "edit"]),
   validate({ params: IdParams }),
   validate({ body: SendWhatsAppBody }),
   async (req, res): Promise<void> => {
