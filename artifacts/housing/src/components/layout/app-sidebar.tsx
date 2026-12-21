@@ -75,6 +75,8 @@ export type AppSidebarProps = {
   defaultOpenAll?: boolean;
 };
 
+const FOLDED_SECTIONS_KEY = "bedops.sidebar.folded";
+
 function isActivePath(activePath: string, href?: string): boolean {
   if (!href) return false;
   const path = activePath.replace(/\/$/, "");
@@ -164,18 +166,18 @@ const STYLES: Record<SidebarVariant, Style> = {
     search:
       "border border-white/15 text-white/50 hover:bg-white/[0.07] hover:text-white/80",
     sectionLabel:
-      "mx-1 border-b border-white/10 px-1 pb-1.5 pt-4 text-xs font-bold uppercase tracking-[0.16em] text-gold",
+      "px-2 pb-1 pt-5 text-xs font-semibold tracking-wide text-white/45 hover:text-white/70",
     sectionWrap: "",
-    item: "rounded-xl py-2 text-[14.5px] leading-6",
-    itemActive: "bg-[#232C37] font-semibold text-white",
-    itemIdle: "text-white/75 hover:bg-white/[0.06] hover:text-white",
+    item: "rounded-lg py-[7px] text-sm leading-6",
+    itemActive: "bg-white/[0.09] font-medium text-white",
+    itemIdle: "text-white/70 hover:bg-white/[0.05] hover:text-white",
     itemLabel: "",
-    icon: "text-white/45",
-    iconActive: "text-[#e4c579]",
+    icon: "text-white/40 group-hover:text-white/70",
+    iconActive: "text-gold",
     chevron: "text-white/35",
     subWrap: "ms-[22px] border-s border-white/10 ps-2.5",
-    subItem: "rounded-lg py-[7px] text-[13px] leading-5",
-    subItemActive: "bg-white/10 font-medium text-white",
+    subItem: "rounded-md py-1.5 text-[13px] leading-5",
+    subItemActive: "font-medium text-gold",
     subItemIdle: "text-white/60 hover:bg-white/[0.06] hover:text-white",
     user: "border-t border-white/10",
     userWrap: "hover:bg-white/[0.06]",
@@ -315,15 +317,40 @@ export function AppSidebar({
     });
   }, [activePath, sections]);
 
+  // Sections can be folded to shorten the list. The choice is remembered on
+  // this device, and the section holding the current page always stays open.
+  const [foldedSections, setFoldedSections] = useState<Record<string, boolean>>(
+    () => {
+      try {
+        return JSON.parse(
+          localStorage.getItem(FOLDED_SECTIONS_KEY) ?? "{}",
+        ) as Record<string, boolean>;
+      } catch {
+        return {};
+      }
+    },
+  );
+  const toggleSection = (id: string) => {
+    setFoldedSections((current) => {
+      const next = { ...current, [id]: !current[id] };
+      try {
+        localStorage.setItem(FOLDED_SECTIONS_KEY, JSON.stringify(next));
+      } catch {
+        /* storage may be unavailable; folding still works for this visit */
+      }
+      return next;
+    });
+  };
+
   // The active marker sits on the leading edge, whichever edge that is.
   const activeBar = rtl
     ? variant === "navy"
-      ? "shadow-[inset_-3px_0_0_0_#d4b060]"
+      ? "shadow-[inset_-2px_0_0_0_hsl(var(--gold))]"
       : variant === "dense"
         ? "shadow-[inset_-2px_0_0_0_#0F2A44]"
         : "shadow-[inset_-2px_0_0_0_#d4b060]"
     : variant === "navy"
-      ? "shadow-[inset_3px_0_0_0_#d4b060]"
+      ? "shadow-[inset_2px_0_0_0_hsl(var(--gold))]"
       : variant === "dense"
         ? "shadow-[inset_2px_0_0_0_#0F2A44]"
         : "shadow-[inset_2px_0_0_0_#d4b060]";
@@ -410,130 +437,167 @@ export function AppSidebar({
       <nav
         className={`min-h-0 flex-1 overflow-y-auto ${dense ? "px-1 pb-1" : "px-2 pb-3"}`}
       >
-        {sections.map((section) => (
-          <div key={section.id}>
-            {!collapsed && (
-              <p className={style.sectionLabel}>{section.label}</p>
-            )}
-            <ul className={dense ? "" : "space-y-0.5"}>
-              {section.items.map((item) => {
-                const active = isActivePath(activePath, item.href);
-                const childActive = item.children?.some((child) =>
-                  isActivePath(activePath, child.href),
-                );
-                const expanded = open[item.id] ?? false;
-                const hasChildren = !!item.children?.length;
+        {sections.map((section) => {
+          const holdsActive = section.items.some(
+            (item) =>
+              isActivePath(activePath, item.href) ||
+              item.children?.some((child) =>
+                isActivePath(activePath, child.href),
+              ),
+          );
+          const folded =
+            !collapsed && !holdsActive && !!foldedSections[section.id];
+          return (
+            <div key={section.id}>
+              {!collapsed && (
+                <button
+                  type="button"
+                  onClick={() => toggleSection(section.id)}
+                  aria-expanded={!folded}
+                  disabled={holdsActive}
+                  className={`flex w-full items-center gap-1 text-start transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/70 disabled:cursor-default ${style.sectionLabel}`}
+                >
+                  <span className="min-w-0 flex-1 truncate">
+                    {section.label}
+                  </span>
+                  {!holdsActive && (
+                    <ChevronDown
+                      className={`h-3 w-3 shrink-0 opacity-60 transition-transform ${
+                        folded ? (rtl ? "rotate-90" : "-rotate-90") : ""
+                      }`}
+                    />
+                  )}
+                </button>
+              )}
+              {!folded && (
+                <ul className={dense ? "" : "space-y-0.5"}>
+                  {section.items.map((item) => {
+                    const active = isActivePath(activePath, item.href);
+                    const childActive = item.children?.some((child) =>
+                      isActivePath(activePath, child.href),
+                    );
+                    const expanded = open[item.id] ?? false;
+                    const hasChildren = !!item.children?.length;
 
-                const row = (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (hasChildren) {
-                        setOpen((current) => ({
-                          ...current,
-                          [item.id]: !expanded,
-                        }));
-                        if (item.href) onSelect(item.href);
-                      } else if (item.href) {
-                        onSelect(item.href);
-                      }
-                    }}
-                    aria-current={active ? "page" : undefined}
-                    className={`group flex w-full items-center gap-2 px-2 text-start transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/70 ${style.item} ${
-                      active || childActive
-                        ? `${style.itemActive} ${activeBar}`
-                        : style.itemIdle
-                    } ${collapsed ? "justify-center px-0" : ""}`}
-                  >
-                    {item.icon && (
-                      <span
-                        className={`shrink-0 ${
-                          active || childActive ? style.iconActive : style.icon
-                        }`}
+                    const row = (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (hasChildren) {
+                            setOpen((current) => ({
+                              ...current,
+                              [item.id]: !expanded,
+                            }));
+                            if (item.href) onSelect(item.href);
+                          } else if (item.href) {
+                            onSelect(item.href);
+                          }
+                        }}
+                        aria-current={active ? "page" : undefined}
+                        className={`group flex w-full items-center gap-2 px-2 text-start transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/70 ${style.item} ${
+                          active || childActive
+                            ? `${style.itemActive} ${activeBar}`
+                            : style.itemIdle
+                        } ${collapsed ? "justify-center px-0" : ""}`}
                       >
-                        {item.icon}
-                      </span>
-                    )}
-                    {!collapsed && (
-                      <>
-                        <span
-                          className={`min-w-0 flex-1 truncate ${style.itemLabel}`}
-                        >
-                          {item.label}
-                        </span>
-                        {typeof item.badge === "number" && item.badge > 0 && (
-                          <CountBadge
-                            count={item.badge}
-                            tone={item.badgeTone}
-                            variant={variant}
-                          />
-                        )}
-                        {hasChildren && (
-                          <Chevron
-                            className={`h-3.5 w-3.5 shrink-0 transition-transform ${style.chevron} ${
-                              expanded ? "rotate-90" : ""
+                        {item.icon && (
+                          <span
+                            className={`shrink-0 ${
+                              active || childActive
+                                ? style.iconActive
+                                : style.icon
                             }`}
-                          />
+                          >
+                            {item.icon}
+                          </span>
                         )}
-                      </>
-                    )}
-                  </button>
-                );
-
-                return (
-                  <li key={item.id}>
-                    {collapsed ? (
-                      <Tooltip>
-                        <TooltipTrigger asChild>{row}</TooltipTrigger>
-                        <TooltipContent side={rtl ? "left" : "right"}>
-                          {item.label}
-                        </TooltipContent>
-                      </Tooltip>
-                    ) : (
-                      row
-                    )}
-
-                    {hasChildren && expanded && !collapsed && (
-                      <ul className={`mb-1 mt-0.5 ${style.subWrap}`}>
-                        {item.children!.map((child) => {
-                          const childIsActive = isActivePath(
-                            activePath,
-                            child.href,
-                          );
-                          return (
-                            <li key={child.href}>
-                              <button
-                                type="button"
-                                onClick={() => onSelect(child.href)}
-                                className={`flex w-full items-center gap-2 px-2 text-start transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/70 ${style.subItem} ${
-                                  childIsActive
-                                    ? style.subItemActive
-                                    : style.subItemIdle
+                        {!collapsed && (
+                          <>
+                            <span
+                              className={`min-w-0 flex-1 truncate ${style.itemLabel}`}
+                            >
+                              {item.label}
+                            </span>
+                            {typeof item.badge === "number" &&
+                              item.badge > 0 && (
+                                <CountBadge
+                                  count={item.badge}
+                                  tone={item.badgeTone}
+                                  variant={variant}
+                                />
+                              )}
+                            {hasChildren && (
+                              <Chevron
+                                className={`h-3.5 w-3.5 shrink-0 transition-transform ${style.chevron} ${
+                                  expanded
+                                    ? rtl
+                                      ? "-rotate-90"
+                                      : "rotate-90"
+                                    : ""
                                 }`}
-                              >
-                                <span className="min-w-0 flex-1 truncate">
-                                  {child.label}
-                                </span>
-                                {typeof child.badge === "number" &&
-                                  child.badge > 0 && (
-                                    <CountBadge
-                                      count={child.badge}
-                                      tone={child.badgeTone}
-                                      variant={variant}
-                                    />
-                                  )}
-                              </button>
-                            </li>
-                          );
-                        })}
-                      </ul>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        ))}
+                              />
+                            )}
+                          </>
+                        )}
+                      </button>
+                    );
+
+                    return (
+                      <li key={item.id}>
+                        {collapsed ? (
+                          <Tooltip>
+                            <TooltipTrigger asChild>{row}</TooltipTrigger>
+                            <TooltipContent side={rtl ? "left" : "right"}>
+                              {item.label}
+                            </TooltipContent>
+                          </Tooltip>
+                        ) : (
+                          row
+                        )}
+
+                        {hasChildren && expanded && !collapsed && (
+                          <ul className={`mb-1 mt-0.5 ${style.subWrap}`}>
+                            {item.children!.map((child) => {
+                              const childIsActive = isActivePath(
+                                activePath,
+                                child.href,
+                              );
+                              return (
+                                <li key={child.href}>
+                                  <button
+                                    type="button"
+                                    onClick={() => onSelect(child.href)}
+                                    className={`flex w-full items-center gap-2 px-2 text-start transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/70 ${style.subItem} ${
+                                      childIsActive
+                                        ? style.subItemActive
+                                        : style.subItemIdle
+                                    }`}
+                                  >
+                                    <span className="min-w-0 flex-1 truncate">
+                                      {child.label}
+                                    </span>
+                                    {typeof child.badge === "number" &&
+                                      child.badge > 0 && (
+                                        <CountBadge
+                                          count={child.badge}
+                                          tone={child.badgeTone}
+                                          variant={variant}
+                                        />
+                                      )}
+                                  </button>
+                                </li>
+                              );
+                            })}
+                          </ul>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
+          );
+        })}
       </nav>
 
       {/* User */}
