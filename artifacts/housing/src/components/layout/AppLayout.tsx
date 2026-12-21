@@ -1081,13 +1081,6 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             sections={sidebarSections}
             variant="navy"
             activePath={currentSubPath}
-            user={{
-              name: user?.username ?? "",
-              role: String((user as { roles?: string[] })?.roles?.[0] ?? ""),
-              initial: String(user?.username ?? "?")
-                .substring(0, 2)
-                .toUpperCase(),
-            }}
             collapsed={sidebarCollapsed}
             onToggleCollapsed={() => setSidebarCollapsed((value) => !value)}
             onOpenSearch={() =>
