@@ -315,12 +315,12 @@ export default function HrEmployeePage() {
         }
       />
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <div className="rounded-xl border border-border bg-card p-4 text-sm">
+      <div className="grid items-start gap-4 lg:grid-cols-2">
+        <div className="self-start rounded-xl border border-border bg-card p-4 text-sm">
           <h3 className="mb-3 font-semibold">
             {ar ? "بيانات التعيين" : "Employment"}
           </h3>
-          <dl className="grid grid-cols-2 gap-2">
+          <dl className="grid grid-cols-2 content-start gap-2">
             <dt className="text-muted-foreground">
               {ar ? "تاريخ التعيين" : "Hire date"}
             </dt>
@@ -452,7 +452,7 @@ export default function HrEmployeePage() {
           )}
         </div>
 
-        <div className="rounded-xl border border-border bg-card p-4">
+        <div className="self-start rounded-xl border border-border bg-card p-4">
           <h3 className="mb-3 text-sm font-semibold">
             {ar ? "البيانات الشخصية والرسمية" : "Personnel file"}
           </h3>
@@ -512,8 +512,10 @@ export default function HrEmployeePage() {
               ))}
           </dl>
         </div>
+      </div>
 
-        <div className="rounded-xl border border-border bg-card p-4">
+      <section className="rounded-xl border border-border bg-card p-4">
+        <div>
           <h3 className="mb-3 text-sm font-semibold">
             {ar ? "عقد جديد" : "New contract"}
           </h3>
@@ -557,7 +559,7 @@ export default function HrEmployeePage() {
             </p>
           )}
         </div>
-      </div>
+      </section>
 
       <TableShell isEmpty={detail.contracts.length === 0}>
         <table className="w-full text-[13px]">
