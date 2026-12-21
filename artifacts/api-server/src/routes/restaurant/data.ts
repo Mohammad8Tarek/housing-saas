@@ -110,6 +110,13 @@ const KIND_BY_AR: Record<string, string> = {
   other: "other",
 };
 
+const KIND_TO_AR: Record<string, string> = {
+  food: "طعام",
+  beverage: "مشروب",
+  service: "خدمة",
+  other: "أخرى",
+};
+
 const YES = ["نعم", "yes", "true", "1", "y"];
 const NO = ["لا", "no", "false", "0", "n"];
 
@@ -152,7 +159,7 @@ router.get(
           category: item.categoryNameAr ?? "",
           price: String(item.price),
           cost: String(item.cost),
-          itemKind: item.itemKind,
+          itemKind: KIND_TO_AR[item.itemKind] ?? item.itemKind,
           isAvailable: item.isAvailable ? "نعم" : "لا",
         }));
       });
