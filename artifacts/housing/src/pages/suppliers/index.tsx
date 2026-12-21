@@ -48,6 +48,22 @@ import {
   type Supplier,
 } from "../procurement/shared";
 
+/** The category the screen shows, in words, for the code the API stores. */
+const SUPPLIER_CATEGORY_LABELS: Record<string, { ar: string; en: string }> = {
+  general: { ar: "عام", en: "General" },
+  maintenance: { ar: "صيانة", en: "Maintenance" },
+  housekeeping: { ar: "نظافة", en: "Housekeeping" },
+  food: { ar: "أغذية", en: "Food" },
+  services: { ar: "خدمات", en: "Services" },
+  other: { ar: "أخرى", en: "Other" },
+};
+
+const supplierCategoryLabel = (key: string, ar: boolean): string => {
+  const label = SUPPLIER_CATEGORY_LABELS[String(key || "").toLowerCase()];
+  if (!label) return key;
+  return ar ? label.ar : label.en;
+};
+
 const emptyForm = {
   code: "",
   name: "",
@@ -376,7 +392,9 @@ export default function SuppliersPage() {
                 <td className="p-3 truncate">
                   {ar && supplier.nameAr ? supplier.nameAr : supplier.name}
                 </td>
-                <td className="p-3 truncate">{supplier.category}</td>
+                <td className="p-3 truncate">
+                  {supplierCategoryLabel(supplier.category, ar)}
+                </td>
                 <td className="p-3 truncate text-xs">
                   {supplier.contactName || "—"}
                   {supplier.phone ? ` · ${supplier.phone}` : ""}
