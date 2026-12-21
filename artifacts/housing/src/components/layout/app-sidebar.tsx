@@ -112,11 +112,6 @@ type Style = {
   subItem: string;
   subItemActive: string;
   subItemIdle: string;
-  user: string;
-  userWrap: string;
-  avatar: string;
-  userName: string;
-  userRole: string;
   width: number;
   collapsedWidth: number;
 };
@@ -148,11 +143,6 @@ const STYLES: Record<SidebarVariant, Style> = {
     subItem: "rounded-md py-[6px] text-[12.5px] leading-5",
     subItemActive: "bg-slate-100 font-medium text-slate-900",
     subItemIdle: "text-slate-500 hover:bg-slate-50 hover:text-slate-800",
-    user: "border-t border-slate-200",
-    userWrap: "hover:bg-slate-50",
-    avatar: "bg-slate-100 text-slate-600",
-    userName: "text-[12.5px] font-medium text-slate-900",
-    userRole: "text-xs text-slate-400",
     width: 268,
     collapsedWidth: 64,
   },
@@ -182,11 +172,6 @@ const STYLES: Record<SidebarVariant, Style> = {
     subItem: "rounded-md py-1.5 text-[13px] leading-5",
     subItemActive: "font-medium text-gold",
     subItemIdle: "text-white/60 hover:bg-white/[0.06] hover:text-white",
-    user: "border-t border-white/10",
-    userWrap: "hover:bg-white/[0.06]",
-    avatar: "bg-white/10 text-white/80",
-    userName: "text-[13px] font-semibold text-white",
-    userRole: "text-xs text-white/45",
     width: 276,
     collapsedWidth: 68,
   },
@@ -216,11 +201,6 @@ const STYLES: Record<SidebarVariant, Style> = {
     subItem: "rounded-sm py-[4px] text-xs leading-4",
     subItemActive: "bg-slate-200/70 font-semibold text-slate-900",
     subItemIdle: "text-slate-500 hover:bg-slate-200/40 hover:text-slate-800",
-    user: "border-t border-slate-300",
-    userWrap: "hover:bg-slate-200/50",
-    avatar: "bg-slate-300 text-slate-700",
-    userName: "text-xs font-semibold text-slate-800",
-    userRole: "text-xs text-slate-400",
     width: 244,
     collapsedWidth: 52,
   },
