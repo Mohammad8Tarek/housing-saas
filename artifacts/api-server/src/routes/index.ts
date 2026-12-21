@@ -61,6 +61,7 @@ import suppliersRouter from "./suppliers/index.js";
 import procurementRouter from "./procurement/index.js";
 import membershipsRouter from "./memberships/index.js";
 import sportsRouter from "./sports/index.js";
+import housekeepingBoardRouter from "./housekeeping/board.js";
 import restaurantRouter from "./restaurant/index.js";
 import hrRouter from "./hr/index.js";
 import accountingRouter from "./accounting/index.js";
@@ -192,6 +193,7 @@ router.use("/procurement", procurementRouter);
 router.use("/memberships", membershipsRouter);
 // The club: classes, courts and coaching on the same property scope.
 router.use("/sports", sportsRouter);
+router.use("/housekeeping", housekeepingBoardRouter);
 // The restaurant: outlets, menus, tables and the POS.
 router.use("/restaurant", restaurantRouter);
 // The staff: departments, employees, contracts, leave, attendance and payroll.

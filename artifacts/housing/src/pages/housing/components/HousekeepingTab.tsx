@@ -7,6 +7,7 @@ import { getExportFileName } from "@/lib/date-utils";
 import { ensureOk, errorMessage } from "@/lib/api-response";
 import { Checkbox } from "@/components/ui/checkbox";
 import { BulkActionBar } from "@/components/ui/bulk-action-bar";
+import { HousekeepingBoardFile } from "./HousekeepingBoardFile";
 import {
   Brush,
   CheckCircle2,
@@ -914,6 +915,19 @@ export function HousekeepingTab({
             delay={300}
             placeholder={ar ? "رقم الغرفة أو النوع..." : "Room # or type..."}
             inputClassName="h-9 text-xs"
+          />
+        </div>
+
+        {/* The board as a file: export it, mark it up, bring it back */}
+        <div className="w-full pt-1">
+          <HousekeepingBoardFile
+            propertyId={propertyId}
+            canExport={canExportHsk}
+            canImport={canEditHsk}
+            ar={ar}
+            onImported={() => {
+              queryClient.invalidateQueries({ queryKey: ["/api/rooms"] });
+            }}
           />
         </div>
       </div>
