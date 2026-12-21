@@ -42,6 +42,7 @@ type InvoiceRow = {
   id: number;
   invoiceNumber: string;
   supplierName: string;
+  supplierNameAr?: string;
   orderNumber: string | null;
   invoiceDate: string;
   dueDate: string;
@@ -281,7 +282,11 @@ export default function SupplierInvoicesPage() {
                     {row.invoiceNumber}
                   </button>
                 </td>
-                <td className="p-3 truncate">{row.supplierName}</td>
+                <td className="p-3 truncate">
+                  {ar && row.supplierNameAr
+                    ? row.supplierNameAr
+                    : row.supplierName}
+                </td>
                 <td className="p-3 font-mono text-xs">
                   {row.orderNumber ?? "—"}
                 </td>

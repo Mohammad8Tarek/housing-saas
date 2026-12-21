@@ -360,6 +360,7 @@ router.get(
             orderNumber: purchaseOrdersTable.orderNumber,
             status: purchaseOrdersTable.status,
             supplierName: suppliersTable.name,
+            supplierNameAr: suppliersTable.nameAr,
           })
           .from(purchaseOrdersTable)
           .leftJoin(

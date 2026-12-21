@@ -113,6 +113,7 @@ router.get(
             invoiceNumber: supplierInvoicesTable.invoiceNumber,
             supplierId: supplierInvoicesTable.supplierId,
             supplierName: suppliersTable.name,
+            supplierNameAr: suppliersTable.nameAr,
             orderId: supplierInvoicesTable.orderId,
             orderNumber: purchaseOrdersTable.orderNumber,
             invoiceDate: supplierInvoicesTable.invoiceDate,

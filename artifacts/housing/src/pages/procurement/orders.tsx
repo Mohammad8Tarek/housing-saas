@@ -50,6 +50,7 @@ type OrderRow = {
   orderNumber: string | null;
   requestNumber: string | null;
   supplierName: string;
+  supplierNameAr?: string;
   costCenterName: string | null;
   status: string;
   issueDate: string;
@@ -419,7 +420,9 @@ export default function PurchaseOrdersPage() {
                     className="hover:underline text-start"
                     onClick={() => setDetailFor(row.id)}
                   >
-                    {row.supplierName}
+                    {ar && row.supplierNameAr
+                      ? row.supplierNameAr
+                      : row.supplierName}
                   </button>
                 </td>
                 <td className="p-3 font-mono text-xs">
