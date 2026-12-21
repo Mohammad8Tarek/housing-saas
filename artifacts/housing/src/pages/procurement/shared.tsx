@@ -126,3 +126,40 @@ export function useSuppliers(propertyId?: number) {
     retry: false,
   });
 }
+
+/** Status words for the procurement lists, so a chip never shows the raw code. */
+export const ORDER_STATUS_LABELS: Record<string, { ar: string; en: string }> = {
+  draft: { ar: "مسودة", en: "Draft" },
+  issued: { ar: "صادر", en: "Issued" },
+  partially_received: { ar: "مستلم جزئياً", en: "Part received" },
+  received: { ar: "مستلم", en: "Received" },
+  cancelled: { ar: "ملغي", en: "Cancelled" },
+};
+
+export const REQUEST_STATUS_LABELS: Record<string, { ar: string; en: string }> =
+  {
+    draft: { ar: "مسودة", en: "Draft" },
+    submitted: { ar: "مقدم", en: "Submitted" },
+    approved: { ar: "معتمد", en: "Approved" },
+    rejected: { ar: "مرفوض", en: "Rejected" },
+    converted: { ar: "تحول لأمر شراء", en: "Converted to PO" },
+    cancelled: { ar: "ملغي", en: "Cancelled" },
+  };
+
+export const INVOICE_STATUS_LABELS: Record<string, { ar: string; en: string }> =
+  {
+    recorded: { ar: "مسجلة", en: "Recorded" },
+    partially_paid: { ar: "مدفوعة جزئياً", en: "Part paid" },
+    paid: { ar: "مدفوعة", en: "Paid" },
+    void: { ar: "ملغاة", en: "Void" },
+  };
+
+export function procurementStatusLabel(
+  map: Record<string, { ar: string; en: string }>,
+  status: string,
+  ar: boolean,
+): string {
+  const label = map[String(status || "").toLowerCase()];
+  if (!label) return status;
+  return ar ? label.ar : label.en;
+}

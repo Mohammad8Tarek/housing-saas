@@ -32,6 +32,7 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { usePager } from "@/hooks/use-pager";
 import { PageHeader } from "@/components/ui/page-header";
 import { StatusChip } from "@/components/ui/status-chip";
+import { ORDER_STATUS_LABELS, procurementStatusLabel } from "./shared";
 import { useLanguage } from "@/context/LanguageContext";
 import { usePermission } from "@/hooks/use-permission";
 import { getApiBaseUrl } from "@/lib/api-origin";
@@ -431,7 +432,14 @@ export default function PurchaseOrdersPage() {
                   {money(row.receivedAmount, row.currency)}
                 </td>
                 <td className="p-3">
-                  <StatusChip status={row.status} label={row.status} />
+                  <StatusChip
+                    status={row.status}
+                    label={procurementStatusLabel(
+                      ORDER_STATUS_LABELS,
+                      row.status,
+                      ar,
+                    )}
+                  />
                 </td>
                 <td className="p-3">
                   <div className="flex flex-wrap gap-1">

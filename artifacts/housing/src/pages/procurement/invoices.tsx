@@ -32,6 +32,7 @@ import { usePager } from "@/hooks/use-pager";
 import { PageHeader } from "@/components/ui/page-header";
 import { getApiBaseUrl } from "@/lib/api-origin";
 import { StatusChip } from "@/components/ui/status-chip";
+import { INVOICE_STATUS_LABELS, procurementStatusLabel } from "./shared";
 import { useLanguage } from "@/context/LanguageContext";
 import { usePermission } from "@/hooks/use-permission";
 import { formatDate } from "@/lib/date-utils";
@@ -294,7 +295,14 @@ export default function SupplierInvoicesPage() {
                   {money(balance(row), row.currency)}
                 </td>
                 <td className="p-3">
-                  <StatusChip status={row.status} label={row.status} />
+                  <StatusChip
+                    status={row.status}
+                    label={procurementStatusLabel(
+                      INVOICE_STATUS_LABELS,
+                      row.status,
+                      ar,
+                    )}
+                  />
                 </td>
                 <td className="p-3">
                   {canEdit && row.status !== "paid" && (
