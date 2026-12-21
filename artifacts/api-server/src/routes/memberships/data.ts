@@ -160,6 +160,19 @@ const STATUS_BY_AR: Record<string, string> = {
   cancelled: "cancelled",
 };
 
+const MEMBER_KIND_TO_AR: Record<string, string> = {
+  individual: "فردي",
+  family: "عائلي",
+  corporate: "شركات",
+};
+
+const MEMBER_STATUS_TO_AR: Record<string, string> = {
+  active: "نشط",
+  frozen: "مجمد",
+  expired: "منتهي",
+  cancelled: "ملغي",
+};
+
 function isDate(value: string): boolean {
   return /^\d{4}-\d{2}-\d{2}$/.test(value) && !Number.isNaN(Date.parse(value));
 }
@@ -198,13 +211,13 @@ router.get(
           memberNumber: m.memberNumber ?? "",
           fullNameAr: m.fullNameAr,
           fullNameEn: m.fullNameEn,
-          memberKind: m.memberKind,
+          memberKind: MEMBER_KIND_TO_AR[m.memberKind] ?? m.memberKind,
           phone: m.phone,
           email: m.email,
           nationalId: m.nationalId,
           companyName: m.companyName,
           joinDate: String(m.joinDate),
-          status: m.status,
+          status: MEMBER_STATUS_TO_AR[m.status] ?? m.status,
           notes: m.notes,
         })),
         COLUMNS,
@@ -228,13 +241,13 @@ router.get(
       memberNumber: "",
       fullNameAr: "محمد أحمد",
       fullNameEn: "Mohamed Ahmed",
-      memberKind: "individual",
+      memberKind: "فردي",
       phone: "01000000000",
       email: "member@example.com",
       nationalId: "29001011234567",
       companyName: "",
       joinDate: new Date().toISOString().slice(0, 10),
-      status: "active",
+      status: "نشط",
       notes: "سطر مثال — امسحه قبل الرفع",
     });
     res
