@@ -458,7 +458,10 @@ router.post(
             nationalId: String(body.nationalId ?? ""),
             address: String(body.address ?? ""),
             companyName: String(body.companyName ?? ""),
-            joinDate: String(body.joinDate ?? today()),
+            // An empty join date used to reach the date column as "" and
+            // fail there as a bare 500. No date means today, the same default
+            // the form starts with.
+            joinDate: body.joinDate ? String(body.joinDate) : today(),
             status: String(body.status ?? "active"),
             photoUrl: String(body.photoUrl ?? ""),
             notes: String(body.notes ?? ""),
