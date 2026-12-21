@@ -64,8 +64,11 @@ export type SidebarSection = {
 export type AppSidebarProps = {
   sections: SidebarSection[];
   activePath: string;
-  /** Property switching lives in the header; the sidebar does not repeat it. */
-  user: { name: string; role: string; initial: string };
+  /**
+   * Property switching and the account menu live in the header; the sidebar
+   * repeats neither. Kept optional so existing callers still type-check.
+   */
+  user?: { name: string; role: string; initial: string };
   collapsed?: boolean;
   onToggleCollapsed?: () => void;
   onSelect: (href: string) => void;
@@ -155,9 +158,9 @@ const STYLES: Record<SidebarVariant, Style> = {
   },
   navy: {
     surface: "border-e border-white/10 bg-[#0E1A2B] text-white",
-    brandTitle: "text-[15px] font-extrabold tracking-tight text-white",
+    brandTitle: "text-[15px] font-semibold tracking-tight text-white",
     brandSub: "text-xs uppercase tracking-[0.18em] text-gold/80",
-    logo: "bg-gradient-to-br from-[#e4c579] to-[#b8934a] text-[#12283d]",
+    logo: "bg-gold text-[#0E1A2B]",
     property:
       "border border-gold/35 bg-white/[0.06] hover:bg-white/10 text-white",
     propertyInitial: "bg-gold/20 text-[#e4c579]",
@@ -252,7 +255,9 @@ function CountBadge({
     return (
       <span
         className={`ms-auto min-w-[20px] rounded-full px-1.5 py-0.5 text-center text-xs font-bold tabular-nums ${
-          tone === "red" ? "bg-rose-500 text-white" : "bg-gold text-[#12283d]"
+          tone === "red"
+            ? "bg-destructive text-destructive-foreground"
+            : "bg-gold text-[#0E1A2B]"
         }`}
       >
         {count}
@@ -276,7 +281,6 @@ function CountBadge({
 export function AppSidebar({
   sections,
   activePath,
-  user,
   collapsed = false,
   onToggleCollapsed,
   onSelect,
@@ -372,16 +376,28 @@ export function AppSidebar({
       <div
         className={`flex items-center gap-2 ${dense ? "px-2 pt-2 pb-1.5" : "px-3 pt-4 pb-3"}`}
       >
-        <div
-          className={`grid shrink-0 place-items-center font-extrabold ${style.logo} ${
-            dense ? "h-7 w-7 rounded text-xs" : "h-9 w-9 rounded-xl text-[13px]"
-          }`}
+        <button
+          type="button"
+          onClick={() => window.location.reload()}
+          aria-label="BedOps, reload page"
+          title="BedOps"
+          className="flex min-w-0 items-center gap-2 rounded-lg text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/70"
         >
-          BO
-        </div>
-        {!collapsed && (
-          <p className={`min-w-0 truncate ${style.brandTitle}`}>BedOps</p>
-        )}
+          <span
+            className={`grid shrink-0 place-items-center font-bold ${style.logo} ${
+              dense
+                ? "h-7 w-7 rounded text-xs"
+                : "h-9 w-9 rounded-xl text-[13px]"
+            }`}
+          >
+            BO
+          </span>
+          {!collapsed && (
+            <span className={`min-w-0 truncate ${style.brandTitle}`}>
+              BedOps
+            </span>
+          )}
+        </button>
         <button
           type="button"
           onClick={onToggleCollapsed}
@@ -393,6 +409,21 @@ export function AppSidebar({
           <PanelLeft className="h-4 w-4" />
         </button>
       </div>
+
+      {/* Rail: a way back out of the collapsed state */}
+      {collapsed && onToggleCollapsed && (
+        <div className="px-2 pb-1">
+          <button
+            type="button"
+            onClick={onToggleCollapsed}
+            aria-label="Expand sidebar"
+            title="Expand sidebar"
+            className={`grid w-full place-items-center rounded-lg py-1.5 opacity-60 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/70 ${style.chevron}`}
+          >
+            <PanelLeft className="h-4 w-4" />
+          </button>
+        </div>
+      )}
 
       {/* Rail: the search row becomes one icon so the hint survives collapsing */}
       {collapsed && onOpenSearch && (
@@ -599,30 +630,6 @@ export function AppSidebar({
           );
         })}
       </nav>
-
-      {/* User */}
-      <div className={style.user}>
-        <button
-          type="button"
-          className={`flex w-full items-center gap-2 px-1.5 py-1.5 ${style.userWrap}`}
-        >
-          <span
-            className={`grid shrink-0 place-items-center rounded-full font-bold ${style.avatar} ${
-              dense ? "h-6 w-6 text-xs" : "h-7 w-7 text-xs"
-            }`}
-          >
-            {user.initial}
-          </span>
-          {!collapsed && (
-            <span className="min-w-0 flex-1 text-start">
-              <span className={`block truncate ${style.userName}`}>
-                {user.name}
-              </span>
-            </span>
-          )}
-          {!collapsed && <ChevronDown className="h-3.5 w-3.5 opacity-50" />}
-        </button>
-      </div>
     </aside>
   );
 }
