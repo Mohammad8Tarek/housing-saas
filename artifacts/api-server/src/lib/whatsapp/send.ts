@@ -1037,14 +1037,15 @@ export async function logDelivery(
   name: string | undefined,
   type: string,
   content: string,
-  status: "SENT" | "FAILED" | "NOT_REGISTERED" | "QUEUED",
+  status: "SENT" | "FAILED" | "NOT_REGISTERED" | "QUEUED" | "CANCELLED",
   errorMessage?: string,
 ) {
   try {
     if (
       status === "SENT" ||
       status === "NOT_REGISTERED" ||
-      status === "FAILED"
+      status === "FAILED" ||
+      status === "CANCELLED"
     ) {
       const updateRes = await pool.query(
         `UPDATE public.whatsapp_delivery_logs

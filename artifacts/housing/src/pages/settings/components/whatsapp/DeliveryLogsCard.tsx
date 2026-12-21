@@ -63,6 +63,13 @@ export function renderDeliveryLogsCard(s: WhatsAppSettingsSectionState) {
                       <Clock className="w-2.5 h-2.5 animate-spin" />
                       {ar ? "في الانتظار" : "Queued"}
                     </Badge>
+                  ) : log.status === "CANCELLED" ? (
+                    <Badge
+                      variant="outline"
+                      className="text-muted-foreground border-border text-xs px-1.5 py-0.5"
+                    >
+                      {ar ? "أُلغي قبل الإرسال" : "Cancelled"}
+                    </Badge>
                   ) : log.status === "NOT_REGISTERED" ? (
                     <Badge
                       variant="outline"

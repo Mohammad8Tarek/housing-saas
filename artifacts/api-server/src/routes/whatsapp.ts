@@ -29,7 +29,7 @@ import {
   getQuotaStatus,
   getOptOutCount,
 } from "../lib/whatsapp-engine.js";
-import { sendingPausedUntil } from "../lib/whatsapp/send.js";
+import { logDelivery, sendingPausedUntil } from "../lib/whatsapp/send.js";
 import { logger } from "../lib/logger.js";
 
 const router = Router();
@@ -168,22 +168,42 @@ router.post(
         ? rawIds.map((x: any) => Number(x)).filter((n: number) => n > 0)
         : null;
 
+      // RETURNING so the delivery log can be closed with it. Cancelling only the
+      // queue row left the log saying "queued" forever, which reads as a message
+      // still waiting to go out when it never will.
       const result =
         ids && ids.length
           ? await pool.query(
               `UPDATE public.whatsapp_outbox_queue
                SET status = 'CANCELLED', processed_at = NOW(),
                    last_error = 'Cancelled by operator'
-             WHERE property_id = $1 AND status = 'PENDING' AND id = ANY($2::int[])`,
+             WHERE property_id = $1 AND status = 'PENDING' AND id = ANY($2::int[])
+             RETURNING recipient_phone, message_type`,
               [propertyId, ids],
             )
           : await pool.query(
               `UPDATE public.whatsapp_outbox_queue
                SET status = 'CANCELLED', processed_at = NOW(),
                    last_error = 'Cancelled by operator'
-             WHERE property_id = $1 AND status = 'PENDING'`,
+             WHERE property_id = $1 AND status = 'PENDING'
+             RETURNING recipient_phone, message_type`,
               [propertyId],
             );
+
+      for (const row of result.rows as {
+        recipient_phone: string;
+        message_type: string;
+      }[]) {
+        await logDelivery(
+          propertyId,
+          row.recipient_phone,
+          undefined,
+          row.message_type,
+          "",
+          "CANCELLED",
+          "أُلغي قبل الإرسال من المشغّل",
+        );
+      }
 
       res.json({ success: true, cancelled: result.rowCount ?? 0 });
     } catch (err: any) {
