@@ -109,8 +109,8 @@ export function DashboardLiveAllProperty({
         : "Policy violations & manager overrides",
       icon: ShieldCheck,
       tab: "policy_exceptions",
-      color: "text-rose-600 dark:text-rose-400",
-      bg: "bg-rose-500/10 hover:bg-rose-500/15",
+      color: "text-status-rejected-text",
+      bg: "bg-status-rejected-text/10 hover:bg-status-rejected-text/15",
     },
     {
       title: ar ? "بيان الغرف الشاغرة الجاهزة" : "Vacant Ready Rooms Manifest",
@@ -119,8 +119,8 @@ export function DashboardLiveAllProperty({
         : "Clean rooms ready for immediate check-in",
       icon: DoorOpen,
       tab: "vacant_rooms",
-      color: "text-emerald-600 dark:text-emerald-400",
-      bg: "bg-emerald-500/10 hover:bg-emerald-500/15",
+      color: "text-status-approved-text",
+      bg: "bg-status-approved-text/10 hover:bg-status-approved-text/15",
     },
     {
       title: ar ? "حركة التسكين اليومية" : "Daily Operations Movement",
@@ -139,8 +139,8 @@ export function DashboardLiveAllProperty({
         : "Room turnover health & cleaning queue",
       icon: Sparkles,
       tab: "housekeeping_sheet",
-      color: "text-amber-600 dark:text-amber-400",
-      bg: "bg-amber-500/10 hover:bg-amber-500/15",
+      color: "text-status-low-text",
+      bg: "bg-status-low-text/10 hover:bg-status-low-text/15",
     },
     {
       title: ar ? "سجل الصيانة والأعطال" : "Maintenance & Asset Health",
@@ -159,8 +159,8 @@ export function DashboardLiveAllProperty({
         : "Staff with expired HR contracts",
       icon: AlertTriangle,
       tab: "expiring_contracts",
-      color: "text-red-600 dark:text-red-400",
-      bg: "bg-red-500/10 hover:bg-red-500/15",
+      color: "text-status-rejected-text",
+      bg: "bg-status-rejected-text/10 hover:bg-status-rejected-text/15",
     },
     {
       title: ar ? "تقييمات وجودة السكن" : "Housing Pulse & Satisfaction",
@@ -186,8 +186,8 @@ export function DashboardLiveAllProperty({
                 className="bg-primary/15 text-primary border-primary/30 text-xs px-2.5 py-0.5 font-bold flex items-center gap-1.5"
               >
                 <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-status-approved-text opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-status-approved-text"></span>
                 </span>
                 {ar
                   ? "مركز القيادة الموحد — بث مباشر"
@@ -274,8 +274,8 @@ export function DashboardLiveAllProperty({
           sub={`${totals?.occupiedBeds ?? 0} / ${totals?.totalBeds ?? 0} ${ar ? "سرير مأهول" : "beds occupied"}`}
           icon={BedDouble}
           href="/reports?tab=in_house"
-          color="text-amber-600 dark:text-amber-400"
-          bg="bg-amber-500/10"
+          color="text-status-low-text"
+          bg="bg-status-low-text/10"
           sparklineData={[70, 72, 75, 78, 80, totals?.bedOccupancyRate ?? 82]}
         />
 
@@ -286,8 +286,8 @@ export function DashboardLiveAllProperty({
           sub={`${totals?.occupiedRooms ?? 0} / ${totals?.totalRooms ?? 0} ${ar ? "غرفة مشغولة" : "rooms occupied"}`}
           icon={Building2}
           href="/reports?tab=rooms"
-          color="text-emerald-600 dark:text-emerald-400"
-          bg="bg-emerald-500/10"
+          color="text-status-approved-text"
+          bg="bg-status-approved-text/10"
           sparklineData={[60, 62, 65, 68, 70, totals?.roomOccupancyRate ?? 72]}
         />
 
@@ -310,8 +310,8 @@ export function DashboardLiveAllProperty({
           sub={ar ? "صيانة وخدمات عبر كل الفروع" : "Orders across all branches"}
           icon={Wrench}
           href="/maintenance"
-          color="text-rose-600 dark:text-rose-400"
-          bg="bg-rose-500/10"
+          color="text-status-rejected-text"
+          bg="bg-status-rejected-text/10"
           alert={(totals?.openMaintenance ?? 0) > 0}
           sparklineData={[8, 9, 7, 6, 8, totals?.openMaintenance ?? 5]}
         />
@@ -346,40 +346,40 @@ export function DashboardLiveAllProperty({
         </div>
 
         <div className="bg-card/80 border border-border/70 rounded-xl p-3 flex items-center gap-3 shadow-xs">
-          <div className="w-9 h-9 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0">
+          <div className="w-9 h-9 rounded-lg bg-status-approved-text/10 flex items-center justify-center text-status-approved-text shrink-0">
             <CheckCircle2 className="w-5 h-5" />
           </div>
           <div className="min-w-0">
             <p className="text-xs font-semibold text-muted-foreground">
               {ar ? "غرف جاهزة ونظيفة" : "Clean & Ready"}
             </p>
-            <p className="text-base font-bold font-mono text-emerald-600 dark:text-emerald-400">
+            <p className="text-base font-bold font-mono text-status-approved-text">
               {totals?.availableRooms ?? 0}
             </p>
           </div>
         </div>
 
         <div className="bg-card/80 border border-border/70 rounded-xl p-3 flex items-center gap-3 shadow-xs">
-          <div className="w-9 h-9 rounded-lg bg-amber-500/10 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0"></div>
+          <div className="w-9 h-9 rounded-lg bg-status-low-text/10 flex items-center justify-center text-status-low-text shrink-0"></div>
           <div className="min-w-0">
             <p className="text-xs font-semibold text-muted-foreground">
               {ar ? "بحاجة لنظافة" : "Dirty / Cleaning"}
             </p>
-            <p className="text-base font-bold font-mono text-amber-600 dark:text-amber-400">
+            <p className="text-base font-bold font-mono text-status-low-text">
               {totals?.dirtyRooms ?? 0}
             </p>
           </div>
         </div>
 
         <div className="bg-card/80 border border-border/70 rounded-xl p-3 flex items-center gap-3 shadow-xs">
-          <div className="w-9 h-9 rounded-lg bg-rose-500/10 flex items-center justify-center text-rose-600 dark:text-rose-400 shrink-0">
+          <div className="w-9 h-9 rounded-lg bg-status-rejected-text/10 flex items-center justify-center text-status-rejected-text shrink-0">
             <Wrench className="w-5 h-5" />
           </div>
           <div className="min-w-0">
             <p className="text-xs font-semibold text-muted-foreground">
               {ar ? "صيانة / خارج الخدمة" : "OOO Maintenance"}
             </p>
-            <p className="text-base font-bold font-mono text-rose-600 dark:text-rose-400">
+            <p className="text-base font-bold font-mono text-status-rejected-text">
               {totals?.oooRooms ?? 0}
             </p>
           </div>
@@ -509,10 +509,10 @@ export function DashboardLiveAllProperty({
                           <span
                             className={`font-mono font-bold text-xs px-2 py-0.5 rounded-full ${
                               bedRate >= 85
-                                ? "bg-rose-500/10 text-rose-600 dark:text-rose-400"
+                                ? "bg-rose-500/10 text-status-rejected-text dark:text-rose-400"
                                 : bedRate >= 65
-                                  ? "bg-amber-500/10 text-amber-600 dark:text-amber-400"
-                                  : "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                                  ? "bg-amber-500/10 text-status-low-text dark:text-amber-400"
+                                  : "bg-emerald-500/10 text-status-approved-text dark:text-emerald-400"
                             }`}
                           >
                             {bedRate}%
@@ -548,12 +548,12 @@ export function DashboardLiveAllProperty({
                         {(p.dirtyRooms ?? 0) > 0 ? (
                           <Badge
                             variant="outline"
-                            className="bg-amber-500/10 text-amber-600 border-amber-300 text-xs font-mono"
+                            className="bg-status-low-text/10 text-status-low-text border-status-low-text/40 text-xs font-mono"
                           >
                             {p.dirtyRooms} {ar ? "متسخة" : "dirty"}
                           </Badge>
                         ) : (
-                          <span className="text-emerald-600 text-xs">
+                          <span className="text-status-approved-text text-xs">
                             ✓ {ar ? "جاهز" : "Clean"}
                           </span>
                         )}
@@ -563,7 +563,7 @@ export function DashboardLiveAllProperty({
                         {(p.openMaintenance ?? 0) > 0 ? (
                           <Badge
                             variant="outline"
-                            className="bg-rose-500/10 text-rose-600 border-rose-300 text-xs font-mono"
+                            className="bg-status-rejected-text/10 text-status-rejected-text border-status-rejected-text/40 text-xs font-mono"
                           >
                             {p.openMaintenance}
                           </Badge>
@@ -659,14 +659,14 @@ export function DashboardLiveAllProperty({
                             <p className="font-bold text-foreground">
                               {d.name}
                             </p>
-                            <p className="text-amber-600">
+                            <p className="text-status-low-text">
                               {ar ? "إشغال الأسرة:" : "Bed Occupancy:"}{" "}
                               <strong className="font-mono">
                                 {d.bedOccupancy}%
                               </strong>{" "}
                               ({d.occupiedBeds}/{d.totalBeds})
                             </p>
-                            <p className="text-emerald-600">
+                            <p className="text-status-approved-text">
                               {ar ? "إشغال الغرف:" : "Room Occupancy:"}{" "}
                               <strong className="font-mono">
                                 {d.roomOccupancy}%
@@ -888,7 +888,7 @@ export function DashboardLiveAllProperty({
                     className="p-3.5 flex items-center justify-between gap-3 hover:bg-muted/40 transition-colors"
                   >
                     <div className="flex items-center gap-3">
-                      <div className="w-8 h-8 rounded-lg bg-amber-500/10 flex items-center justify-center text-amber-600 shrink-0">
+                      <div className="w-8 h-8 rounded-lg bg-status-low-text/10 flex items-center justify-center text-status-low-text shrink-0">
                         <Wrench className="w-4 h-4" />
                       </div>
                       <div>
@@ -909,7 +909,7 @@ export function DashboardLiveAllProperty({
                         variant="outline"
                         className={
                           t.priority === "urgent" || t.priority === "high"
-                            ? "bg-rose-50 text-rose-700 border-rose-300 text-xs"
+                            ? "bg-status-rejected-bg text-status-rejected-text border-status-rejected-text/40 text-xs"
                             : "bg-blue-50 text-blue-700 border-blue-300 text-xs"
                         }
                       >

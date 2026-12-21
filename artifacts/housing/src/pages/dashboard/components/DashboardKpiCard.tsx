@@ -100,8 +100,8 @@ function DeltaBadge({
           : delta.isNeutral
             ? "bg-muted text-muted-foreground"
             : delta.isPositive
-              ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-              : "bg-rose-500/10 text-rose-600 dark:text-rose-400",
+              ? "bg-status-approved-text/10 text-status-approved-text"
+              : "bg-status-rejected-text/10 text-status-rejected-text",
       )}
     >
       <Icon className="w-2.5 h-2.5" />
@@ -197,9 +197,7 @@ export function DashboardKpiCard({
             <div
               className={cn(
                 "text-2xl font-extrabold tracking-tight font-mono leading-none",
-                alert
-                  ? "text-amber-600 dark:text-amber-400"
-                  : "text-foreground",
+                alert ? "text-status-low-text" : "text-foreground",
               )}
             >
               {value}

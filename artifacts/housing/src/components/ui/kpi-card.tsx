@@ -39,12 +39,10 @@ export function KpiCard({
           </span>
         )}
         <div className="min-w-0">
-          <p className="truncate text-xs uppercase tracking-wide text-muted-foreground">
-            {label}
-          </p>
+          <p className="truncate text-sm text-muted-foreground">{label}</p>
           <p
             className={cn(
-              "mt-1 truncate text-[20px] font-semibold tabular-nums",
+              "mt-1 truncate text-2xl font-semibold tabular-nums",
               tone === "alert"
                 ? "text-status-rejected-text"
                 : "text-foreground",

@@ -417,7 +417,7 @@ export function DepartmentBarList({
         <div className="mt-4 pt-3 border-t border-border/30 flex items-center justify-between text-xs text-muted-foreground gap-2">
           {topDept ? (
             <div className="flex items-center gap-1.5 truncate">
-              <Trophy className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+              <Trophy className="w-3.5 h-3.5 text-status-low-text shrink-0" />
               <span className="truncate text-xs">
                 {ar ? "الأعلى استيعاباً:" : "Top:"}{" "}
                 <strong className="text-foreground font-semibold">

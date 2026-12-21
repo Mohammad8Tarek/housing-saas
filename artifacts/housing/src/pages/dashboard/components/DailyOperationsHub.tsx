@@ -56,7 +56,7 @@ export function DailyOperationsHub({
       <CardHeader className="pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <CardTitle className="text-base font-bold flex items-center gap-2">
-            <Zap className="w-4 h-4 text-amber-500" />
+            <Zap className="w-4 h-4 text-status-low-text" />
             {ar
               ? "مركز العمليات والمساعد السريع"
               : "Operations & Quick Assist Hub"}
@@ -75,7 +75,7 @@ export function DailyOperationsHub({
             className={cn(
               "px-2.5 py-1 text-xs font-semibold rounded-md transition-all flex items-center gap-1.5 cursor-pointer",
               activeTab === "quick_assist"
-                ? "bg-amber-500 text-white shadow-xs font-bold"
+                ? "bg-status-low-text text-background shadow-xs font-bold"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
@@ -84,7 +84,7 @@ export function DailyOperationsHub({
                 "w-3.5 h-3.5",
                 activeTab === "quick_assist"
                   ? "text-white animate-pulse"
-                  : "text-amber-500",
+                  : "text-status-low-text",
               )}
             />
             <span>{ar ? "المساعد السريع" : "Quick Assist"}</span>
@@ -93,7 +93,7 @@ export function DailyOperationsHub({
                 "px-1.5 py-0.2 rounded-full text-xs font-bold font-mono",
                 activeTab === "quick_assist"
                   ? "bg-white/20 text-white"
-                  : "bg-amber-500/15 text-amber-600 dark:text-amber-400",
+                  : "bg-status-low-text/15 text-status-low-text",
               )}
             >
               {permittedCount}
@@ -109,10 +109,10 @@ export function DailyOperationsHub({
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
-            <Clock className="w-3.5 h-3.5 text-amber-500" />
+            <Clock className="w-3.5 h-3.5 text-status-low-text" />
             <span>{ar ? "المغادرات" : "Departures"}</span>
             {checkOuts.length > 0 && (
-              <span className="px-1.5 py-0.2 rounded-full bg-amber-500 text-white text-xs font-bold font-mono">
+              <span className="px-1.5 py-0.2 rounded-full bg-status-low-text text-background text-xs font-bold font-mono">
                 {checkOuts.length}
               </span>
             )}
@@ -197,9 +197,9 @@ export function DailyOperationsHub({
                         className={cn(
                           "p-1.5 rounded-full flex-shrink-0",
                           alert.daysRemaining <= 1
-                            ? "bg-red-100 text-red-600 dark:bg-red-950/40"
+                            ? "bg-status-rejected-bg text-status-rejected-text"
                             : alert.daysRemaining <= 3
-                              ? "bg-amber-100 text-amber-600 dark:bg-amber-950/40"
+                              ? "bg-status-low-bg text-status-low-text"
                               : "bg-primary/10 text-primary",
                         )}
                       >
@@ -222,9 +222,9 @@ export function DailyOperationsHub({
                         className={cn(
                           "text-xs font-bold font-mono",
                           alert.daysRemaining <= 1
-                            ? "text-red-600 dark:text-red-400"
+                            ? "text-status-rejected-text"
                             : alert.daysRemaining <= 3
-                              ? "text-amber-600 dark:text-amber-400"
+                              ? "text-status-low-text"
                               : "text-foreground",
                         )}
                       >
@@ -247,8 +247,8 @@ export function DailyOperationsHub({
               ))
             ) : (
               <div className="h-full min-h-[160px] flex items-center justify-center text-muted-foreground text-xs flex-col gap-2 pt-4">
-                <CheckCircle2 className="h-8 w-8 text-emerald-500 opacity-60" />
-                <p className="font-medium text-emerald-600 dark:text-emerald-400">
+                <CheckCircle2 className="h-8 w-8 text-status-approved-text opacity-60" />
+                <p className="font-medium text-status-approved-text">
                   {ar
                     ? "لا مغادرات قادمة مجدولة خلال الـ 7 أيام القادمة"
                     : "No upcoming checkouts scheduled in next 7 days"}
@@ -337,8 +337,8 @@ export function DailyOperationsHub({
                         className={cn(
                           "p-1.5 rounded-full flex-shrink-0",
                           m.priority === "emergency" || m.priority === "high"
-                            ? "bg-rose-100 text-rose-600 dark:bg-rose-950/40"
-                            : "bg-amber-100 text-amber-600 dark:bg-amber-950/40",
+                            ? "bg-status-rejected-bg text-status-rejected-text"
+                            : "bg-status-low-bg text-status-low-text",
                         )}
                       >
                         <Wrench className="h-3.5 w-3.5" />
@@ -362,10 +362,10 @@ export function DailyOperationsHub({
                         className={cn(
                           "text-xs uppercase font-bold",
                           m.priority === "emergency"
-                            ? "bg-rose-500/10 text-rose-600 border-rose-500/30"
+                            ? "bg-status-rejected-text/10 text-status-rejected-text border-status-rejected-text/30"
                             : m.priority === "high"
                               ? "bg-orange-500/10 text-orange-600 border-orange-500/30"
-                              : "bg-amber-500/10 text-amber-600 border-amber-500/30",
+                              : "bg-status-low-text/10 text-status-low-text border-status-low-text/30",
                         )}
                       >
                         {m.priority || "open"}
@@ -376,8 +376,8 @@ export function DailyOperationsHub({
               ))
             ) : (
               <div className="h-full min-h-[160px] flex items-center justify-center text-muted-foreground text-xs flex-col gap-2 pt-4">
-                <CheckCircle2 className="h-8 w-8 text-emerald-500 opacity-60" />
-                <p className="font-medium text-emerald-600 dark:text-emerald-400">
+                <CheckCircle2 className="h-8 w-8 text-status-approved-text opacity-60" />
+                <p className="font-medium text-status-approved-text">
                   {ar
                     ? "لا توجد بلاغات صيانة مفتوحة حالياً"
                     : "All maintenance tickets resolved!"}
@@ -414,8 +414,8 @@ export function DailyOperationsHub({
                         className={cn(
                           "text-xs font-bold font-mono",
                           c.daysUntil <= 7
-                            ? "text-red-600 dark:text-red-400"
-                            : "text-amber-600 dark:text-amber-400",
+                            ? "text-status-rejected-text"
+                            : "text-status-low-text",
                         )}
                       >
                         {c.daysUntil <= 0
