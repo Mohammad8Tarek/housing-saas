@@ -168,7 +168,12 @@ export default function StockLedgerPage() {
       setNotes("");
       refresh();
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err: any) =>
+      toast.error(
+        (ar && err?.data?.messageAr) ||
+          err?.message ||
+          (ar ? "فشل تسجيل الحركة" : "Could not post the movement"),
+      ),
   });
 
   const transfer = useMutation({
@@ -192,7 +197,12 @@ export default function StockLedgerPage() {
       setNotes("");
       refresh();
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err: any) =>
+      toast.error(
+        (ar && err?.data?.messageAr) ||
+          err?.message ||
+          (ar ? "فشل التحويل" : "Could not transfer"),
+      ),
   });
 
   return (

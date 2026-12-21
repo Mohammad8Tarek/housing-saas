@@ -175,10 +175,14 @@ function buildErrorMessage(response: Response, data: unknown): string {
     getStringField(data, "error_description") ??
     getStringField(data, "error");
 
-  if (title && detail) return `${prefix}: ${title} — ${detail}`;
-  if (detail) return `${prefix}: ${detail}`;
-  if (message) return `${prefix}: ${message}`;
-  if (title) return `${prefix}: ${title}`;
+  // The server's own words, without the HTTP machinery in front of them: a
+  // person reading a refusal wants "there is not enough stock", not
+  // "HTTP 409 Conflict: ...". The status stays on the error object for code
+  // that needs it, and the prefix survives for an answer with no message.
+  if (title && detail) return `${title}: ${detail}`;
+  if (detail) return detail;
+  if (message) return message;
+  if (title) return title;
 
   return prefix;
 }
