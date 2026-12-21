@@ -360,6 +360,37 @@ export default function AccountingEntriesPage() {
     onError: (err: Error) => toast.error(err.message),
   });
 
+  const setPeriodStatus = (period: string, status: "open" | "closed") => {
+    queryClient.setQueryData<
+      | {
+          success: boolean;
+          data: {
+            period: string;
+            entries: number;
+            drafts: number;
+            status: string;
+            closedBy: string;
+            closedAt: string | null;
+          }[];
+        }
+      | undefined
+    >(["accounting", "periods", propertyId], (old) => {
+      if (!old?.data) return old;
+      return {
+        ...old,
+        data: old.data.map((row) =>
+          row.period === period
+            ? {
+                ...row,
+                status,
+                closedAt: status === "closed" ? new Date().toISOString() : null,
+              }
+            : row,
+        ),
+      };
+    });
+  };
+
   const closePeriod = useMutation({
     mutationFn: (target: string) =>
       apiSend(
@@ -368,8 +399,12 @@ export default function AccountingEntriesPage() {
         {},
         propertyId,
       ),
-    onSuccess: () => {
+    onSuccess: (_data, target) => {
       toast.success(ar ? "تم إغلاق الفترة" : "Period closed");
+      // The list kept showing the period as open after a successful close
+      // until the page was reloaded, so the row is written here as well as
+      // refetched: the screen must say what the books say.
+      setPeriodStatus(target, "closed");
       queryClient.invalidateQueries({ queryKey: ["accounting"] });
     },
     onError: (err: Error) => toast.error(err.message),
@@ -383,8 +418,9 @@ export default function AccountingEntriesPage() {
         { reason: input.reason },
         propertyId,
       ),
-    onSuccess: () => {
+    onSuccess: (_data, input) => {
       toast.success(ar ? "تم إعادة فتح الفترة" : "Period reopened");
+      setPeriodStatus(input.period, "open");
       setReopenTarget(null);
       setReopenReason("");
       queryClient.invalidateQueries({ queryKey: ["accounting"] });
