@@ -82,6 +82,7 @@ const REPOSTABLE_MODULES = new Set([
   "sports",
   "restaurant",
   "memberships",
+  "hr",
   "procurement",
 ]);
 

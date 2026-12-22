@@ -25,6 +25,8 @@ import {
   restaurantChecksTable,
   memberSubscriptionsTable,
   supplierInvoicesTable,
+  supplierInvoicePaymentsTable,
+  hrPayrollRunsTable,
 } from "@workspace/db";
 import {
   and,
@@ -33,6 +35,8 @@ import {
   desc,
   eq,
   ilike,
+  inArray,
+  isNull,
   or,
   sql,
   type SQL,
@@ -46,17 +50,24 @@ import {
 } from "../../lib/activity-logger.js";
 import { actorOf, today } from "../procurement/shared.js";
 import {
+  closedPeriodRefusal,
   inTheBooks,
   lockLedger,
   nextEntryNo,
   periodIsClosed,
   postToLedger,
+  reverseEntry,
+  type LedgerRequest,
 } from "../../lib/ledger.js";
 import {
   membershipDuesPosting,
+  moneyAccount,
+  payrollPaymentPosting,
+  payrollPosting,
   restaurantCheckPosting,
   sportsEnrolmentPosting,
   supplierInvoicePosting,
+  supplierPaymentPosting,
 } from "../../lib/ledger-postings.js";
 import dataRouter from "./data.js";
 import seedRouter from "./seed.js";
@@ -121,6 +132,12 @@ type LineInput = {
  */
 // ─── Repost a refused line ────────────────────────────────────────────────
 
+const REPOSTED_AS = "Reposted a refused line as ";
+
+/** Refusals of money that moved after the record itself had been posted. */
+const LATER_MONEY =
+  /^(Recorded payment|Collected|Refunded|Marked payroll run)\b/;
+
 /**
  * Post one refused line again, once.
  *
@@ -136,10 +153,11 @@ type LineInput = {
  *   - a closed month answers with the ledger's own reason and changes nothing;
  *   - the repost is written to the activity log with who did it.
  *
- * Payroll is deliberately absent: re-approving a run is not the same act as
- * reposting its cost, and a run that posted twice is worse than one that needs
- * a person. Supplier invoices are absent too: the expense account came from the
- * request and is not stored on the invoice, so a repost would have to guess it.
+ * What is posted is always what is missing, worked out from the record and the
+ * entries it already has, never the refused request itself: a subscription
+ * collected in two payments has two entries, and only the one that is not there
+ * is added. An entry someone reversed by hand still counts as posted, so this
+ * can never quietly undo an accountant's correction.
  */
 router.post(
   "/posting-refusals/:id/repost",
@@ -174,83 +192,136 @@ router.post(
           sql`select pg_advisory_xact_lock(hashtext(${`repost:${row.module}:${entityId}`}))`,
         );
 
-        const alreadyPosted = async (sourceType: string) => {
-          const [existing] = await tenantDb
-            .select({ entryNo: glEntriesTable.entryNo })
+        /** The entries this record has, and what they put on one account. */
+        const booked = async (sourceType: LedgerRequest["sourceType"]) => {
+          const lines = await tenantDb
+            .select({
+              entryNo: glEntriesTable.entryNo,
+              accountCode: glLinesTable.accountCode,
+              debit: glLinesTable.debit,
+              credit: glLinesTable.credit,
+            })
             .from(glEntriesTable)
+            .innerJoin(
+              glLinesTable,
+              eq(glLinesTable.entryId, glEntriesTable.id),
+            )
             .where(
               and(
                 eq(glEntriesTable.sourceType, sourceType),
                 eq(glEntriesTable.sourceId, entityId),
+                inTheBooks,
+                isNull(glEntriesTable.reversesEntryId),
               ),
             )
-            .limit(1);
-          return existing?.entryNo ?? null;
+            .orderBy(asc(glEntriesTable.id));
+          const sum = (code: string, side: "debit" | "credit") =>
+            lines
+              .filter((line) => line.accountCode === code)
+              .reduce((total, line) => total + Number(line[side]), 0);
+          return { last: lines.at(-1)?.entryNo ?? null, sum };
         };
+        // The way the money was taken is not kept on the record, only in the
+        // text of the refusal itself.
+        const method =
+          /\((cash|card|bank_transfer|cheque)\)$/.exec(row.action)?.[1] ?? null;
+        const cents = (value: number) => Math.round(value * 100);
+        const missing = (owed: number, inBooks: number) =>
+          (cents(owed) - cents(inBooks)) / 100;
 
         if (row.module === "sports") {
-          const entryNo = await alreadyPosted("sports");
-          if (entryNo) return { already: entryNo };
           const [enrolment] = await tenantDb
             .select()
             .from(sportEnrollmentsTable)
             .where(eq(sportEnrollmentsTable.id, entityId));
           if (!enrolment) return { error: "record_gone" as const };
-          const request = sportsEnrolmentPosting(enrolment, today());
-          if (!request) return { error: "nothing_to_post" as const };
+          const entries = await booked("sports");
+          const request = sportsEnrolmentPosting(
+            {
+              ...enrolment,
+              paidAmount: missing(
+                Number(enrolment.paidAmount),
+                entries.sum("4040", "credit") - entries.sum("4040", "debit"),
+              ),
+              enrolledAt: entries.last ? null : enrolment.enrolledAt,
+            },
+            today(),
+            method,
+          );
+          if (!request)
+            return entries.last
+              ? { already: entries.last }
+              : { error: "nothing_to_post" as const };
           return { ledger: await postToLedger(tenantDb, request) };
         }
 
         if (row.module === "restaurant") {
-          const entryNo = await alreadyPosted("restaurant");
-          if (entryNo) return { already: entryNo };
           const [check] = await tenantDb
             .select()
             .from(restaurantChecksTable)
             .where(eq(restaurantChecksTable.id, entityId));
           if (!check) return { error: "record_gone" as const };
-          return {
-            ledger: await postToLedger(
-              tenantDb,
-              restaurantCheckPosting(check, check.paymentMethod || "cash"),
-            ),
-          };
+          const entries = await booked("restaurant");
+          if (entries.last) return { already: entries.last };
+          const request =
+            check.status === "settled"
+              ? restaurantCheckPosting(check, check.paymentMethod || "cash")
+              : null;
+          if (!request) return { error: "nothing_to_post" as const };
+          return { ledger: await postToLedger(tenantDb, request) };
         }
 
         if (row.module === "memberships") {
-          const entryNo = await alreadyPosted("membership");
-          if (entryNo) return { already: entryNo };
           const [subscription] = await tenantDb
             .select()
             .from(memberSubscriptionsTable)
             .where(eq(memberSubscriptionsTable.id, entityId));
           if (!subscription) return { error: "record_gone" as const };
+          const entries = await booked("membership");
           const request = membershipDuesPosting(
-            subscription,
-            subscription.startDate,
+            {
+              ...subscription,
+              paidAmount: missing(
+                Number(subscription.paidAmount),
+                entries.sum("4030", "credit") - entries.sum("4030", "debit"),
+              ),
+            },
+            entries.last ? today() : subscription.startDate,
+            method,
           );
-          if (!request) return { error: "nothing_to_post" as const };
+          if (!request)
+            return entries.last
+              ? { already: entries.last }
+              : { error: "nothing_to_post" as const };
           return { ledger: await postToLedger(tenantDb, request) };
         }
 
-        if (row.module === "procurement") {
-          // An invoice and a payment against it share the invoice as their
-          // source, so "already posted" must mean the invoice's own entry, not
-          // a payment that settled part of it.
-          const [existingInvoiceEntry] = await tenantDb
-            .select({ entryNo: glEntriesTable.entryNo })
-            .from(glEntriesTable)
-            .where(
-              and(
-                eq(glEntriesTable.sourceType, "procurement"),
-                eq(glEntriesTable.sourceId, entityId),
-                ilike(glEntriesTable.descriptionAr, "فاتورة مورد%"),
-              ),
-            )
-            .limit(1);
-          if (existingInvoiceEntry)
-            return { already: existingInvoiceEntry.entryNo };
+        if (row.module === "hr" && row.entityType === "hr_payroll_run") {
+          const [run] = await tenantDb
+            .select()
+            .from(hrPayrollRunsTable)
+            .where(eq(hrPayrollRunsTable.id, entityId));
+          if (!run) return { error: "record_gone" as const };
+          if (run.status === "draft")
+            return { error: "nothing_to_post" as const };
+          const entries = await booked("payroll");
+          // The cost comes before the payment that clears it.
+          if (missing(Number(run.totalGross), entries.sum("5020", "debit")) > 0)
+            return {
+              ledger: await postToLedger(tenantDb, payrollPosting(run)),
+            };
+          const payment =
+            run.status === "paid" &&
+            missing(Number(run.totalNet), entries.sum("2030", "debit")) > 0
+              ? payrollPaymentPosting(run, method ?? "bank_transfer", today())
+              : null;
+          if (payment) return { ledger: await postToLedger(tenantDb, payment) };
+          return entries.last
+            ? { already: entries.last }
+            : { error: "nothing_to_post" as const };
+        }
 
+        if (row.module === "procurement") {
           const [invoice] = await tenantDb
             .select()
             .from(supplierInvoicesTable)
@@ -258,26 +329,66 @@ router.post(
           if (!invoice) return { error: "record_gone" as const };
           if (invoice.status === "void")
             return { error: "nothing_to_post" as const };
-          // The account the bill was meant to hit; an invoice from before the
-          // column existed has none, and guessing it would post to the wrong
-          // place, so it stays unrepostable with a plain reason.
-          if (!invoice.expenseAccountCode)
-            return { error: "account_unknown" as const };
+          const entries = await booked("procurement");
 
-          return {
-            ledger: await postToLedger(
-              tenantDb,
-              supplierInvoicePosting({
-                id: invoice.id,
-                invoiceNumber: invoice.invoiceNumber,
-                entryDate: invoice.invoiceDate || today(),
-                expenseAccountCode: invoice.expenseAccountCode,
-                subtotal: Number(invoice.subtotal),
-                taxAmount: Number(invoice.taxAmount),
-                total: Number(invoice.totalAmount),
-              }),
-            ),
-          };
+          // An invoice and the payments against it share the invoice as their
+          // source. The bill comes first, then whatever was paid and is not in
+          // the books, drawer and bank apart.
+          if (
+            missing(
+              Number(invoice.totalAmount),
+              entries.sum("2010", "credit"),
+            ) > 0
+          ) {
+            // The account the bill was meant to hit; an invoice from before the
+            // column existed has none, and guessing it would post to the wrong
+            // place, so it stays unrepostable with a plain reason.
+            if (!invoice.expenseAccountCode)
+              return { error: "account_unknown" as const };
+            return {
+              ledger: await postToLedger(
+                tenantDb,
+                supplierInvoicePosting({
+                  id: invoice.id,
+                  invoiceNumber: invoice.invoiceNumber,
+                  entryDate: invoice.invoiceDate || today(),
+                  expenseAccountCode: invoice.expenseAccountCode,
+                  subtotal: Number(invoice.subtotal),
+                  taxAmount: Number(invoice.taxAmount),
+                  total: Number(invoice.totalAmount),
+                  currency: invoice.currency,
+                }),
+              ),
+            };
+          }
+
+          const payments = await tenantDb
+            .select()
+            .from(supplierInvoicePaymentsTable)
+            .where(eq(supplierInvoicePaymentsTable.invoiceId, invoice.id));
+          for (const paidFrom of ["1010", "1020"] as const) {
+            const paid = payments
+              .filter((payment) => moneyAccount(payment.method) === paidFrom)
+              .reduce((total, payment) => total + Number(payment.amount), 0);
+            const amount = missing(paid, entries.sum(paidFrom, "credit"));
+            if (amount <= 0) continue;
+            return {
+              ledger: await postToLedger(
+                tenantDb,
+                supplierPaymentPosting({
+                  invoiceId: invoice.id,
+                  invoiceNumber: invoice.invoiceNumber,
+                  entryDate: today(),
+                  method: paidFrom === "1010" ? "cash" : "bank_transfer",
+                  amount,
+                  currency: invoice.currency,
+                }),
+              ),
+            };
+          }
+          return entries.last
+            ? { already: entries.last }
+            : { error: "nothing_to_post" as const };
         }
 
         return { error: "module_not_supported" as const };
@@ -293,7 +404,7 @@ router.post(
           record_gone: [404, "The record behind this refusal no longer exists"],
           nothing_to_post: [
             409,
-            "That record collected nothing, so there is no entry to post",
+            "That record collected nothing or was voided, so there is no entry to post",
           ],
           module_not_supported: [
             409,
@@ -336,12 +447,14 @@ router.post(
         username: actor.name,
         userId: actor.userId,
         action: ledger.posted
-          ? `Reposted a refused line as ${ledger.entryNo}`
+          ? `${REPOSTED_AS}${ledger.entryNo}`
           : "Repost refused",
         module: "accounting",
         entityType: "posting_refusal",
         entityId: logId,
         ...postingRefusalFields(ledger),
+        // the list reads this row to know the refusal is settled
+        sync: true,
       });
 
       res.json({ success: true, ledger });
@@ -393,6 +506,7 @@ router.get(
         memberships: "membership",
         procurement: "procurement",
         front_office: "front_office",
+        hr: "payroll",
       };
       const pairs = rows
         .filter((row) => sourceOf[row.module] && row.entityId)
@@ -425,8 +539,41 @@ router.get(
           )
         : [];
 
-      const entryFor = (module: string, entityId: number | null) => {
-        if (!entityId) return null;
+      // A repost names the refusal it settled, which is the only sure answer
+      // for money that came later than the record it was paid against.
+      const settled = rows.length
+        ? await withTenant(propertyId, async (tenantDb) =>
+            tenantDb
+              .select({
+                refusalId: activityLogsTable.entityId,
+                action: activityLogsTable.action,
+              })
+              .from(activityLogsTable)
+              .where(
+                and(
+                  eq(activityLogsTable.module, "accounting"),
+                  eq(activityLogsTable.entityType, "posting_refusal"),
+                  ilike(activityLogsTable.action, `${REPOSTED_AS}%`),
+                  inArray(
+                    activityLogsTable.entityId,
+                    rows.map((row) => row.id),
+                  ),
+                ),
+              ),
+          )
+        : [];
+      const settledBy = new Map(
+        settled.map((log) => [
+          Number(log.refusalId),
+          log.action.slice(REPOSTED_AS.length),
+        ]),
+      );
+
+      const entryFor = (row: (typeof rows)[number]) => {
+        const { module, entityId } = row;
+        const reposted = settledBy.get(row.id);
+        if (reposted) return reposted;
+        if (!entityId || LATER_MONEY.test(row.action)) return null;
         const sourceType = sourceOf[module];
         if (!sourceType) return null;
         const match = posted.find(
@@ -443,7 +590,7 @@ router.get(
 
       const data = rows.map((row) => ({
         ...row,
-        postedEntryNo: entryFor(row.module, row.entityId),
+        postedEntryNo: entryFor(row),
       }));
 
       res.json({ success: true, data, count: data.length });
@@ -1263,59 +1410,12 @@ router.post(
         if (!entry) return { missing: true as const };
         if (entry.status !== "posted") return { notPosted: true as const };
 
-        const lines = await tenantDb
-          .select()
-          .from(glLinesTable)
-          .where(eq(glLinesTable.entryId, id));
-
-        // The correction belongs to the day it is made, so the month it was
-        // found in stays as it was. An entry dated ahead (next month's payroll)
-        // is reversed on its own date, never before it existed.
-        const reversalDate =
-          entry.entryDate > today() ? entry.entryDate : today();
-        const reversalPeriod = reversalDate.slice(0, 7);
-        if (await periodIsClosed(tenantDb, reversalPeriod)) {
-          return { closed: reversalPeriod };
-        }
-        const entryNo = await nextEntryNo(tenantDb, reversalPeriod);
-
-        const [reversal] = await tenantDb
-          .insert(glEntriesTable)
-          .values({
-            entryNo,
-            entryDate: reversalDate,
-            period: reversalPeriod,
-            descriptionAr: `قيد عكسي للقيد ${entry.entryNo}`,
-            descriptionEn: `Reversal of ${entry.entryNo}`,
-            sourceType: "manual",
-            status: "posted",
-            totalDebit: entry.totalCredit,
-            totalCredit: entry.totalDebit,
-            postedBy: actorOf(req).name,
-            postedAt: new Date(),
-            reversesEntryId: entry.id,
-          })
-          .returning();
-
-        await tenantDb.insert(glLinesTable).values(
-          lines.map((line) => ({
-            entryId: reversal.id,
-            accountId: line.accountId,
-            accountCode: line.accountCode,
-            accountNameAr: line.accountNameAr,
-            costCenter: line.costCenter,
-            description: reason || `Reversal of ${entry.entryNo}`,
-            debit: line.credit,
-            credit: line.debit,
-          })),
-        );
-
-        await tenantDb
-          .update(glEntriesTable)
-          .set({ status: "reversed", reversedByEntryId: reversal.id })
-          .where(eq(glEntriesTable.id, entry.id));
-
-        return { reversal };
+        return reverseEntry(tenantDb, entry, {
+          by: actorOf(req).name,
+          lineText: reason,
+          descriptionAr: `قيد عكسي للقيد ${entry.entryNo}`,
+          descriptionEn: `Reversal of ${entry.entryNo}`,
+        });
       });
 
       if ("missing" in result) {
@@ -1325,8 +1425,7 @@ router.post(
       if ("closed" in result) {
         res.status(409).json({
           success: false,
-          message: `the period ${result.closed} is closed; reopen it before reversing into it`,
-          messageAr: `شهر ${result.closed} مقفول؛ أعد فتحه قبل عكس القيد فيه`,
+          ...closedPeriodRefusal(result.closed),
         });
         return;
       }

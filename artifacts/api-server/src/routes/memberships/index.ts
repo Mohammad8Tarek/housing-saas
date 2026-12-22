@@ -45,7 +45,12 @@ import {
   logActivity,
   postingRefusalFields,
 } from "../../lib/activity-logger.js";
-import { actorOf } from "../procurement/shared.js";
+import {
+  given,
+  overpaidRefusal,
+  paymentMethodOf,
+} from "../../lib/collections.js";
+import { actorOf, money } from "../procurement/shared.js";
 import { entriesForSource, postToLedger } from "../../lib/ledger.js";
 import { membershipDuesPosting } from "../../lib/ledger-postings.js";
 import dataRouter from "./data.js";
@@ -738,10 +743,15 @@ router.post(
           .where(eq(membershipTiersTable.id, tierId));
         if (!tier) return null;
 
-        const startDate = String(body.startDate ?? today());
+        const startDate = String(body.startDate || today());
         const endDate = body.endDate
           ? String(body.endDate)
           : addPeriod(startDate, tier.billingPeriod);
+
+        const price = Number(given(body.price) ?? tier.price);
+        const paidAmount = Number(given(body.paidAmount) ?? 0);
+        if (paidAmount > price) return { overpaid: price };
+        if (endDate < startDate) return { backwards: true as const };
 
         const [row] = await tenantDb
           .insert(memberSubscriptionsTable)
@@ -750,8 +760,8 @@ router.post(
             tierId,
             startDate,
             endDate,
-            price: String(body.price ?? tier.price),
-            paidAmount: String(body.paidAmount ?? "0"),
+            price: money(price),
+            paidAmount: money(paidAmount),
             status: "active",
             renewedFromId: body.renewedFromId
               ? Number(body.renewedFromId)
@@ -780,7 +790,11 @@ router.post(
           reason?: string;
           entryNo?: string;
         } | null = null;
-        const dues = membershipDuesPosting(numbered, startDate);
+        const dues = membershipDuesPosting(
+          numbered,
+          startDate,
+          paymentMethodOf(body),
+        );
         if (dues) ledger = await postToLedger(tenantDb, dues);
 
         return { subscription: numbered, ledger };
@@ -790,13 +804,27 @@ router.post(
         res.status(404).json({ success: false, message: "tier not found" });
         return;
       }
+      if ("overpaid" in created) {
+        res
+          .status(400)
+          .json({ success: false, ...overpaidRefusal(created.overpaid!) });
+        return;
+      }
+      if ("backwards" in created) {
+        res.status(400).json({
+          success: false,
+          message: "the end date is before the start date",
+          messageAr: "تاريخ النهاية قبل تاريخ البداية",
+        });
+        return;
+      }
 
       await logActivity({
         req,
         propertyId,
         username: actorOf(req).name,
         userId: actorOf(req).userId,
-        action: `Started subscription ${created.subscription.subscriptionNumber}`,
+        action: `Started subscription ${created.subscription.subscriptionNumber} (${paymentMethodOf(body)})`,
         module: "memberships",
         entityType: "member_subscription",
         entityId: created.subscription.id,
@@ -912,12 +940,25 @@ router.patch(
       const body = req.body as Record<string, unknown>;
       const action = String(body.action ?? "");
 
-      const updated = await withTenant(propertyId, async (tenantDb) => {
+      const saved = await withTenant(propertyId, async (tenantDb) => {
         const [current] = await tenantDb
           .select()
           .from(memberSubscriptionsTable)
-          .where(eq(memberSubscriptionsTable.id, id));
+          .where(eq(memberSubscriptionsTable.id, id))
+          .for("update");
         if (!current) return null;
+
+        const price = Number(given(body.price) ?? current.price);
+        const paidAmount = Number(given(body.paidAmount) ?? current.paidAmount);
+        // Checked only when the money changes, so an old record that breaks the
+        // rule can still be frozen, resumed or cancelled.
+        if (
+          (given(body.price) !== undefined ||
+            given(body.paidAmount) !== undefined) &&
+          paidAmount > price
+        ) {
+          return { overpaid: price };
+        }
 
         const patch: Record<string, unknown> = {};
 
@@ -951,12 +992,14 @@ router.patch(
           patch.status = String(body.status);
         }
 
-        if (body.paidAmount !== undefined)
-          patch.paidAmount = String(body.paidAmount);
-        if (body.price !== undefined) patch.price = String(body.price);
-        if (body.endDate !== undefined && action !== "resume")
+        if (given(body.paidAmount) !== undefined)
+          patch.paidAmount = money(paidAmount);
+        if (given(body.price) !== undefined) patch.price = money(price);
+        if (body.endDate && action !== "resume")
           patch.endDate = String(body.endDate);
-        if (body.notes !== undefined) patch.notes = String(body.notes);
+        if (body.notes !== undefined) patch.notes = String(body.notes ?? "");
+        if (Object.keys(patch).length === 0)
+          return { row: current, ledger: null, collected: 0 };
 
         const [row] = await tenantDb
           .update(memberSubscriptionsTable)
@@ -977,28 +1020,48 @@ router.patch(
             .where(eq(membersTable.id, row.memberId));
         }
 
-        return row;
+        // What was collected since the last save is today's money. Lowering the
+        // amount hands money back, and that is posted too.
+        const collected = Number(row.paidAmount) - Number(current.paidAmount);
+        const dues = membershipDuesPosting(
+          { ...row, paidAmount: money(collected) },
+          today(),
+          paymentMethodOf(body),
+        );
+        const ledger = dues ? await postToLedger(tenantDb, dues) : null;
+
+        return { row, ledger, collected };
       });
 
-      if (!updated) {
+      if (!saved) {
         res
           .status(404)
           .json({ success: false, message: "subscription not found" });
         return;
       }
+      if ("overpaid" in saved) {
+        res
+          .status(400)
+          .json({ success: false, ...overpaidRefusal(saved.overpaid!) });
+        return;
+      }
+      const { row: updated, ledger, collected } = saved;
 
       await logActivity({
         req,
         propertyId,
         username: actorOf(req).name,
         userId: actorOf(req).userId,
-        action: `${action || "Updated"} subscription ${updated.subscriptionNumber}`,
+        action: collected
+          ? `${collected > 0 ? "Collected" : "Refunded"} ${money(Math.abs(collected))} on subscription ${updated.subscriptionNumber} (${paymentMethodOf(body)})`
+          : `${action || "Updated"} subscription ${updated.subscriptionNumber}`,
         module: "memberships",
         entityType: "member_subscription",
         entityId: updated.id,
+        ...postingRefusalFields(ledger),
       });
 
-      res.json({ success: true, data: updated });
+      res.json({ success: true, data: updated, ledger });
     } catch (err) {
       next(err);
     }

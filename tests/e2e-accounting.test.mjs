@@ -223,3 +223,430 @@ it("a closed month refuses entries", async () => {
   assert.equal(closed.status, 200, JSON.stringify(closed.json));
   assert.equal((await draft(`${YEAR}-03-06`, 5)).status, 409);
 });
+
+// ─── what each module puts in the books ─────────────────────────────────────
+
+const TAG = Date.now().toString(36).toUpperCase();
+let made = 0;
+const code = (prefix) => `${prefix}${TAG}${++made}`;
+
+async function ok(promise, status = 201) {
+  const res = await promise;
+  assert.equal(res.status, status, JSON.stringify(res.json));
+  return res.json;
+}
+
+let menu;
+async function openCheck() {
+  menu ??= await (async () => {
+    const outlet = await ok(
+      api("POST", "/restaurant/outlets", {
+        code: code("O"),
+        nameAr: "مطعم",
+        nameEn: "Restaurant",
+        taxPercent: 14,
+        serviceChargePercent: 12,
+      }),
+    );
+    const item = await ok(
+      api("POST", "/restaurant/menu/items", {
+        outletId: outlet.data.id,
+        code: code("I"),
+        nameAr: "صنف",
+        nameEn: "Item",
+        price: 100,
+      }),
+    );
+    return { outletId: outlet.data.id, itemId: item.data.id };
+  })();
+  const check = await ok(
+    api("POST", "/restaurant/checks", { outletId: menu.outletId }),
+  );
+  const { id } = check.data;
+  await ok(
+    api("POST", `/restaurant/checks/${id}/items`, {
+      menuItemId: menu.itemId,
+      quantity: 1,
+    }),
+  );
+  return id;
+}
+const settle = (id, body) =>
+  api("POST", `/restaurant/checks/${id}/settle`, body);
+
+async function openFolio(extra = {}) {
+  const made = await ok(
+    api("POST", "/front-office/folios", {
+      guestName: `نزيل ${TAG}`,
+      checkInDate: TODAY,
+      checkOutDate: "2099-12-30",
+      ...extra,
+    }),
+  );
+  return made.folio;
+}
+const folioLine = (id, body) =>
+  api("POST", `/front-office/folios/${id}/postings`, body);
+
+it("a card check goes to the bank, and voiding it empties the books", async () => {
+  const books = ["1010", "1020", "4020", "2020"];
+  let id;
+  const sale = await moved(books, async () => {
+    id = await openCheck();
+    await ok(settle(id, { paymentMethod: "card" }), 200);
+  });
+  assert.deepEqual(sale.delta, {
+    1010: 0,
+    1020: 127.68,
+    4020: -112,
+    2020: -15.68,
+  });
+  const undone = await moved(books, () =>
+    ok(api("POST", `/restaurant/checks/${id}/void`, {}), 200),
+  );
+  assert.deepEqual(undone.delta, {
+    1010: 0,
+    1020: -127.68,
+    4020: 112,
+    2020: 15.68,
+  });
+  const again = await api("POST", `/restaurant/checks/${id}/void`, {});
+  assert.equal(again.status, 409);
+});
+
+it("a settled check cannot be edited, and is settled once", async () => {
+  const id = await openCheck();
+  const { delta } = await moved(["1010"], async () => {
+    const all = await Promise.all(
+      [1, 2, 3].map(() => settle(id, { paymentMethod: "cash" })),
+    );
+    assert.deepEqual(all.map((r) => r.status).sort(), [200, 409, 409]);
+  });
+  assert.equal(delta[1010], 127.68);
+  const { data } = await ok(api("GET", `/restaurant/checks/${id}`), 200);
+  const edit = await api(
+    "PATCH",
+    `/restaurant/checks/${id}/items/${data.items[0].id}`,
+    { quantity: 5 },
+  );
+  assert.equal(edit.status, 409);
+  // and a line is reached only through its own check
+  const other = await openCheck();
+  const stray = await api(
+    "PATCH",
+    `/restaurant/checks/${other}/items/${data.items[0].id}`,
+    { quantity: 5 },
+  );
+  assert.equal(stray.status, 404);
+});
+
+it("a complimentary check earns nothing", async () => {
+  const { delta } = await moved(["1010", "1020", "4020"], async () => {
+    const id = await openCheck();
+    await ok(settle(id, { paymentMethod: "complimentary" }), 200);
+  });
+  assert.deepEqual(delta, { 1010: 0, 1020: 0, 4020: 0 });
+});
+
+it("a room charge lands on the guest's bill, once in the books", async () => {
+  const folio = await openFolio();
+  const id = await openCheck();
+  assert.equal(
+    (await settle(id, { paymentMethod: "room_charge" })).status,
+    400,
+  );
+  const charged = await moved(["1030", "4020"], () =>
+    ok(settle(id, { paymentMethod: "room_charge", folioId: folio.id }), 200),
+  );
+  assert.deepEqual(charged.delta, { 1030: 127.68, 4020: -112 });
+  let bill = await ok(api("GET", `/front-office/folios/${folio.id}`), 200);
+  assert.equal(bill.summary.balance, 127.68);
+
+  const line = bill.postings[0];
+  const wrongDoor = await api(
+    "POST",
+    `/front-office/folios/${folio.id}/postings/${line.id}/void`,
+    {},
+  );
+  assert.equal(wrongDoor.status, 409);
+  await ok(api("POST", `/restaurant/checks/${id}/void`, {}), 200);
+  bill = await ok(api("GET", `/front-office/folios/${folio.id}`), 200);
+  assert.equal(bill.summary.balance, 0);
+});
+
+it("a discount and a refund move the guest's bill and the books together", async () => {
+  const folio = await openFolio();
+  const { delta } = await moved(["1010", "1030", "4010", "4050"], async () => {
+    await ok(folioLine(folio.id, { kind: "charge", amount: 500 }));
+    await ok(folioLine(folio.id, { kind: "adjustment", amount: -50 }));
+    await ok(
+      folioLine(folio.id, { kind: "payment", amount: 500, method: "cash" }),
+    );
+    const last = await ok(
+      folioLine(folio.id, { kind: "payment", amount: -50, method: "cash" }),
+    );
+    assert.equal(last.folio.summary.balance, 0);
+    assert.equal(last.folio.summary.payments, 450);
+  });
+  assert.deepEqual(delta, { 1010: 450, 1030: 0, 4010: 0, 4050: -450 });
+  assert.equal(
+    (await folioLine(folio.id, { kind: "charge", amount: -5 })).status,
+    400,
+  );
+});
+
+it("dollars are not written down as pounds", async () => {
+  const plan = await ok(
+    api("POST", "/front-office/rate-plans", {
+      code: code("U"),
+      nameEn: "USD",
+      currency: "USD",
+      baseAmount: 100,
+      taxPercent: 14,
+    }),
+  );
+  const { delta } = await moved(["1030", "4010"], async () => {
+    const folio = await openFolio({ ratePlanId: plan.id });
+    assert.equal(folio.currency, "USD");
+    assert.equal(folio.summary.balance, 114);
+  });
+  assert.deepEqual(delta, { 1030: 0, 4010: 0 });
+});
+
+it("a waived night takes its tax with it and does not come back", async () => {
+  const plan = await ok(
+    api("POST", "/front-office/rate-plans", {
+      code: code("E"),
+      nameEn: "EGP",
+      baseAmount: 100,
+      taxPercent: 14,
+    }),
+  );
+  const folio = await openFolio({ ratePlanId: plan.id });
+  const night = folio.postings.find((p) => p.code === "ROOM");
+  const { result, delta } = await moved(["1030"], () =>
+    ok(
+      api(
+        "POST",
+        `/front-office/folios/${folio.id}/postings/${night.id}/void`,
+        {},
+      ),
+      200,
+    ),
+  );
+  assert.equal(result.folio.summary.balance, 0);
+  assert.equal(delta[1030], -114);
+  await ok(api("POST", "/front-office/end-of-day/close", {}), 200);
+  const after = await ok(api("GET", `/front-office/folios/${folio.id}`), 200);
+  assert.equal(
+    after.postings.filter((p) => p.businessDate === night.businessDate).length,
+    0,
+  );
+});
+
+it("club and sports money is booked the day it is collected", async () => {
+  const tier = await ok(
+    api("POST", "/memberships/tiers", {
+      code: code("T"),
+      nameAr: "ذهبي",
+      nameEn: "Gold",
+      price: 1000,
+      billingPeriod: "annual",
+    }),
+  );
+  const member = await ok(
+    api("POST", "/memberships/members", { fullNameAr: "عضو" }),
+  );
+  const { data: sub } = await ok(
+    api("POST", `/memberships/members/${member.data.id}/subscriptions`, {
+      tierId: tier.data.id,
+      paidAmount: "",
+    }),
+  );
+  const collect = (body, status = 200) =>
+    ok(api("PATCH", `/memberships/subscriptions/${sub.id}`, body), status);
+  const club = await moved(["1010", "1020", "4030"], async () => {
+    await collect({ paidAmount: 600 });
+    await collect({ paidAmount: 1000, paymentMethod: "card" });
+    await collect({ notes: "no money moved" });
+    await collect({ paidAmount: 900 });
+  });
+  assert.deepEqual(club.delta, { 1010: 500, 1020: 400, 4030: -900 });
+  await collect({ paidAmount: 5000 }, 400);
+
+  const activity = await ok(
+    api("POST", "/sports/activities", {
+      code: code("S"),
+      nameAr: "تنس",
+      nameEn: "Tennis",
+      nonMemberPrice: 300,
+    }),
+  );
+  const { data: enrolment } = await ok(
+    api("POST", `/sports/activities/${activity.data.id}/enrollments`, {
+      participantKind: "guest",
+      guestName: "زائر",
+    }),
+  );
+  const sport = await moved(["1010", "4040"], () =>
+    ok(
+      api("PATCH", `/sports/enrollments/${enrolment.id}`, { paidAmount: 300 }),
+      200,
+    ),
+  );
+  assert.deepEqual(sport.delta, { 1010: 300, 4040: -300 });
+});
+
+it("paying a payroll clears what its approval accrued", async () => {
+  const period = `${YEAR}-04`;
+  const staff = await ok(
+    api("POST", "/hr/employees", {
+      code: code("E"),
+      fullNameAr: "موظف",
+      hireDate: "2025-01-01",
+      baseSalary: 5000,
+      phone: "0100",
+    }),
+  );
+  await ok(
+    api("POST", "/hr/employees", {
+      code: code("E"),
+      fullNameAr: "موظف سابق",
+      hireDate: "2024-01-01",
+      endDate: "2025-01-31",
+      baseSalary: 9000,
+    }),
+  );
+  const cleared = await ok(
+    api("PATCH", `/hr/employees/${staff.data.id}`, { phone: null }),
+    200,
+  );
+  assert.equal(cleared.data.phone, "");
+
+  // a draft can be thrown away and built again
+  const first = await ok(api("POST", "/hr/payroll", { period }));
+  await ok(api("DELETE", `/hr/payroll/${first.data.id}`), 200);
+  const { data: run } = await ok(api("POST", "/hr/payroll", { period }));
+  const { data } = await ok(api("GET", `/hr/payroll/${run.id}`), 200);
+  assert.ok(!data.lines.some((line) => line.employeeName === "موظف سابق"));
+
+  const { delta } = await moved(["2030", "1020", "5020"], async () => {
+    await ok(api("POST", `/hr/payroll/${run.id}/approve`, {}), 200);
+    const paid = await Promise.all(
+      [1, 2].map(() => api("POST", `/hr/payroll/${run.id}/pay`, {})),
+    );
+    assert.deepEqual(paid.map((r) => r.status).sort(), [200, 409]);
+  });
+  assert.deepEqual(delta, {
+    2030: 0,
+    1020: -Number(run.totalNet),
+    5020: Number(run.totalNet),
+  });
+  assert.equal((await api("DELETE", `/hr/payroll/${run.id}`)).status, 409);
+});
+
+it("a supplier bill is recorded once, dated right, and can be voided", async () => {
+  const supplier = await ok(
+    api("POST", "/suppliers/suppliers", { code: code("V"), name: code("Sup") }),
+  );
+  const bill = (invoiceNumber, extra = {}) =>
+    api("POST", "/procurement/invoices", {
+      invoiceNumber,
+      supplierId: supplier.data.id,
+      invoiceDate: TODAY,
+      subtotal: 100,
+      taxAmount: 14,
+      ...extra,
+    });
+  const number = code("INV");
+  const twice = await Promise.all([bill(number), bill(number)]);
+  assert.deepEqual(twice.map((r) => r.status).sort(), [201, 409]);
+  const kept = twice.find((r) => r.status === 201).json.data;
+
+  const { delta } = await moved(["2010", "5010", "1070"], () =>
+    ok(
+      api("POST", `/procurement/invoices/${kept.id}/void`, {
+        reason: "wrong supplier",
+      }),
+      200,
+    ),
+  );
+  assert.deepEqual(delta, { 2010: 114, 5010: -100, 1070: -14 });
+  // the right one can now be recorded under the same number
+  const { data: right } = await ok(bill(number));
+
+  const pays = await Promise.all(
+    [1, 2, 3].map(() =>
+      api("POST", `/procurement/invoices/${right.id}/payments`, {
+        amount: 114,
+        method: "cash",
+      }),
+    ),
+  );
+  assert.deepEqual(pays.map((r) => r.status).sort(), [201, 409, 409]);
+  const late = await api("POST", `/procurement/invoices/${right.id}/void`, {
+    reason: "too late",
+  });
+  assert.equal(late.status, 409);
+
+  const typed = await ok(bill(code("INV"), { invoiceDate: "05/11/2026" }));
+  assert.equal(typed.data.invoiceDate, "2026-11-05");
+  assert.match(typed.ledger.entryNo, /^JE-202611-/);
+  assert.equal(
+    (await bill(code("INV"), { expenseAccountCode: "9999" })).status,
+    400,
+  );
+});
+
+it("money the books refused can be posted once they open again", async () => {
+  const supplier = await ok(
+    api("POST", "/suppliers/suppliers", { code: code("V"), name: code("Sup") }),
+  );
+  const month = `${YEAR}-05`;
+  await posted(`${month}-05`, 5);
+  await ok(api("POST", `/accounting/periods/${month}/close`, {}), 200);
+  const { data: bill, ledger } = await ok(
+    api("POST", "/procurement/invoices", {
+      invoiceNumber: code("INV"),
+      supplierId: supplier.data.id,
+      invoiceDate: `${month}-06`,
+      subtotal: 70,
+    }),
+  );
+  assert.equal(ledger.posted, false);
+  const refusal = async () =>
+    (
+      await ok(api("GET", "/accounting/posting-refusals?limit=200"), 200)
+    ).data.find(
+      (row) => row.module === "procurement" && row.entityId === bill.id,
+    );
+  let row = await refusal();
+  for (let i = 0; !row && i < 20; i++) {
+    await new Promise((done) => setTimeout(done, 100));
+    row = await refusal();
+  }
+  assert.ok(row, "the refusal is on the list");
+  await ok(
+    api("POST", `/accounting/periods/${month}/reopen`, { reason: "test" }),
+    200,
+  );
+  const { delta } = await moved(["2010", "5010"], async () => {
+    const press = () =>
+      api("POST", `/accounting/posting-refusals/${row.id}/repost`, {});
+    assert.equal((await press()).json.ledger.posted, true);
+    assert.equal((await press()).json.alreadyPosted, true);
+  });
+  assert.deepEqual(delta, { 2010: -70, 5010: 70 });
+});
+
+it("what people do reaches the activity log", async () => {
+  const name = code("Sup");
+  await ok(api("POST", "/suppliers/suppliers", { code: code("V"), name }));
+  let found = false;
+  for (let i = 0; !found && i < 30; i++) {
+    await new Promise((done) => setTimeout(done, 100));
+    const log = await api("GET", "/activity-logs?limit=20");
+    found = JSON.stringify(log.json).includes(name);
+  }
+  assert.ok(found, "the action is in the log");
+});

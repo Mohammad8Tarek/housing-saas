@@ -4,10 +4,13 @@
  * The order is fixed: the member's tier discount comes off the subtotal first,
  * the outlet's service charge is a percentage of what is left, and tax is a
  * percentage of the discounted subtotal plus the service charge. Each figure is
- * stored rounded to the piastre; the total is rounded from the unrounded parts.
+ * rounded to the piastre before it is used, so the printed lines always add up
+ * to the printed total.
  */
 
 const money = (value: number) => value.toFixed(2);
+const round = (value: number) =>
+  Math.round((value + Number.EPSILON) * 100) / 100;
 
 export type CheckRates = {
   /** sum of the live (non-void) line totals */
@@ -19,12 +22,16 @@ export type CheckRates = {
 };
 
 export function checkTotals(rates: CheckRates) {
-  const { subtotal, discountPercent } = rates;
-  const discountAmount = (subtotal * discountPercent) / 100;
-  const afterDiscount = subtotal - discountAmount;
-  const serviceCharge = (afterDiscount * rates.serviceChargePercent) / 100;
-  const taxAmount = ((afterDiscount + serviceCharge) * rates.taxPercent) / 100;
-  const total = afterDiscount + serviceCharge + taxAmount;
+  const subtotal = round(rates.subtotal);
+  const discountAmount = round((subtotal * rates.discountPercent) / 100);
+  const afterDiscount = round(subtotal - discountAmount);
+  const serviceCharge = round(
+    (afterDiscount * rates.serviceChargePercent) / 100,
+  );
+  const taxAmount = round(
+    ((afterDiscount + serviceCharge) * rates.taxPercent) / 100,
+  );
+  const total = round(afterDiscount + serviceCharge + taxAmount);
   return {
     subtotal: money(subtotal),
     discountAmount: money(discountAmount),

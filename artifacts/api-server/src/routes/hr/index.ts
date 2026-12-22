@@ -51,7 +51,10 @@ import {
 import { actorOf } from "../procurement/shared.js";
 import { historyPartsAr, historyPartsEn } from "../../lib/history-labels.js";
 import { entriesForSource, postToLedger } from "../../lib/ledger.js";
-import { payrollPosting } from "../../lib/ledger-postings.js";
+import {
+  payrollPaymentPosting,
+  payrollPosting,
+} from "../../lib/ledger-postings.js";
 import {
   adjustPayrollLine,
   contractsInForce,
@@ -70,6 +73,7 @@ import {
   CreateHrEmployeeBody,
   CreateHrLeaveBody,
   CreatePayrollRunBody,
+  PayPayrollRunBody,
   DecideHrLeaveBody,
   HrAttendanceQuery,
   HrEmployeeFilterQuery,
@@ -799,8 +803,11 @@ router.patch(
         "bankIban",
       ] as const;
       for (const key of text) {
-        if (body[key] !== undefined) patch[key] = String(body[key]);
+        if (body[key] !== undefined) patch[key] = String(body[key] ?? "");
       }
+      if (body.code) patch.code = String(body.code);
+      if (body.profileId !== undefined)
+        patch.profileId = body.profileId ? Number(body.profileId) : null;
       if (body.departmentId !== undefined)
         patch.departmentId = body.departmentId
           ? Number(body.departmentId)
@@ -1586,6 +1593,9 @@ router.post(
             and(
               sql`${hrEmployeesTable.status} in ('active', 'on_leave')`,
               sql`${hrEmployeesTable.hireDate} <= ${range.end}`,
+              // someone who left before the month began has nothing due in it,
+              // even when nobody changed their status
+              sql`(${hrEmployeesTable.endDate} is null or ${hrEmployeesTable.endDate} >= ${range.start})`,
             ),
           )
           .orderBy(asc(hrEmployeesTable.fullNameAr));
@@ -1730,7 +1740,8 @@ router.patch(
           .select()
           .from(hrPayrollRunsTable)
           .where(eq(hrPayrollRunsTable.id, id))
-          .limit(1);
+          .limit(1)
+          .for("update");
         if (!run) return { missing: true as const };
         if (run.status !== "draft") return { locked: true as const };
 
@@ -1837,7 +1848,8 @@ router.post(
           .select()
           .from(hrPayrollRunsTable)
           .where(eq(hrPayrollRunsTable.id, id))
-          .limit(1);
+          .limit(1)
+          .for("update");
         if (!run) return { missing: true as const };
         if (run.status !== "draft") return { settled: true as const };
 
@@ -1925,20 +1937,24 @@ router.post(
 router.post(
   "/payroll/:id/pay",
   requirePermission("hr", "approve"),
-  validate({ params: IdParams }),
+  validate({ params: IdParams, body: PayPayrollRunBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
       if (!propertyId) return;
 
       const id = Number(req.params.id);
+      const method = String(
+        (req.body as Record<string, unknown>).paymentMethod ?? "bank_transfer",
+      );
 
       const result = await withTenant(propertyId, async (tenantDb) => {
         const [run] = await tenantDb
           .select()
           .from(hrPayrollRunsTable)
           .where(eq(hrPayrollRunsTable.id, id))
-          .limit(1);
+          .limit(1)
+          .for("update");
         if (!run) return { missing: true as const };
         if (run.status !== "approved") return { notApproved: true as const };
         const [updated] = await tenantDb
@@ -1946,7 +1962,10 @@ router.post(
           .set({ status: "paid", paidAt: new Date() })
           .where(eq(hrPayrollRunsTable.id, id))
           .returning();
-        return { run: updated };
+        // The approval said the hotel owes this; paying it clears the debt.
+        const payment = payrollPaymentPosting(updated, method, hotelToday());
+        const ledger = payment ? await postToLedger(tenantDb, payment) : null;
+        return { run: updated, ledger };
       });
 
       if ("missing" in result) {
@@ -1968,13 +1987,80 @@ router.post(
         propertyId,
         username: actorOf(req).name,
         userId: actorOf(req).userId,
-        action: `Marked payroll run ${result.run.period} as paid`,
+        action: `Marked payroll run ${result.run.period} as paid (${method})`,
         module: "hr",
         entityType: "hr_payroll_run",
         entityId: result.run.id,
+        ...postingRefusalFields(result.ledger),
       });
 
-      res.json({ success: true, data: result.run });
+      res.json({ success: true, data: result.run, ledger: result.ledger });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+/**
+ * Throw away a draft. A run is built from the staff list as it stood when it
+ * was created, so a raise or a new starter entered later needs the draft built
+ * again. Once approved the run is in the books and stays.
+ */
+router.delete(
+  "/payroll/:id",
+  requirePermission("hr", "delete"),
+  validate({ params: IdParams }),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+      const id = Number(req.params.id);
+
+      const result = await withTenant(propertyId, async (tenantDb) => {
+        const [run] = await tenantDb
+          .select()
+          .from(hrPayrollRunsTable)
+          .where(eq(hrPayrollRunsTable.id, id))
+          .limit(1)
+          .for("update");
+        if (!run) return { missing: true as const };
+        if (run.status !== "draft") return { locked: true as const };
+        await tenantDb
+          .delete(hrPayrollLinesTable)
+          .where(eq(hrPayrollLinesTable.runId, id));
+        await tenantDb
+          .delete(hrPayrollRunsTable)
+          .where(eq(hrPayrollRunsTable.id, id));
+        return { run };
+      });
+
+      if ("missing" in result) {
+        res
+          .status(404)
+          .json({ success: false, message: "payroll run not found" });
+        return;
+      }
+      if ("locked" in result) {
+        res.status(409).json({
+          success: false,
+          message: "only a draft run can be deleted",
+          messageAr: "لا يُحذف إلا كشف لا يزال مسودة",
+        });
+        return;
+      }
+
+      await logActivity({
+        req,
+        propertyId,
+        username: actorOf(req).name,
+        userId: actorOf(req).userId,
+        action: `Deleted draft payroll run ${result.run.period}`,
+        module: "hr",
+        entityType: "hr_payroll_run",
+        entityId: id,
+      });
+
+      res.json({ success: true });
     } catch (err) {
       next(err);
     }

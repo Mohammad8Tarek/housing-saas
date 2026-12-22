@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/dialog";
 import { PageHeader } from "@/components/ui/page-header";
 import { StatusChip } from "@/components/ui/status-chip";
+import { warnIfNotPosted } from "@/lib/ledger-toast";
 import { useLanguage } from "@/context/LanguageContext";
 import { usePermission } from "@/hooks/use-permission";
 import { useProperty } from "@/context/PropertyContext";
@@ -78,6 +79,7 @@ export default function RestaurantCheckPage() {
   const [quantity, setQuantity] = useState("1");
   const [settleOpen, setSettleOpen] = useState(false);
   const [method, setMethod] = useState("cash");
+  const [folioId, setFolioId] = useState("");
 
   const detail = useQuery({
     queryKey: ["/api/restaurant/checks", propertyId, checkId],
@@ -103,6 +105,16 @@ export default function RestaurantCheckPage() {
     enabled: !!propertyId && !!outletId && addOpen,
     staleTime: 60_000,
     retry: false,
+  });
+
+  const folios = useQuery({
+    queryKey: ["/api/restaurant/open-folios", propertyId],
+    queryFn: () =>
+      apiGet<{
+        data: { id: number; guestName: string; roomType: string }[];
+      }>("/api/restaurant/open-folios", propertyId),
+    enabled: !!propertyId && settleOpen && method === "room_charge",
+    staleTime: 10_000,
   });
 
   const invalidate = () =>
@@ -139,6 +151,7 @@ export default function RestaurantCheckPage() {
       toast.success(ar ? "تم الإلغاء" : "Voided");
       invalidate();
     },
+    onError: (err: Error) => toast.error(err.message),
   });
 
   const settle = useMutation({
@@ -146,21 +159,15 @@ export default function RestaurantCheckPage() {
       apiSend(
         `/api/restaurant/checks/${checkId}/settle`,
         "POST",
-        { paymentMethod: method },
+        {
+          paymentMethod: method,
+          folioId: method === "room_charge" ? Number(folioId) : undefined,
+        },
         propertyId,
       ),
     onSuccess: (res: any) => {
       toast.success(ar ? "تم الحساب" : "Check settled");
-      // The check is settled either way, but if the ledger refused the posting
-      // the person has to know: a bill that never reached the books is worse
-      // than one that failed loudly.
-      if (res?.ledger && res.ledger.posted === false) {
-        toast.warning(
-          ar
-            ? `لم يُسجَّل القيد: ${res.ledger.reason}`
-            : `Not posted to the ledger: ${res.ledger.reason}`,
-        );
-      }
+      warnIfNotPosted(res, ar);
       setSettleOpen(false);
       invalidate();
     },
@@ -175,6 +182,7 @@ export default function RestaurantCheckPage() {
       toast.success(ar ? "تم إلغاء الفاتورة" : "Check voided");
       invalidate();
     },
+    onError: (err: Error) => toast.error(err.message),
   });
 
   const data = detail.data?.data;
@@ -357,15 +365,6 @@ export default function RestaurantCheckPage() {
                   {ar ? "حساب الفاتورة" : "Settle"}
                 </Button>
               )}
-              {can("restaurant", "delete") && (
-                <Button
-                  variant="ghost"
-                  className="w-full text-destructive"
-                  onClick={() => voidCheck.mutate()}
-                >
-                  {ar ? "إلغاء الفاتورة" : "Void check"}
-                </Button>
-              )}
             </div>
           )}
           {check.status === "settled" && (
@@ -377,6 +376,26 @@ export default function RestaurantCheckPage() {
                 ]
               }
             </p>
+          )}
+          {check.status !== "void" && can("restaurant", "delete") && (
+            <Button
+              variant="ghost"
+              className="mt-2 w-full text-destructive"
+              disabled={voidCheck.isPending}
+              onClick={() => {
+                if (
+                  check.status === "open" ||
+                  window.confirm(
+                    ar
+                      ? "الفاتورة متحصلة. إلغاؤها هيعكس قيدها ويشيلها من حساب النزيل. تكمل؟"
+                      : "This check is settled. Voiding it reverses its entry and takes it off the guest's bill. Continue?",
+                  )
+                )
+                  voidCheck.mutate();
+              }}
+            >
+              {ar ? "إلغاء الفاتورة" : "Void check"}
+            </Button>
           )}
           <p className="mt-2 text-xs text-muted-foreground">
             {liveItems.length} {ar ? "صنف" : "lines"}
@@ -455,11 +474,47 @@ export default function RestaurantCheckPage() {
               ))}
             </select>
           </div>
+          {method === "room_charge" && (
+            <div className="space-y-1">
+              <Label>{ar ? "حساب النزيل" : "Guest folio"}</Label>
+              <select
+                value={folioId}
+                onChange={(e) => setFolioId(e.target.value)}
+                className="h-9 w-full rounded-md border bg-card px-3 text-[12.5px]"
+              >
+                <option value="">
+                  {folios.isLoading
+                    ? ar
+                      ? "جارٍ التحميل…"
+                      : "Loading…"
+                    : (folios.data?.data.length ?? 0) === 0
+                      ? ar
+                        ? "لا يوجد حساب نزيل مفتوح"
+                        : "No open guest folio"
+                      : ar
+                        ? "اختر"
+                        : "Choose"}
+                </option>
+                {(folios.data?.data ?? []).map((folio) => (
+                  <option key={folio.id} value={folio.id}>
+                    {[`#${folio.id}`, folio.guestName, folio.roomType]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
           <div className="flex justify-end gap-2 pt-3">
             <Button variant="ghost" onClick={() => setSettleOpen(false)}>
               {ar ? "إلغاء" : "Cancel"}
             </Button>
-            <Button onClick={() => settle.mutate()} disabled={settle.isPending}>
+            <Button
+              onClick={() => settle.mutate()}
+              disabled={
+                settle.isPending || (method === "room_charge" && !folioId)
+              }
+            >
               {ar ? "تحصيل" : "Settle"}
             </Button>
           </div>

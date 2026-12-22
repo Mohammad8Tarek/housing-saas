@@ -11,6 +11,7 @@ import {
   zBool,
   zDateString,
   zOptionalDateString,
+  zOptionalIsoDate,
   paginationQuery,
 } from "./common.js";
 
@@ -1283,13 +1284,18 @@ export const CreateSupplierInvoiceBody = z
     invoiceNumber: zText(80).min(1),
     orderId: zOptionalId,
     supplierId: zOptionalId,
-    invoiceDate: zOptionalDateString,
-    dueDate: zOptionalDateString,
+    invoiceDate: zOptionalIsoDate,
+    dueDate: zOptionalIsoDate,
     currency: zText(8).optional(),
     subtotal: moneyAmount,
     taxAmount: moneyAmount.optional(),
+    expenseAccountCode: zText(20).optional(),
     notes: optText(1000),
   })
+  .passthrough();
+
+export const VoidSupplierInvoiceBody = z
+  .object({ reason: zText(300).min(3) })
   .passthrough();
 
 export const CreateSupplierInvoicePaymentBody = z
@@ -1369,6 +1375,11 @@ const erpRefId = z
   .optional();
 
 const erpBool = zBool.nullable().optional();
+
+/** How money was taken at the desk or paid out; decides drawer or bank. */
+const erpPaymentMethod = z
+  .enum(["cash", "card", "bank_transfer", "cheque"])
+  .optional();
 
 /** Clock time from a time input: HH:MM, seconds optional. */
 const erpTime = z
@@ -1624,6 +1635,11 @@ export const CreatePayrollRunBody = z
   .object({ period: erpPeriod })
   .passthrough();
 
+/** An empty body pays from the bank, the way it is usually done. */
+export const PayPayrollRunBody = optionalBody(
+  z.object({ paymentMethod: erpPaymentMethod }).passthrough(),
+);
+
 export const UpdatePayrollLineBody = z
   .object({
     overtime: erpMoney,
@@ -1723,6 +1739,7 @@ export const CreateSubscriptionBody = z
     endDate: erpOptDate,
     price: erpMoney,
     paidAmount: erpMoney,
+    paymentMethod: erpPaymentMethod,
     renewedFromId: erpRefId,
     notes: optText(2000),
   })
@@ -1737,6 +1754,7 @@ export const UpdateSubscriptionBody = z
     freezeReason: optText(500),
     status: optText(40),
     paidAmount: erpMoney,
+    paymentMethod: erpPaymentMethod,
     price: erpMoney,
     endDate: erpOptDate,
     notes: optText(2000),
@@ -1859,14 +1877,28 @@ export const AddCheckItemBody = z
 
 export const UpdateCheckItemBody = z
   .object({
-    status: optText(40),
+    status: z.enum(["open", "void"]).optional(),
     quantity: erpQuantity.optional(),
     notes: optText(500),
   })
   .passthrough();
 
 export const SettleCheckBody = optionalBody(
-  z.object({ paymentMethod: optText(40) }).passthrough(),
+  z
+    .object({
+      paymentMethod: z
+        .enum([
+          "cash",
+          "card",
+          "room_charge",
+          "member_account",
+          "complimentary",
+        ])
+        .optional(),
+      // the guest bill a room charge goes on
+      folioId: erpRefId,
+    })
+    .passthrough(),
 );
 
 export const MenuItemsImportBody = erpCsvImportBody
@@ -1925,6 +1957,7 @@ export const CreateSportEnrollmentBody = z
     guestPhone: optText(100),
     price: erpMoney,
     paidAmount: erpMoney,
+    paymentMethod: erpPaymentMethod,
     enrolledAt: erpOptDate,
     notes: optText(2000),
   })
@@ -1934,6 +1967,7 @@ export const UpdateSportEnrollmentBody = z
   .object({
     status: optText(40),
     paidAmount: erpMoney,
+    paymentMethod: erpPaymentMethod,
     price: erpMoney,
     notes: optText(2000),
   })

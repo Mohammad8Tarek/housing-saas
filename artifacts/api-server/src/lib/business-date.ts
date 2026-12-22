@@ -144,9 +144,10 @@ export function dayTotals(
       else revenue += amount;
       byCode[code] = round2((byCode[code] ?? 0) + amount);
     } else if (p.kind === "payment") {
-      payments += Math.abs(amount);
+      // stored below zero; a refund is stored above it and lowers the takings
+      payments -= amount;
       const method = (p.method || "OTHER").toUpperCase();
-      byMethod[method] = round2((byMethod[method] ?? 0) + Math.abs(amount));
+      byMethod[method] = round2((byMethod[method] ?? 0) - amount);
     } else {
       adjustments += amount;
       byCode[code] = round2((byCode[code] ?? 0) + amount);
