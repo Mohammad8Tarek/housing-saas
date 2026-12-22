@@ -32,9 +32,11 @@ router.post(
     try {
       const parsed = ForgotPasswordVerifySchema.safeParse(req.body);
       if (!parsed.success) {
-        res
-          .status(400)
-          .json({ success: false, message: "Missing required fields" });
+        res.status(400).json({
+          success: false,
+          message: "بيانات مطلوبة ناقصة",
+          messageEn: "Missing required fields",
+        });
         return;
       }
 
