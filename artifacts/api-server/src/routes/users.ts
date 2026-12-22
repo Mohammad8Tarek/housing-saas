@@ -44,6 +44,7 @@ import {
   LastPropertyBody,
 } from "../validation/schemas.js";
 import { logger } from "../lib/logger.js";
+import { zodErrorFields } from "../utils/error-response.js";
 
 const router: Router = Router();
 
@@ -556,7 +557,7 @@ router.post(
   async (req, res): Promise<void> => {
     const parsed = CreateUserBody.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({ error: parsed.error.message });
+      res.status(400).json({ ...zodErrorFields(parsed.error, req) });
       return;
     }
     const { password, propertyIds, ...userData } = parsed.data as any;
@@ -676,7 +677,7 @@ router.patch(
   async (req, res): Promise<void> => {
     const params = UpdateUserParams.safeParse(req.params);
     if (!params.success) {
-      res.status(400).json({ error: params.error.message });
+      res.status(400).json({ ...zodErrorFields(params.error, req) });
       return;
     }
 
@@ -710,7 +711,7 @@ router.patch(
 
     const parsed = UpdateUserBody.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({ error: parsed.error.message });
+      res.status(400).json({ ...zodErrorFields(parsed.error, req) });
       return;
     }
 
@@ -995,7 +996,7 @@ router.get(
     try {
       const parsed = IdParams.safeParse(req.params);
       if (!parsed.success) {
-        res.status(400).json({ error: parsed.error.message });
+        res.status(400).json({ ...zodErrorFields(parsed.error, req) });
         return;
       }
       const targetId = Number((parsed.data as any).id);
@@ -1132,7 +1133,7 @@ router.delete(
   async (req, res): Promise<void> => {
     const params = DeleteUserParams.safeParse(req.params);
     if (!params.success) {
-      res.status(400).json({ error: params.error.message });
+      res.status(400).json({ ...zodErrorFields(params.error, req) });
       return;
     }
 

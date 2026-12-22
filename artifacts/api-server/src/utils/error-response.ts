@@ -96,3 +96,22 @@ export function wantsArabic(req: {
 }): boolean {
   return requestLanguage(req) === "ar";
 }
+
+/**
+ * A validation failure as the two things a screen needs: one plain sentence in
+ * the app's language, and the same in English. The raw issue list rides along
+ * in `details` for anything that wants it, instead of being dumped into the
+ * message as a wall of braces.
+ */
+export function zodErrorFields(
+  err: unknown,
+  req: { query?: Record<string, unknown>; headers?: Record<string, unknown> },
+  key: "error" | "message" = "error",
+): Record<string, unknown> {
+  const zodErr = err as ZodError;
+  return {
+    [key]: formatZodError(zodErr, wantsArabic(req)),
+    [`${key}En`]: formatZodError(zodErr, false),
+    details: (err as { issues?: unknown[] })?.issues ?? [],
+  };
+}
