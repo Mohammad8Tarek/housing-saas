@@ -17,6 +17,7 @@ import { validate } from "../../middlewares/validate.js";
 import { RequestRefParams } from "../../validation/schemas.js";
 import { logger } from "../../lib/logger.js";
 import { sendWhatsAppMessageSafe } from "../../lib/whatsapp/send.js";
+import { zodErrorFields } from "../../utils/error-response.js";
 
 const router: Router = Router();
 
@@ -31,7 +32,7 @@ router.post(
       if (!parsed.success) {
         res.status(400).json({
           success: false,
-          message: parsed.error.issues.map((e: any) => e.message).join(", "),
+          ...zodErrorFields(parsed.error, req, "message"),
         });
         return;
       }

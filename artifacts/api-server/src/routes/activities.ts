@@ -16,6 +16,7 @@ import { getTenantId } from "../lib/request-utils.js";
 import { validate } from "../middlewares/validate.js";
 import { IdParams } from "../validation/schemas.js";
 import { historyPartsAr, historyPartsEn } from "../lib/history-labels.js";
+import { zodErrorFields } from "../utils/error-response.js";
 
 const router: Router = Router();
 
@@ -103,7 +104,7 @@ router.post(
       if (!parsed.success)
         return res.status(400).json({
           success: false,
-          message: parsed.error.issues[0]?.message ?? "Invalid input",
+          ...zodErrorFields(parsed.error, req, "message"),
         });
 
       const sanitized = sanitizeFields(parsed.data, [
@@ -225,7 +226,7 @@ router.put(
       if (!parsed.success)
         return res.status(400).json({
           success: false,
-          message: parsed.error.issues[0]?.message ?? "Invalid input",
+          ...zodErrorFields(parsed.error, req, "message"),
         });
 
       const sanitized = sanitizeFields(parsed.data, [

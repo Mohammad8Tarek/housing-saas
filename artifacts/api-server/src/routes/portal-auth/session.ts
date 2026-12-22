@@ -20,6 +20,7 @@ import {
   ChangePasswordSchema,
 } from "./shared.js";
 import { logger } from "../../lib/logger.js";
+import { zodErrorFields } from "../../utils/error-response.js";
 
 const router: Router = Router();
 
@@ -378,7 +379,7 @@ router.post(
     if (!parsed.success) {
       res.status(400).json({
         success: false,
-        message: parsed.error.issues[0]?.message ?? "Invalid input",
+        ...zodErrorFields(parsed.error, req, "message"),
       });
       return;
     }
@@ -473,7 +474,7 @@ router.post(
     if (!parsed.success) {
       res.status(400).json({
         success: false,
-        message: parsed.error.issues[0]?.message || "Invalid input",
+        ...zodErrorFields(parsed.error, req, "message"),
       });
       return;
     }

@@ -8,6 +8,7 @@ import { loadAuthUser, hasPermission } from "../middlewares/permissions.js";
 import { validate } from "../middlewares/validate.js";
 import { IdParams } from "../validation/schemas.js";
 import { logger } from "../lib/logger.js";
+import { zodErrorFields } from "../utils/error-response.js";
 
 const router: Router = Router();
 
@@ -91,7 +92,7 @@ router.post("/users/me/signature", async (req, res): Promise<void> => {
     if (!parsed.success) {
       res.status(400).json({
         success: false,
-        message: parsed.error.issues.map((e: any) => e.message).join(", "),
+        ...zodErrorFields(parsed.error, req, "message"),
       });
       return;
     }
@@ -250,7 +251,7 @@ router.post(
       if (!parsed.success) {
         res.status(400).json({
           success: false,
-          message: parsed.error.issues.map((e: any) => e.message).join(", "),
+          ...zodErrorFields(parsed.error, req, "message"),
         });
         return;
       }

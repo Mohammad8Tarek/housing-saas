@@ -22,6 +22,7 @@ import { IdParams, HousingPulseConfigBody } from "../validation/schemas.js";
 import { generateSurveyToken } from "./public-surveys.js";
 import QRCode from "qrcode";
 import { logger } from "../lib/logger.js";
+import { zodErrorFields } from "../utils/error-response.js";
 
 const router: Router = Router();
 
@@ -145,7 +146,7 @@ router.post(
       if (!parsed.success)
         return res.status(400).json({
           success: false,
-          message: parsed.error.issues[0]?.message ?? "Invalid input",
+          ...zodErrorFields(parsed.error, req, "message"),
         });
 
       const { items, ...templateData } = parsed.data;
@@ -274,7 +275,7 @@ router.put(
       if (!parsed.success)
         return res.status(400).json({
           success: false,
-          message: parsed.error.issues[0]?.message ?? "Invalid input",
+          ...zodErrorFields(parsed.error, req, "message"),
         });
 
       const outcome = await withTenant(propertyId, async (tenantDb) => {

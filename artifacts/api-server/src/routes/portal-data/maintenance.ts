@@ -14,6 +14,7 @@ import { logActivity } from "../../lib/activity-logger.js";
 import { CreateMaintenanceSchema, RateMaintenanceSchema } from "./shared.js";
 import { validate } from "../../middlewares/validate.js";
 import { CommonListQuery } from "../../validation/schemas.js";
+import { zodErrorFields } from "../../utils/error-response.js";
 
 const router: Router = Router();
 
@@ -151,7 +152,7 @@ router.post("/my-maintenance", async (req, res): Promise<void> => {
   if (!parsed.success) {
     res.status(400).json({
       success: false,
-      message: parsed.error.issues[0]?.message ?? "Invalid input",
+      ...zodErrorFields(parsed.error, req, "message"),
     });
     return;
   }
@@ -260,7 +261,7 @@ router.post("/rate-maintenance", async (req, res): Promise<void> => {
   if (!parsed.success) {
     res.status(400).json({
       success: false,
-      message: parsed.error.issues[0]?.message ?? "Invalid rating input",
+      ...zodErrorFields(parsed.error, req, "message"),
     });
     return;
   }
