@@ -34,7 +34,8 @@ export function handleStaleChunk(
 ): StaleChunkOutcome {
   const at = now();
   const last = Number(storage?.getItem(RELOAD_KEY) ?? 0);
-  if (at - last > RELOAD_WINDOW_MS) {
+  // No stamp means this session never tried: reload.
+  if (!last || at - last > RELOAD_WINDOW_MS) {
     try {
       storage?.setItem(RELOAD_KEY, String(at));
     } catch {
