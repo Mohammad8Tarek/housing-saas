@@ -296,9 +296,11 @@ router.get(
           .limit(1);
 
         if (!participant) {
-          res
-            .status(403)
-            .json({ success: false, message: "Not a participant" });
+          res.status(403).json({
+            success: false,
+            message: "لا تملك صلاحية الوصول إلى هذه المحادثة",
+            messageEn: "Not a participant",
+          });
           return;
         }
 
@@ -385,9 +387,11 @@ router.post(
       const convId = Number(req.params.id);
       const { content, contentType } = req.body;
       if (!content || !content.trim()) {
-        return res
-          .status(400)
-          .json({ success: false, message: "Content required" });
+        return res.status(400).json({
+          success: false,
+          message: "لا يمكن إرسال رسالة فارغة",
+          messageEn: "Content required",
+        });
       }
 
       // Object-level authz: only a participant may post into the conversation.
@@ -395,9 +399,11 @@ router.post(
         isParticipant(tenantDb, convId, sess.profileDbId),
       );
       if (!allowed) {
-        return res
-          .status(403)
-          .json({ success: false, message: "Not a participant" });
+        return res.status(403).json({
+          success: false,
+          message: "لا تملك صلاحية الوصول إلى هذه المحادثة",
+          messageEn: "Not a participant",
+        });
       }
 
       const [message] = await withTenant(sess.propertyId, async (tenantDb) => {
@@ -504,9 +510,11 @@ router.put(
         isParticipant(tenantDb, convId, sess.profileDbId),
       );
       if (!allowed) {
-        return res
-          .status(403)
-          .json({ success: false, message: "Not a participant" });
+        return res.status(403).json({
+          success: false,
+          message: "لا تملك صلاحية الوصول إلى هذه المحادثة",
+          messageEn: "Not a participant",
+        });
       }
 
       await withTenant(sess.propertyId, async (tenantDb) => {
@@ -578,9 +586,11 @@ router.post(
         isParticipant(tenantDb, convId, sess.profileDbId),
       );
       if (!allowed) {
-        return res
-          .status(403)
-          .json({ success: false, message: "Not a participant" });
+        return res.status(403).json({
+          success: false,
+          message: "لا تملك صلاحية الوصول إلى هذه المحادثة",
+          messageEn: "Not a participant",
+        });
       }
 
       setTyping(convId, sess.profileDbId);
@@ -699,7 +709,11 @@ router.post(
       const { content } = req.body;
 
       if (!content || !content.trim()) {
-        res.status(400).json({ success: false, message: "Content required" });
+        res.status(400).json({
+          success: false,
+          message: "لا يمكن إرسال رسالة فارغة",
+          messageEn: "Content required",
+        });
         return;
       }
 
