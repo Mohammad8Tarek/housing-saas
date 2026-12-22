@@ -411,7 +411,7 @@ export default function Login() {
 
   return (
     <div
-      className="flex min-h-dvh flex-col bg-[#F6F3ED] text-[#0F2A44] selection:bg-[#D4B060]/30 lg:flex-row"
+      className="flex min-h-dvh flex-col bg-[#F6F3ED] text-[#0F2A44] [color-scheme:light] selection:bg-[#D4B060]/30 lg:flex-row"
       dir={isRtl ? "rtl" : "ltr"}
     >
       {/* ---------- brand panel (desktop) ---------- */}

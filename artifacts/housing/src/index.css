@@ -122,7 +122,10 @@
 }
 
 /* ─── LIGHT MODE ──────────────────────────────────────────── */
-:root {
+/* .light-scope repeats the light palette on a subtree, for screens that are
+   designed light only (the sign-in page) even when the app is in dark mode. */
+:root,
+.light-scope {
   --space-xs: clamp(4px, 1vw, 8px);
   --space-sm: clamp(8px, 1.5vw, 12px);
   --space-md: clamp(12px, 2vw, 20px);
@@ -593,7 +596,8 @@
    One palette, one meaning per status: green is approved, amber is low or
    partial, blue is in review, red is rejected. Western digits throughout.
    ========================================================================= */
-:root {
+:root,
+.light-scope {
   --background: 48 24% 96%; /* off-white #F7F6F2 */
   --foreground: 216 33% 12%; /* on-surface #141C28 */
   --card: 0 0% 100%;
@@ -639,6 +643,26 @@
   --status-review-text: #1e40af;
   --status-rejected-bg: #fceeee;
   --status-rejected-text: #991b1b;
+}
+
+/* A light-only screen keeps light text, form controls and autofill even when
+   <html> is dark: the variables above are set on the subtree itself. */
+.light-scope {
+  color-scheme: light;
+  color: hsl(var(--foreground));
+}
+
+/* Browser autofill paints its own fill and text colour, which in dark mode
+   left light text on a pale fill. Keep the field's own colours instead. */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+select:-webkit-autofill {
+  -webkit-text-fill-color: hsl(var(--foreground));
+  caret-color: hsl(var(--foreground));
+  -webkit-box-shadow: 0 0 0 1000px hsl(var(--card)) inset;
+  box-shadow: 0 0 0 1000px hsl(var(--card)) inset;
 }
 
 /* Dark mode comes after the light palette above, so it wins on <html class="dark">.
