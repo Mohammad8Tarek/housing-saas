@@ -27,7 +27,11 @@ export function sessionGate(
 
   // @ts-ignore
   if (!req.session?.userId) {
-    res.status(401).json({ success: false, message: "Unauthorized" });
+    res.status(401).json({
+      success: false,
+      message: "لم يتم تسجيل الدخول",
+      messageEn: "Unauthorized",
+    });
     return;
   }
 
