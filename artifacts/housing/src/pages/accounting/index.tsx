@@ -57,6 +57,7 @@ import {
   type Account,
   type Entry,
 } from "./shared";
+import { formatDate } from "@/lib/date-utils";
 
 type Refusal = {
   id: number;
@@ -680,7 +681,9 @@ export default function AccountingEntriesPage() {
                   className="border-t border-border hover:bg-muted/40"
                 >
                   <td className="p-3 font-mono text-[12px]">{entry.entryNo}</td>
-                  <td className="p-3 tabular-nums">{entry.entryDate}</td>
+                  <td className="p-3 tabular-nums">
+                    {formatDate(entry.entryDate)}
+                  </td>
                   <td className="p-3">
                     {ar
                       ? entry.descriptionAr

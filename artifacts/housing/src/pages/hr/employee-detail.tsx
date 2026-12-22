@@ -29,6 +29,7 @@ import {
   money,
   useActivePropertyId,
 } from "./shared";
+import { formatDate } from "@/lib/date-utils";
 
 type Detail = {
   employee: {
@@ -324,7 +325,9 @@ export default function HrEmployeePage() {
             <dt className="text-muted-foreground">
               {ar ? "تاريخ التعيين" : "Hire date"}
             </dt>
-            <dd className="tabular-nums">{employee.hireDate}</dd>
+            <dd className="tabular-nums">
+              {employee.hireDate ? formatDate(employee.hireDate) : "—"}
+            </dd>
             <dt className="text-muted-foreground">{ar ? "الهاتف" : "Phone"}</dt>
             <dd className="tabular-nums">{employee.phone || "—"}</dd>
             <dt className="text-muted-foreground">
@@ -582,8 +585,12 @@ export default function HrEmployeePage() {
             {detail.contracts.map((row) => (
               <tr key={row.id} className="border-t border-border">
                 <td className="p-3 font-mono text-[12px]">{row.contractNo}</td>
-                <td className="p-3 tabular-nums">{row.startDate}</td>
-                <td className="p-3 tabular-nums">{row.endDate ?? "—"}</td>
+                <td className="p-3 tabular-nums">
+                  {formatDate(row.startDate)}
+                </td>
+                <td className="p-3 tabular-nums">
+                  {row.endDate ? formatDate(row.endDate) : "—"}
+                </td>
                 <td className="p-3 tabular-nums">{money(row.basicSalary)}</td>
                 <td className="p-3">
                   <StatusChip
@@ -708,7 +715,7 @@ export default function HrEmployeePage() {
           <ul className="space-y-1 text-sm">
             {detail.attendance.slice(0, 10).map((row) => (
               <li key={row.id} className="flex justify-between border-t pt-1">
-                <span className="tabular-nums">{row.workDate}</span>
+                <span className="tabular-nums">{formatDate(row.workDate)}</span>
                 <span>
                   {ar
                     ? (ATTENDANCE_STATUS[row.status]?.ar ?? row.status)
