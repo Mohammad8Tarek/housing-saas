@@ -25,6 +25,11 @@ export function todayIn(
   return parts;
 }
 
+/** Today where the hotel is. UTC is still on yesterday until 02:00 in Cairo. */
+export function hotelToday(now: Date = new Date()): string {
+  return todayIn(process.env.BUSINESS_TIMEZONE || "Africa/Cairo", now);
+}
+
 export function nextBusinessDate(current: string): string {
   if (!isValidDate(current))
     throw new Error(`Invalid business date: ${current}`);

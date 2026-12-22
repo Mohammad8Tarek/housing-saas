@@ -41,6 +41,7 @@ import {
   sql,
   type SQL,
 } from "drizzle-orm";
+import { hotelToday } from "../../lib/business-date.js";
 import { getTenantId } from "../../lib/request-utils.js";
 import { requirePermission } from "../../middlewares/permissions.js";
 import {
@@ -1349,7 +1350,7 @@ router.post(
             .from(hrEmployeesTable)
             .where(eq(hrEmployeesTable.id, row.employeeId))
             .limit(1);
-          const today = new Date().toISOString().slice(0, 10);
+          const today = hotelToday();
           if (
             employee &&
             employee.status === "active" &&
@@ -1407,9 +1408,7 @@ router.get(
       const propertyId = requireProperty(req, res);
       if (!propertyId) return;
 
-      const workDate = String(
-        req.query.date ?? new Date().toISOString().slice(0, 10),
-      );
+      const workDate = String(req.query.date ?? hotelToday());
 
       const rows = await withTenant(propertyId, async (tenantDb) => {
         return tenantDb

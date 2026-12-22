@@ -19,7 +19,7 @@ import {
   glEntriesTable,
   glLinesTable,
 } from "@workspace/db";
-import { and, eq, gte, lte } from "drizzle-orm";
+import { and, eq, gte, lte, sql } from "drizzle-orm";
 import { getTenantId } from "../../lib/request-utils.js";
 import { requirePermission } from "../../middlewares/permissions.js";
 import { logActivity } from "../../lib/activity-logger.js";
@@ -228,9 +228,17 @@ router.post(
 
       const result = await withTenant(propertyId, async (tenantDb) => {
         const existing = await tenantDb
-          .select({ id: glAccountsTable.id, code: glAccountsTable.code })
+          .select({
+            id: glAccountsTable.id,
+            code: glAccountsTable.code,
+            accountType: glAccountsTable.accountType,
+            used: sql<boolean>`exists (select 1 from gl_lines l where l.account_id = ${glAccountsTable.id})`,
+          })
           .from(glAccountsTable);
         const idByCode = new Map(existing.map((a) => [a.code, a.id]));
+        const usedByCode = new Map(
+          existing.filter((a) => a.used).map((a) => [a.code, a]),
+        );
 
         const issues: ImportIssue[] = [];
         const accepted: { row: AccountRow; id?: number }[] = [];
@@ -285,6 +293,31 @@ router.post(
                 "نوع الحساب",
                 "Use one of: أصول، التزامات، حقوق ملكية، إيرادات، مصروفات.",
                 "اكتب النوع: أصول أو التزامات أو حقوق ملكية أو إيرادات أو مصروفات.",
+              ),
+            );
+            ok = false;
+          }
+          // Retyping an account that has lines would move its past from one
+          // report to another, and a heading cannot hold lines at all.
+          const used = usedByCode.get(row.code);
+          if (used && type && type !== used.accountType) {
+            issues.push(
+              issue(
+                line,
+                "نوع الحساب",
+                "This account has entries, so its type cannot change.",
+                "الحساب عليه قيود، فلا يمكن تغيير نوعه.",
+              ),
+            );
+            ok = false;
+          }
+          if (used && !yes(row.isPostable)) {
+            issues.push(
+              issue(
+                line,
+                "حساب ترحيل",
+                "This account has entries, so it cannot become a heading.",
+                "الحساب عليه قيود، فلا يمكن تحويله لحساب رئيسي.",
               ),
             );
             ok = false;

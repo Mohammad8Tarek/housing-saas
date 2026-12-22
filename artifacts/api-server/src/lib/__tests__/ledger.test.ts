@@ -7,8 +7,13 @@ vi.mock("@workspace/db", () => ({
     nameAr: "name_ar",
     costCenter: "cost_center",
     isPostable: "is_postable",
+    isActive: "is_active",
   },
-  glEntriesTable: { period: "period" },
+  glEntriesTable: {
+    period: "period",
+    status: "status",
+    entryNo: "entry_no",
+  },
   glLinesTable: {},
   glPeriodsTable: { period: "period", status: "status" },
 }));
@@ -29,6 +34,7 @@ type Account = {
   nameAr: string;
   costCenter: string | null;
   isPostable: boolean;
+  isActive?: boolean;
 };
 
 const CHART: Account[] = [
@@ -47,16 +53,20 @@ const CHART: Account[] = [
 
 function fakeLedgerDb(
   accounts: Account[] = CHART,
-  entriesInPeriod = 0,
+  lastNumber = 0,
   periods: { status: string }[] = [],
 ) {
   const calls = {
+    locks: 0,
     periodReads: 0,
     sequenceReads: 0,
     entry: null as Record<string, any> | null,
     lines: null as Record<string, any>[] | null,
   };
   const db = {
+    execute: async () => {
+      calls.locks += 1;
+    },
     select: () => ({
       from: (table: unknown) => {
         if (table === glAccountsTable) return Promise.resolve(accounts);
@@ -73,7 +83,7 @@ function fakeLedgerDb(
         return {
           where: () => {
             calls.sequenceReads += 1;
-            return Promise.resolve([{ total: entriesInPeriod }]);
+            return Promise.resolve([{ last: lastNumber }]);
           },
         };
       },
@@ -241,7 +251,36 @@ describe("postToLedger - the period and the entry number", () => {
     expect(calls.entry?.sourceId).toBeNull();
   });
 
-  it("continues the period's numbering", async () => {
+  it("dates an entry by the hotel's clock, not UTC's", async () => {
+    vi.useFakeTimers();
+    // 00:30 on 1 January in Cairo is still December in UTC
+    vi.setSystemTime(new Date("2026-12-31T22:30:00Z"));
+    const { db, calls } = fakeLedgerDb();
+    await postToLedger(db, {
+      descriptionAr: "فاتورة",
+      sourceType: "restaurant",
+      lines: [
+        { accountCode: "1010", debit: 50 },
+        { accountCode: "4020", credit: 50 },
+      ],
+    });
+    expect(calls.entry?.entryDate).toBe("2027-01-01");
+    expect(calls.entry?.period).toBe("2027-01");
+  });
+
+  it("takes the ledger lock before it reads the last number", async () => {
+    const { db, calls } = fakeLedgerDb();
+    await postToLedger(
+      db,
+      payroll([
+        { accountCode: "5020", debit: 10 },
+        { accountCode: "2030", credit: 10 },
+      ]),
+    );
+    expect(calls.locks).toBe(1);
+  });
+
+  it("continues after the last number used", async () => {
     const { db } = fakeLedgerDb(CHART, 41);
     const result = await postToLedger(
       db,
@@ -332,6 +371,30 @@ describe("postToLedger - refusals post nothing", () => {
         { accountCode: "2030", credit: 10 },
       ]),
       "5000 is a heading, not a postable account",
+    );
+  });
+
+  it("refuses an account that was retired", async () => {
+    await refuses(
+      payroll([
+        { accountCode: "5020", debit: 10 },
+        { accountCode: "2030", credit: 10 },
+      ]),
+      "2030 is not active",
+      CHART.map((a) => (a.code === "2030" ? { ...a, isActive: false } : a)),
+    );
+  });
+
+  it("refuses a date the books cannot read", async () => {
+    await refuses(
+      {
+        ...payroll([
+          { accountCode: "5020", debit: 10 },
+          { accountCode: "2030", credit: 10 },
+        ]),
+        entryDate: "05/12/2026",
+      },
+      "is not a date the books can use",
     );
   });
 });

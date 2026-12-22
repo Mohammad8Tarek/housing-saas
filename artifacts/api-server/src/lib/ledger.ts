@@ -14,7 +14,9 @@ import {
   glLinesTable,
   glPeriodsTable,
 } from "@workspace/db";
-import { and, count, desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import { hotelToday } from "./business-date.js";
+import { isValidDate } from "./rates.js";
 
 type TenantDb = Parameters<
   Parameters<typeof import("@workspace/db").withTenant>[1]
@@ -49,6 +51,62 @@ export type LedgerResult =
   | { posted: true; entryId: number; entryNo: string }
   | { posted: false; reason: string };
 
+/**
+ * What counts in the books: an entry that was posted, including one that was
+ * later reversed. The reversal is an entry of its own with the sides swapped,
+ * so both must be counted for the pair to come to zero. Leaving the reversed
+ * one out would show the opposite of the original.
+ */
+export const inTheBooks = inArray(glEntriesTable.status, [
+  "posted",
+  "reversed",
+]);
+
+/**
+ * One writer at a time per property's ledger, held to the end of the
+ * transaction. Without it two entries can take the same number, and a month
+ * can close under an entry that is being posted into it.
+ */
+export async function lockLedger(tenantDb: TenantDb): Promise<void> {
+  await tenantDb.execute(
+    sql`select pg_advisory_xact_lock(hashtext('gl:' || current_schema()))`,
+  );
+}
+
+/**
+ * The next entry number of a month. It follows the highest number used, not the
+ * count of entries: deleting a draft lowers the count, and the next entry would
+ * then ask for a number that is already taken. Call lockLedger first.
+ */
+export async function nextEntryNo(
+  tenantDb: TenantDb,
+  period: string,
+): Promise<string> {
+  const prefix = `JE-${period.replace("-", "")}-`;
+  const [row] = await tenantDb
+    .select({
+      last: sql<number>`coalesce(max(substring(${glEntriesTable.entryNo} from '-([0-9]+)$')::int), 0)`.mapWith(
+        Number,
+      ),
+    })
+    .from(glEntriesTable)
+    .where(sql`${glEntriesTable.entryNo} like ${`${prefix}%`}`);
+  return `${prefix}${String((row?.last ?? 0) + 1).padStart(4, "0")}`;
+}
+
+/** A closed month refuses new entries and refuses to post a draft. */
+export async function periodIsClosed(
+  tenantDb: TenantDb,
+  period: string,
+): Promise<boolean> {
+  const [row] = await tenantDb
+    .select({ status: glPeriodsTable.status })
+    .from(glPeriodsTable)
+    .where(eq(glPeriodsTable.period, period))
+    .limit(1);
+  return row?.status === "closed";
+}
+
 const cents = (value: string | number | undefined): number =>
   Math.round(Number(value ?? 0) * 100);
 
@@ -69,6 +127,7 @@ export async function postToLedger(
       nameAr: glAccountsTable.nameAr,
       costCenter: glAccountsTable.costCenter,
       isPostable: glAccountsTable.isPostable,
+      isActive: glAccountsTable.isActive,
     })
     .from(glAccountsTable);
 
@@ -85,6 +144,13 @@ export async function postToLedger(
     return {
       posted: false,
       reason: `${headings.join(", ")} is a heading, not a postable account`,
+    };
+  }
+  const retired = codes.filter((code) => byCode.get(code)?.isActive === false);
+  if (retired.length > 0) {
+    return {
+      posted: false,
+      reason: `${retired.join(", ")} is not active in the chart of accounts`,
     };
   }
 
@@ -117,30 +183,28 @@ export async function postToLedger(
     return { posted: false, reason: "the entry is zero on both sides" };
   }
 
-  const entryDate = request.entryDate ?? new Date().toISOString().slice(0, 10);
+  const entryDate = request.entryDate ?? hotelToday();
+  if (!isValidDate(entryDate)) {
+    return {
+      posted: false,
+      reason: `"${entryDate}" is not a date the books can use (YYYY-MM-DD)`,
+    };
+  }
   const period = entryDate.slice(0, 7);
 
   // A closed month is closed to every module, not only to manual entries:
   // the source record (a settled check, an approved payroll) still stands,
   // and the caller shows this reason so someone can reopen the month or
   // post the entry by hand.
-  const [periodRow] = await tenantDb
-    .select({ status: glPeriodsTable.status })
-    .from(glPeriodsTable)
-    .where(eq(glPeriodsTable.period, period))
-    .limit(1);
-  if (periodRow?.status === "closed") {
+  await lockLedger(tenantDb);
+  if (await periodIsClosed(tenantDb, period)) {
     return {
       posted: false,
       reason: `the period ${period} is closed; reopen it before posting into it`,
     };
   }
 
-  const [seq] = await tenantDb
-    .select({ total: count() })
-    .from(glEntriesTable)
-    .where(eq(glEntriesTable.period, period));
-  const entryNo = `JE-${period.replace("-", "")}-${String((seq?.total ?? 0) + 1).padStart(4, "0")}`;
+  const entryNo = await nextEntryNo(tenantDb, period);
 
   const [entry] = await tenantDb
     .insert(glEntriesTable)
