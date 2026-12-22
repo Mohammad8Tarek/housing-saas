@@ -162,9 +162,15 @@ function resolveProperty(req: any, res: any): number | null {
   return propertyId;
 }
 
-function fail(res: any, err: any, tag: string, message: string) {
+function fail(
+  res: any,
+  err: any,
+  tag: string,
+  message: string,
+  messageEn: string,
+): void {
   logger.error({ err }, `[front-office/${tag}] Error`);
-  res.status(500).json({ error: message });
+  res.status(500).json({ error: message, errorEn: messageEn });
 }
 
 // ─── business date ───────────────────────────────────────────────────────────
@@ -588,7 +594,13 @@ router.get(
       );
       res.json({ ratePlans: plans });
     } catch (err) {
-      fail(res, err, "rate-plans/list", "Failed to load rate plans");
+      fail(
+        res,
+        err,
+        "rate-plans/list",
+        "تعذر تحميل خطط الأسعار",
+        "Failed to load rate plans",
+      );
     }
   },
 );
@@ -652,7 +664,13 @@ router.post(
       });
       res.status(201).json({ id: created });
     } catch (err) {
-      fail(res, err, "rate-plans/create", "Failed to create the rate plan");
+      fail(
+        res,
+        err,
+        "rate-plans/create",
+        "تعذر إنشاء خطة السعر",
+        "Failed to create the rate plan",
+      );
     }
   },
 );
@@ -694,7 +712,13 @@ router.get(
       });
       res.json(rate);
     } catch (err) {
-      fail(res, err, "rate-plans/preview", "Failed to price the stay");
+      fail(
+        res,
+        err,
+        "rate-plans/preview",
+        "تعذر حساب سعر الإقامة",
+        "Failed to price the stay",
+      );
     }
   },
 );
@@ -737,7 +761,13 @@ router.get(
         })),
       });
     } catch (err) {
-      fail(res, err, "folios/list", "Failed to load folios");
+      fail(
+        res,
+        err,
+        "folios/list",
+        "تعذر تحميل الحسابات",
+        "Failed to load folios",
+      );
     }
   },
 );
@@ -875,7 +905,13 @@ router.get(
         )
         .send(body);
     } catch (err) {
-      fail(res, err, "folios/export", "Failed to export the folios");
+      fail(
+        res,
+        err,
+        "folios/export",
+        "تعذر تصدير الحسابات",
+        "Failed to export the folios",
+      );
     }
   },
 );
@@ -959,7 +995,13 @@ router.post(
       });
       res.status(201).json(result);
     } catch (err) {
-      fail(res, err, "folios/create", "Failed to open the folio");
+      fail(
+        res,
+        err,
+        "folios/create",
+        "تعذر فتح الحساب",
+        "Failed to open the folio",
+      );
     }
   },
 );
@@ -989,7 +1031,13 @@ router.get(
       }
       res.json(out);
     } catch (err) {
-      fail(res, err, "folios/get", "Failed to load the folio");
+      fail(
+        res,
+        err,
+        "folios/get",
+        "تعذر تحميل الحساب",
+        "Failed to load the folio",
+      );
     }
   },
 );
@@ -1115,7 +1163,13 @@ async function addPosting(req: any, res: any, forcedKind?: string) {
     });
     res.status(201).json(out);
   } catch (err) {
-    fail(res, err, "folios/posting", "Failed to post to the folio");
+    fail(
+      res,
+      err,
+      "folios/posting",
+      "تعذر الترحيل على الحساب",
+      "Failed to post to the folio",
+    );
   }
 }
 
@@ -1196,7 +1250,13 @@ router.post(
       }
       res.json(out);
     } catch (err) {
-      fail(res, err, "folios/void", "Failed to void the posting");
+      fail(
+        res,
+        err,
+        "folios/void",
+        "تعذر إلغاء القيد",
+        "Failed to void the posting",
+      );
     }
   },
 );
@@ -1249,7 +1309,13 @@ router.get(
         })),
       });
     } catch (err) {
-      fail(res, err, "folios/unposted", "Failed to load the unposted lines");
+      fail(
+        res,
+        err,
+        "folios/unposted",
+        "تعذر تحميل السطور غير المرحّلة",
+        "Failed to load the unposted lines",
+      );
     }
   },
 );
@@ -1338,7 +1404,13 @@ router.post(
       });
       res.json(out);
     } catch (err) {
-      fail(res, err, "folios/repost", "Failed to post the line");
+      fail(
+        res,
+        err,
+        "folios/repost",
+        "تعذر ترحيل السطر",
+        "Failed to post the line",
+      );
     }
   },
 );
@@ -1394,7 +1466,13 @@ router.post(
       }
       res.json(out);
     } catch (err) {
-      fail(res, err, "folios/close", "Failed to close the folio");
+      fail(
+        res,
+        err,
+        "folios/close",
+        "تعذر إغلاق الحساب",
+        "Failed to close the folio",
+      );
     }
   },
 );
@@ -1430,7 +1508,13 @@ router.get(
       });
       res.json(out);
     } catch (err) {
-      fail(res, err, "business-date/get", "Failed to load the business date");
+      fail(
+        res,
+        err,
+        "business-date/get",
+        "تعذر تحميل يوم العمل",
+        "Failed to load the business date",
+      );
     }
   },
 );
@@ -1583,7 +1667,13 @@ router.post(
       });
       res.json(out);
     } catch (err) {
-      fail(res, err, "end-of-day/close", "Failed to close the business day");
+      fail(
+        res,
+        err,
+        "end-of-day/close",
+        "تعذر إغلاق يوم العمل",
+        "Failed to close the business day",
+      );
     }
   },
 );
