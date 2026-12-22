@@ -133,12 +133,12 @@ export function wantsArabic(req: {
  */
 export function zodErrorFields(
   err: unknown,
-  req: { query?: Record<string, unknown>; headers?: Record<string, unknown> },
+  _req: { query?: Record<string, unknown>; headers?: Record<string, unknown> },
   key: "error" | "message" = "error",
 ): Record<string, unknown> {
   const zodErr = err as ZodError;
   return {
-    [key]: formatZodError(zodErr, wantsArabic(req)),
+    [key]: formatZodError(zodErr, true),
     [`${key}En`]: formatZodError(zodErr, false),
     details: (err as { issues?: unknown[] })?.issues ?? [],
   };
