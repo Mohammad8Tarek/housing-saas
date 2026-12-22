@@ -60,7 +60,11 @@ const router: Router = Router();
 function requireProperty(req: Request, res: Response): number | null {
   const propertyId = getTenantId(req);
   if (!propertyId) {
-    res.status(400).json({ success: false, message: "propertyId required" });
+    res.status(400).json({
+      success: false,
+      message: "معرّف الفندق مطلوب",
+      messageEn: "propertyId required",
+    });
     return null;
   }
   return propertyId;
@@ -513,8 +517,8 @@ router.post(
       if (body.fromLocationId === body.toLocationId) {
         res.status(400).json({
           success: false,
-          message: "Source and destination store must be different",
-          messageAr: "اختار مخزنين مختلفين للتحويل.",
+          message: "المخزن المصدر والمخزن الوجهة يجب أن يكونا مختلفين",
+          messageEn: "Source and destination store must be different",
         });
         return;
       }

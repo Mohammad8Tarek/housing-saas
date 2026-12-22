@@ -38,7 +38,11 @@ const router: Router = Router();
 function requireProperty(req: Request, res: Response): number | null {
   const propertyId = getTenantId(req);
   if (!propertyId) {
-    res.status(400).json({ success: false, message: "propertyId required" });
+    res.status(400).json({
+      success: false,
+      message: "معرّف الفندق مطلوب",
+      messageEn: "propertyId required",
+    });
     return null;
   }
   return propertyId;
@@ -252,7 +256,11 @@ router.patch(
       });
 
       if (!updated) {
-        res.status(404).json({ success: false, message: "Store not found" });
+        res.status(404).json({
+          success: false,
+          message: "المخزن غير موجود",
+          messageEn: "Store not found",
+        });
         return;
       }
 
@@ -302,13 +310,18 @@ router.delete(
       if ("error" in result && result.error === "in_use") {
         res.status(409).json({
           success: false,
-          message:
+          message: "هذا المخزن عليه حركات مخزون، أوقفه بدل حذفه",
+          messageEn:
             "This store already has stock movements - deactivate it instead",
         });
         return;
       }
       if ("error" in result) {
-        res.status(404).json({ success: false, message: "Store not found" });
+        res.status(404).json({
+          success: false,
+          message: "المخزن غير موجود",
+          messageEn: "Store not found",
+        });
         return;
       }
 
@@ -557,7 +570,8 @@ router.delete(
       if ("error" in result && result.error === "in_use") {
         res.status(409).json({
           success: false,
-          message:
+          message: "هذا الصنف عليه حركات مخزون، أوقفه بدل حذفه",
+          messageEn:
             "This item already has stock movements - deactivate it instead",
         });
         return;

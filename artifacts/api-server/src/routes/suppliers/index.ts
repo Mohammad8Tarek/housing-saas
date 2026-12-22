@@ -151,7 +151,8 @@ router.patch(
         if (patch.status !== "active" && patch.status !== "inactive") {
           res.status(400).json({
             success: false,
-            message: "status must be active or inactive",
+            message: "الحالة يجب أن تكون نشط أو موقوف",
+            messageEn: "status must be active or inactive",
           });
           return;
         }
@@ -270,7 +271,8 @@ router.delete(
         );
         res.status(409).json({
           success: false,
-          message: `This cost centre is used by ${parts.join(", ")}. Deactivate it instead of deleting it.`,
+          message: `مركز التكلفة مستخدم في ${parts.join("، ")}. أوقفه بدل حذفه.`,
+          messageEn: `This cost centre is used by ${parts.join(", ")}. Deactivate it instead of deleting it.`,
           used: result.used,
         });
         return;
@@ -297,7 +299,8 @@ router.delete(
       if ((err as { code?: string })?.code === "23503") {
         res.status(409).json({
           success: false,
-          message:
+          message: "مركز التكلفة مستخدم في سجلات أخرى. أوقفه بدل حذفه.",
+          messageEn:
             "This cost centre is still used by other records. Deactivate it instead of deleting it.",
         });
         return;
@@ -486,7 +489,11 @@ router.get(
       });
 
       if (!row) {
-        res.status(404).json({ success: false, message: "Supplier not found" });
+        res.status(404).json({
+          success: false,
+          message: "المورد غير موجود",
+          messageEn: "Supplier not found",
+        });
         return;
       }
       res.json({ success: true, data: row });
@@ -604,7 +611,11 @@ router.patch(
       });
 
       if (!updated) {
-        res.status(404).json({ success: false, message: "Supplier not found" });
+        res.status(404).json({
+          success: false,
+          message: "المورد غير موجود",
+          messageEn: "Supplier not found",
+        });
         return;
       }
 
