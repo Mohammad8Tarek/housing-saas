@@ -33,7 +33,13 @@ router.post(
     try {
       const requestId = await resolveRequestId(String(req.params.id));
       if (!requestId) {
-        res.status(404).json({ success: false, message: "Request not found" });
+        res
+          .status(404)
+          .json({
+            success: false,
+            message: "الطلب غير موجود",
+            messageEn: "Request not found",
+          });
         return;
       }
 
@@ -59,7 +65,11 @@ router.post(
           await client.query("ROLLBACK");
           res
             .status(404)
-            .json({ success: false, message: "Request not found" });
+            .json({
+              success: false,
+              message: "الطلب غير موجود",
+              messageEn: "Request not found",
+            });
           return;
         }
         if (
@@ -72,7 +82,11 @@ router.post(
           await client.query("ROLLBACK");
           res
             .status(403)
-            .json({ success: false, message: "Cross-tenant access denied" });
+            .json({
+              success: false,
+              message: "هذا الطلب تابع لعقار آخر، لا تملك صلاحية الوصول إليه",
+              messageEn: "Cross-tenant access denied",
+            });
           return;
         }
 
@@ -82,7 +96,8 @@ router.post(
           await client.query("ROLLBACK");
           res.status(400).json({
             success: false,
-            message: "Request is not in signing status",
+            message: "هذا الطلب ليس في مرحلة التوقيع",
+            messageEn: "Request is not in signing status",
           });
           return;
         }
@@ -98,14 +113,19 @@ router.post(
           await client.query("ROLLBACK");
           res
             .status(400)
-            .json({ success: false, message: "Approval step not found" });
+            .json({
+              success: false,
+              message: "خطوة الاعتماد غير موجودة",
+              messageEn: "Approval step not found",
+            });
           return;
         }
         if (stepRes.rows[0].status !== "pending") {
           await client.query("ROLLBACK");
           res.status(400).json({
             success: false,
-            message: "This step has already been signed",
+            message: "تم توقيع هذه الخطوة بالفعل",
+            messageEn: "This step has already been signed",
           });
           return;
         }
@@ -124,9 +144,12 @@ router.post(
             "Permission denied for signing family visit request",
           );
           await client.query("ROLLBACK");
+          const stepRoleLabelAr =
+            String(stepRes.rows[0].label_ar ?? "").trim() || "دور آخر";
           res.status(403).json({
             success: false,
-            message: `Only ${requiredRole} can sign this step`,
+            message: `توقيع هذه الخطوة من اختصاص ${stepRoleLabelAr}`,
+            messageEn: `Only ${requiredRole} can sign this step`,
           });
           return;
         }
@@ -170,7 +193,8 @@ router.post(
 
           res.status(400).json({
             success: false,
-            message:
+            message: "ارفع توقيعك من الإعدادات قبل توقيع الطلبات",
+            messageEn:
               "Upload your signature in Settings before signing requests",
           });
           return;
@@ -181,7 +205,8 @@ router.post(
           await client.query("ROLLBACK");
           res.status(409).json({
             success: false,
-            message: "This user has already approved a step for this request",
+            message: "سبق أن وقّعت خطوة على هذا الطلب",
+            messageEn: "This user has already approved a step for this request",
           });
           return;
         }
@@ -461,7 +486,13 @@ router.post(
     try {
       const requestId = await resolveRequestId(String(req.params.id));
       if (!requestId) {
-        res.status(404).json({ success: false, message: "Request not found" });
+        res
+          .status(404)
+          .json({
+            success: false,
+            message: "الطلب غير موجود",
+            messageEn: "Request not found",
+          });
         return;
       }
 
@@ -469,7 +500,8 @@ router.post(
       if (!parsed.success) {
         res.status(400).json({
           success: false,
-          message: "Rejection reason is required",
+          message: "سبب الرفض مطلوب",
+          messageEn: "Rejection reason is required",
         });
         return;
       }
@@ -492,7 +524,11 @@ router.post(
           await client.query("ROLLBACK");
           res
             .status(404)
-            .json({ success: false, message: "Request not found" });
+            .json({
+              success: false,
+              message: "الطلب غير موجود",
+              messageEn: "Request not found",
+            });
           return;
         }
         if (
@@ -505,7 +541,11 @@ router.post(
           await client.query("ROLLBACK");
           res
             .status(403)
-            .json({ success: false, message: "Cross-tenant access denied" });
+            .json({
+              success: false,
+              message: "هذا الطلب تابع لعقار آخر، لا تملك صلاحية الوصول إليه",
+              messageEn: "Cross-tenant access denied",
+            });
           return;
         }
 
@@ -515,14 +555,15 @@ router.post(
           await client.query("ROLLBACK");
           res.status(400).json({
             success: false,
-            message: "Request is not in signing status",
+            message: "هذا الطلب ليس في مرحلة التوقيع",
+            messageEn: "Request is not in signing status",
           });
           return;
         }
 
         stepOrder = request.current_step_order;
         const currentStepRes = await client.query(
-          "SELECT role_required FROM public.hosting_request_approval_steps WHERE request_id = $1 AND step_order = $2",
+          "SELECT role_required, label_ar FROM public.hosting_request_approval_steps WHERE request_id = $1 AND step_order = $2",
           [requestId, stepOrder],
         );
         requiredRole =
@@ -533,9 +574,12 @@ router.post(
         const hasRole = userMatchesApprovalRole(user, requiredRole);
         if (!hasRole) {
           await client.query("ROLLBACK");
+          const stepRoleLabelAr =
+            String(currentStepRes.rows[0]?.label_ar ?? "").trim() || "دور آخر";
           res.status(403).json({
             success: false,
-            message: `Only ${requiredRole} can reject this request`,
+            message: `رفض هذا الطلب من اختصاص ${stepRoleLabelAr}`,
+            messageEn: `Only ${requiredRole} can reject this request`,
           });
           return;
         }
@@ -544,7 +588,8 @@ router.post(
           await client.query("ROLLBACK");
           res.status(409).json({
             success: false,
-            message: "This user has already acted on this request",
+            message: "سبق أن اتخذت إجراءً على هذا الطلب",
+            messageEn: "This user has already acted on this request",
           });
           return;
         }
@@ -613,7 +658,13 @@ router.post(
     try {
       const requestId = await resolveRequestId(String(req.params.id));
       if (!requestId) {
-        res.status(404).json({ success: false, message: "Request not found" });
+        res
+          .status(404)
+          .json({
+            success: false,
+            message: "الطلب غير موجود",
+            messageEn: "Request not found",
+          });
         return;
       }
 
@@ -621,7 +672,8 @@ router.post(
       if (!parsed.success) {
         res.status(400).json({
           success: false,
-          message: "Reback reason is required",
+          message: "سبب الإرجاع مطلوب",
+          messageEn: "Reback reason is required",
         });
         return;
       }
@@ -644,7 +696,11 @@ router.post(
           await client.query("ROLLBACK");
           res
             .status(404)
-            .json({ success: false, message: "Request not found" });
+            .json({
+              success: false,
+              message: "الطلب غير موجود",
+              messageEn: "Request not found",
+            });
           return;
         }
         if (
@@ -657,7 +713,11 @@ router.post(
           await client.query("ROLLBACK");
           res
             .status(403)
-            .json({ success: false, message: "Cross-tenant access denied" });
+            .json({
+              success: false,
+              message: "هذا الطلب تابع لعقار آخر، لا تملك صلاحية الوصول إليه",
+              messageEn: "Cross-tenant access denied",
+            });
           return;
         }
 
@@ -667,7 +727,8 @@ router.post(
           await client.query("ROLLBACK");
           res.status(400).json({
             success: false,
-            message: "Request is not in signing status",
+            message: "هذا الطلب ليس في مرحلة التوقيع",
+            messageEn: "Request is not in signing status",
           });
           return;
         }
@@ -675,14 +736,15 @@ router.post(
         stepOrder = request.current_step_order;
 
         const stepRes = await client.query(
-          "SELECT id, role_required FROM public.hosting_request_approval_steps WHERE request_id = $1 AND step_order = $2",
+          "SELECT id, role_required, label_ar FROM public.hosting_request_approval_steps WHERE request_id = $1 AND step_order = $2",
           [requestId, stepOrder],
         );
         if (stepRes.rows.length === 0) {
           await client.query("ROLLBACK");
           res.status(400).json({
             success: false,
-            message: "Current approval step not found",
+            message: "خطوة الاعتماد الحالية غير موجودة",
+            messageEn: "Current approval step not found",
           });
           return;
         }
@@ -691,9 +753,12 @@ router.post(
         const hasRole = userMatchesApprovalRole(user, requiredRole);
         if (!hasRole) {
           await client.query("ROLLBACK");
+          const stepRoleLabelAr =
+            String(stepRes.rows[0]?.label_ar ?? "").trim() || "دور آخر";
           res.status(403).json({
             success: false,
-            message: `Only ${requiredRole} can reback this request`,
+            message: `إرجاع هذا الطلب من اختصاص ${stepRoleLabelAr}`,
+            messageEn: `Only ${requiredRole} can reback this request`,
           });
           return;
         }
@@ -702,7 +767,8 @@ router.post(
           await client.query("ROLLBACK");
           res.status(409).json({
             success: false,
-            message: "This user has already acted on this request",
+            message: "سبق أن اتخذت إجراءً على هذا الطلب",
+            messageEn: "This user has already acted on this request",
           });
           return;
         }

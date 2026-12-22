@@ -405,7 +405,13 @@ router.get(
     try {
       const requestId = await resolveRequestId(String(req.params.id));
       if (!requestId) {
-        res.status(404).json({ success: false, message: "Request not found" });
+        res
+          .status(404)
+          .json({
+            success: false,
+            message: "الطلب غير موجود",
+            messageEn: "Request not found",
+          });
         return;
       }
 
@@ -415,7 +421,13 @@ router.get(
         user.isSystemAdmin,
       );
       if (!request) {
-        res.status(404).json({ success: false, message: "Request not found" });
+        res
+          .status(404)
+          .json({
+            success: false,
+            message: "الطلب غير موجود",
+            messageEn: "Request not found",
+          });
         return;
       }
 

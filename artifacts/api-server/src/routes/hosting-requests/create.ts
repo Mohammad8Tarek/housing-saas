@@ -44,7 +44,13 @@ router.post(
         [user.userId],
       );
       if (userRes.rows.length === 0) {
-        res.status(404).json({ success: false, message: "User not found" });
+        res
+          .status(404)
+          .json({
+            success: false,
+            message: "المستخدم غير موجود",
+            messageEn: "User not found",
+          });
         return;
       }
       const requester = userRes.rows[0];
@@ -377,14 +383,24 @@ router.post(
     try {
       const requestId = await resolveRequestId(String(req.params.id));
       if (!requestId) {
-        res.status(404).json({ success: false, message: "Request not found" });
+        res
+          .status(404)
+          .json({
+            success: false,
+            message: "الطلب غير موجود",
+            messageEn: "Request not found",
+          });
         return;
       }
 
       if (!user.propertyId) {
         res
           .status(400)
-          .json({ success: false, message: "No property selected" });
+          .json({
+            success: false,
+            message: "لم يتم اختيار عقار",
+            messageEn: "No property selected",
+          });
         return;
       }
 
@@ -404,7 +420,11 @@ router.post(
           await client.query("ROLLBACK");
           res
             .status(404)
-            .json({ success: false, message: "Request not found" });
+            .json({
+              success: false,
+              message: "الطلب غير موجود",
+              messageEn: "Request not found",
+            });
           return;
         }
         if (
@@ -417,7 +437,11 @@ router.post(
           await client.query("ROLLBACK");
           res
             .status(403)
-            .json({ success: false, message: "Cross-tenant access denied" });
+            .json({
+              success: false,
+              message: "هذا الطلب تابع لعقار آخر، لا تملك صلاحية الوصول إليه",
+              messageEn: "Cross-tenant access denied",
+            });
           return;
         }
 
