@@ -117,6 +117,17 @@ async function writeLogToDb(
 }
 
 /**
+ * What the queue worker does with an audit job. Without it the worker takes the
+ * job, writes nothing and reports success, and the activity log stays empty.
+ */
+export async function writeQueuedLog(job: {
+  logRecord: PreparedLogRecord;
+  targetPropertyId: number | null;
+}): Promise<void> {
+  await writeLogToDb(job.logRecord, job.targetPropertyId);
+}
+
+/**
  * Extracts and prepares raw log record synchronously from express request context
  * so that request termination doesn't discard IP, headers, or body.
  */
@@ -258,7 +269,7 @@ export const POSTING_REFUSAL_PREFIX = "not posted: ";
  */
 export function postingRefusalFields(
   ledger?: { posted: boolean; entryNo?: string; reason?: string } | null,
-): { severity: "warning" | "info"; details?: string } {
+): { severity: "warning" | "info"; details?: string; sync?: boolean } {
   if (!ledger) return { severity: "info" };
   if (ledger.posted) {
     return {
@@ -266,7 +277,10 @@ export function postingRefusalFields(
       details: `entry ${ledger.entryNo ?? ""}`.trim(),
     };
   }
+  // This row is the only trace of money the books do not have, so it is written
+  // before the request answers and never left to the background queue.
   return {
+    sync: true,
     severity: "warning",
     details: `${POSTING_REFUSAL_PREFIX}${ledger.reason ?? "refused"}`,
   };

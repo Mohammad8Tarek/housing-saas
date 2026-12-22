@@ -411,6 +411,7 @@ describe("postToLedger - closed months", () => {
     expect(result).toEqual({
       posted: false,
       reason: "the period 2026-12 is closed; reopen it before posting into it",
+      reasonAr: "شهر 2026-12 مقفول؛ أعد فتحه قبل الترحيل فيه",
     });
     expect(calls.periodReads).toBe(1);
     expect(calls.sequenceReads).toBe(0);

@@ -14,7 +14,7 @@ import {
   glLinesTable,
   glPeriodsTable,
 } from "@workspace/db";
-import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { hotelToday } from "./business-date.js";
 import { isValidDate } from "./rates.js";
 
@@ -31,8 +31,17 @@ export type LedgerLine = {
   description?: string;
 };
 
+/**
+ * The one currency the books are kept in. There is no exchange rate anywhere in
+ * the system yet, so an amount in another currency cannot be booked: writing
+ * 100 dollars down as 100 pounds is worse than not writing it down.
+ */
+export const BOOKS_CURRENCY = "EGP";
+
 export type LedgerRequest = {
   entryDate?: string;
+  /** the currency of the source record; left out when it is the books' own */
+  currency?: string | null;
   descriptionAr: string;
   descriptionEn?: string;
   sourceType:
@@ -49,7 +58,7 @@ export type LedgerRequest = {
 
 export type LedgerResult =
   | { posted: true; entryId: number; entryNo: string }
-  | { posted: false; reason: string };
+  | { posted: false; reason: string; reasonAr: string };
 
 /**
  * What counts in the books: an entry that was posted, including one that was
@@ -118,7 +127,21 @@ export async function postToLedger(
   request: LedgerRequest,
 ): Promise<LedgerResult> {
   const codes = [...new Set(request.lines.map((line) => line.accountCode))];
-  if (codes.length === 0) return { posted: false, reason: "no lines" };
+  if (codes.length === 0)
+    return {
+      posted: false,
+      reason: "no lines",
+      reasonAr: "القيد بدون سطور",
+    };
+
+  const currency = (request.currency || BOOKS_CURRENCY).trim().toUpperCase();
+  if (currency !== BOOKS_CURRENCY) {
+    return {
+      posted: false,
+      reason: `the amount is in ${currency} and the books are kept in ${BOOKS_CURRENCY}; record it by hand at the day's rate`,
+      reasonAr: `المبلغ بعملة ${currency} والدفاتر بعملة ${BOOKS_CURRENCY}؛ سجّله يدوياً بسعر صرف اليوم`,
+    };
+  }
 
   const accounts = await tenantDb
     .select({
@@ -137,6 +160,7 @@ export async function postToLedger(
     return {
       posted: false,
       reason: `the chart of accounts has no ${missing.join(", ")}; load the standard chart or add the account`,
+      reasonAr: `دليل الحسابات لا يحتوي على ${missing.join("، ")}؛ حمّل الدليل القياسي أو أضف الحساب`,
     };
   }
   const headings = codes.filter((code) => !byCode.get(code)?.isPostable);
@@ -144,6 +168,7 @@ export async function postToLedger(
     return {
       posted: false,
       reason: `${headings.join(", ")} is a heading, not a postable account`,
+      reasonAr: `${headings.join("، ")} حساب رئيسي لا يقبل القيود`,
     };
   }
   const retired = codes.filter((code) => byCode.get(code)?.isActive === false);
@@ -151,6 +176,7 @@ export async function postToLedger(
     return {
       posted: false,
       reason: `${retired.join(", ")} is not active in the chart of accounts`,
+      reasonAr: `${retired.join("، ")} موقوف في دليل الحسابات`,
     };
   }
 
@@ -177,10 +203,15 @@ export async function postToLedger(
     return {
       posted: false,
       reason: `debits ${fixed(debitTotal / 100)} do not equal credits ${fixed(creditTotal / 100)}`,
+      reasonAr: `المدين ${fixed(debitTotal / 100)} لا يساوي الدائن ${fixed(creditTotal / 100)}`,
     };
   }
   if (debitTotal === 0) {
-    return { posted: false, reason: "the entry is zero on both sides" };
+    return {
+      posted: false,
+      reason: "the entry is zero on both sides",
+      reasonAr: "القيد بقيمة صفر",
+    };
   }
 
   const entryDate = request.entryDate ?? hotelToday();
@@ -188,6 +219,7 @@ export async function postToLedger(
     return {
       posted: false,
       reason: `"${entryDate}" is not a date the books can use (YYYY-MM-DD)`,
+      reasonAr: `"${entryDate}" ليس تاريخاً صالحاً للدفاتر`,
     };
   }
   const period = entryDate.slice(0, 7);
@@ -201,6 +233,7 @@ export async function postToLedger(
     return {
       posted: false,
       reason: `the period ${period} is closed; reopen it before posting into it`,
+      reasonAr: `شهر ${period} مقفول؛ أعد فتحه قبل الترحيل فيه`,
     };
   }
 
@@ -229,6 +262,144 @@ export async function postToLedger(
     .values(rows.map((row) => ({ ...row, entryId: entry.id })));
 
   return { posted: true, entryId: entry.id, entryNo };
+}
+
+type GlEntry = typeof glEntriesTable.$inferSelect;
+
+export type ReversalOptions = {
+  /** who undid it, as the journal shows it */
+  by: string;
+  /** the day of the correction; never earlier than the entry it corrects */
+  date?: string;
+  /** replaces the text on every line */
+  lineText?: string;
+  descriptionAr: string;
+  descriptionEn: string;
+  /** a module's own reversal keeps its source, so the record shows both halves */
+  source?: { type: LedgerRequest["sourceType"]; id: number };
+};
+
+/**
+ * Undo a posted entry: the same lines with the sides swapped, dated the day of
+ * the correction, so the month the mistake was found in stays as it was. An
+ * entry dated ahead (next month's payroll) is reversed on its own date, never
+ * before it existed. Call lockLedger first.
+ */
+export async function reverseEntry(
+  tenantDb: TenantDb,
+  entry: GlEntry,
+  options: ReversalOptions,
+): Promise<{ reversal: GlEntry } | { closed: string }> {
+  const date = options.date ?? hotelToday();
+  const reversalDate = entry.entryDate > date ? entry.entryDate : date;
+  const period = reversalDate.slice(0, 7);
+  if (await periodIsClosed(tenantDb, period)) return { closed: period };
+
+  const lines = await tenantDb
+    .select()
+    .from(glLinesTable)
+    .where(eq(glLinesTable.entryId, entry.id));
+
+  const [reversal] = await tenantDb
+    .insert(glEntriesTable)
+    .values({
+      entryNo: await nextEntryNo(tenantDb, period),
+      entryDate: reversalDate,
+      period,
+      descriptionAr: options.descriptionAr,
+      descriptionEn: options.descriptionEn,
+      sourceType: options.source?.type ?? "manual",
+      sourceId: options.source?.id ?? null,
+      status: "posted",
+      totalDebit: entry.totalCredit,
+      totalCredit: entry.totalDebit,
+      postedBy: options.by,
+      postedAt: new Date(),
+      reversesEntryId: entry.id,
+    })
+    .returning();
+
+  await tenantDb.insert(glLinesTable).values(
+    lines.map((line) => ({
+      entryId: reversal.id,
+      accountId: line.accountId,
+      accountCode: line.accountCode,
+      accountNameAr: line.accountNameAr,
+      costCenter: line.costCenter,
+      description: options.lineText || `Reversal of ${entry.entryNo}`,
+      debit: line.credit,
+      credit: line.debit,
+    })),
+  );
+
+  await tenantDb
+    .update(glEntriesTable)
+    .set({ status: "reversed", reversedByEntryId: reversal.id })
+    .where(eq(glEntriesTable.id, entry.id));
+
+  return { reversal };
+}
+
+/**
+ * Take a voided record out of the books: every entry it still has there is
+ * reversed. A record that never reached the books has nothing to reverse, and
+ * that is not an error. When the month is closed nothing is written, and the
+ * caller must refuse the void: a record that is void on screen and alive in the
+ * books is exactly what this exists to prevent.
+ */
+export async function reverseSource(
+  tenantDb: TenantDb,
+  source: { type: LedgerRequest["sourceType"]; id: number },
+  options: { by: string; date?: string },
+): Promise<{ entryNos: string[] } | { closed: string }> {
+  await lockLedger(tenantDb);
+  const entries = await tenantDb
+    .select()
+    .from(glEntriesTable)
+    .where(
+      and(
+        eq(glEntriesTable.sourceType, source.type),
+        eq(glEntriesTable.sourceId, source.id),
+        eq(glEntriesTable.status, "posted"),
+        isNull(glEntriesTable.reversesEntryId),
+      ),
+    )
+    .orderBy(glEntriesTable.id);
+
+  const entryNos: string[] = [];
+  for (const entry of entries) {
+    const result = await reverseEntry(tenantDb, entry, {
+      by: options.by,
+      date: options.date,
+      descriptionAr: `إلغاء ${entry.descriptionAr}`,
+      descriptionEn: `Void ${entry.descriptionEn}`,
+      source,
+    });
+    if ("closed" in result) {
+      // The first entry decides for the usual single-entry record; a later one
+      // can only differ when it is dated ahead, and then nothing may stay half
+      // done.
+      if (entryNos.length > 0) {
+        throw new Error(
+          `the period ${result.closed} is closed; the void was rolled back`,
+        );
+      }
+      return result;
+    }
+    entryNos.push(result.reversal.entryNo);
+  }
+  return { entryNos };
+}
+
+/** What a person reads when a void needs a month that is closed. */
+export function closedPeriodRefusal(period: string): {
+  message: string;
+  messageAr: string;
+} {
+  return {
+    message: `the period ${period} is closed; reopen it before reversing into it`,
+    messageAr: `شهر ${period} مقفول؛ أعد فتحه قبل عكس القيد فيه`,
+  };
 }
 
 /**

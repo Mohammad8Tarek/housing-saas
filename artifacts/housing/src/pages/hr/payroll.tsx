@@ -10,6 +10,11 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { BadgeCheck, Download, Plus, Wallet } from "lucide-react";
+import {
+  CollectMoneyDialog,
+  type MoneyMethod,
+} from "@/components/collect-money-dialog";
+import { warnIfNotPosted } from "@/lib/ledger-toast";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -86,6 +91,7 @@ export default function HrPayrollPage() {
 
   const [period, setPeriod] = useState(new Date().toISOString().slice(0, 7));
   const [openRunId, setOpenRunId] = useState<number | null>(null);
+  const [payRun, setPayRun] = useState<Run | null>(null);
   const [editLine, setEditLine] = useState<{
     id: number;
     overtime: string;
@@ -164,10 +170,27 @@ export default function HrPayrollPage() {
   });
 
   const payMutation = useMutation({
-    mutationFn: (id: number) =>
-      apiSend(`/api/hr/payroll/${id}/pay`, "POST", {}, propertyId),
-    onSuccess: () => {
+    mutationFn: (input: { id: number; paymentMethod: MoneyMethod }) =>
+      apiSend<any>(
+        `/api/hr/payroll/${input.id}/pay`,
+        "POST",
+        { paymentMethod: input.paymentMethod },
+        propertyId,
+      ),
+    onSuccess: (res) => {
       toast.success(ar ? "تم تسجيل الصرف" : "Payroll marked paid");
+      warnIfNotPosted(res, ar);
+      setPayRun(null);
+      queryClient.invalidateQueries({ queryKey: ["hr"] });
+    },
+    onError: (err: Error) => toast.error(err.message),
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: number) =>
+      apiSend(`/api/hr/payroll/${id}`, "DELETE", {}, propertyId),
+    onSuccess: () => {
+      toast.success(ar ? "تم حذف المسودة" : "Draft deleted");
       queryClient.invalidateQueries({ queryKey: ["hr"] });
     },
     onError: (err: Error) => toast.error(err.message),
@@ -300,6 +323,26 @@ export default function HrPayrollPage() {
                     >
                       {ar ? "السطور" : "Lines"}
                     </Button>
+                    {can("hr", "delete") && run.status === "draft" && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="text-destructive"
+                        disabled={deleteMutation.isPending}
+                        onClick={() => {
+                          if (
+                            window.confirm(
+                              ar
+                                ? `حذف مسودة رواتب ${run.period}؟ تقدر تنشئها تاني من بيانات الموظفين الحالية.`
+                                : `Delete the ${run.period} draft? You can build it again from the current staff records.`,
+                            )
+                          )
+                            deleteMutation.mutate(run.id);
+                        }}
+                      >
+                        {ar ? "حذف المسودة" : "Delete draft"}
+                      </Button>
+                    )}
                     {can("hr", "approve") && run.status === "draft" && (
                       <Button
                         variant="outline"
@@ -311,10 +354,7 @@ export default function HrPayrollPage() {
                       </Button>
                     )}
                     {can("hr", "approve") && run.status === "approved" && (
-                      <Button
-                        size="sm"
-                        onClick={() => payMutation.mutate(run.id)}
-                      >
+                      <Button size="sm" onClick={() => setPayRun(run)}>
                         {ar ? "صرف" : "Pay"}
                       </Button>
                     )}
@@ -325,6 +365,25 @@ export default function HrPayrollPage() {
           </tbody>
         </table>
       </TableShell>
+
+      <CollectMoneyDialog
+        open={Boolean(payRun)}
+        onOpenChange={(next) => !next && setPayRun(null)}
+        ar={ar}
+        title={
+          ar
+            ? `صرف رواتب ${payRun?.period ?? ""}`
+            : `Pay ${payRun?.period ?? ""} payroll`
+        }
+        amount={Number(payRun?.totalNet ?? 0)}
+        fixedAmount
+        method="bank_transfer"
+        submitLabel={ar ? "صرف" : "Pay"}
+        busy={payMutation.isPending}
+        onSubmit={(_amount, paymentMethod) =>
+          payRun && payMutation.mutate({ id: payRun.id, paymentMethod })
+        }
+      />
 
       <Dialog
         open={Boolean(openRunId)}

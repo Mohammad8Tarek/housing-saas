@@ -37,8 +37,17 @@ import {
   logActivity,
   postingRefusalFields,
 } from "../../lib/activity-logger.js";
-import { actorOf } from "../procurement/shared.js";
-import { postToLedger } from "../../lib/ledger.js";
+import { actorOf, money } from "../procurement/shared.js";
+import {
+  closedPeriodRefusal,
+  postToLedger,
+  reverseSource,
+} from "../../lib/ledger.js";
+import {
+  chargeToRoom,
+  openFolios,
+  voidRoomCharge,
+} from "../../lib/room-charge.js";
 import { restaurantCheckPosting } from "../../lib/ledger-postings.js";
 import { checkTotals, isEmptyCheck } from "../../lib/restaurant-check.js";
 import dataRouter from "./data.js";
@@ -75,7 +84,45 @@ function requireProperty(req: Request, res: Response): number | null {
   return propertyId;
 }
 
-const money = (value: number) => value.toFixed(2);
+/** Why a check could not be changed, in both languages, with its status. */
+class CheckRefusal extends Error {
+  constructor(
+    readonly status: number,
+    message: string,
+    readonly messageAr: string,
+  ) {
+    super(message);
+  }
+}
+
+/** Refusals raised inside the transaction roll it back, then answer plainly. */
+function answerRefusal(err: unknown, res: Response): boolean {
+  if (!(err instanceof CheckRefusal)) return false;
+  res.status(err.status).json({
+    success: false,
+    message: err.message,
+    messageAr: err.messageAr,
+  });
+  return true;
+}
+
+/** The check, held until the transaction ends so two presses take turns. */
+async function lockCheck(tenantDb: any, checkId: number, mustBeOpen = true) {
+  const [check] = await tenantDb
+    .select()
+    .from(restaurantChecksTable)
+    .where(eq(restaurantChecksTable.id, checkId))
+    .for("update");
+  if (!check)
+    throw new CheckRefusal(404, "check not found", "الفاتورة مش موجودة");
+  if (mustBeOpen && check.status !== "open")
+    throw new CheckRefusal(
+      409,
+      "this check is closed; its lines and its bill are fixed",
+      "الفاتورة دي اتقفلت، فمينفعش تتعدل",
+    );
+  return check;
+}
 
 /** Recompute a check's totals from its live lines and the outlet's rates. */
 async function recalcCheck(tenantDb: any, checkId: number) {
@@ -671,6 +718,30 @@ router.post(
       }
 
       const created = await withTenant(propertyId, async (tenantDb) => {
+        const [outlet] = await tenantDb
+          .select()
+          .from(restaurantOutletsTable)
+          .where(eq(restaurantOutletsTable.id, Number(body.outletId)));
+        if (!outlet || outlet.isActive === false)
+          throw new CheckRefusal(
+            400,
+            "choose an outlet that is open",
+            "اختر منفذ شغال",
+          );
+        if (body.tableId) {
+          const [table] = await tenantDb
+            .select()
+            .from(restaurantTablesTable)
+            .where(eq(restaurantTablesTable.id, Number(body.tableId)))
+            .for("update");
+          if (!table || table.outletId !== outlet.id)
+            throw new CheckRefusal(
+              400,
+              "that table is not in this outlet",
+              "الترابيزة دي مش في المنفذ ده",
+            );
+        }
+
         const [row] = await tenantDb
           .insert(restaurantChecksTable)
           .values({
@@ -719,6 +790,25 @@ router.post(
 
       res.status(201).json({ success: true, data: created });
     } catch (err) {
+      if (answerRefusal(err, res)) return;
+      next(err);
+    }
+  },
+);
+
+/** The guest bills a check can be charged to, for the settle dialog. */
+router.get(
+  "/open-folios",
+  requirePermission("restaurant", "settle"),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+      const data = await withTenant(propertyId, (tenantDb) =>
+        openFolios(tenantDb),
+      );
+      res.json({ success: true, data });
+    } catch (err) {
       next(err);
     }
   },
@@ -761,6 +851,7 @@ router.get(
       }
       res.json({ success: true, data });
     } catch (err) {
+      if (answerRefusal(err, res)) return;
       next(err);
     }
   },
@@ -784,19 +875,24 @@ router.post(
       }
 
       const result = await withTenant(propertyId, async (tenantDb) => {
-        const [check] = await tenantDb
-          .select()
-          .from(restaurantChecksTable)
-          .where(eq(restaurantChecksTable.id, checkId));
-        if (!check) return { error: "check not found" as const };
-        if (check.status !== "open")
-          return { error: "check is closed" as const };
+        const check = await lockCheck(tenantDb, checkId);
 
         const [item] = await tenantDb
           .select()
           .from(menuItemsTable)
           .where(eq(menuItemsTable.id, Number(body.menuItemId)));
-        if (!item) return { error: "menu item not found" as const };
+        if (!item || item.outletId !== check.outletId)
+          throw new CheckRefusal(
+            400,
+            "that item is not on this outlet's menu",
+            "الصنف ده مش في منيو المنفذ ده",
+          );
+        if (item.isAvailable === false)
+          throw new CheckRefusal(
+            409,
+            "that item is not available now",
+            "الصنف ده مش متاح دلوقتي",
+          );
 
         const quantity = Number(body.quantity ?? 1);
         const lineTotal = Number(item.price) * quantity;
@@ -817,14 +913,9 @@ router.post(
         return { check: updated };
       });
 
-      if ("error" in result) {
-        res
-          .status(result.error === "check not found" ? 404 : 400)
-          .json({ success: false, message: result.error });
-        return;
-      }
       res.status(201).json({ success: true, data: result.check });
     } catch (err) {
+      if (answerRefusal(err, res)) return;
       next(err);
     }
   },
@@ -843,25 +934,36 @@ router.patch(
       const body = req.body as Record<string, unknown>;
 
       const updated = await withTenant(propertyId, async (tenantDb) => {
-        const patch: Record<string, unknown> = {};
-        if (body.status !== undefined) patch.status = String(body.status);
-        if (body.quantity !== undefined) {
-          const quantity = Number(body.quantity);
-          patch.quantity = String(quantity);
-        }
-        if (body.notes !== undefined) patch.notes = String(body.notes);
-
+        await lockCheck(tenantDb, checkId);
         const [line] = await tenantDb
-          .update(restaurantCheckItemsTable)
-          .set(patch as never)
-          .where(eq(restaurantCheckItemsTable.id, itemId))
-          .returning();
+          .select()
+          .from(restaurantCheckItemsTable)
+          .where(
+            and(
+              eq(restaurantCheckItemsTable.id, itemId),
+              eq(restaurantCheckItemsTable.checkId, checkId),
+            ),
+          );
+        if (!line)
+          throw new CheckRefusal(
+            404,
+            "that line is not on this check",
+            "السطر ده مش في الفاتورة دي",
+          );
 
-        if (line && body.quantity !== undefined) {
-          const lineTotal = Number(line.unitPrice) * Number(line.quantity);
+        const patch: Record<string, unknown> = {};
+        if (body.status) patch.status = String(body.status);
+        if (body.quantity !== undefined) {
+          patch.quantity = String(body.quantity);
+          patch.lineTotal = money(
+            Number(line.unitPrice) * Number(body.quantity),
+          );
+        }
+        if (body.notes !== undefined) patch.notes = String(body.notes ?? "");
+        if (Object.keys(patch).length > 0) {
           await tenantDb
             .update(restaurantCheckItemsTable)
-            .set({ lineTotal: money(lineTotal) })
+            .set(patch as never)
             .where(eq(restaurantCheckItemsTable.id, itemId));
         }
 
@@ -870,6 +972,7 @@ router.patch(
 
       res.json({ success: true, data: updated });
     } catch (err) {
+      if (answerRefusal(err, res)) return;
       next(err);
     }
   },
@@ -888,26 +991,46 @@ router.post(
       const method = String(body.paymentMethod ?? "cash");
 
       const settled = await withTenant(propertyId, async (tenantDb) => {
-        const [check] = await tenantDb
-          .select()
-          .from(restaurantChecksTable)
-          .where(eq(restaurantChecksTable.id, checkId));
-        if (!check) return null;
-        if (check.status !== "open") return null;
+        const check = await lockCheck(tenantDb, checkId);
 
         const recalculated = await recalcCheck(tenantDb, checkId);
         // A check with nothing on it is not a sale: settling it would move a
         // table to cleaning and post nothing, which reads as a lost bill.
         if (!recalculated || isEmptyCheck(recalculated)) {
-          return { empty: true as const };
+          throw new CheckRefusal(
+            400,
+            "this check has no items; add what was consumed before settling it",
+            "الفاتورة فاضية؛ ضيف الأصناف الأول وبعدين احسبها",
+          );
         }
+        if (method === "member_account" && !check.memberId) {
+          throw new CheckRefusal(
+            400,
+            "this check has no member to charge it to",
+            "الفاتورة مفيهاش عضو تتحمل على حسابه",
+          );
+        }
+        if (method === "room_charge") {
+          const refused = await chargeToRoom(tenantDb, {
+            folioId: Number(body.folioId || 0),
+            checkId,
+            checkNumber: check.checkNumber ?? String(checkId),
+            total: recalculated.total,
+            actor: actorOf(req).name,
+          });
+          if (refused)
+            throw new CheckRefusal(400, refused.message, refused.messageAr);
+        }
+        // Money was taken now only when it was cash or a card. A charge to a
+        // room or a member is still owed, and a complimentary check is a gift.
+        const taken = method === "cash" || method === "card";
 
         const [row] = await tenantDb
           .update(restaurantChecksTable)
           .set({
             status: "settled",
             paymentMethod: method,
-            paidAmount: recalculated?.total ?? check.total,
+            paidAmount: taken ? recalculated.total : "0.00",
             settledAt: new Date(),
           })
           .where(eq(restaurantChecksTable.id, checkId))
@@ -922,26 +1045,11 @@ router.post(
 
         // A settled check is money the hotel has earned: the accounts it
         // touches are in restaurantCheckPosting.
-        const ledger = await postToLedger(
-          tenantDb,
-          restaurantCheckPosting(row, method),
-        );
+        const posting = restaurantCheckPosting(row, method);
+        const ledger = posting ? await postToLedger(tenantDb, posting) : null;
 
         return { row, ledger };
       });
-
-      if (!settled) {
-        res.status(400).json({ success: false, message: "check is not open" });
-        return;
-      }
-      if ("empty" in settled) {
-        res.status(400).json({
-          success: false,
-          message:
-            "this check has no items; add what was consumed before settling it",
-        });
-        return;
-      }
 
       await logActivity({
         req,
@@ -957,6 +1065,7 @@ router.post(
 
       res.json({ success: true, data: settled.row, ledger: settled.ledger });
     } catch (err) {
+      if (answerRefusal(err, res)) return;
       next(err);
     }
   },
@@ -973,11 +1082,34 @@ router.post(
       const checkId = Number(req.params.id);
 
       const voided = await withTenant(propertyId, async (tenantDb) => {
-        const [check] = await tenantDb
-          .select()
-          .from(restaurantChecksTable)
-          .where(eq(restaurantChecksTable.id, checkId));
-        if (!check) return null;
+        const check = await lockCheck(tenantDb, checkId, false);
+        if (check.status === "void")
+          throw new CheckRefusal(
+            409,
+            "this check is already void",
+            "الفاتورة دي ملغية بالفعل",
+          );
+
+        // A settled check is in the books, and on the guest's bill when it was
+        // charged to a room. Voiding it takes it out of both or does nothing.
+        if (check.status === "settled") {
+          const stuck = await voidRoomCharge(
+            tenantDb,
+            checkId,
+            actorOf(req).name,
+          );
+          if (stuck)
+            throw new CheckRefusal(409, stuck.message, stuck.messageAr);
+          const reversal = await reverseSource(
+            tenantDb,
+            { type: "restaurant", id: checkId },
+            { by: actorOf(req).name },
+          );
+          if ("closed" in reversal) {
+            const refusal = closedPeriodRefusal(reversal.closed);
+            throw new CheckRefusal(409, refusal.message, refusal.messageAr);
+          }
+        }
 
         const [row] = await tenantDb
           .update(restaurantChecksTable)
@@ -985,7 +1117,9 @@ router.post(
           .where(eq(restaurantChecksTable.id, checkId))
           .returning();
 
-        if (check.tableId) {
+        // The table was freed when the check was settled, and someone else may
+        // be sitting at it by now.
+        if (check.tableId && check.status === "open") {
           await tenantDb
             .update(restaurantTablesTable)
             .set({ status: "free" })
@@ -994,11 +1128,6 @@ router.post(
 
         return row;
       });
-
-      if (!voided) {
-        res.status(404).json({ success: false, message: "check not found" });
-        return;
-      }
 
       await logActivity({
         req,
@@ -1013,6 +1142,7 @@ router.post(
 
       res.json({ success: true, data: voided });
     } catch (err) {
+      if (answerRefusal(err, res)) return;
       next(err);
     }
   },

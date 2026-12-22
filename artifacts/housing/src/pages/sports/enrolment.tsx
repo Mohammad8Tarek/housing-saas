@@ -6,9 +6,15 @@
  * screen links a sports entry here, so the activity revenue in the books can be
  * followed back to the enrolment that earned it.
  */
-import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "wouter";
-import { ArrowLeft, RefreshCw } from "lucide-react";
+import { ArrowLeft, HandCoins, RefreshCw } from "lucide-react";
+import { toast } from "sonner";
+import {
+  CollectMoneyDialog,
+  type MoneyMethod,
+} from "@/components/collect-money-dialog";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
 import { StatusChip } from "@/components/ui/status-chip";
@@ -16,10 +22,12 @@ import {
   JournalEntriesCard,
   type JournalEntry,
 } from "@/components/journal-entries";
+import { usePermission } from "@/hooks/use-permission";
+import { warnIfNotPosted } from "@/lib/ledger-toast";
 import { useLanguage } from "@/context/LanguageContext";
 import { useProperty } from "@/context/PropertyContext";
 import { formatDate } from "@/lib/date-utils";
-import { money, useActivePropertyId, apiGet } from "./shared";
+import { apiGet, apiSend, money, useActivePropertyId } from "./shared";
 
 type EnrolmentDetail = {
   enrollment: {
@@ -79,6 +87,25 @@ export default function EnrolmentPage() {
         propertyId,
       ),
     enabled: Number.isFinite(enrolmentId) && enrolmentId > 0 && !!propertyId,
+  });
+
+  const { can } = usePermission();
+  const [collecting, setCollecting] = useState(false);
+  const collect = useMutation({
+    mutationFn: (input: { paidAmount: number; paymentMethod: MoneyMethod }) =>
+      apiSend<any>(
+        `/api/sports/enrollments/${enrolmentId}`,
+        "PATCH",
+        input,
+        propertyId,
+      ),
+    onSuccess: (res) => {
+      toast.success(ar ? "تم تسجيل التحصيل" : "Collection recorded");
+      warnIfNotPosted(res, ar);
+      setCollecting(false);
+      void query.refetch();
+    },
+    onError: (err: Error) => toast.error(err.message),
   });
 
   if (query.isLoading) {
@@ -148,6 +175,14 @@ export default function EnrolmentPage() {
                 {ar ? "النشاط" : "Activity"}
               </Button>
             </Link>
+            {can("sports", "edit") &&
+              enrollment.status !== "cancelled" &&
+              Number(balance) > 0 && (
+                <Button size="sm" onClick={() => setCollecting(true)}>
+                  <HandCoins className="h-4 w-4 me-2" />
+                  {ar ? "تحصيل" : "Collect"}
+                </Button>
+              )}
             <Button variant="outline" size="sm" onClick={() => query.refetch()}>
               <RefreshCw className="h-4 w-4 me-2" />
               {ar ? "تحديث" : "Refresh"}
@@ -263,6 +298,22 @@ export default function EnrolmentPage() {
           )}
         </div>
       </div>
+
+      <CollectMoneyDialog
+        open={collecting}
+        onOpenChange={setCollecting}
+        ar={ar}
+        title={ar ? "تحصيل اشتراك نشاط" : "Collect enrolment money"}
+        amount={Number(balance)}
+        submitLabel={ar ? "تحصيل" : "Collect"}
+        busy={collect.isPending}
+        onSubmit={(amount, paymentMethod) =>
+          collect.mutate({
+            paidAmount: Number(enrollment.paidAmount) + amount,
+            paymentMethod,
+          })
+        }
+      />
 
       <JournalEntriesCard
         entries={ledger}

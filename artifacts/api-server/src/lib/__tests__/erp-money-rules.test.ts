@@ -4,7 +4,8 @@ import type { LedgerRequest } from "../ledger.js";
 import {
   membershipDuesPosting,
   payrollPosting,
-  restaurantCheckPosting,
+  payrollPaymentPosting,
+  restaurantCheckPosting as checkPosting,
   sportsEnrolmentPosting,
   supplierInvoicePosting,
   supplierPaymentPosting,
@@ -45,6 +46,10 @@ const accounts = (req: LedgerRequest, key: "debit" | "credit") =>
 const expectBalanced = (req: LedgerRequest) =>
   expect(side(req, "debit")).toBe(side(req, "credit"));
 
+/** A check that is paid for always has an entry. */
+const checkEntry = (...args: Parameters<typeof checkPosting>) =>
+  checkPosting(...args)!;
+
 describe("ledger postings", () => {
   it("payroll: Dr 5020 / Cr 2030 for the gross, dated the first of its month", () => {
     const req = payrollPosting({
@@ -68,10 +73,7 @@ describe("ledger postings", () => {
       serviceChargePercent: 0,
       taxPercent: 14,
     });
-    const req = restaurantCheckPosting(
-      { id: 1, checkNumber: "C-1", ...totals },
-      "cash",
-    );
+    const req = checkEntry({ id: 1, checkNumber: "C-1", ...totals }, "cash");
     expectBalanced(req);
     expect(accounts(req, "debit")).toEqual(["1010"]);
     expect(accounts(req, "credit")).toEqual(["2020", "4020"]);
@@ -79,15 +81,36 @@ describe("ledger postings", () => {
 
   it("restaurant check on a room or member account debits the receivable 1030", () => {
     const row = { id: 2, checkNumber: "C-2", total: "100.00", taxAmount: "0" };
-    expect(
-      accounts(restaurantCheckPosting(row, "room_charge"), "debit"),
-    ).toEqual(["1030"]);
-    expect(
-      accounts(restaurantCheckPosting(row, "member_account"), "debit"),
-    ).toEqual(["1030"]);
-    expect(accounts(restaurantCheckPosting(row, "card"), "debit")).toEqual([
-      "1010",
+    expect(accounts(checkEntry(row, "room_charge"), "debit")).toEqual(["1030"]);
+    expect(accounts(checkEntry(row, "member_account"), "debit")).toEqual([
+      "1030",
     ]);
+    expect(accounts(checkEntry(row, "card"), "debit")).toEqual(["1020"]);
+    // nothing was taken and nothing was earned
+    expect(checkPosting(row, "complimentary")).toBeNull();
+  });
+
+  it("paying a run clears what the approval accrued, net only", () => {
+    const run = { id: 3, period: "2026-12", totalNet: "4500.00" };
+    const req = payrollPaymentPosting(run, "bank_transfer", "2026-12-28")!;
+    expectBalanced(req);
+    expect(accounts(req, "debit")).toEqual(["2030"]);
+    expect(accounts(req, "credit")).toEqual(["1020"]);
+    expect(req.entryDate).toBe("2026-12-28");
+    expect(
+      payrollPaymentPosting({ ...run, totalNet: 0 }, "cash", "2026-12-28"),
+    ).toBeNull();
+  });
+
+  it("money handed back on a subscription comes out of its revenue", () => {
+    const req = membershipDuesPosting(
+      { id: 9, subscriptionNumber: "SUB-9", paidAmount: "-200" },
+      "2026-12-20",
+      "card",
+    )!;
+    expectBalanced(req);
+    expect(accounts(req, "debit")).toEqual(["4030"]);
+    expect(accounts(req, "credit")).toEqual(["1020"]);
   });
 
   // The check's total already holds the service charge, so revenue is the
@@ -100,10 +123,7 @@ describe("ledger postings", () => {
       serviceChargePercent: 12,
       taxPercent: 14,
     });
-    const req = restaurantCheckPosting(
-      { id: 5, checkNumber: "C-5", ...totals },
-      "cash",
-    );
+    const req = checkEntry({ id: 5, checkNumber: "C-5", ...totals }, "cash");
     expectBalanced(req);
     expect(side(req, "debit")).toBe(1276.8);
     const credits = req.lines
@@ -125,10 +145,7 @@ describe("ledger postings", () => {
         taxPercent: 14,
       });
       expectBalanced(
-        restaurantCheckPosting(
-          { id: 6, checkNumber: "C-6", ...totals },
-          "card",
-        ),
+        checkEntry({ id: 6, checkNumber: "C-6", ...totals }, "card"),
       );
     }
   });

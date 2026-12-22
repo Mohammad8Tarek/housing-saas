@@ -59,6 +59,33 @@ import type { Folio, FolioListItem, FolioPosting, RatePlan } from "./shared";
  * two things a cashier does repeatedly: open a folio and post to it.
  */
 
+/** What the desk can put on a bill: [Arabic, English]. */
+const POSTING_KINDS: Record<
+  string,
+  { label: [string, string]; title: [string, string] }
+> = {
+  charge: {
+    label: ["بند على الحساب", "Charge"],
+    title: ["إضافة بند على الحساب", "Post a charge"],
+  },
+  payment: {
+    label: ["دفعة", "Payment"],
+    title: ["تسجيل دفعة", "Post a payment"],
+  },
+  discount: {
+    label: ["خصم", "Discount"],
+    title: ["خصم للنزيل", "Give a discount"],
+  },
+  refund: {
+    label: ["رد مبلغ", "Refund"],
+    title: ["رد مبلغ للنزيل", "Refund the guest"],
+  },
+  adjustment: {
+    label: ["تسوية بالزيادة", "Adjustment (add)"],
+    title: ["تسوية بالزيادة", "Post an adjustment"],
+  },
+};
+
 function PostingTable({
   postings,
   ar,
@@ -127,7 +154,7 @@ function PostingTable({
                 {money(p.runningBalance, currency)}
               </TableCell>
               <TableCell className="text-end">
-                {canVoid && !p.voided && (
+                {canVoid && !p.voided && p.source !== "restaurant" && (
                   <button
                     type="button"
                     className="text-xs text-destructive underline disabled:opacity-50"
@@ -191,6 +218,7 @@ export default function Billing() {
     amount: "",
     method: "cash",
     reference: "",
+    discountOn: "room",
   });
 
   const loadFolios = useCallback(async () => {
@@ -341,7 +369,9 @@ export default function Billing() {
     }
   };
 
-  const openPost = (kind: "charge" | "payment" | "adjustment") => {
+  const openPost = (
+    kind: "charge" | "payment" | "refund" | "discount" | "adjustment",
+  ) => {
     setPosting({
       kind,
       code: "",
@@ -349,6 +379,7 @@ export default function Billing() {
       amount: "",
       method: "cash",
       reference: "",
+      discountOn: "room",
     });
     setPostOpen(true);
   };
@@ -357,17 +388,41 @@ export default function Billing() {
     if (!folio) return;
     setBusy(true);
     try {
+      const entered = Number(posting.amount) || 0;
+      const lowers = posting.kind === "discount" || posting.kind === "refund";
+      const kind =
+        posting.kind === "refund"
+          ? "payment"
+          : posting.kind === "discount"
+            ? "adjustment"
+            : posting.kind;
       const path =
-        posting.kind === "payment"
+        kind === "payment"
           ? `/api/front-office/folios/${folio.id}/payments`
           : `/api/front-office/folios/${folio.id}/postings`;
       const body: any = {
-        kind: posting.kind,
-        code: posting.code.trim() || undefined,
-        description: posting.description.trim() || undefined,
-        amount: Number(posting.amount) || 0,
+        kind,
+        code:
+          posting.code.trim() ||
+          (posting.kind === "discount" && posting.discountOn === "room"
+            ? "ROOM"
+            : undefined),
+        description:
+          posting.description.trim() ||
+          (posting.kind === "discount"
+            ? ar
+              ? "خصم"
+              : "Discount"
+            : posting.kind === "refund"
+              ? ar
+                ? "رد مبلغ للنزيل"
+                : "Refund to guest"
+              : undefined),
+        // A discount and a refund go out below zero; the desk types them as
+        // plain amounts.
+        amount: lowers ? -Math.abs(entered) : entered,
       };
-      if (posting.kind === "payment") {
+      if (kind === "payment") {
         body.method = posting.method;
         body.reference = posting.reference.trim() || undefined;
       }
@@ -390,7 +445,7 @@ export default function Billing() {
       if (data?.ledger && data.ledger.posted === false) {
         toast.warning(
           ar
-            ? `حُفظ السطر على الحساب ولم يُرحّل إلى اليومية: ${data.ledger.reason}`
+            ? `حُفظ السطر على الحساب ولم يُرحّل إلى اليومية: ${data.ledger.reasonAr || data.ledger.reason}`
             : `Saved to the folio, not to the books: ${data.ledger.reason}`,
         );
       } else {
@@ -414,7 +469,12 @@ export default function Billing() {
         { method: "POST", body: "{}" },
       );
       const data = await res.json();
-      if (!res.ok) throw new Error(data?.error || "Failed to void the posting");
+      if (!res.ok)
+        throw new Error(
+          (ar && data?.messageAr) ||
+            data?.error ||
+            "Failed to void the posting",
+        );
       setFolio(data.folio);
       await loadFolios();
       await loadUnposted();
@@ -453,6 +513,8 @@ export default function Billing() {
       setBusy(false);
     }
   };
+
+  const isMoney = posting.kind === "payment" || posting.kind === "refund";
 
   const visible = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -748,6 +810,22 @@ export default function Billing() {
                 <Button
                   size="sm"
                   variant="outline"
+                  onClick={() => openPost("discount")}
+                  disabled={busy || !canEdit || folio.status !== "open"}
+                >
+                  {ar ? "خصم" : "Discount"}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => openPost("refund")}
+                  disabled={busy || !canEdit || folio.status !== "open"}
+                >
+                  {ar ? "رد مبلغ" : "Refund"}
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
                   className="gap-1.5"
                   onClick={() => void closeFolio()}
                   disabled={
@@ -970,17 +1048,7 @@ export default function Billing() {
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle>
-              {posting.kind === "payment"
-                ? ar
-                  ? "تسجيل دفعة"
-                  : "Post a payment"
-                : posting.kind === "adjustment"
-                  ? ar
-                    ? "تسوية"
-                    : "Post an adjustment"
-                  : ar
-                    ? "ترحيل مصروف"
-                    : "Post a charge"}
+              {POSTING_KINDS[posting.kind]?.title[ar ? 0 : 1]}
             </DialogTitle>
             <DialogDescription>
               {folio
@@ -998,11 +1066,11 @@ export default function Billing() {
                 }
                 className="h-8 mt-1 w-full rounded-md border bg-background px-2 text-xs"
               >
-                <option value="charge">{ar ? "مصروف" : "Charge"}</option>
-                <option value="payment">{ar ? "دفعة" : "Payment"}</option>
-                <option value="adjustment">
-                  {ar ? "تسوية" : "Adjustment"}
-                </option>
+                {Object.entries(POSTING_KINDS).map(([value, { label }]) => (
+                  <option key={value} value={value}>
+                    {label[ar ? 0 : 1]}
+                  </option>
+                ))}
               </select>
             </div>
             <div>
@@ -1026,7 +1094,28 @@ export default function Billing() {
                 className="h-8 text-xs mt-1 font-mono"
               />
             </div>
-            {posting.kind === "payment" ? (
+            {posting.kind === "discount" && (
+              <div className="col-span-2">
+                <Label className="text-xs">
+                  {ar ? "الخصم على" : "Discount on"}
+                </Label>
+                <select
+                  value={posting.discountOn}
+                  onChange={(e) =>
+                    setPosting((p) => ({ ...p, discountOn: e.target.value }))
+                  }
+                  className="h-8 mt-1 w-full rounded-md border bg-background px-2 text-xs"
+                >
+                  <option value="room">
+                    {ar ? "سعر الغرفة" : "Room rate"}
+                  </option>
+                  <option value="other">
+                    {ar ? "خدمات أخرى" : "Other services"}
+                  </option>
+                </select>
+              </div>
+            )}
+            {isMoney ? (
               <div>
                 <Label className="text-xs">
                   {ar ? "طريقة الدفع" : "Method"}
@@ -1058,7 +1147,7 @@ export default function Billing() {
                 />
               </div>
             )}
-            {posting.kind === "payment" && (
+            {isMoney && (
               <div className="col-span-2">
                 <Label className="text-xs">{ar ? "المرجع" : "Reference"}</Label>
                 <Input

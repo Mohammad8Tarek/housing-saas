@@ -24,7 +24,17 @@ describe("signed amounts", () => {
     expect(signedAmount("charge", 250)).toBe(250);
     expect(signedAmount("payment", 250)).toBe(-250);
     expect(signedAmount("adjustment", 50)).toBe(50);
-    expect(signedAmount("payment", -250)).toBe(-250);
+  });
+
+  it("an amount below zero is a refund or a discount", () => {
+    expect(signedAmount("payment", -250)).toBe(250);
+    expect(signedAmount("adjustment", -50)).toBe(-50);
+    const refunded = summarizePostings([
+      ...postings,
+      { kind: "payment", amount: 30 },
+    ]);
+    expect(refunded.payments).toBe(70);
+    expect(refunded.balance).toBe(158);
   });
 });
 
@@ -94,6 +104,18 @@ describe("validatePostingInput", () => {
     expect(
       validatePostingInput({ kind: "payment", amount: 100, method: "cash" }).ok,
     ).toBe(true);
+  });
+
+  it("takes a discount and a refund, but never a charge below zero", () => {
+    expect(
+      validatePostingInput({ kind: "adjustment", amount: -50 }),
+    ).toMatchObject({ ok: true, amount: -50 });
+    expect(
+      validatePostingInput({ kind: "payment", amount: -50, method: "cash" }),
+    ).toMatchObject({ ok: true, amount: -50 });
+    expect(validatePostingInput({ kind: "charge", amount: -50 }).ok).toBe(
+      false,
+    );
   });
 
   it("rejects an unknown kind", () => {

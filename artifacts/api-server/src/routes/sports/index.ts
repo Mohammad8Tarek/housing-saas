@@ -45,7 +45,12 @@ import {
   logActivity,
   postingRefusalFields,
 } from "../../lib/activity-logger.js";
-import { actorOf } from "../procurement/shared.js";
+import {
+  given,
+  overpaidRefusal,
+  paymentMethodOf,
+} from "../../lib/collections.js";
+import { actorOf, money } from "../procurement/shared.js";
 import { entriesForSource, postToLedger } from "../../lib/ledger.js";
 import { sportsEnrolmentPosting } from "../../lib/ledger-postings.js";
 import dataRouter from "./data.js";
@@ -565,7 +570,9 @@ router.post(
         const [activity] = await tenantDb
           .select()
           .from(sportActivitiesTable)
-          .where(eq(sportActivitiesTable.id, activityId));
+          .where(eq(sportActivitiesTable.id, activityId))
+          // the last place cannot be sold twice at the same moment
+          .for("update");
         if (!activity) return { error: "activity not found" as const };
 
         const [live] = await tenantDb
@@ -585,12 +592,14 @@ router.post(
           return { error: "activity is full" as const };
         }
 
-        const price =
-          body.price !== undefined
-            ? String(body.price)
-            : participantKind === "member"
-              ? String(activity.memberPrice)
-              : String(activity.nonMemberPrice);
+        const price = Number(
+          given(body.price) ??
+            (participantKind === "member"
+              ? activity.memberPrice
+              : activity.nonMemberPrice),
+        );
+        const paidAmount = Number(given(body.paidAmount) ?? 0);
+        if (paidAmount > price) return { overpaid: price };
 
         const [row] = await tenantDb
           .insert(sportEnrollmentsTable)
@@ -601,9 +610,9 @@ router.post(
             guestPhone: String(body.guestPhone ?? ""),
             participantKind,
             status: "enrolled",
-            price,
-            paidAmount: String(body.paidAmount ?? "0"),
-            enrolledAt: String(body.enrolledAt ?? today()),
+            price: money(price),
+            paidAmount: money(paidAmount),
+            enrolledAt: String(body.enrolledAt || today()),
             notes: String(body.notes ?? ""),
           })
           .returning();
@@ -611,12 +620,22 @@ router.post(
         // An enrolment paid at the desk is sports revenue the hotel has earned;
         // one enrolled on account posts nothing until the money arrives.
         let ledger: { posted: boolean; reason?: string } | null = null;
-        const enrolment = sportsEnrolmentPosting(row, today());
+        const enrolment = sportsEnrolmentPosting(
+          row,
+          today(),
+          paymentMethodOf(body),
+        );
         if (enrolment) ledger = await postToLedger(tenantDb, enrolment);
 
         return { row, ledger };
       });
 
+      if ("overpaid" in result) {
+        res
+          .status(400)
+          .json({ success: false, ...overpaidRefusal(result.overpaid!) });
+        return;
+      }
       if ("error" in result) {
         res.status(result.error === "activity is full" ? 409 : 404).json({
           success: false,
@@ -630,7 +649,7 @@ router.post(
         propertyId,
         username: actorOf(req).name,
         userId: actorOf(req).userId,
-        action: `Enrolled a ${participantKind} in activity #${activityId}`,
+        action: `Enrolled a ${participantKind} in activity #${activityId} (${paymentMethodOf(body)})`,
         module: "sports",
         entityType: "sport_enrollment",
         entityId: result.row.id,
@@ -733,30 +752,72 @@ router.patch(
       const id = Number(req.params.id);
       const body = req.body as Record<string, unknown>;
 
-      const updated = await withTenant(propertyId, async (tenantDb) => {
+      const saved = await withTenant(propertyId, async (tenantDb) => {
+        const [current] = await tenantDb
+          .select()
+          .from(sportEnrollmentsTable)
+          .where(eq(sportEnrollmentsTable.id, id))
+          .for("update");
+        if (!current) return null;
+
+        const price = Number(given(body.price) ?? current.price);
+        const paidAmount = Number(given(body.paidAmount) ?? current.paidAmount);
         const patch: Record<string, unknown> = {};
-        if (body.status !== undefined) patch.status = String(body.status);
-        if (body.paidAmount !== undefined)
-          patch.paidAmount = String(body.paidAmount);
-        if (body.price !== undefined) patch.price = String(body.price);
-        if (body.notes !== undefined) patch.notes = String(body.notes);
+        if (body.status) patch.status = String(body.status);
+        if (given(body.paidAmount) !== undefined)
+          patch.paidAmount = money(paidAmount);
+        if (given(body.price) !== undefined) patch.price = money(price);
+        if (body.notes !== undefined) patch.notes = String(body.notes ?? "");
+        if ((patch.paidAmount || patch.price) && paidAmount > price)
+          return { overpaid: price };
+        if (Object.keys(patch).length === 0)
+          return { row: current, ledger: null, collected: 0 };
 
         const [row] = await tenantDb
           .update(sportEnrollmentsTable)
           .set(patch as never)
           .where(eq(sportEnrollmentsTable.id, id))
           .returning();
-        return row;
+
+        const collected = Number(row.paidAmount) - Number(current.paidAmount);
+        const request = sportsEnrolmentPosting(
+          { id, paidAmount: money(collected) },
+          today(),
+          paymentMethodOf(body),
+        );
+        const ledger = request ? await postToLedger(tenantDb, request) : null;
+        return { row, ledger, collected };
       });
 
-      if (!updated) {
+      if (!saved) {
         res
           .status(404)
           .json({ success: false, message: "enrolment not found" });
         return;
       }
+      if ("overpaid" in saved) {
+        res
+          .status(400)
+          .json({ success: false, ...overpaidRefusal(saved.overpaid!) });
+        return;
+      }
+      const { row: updated, ledger, collected } = saved;
 
-      res.json({ success: true, data: updated });
+      await logActivity({
+        req,
+        propertyId,
+        username: actorOf(req).name,
+        userId: actorOf(req).userId,
+        action: collected
+          ? `${collected > 0 ? "Collected" : "Refunded"} ${money(Math.abs(collected))} on enrolment #${id} (${paymentMethodOf(body)})`
+          : `Updated enrolment #${id}`,
+        module: "sports",
+        entityType: "sport_enrollment",
+        entityId: id,
+        ...postingRefusalFields(ledger),
+      });
+
+      res.json({ success: true, data: updated, ledger });
     } catch (err) {
       next(err);
     }

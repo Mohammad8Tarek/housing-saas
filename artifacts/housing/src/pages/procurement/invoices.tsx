@@ -310,7 +310,7 @@ export default function SupplierInvoicesPage() {
                   />
                 </td>
                 <td className="p-3">
-                  {canEdit && row.status !== "paid" && (
+                  {canEdit && !["paid", "void"].includes(row.status) && (
                     <Button
                       size="sm"
                       variant="outline"

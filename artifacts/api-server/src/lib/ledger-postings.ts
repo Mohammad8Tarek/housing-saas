@@ -7,20 +7,26 @@
  * the rules can be read - and tested - without a database:
  *
  *   payroll approved      Dr 5020 salaries       Cr 2030 accrued payroll
- *   restaurant check      Dr 1010 cash / 1030    Cr 4020 revenue, Cr 2020 VAT
+ *   payroll paid          Dr 2030 accrued        Cr 1020 bank / 1010 cash (net)
+ *   restaurant check      Dr 1010/1020 / 1030    Cr 4020 revenue, Cr 2020 VAT
  *   supplier invoice      Dr expense, Dr 1070    Cr 2010 supplier payables
  *   supplier payment      Dr 2010 payables       Cr 1010 cash / 1020 bank
- *   membership dues paid  Dr 1010 cash           Cr 4030 membership revenue
- *   sports enrolment paid Dr 1010 cash           Cr 4040 sports revenue
+ *   membership dues paid  Dr 1010/1020           Cr 4030 membership revenue
+ *   sports enrolment paid Dr 1010/1020           Cr 4040 sports revenue
  *   folio charge          Dr 1030 guest due      Cr 4010 room revenue
  *   folio tax             Dr 1030 guest due      Cr 2020 VAT payable
  *   folio payment         Dr 1010/1020 cash      Cr 1030 guest due
- *   folio void            the same lines, swapped
+ *   anything voided       the same lines, swapped (reverseSource in ledger.ts)
  */
 import type { LedgerLine, LedgerRequest } from "./ledger.js";
 import { money } from "../routes/procurement/shared.js";
 
 type Money = string | number;
+
+/** Notes in the drawer are cash; a card, a transfer or a cheque is the bank. */
+export function moneyAccount(method?: string | null): "1010" | "1020" {
+  return !method || method === "cash" ? "1010" : "1020";
+}
 
 /**
  * An approved payroll run is a cost the hotel now owes its staff. The cost
@@ -56,9 +62,39 @@ export function payrollPosting(run: {
 }
 
 /**
- * A settled check is money the hotel has earned: cash or a card lands in cash,
- * a room charge or a member account becomes a guest receivable, and the
- * revenue and its VAT are recognised in the same entry.
+ * Paying the run clears what the approval said the hotel owes. Only the net
+ * leaves the hotel: whatever was withheld stays in 2030 as money still owed, to
+ * the tax office, the insurance or whoever the deduction was made for.
+ */
+export function payrollPaymentPosting(
+  run: { id: number; period: string; totalNet: Money },
+  method: string,
+  date: string,
+): LedgerRequest | null {
+  if (!(Number(run.totalNet) > 0)) return null;
+  const text = `Payroll ${run.period} paid`;
+  return {
+    entryDate: date,
+    descriptionAr: `صرف رواتب ${run.period}`,
+    descriptionEn: text,
+    sourceType: "payroll",
+    sourceId: run.id,
+    lines: [
+      { accountCode: "2030", debit: run.totalNet, description: text },
+      {
+        accountCode: moneyAccount(method),
+        credit: run.totalNet,
+        description: text,
+      },
+    ],
+  };
+}
+
+/**
+ * A settled check is money the hotel has earned: cash lands in the drawer, a
+ * card in the bank, a room charge or a member account becomes a guest
+ * receivable, and the revenue and its VAT are recognised in the same entry. A
+ * complimentary check collects nothing and earns nothing, so it has no entry.
  */
 export function restaurantCheckPosting(
   row: {
@@ -69,13 +105,12 @@ export function restaurantCheckPosting(
     serviceCharge?: Money | null;
   },
   method: string,
-): LedgerRequest {
+): LedgerRequest | null {
+  if (method === "complimentary") return null;
   const debitCode =
-    method === "room_charge"
+    method === "room_charge" || method === "member_account"
       ? "1030"
-      : method === "member_account"
-        ? "1030"
-        : "1010";
+      : moneyAccount(method);
   // The check's total already holds the service charge and the tax
   // (restaurant-check.ts), so the food-and-beverage revenue is what is left
   // once both are taken out. Working in piastres keeps the three credits
@@ -139,6 +174,7 @@ export function supplierInvoicePosting(invoice: {
   subtotal: number;
   taxAmount: number;
   total: number;
+  currency?: string | null;
 }): LedgerRequest {
   const lines: LedgerLine[] = [
     {
@@ -161,6 +197,7 @@ export function supplierInvoicePosting(invoice: {
   }
   return {
     entryDate: invoice.entryDate,
+    currency: invoice.currency,
     descriptionAr: `فاتورة مورد ${invoice.invoiceNumber}`,
     descriptionEn: `Supplier invoice ${invoice.invoiceNumber}`,
     sourceType: "procurement",
@@ -179,10 +216,12 @@ export function supplierPaymentPosting(payment: {
   entryDate: string;
   method: string;
   amount: number;
+  currency?: string | null;
 }): LedgerRequest {
-  const creditCode = payment.method === "cash" ? "1010" : "1020";
+  const creditCode = moneyAccount(payment.method);
   return {
     entryDate: payment.entryDate,
+    currency: payment.currency,
     descriptionAr: `سداد فاتورة ${payment.invoiceNumber}`,
     descriptionEn: `Payment on invoice ${payment.invoiceNumber}`,
     sourceType: "procurement",
@@ -203,9 +242,42 @@ export function supplierPaymentPosting(payment: {
 }
 
 /**
- * Money actually taken at the desk for a subscription is revenue the hotel has
- * earned. A subscription started on account (paidAmount 0) posts nothing,
- * because nothing was received: the answer is then null.
+ * Money taken at the desk, or handed back when the amount is negative, against
+ * the revenue it belongs to. Nothing taken means nothing to post (null).
+ */
+function collectionPosting(input: {
+  sourceType: "membership" | "sports";
+  sourceId: number;
+  revenueCode: string;
+  amount: Money;
+  method?: string | null;
+  date: string;
+  textAr: string;
+  textEn: string;
+}): LedgerRequest | null {
+  const amount = Number(input.amount);
+  if (!Number.isFinite(amount) || amount === 0) return null;
+  const cash = moneyAccount(input.method);
+  const value = Math.abs(amount);
+  const [debit, credit] =
+    amount > 0 ? [cash, input.revenueCode] : [input.revenueCode, cash];
+  return {
+    entryDate: input.date,
+    descriptionAr: amount > 0 ? input.textAr : `رد مبلغ: ${input.textAr}`,
+    descriptionEn: amount > 0 ? input.textEn : `Refund: ${input.textEn}`,
+    sourceType: input.sourceType,
+    sourceId: input.sourceId,
+    lines: [
+      { accountCode: debit, debit: value, description: input.textEn },
+      { accountCode: credit, credit: value, description: input.textEn },
+    ],
+  };
+}
+
+/**
+ * Money taken for a subscription. A subscription started on account posts
+ * nothing until the money arrives; each later collection posts what arrived
+ * that day, and lowering the amount collected posts the refund.
  */
 export function membershipDuesPosting(
   subscription: {
@@ -213,65 +285,42 @@ export function membershipDuesPosting(
     subscriptionNumber?: string | null;
     paidAmount: Money;
   },
-  startDate: string,
+  date: string,
+  method?: string | null,
 ): LedgerRequest | null {
-  if (!(Number(subscription.paidAmount) > 0)) return null;
   const label = subscription.subscriptionNumber ?? subscription.id;
-  return {
-    entryDate: startDate,
-    descriptionAr: `اشتراك عضوية ${label}`,
-    descriptionEn: `Membership subscription ${label}`,
+  return collectionPosting({
     sourceType: "membership",
     sourceId: subscription.id,
-    lines: [
-      {
-        accountCode: "1010",
-        debit: subscription.paidAmount,
-        description: `Membership ${label}`,
-      },
-      {
-        accountCode: "4030",
-        credit: subscription.paidAmount,
-        description: `Membership ${label}`,
-      },
-    ],
-  };
+    revenueCode: "4030",
+    amount: subscription.paidAmount,
+    method,
+    date,
+    textAr: `اشتراك عضوية ${label}`,
+    textEn: `Membership subscription ${label}`,
+  });
 }
 
 /**
- * An enrolment paid at the desk is sports revenue the hotel has earned; one
- * enrolled on account posts nothing (null) until the money arrives.
+ * Money taken for a sports enrolment, on the same terms. It is its own module's
+ * money, not a club membership: the journal has to say so, or the club's
+ * revenue looks like it earned it.
  */
 export function sportsEnrolmentPosting(
-  enrolment: {
-    id: number;
-    paidAmount: Money;
-    enrolledAt?: string | null;
-  },
+  enrolment: { id: number; paidAmount: Money; enrolledAt?: string | null },
   today: string,
+  method?: string | null,
 ): LedgerRequest | null {
-  if (!(Number(enrolment.paidAmount) > 0)) return null;
-  return {
-    entryDate: String(enrolment.enrolledAt ?? today),
-    descriptionAr: `اشتراك نشاط رياضي #${enrolment.id}`,
-    descriptionEn: `Sports enrolment #${enrolment.id}`,
-    // A sports enrolment is its own module's money, not a club membership: the
-    // journal has to say so, or the club's revenue looks like it earned it.
+  return collectionPosting({
     sourceType: "sports",
     sourceId: enrolment.id,
-    lines: [
-      {
-        accountCode: "1010",
-        debit: enrolment.paidAmount,
-        description: `Sports enrolment #${enrolment.id}`,
-      },
-      {
-        accountCode: "4040",
-        credit: enrolment.paidAmount,
-        description: `Sports enrolment #${enrolment.id}`,
-      },
-    ],
-  };
+    revenueCode: "4040",
+    amount: enrolment.paidAmount,
+    method,
+    date: String(enrolment.enrolledAt ?? today),
+    textAr: `اشتراك نشاط رياضي #${enrolment.id}`,
+    textEn: `Sports enrolment #${enrolment.id}`,
+  });
 }
 
 /**
@@ -303,9 +352,14 @@ export function folioPostingEntry(posting: {
   amount: Money;
   method?: string | null;
   description?: string | null;
+  code?: string | null;
+  currency?: string | null;
 }): LedgerRequest | null {
   const amount = Number(posting.amount);
   if (!Number.isFinite(amount) || amount === 0) return null;
+  // A restaurant check charged to the room already put the guest in debt in its
+  // own entry, revenue and tax apart; the folio line only shows it on the bill.
+  if (posting.source === "restaurant") return null;
 
   const label = posting.description?.trim()
     ? posting.description.trim()
@@ -317,12 +371,12 @@ export function folioPostingEntry(posting: {
 
   if (posting.kind === "payment") {
     // money arriving: the drawer or the bank gains, the guest owes less
-    const cashCode = posting.method === "cash" ? "1010" : "1020";
+    const cashCode = moneyAccount(posting.method);
     const moneyIn = amount < 0;
     debitCode = moneyIn ? cashCode : "1030";
     creditCode = moneyIn ? "1030" : cashCode;
   } else {
-    const revenueCode = folioRevenueCode(posting.source);
+    const revenueCode = folioRevenueCode(posting.source, posting.code);
     const guestOwes = amount > 0;
     debitCode = guestOwes ? "1030" : revenueCode;
     creditCode = guestOwes ? revenueCode : "1030";
@@ -330,6 +384,7 @@ export function folioPostingEntry(posting: {
 
   return {
     entryDate: posting.businessDate,
+    currency: posting.currency,
     // The folio number leads the description and the line's own number follows,
     // so the journal can open the folio a line belongs to while the source id
     // stays the line - which is what keeps a retry from posting twice.
@@ -345,33 +400,17 @@ export function folioPostingEntry(posting: {
 }
 
 /**
- * A void is not a deletion. The posting happened, someone saw it on a bill, so
- * the books get the same entry backwards and both halves stay readable.
- */
-export function folioVoidEntry(
-  posting: Parameters<typeof folioPostingEntry>[0],
-): LedgerRequest | null {
-  const original = folioPostingEntry(posting);
-  if (!original) return null;
-  return {
-    ...original,
-    descriptionAr: `إلغاء ${original.descriptionAr}`,
-    descriptionEn: `Void ${original.descriptionEn}`,
-    lines: original.lines.map((line) => ({
-      ...line,
-      debit: line.credit,
-      credit: line.debit,
-    })),
-  };
-}
-
-/**
  * Which revenue account a folio line belongs to. The nightly rate is room
  * revenue, the tax line is a liability, and anything a receptionist typed by
- * hand is other revenue rather than pretending to be a room night.
+ * hand is other revenue rather than pretending to be a room night. A discount
+ * coded ROOM is taken off the room night it was given on.
  */
-function folioRevenueCode(source?: string | null): string {
+function folioRevenueCode(
+  source?: string | null,
+  code?: string | null,
+): string {
   if (source === "tax") return "2020";
   if (source === "rate") return "4010";
+  if (source === "adjustment" && code === "ROOM") return "4010";
   return "4050";
 }
