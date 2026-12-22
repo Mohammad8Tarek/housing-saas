@@ -1,7 +1,11 @@
 import type { Request, Response, NextFunction } from "express";
 import { ZodError } from "zod";
 import { logger } from "../lib/logger.js";
-import { badInput, formatZodError } from "../utils/error-response.js";
+import {
+  badInput,
+  formatZodError,
+  wantsArabic,
+} from "../utils/error-response.js";
 
 export interface HttpError extends Error {
   status?: number;
@@ -9,8 +13,7 @@ export interface HttpError extends Error {
 }
 
 function getLang(req: Request): boolean {
-  const lang = (req.headers["accept-language"] ?? "").toLowerCase();
-  return lang.startsWith("ar");
+  return wantsArabic(req);
 }
 
 export function notFoundHandler(req: Request, res: Response): void {
