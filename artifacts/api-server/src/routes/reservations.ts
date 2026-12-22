@@ -80,12 +80,10 @@ function assertResvPropertyAccess(
 ): boolean {
   const authUser = req.authUser;
   if (!userCanAccessProperty(authUser, propertyId)) {
-    res
-      .status(403)
-      .json({
-        error: "لا تملك صلاحية الوصول إلى حجز هذا العقار",
-        errorEn: "Access denied to this reservation's hotel",
-      });
+    res.status(403).json({
+      error: "لا تملك صلاحية الوصول إلى حجز هذا العقار",
+      errorEn: "Access denied to this reservation's hotel",
+    });
     return false;
   }
   return true;
@@ -1206,7 +1204,7 @@ router.post(
       }
       if ("conflict" in result) {
         res.status(409).json({
-          error: `لا يمكن تسجيل الدخول، حالة الحجز ${RESERVATION_STATUS_AR[result.status] ?? "غير معروفة"} والمطلوب حجز لم يصل بعد`,
+          error: `لا يمكن تسجيل الدخول، حالة الحجز ${RESERVATION_STATUS_AR[result.status ?? ""] ?? "غير معروفة"} والمطلوب حجز لم يصل بعد`,
           errorEn: `Cannot check in: reservation is "${result.status}", expected "UPCOMING"`,
         });
         return;
@@ -1595,12 +1593,10 @@ router.post(
 
       const reservationId = parseInt(String(req.params.id), 10);
       if (isNaN(reservationId)) {
-        res
-          .status(400)
-          .json({
-            error: "معرّف الحجز غير صالح",
-            errorEn: "Invalid reservation ID",
-          });
+        res.status(400).json({
+          error: "معرّف الحجز غير صالح",
+          errorEn: "Invalid reservation ID",
+        });
         return;
       }
 
