@@ -128,7 +128,7 @@ export default function SupplierInvoicesPage() {
 
   const rows = invoices.data?.data ?? [];
   const total = invoices.data?.pagination?.total ?? rows.length;
-  const canEdit = can("procurement", "edit");
+  const canPay = can("procurement", "pay");
 
   const downloadInvoices = async () => {
     const query = new URLSearchParams();
@@ -310,7 +310,7 @@ export default function SupplierInvoicesPage() {
                   />
                 </td>
                 <td className="p-3">
-                  {canEdit && !["paid", "void"].includes(row.status) && (
+                  {canPay && !["paid", "void"].includes(row.status) && (
                     <Button
                       size="sm"
                       variant="outline"

@@ -95,6 +95,7 @@ export default function SubscriptionPage() {
 
   const { can } = usePermission();
   const [collecting, setCollecting] = useState(false);
+  const [refunding, setRefunding] = useState(false);
   const collect = useMutation({
     mutationFn: (input: { paidAmount: number; paymentMethod: MoneyMethod }) =>
       apiSend<any>(
@@ -104,9 +105,10 @@ export default function SubscriptionPage() {
         propertyId,
       ),
     onSuccess: (res) => {
-      toast.success(ar ? "تم تسجيل التحصيل" : "Collection recorded");
+      toast.success(ar ? "تم التسجيل" : "Recorded");
       warnIfNotPosted(res, ar);
       setCollecting(false);
+      setRefunding(false);
       void query.refetch();
     },
     onError: (err: Error) => toast.error(err.message),
@@ -176,12 +178,22 @@ export default function SubscriptionPage() {
                 {ar ? "ملف العضو" : "Member"}
               </Button>
             </Link>
-            {can("memberships", "edit") &&
+            {can("memberships", "collect") &&
               subscription.status !== "cancelled" &&
               Number(balance) > 0 && (
                 <Button size="sm" onClick={() => setCollecting(true)}>
                   <HandCoins className="h-4 w-4 me-2" />
                   {ar ? "تحصيل" : "Collect"}
+                </Button>
+              )}
+            {can("memberships", "refund") &&
+              Number(subscription.paidAmount) > 0 && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setRefunding(true)}
+                >
+                  {ar ? "رد مبلغ" : "Refund"}
                 </Button>
               )}
             <Button variant="outline" size="sm" onClick={() => query.refetch()}>
@@ -311,6 +323,22 @@ export default function SubscriptionPage() {
         onSubmit={(amount, paymentMethod) =>
           collect.mutate({
             paidAmount: Number(subscription.paidAmount) + amount,
+            paymentMethod,
+          })
+        }
+      />
+
+      <CollectMoneyDialog
+        open={refunding}
+        onOpenChange={setRefunding}
+        ar={ar}
+        title={ar ? "رد مبلغ من الاشتراك" : "Refund subscription money"}
+        amount={Number(subscription.paidAmount)}
+        submitLabel={ar ? "رد المبلغ" : "Refund"}
+        busy={collect.isPending}
+        onSubmit={(amount, paymentMethod) =>
+          collect.mutate({
+            paidAmount: Number(subscription.paidAmount) - amount,
             paymentMethod,
           })
         }

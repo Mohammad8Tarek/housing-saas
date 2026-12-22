@@ -131,6 +131,14 @@ export default function StockLedgerPage() {
     retry: false,
   });
 
+  // Receiving, issuing and correcting the count are separate trusts.
+  const kinds = MANUAL_KINDS.filter((k) =>
+    can(
+      "inventory",
+      k === "issue" ? "issue" : k === "adjustment" ? "adjust" : "receive",
+    ),
+  );
+
   const rows = moves.data?.data ?? [];
   const itemList = items.data?.data ?? [];
   const locationList = locations.data?.data ?? [];
@@ -237,21 +245,27 @@ export default function StockLedgerPage() {
                 {ar ? "تصدير" : "Export"}
               </Button>
             )}
-            {can("inventory", "create") && (
-              <>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setTransferOpen(true)}
-                >
-                  <ArrowLeftRight className="w-4 h-4 me-2" />
-                  {ar ? "تحويل بين مخازن" : "Transfer"}
-                </Button>
-                <Button size="sm" onClick={() => setOpen(true)}>
-                  <Plus className="w-4 h-4 me-2" />
-                  {ar ? "حركة جديدة" : "New movement"}
-                </Button>
-              </>
+            {can("inventory", "transfer") && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setTransferOpen(true)}
+              >
+                <ArrowLeftRight className="w-4 h-4 me-2" />
+                {ar ? "تحويل بين مخازن" : "Transfer"}
+              </Button>
+            )}
+            {kinds.length > 0 && (
+              <Button
+                size="sm"
+                onClick={() => {
+                  setMoveKind(kinds.includes("issue") ? "issue" : kinds[0]);
+                  setOpen(true);
+                }}
+              >
+                <Plus className="w-4 h-4 me-2" />
+                {ar ? "حركة جديدة" : "New movement"}
+              </Button>
             )}
           </>
         }
@@ -445,7 +459,7 @@ export default function StockLedgerPage() {
                 onChange={(e) => setMoveKind(e.target.value)}
                 className="w-full rounded-md border bg-background px-3 py-2 text-sm"
               >
-                {MANUAL_KINDS.map((k) => (
+                {kinds.map((k) => (
                   <option key={k} value={k}>
                     {ar ? MOVE_KIND_LABELS[k].ar : MOVE_KIND_LABELS[k].en}
                   </option>

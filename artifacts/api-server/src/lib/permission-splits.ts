@@ -1,0 +1,109 @@
+/**
+ * One permission per button.
+ *
+ * "Approve" in accounting used to post an entry, reverse one, close the month
+ * and open it again; "edit" at the front desk took payments, refunded them and
+ * changed the rates. Each of those is its own permission now. This is the map
+ * from the old one to the new ones, and the upgrade that hands the new ones to
+ * everyone who already held the old one - so on the day it ships nobody can do
+ * more or less than the day before, and an administrator can then take single
+ * buttons away.
+ */
+export const PERMISSION_SPLITS: Record<string, string[]> = {
+  "accounting.approve": [
+    "accounting.post",
+    "accounting.reverse",
+    "accounting.close_period",
+    "accounting.reopen_period",
+  ],
+  "accounting.edit": ["accounting.manage_accounts", "accounting.repost"],
+  "hr.view": ["hr.view_salary"],
+  "hr.create": ["hr.run_payroll"],
+  "hr.approve": ["hr.approve_payroll", "hr.pay_payroll"],
+  "procurement.create": ["procurement.record_invoice"],
+  "procurement.edit": ["procurement.issue", "procurement.pay"],
+  "procurement.delete": ["procurement.void_invoice"],
+  "restaurant.edit": ["restaurant.manage_menu", "restaurant.void_item"],
+  "restaurant.delete": ["restaurant.void_check"],
+  "restaurant.settle": ["restaurant.complimentary"],
+  "front_office.edit": [
+    "front_office.post_charge",
+    "front_office.collect",
+    "front_office.discount",
+    "front_office.refund",
+    "front_office.void_charge",
+    "front_office.close_folio",
+    "front_office.manage_rates",
+  ],
+  "memberships.create": ["memberships.collect"],
+  "memberships.edit": [
+    "memberships.collect",
+    "memberships.refund",
+    "memberships.cancel",
+    "memberships.manage_tiers",
+  ],
+  "sports.create": ["sports.collect"],
+  "sports.edit": ["sports.collect", "sports.refund"],
+  "inventory.create": [
+    "inventory.receive",
+    "inventory.issue",
+    "inventory.adjust",
+    "inventory.transfer",
+  ],
+  "suppliers.edit": ["suppliers.delete"],
+  "smart_locks.create": ["smart_locks.issue_key"],
+  "smart_locks.edit": ["smart_locks.revoke_key"],
+};
+
+/**
+ * Runs once, in one statement: the marker row is what makes it once, because a
+ * second run would hand back a button an administrator had taken away. Grants,
+ * explicit denials and per-property scopes all follow the old permission.
+ */
+export function permissionSplitUpgradeSql(): string {
+  const pairs = Object.entries(PERMISSION_SPLITS)
+    .flatMap(([from, to]) => to.map((next) => `('${from}', '${next}')`))
+    .join(",\n        ");
+  const widened = (column: string) => `(
+          SELECT coalesce(array_agg(DISTINCT p), '{}') FROM (
+            SELECT unnest(t.${column}) AS p
+            UNION
+            SELECT s.next FROM split s
+             WHERE s.old IN (SELECT replace(lower(trim(x)), ':', '.') FROM unnest(t.${column}) AS x)
+          ) AS merged)`;
+  return `
+    CREATE TABLE IF NOT EXISTS public.permission_upgrades (
+      name TEXT PRIMARY KEY,
+      applied_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    );
+    DO $$
+    BEGIN
+      INSERT INTO public.permission_upgrades (name) VALUES ('split_per_button')
+        ON CONFLICT DO NOTHING;
+      IF NOT FOUND THEN RETURN; END IF;
+
+      CREATE TEMP TABLE split (old TEXT, next TEXT) ON COMMIT DROP;
+      INSERT INTO split VALUES
+        ${pairs};
+
+      UPDATE public.users t SET
+        permissions = ${widened("permissions")},
+        denied_permissions = ${widened("denied_permissions")},
+        permission_scopes = coalesce(t.permission_scopes, '{}'::jsonb) || coalesce((
+          SELECT jsonb_object_agg(s.next, t.permission_scopes -> s.old)
+            FROM split s WHERE t.permission_scopes ? s.old), '{}'::jsonb)
+      WHERE EXISTS (
+        SELECT 1 FROM split s
+         WHERE s.old IN (
+           SELECT replace(lower(trim(x)), ':', '.')
+             FROM unnest(t.permissions || t.denied_permissions) AS x));
+
+      IF to_regclass('public.role_templates') IS NOT NULL THEN
+        UPDATE public.role_templates t SET permissions = ${widened("permissions")}
+        WHERE EXISTS (
+          SELECT 1 FROM split s
+           WHERE s.old IN (
+             SELECT replace(lower(trim(x)), ':', '.') FROM unnest(t.permissions) AS x));
+      END IF;
+    END $$;`;
+}

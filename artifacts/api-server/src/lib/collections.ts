@@ -24,3 +24,12 @@ export function overpaidRefusal(price: number): {
     messageAr: `المبلغ المحصل أكبر من السعر (${shown})`,
   };
 }
+
+/** Which button a change in the amount collected is: taking money or giving it back. */
+export function moneyButton(
+  next: number,
+  before: string | number,
+): "collect" | "refund" | null {
+  const moved = Math.round((next - Number(before)) * 100);
+  return moved === 0 ? null : moved > 0 ? "collect" : "refund";
+}

@@ -481,13 +481,13 @@ const APP_ROUTES: AppRouteDef[] = [
   {
     path: "/hr/payroll/:id",
     module: "hr",
-    action: "view",
+    action: "view_salary",
     component: HrPayrollRunPage,
   },
   {
     path: "/hr/payroll",
     module: "hr",
-    action: "view",
+    action: "view_salary",
     component: HrPayrollPage,
   },
   // ERP · procurement module
@@ -605,6 +605,16 @@ function RootRedirect() {
     { module: "portal_content", href: "/portal" },
     { module: "settings", href: "/settings" },
     { module: "activity_log", href: "/activity-log" },
+    { module: "accounting", href: "/accounting" },
+    { module: "procurement", href: "/procurement/requests" },
+    { module: "suppliers", href: "/suppliers" },
+    { module: "inventory", href: "/inventory" },
+    { module: "hr", href: "/hr" },
+    { module: "restaurant", href: "/restaurant" },
+    { module: "memberships", href: "/memberships" },
+    { module: "sports", href: "/sports" },
+    { module: "gate", href: "/gate-scanner" },
+    { module: "properties", href: "/properties" },
   ];
 
   for (const c of candidates) {

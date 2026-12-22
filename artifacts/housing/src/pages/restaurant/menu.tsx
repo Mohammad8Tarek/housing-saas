@@ -232,7 +232,7 @@ export default function RestaurantMenuPage() {
               <RefreshCw className="h-4 w-4 me-2" />
               {ar ? "تحديث" : "Refresh"}
             </Button>
-            {can("restaurant", "create") && (
+            {can("restaurant", "manage_menu") && (
               <>
                 <Button
                   variant="outline"
@@ -335,7 +335,7 @@ export default function RestaurantMenuPage() {
               <th className="p-3 text-start w-24">
                 {ar ? "متاح" : "Available"}
               </th>
-              {can("restaurant", "edit") && (
+              {can("restaurant", "manage_menu") && (
                 <th className="p-3 text-start w-20">
                   {ar ? "إجراءات" : "Actions"}
                 </th>
@@ -385,7 +385,7 @@ export default function RestaurantMenuPage() {
                     }
                   />
                 </td>
-                {can("restaurant", "edit") && (
+                {can("restaurant", "manage_menu") && (
                   <td className="p-3">
                     <Button
                       variant="ghost"

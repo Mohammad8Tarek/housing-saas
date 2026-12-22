@@ -38,6 +38,8 @@ import {
 import { hotelToday } from "../../lib/business-date.js";
 import { getTenantId } from "../../lib/request-utils.js";
 import {
+  denyPermission,
+  mayHere,
   requireAnyPermission,
   requirePermission,
 } from "../../middlewares/permissions.js";
@@ -47,6 +49,7 @@ import {
 } from "../../lib/activity-logger.js";
 import {
   given,
+  moneyButton,
   overpaidRefusal,
   paymentMethodOf,
 } from "../../lib/collections.js";
@@ -566,6 +569,12 @@ router.post(
         return;
       }
 
+      if (
+        Number(given(body.paidAmount) ?? 0) > 0 &&
+        !mayHere(req, "sports", "collect")
+      )
+        return denyPermission(res, "sports", "collect");
+
       const result = await withTenant(propertyId, async (tenantDb) => {
         const [activity] = await tenantDb
           .select()
@@ -742,7 +751,11 @@ router.get(
 
 router.patch(
   "/enrollments/:id",
-  requirePermission("sports", "edit"),
+  requireAnyPermission(
+    ["sports", "edit"],
+    ["sports", "collect"],
+    ["sports", "refund"],
+  ),
   validate({ params: IdParams, body: UpdateSportEnrollmentBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
@@ -751,6 +764,12 @@ router.patch(
 
       const id = Number(req.params.id);
       const body = req.body as Record<string, unknown>;
+
+      if (
+        ["status", "price", "notes"].some((key) => body[key] !== undefined) &&
+        !mayHere(req, "sports", "edit")
+      )
+        return denyPermission(res, "sports", "edit");
 
       const saved = await withTenant(propertyId, async (tenantDb) => {
         const [current] = await tenantDb
@@ -770,6 +789,9 @@ router.patch(
         if (body.notes !== undefined) patch.notes = String(body.notes ?? "");
         if ((patch.paidAmount || patch.price) && paidAmount > price)
           return { overpaid: price };
+        const button = moneyButton(paidAmount, current.paidAmount);
+        if (button && !mayHere(req, "sports", button))
+          return { denied: button };
         if (Object.keys(patch).length === 0)
           return { row: current, ledger: null, collected: 0 };
 
@@ -801,6 +823,8 @@ router.patch(
           .json({ success: false, ...overpaidRefusal(saved.overpaid!) });
         return;
       }
+      if ("denied" in saved)
+        return denyPermission(res, "sports", saved.denied!);
       const { row: updated, ledger, collected } = saved;
 
       await logActivity({

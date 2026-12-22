@@ -9,7 +9,7 @@ import { LicenseBanner } from "./LicenseBanner";
 import { useLanguage } from "@/context/LanguageContext";
 import { usePermission } from "@/hooks/use-permission";
 import { useTheme } from "next-themes";
-import type { Module } from "@/lib/permissions";
+import type { Action, Module } from "@/lib/permissions";
 import {
   Activity,
   AlertCircle,
@@ -142,7 +142,8 @@ type NavItem = {
   /** Which named block of the sidebar this item belongs to. */
   section: NavSectionId;
   icon: React.ElementType;
-  subItems?: { href: string; label: string }[];
+  /** `needs` hides a screen inside a module the person can otherwise open. */
+  subItems?: { href: string; label: string; needs?: Action }[];
   superAdminOnly?: boolean;
   permissionModule?: Module;
   permissionModules?: Module[];
@@ -668,6 +669,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         },
         {
           href: "/hr/payroll",
+          needs: "view_salary",
           label: ar ? "الرواتب" : "Payroll",
         },
       ],
@@ -782,20 +784,30 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     },
   ];
 
-  const visibleNavItems = navItems.filter((n) => {
-    if (
-      n.superAdminOnly &&
-      !isSuperAdmin &&
-      !(n.permissionModule && canView(n.permissionModule))
-    )
-      return false;
-    if (n.permissionModules && n.permissionModules.length > 0) {
-      if (!n.permissionModules.some((m) => canView(m))) return false;
-    } else if (n.permissionModule && !canView(n.permissionModule)) {
-      return false;
-    }
-    return true;
-  });
+  const visibleNavItems = navItems
+    .map((n) => ({
+      ...n,
+      subItems: n.subItems?.filter(
+        (sub) =>
+          !sub.needs ||
+          !n.permissionModule ||
+          can(n.permissionModule, sub.needs),
+      ),
+    }))
+    .filter((n) => {
+      if (
+        n.superAdminOnly &&
+        !isSuperAdmin &&
+        !(n.permissionModule && canView(n.permissionModule))
+      )
+        return false;
+      if (n.permissionModules && n.permissionModules.length > 0) {
+        if (!n.permissionModules.some((m) => canView(m))) return false;
+      } else if (n.permissionModule && !canView(n.permissionModule)) {
+        return false;
+      }
+      return true;
+    });
 
   const isActive = (href: string, exact: boolean = false) => {
     const fullHref = buildNavHref(href);

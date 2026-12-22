@@ -91,6 +91,7 @@ export default function EnrolmentPage() {
 
   const { can } = usePermission();
   const [collecting, setCollecting] = useState(false);
+  const [refunding, setRefunding] = useState(false);
   const collect = useMutation({
     mutationFn: (input: { paidAmount: number; paymentMethod: MoneyMethod }) =>
       apiSend<any>(
@@ -100,9 +101,10 @@ export default function EnrolmentPage() {
         propertyId,
       ),
     onSuccess: (res) => {
-      toast.success(ar ? "تم تسجيل التحصيل" : "Collection recorded");
+      toast.success(ar ? "تم التسجيل" : "Recorded");
       warnIfNotPosted(res, ar);
       setCollecting(false);
+      setRefunding(false);
       void query.refetch();
     },
     onError: (err: Error) => toast.error(err.message),
@@ -175,7 +177,7 @@ export default function EnrolmentPage() {
                 {ar ? "النشاط" : "Activity"}
               </Button>
             </Link>
-            {can("sports", "edit") &&
+            {can("sports", "collect") &&
               enrollment.status !== "cancelled" &&
               Number(balance) > 0 && (
                 <Button size="sm" onClick={() => setCollecting(true)}>
@@ -183,6 +185,15 @@ export default function EnrolmentPage() {
                   {ar ? "تحصيل" : "Collect"}
                 </Button>
               )}
+            {can("sports", "refund") && Number(enrollment.paidAmount) > 0 && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setRefunding(true)}
+              >
+                {ar ? "رد مبلغ" : "Refund"}
+              </Button>
+            )}
             <Button variant="outline" size="sm" onClick={() => query.refetch()}>
               <RefreshCw className="h-4 w-4 me-2" />
               {ar ? "تحديث" : "Refresh"}
@@ -310,6 +321,22 @@ export default function EnrolmentPage() {
         onSubmit={(amount, paymentMethod) =>
           collect.mutate({
             paidAmount: Number(enrollment.paidAmount) + amount,
+            paymentMethod,
+          })
+        }
+      />
+
+      <CollectMoneyDialog
+        open={refunding}
+        onOpenChange={setRefunding}
+        ar={ar}
+        title={ar ? "رد مبلغ من اشتراك النشاط" : "Refund enrolment money"}
+        amount={Number(enrollment.paidAmount)}
+        submitLabel={ar ? "رد المبلغ" : "Refund"}
+        busy={collect.isPending}
+        onSubmit={(amount, paymentMethod) =>
+          collect.mutate({
+            paidAmount: Number(enrollment.paidAmount) - amount,
             paymentMethod,
           })
         }

@@ -183,7 +183,7 @@ const DirectEncodeBody = z.object({
 
 router.post(
   "/encoder/encode",
-  requirePermission("smart_locks", "create"),
+  requirePermission("smart_locks", "issue_key"),
   async (req: Request, res: Response) => {
     try {
       const propertyId = getTenantId(req);
@@ -245,7 +245,7 @@ const SmartIssueBody = z.object({
 
 router.post(
   "/encoder/smart/checkin-issue-key",
-  requirePermission("smart_locks", "create"),
+  requirePermission("smart_locks", "issue_key"),
   async (req: Request, res: Response) => {
     try {
       const parsed = SmartIssueBody.safeParse(req.body);
@@ -535,7 +535,7 @@ router.get(
 
 router.post(
   "/keys/issue",
-  requirePermission("smart_locks", "create"),
+  requirePermission("smart_locks", "issue_key"),
   async (req: Request, res: Response) => {
     try {
       const parsed = IssueKeyBody.safeParse(req.body);
@@ -784,7 +784,7 @@ router.post(
 
 router.post(
   "/keys/:id/revoke",
-  requirePermission("smart_locks", "edit"),
+  requirePermission("smart_locks", "revoke_key"),
   validate({ params: IdParams }),
   validate({ body: KeyRevokeBody }),
   async (req: Request, res: Response) => {
@@ -889,7 +889,7 @@ router.post(
 
 router.post(
   "/keys/:id/extend",
-  requirePermission("smart_locks", "edit"),
+  requirePermission("smart_locks", "revoke_key"),
   validate({ params: IdParams }),
   validate({ body: KeyExtendBody }),
   async (req: Request, res: Response) => {

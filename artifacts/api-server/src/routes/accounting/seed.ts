@@ -38,7 +38,7 @@ function requireProperty(req: Request, res: Response): number | null {
 
 router.post(
   "/accounts/seed",
-  requirePermission("accounting", "create"),
+  requirePermission("accounting", "manage_accounts"),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);

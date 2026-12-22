@@ -219,8 +219,7 @@ router.get(
       if (
         (req.session as any)?.isSystemAdmin ||
         authUser?.isSystemAdmin ||
-        hasPermission(authUser, "properties", "view") ||
-        hasPermission(authUser, "dashboard", "audit")
+        hasPermission(authUser, "properties", "view")
       ) {
         targetPropertyIds = properties.map((p) => p.id);
       } else if (userPropertyIds.length > 0) {

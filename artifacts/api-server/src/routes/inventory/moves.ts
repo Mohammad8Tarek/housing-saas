@@ -37,7 +37,12 @@ import {
 } from "drizzle-orm";
 import { z } from "zod";
 import { getTenantId } from "../../lib/request-utils.js";
-import { requirePermission } from "../../middlewares/permissions.js";
+import {
+  denyPermission,
+  mayHere,
+  requireAnyPermission,
+  requirePermission,
+} from "../../middlewares/permissions.js";
 import { validate } from "../../middlewares/validate.js";
 import { logActivity } from "../../lib/activity-logger.js";
 import { toCsv, type CsvColumn } from "../../lib/csv.js";
@@ -407,7 +412,12 @@ router.get(
 
 router.post(
   "/moves",
-  requirePermission("inventory", "create"),
+  requireAnyPermission(
+    ["inventory", "receive"],
+    ["inventory", "issue"],
+    ["inventory", "adjust"],
+    ["inventory", "transfer"],
+  ),
   validate({ body: CreateMoveBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
@@ -416,6 +426,16 @@ router.post(
       const body = req.body as z.infer<typeof CreateMoveBody>;
       const actor = actorOf(req);
       const kind = body.kind as MoveKind;
+      const button =
+        kind === "issue"
+          ? "issue"
+          : kind === "adjustment"
+            ? "adjust"
+            : kind === "transfer_out"
+              ? "transfer"
+              : "receive";
+      if (!mayHere(req, "inventory", button))
+        return denyPermission(res, "inventory", button);
 
       const result = await withTenant(propertyId, async (tenantDb) => {
         const [item] = await tenantDb
@@ -481,7 +501,7 @@ router.post(
 
 router.post(
   "/transfers",
-  requirePermission("inventory", "create"),
+  requirePermission("inventory", "transfer"),
   validate({ body: CreateTransferBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {

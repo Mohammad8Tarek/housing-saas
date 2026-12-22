@@ -2,6 +2,8 @@
  * Public-schema migrations. Idempotent (IF NOT EXISTS / DO $$ ... $$) and run
  * once on startup against the `public` schema. See AGENTS.md Rule 1.
  */
+import { permissionSplitUpgradeSql } from "../permission-splits.js";
+
 export interface Migration {
   name: string;
   q: string;
@@ -1763,5 +1765,11 @@ We wish you a safe trip and a pleasant stay! ✨';`,
   {
     name: "public.property_housing_pulse_config.property_id_index",
     q: "CREATE INDEX IF NOT EXISTS idx_property_housing_pulse_config_property ON public.property_housing_pulse_config (property_id)",
+  },
+
+  // One permission per button. Last, so users and role templates exist.
+  {
+    name: "public.permission_upgrades.split_per_button",
+    q: permissionSplitUpgradeSql(),
   },
 ];

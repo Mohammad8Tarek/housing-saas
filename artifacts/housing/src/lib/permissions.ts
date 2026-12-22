@@ -49,8 +49,6 @@ export type Action =
   | "reset_password"
   | "manage_permissions"
   | "view_sensitive"
-  | "audit"
-  | "publish"
   | "unlock"
   | "override_single_occupancy"
   | "override_vacation"
@@ -66,7 +64,37 @@ export type Action =
   | "assign"
   | "close_day"
   | "receive"
-  | "settle";
+  | "settle"
+  | "post"
+  | "reverse"
+  | "manage_accounts"
+  | "close_period"
+  | "reopen_period"
+  | "repost"
+  | "view_salary"
+  | "run_payroll"
+  | "approve_payroll"
+  | "pay_payroll"
+  | "issue"
+  | "record_invoice"
+  | "pay"
+  | "void_invoice"
+  | "complimentary"
+  | "void_item"
+  | "void_check"
+  | "manage_menu"
+  | "post_charge"
+  | "collect"
+  | "discount"
+  | "refund"
+  | "void_charge"
+  | "close_folio"
+  | "manage_rates"
+  | "cancel"
+  | "manage_tiers"
+  | "adjust"
+  | "issue_key"
+  | "revoke_key";
 
 export const ACTIONS: Action[] = [
   "view",
@@ -81,8 +109,6 @@ export const ACTIONS: Action[] = [
   "reset_password",
   "manage_permissions",
   "view_sensitive",
-  "audit",
-  "publish",
   "unlock",
   "override_single_occupancy",
   "override_vacation",
@@ -96,26 +122,125 @@ export const ACTIONS: Action[] = [
   "manage_email",
   "config",
   "assign",
+  "close_day",
+  "receive",
+  "settle",
+  "post",
+  "reverse",
+  "manage_accounts",
+  "close_period",
+  "reopen_period",
+  "repost",
+  "view_salary",
+  "run_payroll",
+  "approve_payroll",
+  "pay_payroll",
+  "issue",
+  "record_invoice",
+  "pay",
+  "void_invoice",
+  "complimentary",
+  "void_item",
+  "void_check",
+  "manage_menu",
+  "post_charge",
+  "collect",
+  "discount",
+  "refund",
+  "void_charge",
+  "close_folio",
+  "manage_rates",
+  "cancel",
+  "manage_tiers",
+  "adjust",
+  "issue_key",
+  "revoke_key",
 ];
 
 export const MODULE_ACTIONS: Record<Module, Action[]> = {
   dashboard: ["view"],
-  front_office: ["view", "create", "edit", "delete", "close_day"],
+  front_office: [
+    "view",
+    "edit",
+    "post_charge",
+    "collect",
+    "discount",
+    "refund",
+    "void_charge",
+    "close_folio",
+    "manage_rates",
+    "close_day",
+    "export",
+  ],
   suppliers: ["view", "create", "edit", "delete", "export"],
   procurement: [
     "view",
     "create",
     "edit",
-    "delete",
     "approve",
+    "issue",
     "receive",
+    "record_invoice",
+    "pay",
+    "void_invoice",
     "export",
   ],
-  memberships: ["view", "create", "edit", "delete", "export"],
-  sports: ["view", "create", "edit", "delete", "export", "assign"],
-  restaurant: ["view", "create", "edit", "delete", "export", "settle"],
-  hr: ["view", "create", "edit", "delete", "export", "approve"],
-  accounting: ["view", "create", "edit", "delete", "export", "approve"],
+  memberships: [
+    "view",
+    "create",
+    "edit",
+    "collect",
+    "refund",
+    "cancel",
+    "manage_tiers",
+    "delete",
+    "export",
+  ],
+  sports: [
+    "view",
+    "create",
+    "edit",
+    "collect",
+    "refund",
+    "delete",
+    "export",
+    "assign",
+  ],
+  restaurant: [
+    "view",
+    "create",
+    "edit",
+    "settle",
+    "complimentary",
+    "void_item",
+    "void_check",
+    "manage_menu",
+    "export",
+  ],
+  hr: [
+    "view",
+    "view_salary",
+    "create",
+    "edit",
+    "delete",
+    "approve",
+    "run_payroll",
+    "approve_payroll",
+    "pay_payroll",
+    "export",
+  ],
+  accounting: [
+    "view",
+    "create",
+    "delete",
+    "post",
+    "reverse",
+    "manage_accounts",
+    "close_period",
+    "reopen_period",
+    "repost",
+    "export",
+  ],
   housing: ["view", "create", "edit", "delete", "export"],
   housekeeping: ["view", "create", "edit", "assign", "delete", "export"],
   profiles: [
@@ -149,7 +274,7 @@ export const MODULE_ACTIONS: Record<Module, Action[]> = {
     "export",
     "override_single_occupancy",
   ],
-  hosting_requests: ["view", "create", "edit", "delete", "approve"],
+  hosting_requests: ["view", "create", "edit", "delete", "approve", "export"],
   guest_hosting: [
     "view",
     "create",
@@ -170,7 +295,7 @@ export const MODULE_ACTIONS: Record<Module, Action[]> = {
     "delete",
     "export",
   ],
-  reports: ["view", "export", "create", "edit", "delete", "config", "audit"],
+  reports: ["view", "export", "create", "edit", "delete", "config"],
   users: [
     "view",
     "create",
@@ -195,15 +320,25 @@ export const MODULE_ACTIONS: Record<Module, Action[]> = {
   ],
   activity_log: ["view", "export"],
   properties: ["view", "create", "edit", "delete"],
-  documents: ["view", "create", "delete"],
+  documents: ["view", "create", "delete", "export"],
   evaluations: ["view", "create", "edit", "delete", "export"],
   portal_content: ["view", "create", "edit", "delete"],
-  activities: ["view", "create", "edit", "delete", "publish"],
-  smart_locks: ["view", "create", "edit", "delete", "unlock"],
+  activities: ["view", "create", "edit", "delete", "export"],
+  smart_locks: ["view", "create", "edit", "delete", "issue_key", "revoke_key"],
   whatsapp: ["view", "create", "edit", "export"],
-  inventory: ["view", "create", "edit", "delete", "export", "transfer"],
-  workers: ["view", "create", "edit", "delete", "export"],
-  hr_sync: ["view", "edit", "export"],
+  inventory: [
+    "view",
+    "create",
+    "edit",
+    "delete",
+    "receive",
+    "issue",
+    "adjust",
+    "transfer",
+    "export",
+  ],
+  workers: ["view", "create", "edit", "delete"],
+  hr_sync: ["view", "edit"],
   portal_notifications: ["view", "create", "delete"],
   gate: ["view", "create", "export"],
 };
@@ -367,21 +502,10 @@ export const ROLE_DEFAULT_PERMISSIONS: Record<string, string[]> = {
     "hr.export",
     "accounting.view",
     "accounting.export",
-    // Memberships
-    ...allModulePerms("memberships"),
-    // Sports activities
-    ...allModulePerms("sports"),
-    // Restaurant and POS
-    ...allModulePerms("restaurant"),
-    // Human resources
-    ...allModulePerms("hr"),
-    // Accounting and the ledger
-    ...allModulePerms("accounting"),
   ],
   receptionist: [
     "dashboard.view",
     "front_office.view",
-    "front_office.create",
     "front_office.edit",
     "front_office.close_day",
     "housing.view",
@@ -492,6 +616,149 @@ export const ROLE_DEFAULT_PERMISSIONS: Record<string, string[]> = {
     ...allModulePerms("gate"),
     "activities.view",
   ],
+  // Back-office jobs. Whoever prepares money does not also approve or release
+  // it: the accountant writes and the controller posts, payroll is built by one
+  // person and approved by another, and a cashier cannot give money back.
+  accountant: [
+    "dashboard.view",
+    "accounting.view",
+    "accounting.create",
+    "accounting.delete",
+    "accounting.repost",
+    "accounting.export",
+    "suppliers.view",
+    "suppliers.export",
+    "procurement.view",
+    "procurement.record_invoice",
+    "procurement.export",
+    "inventory.view",
+    "inventory.export",
+    "front_office.view",
+    "front_office.export",
+    "reports.view",
+    "reports.export",
+  ],
+  financial_controller: [
+    "dashboard.view",
+    "accounting.view",
+    "accounting.post",
+    "accounting.reverse",
+    "accounting.manage_accounts",
+    "accounting.close_period",
+    "accounting.reopen_period",
+    "accounting.export",
+    "hr.view",
+    "hr.view_salary",
+    "hr.approve_payroll",
+    "hr.export",
+    "suppliers.view",
+    "suppliers.export",
+    "procurement.view",
+    "procurement.approve",
+    "procurement.pay",
+    "procurement.void_invoice",
+    "procurement.export",
+    "inventory.view",
+    "inventory.export",
+    "front_office.view",
+    "front_office.export",
+    "restaurant.view",
+    "restaurant.export",
+    "memberships.view",
+    "memberships.export",
+    "sports.view",
+    "sports.export",
+    "activity_log.view",
+    "activity_log.export",
+    "reports.view",
+    "reports.export",
+  ],
+  payroll_officer: [
+    "dashboard.view",
+    "hr.view",
+    "hr.view_salary",
+    "hr.create",
+    "hr.edit",
+    "hr.run_payroll",
+    "hr.export",
+  ],
+  purchasing_officer: [
+    "dashboard.view",
+    "suppliers.view",
+    "suppliers.create",
+    "suppliers.edit",
+    "suppliers.export",
+    "procurement.view",
+    "procurement.create",
+    "procurement.edit",
+    "procurement.issue",
+    "procurement.export",
+    "inventory.view",
+  ],
+  storekeeper: [
+    "dashboard.view",
+    "inventory.view",
+    "inventory.create",
+    "inventory.edit",
+    "inventory.receive",
+    "inventory.issue",
+    "inventory.transfer",
+    "inventory.export",
+    "procurement.view",
+    "procurement.create",
+    "procurement.edit",
+    "procurement.receive",
+  ],
+  restaurant_cashier: [
+    "dashboard.view",
+    "restaurant.view",
+    "restaurant.create",
+    "restaurant.edit",
+    "restaurant.settle",
+  ],
+  restaurant_manager: [
+    "dashboard.view",
+    ...allModulePerms("restaurant"),
+    "inventory.view",
+    "procurement.view",
+    "procurement.create",
+    "procurement.edit",
+    "reports.view",
+  ],
+  front_office_cashier: [
+    "dashboard.view",
+    "front_office.view",
+    "front_office.edit",
+    "front_office.post_charge",
+    "front_office.collect",
+    "front_office.close_folio",
+    "front_office.export",
+    "reservations.view",
+  ],
+  night_auditor: [
+    "dashboard.view",
+    "front_office.view",
+    "front_office.post_charge",
+    "front_office.close_day",
+    "front_office.export",
+    "restaurant.view",
+    "accounting.view",
+    "reservations.view",
+    "reports.view",
+    "reports.export",
+  ],
+  club_desk: [
+    "dashboard.view",
+    "memberships.view",
+    "memberships.create",
+    "memberships.edit",
+    "memberships.collect",
+    "sports.view",
+    "sports.create",
+    "sports.edit",
+    "sports.collect",
+    "sports.assign",
+  ],
 };
 
 export const MODULE_LABELS: Record<Module, { en: string; ar: string }> = {
@@ -526,8 +793,8 @@ export const MODULE_LABELS: Record<Module, { en: string; ar: string }> = {
   },
   whatsapp: { en: "WhatsApp & Broadcasts", ar: "محرك الواتساب والبث الجماعي" },
   inventory: {
-    en: "Room Amenities & Inventory",
-    ar: "جرد العهد ومحتويات الغرف",
+    en: "Store & Room Amenities",
+    ar: "المخزن وجرد عهد الغرف",
   },
   workers: {
     en: "Technicians & Workers",
@@ -671,8 +938,8 @@ export const MODULE_DESCRIPTIONS: Record<Module, { en: string; ar: string }> = {
     ar: "ربط هاتف الواتساب، إرسال رسائل الحجز التلقائية، وإطلاق البث الجماعي للمقيمين.",
   },
   inventory: {
-    en: "Room amenities, equipment conditions, asset barcode tracking, and sync.",
-    ar: "جرد أجهزة وأثاث الغرف، فحص الحالة (ممتازة/صيانة/تالف).",
+    en: "Store items, locations and stock movements, plus room amenities and equipment conditions.",
+    ar: "أصناف المخزن ومواقعه وحركة الأصناف، وجرد أجهزة وأثاث الغرف وحالتها.",
   },
   workers: {
     en: "Technicians, contractors, external labor directory, and task dispatching.",
@@ -728,11 +995,6 @@ export const ACTION_LABELS: Record<Action, { en: string; ar: string }> = {
     en: "View Sensitive Data",
     ar: "كشف البيانات الحساسة (الرقم القومي/الراتب)",
   },
-  audit: {
-    en: "Field Room Discrepancy Audit",
-    ar: "تدقيق ومطابقة الغرف الميداني",
-  },
-  publish: { en: "Publish to Portal", ar: "نشر في بوابة المقيمين" },
   unlock: {
     en: "Emergency Remote Door Unlock",
     ar: "فتح طارئ لباب الغرفة عن بُعد",
@@ -786,7 +1048,164 @@ export const ACTION_LABELS: Record<Action, { en: string; ar: string }> = {
     ar: "تعيين الطلب لفني أو ساكن",
   },
   close_day: { en: "Close the business day", ar: "إغلاق يوم العمل" },
+  post: { en: "Post journal entries", ar: "ترحيل القيود" },
+  reverse: { en: "Reverse a posted entry", ar: "عكس قيد مُرحّل" },
+  manage_accounts: {
+    en: "Manage the chart of accounts",
+    ar: "إدارة دليل الحسابات",
+  },
+  close_period: { en: "Close a month", ar: "إقفال الشهر المحاسبي" },
+  reopen_period: { en: "Reopen a closed month", ar: "إعادة فتح شهر مقفول" },
+  repost: { en: "Post what the books refused", ar: "ترحيل القيود المرفوضة" },
+  view_salary: { en: "See salaries and payroll", ar: "الاطلاع على المرتبات" },
+  run_payroll: {
+    en: "Prepare payroll (create, adjust, delete draft)",
+    ar: "إعداد كشف المرتبات وتعديل المسودة",
+  },
+  approve_payroll: { en: "Approve payroll", ar: "اعتماد المرتبات" },
+  pay_payroll: { en: "Pay payroll", ar: "صرف المرتبات" },
+  issue: { en: "Issue", ar: "إصدار / صرف" },
+  record_invoice: {
+    en: "Record supplier invoices",
+    ar: "تسجيل فواتير الموردين",
+  },
+  pay: { en: "Pay suppliers", ar: "سداد الموردين" },
+  void_invoice: { en: "Void a supplier invoice", ar: "إلغاء فاتورة مورد" },
+  complimentary: {
+    en: "Give a complimentary check",
+    ar: "فاتورة مجانية (ضيافة)",
+  },
+  void_item: { en: "Remove an item from a check", ar: "حذف صنف من الفاتورة" },
+  void_check: { en: "Void a check", ar: "إلغاء فاتورة المطعم" },
+  manage_menu: {
+    en: "Manage outlets, menu and tables",
+    ar: "إدارة المنافذ والمنيو والطاولات",
+  },
+  post_charge: {
+    en: "Add charges to a guest folio",
+    ar: "إضافة بنود على حساب النزيل",
+  },
+  collect: { en: "Collect money", ar: "تحصيل المبالغ" },
+  discount: { en: "Give discounts and adjustments", ar: "الخصومات والتسويات" },
+  refund: { en: "Refund money", ar: "رد المبالغ" },
+  void_charge: { en: "Void a folio line", ar: "إلغاء حركة من حساب النزيل" },
+  close_folio: { en: "Close a guest folio", ar: "إقفال حساب النزيل" },
+  manage_rates: {
+    en: "Manage rates and packages",
+    ar: "إدارة الأسعار والباقات",
+  },
+  cancel: { en: "Cancel a subscription", ar: "إلغاء اشتراك" },
+  manage_tiers: { en: "Manage membership tiers", ar: "إدارة فئات العضوية" },
+  adjust: {
+    en: "Adjust stock (count differences)",
+    ar: "تسوية المخزون (فروق الجرد)",
+  },
+  issue_key: { en: "Issue room keys", ar: "إصدار مفاتيح الغرف" },
+  revoke_key: {
+    en: "Extend or revoke room keys",
+    ar: "تمديد وإلغاء مفاتيح الغرف",
+  },
 };
+
+/**
+ * The same action means a different button in different modules, and the person
+ * ticking the box has to read the button's own name.
+ */
+const MODULE_ACTION_LABELS: Partial<
+  Record<Module, Partial<Record<Action, { en: string; ar: string }>>>
+> = {
+  front_office: {
+    edit: {
+      en: "Open folios and assign rooms",
+      ar: "فتح حسابات النزلاء وتخصيص الغرف",
+    },
+    close_day: {
+      en: "Run the night audit",
+      ar: "إقفال اليوم (المراجعة الليلية)",
+    },
+    collect: { en: "Take guest payments", ar: "تحصيل مدفوعات النزلاء" },
+    refund: { en: "Refund a guest", ar: "رد مبلغ لنزيل" },
+  },
+  procurement: {
+    create: { en: "Create purchase requests", ar: "إنشاء طلبات الشراء" },
+    edit: {
+      en: "Edit and submit requests, turn them into orders",
+      ar: "تعديل الطلبات وإرسالها وتحويلها لأوامر شراء",
+    },
+    approve: { en: "Approve purchase requests", ar: "اعتماد طلبات الشراء" },
+    issue: {
+      en: "Issue or cancel purchase orders",
+      ar: "إصدار وإلغاء أوامر الشراء",
+    },
+    receive: { en: "Receive goods", ar: "استلام البضاعة" },
+  },
+  restaurant: {
+    create: {
+      en: "Open checks and add items",
+      ar: "فتح الفواتير وإضافة الأصناف",
+    },
+    edit: {
+      en: "Change quantities and tables",
+      ar: "تعديل الكميات وحالة الطاولات",
+    },
+    settle: { en: "Settle checks", ar: "تحصيل الفواتير" },
+  },
+  hr: {
+    create: {
+      en: "Add employees, contracts and leave",
+      ar: "إضافة الموظفين والعقود والإجازات",
+    },
+    edit: {
+      en: "Edit employees and attendance",
+      ar: "تعديل بيانات الموظفين والحضور",
+    },
+    approve: { en: "Approve leave", ar: "اعتماد الإجازات" },
+  },
+  accounting: {
+    create: { en: "Write draft entries", ar: "كتابة قيود مسودة" },
+    delete: { en: "Delete draft entries", ar: "حذف القيود المسودة" },
+  },
+  inventory: {
+    create: { en: "Add items and stores", ar: "إضافة الأصناف والمخازن" },
+    receive: { en: "Receive stock", ar: "إضافة رصيد (وارد)" },
+    issue: { en: "Issue stock", ar: "صرف من المخزن" },
+    transfer: { en: "Transfer between stores", ar: "تحويل بين المخازن" },
+  },
+  memberships: {
+    collect: { en: "Collect subscription money", ar: "تحصيل الاشتراكات" },
+    refund: { en: "Refund subscription money", ar: "رد مبالغ الاشتراكات" },
+  },
+  sports: {
+    collect: { en: "Collect enrolment money", ar: "تحصيل اشتراكات الأنشطة" },
+    refund: { en: "Refund enrolment money", ar: "رد مبالغ الأنشطة" },
+    assign: { en: "Mark attendance", ar: "تسجيل حضور الأنشطة" },
+  },
+  users: {
+    unlock: { en: "Unlock a locked account", ar: "فك قفل حساب مستخدم" },
+    reset_password: {
+      en: "Reset a user's password",
+      ar: "إعادة تعيين كلمة مرور المستخدم",
+    },
+  },
+  smart_locks: {
+    create: { en: "Add door locks", ar: "إضافة أقفال الأبواب" },
+    edit: {
+      en: "Edit locks and the key encoder",
+      ar: "تعديل الأقفال وجهاز المفاتيح",
+    },
+  },
+};
+
+/** What the box says for one action of one module. */
+export function actionLabel(
+  module: string,
+  action: string,
+): { en: string; ar: string } {
+  return (
+    MODULE_ACTION_LABELS[module as Module]?.[action as Action] ??
+    ACTION_LABELS[action as Action] ?? { en: action, ar: action }
+  );
+}
 
 export const PERMISSION_GROUPS: Array<{
   id: string;
@@ -820,17 +1239,43 @@ export const PERMISSION_GROUPS: Array<{
     labelEn: "Accommodation Flow",
     labelAr: "مسار التسكين والإقامة",
     description: {
-      en: "Profiles, in-house assignments, reservations, hosting, sign-offs, and gate scanner.",
-      ar: "السكان والتسكين والمقيمون والحجوزات وطلبات الاستضافة وأمن البوابة.",
+      en: "Profiles, in-house assignments, reservations, front office and cashiering, hosting, sign-offs, and gate scanner.",
+      ar: "السكان والتسكين والمقيمون والحجوزات والاستقبال والخزينة وطلبات الاستضافة وأمن البوابة.",
     },
     modules: [
       "profiles",
       "accommodation",
       "reservations",
+      "front_office",
       "hosting_requests",
       "guest_hosting",
       "gate",
     ],
+  },
+  {
+    id: "club_restaurant",
+    label: { en: "Restaurant & Club", ar: "المطعم والنادي" },
+    labelEn: "Restaurant & Club",
+    labelAr: "المطعم والنادي",
+    description: {
+      en: "Restaurant and POS, memberships, and sports activities.",
+      ar: "المطعم ونقاط البيع والعضويات والأنشطة الرياضية.",
+    },
+    modules: ["restaurant", "memberships", "sports"],
+  },
+  {
+    id: "finance",
+    label: {
+      en: "Finance, Purchasing & HR",
+      ar: "الحسابات والمشتريات والموارد البشرية",
+    },
+    labelEn: "Finance, Purchasing & HR",
+    labelAr: "الحسابات والمشتريات والموارد البشرية",
+    description: {
+      en: "The ledger, purchase orders and supplier invoices, suppliers, employees and payroll.",
+      ar: "القيود والأستاذ العام وأوامر الشراء وفواتير الموردين والموردون والموظفون والرواتب.",
+    },
+    modules: ["accounting", "procurement", "suppliers", "hr"],
   },
   {
     id: "employee_portal",

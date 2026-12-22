@@ -117,7 +117,7 @@ export default function HrPayrollPage() {
 
   const runs = runsQuery.data?.data ?? [];
   const detail = runQuery.data?.data;
-  const editable = detail?.run.status === "draft" && can("hr", "edit");
+  const editable = detail?.run.status === "draft" && can("hr", "run_payroll");
 
   const createMutation = useMutation({
     mutationFn: () =>
@@ -225,7 +225,7 @@ export default function HrPayrollPage() {
                 {ar ? "تصدير السجل" : "Export register"}
               </Button>
             )}
-            {can("hr", "create") && (
+            {can("hr", "run_payroll") && (
               <>
                 <Input
                   type="month"
@@ -323,7 +323,7 @@ export default function HrPayrollPage() {
                     >
                       {ar ? "السطور" : "Lines"}
                     </Button>
-                    {can("hr", "delete") && run.status === "draft" && (
+                    {can("hr", "run_payroll") && run.status === "draft" && (
                       <Button
                         variant="ghost"
                         size="sm"
@@ -343,7 +343,7 @@ export default function HrPayrollPage() {
                         {ar ? "حذف المسودة" : "Delete draft"}
                       </Button>
                     )}
-                    {can("hr", "approve") && run.status === "draft" && (
+                    {can("hr", "approve_payroll") && run.status === "draft" && (
                       <Button
                         variant="outline"
                         size="sm"
@@ -353,7 +353,7 @@ export default function HrPayrollPage() {
                         {ar ? "اعتماد" : "Approve"}
                       </Button>
                     )}
-                    {can("hr", "approve") && run.status === "approved" && (
+                    {can("hr", "pay_payroll") && run.status === "approved" && (
                       <Button size="sm" onClick={() => setPayRun(run)}>
                         {ar ? "صرف" : "Pay"}
                       </Button>

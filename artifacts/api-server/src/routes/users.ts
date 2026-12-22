@@ -228,9 +228,7 @@ router.get(
     const sessionPropertyId =
       (req.session as any)?.propertyId || authUser?.propertyId;
     const hasGlobalPropertiesView = Boolean(
-      authUser &&
-      (hasPermission(authUser, "properties", "view") ||
-        hasPermission(authUser, "dashboard", "audit")),
+      authUser && hasPermission(authUser, "properties", "view"),
     );
     const requestedPid = req.query.propertyId
       ? Number(req.query.propertyId)

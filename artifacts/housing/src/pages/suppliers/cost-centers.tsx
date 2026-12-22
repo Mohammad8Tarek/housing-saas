@@ -326,20 +326,22 @@ export default function CostCentersPage() {
                       >
                         <Pencil className="h-4 w-4" />
                       </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        aria-label={ar ? "حذف" : "Delete"}
-                        onClick={() =>
-                          setDeleteFor({
-                            id: cc.id,
-                            code: cc.code,
-                            name: cc.name,
-                          })
-                        }
-                      >
-                        <Trash2 className="h-4 w-4 text-destructive" />
-                      </Button>
+                      {can("suppliers", "delete") && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          aria-label={ar ? "حذف" : "Delete"}
+                          onClick={() =>
+                            setDeleteFor({
+                              id: cc.id,
+                              code: cc.code,
+                              name: cc.name,
+                            })
+                          }
+                        >
+                          <Trash2 className="h-4 w-4 text-destructive" />
+                        </Button>
+                      )}
                     </div>
                   </td>
                 )}

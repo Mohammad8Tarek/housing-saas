@@ -199,7 +199,7 @@ router.get(
 
 router.post(
   "/menu/items/import",
-  requirePermission("restaurant", "create"),
+  requirePermission("restaurant", "manage_menu"),
   validate({ body: MenuItemsImportBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {

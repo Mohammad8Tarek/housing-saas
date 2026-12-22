@@ -439,7 +439,7 @@ router.get(
 
 router.post(
   "/:id/issue",
-  requirePermission("procurement", "edit"),
+  requirePermission("procurement", "issue"),
   validate({ params: IdParams }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
@@ -503,7 +503,7 @@ router.post(
 
 router.post(
   "/:id/cancel",
-  requirePermission("procurement", "edit"),
+  requirePermission("procurement", "issue"),
   validate({ params: IdParams, body: CancelPurchaseOrderBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {

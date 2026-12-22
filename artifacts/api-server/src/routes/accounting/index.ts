@@ -161,7 +161,7 @@ const LATER_MONEY =
  */
 router.post(
   "/posting-refusals/:id/repost",
-  requirePermission("accounting", "edit"),
+  requirePermission("accounting", "repost"),
   validate({ params: IdParams }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
@@ -749,7 +749,7 @@ router.get(
 
 router.post(
   "/accounts",
-  requirePermission("accounting", "create"),
+  requirePermission("accounting", "manage_accounts"),
   validate({ body: CreateGlAccountBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
@@ -814,7 +814,7 @@ router.post(
 
 router.patch(
   "/accounts/:id",
-  requirePermission("accounting", "edit"),
+  requirePermission("accounting", "manage_accounts"),
   validate({ params: IdParams, body: UpdateGlAccountBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
@@ -923,7 +923,7 @@ router.patch(
 
 router.delete(
   "/accounts/:id",
-  requirePermission("accounting", "delete"),
+  requirePermission("accounting", "manage_accounts"),
   validate({ params: IdParams }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
@@ -1287,7 +1287,7 @@ router.post(
 
 router.post(
   "/entries/:id/post",
-  requirePermission("accounting", "approve"),
+  requirePermission("accounting", "post"),
   validate({ params: IdParams }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
@@ -1390,7 +1390,7 @@ router.post(
 
 router.post(
   "/entries/:id/reverse",
-  requirePermission("accounting", "approve"),
+  requirePermission("accounting", "reverse"),
   validate({ params: IdParams, body: ReverseGlEntryBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {

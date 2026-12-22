@@ -18,7 +18,7 @@ import {
 import {
   MODULE_ACTIONS,
   MODULE_LABELS,
-  ACTION_LABELS,
+  actionLabel,
   permKey,
   type Action,
 } from "@/lib/permissions";
@@ -226,6 +226,7 @@ export function renderTableView(
                             const isActionDisabled =
                               (!isViewAction && !status.hasView) || !canGrant;
                             const isActionMatch = matchesActionSearch(
+                              m,
                               act,
                               searchQuery,
                             );
@@ -293,8 +294,8 @@ export function renderTableView(
                                     className="text-xs"
                                   >
                                     {ar
-                                      ? ACTION_LABELS[act]?.ar
-                                      : ACTION_LABELS[act]?.en}
+                                      ? actionLabel(m, act).ar
+                                      : actionLabel(m, act).en}
                                     : {tooltipDesc}
                                   </TooltipContent>
                                 </Tooltip>
@@ -323,6 +324,7 @@ export function renderTableView(
                                     !canGrant;
                                   const isRoleDefault = roleDefaults.has(key);
                                   const isActionMatch = matchesActionSearch(
+                                    m,
                                     sa,
                                     searchQuery,
                                   );
@@ -361,8 +363,8 @@ export function renderTableView(
                                         >
                                           <span>
                                             {ar
-                                              ? ACTION_LABELS[sa]?.ar || sa
-                                              : ACTION_LABELS[sa]?.en || sa}
+                                              ? actionLabel(m, sa).ar
+                                              : actionLabel(m, sa).en}
                                           </span>
                                           {isChecked ? (
                                             <Check className="w-2.5 h-2.5" />
