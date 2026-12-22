@@ -65,3 +65,34 @@ export function formatZodError(error: ZodError, ar: boolean): string {
       return first.message || (ar ? `خطأ في ${label}` : `Error in ${label}`);
   }
 }
+
+/**
+ * The language a response should speak.
+ *
+ * The web app is bilingual, but a browser's Accept-Language says what the
+ * person reads the web in, not what the app is set to, so an Arabic screen in
+ * an English browser used to get English refusals. An explicit app language -
+ * a `lang` query parameter or an `x-app-language` header - wins over the
+ * header, and the header stays the fallback for anything that sends nothing.
+ */
+export function requestLanguage(req: {
+  query?: Record<string, unknown>;
+  headers?: Record<string, unknown>;
+}): "ar" | "en" {
+  const raw = req.query?.lang ?? req.headers?.["x-app-language"];
+  const explicit = (Array.isArray(raw) ? raw[0] : (raw ?? ""))
+    .toString()
+    .toLowerCase();
+  if (explicit.startsWith("ar")) return "ar";
+  if (explicit.startsWith("en")) return "en";
+
+  const header = String(req.headers?.["accept-language"] ?? "").toLowerCase();
+  return header.startsWith("ar") ? "ar" : "en";
+}
+
+export function wantsArabic(req: {
+  query?: Record<string, unknown>;
+  headers?: Record<string, unknown>;
+}): boolean {
+  return requestLanguage(req) === "ar";
+}
