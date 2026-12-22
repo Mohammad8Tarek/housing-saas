@@ -32,6 +32,7 @@ import { usePager } from "@/hooks/use-pager";
 import { PageHeader } from "@/components/ui/page-header";
 import { getApiBaseUrl } from "@/lib/api-origin";
 import { StatusChip } from "@/components/ui/status-chip";
+import { INVOICE_STATUS_LABELS, procurementStatusLabel } from "./shared";
 import { useLanguage } from "@/context/LanguageContext";
 import { usePermission } from "@/hooks/use-permission";
 import { formatDate } from "@/lib/date-utils";
@@ -41,6 +42,7 @@ type InvoiceRow = {
   id: number;
   invoiceNumber: string;
   supplierName: string;
+  supplierNameAr?: string;
   orderNumber: string | null;
   invoiceDate: string;
   dueDate: string;
@@ -280,7 +282,11 @@ export default function SupplierInvoicesPage() {
                     {row.invoiceNumber}
                   </button>
                 </td>
-                <td className="p-3 truncate">{row.supplierName}</td>
+                <td className="p-3 truncate">
+                  {ar && row.supplierNameAr
+                    ? row.supplierNameAr
+                    : row.supplierName}
+                </td>
                 <td className="p-3 font-mono text-xs">
                   {row.orderNumber ?? "—"}
                 </td>
@@ -294,7 +300,14 @@ export default function SupplierInvoicesPage() {
                   {money(balance(row), row.currency)}
                 </td>
                 <td className="p-3">
-                  <StatusChip status={row.status} label={row.status} />
+                  <StatusChip
+                    status={row.status}
+                    label={procurementStatusLabel(
+                      INVOICE_STATUS_LABELS,
+                      row.status,
+                      ar,
+                    )}
+                  />
                 </td>
                 <td className="p-3">
                   {canEdit && row.status !== "paid" && (

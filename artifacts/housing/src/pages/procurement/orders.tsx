@@ -32,6 +32,7 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { usePager } from "@/hooks/use-pager";
 import { PageHeader } from "@/components/ui/page-header";
 import { StatusChip } from "@/components/ui/status-chip";
+import { ORDER_STATUS_LABELS, procurementStatusLabel } from "./shared";
 import { useLanguage } from "@/context/LanguageContext";
 import { usePermission } from "@/hooks/use-permission";
 import { getApiBaseUrl } from "@/lib/api-origin";
@@ -49,6 +50,7 @@ type OrderRow = {
   orderNumber: string | null;
   requestNumber: string | null;
   supplierName: string;
+  supplierNameAr?: string;
   costCenterName: string | null;
   status: string;
   issueDate: string;
@@ -418,7 +420,9 @@ export default function PurchaseOrdersPage() {
                     className="hover:underline text-start"
                     onClick={() => setDetailFor(row.id)}
                   >
-                    {row.supplierName}
+                    {ar && row.supplierNameAr
+                      ? row.supplierNameAr
+                      : row.supplierName}
                   </button>
                 </td>
                 <td className="p-3 font-mono text-xs">
@@ -431,7 +435,14 @@ export default function PurchaseOrdersPage() {
                   {money(row.receivedAmount, row.currency)}
                 </td>
                 <td className="p-3">
-                  <StatusChip status={row.status} label={row.status} />
+                  <StatusChip
+                    status={row.status}
+                    label={procurementStatusLabel(
+                      ORDER_STATUS_LABELS,
+                      row.status,
+                      ar,
+                    )}
+                  />
                 </td>
                 <td className="p-3">
                   <div className="flex flex-wrap gap-1">

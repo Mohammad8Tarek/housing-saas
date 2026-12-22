@@ -284,6 +284,7 @@ router.get(
             requestNumber: purchaseRequestsTable.requestNumber,
             supplierId: purchaseOrdersTable.supplierId,
             supplierName: suppliersTable.name,
+            supplierNameAr: suppliersTable.nameAr,
             costCenterId: purchaseOrdersTable.costCenterId,
             costCenterName: costCentersTable.name,
             status: purchaseOrdersTable.status,
