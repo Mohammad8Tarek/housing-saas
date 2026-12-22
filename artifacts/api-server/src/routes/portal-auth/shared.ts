@@ -150,7 +150,6 @@ export const ChangePasswordSchema = z
   })
   .refine((d) => d.newPassword === d.confirmPassword, {
     message: "كلمتا المرور غير متطابقتين",
-    messageEn: "Passwords do not match",
     path: ["confirmPassword"],
   });
 
@@ -191,7 +190,6 @@ export const ForgotPasswordVerifySchema = z
   })
   .refine((data) => Boolean((data.profileId || data.employeeId || "").trim()), {
     message: "بيانات مطلوبة ناقصة",
-    messageEn: "Missing required fields",
   });
 
 export const ForgotPasswordResetSchema = z.object({
