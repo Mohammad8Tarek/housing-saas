@@ -37,6 +37,7 @@ onlyBuiltDependencies:
 
 overrides:
   cross-spawn: ^7.1.1
+  "plist@<5.0.1": ^5.2.2
   esbuild: ^0.28.1
   "fflate@^0.8": ^0.8.3
   "fast-copy@^4": ^4.1.0
