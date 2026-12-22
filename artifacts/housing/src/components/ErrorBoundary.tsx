@@ -6,6 +6,11 @@
  */
 
 import { Component, type ErrorInfo, type ReactNode } from "react";
+import {
+  handleStaleChunk,
+  isChunkLoadError,
+  showStaleChunkNotice,
+} from "@/lib/stale-chunk";
 
 interface Props {
   children: ReactNode;
@@ -35,21 +40,11 @@ export class ErrorBoundary extends Component<Props, State> {
     );
 
     // Auto-heal stale chunk load errors caused by new deployments/builds
-    const errorMessage = error?.message || "";
-    const isChunkLoadFailed =
-      error?.name === "ChunkLoadError" ||
-      /loading dynamically imported module/i.test(errorMessage) ||
-      /failed to fetch dynamically imported module/i.test(errorMessage) ||
-      /disallowed MIME type/i.test(errorMessage);
+    const isChunkLoadFailed = isChunkLoadError(error);
 
     if (isChunkLoadFailed) {
-      const now = Date.now();
-      const lastReload = Number(
-        sessionStorage.getItem("sunrise_last_chunk_reload") || 0,
-      );
-      if (now - lastReload > 10000) {
-        sessionStorage.setItem("sunrise_last_chunk_reload", String(now));
-        window.location.reload();
+      if (handleStaleChunk() === "already-reloaded") {
+        showStaleChunkNotice(document.documentElement.lang === "ar");
       }
     }
   }
