@@ -41,6 +41,7 @@ import {
   useFrontOffice,
 } from "./shared";
 import type { RatePlan } from "./shared";
+import { formatDate } from "@/lib/date-utils";
 
 /**
  * Rates & Packages — the Opera rate screen.
@@ -484,10 +485,10 @@ export default function Rates() {
                         <TableRow key={s.name}>
                           <TableCell>{s.name}</TableCell>
                           <TableCell className="tabular-nums">
-                            {s.startDate}
+                            {formatDate(s.startDate)}
                           </TableCell>
                           <TableCell className="tabular-nums">
-                            {s.endDate}
+                            {formatDate(s.endDate)}
                           </TableCell>
                           <TableCell className="text-end tabular-nums">
                             ×{s.multiplier}
