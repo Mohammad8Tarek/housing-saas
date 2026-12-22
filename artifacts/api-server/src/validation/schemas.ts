@@ -1015,6 +1015,8 @@ export const AccessReviewQuery = z.object({
   limit: digitsQuery.optional(),
   search: z.string().trim().max(200).optional(),
   status: z.enum(["all", "active", "inactive"]).optional(),
+  /** "true" keeps only people holding two duties that should be apart. */
+  conflicts: z.enum(["true", "false"]).optional(),
   permission: z
     .string()
     .regex(/^[a-z_]+\.[a-z_]+$/)

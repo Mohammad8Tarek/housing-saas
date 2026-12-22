@@ -44,12 +44,15 @@ type ReviewUser = {
   isRoot: boolean;
   template: { id: number; nameAr: string; nameEn: string } | null;
   permissions: string[];
+  /** Pairs of duties this person holds that are better kept apart. */
+  conflicts?: Array<{ key: string; ar: string; en: string }>;
 };
 
 type ReviewResponse = {
   data: ReviewUser[];
   pagination: { page: number; limit: number; total: number };
   totalUsers: number;
+  conflictUsers?: number;
   totalPermissions: number;
   permissionCounts: Record<string, number>;
 };
@@ -88,6 +91,7 @@ export function AccessReviewTab({ ar }: { ar: boolean }) {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("active");
   const [permission, setPermission] = useState("all");
+  const [onlyConflicts, setOnlyConflicts] = useState(false);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(20);
   const [expanded, setExpanded] = useState<number | null>(null);
@@ -97,6 +101,7 @@ export function AccessReviewTab({ ar }: { ar: boolean }) {
     search: search.trim(),
     status,
     permission,
+    conflicts: onlyConflicts ? "true" : undefined,
   };
   const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["/api/users/access-review", filters, page, pageSize],
@@ -143,6 +148,7 @@ export function AccessReviewTab({ ar }: { ar: boolean }) {
         ar ? "قالب الدور" : "Role template",
         ar ? "الحالة" : "Status",
         ar ? "عدد الصلاحيات" : "Permissions",
+        ar ? "مهام المفروض تتفصل" : "Duties to separate",
         ...modules.map((m) => label.module(m)),
       ];
       const rows = all.map((u) => {
@@ -157,6 +163,7 @@ export function AccessReviewTab({ ar }: { ar: boolean }) {
           u.template ? (ar ? u.template.nameAr : u.template.nameEn) : "",
           u.active ? (ar ? "نشط" : "Active") : ar ? "غير نشط" : "Inactive",
           `${u.permissions.length}/${totalPermissions}`,
+          (u.conflicts ?? []).map((c) => (ar ? c.ar : c.en)).join(" | "),
           ...modules.map((m) =>
             (catalogue.get(m) ?? [])
               .filter((p) => held.has(p))
@@ -173,7 +180,7 @@ export function AccessReviewTab({ ar }: { ar: boolean }) {
           : [ar ? "مراجعة صلاحيات المستخدمين" : "User access review"];
       const XLSX = await loadStyledXlsx();
       const ws = XLSX.utils.aoa_to_sheet([title, [], header, ...rows]);
-      ws["!cols"] = header.map((_, i) => ({ wch: i < 5 ? 22 : 26 }));
+      ws["!cols"] = header.map((_, i) => ({ wch: i < 6 ? 22 : 26 }));
       if (ar) ws["!views"] = [{ RTL: true }] as any;
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, ar ? "الصلاحيات" : "Access");
@@ -291,6 +298,33 @@ export function AccessReviewTab({ ar }: { ar: boolean }) {
           </Button>
         </PermissionGate>
       </div>
+
+      {data && ((data.conflictUsers ?? 0) > 0 || onlyConflicts) && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border px-4 py-2.5 text-sm">
+          <span>
+            {ar
+              ? `${data.conflictUsers ?? 0} مستخدم معاهم مهمتين المفروض كل واحدة تبقى مع حد`
+              : `${data.conflictUsers ?? 0} users hold two duties that are better kept apart`}
+          </span>
+          <Button
+            size="sm"
+            variant="outline"
+            className="h-8"
+            onClick={() => {
+              setOnlyConflicts((v) => !v);
+              resetPage();
+            }}
+          >
+            {onlyConflicts
+              ? ar
+                ? "كل المستخدمين"
+                : "Everyone"
+              : ar
+                ? "اعرضهم"
+                : "Show them"}
+          </Button>
+        </div>
+      )}
 
       {permission !== "all" && data && (
         <div className="flex items-center justify-between gap-3 rounded-lg border border-status-low-text/30 bg-status-low-text/5 px-4 py-2.5 text-sm">
@@ -414,6 +448,16 @@ export function AccessReviewTab({ ar }: { ar: boolean }) {
                               .filter(Boolean)
                               .join(" · ") || "—"}
                           </div>
+                          {(u.conflicts ?? []).length > 0 && (
+                            <Badge
+                              variant="outline"
+                              className="mt-1 text-xs font-normal text-status-low-text"
+                            >
+                              {ar
+                                ? `${u.conflicts!.length} تعارض مهام`
+                                : `${u.conflicts!.length} duty conflicts`}
+                            </Badge>
+                          )}
                         </div>
                       </div>
                     </td>
@@ -497,6 +541,20 @@ export function AccessReviewTab({ ar }: { ar: boolean }) {
                   {open && (
                     <tr className="bg-muted/20">
                       <td colSpan={4} className="px-4 py-4">
+                        {(u.conflicts ?? []).length > 0 && (
+                          <div className="mb-3 rounded-lg border bg-background p-3 text-sm">
+                            <p className="font-semibold">
+                              {ar
+                                ? "مهام المفروض كل واحدة تبقى مع حد"
+                                : "Duties better kept with two people"}
+                            </p>
+                            <ul className="mt-1 list-disc ps-5 text-muted-foreground">
+                              {u.conflicts!.map((c) => (
+                                <li key={c.key}>{ar ? c.ar : c.en}</li>
+                              ))}
+                            </ul>
+                          </div>
+                        )}
                         <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
                           {[...catalogue.entries()].map(([m, perms]) => {
                             const has = perms.filter((p) => held.has(p));
