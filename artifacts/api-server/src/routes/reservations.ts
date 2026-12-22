@@ -52,6 +52,7 @@ import {
   ReservationCheckoutBody,
   SendWhatsAppBody,
 } from "../validation/schemas.js";
+import { zodErrorFields } from "../utils/error-response.js";
 
 const router: Router = Router();
 
@@ -252,7 +253,7 @@ router.post(
 
     const parsed = CreateReservationBody.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({ error: parsed.error.message });
+      res.status(400).json({ ...zodErrorFields(parsed.error, req) });
       return;
     }
 
@@ -581,7 +582,7 @@ router.get(
       let propertyId = getTenantId(req);
       const params = GetReservationParams.safeParse(req.params);
       if (!params.success) {
-        res.status(400).json({ error: params.error.message });
+        res.status(400).json({ ...zodErrorFields(params.error, req) });
         return;
       }
 
@@ -770,7 +771,7 @@ router.delete(
       let propertyId = getTenantId(req);
       const params = DeleteReservationParams.safeParse(req.params);
       if (!params.success) {
-        res.status(400).json({ error: params.error.message });
+        res.status(400).json({ ...zodErrorFields(params.error, req) });
         return;
       }
 

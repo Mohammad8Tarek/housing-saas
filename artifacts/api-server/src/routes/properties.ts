@@ -29,6 +29,7 @@ import {
 import { provisionTenantSchema } from "../lib/migrations/index.js";
 import { validate } from "../middlewares/validate.js";
 import { IdParams } from "../validation/schemas.js";
+import { zodErrorFields } from "../utils/error-response.js";
 
 const router: Router = Router();
 
@@ -161,7 +162,7 @@ router.post(
     try {
       const parsed = CreatePropertyBody.safeParse(req.body);
       if (!parsed.success) {
-        res.status(400).json({ error: parsed.error.message });
+        res.status(400).json({ ...zodErrorFields(parsed.error, req) });
         return;
       }
 
@@ -379,7 +380,7 @@ router.get(
   async (req, res): Promise<void> => {
     const params = GetPropertyParams.safeParse(req.params);
     if (!params.success) {
-      res.status(400).json({ error: params.error.message });
+      res.status(400).json({ ...zodErrorFields(params.error, req) });
       return;
     }
 
@@ -419,14 +420,14 @@ router.patch(
   async (req, res): Promise<void> => {
     const params = UpdatePropertyParams.safeParse(req.params);
     if (!params.success) {
-      res.status(400).json({ error: params.error.message });
+      res.status(400).json({ ...zodErrorFields(params.error, req) });
       return;
     }
     if (!assertPropertyAccess(req, res, params.data.id)) return;
 
     const parsed = UpdatePropertyBody.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({ error: parsed.error.message });
+      res.status(400).json({ ...zodErrorFields(parsed.error, req) });
       return;
     }
 
@@ -631,7 +632,7 @@ router.delete(
   async (req, res): Promise<void> => {
     const params = DeletePropertyParams.safeParse(req.params);
     if (!params.success) {
-      res.status(400).json({ error: params.error.message });
+      res.status(400).json({ ...zodErrorFields(params.error, req) });
       return;
     }
     if (!assertPropertyAccess(req, res, params.data.id)) return;

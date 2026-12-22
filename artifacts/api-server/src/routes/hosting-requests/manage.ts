@@ -12,6 +12,7 @@ import {
 import { validate } from "../../middlewares/validate.js";
 import { RequestRefParams } from "../../validation/schemas.js";
 import { logger } from "../../lib/logger.js";
+import { zodErrorFields } from "../../utils/error-response.js";
 
 const router: Router = Router();
 
@@ -37,7 +38,9 @@ router.put(
       if (!parsed.success) {
         res.status(400).json({
           success: false,
-          message: parsed.error.issues.map((e: any) => e.message).join(", "),
+          ...zodErrorFields(parsed.error, req, "message")
+            .map((e: any) => e.message)
+            .join(", "),
         });
         return;
       }

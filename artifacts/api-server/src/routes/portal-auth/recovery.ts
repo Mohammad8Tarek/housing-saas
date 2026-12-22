@@ -22,6 +22,7 @@ import {
   ForgotPasswordVerifySchema,
   ForgotPasswordResetSchema,
 } from "./shared.js";
+import { zodErrorFields } from "../../utils/error-response.js";
 
 const router: Router = Router();
 
@@ -244,7 +245,8 @@ router.post(
       if (!parsed.success) {
         res.status(400).json({
           success: false,
-          message: parsed.error.issues[0]?.message || "Missing fields",
+          ...(zodErrorFields(parsed.error, req, "message")[0]?.message ||
+            "Missing fields"),
         });
         return;
       }
@@ -258,7 +260,8 @@ router.post(
       if (!pwdParsed.success) {
         res.status(400).json({
           success: false,
-          message: pwdParsed.error.issues[0]?.message || "Invalid password",
+          ...(zodErrorFields(pwdParsed.error, req, "message")[0]?.message ||
+            "Invalid password"),
         });
         return;
       }

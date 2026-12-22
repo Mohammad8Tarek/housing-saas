@@ -6,6 +6,7 @@ import { requirePermission } from "../middlewares/permissions.js";
 import { sanitizeFields } from "../lib/sanitize.js";
 import { validate } from "../middlewares/validate.js";
 import { IdParams } from "../validation/schemas.js";
+import { zodErrorFields } from "../utils/error-response.js";
 
 const router = Router();
 
@@ -67,7 +68,8 @@ router.post(
     if (!parsed.success) {
       res.status(400).json({
         success: false,
-        message: parsed.error.issues[0]?.message ?? "Invalid input",
+        ...(zodErrorFields(parsed.error, req, "message")[0]?.message ??
+          "Invalid input"),
       });
       return;
     }
@@ -124,7 +126,8 @@ router.put(
     if (!parsed.success) {
       res.status(400).json({
         success: false,
-        message: parsed.error.issues[0]?.message ?? "Invalid input",
+        ...(zodErrorFields(parsed.error, req, "message")[0]?.message ??
+          "Invalid input"),
       });
       return;
     }

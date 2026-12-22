@@ -46,6 +46,7 @@ import {
   IdCompanionIdParams,
   CompanionBody,
 } from "../validation/schemas.js";
+import { zodErrorFields } from "../utils/error-response.js";
 
 const router: Router = Router();
 
@@ -348,7 +349,7 @@ router.post(
 
     const parsed = CreateHostingBody.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({ error: parsed.error.message });
+      res.status(400).json({ ...zodErrorFields(parsed.error, req) });
       return;
     }
 
@@ -623,13 +624,13 @@ router.patch(
     try {
       const params = UpdateHostingParams.safeParse(req.params);
       if (!params.success) {
-        res.status(400).json({ error: params.error.message });
+        res.status(400).json({ ...zodErrorFields(params.error, req) });
         return;
       }
 
       const parsed = UpdateHostingBody.safeParse(req.body);
       if (!parsed.success) {
-        res.status(400).json({ error: parsed.error.message });
+        res.status(400).json({ ...zodErrorFields(parsed.error, req) });
         return;
       }
 
@@ -743,7 +744,7 @@ router.delete(
     let propertyId = getTenantId(req);
     const params = DeleteHostingParams.safeParse(req.params);
     if (!params.success) {
-      res.status(400).json({ error: params.error.message });
+      res.status(400).json({ ...zodErrorFields(params.error, req) });
       return;
     }
 
@@ -837,7 +838,7 @@ router.post(
     try {
       const params = ApproveHostingParams.safeParse(req.params);
       if (!params.success) {
-        res.status(400).json({ error: params.error.message });
+        res.status(400).json({ ...zodErrorFields(params.error, req) });
         return;
       }
 
@@ -948,13 +949,13 @@ router.post(
     try {
       const params = CheckinHostingParams.safeParse(req.params);
       if (!params.success) {
-        res.status(400).json({ error: params.error.message });
+        res.status(400).json({ ...zodErrorFields(params.error, req) });
         return;
       }
 
       const parsed = CheckinHostingBody.safeParse(req.body);
       if (!parsed.success) {
-        res.status(400).json({ error: parsed.error.message });
+        res.status(400).json({ ...zodErrorFields(parsed.error, req) });
         return;
       }
 
@@ -1146,7 +1147,7 @@ router.post(
     try {
       const params = CheckoutHostingParams.safeParse(req.params);
       if (!params.success) {
-        res.status(400).json({ error: params.error.message });
+        res.status(400).json({ ...zodErrorFields(params.error, req) });
         return;
       }
 

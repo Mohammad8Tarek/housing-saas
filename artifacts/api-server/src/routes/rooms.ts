@@ -49,6 +49,7 @@ import {
   RoomStatusBody,
   BulkIdsBody,
 } from "../validation/schemas.js";
+import { zodErrorFields } from "../utils/error-response.js";
 
 const router: Router = Router();
 
@@ -594,7 +595,7 @@ router.post(
 
       const parsed = CreateRoomBody.safeParse(req.body);
       if (!parsed.success) {
-        res.status(400).json({ error: parsed.error.message });
+        res.status(400).json({ ...zodErrorFields(parsed.error, req) });
         return;
       }
 
@@ -758,7 +759,7 @@ router.get(
       let propertyId = getTenantId(req);
       const params = GetRoomParams.safeParse(req.params);
       if (!params.success) {
-        res.status(400).json({ error: params.error.message });
+        res.status(400).json({ ...zodErrorFields(params.error, req) });
         return;
       }
 
@@ -808,7 +809,7 @@ router.patch(
 
       const params = UpdateRoomParams.safeParse(req.params);
       if (!params.success) {
-        res.status(400).json({ error: params.error.message });
+        res.status(400).json({ ...zodErrorFields(params.error, req) });
         return;
       }
 
@@ -851,7 +852,8 @@ router.patch(
       const parsed = UpdateRoomBody.safeParse(bodyToParse);
       if (!parsed.success) {
         res.status(400).json({
-          error: parsed.error.issues[0]?.message || parsed.error.message,
+          ...(zodErrorFields(parsed.error, req)[0]?.message ||
+            parsed.error.message),
         });
         return;
       }

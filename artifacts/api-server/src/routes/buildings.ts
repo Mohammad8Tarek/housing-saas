@@ -17,6 +17,7 @@ import {
 import { validate } from "../middlewares/validate.js";
 import { CommonListQuery, IdParams } from "../validation/schemas.js";
 import { logger } from "../lib/logger.js";
+import { zodErrorFields } from "../utils/error-response.js";
 
 const router: Router = Router();
 
@@ -145,7 +146,7 @@ router.post(
 
       const parsed = CreateBuildingBody.safeParse(req.body);
       if (!parsed.success) {
-        res.status(400).json({ error: parsed.error.message });
+        res.status(400).json({ ...zodErrorFields(parsed.error, req) });
         return;
       }
 
@@ -211,13 +212,13 @@ router.patch(
 
       const params = UpdateBuildingParams.safeParse(req.params);
       if (!params.success) {
-        res.status(400).json({ error: params.error.message });
+        res.status(400).json({ ...zodErrorFields(params.error, req) });
         return;
       }
 
       const parsed = UpdateBuildingBody.safeParse(req.body);
       if (!parsed.success) {
-        res.status(400).json({ error: parsed.error.message });
+        res.status(400).json({ ...zodErrorFields(parsed.error, req) });
         return;
       }
 
@@ -292,7 +293,7 @@ router.delete(
 
       const params = DeleteBuildingParams.safeParse(req.params);
       if (!params.success) {
-        res.status(400).json({ error: params.error.message });
+        res.status(400).json({ ...zodErrorFields(params.error, req) });
         return;
       }
 
