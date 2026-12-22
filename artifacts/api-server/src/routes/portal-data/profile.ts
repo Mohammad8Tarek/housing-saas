@@ -111,7 +111,11 @@ router.get("/my-profile", async (req, res): Promise<void> => {
   });
 
   if (!profile) {
-    res.status(404).json({ success: false, message: "Profile not found" });
+    res.status(404).json({
+      success: false,
+      message: "الملف غير موجود",
+      messageEn: "Profile not found",
+    });
     return;
   }
 
@@ -153,7 +157,11 @@ router.patch(
       updateData.emergencyContact = emergencyContact;
 
     if (Object.keys(updateData).length === 0) {
-      res.status(400).json({ success: false, message: "No fields to update" });
+      res.status(400).json({
+        success: false,
+        message: "لا توجد بيانات للتحديث",
+        messageEn: "No fields to update",
+      });
       return;
     }
 
@@ -166,7 +174,11 @@ router.patch(
     });
 
     if (!updated) {
-      res.status(404).json({ success: false, message: "Profile not found" });
+      res.status(404).json({
+        success: false,
+        message: "الملف غير موجود",
+        messageEn: "Profile not found",
+      });
       return;
     }
 
