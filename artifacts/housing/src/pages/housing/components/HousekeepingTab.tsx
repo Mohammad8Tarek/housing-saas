@@ -444,7 +444,7 @@ export function HousekeepingTab({
         buildingMap.get(Number(r.buildingId)) || r.buildingId || "",
       [ar ? "الطابق" : "Floor"]:
         floorMap.get(Number(r.floorId)) || r.floorId || "",
-      [ar ? "نوع الغرفة" : "Room Type"]: r.roomType || "",
+      [ar ? "نوع الغرفة" : "Room Type"]: roomTypeLabel(r.roomType),
       [ar ? "السعة" : "Capacity"]: r.capacity || 1,
       [ar ? "الحالة" : "Status"]: getStatusBadge(
         (r.status || "").toLowerCase().trim(),
