@@ -62,7 +62,7 @@ type Preview = {
 export default function Rates() {
   const { ar, propertyId, api } = useFrontOffice();
   const { can } = usePermission();
-  const canEdit = can("front_office", "edit");
+  const canEdit = can("front_office", "manage_rates");
 
   const [plans, setPlans] = useState<RatePlan[]>([]);
   const [loading, setLoading] = useState(true);
@@ -239,7 +239,7 @@ export default function Rates() {
               />
               {ar ? "تحديث" : "Refresh"}
             </Button>
-            <PermissionGate anyPermission={[["front_office", "edit"]]}>
+            <PermissionGate anyPermission={[["front_office", "manage_rates"]]}>
               <Button
                 size="sm"
                 className="gap-2"
@@ -746,7 +746,7 @@ export default function Rates() {
             >
               {ar ? "إلغاء" : "Cancel"}
             </Button>
-            <PermissionGate anyPermission={[["front_office", "edit"]]}>
+            <PermissionGate anyPermission={[["front_office", "manage_rates"]]}>
               <Button
                 size="sm"
                 className="gap-2"

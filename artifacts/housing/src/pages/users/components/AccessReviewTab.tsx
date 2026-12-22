@@ -29,7 +29,7 @@ import { DataPagination } from "@/components/DataPagination";
 import { PermissionGate } from "@/components/ui/permission-gate";
 import { getExportFileName } from "@/lib/date-utils";
 import { loadStyledXlsx, writeSunriseWorkbook } from "@/lib/xlsx-brand";
-import { ACTION_LABELS, MODULE_LABELS } from "@/lib/permissions";
+import { actionLabel, MODULE_LABELS } from "@/lib/permissions";
 import { Skeleton } from "@/components/ui/skeleton";
 
 type ReviewUser = {
@@ -66,12 +66,10 @@ function useLabels(ar: boolean) {
         ];
         return l ? (ar ? l.ar : l.en) : m;
       },
-      action: (a: string) => {
-        const l = (ACTION_LABELS as Record<string, { en: string; ar: string }>)[
-          a
-        ];
-        return l ? (ar ? l.ar : l.en) : a;
-      },
+      action: (permission: string) =>
+        actionLabel(moduleOf(permission), actionOf(permission))[
+          ar ? "ar" : "en"
+        ],
     }),
     [ar],
   );
@@ -162,7 +160,7 @@ export function AccessReviewTab({ ar }: { ar: boolean }) {
           ...modules.map((m) =>
             (catalogue.get(m) ?? [])
               .filter((p) => held.has(p))
-              .map((p) => label.action(actionOf(p)))
+              .map((p) => label.action(p))
               .join(ar ? "، " : ", "),
           ),
         ];
@@ -170,7 +168,7 @@ export function AccessReviewTab({ ar }: { ar: boolean }) {
       const title =
         permission !== "all"
           ? [
-              `${ar ? "من يملك صلاحية" : "Who can"}: ${label.module(moduleOf(permission))} — ${label.action(actionOf(permission))}`,
+              `${ar ? "من يملك صلاحية" : "Who can"}: ${label.module(moduleOf(permission))} — ${label.action(permission)}`,
             ]
           : [ar ? "مراجعة صلاحيات المستخدمين" : "User access review"];
       const XLSX = await loadStyledXlsx();
@@ -237,7 +235,7 @@ export function AccessReviewTab({ ar }: { ar: boolean }) {
                 ? ar
                   ? "كل الصلاحيات"
                   : "All permissions"
-                : `${label.module(moduleOf(permission))} — ${label.action(actionOf(permission))}`}
+                : `${label.module(moduleOf(permission))} — ${label.action(permission)}`}
             </SelectValue>
           </SelectTrigger>
           <SelectContent className="max-h-[360px]">
@@ -249,7 +247,7 @@ export function AccessReviewTab({ ar }: { ar: boolean }) {
                 <SelectLabel>{label.module(m)}</SelectLabel>
                 {perms.map((p) => (
                   <SelectItem key={p} value={p}>
-                    {label.action(actionOf(p))}{" "}
+                    {label.action(p)}{" "}
                     <span className="text-muted-foreground">
                       ({counts[p] ?? 0})
                     </span>
@@ -302,8 +300,7 @@ export function AccessReviewTab({ ar }: { ar: boolean }) {
               ? `من ${data.totalUsers} مستخدم يقدروا: `
               : `of ${data.totalUsers} users can: `}
             <b>
-              {label.module(moduleOf(permission))} —{" "}
-              {label.action(actionOf(permission))}
+              {label.module(moduleOf(permission))} — {label.action(permission)}
             </b>
           </span>
           <Button
@@ -522,7 +519,7 @@ export function AccessReviewTab({ ar }: { ar: boolean }) {
                                       key={p}
                                       className={`text-xs rounded px-1.5 py-0.5 ${held.has(p) ? "bg-status-approved-text/10 text-status-approved-text" : "bg-muted text-muted-foreground line-through"} ${p === permission ? "ring-1 ring-status-low-text" : ""}`}
                                     >
-                                      {label.action(actionOf(p))}
+                                      {label.action(p)}
                                     </span>
                                   ))}
                                 </div>

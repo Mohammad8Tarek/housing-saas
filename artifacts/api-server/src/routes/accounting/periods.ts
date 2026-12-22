@@ -102,7 +102,7 @@ router.get(
 
 router.post(
   "/periods/:period/close",
-  requirePermission("accounting", "approve"),
+  requirePermission("accounting", "close_period"),
   validate({ params: PeriodParams, body: ClosePeriodBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
@@ -187,7 +187,7 @@ router.post(
 
 router.post(
   "/periods/:period/reopen",
-  requirePermission("accounting", "approve"),
+  requirePermission("accounting", "reopen_period"),
   validate({ params: PeriodParams, body: ReopenPeriodBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {

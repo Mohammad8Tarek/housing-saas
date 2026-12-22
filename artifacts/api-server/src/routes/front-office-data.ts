@@ -211,7 +211,7 @@ router.get(
 
 router.post(
   "/front-office/rate-plans/import",
-  requireAnyPermission(["front_office", "edit"]),
+  requireAnyPermission(["front_office", "manage_rates"]),
   validate({ body: RatePlansImportBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {

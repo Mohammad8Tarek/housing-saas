@@ -42,6 +42,7 @@ description: >-
 
 - **Layer 1 (Frontend):** Wrap all interactive buttons, action bars, and edit modals with `<PermissionGate module="module_name" action="action_name">`.
 - **Layer 2 (Backend API):** Protect all Express routes with `requirePermission('module_name', 'action_name')` from `../middlewares/permissions.js`.
+- **One permission per button:** a button that moves money, reveals pay or cannot be taken back gets its own action in `MODULE_ACTIONS` (both copies), a name in `ACTION_LABELS`/`MODULE_ACTION_LABELS`, and a case in `tests/e2e-button-permissions.test.mjs`. When one route serves several buttons, check the pressed one with `mayHere`. When you split an existing action, add it to `PERMISSION_SPLITS` with a new upgrade name so nobody's access changes.
 - **Layer 3 (Input validation):** Every route that reads `req.body`, `req.query` or `req.params` must declare a Zod schema in `artifacts/api-server/src/validation/schemas.ts` and apply it with `validate({ body, query, params })` from `../middlewares/validate.js`. A failed parse is turned into a bilingual HTTP 400 by the global error handler. Never interpolate a schema/table name into SQL without `safeSchemaName()` from `lib/pg-ident.ts`.
 - Sensitive global endpoints (`/api/properties`) are strictly restricted to `super_admin`.
 - `super_admin` / `system_admin` always have every permission (server `effectivePermissions` and client `use-permission` return `*`); stored permission lists on these roles are ignored. Restrict an account by giving it a non-super role.
@@ -116,6 +117,9 @@ API_URL=http://localhost:4000 ADMIN_USER=admin ADMIN_PASS=<password> PROPERTY_ID
 
 # 4b. Accounting suite (local API only: posted entries cannot be deleted)
 API_URL=http://localhost:4000 ADMIN_USER=admin ADMIN_PASS=<password> PROPERTY_ID=1 pnpm run test:accounting
+
+# 4c. Button permissions suite (local API only: it creates users)
+API_URL=http://localhost:4000 ADMIN_USER=admin ADMIN_PASS=<password> PROPERTY_ID=1 pnpm run test:buttons
 
 # 5. Portal browser smoke suite (needs the portal dev server + API; self-skips otherwise)
 PORTAL_URL=http://localhost:10000 PORTAL_USER=<profile id> PORTAL_PASS=<password> pnpm run test:portal

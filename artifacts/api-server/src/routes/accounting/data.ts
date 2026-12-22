@@ -187,7 +187,7 @@ router.get(
 
 router.post(
   "/accounts/import",
-  requirePermission("accounting", "create"),
+  requirePermission("accounting", "manage_accounts"),
   validate({ body: AccountsImportBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {

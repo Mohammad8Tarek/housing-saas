@@ -707,7 +707,7 @@ router.get(
 
 router.post(
   "/tiers/import",
-  requirePermission("memberships", "create"),
+  requirePermission("memberships", "manage_tiers"),
   validate({ body: MembershipTiersImportBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {

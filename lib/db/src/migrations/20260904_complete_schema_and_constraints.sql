@@ -2123,6 +2123,14 @@ BEGIN
     );
 
     -- --------------------------------------------------------
+    -- Table: permission_upgrades
+    -- --------------------------------------------------------
+    CREATE TABLE IF NOT EXISTS "permission_upgrades" (
+      "name" TEXT PRIMARY KEY,
+      "applied_at" TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+
+    -- --------------------------------------------------------
     -- Table: ws_sessions
     -- --------------------------------------------------------
     CREATE TABLE IF NOT EXISTS "ws_sessions" (

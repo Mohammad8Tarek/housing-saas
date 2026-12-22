@@ -15,7 +15,11 @@ import { Router } from "express";
 import { sql } from "drizzle-orm";
 import { z } from "zod/v4";
 import { withTenant } from "@workspace/db";
-import { requireAnyPermission } from "../middlewares/permissions.js";
+import {
+  denyPermission,
+  mayHere,
+  requireAnyPermission,
+} from "../middlewares/permissions.js";
 import { assertPropertyAccess, getTenantId, su } from "../lib/request-utils.js";
 import { logActivity } from "../lib/activity-logger.js";
 import { toCsv, type CsvColumn } from "../lib/csv.js";
@@ -609,7 +613,7 @@ router.get(
 
 router.post(
   "/front-office/rate-plans",
-  requireAnyPermission(["front_office", "edit"]),
+  requireAnyPermission(["front_office", "manage_rates"]),
   async (req, res): Promise<void> => {
     const propertyId = resolveProperty(req, res);
     if (!propertyId) return;
@@ -1034,6 +1038,20 @@ async function addPosting(req: any, res: any, forcedKind?: string) {
     res.status(400).json({ error: valid.error });
     return;
   }
+  // One window posts them all, and each is a different trust: adding a charge,
+  // taking money, giving some of it back, and forgiving it.
+  const button =
+    body.kind === "charge"
+      ? "post_charge"
+      : body.kind === "adjustment"
+        ? "discount"
+        : valid.amount < 0
+          ? "refund"
+          : "collect";
+  if (!mayHere(req, "front_office", button)) {
+    denyPermission(res, "front_office", button);
+    return;
+  }
   try {
     const actor = su(req);
     const folioId = Number(req.params.id);
@@ -1102,19 +1120,24 @@ async function addPosting(req: any, res: any, forcedKind?: string) {
 
 router.post(
   "/front-office/folios/:id/postings",
-  requireAnyPermission(["front_office", "edit"]),
+  requireAnyPermission(
+    ["front_office", "post_charge"],
+    ["front_office", "collect"],
+    ["front_office", "discount"],
+    ["front_office", "refund"],
+  ),
   (req, res) => addPosting(req, res),
 );
 
 router.post(
   "/front-office/folios/:id/payments",
-  requireAnyPermission(["front_office", "edit"]),
+  requireAnyPermission(["front_office", "collect"], ["front_office", "refund"]),
   (req, res) => addPosting(req, res, "payment"),
 );
 
 router.post(
   "/front-office/folios/:id/postings/:postingId/void",
-  requireAnyPermission(["front_office", "edit"]),
+  requireAnyPermission(["front_office", "void_charge"]),
   async (req, res): Promise<void> => {
     const propertyId = resolveProperty(req, res);
     if (!propertyId) return;
@@ -1354,7 +1377,7 @@ router.post(
 
 router.post(
   "/front-office/folios/:id/close",
-  requireAnyPermission(["front_office", "edit"]),
+  requireAnyPermission(["front_office", "close_folio"]),
   async (req, res): Promise<void> => {
     const propertyId = resolveProperty(req, res);
     if (!propertyId) return;

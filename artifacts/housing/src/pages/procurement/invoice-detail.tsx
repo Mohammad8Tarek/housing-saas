@@ -193,7 +193,7 @@ export default function SupplierInvoiceDetailPage() {
               <RefreshCw className="h-4 w-4 me-2" />
               {ar ? "تحديث" : "Refresh"}
             </Button>
-            {can("procurement", "delete") &&
+            {can("procurement", "void_invoice") &&
               invoice.status === "recorded" &&
               Number(invoice.paidAmount) === 0 && (
                 <Button

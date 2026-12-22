@@ -205,7 +205,7 @@ router.patch(
  */
 router.delete(
   "/cost-centers/:id",
-  requirePermission("suppliers", "edit"),
+  requirePermission("suppliers", "delete"),
   validate({ params: IdParams }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {

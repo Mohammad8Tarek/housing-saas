@@ -52,8 +52,6 @@ export const PERMISSION_ACTIONS = [
   "reset_password",
   "manage_permissions",
   "view_sensitive",
-  "audit",
-  "publish",
   "unlock",
   "override_single_occupancy",
   "override_vacation",
@@ -70,6 +68,36 @@ export const PERMISSION_ACTIONS = [
   "close_day",
   "receive",
   "settle",
+  "post",
+  "reverse",
+  "manage_accounts",
+  "close_period",
+  "reopen_period",
+  "repost",
+  "view_salary",
+  "run_payroll",
+  "approve_payroll",
+  "pay_payroll",
+  "issue",
+  "record_invoice",
+  "pay",
+  "void_invoice",
+  "complimentary",
+  "void_item",
+  "void_check",
+  "manage_menu",
+  "post_charge",
+  "collect",
+  "discount",
+  "refund",
+  "void_charge",
+  "close_folio",
+  "manage_rates",
+  "cancel",
+  "manage_tiers",
+  "adjust",
+  "issue_key",
+  "revoke_key",
 ] as const;
 
 export type PermissionModule = (typeof PERMISSION_MODULES)[number];
@@ -77,22 +105,88 @@ export type PermissionAction = (typeof PERMISSION_ACTIONS)[number];
 
 export const MODULE_ACTIONS: Record<PermissionModule, PermissionAction[]> = {
   dashboard: ["view"],
-  front_office: ["view", "create", "edit", "delete", "close_day", "export"],
+  front_office: [
+    "view",
+    "edit",
+    "post_charge",
+    "collect",
+    "discount",
+    "refund",
+    "void_charge",
+    "close_folio",
+    "manage_rates",
+    "close_day",
+    "export",
+  ],
   suppliers: ["view", "create", "edit", "delete", "export"],
   procurement: [
     "view",
     "create",
     "edit",
-    "delete",
     "approve",
+    "issue",
     "receive",
+    "record_invoice",
+    "pay",
+    "void_invoice",
     "export",
   ],
-  memberships: ["view", "create", "edit", "delete", "export"],
-  sports: ["view", "create", "edit", "delete", "export", "assign"],
-  restaurant: ["view", "create", "edit", "delete", "export", "settle"],
-  hr: ["view", "create", "edit", "delete", "export", "approve"],
-  accounting: ["view", "create", "edit", "delete", "export", "approve"],
+  memberships: [
+    "view",
+    "create",
+    "edit",
+    "collect",
+    "refund",
+    "cancel",
+    "manage_tiers",
+    "delete",
+    "export",
+  ],
+  sports: [
+    "view",
+    "create",
+    "edit",
+    "collect",
+    "refund",
+    "delete",
+    "export",
+    "assign",
+  ],
+  restaurant: [
+    "view",
+    "create",
+    "edit",
+    "settle",
+    "complimentary",
+    "void_item",
+    "void_check",
+    "manage_menu",
+    "export",
+  ],
+  hr: [
+    "view",
+    "view_salary",
+    "create",
+    "edit",
+    "delete",
+    "approve",
+    "run_payroll",
+    "approve_payroll",
+    "pay_payroll",
+    "export",
+  ],
+  accounting: [
+    "view",
+    "create",
+    "delete",
+    "post",
+    "reverse",
+    "manage_accounts",
+    "close_period",
+    "reopen_period",
+    "repost",
+    "export",
+  ],
   housing: ["view", "create", "edit", "delete", "export"],
   housekeeping: ["view", "create", "edit", "assign", "delete", "export"],
   profiles: [
@@ -147,7 +241,7 @@ export const MODULE_ACTIONS: Record<PermissionModule, PermissionAction[]> = {
     "delete",
     "export",
   ],
-  reports: ["view", "export", "create", "edit", "delete", "config", "audit"],
+  reports: ["view", "export", "create", "edit", "delete", "config"],
   users: [
     "view",
     "create",
@@ -172,15 +266,25 @@ export const MODULE_ACTIONS: Record<PermissionModule, PermissionAction[]> = {
   ],
   activity_log: ["view", "export"],
   properties: ["view", "create", "edit", "delete"],
-  documents: ["view", "create", "delete"],
+  documents: ["view", "create", "delete", "export"],
   evaluations: ["view", "create", "edit", "delete", "export"],
   portal_content: ["view", "create", "edit", "delete"],
-  activities: ["view", "create", "edit", "delete", "publish"],
-  smart_locks: ["view", "create", "edit", "delete", "unlock"],
+  activities: ["view", "create", "edit", "delete", "export"],
+  smart_locks: ["view", "create", "edit", "delete", "issue_key", "revoke_key"],
   whatsapp: ["view", "create", "edit", "export"],
-  inventory: ["view", "create", "edit", "delete", "export", "transfer"],
-  workers: ["view", "create", "edit", "delete", "export"],
-  hr_sync: ["view", "edit", "export"],
+  inventory: [
+    "view",
+    "create",
+    "edit",
+    "delete",
+    "receive",
+    "issue",
+    "adjust",
+    "transfer",
+    "export",
+  ],
+  workers: ["view", "create", "edit", "delete"],
+  hr_sync: ["view", "edit"],
   portal_notifications: ["view", "create", "delete"],
   gate: ["view", "create", "export"],
 };
@@ -311,7 +415,6 @@ export const ROLE_DEFAULT_PERMISSIONS: Record<string, string[]> = {
   receptionist: [
     "dashboard.view",
     "front_office.view",
-    "front_office.create",
     "front_office.edit",
     "front_office.close_day",
     "housing.view",
@@ -421,6 +524,149 @@ export const ROLE_DEFAULT_PERMISSIONS: Record<string, string[]> = {
     ...allModulePerms("smart_locks"),
     ...allModulePerms("gate"),
     "activities.view",
+  ],
+  // Back-office jobs. Whoever prepares money does not also approve or release
+  // it: the accountant writes and the controller posts, payroll is built by one
+  // person and approved by another, and a cashier cannot give money back.
+  accountant: [
+    "dashboard.view",
+    "accounting.view",
+    "accounting.create",
+    "accounting.delete",
+    "accounting.repost",
+    "accounting.export",
+    "suppliers.view",
+    "suppliers.export",
+    "procurement.view",
+    "procurement.record_invoice",
+    "procurement.export",
+    "inventory.view",
+    "inventory.export",
+    "front_office.view",
+    "front_office.export",
+    "reports.view",
+    "reports.export",
+  ],
+  financial_controller: [
+    "dashboard.view",
+    "accounting.view",
+    "accounting.post",
+    "accounting.reverse",
+    "accounting.manage_accounts",
+    "accounting.close_period",
+    "accounting.reopen_period",
+    "accounting.export",
+    "hr.view",
+    "hr.view_salary",
+    "hr.approve_payroll",
+    "hr.export",
+    "suppliers.view",
+    "suppliers.export",
+    "procurement.view",
+    "procurement.approve",
+    "procurement.pay",
+    "procurement.void_invoice",
+    "procurement.export",
+    "inventory.view",
+    "inventory.export",
+    "front_office.view",
+    "front_office.export",
+    "restaurant.view",
+    "restaurant.export",
+    "memberships.view",
+    "memberships.export",
+    "sports.view",
+    "sports.export",
+    "activity_log.view",
+    "activity_log.export",
+    "reports.view",
+    "reports.export",
+  ],
+  payroll_officer: [
+    "dashboard.view",
+    "hr.view",
+    "hr.view_salary",
+    "hr.create",
+    "hr.edit",
+    "hr.run_payroll",
+    "hr.export",
+  ],
+  purchasing_officer: [
+    "dashboard.view",
+    "suppliers.view",
+    "suppliers.create",
+    "suppliers.edit",
+    "suppliers.export",
+    "procurement.view",
+    "procurement.create",
+    "procurement.edit",
+    "procurement.issue",
+    "procurement.export",
+    "inventory.view",
+  ],
+  storekeeper: [
+    "dashboard.view",
+    "inventory.view",
+    "inventory.create",
+    "inventory.edit",
+    "inventory.receive",
+    "inventory.issue",
+    "inventory.transfer",
+    "inventory.export",
+    "procurement.view",
+    "procurement.create",
+    "procurement.edit",
+    "procurement.receive",
+  ],
+  restaurant_cashier: [
+    "dashboard.view",
+    "restaurant.view",
+    "restaurant.create",
+    "restaurant.edit",
+    "restaurant.settle",
+  ],
+  restaurant_manager: [
+    "dashboard.view",
+    ...allModulePerms("restaurant"),
+    "inventory.view",
+    "procurement.view",
+    "procurement.create",
+    "procurement.edit",
+    "reports.view",
+  ],
+  front_office_cashier: [
+    "dashboard.view",
+    "front_office.view",
+    "front_office.edit",
+    "front_office.post_charge",
+    "front_office.collect",
+    "front_office.close_folio",
+    "front_office.export",
+    "reservations.view",
+  ],
+  night_auditor: [
+    "dashboard.view",
+    "front_office.view",
+    "front_office.post_charge",
+    "front_office.close_day",
+    "front_office.export",
+    "restaurant.view",
+    "accounting.view",
+    "reservations.view",
+    "reports.view",
+    "reports.export",
+  ],
+  club_desk: [
+    "dashboard.view",
+    "memberships.view",
+    "memberships.create",
+    "memberships.edit",
+    "memberships.collect",
+    "sports.view",
+    "sports.create",
+    "sports.edit",
+    "sports.collect",
+    "sports.assign",
   ],
 };
 
@@ -633,6 +879,8 @@ interface CachedUserData {
   cachedAt: number;
 }
 
+// "v2": the keys changed when permissions were split per button, and a list
+// cached before that would lock people out of what they already had.
 const userMemoryCache = new Map<number, CachedUserData>();
 const USER_CACHE_TTL_MS = 60_000; // 60s in-memory TTL
 
@@ -641,14 +889,14 @@ export function invalidateAuthUserCache(userId?: number | number[]): void {
     userMemoryCache.delete(userId);
     try {
       const redis = getRedisConnection();
-      if (redis) redis.del(`auth:user:${userId}`).catch(() => {});
+      if (redis) redis.del(`auth:user:v2:${userId}`).catch(() => {});
     } catch {}
   } else if (Array.isArray(userId)) {
     for (const id of userId) {
       userMemoryCache.delete(id);
       try {
         const redis = getRedisConnection();
-        if (redis) redis.del(`auth:user:${id}`).catch(() => {});
+        if (redis) redis.del(`auth:user:v2:${id}`).catch(() => {});
       } catch {}
     }
   } else {
@@ -693,7 +941,7 @@ export async function loadAuthUser(
     try {
       const redis = getRedisConnection();
       if (redis) {
-        const raw = await redis.get(`auth:user:${userId}`);
+        const raw = await redis.get(`auth:user:v2:${userId}`);
         if (raw) {
           cached = JSON.parse(raw);
           if (cached) userMemoryCache.set(userId, cached);
@@ -749,7 +997,7 @@ export async function loadAuthUser(
       const redis = getRedisConnection();
       if (redis) {
         redis
-          .setex(`auth:user:${userId}`, 300, JSON.stringify(cached))
+          .setex(`auth:user:v2:${userId}`, 300, JSON.stringify(cached))
           .catch(() => {});
       }
     } catch {}
@@ -821,6 +1069,40 @@ export async function requireAuth(
   }
 }
 
+/**
+ * For one route that serves several buttons: which of them was pressed is only
+ * known from the body. Call it after requirePermission or requireAnyPermission,
+ * which load the user. Answers whether this person may do it in this property.
+ */
+export function mayHere(
+  req: Request,
+  module: PermissionModule,
+  action: PermissionAction,
+): boolean {
+  const user = (req as any).authUser as AuthUser | undefined;
+  return (
+    !!user &&
+    hasPermission(user, module, action) &&
+    scopeAllowsProperty(user, module, action, getTenantId(req))
+  );
+}
+
+/** The 403 every refused button answers with. */
+export function denyPermission(
+  res: Response,
+  module: PermissionModule,
+  action: PermissionAction,
+): void {
+  res.status(403).json({
+    success: false,
+    error: `Permission denied: ${module}.${action}`,
+    message: `Permission denied: ${module}.${action}`,
+    errorAr: `ليس لديك صلاحية ${module}.${action}`,
+    messageAr: `ليس لديك صلاحية ${module}.${action}`,
+    code: "PERMISSION_DENIED",
+  });
+}
+
 export function requirePermission(
   module: PermissionModule,
   action: PermissionAction,
@@ -833,12 +1115,7 @@ export function requirePermission(
       if (!hasPermission(user, module, action)) {
         // The screen speaks Arabic; a refusal that only reads in English leaves
         // the person looking at a sentence they cannot act on.
-        res.status(403).json({
-          success: false,
-          error: `Permission denied: ${module}.${action}`,
-          errorAr: `ليس لديك صلاحية ${module}.${action}`,
-          code: "PERMISSION_DENIED",
-        });
+        denyPermission(res, module, action);
         return;
       }
 

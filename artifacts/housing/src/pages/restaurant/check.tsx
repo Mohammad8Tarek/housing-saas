@@ -291,7 +291,7 @@ export default function RestaurantCheckPage() {
                   <td className="p-3 tabular-nums">{money(line.unitPrice)}</td>
                   <td className="p-3 tabular-nums">{money(line.lineTotal)}</td>
                   <td className="p-3">
-                    {can("restaurant", "edit") &&
+                    {can("restaurant", "void_item") &&
                       check.status === "open" &&
                       line.status !== "void" && (
                         <Button
@@ -377,7 +377,7 @@ export default function RestaurantCheckPage() {
               }
             </p>
           )}
-          {check.status !== "void" && can("restaurant", "delete") && (
+          {check.status !== "void" && can("restaurant", "void_check") && (
             <Button
               variant="ghost"
               className="mt-2 w-full text-destructive"
@@ -467,11 +467,17 @@ export default function RestaurantCheckPage() {
               onChange={(e) => setMethod(e.target.value)}
               className="h-9 w-full rounded-md border bg-card px-3 text-[12.5px]"
             >
-              {Object.entries(PAYMENT_METHODS).map(([key, label]) => (
-                <option key={key} value={key}>
-                  {ar ? label.ar : label.en}
-                </option>
-              ))}
+              {Object.entries(PAYMENT_METHODS)
+                .filter(
+                  ([key]) =>
+                    key !== "complimentary" ||
+                    can("restaurant", "complimentary"),
+                )
+                .map(([key, label]) => (
+                  <option key={key} value={key}>
+                    {ar ? label.ar : label.en}
+                  </option>
+                ))}
             </select>
           </div>
           {method === "room_charge" && (

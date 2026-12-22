@@ -238,7 +238,7 @@ export default function MembershipTiersPage() {
                 {ar ? "تصدير" : "Export"}
               </Button>
             )}
-            {can("memberships", "create") && (
+            {can("memberships", "manage_tiers") && (
               <Button
                 variant="outline"
                 size="sm"
@@ -251,7 +251,7 @@ export default function MembershipTiersPage() {
                 {ar ? "استيراد" : "Import"}
               </Button>
             )}
-            {can("memberships", "create") && (
+            {can("memberships", "manage_tiers") && (
               <Button size="sm" onClick={openCreate}>
                 <Plus className="h-4 w-4 me-2" />
                 {ar ? "نوع عضوية جديد" : "New tier"}
@@ -355,7 +355,7 @@ export default function MembershipTiersPage() {
                   />
                 </td>
                 <td className="p-3">
-                  {can("memberships", "edit") && (
+                  {can("memberships", "manage_tiers") && (
                     <Button
                       variant="ghost"
                       size="icon"

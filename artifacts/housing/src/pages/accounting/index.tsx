@@ -498,6 +498,16 @@ export default function AccountingEntriesPage() {
     onError: (err: Error) => toast.error(err.message),
   });
 
+  const deleteMutation = useMutation({
+    mutationFn: (id: number) =>
+      apiSend(`/api/accounting/entries/${id}`, "DELETE", {}, propertyId),
+    onSuccess: () => {
+      toast.success(ar ? "تم حذف المسودة" : "Draft deleted");
+      queryClient.invalidateQueries({ queryKey: ["accounting"] });
+    },
+    onError: (err: Error) => toast.error(err.message),
+  });
+
   return (
     <div className="space-y-6">
       <PageHeader
@@ -736,7 +746,28 @@ export default function AccountingEntriesPage() {
                   </td>
                   <td className="p-3 text-end">
                     <div className="flex justify-end gap-1">
-                      {can("accounting", "approve") &&
+                      {can("accounting", "delete") &&
+                        entry.status === "draft" && (
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="text-destructive"
+                            disabled={deleteMutation.isPending}
+                            onClick={() => {
+                              if (
+                                window.confirm(
+                                  ar
+                                    ? `حذف القيد المسودة ${entry.entryNo}؟`
+                                    : `Delete draft entry ${entry.entryNo}?`,
+                                )
+                              )
+                                deleteMutation.mutate(entry.id);
+                            }}
+                          >
+                            {ar ? "حذف" : "Delete"}
+                          </Button>
+                        )}
+                      {can("accounting", "post") &&
                         entry.status === "draft" && (
                           <Button
                             size="sm"
@@ -746,7 +777,7 @@ export default function AccountingEntriesPage() {
                             {ar ? "ترحيل" : "Post"}
                           </Button>
                         )}
-                      {can("accounting", "approve") &&
+                      {can("accounting", "reverse") &&
                         entry.status === "posted" && (
                           <Button
                             size="sm"
@@ -957,7 +988,8 @@ export default function AccountingEntriesPage() {
                             : `Posted as ${row.postedEntryNo}`}
                         </span>
                       ) : (
-                        REPOSTABLE_MODULES.has(row.module) && (
+                        REPOSTABLE_MODULES.has(row.module) &&
+                        can("accounting", "repost") && (
                           <Button
                             size="sm"
                             variant="outline"
@@ -1065,7 +1097,12 @@ export default function AccountingEntriesPage() {
                     </td>
                     <td className="p-3 text-sm">{row.closedBy || "—"}</td>
                     <td className="p-3 text-end">
-                      {can("accounting", "approve") &&
+                      {can(
+                        "accounting",
+                        row.status === "closed"
+                          ? "reopen_period"
+                          : "close_period",
+                      ) &&
                         (row.status === "closed" ? (
                           <Button
                             size="sm"

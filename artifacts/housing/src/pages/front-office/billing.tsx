@@ -29,6 +29,7 @@ import {
 } from "@/components/ui/dialog";
 import { PermissionGate } from "@/components/ui/permission-gate";
 import { TableSkeleton } from "@/components/ui/page-states";
+import type { Action } from "@/lib/permissions";
 import { usePermission } from "@/hooks/use-permission";
 import { toast } from "sonner";
 import { useSearch } from "wouter";
@@ -62,25 +63,30 @@ import type { Folio, FolioListItem, FolioPosting, RatePlan } from "./shared";
 /** What the desk can put on a bill: [Arabic, English]. */
 const POSTING_KINDS: Record<
   string,
-  { label: [string, string]; title: [string, string] }
+  { button: Action; label: [string, string]; title: [string, string] }
 > = {
   charge: {
+    button: "post_charge",
     label: ["بند على الحساب", "Charge"],
     title: ["إضافة بند على الحساب", "Post a charge"],
   },
   payment: {
+    button: "collect",
     label: ["دفعة", "Payment"],
     title: ["تسجيل دفعة", "Post a payment"],
   },
   discount: {
+    button: "discount",
     label: ["خصم", "Discount"],
     title: ["خصم للنزيل", "Give a discount"],
   },
   refund: {
+    button: "refund",
     label: ["رد مبلغ", "Refund"],
     title: ["رد مبلغ للنزيل", "Refund the guest"],
   },
   adjustment: {
+    button: "discount",
     label: ["تسوية بالزيادة", "Adjustment (add)"],
     title: ["تسوية بالزيادة", "Post an adjustment"],
   },
@@ -514,6 +520,10 @@ export default function Billing() {
     }
   };
 
+  const canPost = can(
+    "front_office",
+    POSTING_KINDS[posting.kind]?.button ?? "post_charge",
+  );
   const isMoney = posting.kind === "payment" || posting.kind === "refund";
 
   const visible = useMemo(() => {
@@ -786,43 +796,51 @@ export default function Billing() {
           </div>
           {folio && (
             <div className="flex flex-wrap gap-2">
-              <PermissionGate anyPermission={[["front_office", "edit"]]}>
+              {can("front_office", "post_charge") && (
                 <Button
                   size="sm"
                   variant="outline"
                   className="gap-1.5"
                   onClick={() => openPost("charge")}
-                  disabled={busy || !canEdit || folio.status !== "open"}
+                  disabled={busy || folio.status !== "open"}
                 >
                   <Plus className="w-3.5 h-3.5" />
                   {ar ? "مصروف" : "Charge"}
                 </Button>
+              )}
+              {can("front_office", "collect") && (
                 <Button
                   size="sm"
                   variant="outline"
                   className="gap-1.5"
                   onClick={() => openPost("payment")}
-                  disabled={busy || !canEdit || folio.status !== "open"}
+                  disabled={busy || folio.status !== "open"}
                 >
                   <CreditCard className="w-3.5 h-3.5" />
                   {ar ? "دفعة" : "Payment"}
                 </Button>
+              )}
+              {can("front_office", "discount") && (
                 <Button
                   size="sm"
                   variant="outline"
                   onClick={() => openPost("discount")}
-                  disabled={busy || !canEdit || folio.status !== "open"}
+                  disabled={busy || folio.status !== "open"}
                 >
                   {ar ? "خصم" : "Discount"}
                 </Button>
+              )}
+              {can("front_office", "refund") && (
                 <Button
                   size="sm"
                   variant="outline"
                   onClick={() => openPost("refund")}
-                  disabled={busy || !canEdit || folio.status !== "open"}
+                  disabled={busy || folio.status !== "open"}
                 >
                   {ar ? "رد مبلغ" : "Refund"}
                 </Button>
+              )}
+              {can("front_office", "close_folio") && (
                 <Button
                   size="sm"
                   variant="outline"
@@ -830,7 +848,6 @@ export default function Billing() {
                   onClick={() => void closeFolio()}
                   disabled={
                     busy ||
-                    !canEdit ||
                     folio.status !== "open" ||
                     folio.summary.balance !== 0
                   }
@@ -838,7 +855,7 @@ export default function Billing() {
                   <XCircle className="w-3.5 h-3.5" />
                   {ar ? "إغلاق الحساب" : "Close folio"}
                 </Button>
-              </PermissionGate>
+              )}
             </div>
           )}
         </CardHeader>
@@ -905,7 +922,10 @@ export default function Billing() {
                     postings={charges}
                     ar={ar}
                     currency={currency}
-                    canVoid={canEdit && folio.status === "open"}
+                    canVoid={
+                      can("front_office", "void_charge") &&
+                      folio.status === "open"
+                    }
                     busy={busy}
                     onVoid={(id) => void voidPosting(id)}
                   />
@@ -915,7 +935,10 @@ export default function Billing() {
                     postings={payments}
                     ar={ar}
                     currency={currency}
-                    canVoid={canEdit && folio.status === "open"}
+                    canVoid={
+                      can("front_office", "void_charge") &&
+                      folio.status === "open"
+                    }
                     busy={busy}
                     onVoid={(id) => void voidPosting(id)}
                   />
@@ -925,7 +948,10 @@ export default function Billing() {
                     postings={folio.postings}
                     ar={ar}
                     currency={currency}
-                    canVoid={canEdit && folio.status === "open"}
+                    canVoid={
+                      can("front_office", "void_charge") &&
+                      folio.status === "open"
+                    }
                     busy={busy}
                     onVoid={(id) => void voidPosting(id)}
                   />
@@ -1066,11 +1092,13 @@ export default function Billing() {
                 }
                 className="h-8 mt-1 w-full rounded-md border bg-background px-2 text-xs"
               >
-                {Object.entries(POSTING_KINDS).map(([value, { label }]) => (
-                  <option key={value} value={value}>
-                    {label[ar ? 0 : 1]}
-                  </option>
-                ))}
+                {Object.entries(POSTING_KINDS)
+                  .filter(([, { button }]) => can("front_office", button))
+                  .map(([value, { label }]) => (
+                    <option key={value} value={value}>
+                      {label[ar ? 0 : 1]}
+                    </option>
+                  ))}
               </select>
             </div>
             <div>
@@ -1168,17 +1196,17 @@ export default function Billing() {
             >
               {ar ? "إلغاء" : "Cancel"}
             </Button>
-            <PermissionGate anyPermission={[["front_office", "edit"]]}>
+            {canPost && (
               <Button
                 size="sm"
                 className="gap-2"
                 onClick={() => void postToFolio()}
-                disabled={busy || !canEdit || !posting.amount}
+                disabled={busy || !posting.amount}
               >
                 <Plus className="w-4 h-4" />
                 {ar ? "ترحيل" : "Post"}
               </Button>
-            </PermissionGate>
+            )}
           </DialogFooter>
         </DialogContent>
       </Dialog>

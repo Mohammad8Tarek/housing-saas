@@ -32,7 +32,12 @@ import {
 } from "@workspace/db";
 import { and, count, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
 import { getTenantId } from "../../lib/request-utils.js";
-import { requirePermission } from "../../middlewares/permissions.js";
+import {
+  denyPermission,
+  mayHere,
+  requireAnyPermission,
+  requirePermission,
+} from "../../middlewares/permissions.js";
 import {
   logActivity,
   postingRefusalFields,
@@ -269,7 +274,7 @@ router.get(
 
 router.post(
   "/outlets",
-  requirePermission("restaurant", "create"),
+  requirePermission("restaurant", "manage_menu"),
   validate({ body: CreateOutletBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
@@ -322,7 +327,7 @@ router.post(
 
 router.patch(
   "/outlets/:id",
-  requirePermission("restaurant", "edit"),
+  requirePermission("restaurant", "manage_menu"),
   validate({ params: IdParams, body: UpdateOutletBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
@@ -404,7 +409,7 @@ router.get(
 
 router.post(
   "/menu/categories",
-  requirePermission("restaurant", "create"),
+  requirePermission("restaurant", "manage_menu"),
   validate({ body: CreateMenuCategoryBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
@@ -439,7 +444,7 @@ router.post(
 
 router.post(
   "/menu/items",
-  requirePermission("restaurant", "create"),
+  requirePermission("restaurant", "manage_menu"),
   validate({ body: CreateMenuItemBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
@@ -492,7 +497,7 @@ router.post(
 
 router.patch(
   "/menu/items/:id",
-  requirePermission("restaurant", "edit"),
+  requirePermission("restaurant", "manage_menu"),
   validate({ params: IdParams, body: UpdateMenuItemBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
@@ -566,7 +571,7 @@ router.get(
 
 router.post(
   "/tables",
-  requirePermission("restaurant", "create"),
+  requirePermission("restaurant", "manage_menu"),
   validate({ body: CreateDiningTableBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
@@ -923,7 +928,7 @@ router.post(
 
 router.patch(
   "/checks/:id/items/:itemId",
-  requirePermission("restaurant", "edit"),
+  requireAnyPermission(["restaurant", "edit"], ["restaurant", "void_item"]),
   validate({ params: CheckItemParams, body: UpdateCheckItemBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
@@ -932,6 +937,17 @@ router.patch(
       const checkId = Number(req.params.id);
       const itemId = Number(req.params.itemId);
       const body = req.body as Record<string, unknown>;
+      // Taking a dish off a bill is how money leaves a restaurant quietly, so
+      // it is a button of its own; the rest of the line is ordinary editing.
+      const needed = [
+        body.status === "void" ? ("void_item" as const) : null,
+        body.quantity !== undefined ||
+        body.notes !== undefined ||
+        (body.status && body.status !== "void")
+          ? ("edit" as const)
+          : null,
+      ].find((action) => action && !mayHere(req, "restaurant", action));
+      if (needed) return denyPermission(res, "restaurant", needed);
 
       const updated = await withTenant(propertyId, async (tenantDb) => {
         await lockCheck(tenantDb, checkId);
@@ -989,6 +1005,11 @@ router.post(
       const checkId = Number(req.params.id);
       const body = req.body as Record<string, unknown>;
       const method = String(body.paymentMethod ?? "cash");
+      if (
+        method === "complimentary" &&
+        !mayHere(req, "restaurant", "complimentary")
+      )
+        return denyPermission(res, "restaurant", "complimentary");
 
       const settled = await withTenant(propertyId, async (tenantDb) => {
         const check = await lockCheck(tenantDb, checkId);
@@ -1073,7 +1094,7 @@ router.post(
 
 router.post(
   "/checks/:id/void",
-  requirePermission("restaurant", "delete"),
+  requirePermission("restaurant", "void_check"),
   validate({ params: IdParams }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {

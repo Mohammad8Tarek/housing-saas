@@ -110,6 +110,7 @@ export default function HrEmployeePage() {
   const propertyId = useActivePropertyId();
   const queryClient = useQueryClient();
   const { can } = usePermission();
+  const seesPay = can("hr", "view_salary");
 
   const [contract, setContract] = useState({
     contractNo: "",
@@ -145,7 +146,8 @@ export default function HrEmployeePage() {
         {
           ...contract,
           employeeId,
-          basicSalary: contract.basicSalary || detail?.employee.baseSalary,
+          basicSalary:
+            contract.basicSalary || detail?.employee.baseSalary || undefined,
         },
         propertyId,
       ),
@@ -334,20 +336,26 @@ export default function HrEmployeePage() {
               {ar ? "الرقم القومي" : "National ID"}
             </dt>
             <dd className="tabular-nums">{employee.nationalId || "—"}</dd>
-            <dt className="text-muted-foreground">
-              {ar ? "الراتب الأساسي" : "Base salary"}
-            </dt>
-            <dd className="tabular-nums">{money(employee.baseSalary)}</dd>
-            <dt className="text-muted-foreground">
-              {ar ? "بدل السكن" : "Housing"}
-            </dt>
-            <dd className="tabular-nums">{money(employee.housingAllowance)}</dd>
-            <dt className="text-muted-foreground">
-              {ar ? "بدل الانتقال" : "Transport"}
-            </dt>
-            <dd className="tabular-nums">
-              {money(employee.transportAllowance)}
-            </dd>
+            {seesPay && (
+              <>
+                <dt className="text-muted-foreground">
+                  {ar ? "الراتب الأساسي" : "Base salary"}
+                </dt>
+                <dd className="tabular-nums">{money(employee.baseSalary)}</dd>
+                <dt className="text-muted-foreground">
+                  {ar ? "بدل السكن" : "Housing"}
+                </dt>
+                <dd className="tabular-nums">
+                  {money(employee.housingAllowance)}
+                </dd>
+                <dt className="text-muted-foreground">
+                  {ar ? "بدل الانتقال" : "Transport"}
+                </dt>
+                <dd className="tabular-nums">
+                  {money(employee.transportAllowance)}
+                </dd>
+              </>
+            )}
             <dt className="text-muted-foreground">
               {ar ? "رصيد الإجازة" : "Annual leave"}
             </dt>
@@ -539,14 +547,18 @@ export default function HrEmployeePage() {
                   setContract({ ...contract, startDate: e.target.value })
                 }
               />
-              <Label>{ar ? "الراتب الأساسي" : "Basic salary"}</Label>
-              <Input
-                type="number"
-                value={contract.basicSalary}
-                onChange={(e) =>
-                  setContract({ ...contract, basicSalary: e.target.value })
-                }
-              />
+              {seesPay && (
+                <>
+                  <Label>{ar ? "الراتب الأساسي" : "Basic salary"}</Label>
+                  <Input
+                    type="number"
+                    value={contract.basicSalary}
+                    onChange={(e) =>
+                      setContract({ ...contract, basicSalary: e.target.value })
+                    }
+                  />
+                </>
+              )}
               <Button
                 size="sm"
                 className="mt-2"
@@ -573,9 +585,11 @@ export default function HrEmployeePage() {
                 {ar ? "البداية" : "Start"}
               </th>
               <th className="p-3 text-start w-32">{ar ? "النهاية" : "End"}</th>
-              <th className="p-3 text-start w-32">
-                {ar ? "الأساسي" : "Basic"}
-              </th>
+              {seesPay && (
+                <th className="p-3 text-start w-32">
+                  {ar ? "الأساسي" : "Basic"}
+                </th>
+              )}
               <th className="p-3 text-start w-28">
                 {ar ? "الحالة" : "Status"}
               </th>
@@ -591,7 +605,9 @@ export default function HrEmployeePage() {
                 <td className="p-3 tabular-nums">
                   {row.endDate ? formatDate(row.endDate) : "—"}
                 </td>
-                <td className="p-3 tabular-nums">{money(row.basicSalary)}</td>
+                {seesPay && (
+                  <td className="p-3 tabular-nums">{money(row.basicSalary)}</td>
+                )}
                 <td className="p-3">
                   <StatusChip
                     status={row.status}
@@ -725,17 +741,24 @@ export default function HrEmployeePage() {
               </li>
             ))}
           </ul>
-          <h3 className="mb-2 mt-4 text-sm font-semibold">
-            {ar ? "كشوف الرواتب" : "Payroll"}
-          </h3>
-          <ul className="space-y-1 text-sm">
-            {detail.payroll.map((row) => (
-              <li key={row.id} className="flex justify-between border-t pt-1">
-                <span className="tabular-nums">{row.period}</span>
-                <span className="tabular-nums">{money(row.net)}</span>
-              </li>
-            ))}
-          </ul>
+          {seesPay && (
+            <>
+              <h3 className="mb-2 mt-4 text-sm font-semibold">
+                {ar ? "كشوف الرواتب" : "Payroll"}
+              </h3>
+              <ul className="space-y-1 text-sm">
+                {detail.payroll.map((row) => (
+                  <li
+                    key={row.id}
+                    className="flex justify-between border-t pt-1"
+                  >
+                    <span className="tabular-nums">{row.period}</span>
+                    <span className="tabular-nums">{money(row.net)}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
         </div>
       </div>
     </div>

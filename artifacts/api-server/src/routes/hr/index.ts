@@ -63,6 +63,7 @@ import {
   payrollRunBalances,
   payrollRunTotals,
 } from "../../lib/payroll-math.js";
+import { salaryPrivacy } from "../../lib/salary-privacy.js";
 import dataRouter from "./data.js";
 import documentsRouter from "./documents.js";
 import { validate } from "../../middlewares/validate.js";
@@ -88,6 +89,9 @@ import {
 } from "../../validation/schemas.js";
 
 const router: Router = Router();
+
+// Before every route of the module, the exports included.
+router.use(salaryPrivacy);
 
 // Import and export come first: /employees/export.csv must not be read as /employees/:id.
 router.use(dataRouter);
@@ -1539,7 +1543,7 @@ router.post(
 
 router.get(
   "/payroll",
-  requirePermission("hr", "view"),
+  requirePermission("hr", "view_salary"),
   validate({ query: HrListQuery }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
@@ -1562,7 +1566,7 @@ router.get(
 
 router.post(
   "/payroll",
-  requirePermission("hr", "create"),
+  requirePermission("hr", "run_payroll"),
   validate({ body: CreatePayrollRunBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
@@ -1681,7 +1685,7 @@ router.post(
 
 router.get(
   "/payroll/:id",
-  requirePermission("hr", "view"),
+  requirePermission("hr", "view_salary"),
   validate({ params: IdParams }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
@@ -1724,7 +1728,7 @@ router.get(
 
 router.patch(
   "/payroll/:id/lines/:lineId",
-  requirePermission("hr", "edit"),
+  requirePermission("hr", "run_payroll"),
   validate({ params: PayrollLineParams, body: UpdatePayrollLineBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
@@ -1834,7 +1838,7 @@ router.patch(
 
 router.post(
   "/payroll/:id/approve",
-  requirePermission("hr", "approve"),
+  requirePermission("hr", "approve_payroll"),
   validate({ params: IdParams }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
@@ -1936,7 +1940,7 @@ router.post(
 
 router.post(
   "/payroll/:id/pay",
-  requirePermission("hr", "approve"),
+  requirePermission("hr", "pay_payroll"),
   validate({ params: IdParams, body: PayPayrollRunBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
@@ -2008,7 +2012,7 @@ router.post(
  */
 router.delete(
   "/payroll/:id",
-  requirePermission("hr", "delete"),
+  requirePermission("hr", "run_payroll"),
   validate({ params: IdParams }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {

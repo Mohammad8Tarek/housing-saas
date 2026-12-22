@@ -542,7 +542,7 @@ export async function expenseAccountProblem(
 
 router.post(
   "/",
-  requirePermission("procurement", "create"),
+  requirePermission("procurement", "record_invoice"),
   validate({ body: CreateSupplierInvoiceBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
@@ -735,7 +735,7 @@ router.post(
 
 router.post(
   "/:id/payments",
-  requirePermission("procurement", "edit"),
+  requirePermission("procurement", "pay"),
   validate({ params: IdParams, body: CreateSupplierInvoicePaymentBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
@@ -849,7 +849,7 @@ router.post(
  */
 router.post(
   "/:id/void",
-  requirePermission("procurement", "delete"),
+  requirePermission("procurement", "void_invoice"),
   validate({ params: IdParams, body: VoidSupplierInvoiceBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {

@@ -40,13 +40,19 @@ import {
 } from "drizzle-orm";
 import { hotelToday } from "../../lib/business-date.js";
 import { getTenantId } from "../../lib/request-utils.js";
-import { requirePermission } from "../../middlewares/permissions.js";
+import {
+  denyPermission,
+  mayHere,
+  requireAnyPermission,
+  requirePermission,
+} from "../../middlewares/permissions.js";
 import {
   logActivity,
   postingRefusalFields,
 } from "../../lib/activity-logger.js";
 import {
   given,
+  moneyButton,
   overpaidRefusal,
   paymentMethodOf,
 } from "../../lib/collections.js";
@@ -211,7 +217,7 @@ router.get(
 
 router.post(
   "/tiers",
-  requirePermission("memberships", "create"),
+  requirePermission("memberships", "manage_tiers"),
   validate({ body: CreateMembershipTierBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
@@ -271,7 +277,7 @@ router.post(
 
 router.patch(
   "/tiers/:id",
-  requirePermission("memberships", "edit"),
+  requirePermission("memberships", "manage_tiers"),
   validate({ params: IdParams, body: UpdateMembershipTierBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
@@ -735,6 +741,11 @@ router.post(
         res.status(400).json({ success: false, message: "tierId is required" });
         return;
       }
+      if (
+        Number(given(body.paidAmount) ?? 0) > 0 &&
+        !mayHere(req, "memberships", "collect")
+      )
+        return denyPermission(res, "memberships", "collect");
 
       const created = await withTenant(propertyId, async (tenantDb) => {
         const [tier] = await tenantDb
@@ -929,7 +940,12 @@ router.get(
 
 router.patch(
   "/subscriptions/:id",
-  requirePermission("memberships", "edit"),
+  requireAnyPermission(
+    ["memberships", "edit"],
+    ["memberships", "collect"],
+    ["memberships", "refund"],
+    ["memberships", "cancel"],
+  ),
   validate({ params: IdParams, body: UpdateSubscriptionBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
@@ -939,6 +955,15 @@ router.patch(
       const id = Number(req.params.id);
       const body = req.body as Record<string, unknown>;
       const action = String(body.action ?? "");
+      const cancels = action === "cancel" || body.status === "cancelled";
+      if (cancels && !mayHere(req, "memberships", "cancel"))
+        return denyPermission(res, "memberships", "cancel");
+      const edits =
+        (action && action !== "cancel") ||
+        (body.status && body.status !== "cancelled") ||
+        ["price", "endDate", "notes"].some((key) => body[key] !== undefined);
+      if (edits && !mayHere(req, "memberships", "edit"))
+        return denyPermission(res, "memberships", "edit");
 
       const saved = await withTenant(propertyId, async (tenantDb) => {
         const [current] = await tenantDb
@@ -959,6 +984,9 @@ router.patch(
         ) {
           return { overpaid: price };
         }
+        const button = moneyButton(paidAmount, current.paidAmount);
+        if (button && !mayHere(req, "memberships", button))
+          return { denied: button };
 
         const patch: Record<string, unknown> = {};
 
@@ -1045,6 +1073,8 @@ router.patch(
           .json({ success: false, ...overpaidRefusal(saved.overpaid!) });
         return;
       }
+      if ("denied" in saved)
+        return denyPermission(res, "memberships", saved.denied!);
       const { row: updated, ledger, collected } = saved;
 
       await logActivity({

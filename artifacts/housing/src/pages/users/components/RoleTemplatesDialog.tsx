@@ -18,7 +18,7 @@ import { Badge } from "@/components/ui/badge";
 import { Layers, Users } from "lucide-react";
 import { toast } from "sonner";
 import {
-  ACTION_LABELS,
+  actionLabel,
   MODULES,
   MODULE_ACTIONS,
   MODULE_LABELS,
@@ -181,7 +181,7 @@ export function RoleTemplatesDialog({ ar }: { ar: boolean }) {
                               checked={perms.has(k)}
                               onCheckedChange={() => toggle(k)}
                             />
-                            {ar ? ACTION_LABELS[a]?.ar : ACTION_LABELS[a]?.en}
+                            {actionLabel(m, a)[ar ? "ar" : "en"]}
                           </label>
                         );
                       })}

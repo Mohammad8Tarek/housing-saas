@@ -130,3 +130,12 @@ export const roleTemplatesTable = pgTable("role_templates", {
     .defaultNow(),
 });
 export type RoleTemplate = typeof roleTemplatesTable.$inferSelect;
+
+// One row per one-time change to stored permissions, so it is never run again:
+// a second run would hand back what an administrator had since taken away.
+export const permissionUpgradesTable = pgTable("permission_upgrades", {
+  name: text("name").primaryKey(),
+  appliedAt: timestamp("applied_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});

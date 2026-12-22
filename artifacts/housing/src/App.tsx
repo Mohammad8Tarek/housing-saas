@@ -481,13 +481,13 @@ const APP_ROUTES: AppRouteDef[] = [
   {
     path: "/hr/payroll/:id",
     module: "hr",
-    action: "view",
+    action: "view_salary",
     component: HrPayrollRunPage,
   },
   {
     path: "/hr/payroll",
     module: "hr",
-    action: "view",
+    action: "view_salary",
     component: HrPayrollPage,
   },
   // ERP · procurement module

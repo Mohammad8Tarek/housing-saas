@@ -150,7 +150,7 @@ router.get(
 
 router.post(
   "/import",
-  requirePermission("procurement", "create"),
+  requirePermission("procurement", "record_invoice"),
   validate({ body: SupplierInvoicesImportBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {

@@ -16,7 +16,7 @@ import { WORKFLOW_ROLES } from "../utils";
 import {
   MODULE_ACTIONS,
   MODULE_LABELS,
-  ACTION_LABELS,
+  actionLabel,
   PERMISSION_GROUPS,
   ROLE_DEFAULT_PERMISSIONS,
   permKey,
@@ -819,8 +819,8 @@ export function useUserDetailPageState() {
           modLabelEn.includes(q);
         if (matchMod) return true;
         return (MODULE_ACTIONS[mod] || []).some((act) => {
-          const actAr = ACTION_LABELS[act]?.ar.toLowerCase() || "";
-          const actEn = ACTION_LABELS[act]?.en.toLowerCase() || "";
+          const actAr = actionLabel(mod, act).ar.toLowerCase();
+          const actEn = actionLabel(mod, act).en.toLowerCase();
           return (
             act.toLowerCase().includes(q) ||
             actAr.includes(q) ||

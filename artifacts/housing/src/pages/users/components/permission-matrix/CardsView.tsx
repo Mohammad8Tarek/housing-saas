@@ -27,7 +27,7 @@ import {
   MODULE_ACTIONS,
   MODULE_LABELS,
   MODULE_DESCRIPTIONS,
-  ACTION_LABELS,
+  actionLabel,
   permKey,
 } from "@/lib/permissions";
 import type {
@@ -311,6 +311,7 @@ export function renderCardsView(
                                   !canGrant;
                                 const isRoleDefault = roleDefaults.has(key);
                                 const isActionMatch = matchesActionSearch(
+                                  m,
                                   a,
                                   searchQuery,
                                 );
@@ -408,8 +409,8 @@ export function renderCardsView(
                                           <div className="min-w-0 flex-1">
                                             <div className="text-xs font-bold text-foreground/90 truncate">
                                               {ar
-                                                ? ACTION_LABELS[a]?.ar || a
-                                                : ACTION_LABELS[a]?.en || a}
+                                                ? actionLabel(m, a).ar
+                                                : actionLabel(m, a).en}
                                             </div>
                                             {statusBadge && (
                                               <div className="mt-0.5">
@@ -436,8 +437,8 @@ export function renderCardsView(
                                     >
                                       {tooltipText ||
                                         (ar
-                                          ? ACTION_LABELS[a]?.ar || a
-                                          : ACTION_LABELS[a]?.en || a)}
+                                          ? actionLabel(m, a).ar
+                                          : actionLabel(m, a).en)}
                                     </TooltipContent>
                                   </Tooltip>
                                 );

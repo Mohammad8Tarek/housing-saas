@@ -268,7 +268,7 @@ export default function PurchaseOrdersPage() {
 
   const rows = orders.data?.data ?? [];
   const total = orders.data?.pagination?.total ?? rows.length;
-  const canEdit = can("procurement", "edit");
+  const canIssue = can("procurement", "issue");
 
   const downloadCsv = async (path: string, filename: string) => {
     const url = propertyId
@@ -288,7 +288,7 @@ export default function PurchaseOrdersPage() {
     URL.revokeObjectURL(objectUrl);
   };
   const canReceive = can("procurement", "receive");
-  const canCreate = can("procurement", "create");
+  const canInvoice = can("procurement", "record_invoice");
 
   return (
     <div className="p-4 md:p-6 space-y-5">
@@ -446,7 +446,7 @@ export default function PurchaseOrdersPage() {
                 </td>
                 <td className="p-3">
                   <div className="flex flex-wrap gap-1">
-                    {canEdit && row.status === "draft" && (
+                    {canIssue && row.status === "draft" && (
                       <Button
                         size="sm"
                         onClick={() => issueMutation.mutate(row.id)}
@@ -472,7 +472,7 @@ export default function PurchaseOrdersPage() {
                           {ar ? "استلام" : "Receive"}
                         </Button>
                       )}
-                    {canCreate &&
+                    {canInvoice &&
                       (row.status === "partially_received" ||
                         row.status === "received") && (
                         <Button
@@ -492,7 +492,7 @@ export default function PurchaseOrdersPage() {
                           {ar ? "فاتورة" : "Invoice"}
                         </Button>
                       )}
-                    {canEdit &&
+                    {canIssue &&
                       (row.status === "draft" || row.status === "issued") && (
                         <Button
                           size="sm"
