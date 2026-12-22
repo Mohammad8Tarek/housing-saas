@@ -188,7 +188,11 @@ router.post(
 
       res.json({ success: true });
     } catch (err: any) {
-      res.status(500).json({ success: false, message: "Registration failed" });
+      res.status(500).json({
+        success: false,
+        message: "تعذر إتمام التسجيل",
+        messageEn: "Registration failed",
+      });
     }
   },
 );
@@ -226,9 +230,11 @@ router.delete(
 
       res.json({ success: true });
     } catch (err: any) {
-      res
-        .status(500)
-        .json({ success: false, message: "Failed to cancel registration" });
+      res.status(500).json({
+        success: false,
+        message: "تعذر إلغاء التسجيل",
+        messageEn: "Failed to cancel registration",
+      });
     }
   },
 );
