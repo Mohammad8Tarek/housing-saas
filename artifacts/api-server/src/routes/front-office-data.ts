@@ -19,7 +19,10 @@ import {
 import { withTenant, ratePlansTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
 import { getTenantId } from "../lib/request-utils.js";
-import { requireAnyPermission } from "../middlewares/permissions.js";
+import {
+  requireAnyPermission,
+  requirePermission,
+} from "../middlewares/permissions.js";
 import { validate } from "../middlewares/validate.js";
 import {
   csvTemplate,
@@ -143,7 +146,7 @@ const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 router.get(
   "/front-office/rate-plans/export.csv",
-  requireAnyPermission(["front_office", "export"], ["front_office", "view"]),
+  requirePermission("front_office", "export"),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
