@@ -48,6 +48,17 @@ import {
 } from "../validation/schemas.js";
 
 const router: Router = Router();
+
+/**
+ * The hosting statuses in Arabic, for refusals that have to name the status a
+ * person is looking at. The code stays English in errorEn.
+ */
+const HOSTING_STATUS_AR: Record<string, string> = {
+  PENDING: "بانتظار الموافقة",
+  APPROVED: "تمت الموافقة",
+  ACTIVE: "نشطة",
+  COMPLETED: "منتهية",
+};
 const MAX_DOCUMENT_IMAGE_LENGTH = 7 * 1024 * 1024;
 const DOCUMENT_DATA_IMAGE_RE =
   /^data:image\/(?:png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/i;
@@ -359,9 +370,10 @@ router.post(
     const fromDate = new Date(data.expectedFrom);
     const toDate = new Date(data.expectedTo);
     if (isNaN(fromDate.getTime()) || isNaN(toDate.getTime())) {
-      res
-        .status(400)
-        .json({ error: "Invalid date format for expectedFrom or expectedTo" });
+      res.status(400).json({
+        error: "صيغة التاريخ غير صحيحة",
+        errorEn: "Invalid date format for expectedFrom or expectedTo",
+      });
       return;
     }
     if (toDate.getTime() < fromDate.getTime()) {
@@ -489,7 +501,10 @@ router.get(
     let propertyId = getTenantId(req);
     const hostingId = parseInt(req.params.id as string);
     if (isNaN(hostingId)) {
-      res.status(400).json({ error: "Invalid hosting ID" });
+      res.status(400).json({
+        error: "معرّف الاستضافة غير صالح",
+        errorEn: "Invalid hosting ID",
+      });
       return;
     }
 
@@ -517,7 +532,9 @@ router.get(
     }
 
     if (!propertyId) {
-      res.status(404).json({ error: "Hosting not found" });
+      res
+        .status(404)
+        .json({ error: "الاستضافة غير موجودة", errorEn: "Hosting not found" });
       return;
     }
 
@@ -559,7 +576,10 @@ router.get(
       );
 
       if (hostings.length === 0) {
-        res.status(404).json({ error: "Hosting not found" });
+        res.status(404).json({
+          error: "الاستضافة غير موجودة",
+          errorEn: "Hosting not found",
+        });
         return;
       }
 
@@ -637,7 +657,10 @@ router.patch(
       }
 
       if (!propertyId) {
-        res.status(404).json({ error: "Hosting not found" });
+        res.status(404).json({
+          error: "الاستضافة غير موجودة",
+          errorEn: "Hosting not found",
+        });
         return;
       }
 
@@ -674,7 +697,10 @@ router.patch(
 
       const updated = result.updated;
       if (!updated) {
-        res.status(404).json({ error: "Hosting not found" });
+        res.status(404).json({
+          error: "الاستضافة غير موجودة",
+          errorEn: "Hosting not found",
+        });
         return;
       }
 
@@ -745,7 +771,9 @@ router.delete(
     }
 
     if (!propertyId) {
-      res.status(404).json({ error: "Hosting not found" });
+      res
+        .status(404)
+        .json({ error: "الاستضافة غير موجودة", errorEn: "Hosting not found" });
       return;
     }
 
@@ -837,7 +865,10 @@ router.post(
       }
 
       if (!propertyId) {
-        res.status(404).json({ error: "Hosting not found" });
+        res.status(404).json({
+          error: "الاستضافة غير موجودة",
+          errorEn: "Hosting not found",
+        });
         return;
       }
 
@@ -862,12 +893,16 @@ router.post(
       });
 
       if ("notFound" in result) {
-        res.status(404).json({ error: "Hosting not found" });
+        res.status(404).json({
+          error: "الاستضافة غير موجودة",
+          errorEn: "Hosting not found",
+        });
         return;
       }
       if ("conflict" in result) {
         res.status(409).json({
-          error: `Cannot approve: hosting is "${result.status}", expected "PENDING"`,
+          error: `لا يمكن الموافقة، حالة الاستضافة ${HOSTING_STATUS_AR[result.status ?? ""] ?? "غير معروفة"} والمطلوب استضافة بانتظار الموافقة`,
+          errorEn: `Cannot approve: hosting is "${result.status}", expected "PENDING"`,
         });
         return;
       }
@@ -947,7 +982,10 @@ router.post(
       }
 
       if (!propertyId) {
-        res.status(404).json({ error: "Hosting not found" });
+        res.status(404).json({
+          error: "الاستضافة غير موجودة",
+          errorEn: "Hosting not found",
+        });
         return;
       }
 
@@ -1044,7 +1082,10 @@ router.post(
       });
 
       if ("notFound" in result) {
-        res.status(404).json({ error: "Hosting not found" });
+        res.status(404).json({
+          error: "الاستضافة غير موجودة",
+          errorEn: "Hosting not found",
+        });
         return;
       }
       if ("conflict" in result) {
@@ -1052,7 +1093,8 @@ router.post(
           res.status(409).json({ error: result.customError });
         } else {
           res.status(409).json({
-            error: `Cannot check in: hosting is "${result.status}", expected "APPROVED"`,
+            error: `لا يمكن التسكين، حالة الاستضافة ${HOSTING_STATUS_AR[result.status ?? ""] ?? "غير معروفة"} والمطلوب استضافة تمت الموافقة عليها`,
+            errorEn: `Cannot check in: hosting is "${result.status}", expected "APPROVED"`,
           });
         }
         return;
@@ -1132,7 +1174,10 @@ router.post(
       }
 
       if (!propertyId) {
-        res.status(404).json({ error: "Hosting not found" });
+        res.status(404).json({
+          error: "الاستضافة غير موجودة",
+          errorEn: "Hosting not found",
+        });
         return;
       }
 
@@ -1180,12 +1225,16 @@ router.post(
       });
 
       if ("notFound" in result) {
-        res.status(404).json({ error: "Hosting not found" });
+        res.status(404).json({
+          error: "الاستضافة غير موجودة",
+          errorEn: "Hosting not found",
+        });
         return;
       }
       if ("conflict" in result) {
         res.status(409).json({
-          error: `Cannot check out: hosting is "${result.status}", expected "ACTIVE"`,
+          error: `لا يمكن تسجيل الخروج، حالة الاستضافة ${HOSTING_STATUS_AR[result.status ?? ""] ?? "غير معروفة"} والمطلوب استضافة نشطة`,
+          errorEn: `Cannot check out: hosting is "${result.status}", expected "ACTIVE"`,
         });
         return;
       }
@@ -1251,7 +1300,8 @@ router.get(
       const image = safeDocumentImage(rows[0]?.documentImage);
       if (!image) {
         res.status(404).json({
-          error: "Document not found",
+          error: "المستند غير موجود",
+          errorEn: "Document not found",
           errorAr: "لا يوجد مستند لهذا المرافق",
         });
         return;
@@ -1297,7 +1347,7 @@ router.get(
 
     const id = parseInt(req.params.id as string);
     if (isNaN(id)) {
-      res.status(400).json({ error: "Invalid id" });
+      res.status(400).json({ error: "معرّف غير صالح", errorEn: "Invalid id" });
       return;
     }
 
@@ -1326,7 +1376,7 @@ router.post(
 
     const id = parseInt(req.params.id as string);
     if (isNaN(id)) {
-      res.status(400).json({ error: "Invalid id" });
+      res.status(400).json({ error: "معرّف غير صالح", errorEn: "Invalid id" });
       return;
     }
     let body: ReturnType<typeof normalizeCompanionInput>;
@@ -1366,12 +1416,15 @@ router.delete(
 
     const hostingId = parseInt(req.params.id as string);
     if (isNaN(hostingId)) {
-      res.status(400).json({ error: "Invalid id" });
+      res.status(400).json({ error: "معرّف غير صالح", errorEn: "Invalid id" });
       return;
     }
     const companionId = parseInt(req.params.companionId as string);
     if (isNaN(companionId)) {
-      res.status(400).json({ error: "Invalid companion id" });
+      res.status(400).json({
+        error: "معرّف المرافق غير صالح",
+        errorEn: "Invalid companion id",
+      });
       return;
     }
 
