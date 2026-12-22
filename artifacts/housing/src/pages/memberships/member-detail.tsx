@@ -321,7 +321,7 @@ export default function MemberDetailPage() {
             {ar ? "الانضمام" : "Joined"}
           </div>
           <div className="mt-1 text-[13px] tabular-nums">
-            {m.joinDate || "—"}
+            {m.joinDate ? formatDate(m.joinDate) : "—"}
           </div>
           {m.email && (
             <div className="text-xs text-muted-foreground">{m.email}</div>
