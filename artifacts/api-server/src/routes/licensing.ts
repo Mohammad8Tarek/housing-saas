@@ -117,6 +117,14 @@ const LICENSE_STATUS_AR: Record<string, string> = {
   missing: "بدون رخصة",
 };
 
+/** A property's own state, in the words the rest of the screens use. */
+const PROPERTY_STATUS_AR: Record<string, string> = {
+  active: "نشط",
+  inactive: "موقوف",
+  suspended: "موقوف",
+  archived: "مؤرشف",
+};
+
 const day = (value: string | null): string =>
   value ? String(value).slice(0, 10) : "";
 
@@ -192,7 +200,10 @@ router.get(
           key: "propertyStatus",
           headerAr: "حالة العقار",
           headerEn: "Property status",
-          value: (r) => r.propertyStatus ?? "",
+          value: (r) => {
+            const st = String(r.propertyStatus ?? "");
+            return st ? (PROPERTY_STATUS_AR[st.toLowerCase()] ?? st) : "";
+          },
         },
         {
           key: "suspendReason",
