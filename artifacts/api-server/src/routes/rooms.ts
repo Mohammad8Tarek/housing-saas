@@ -69,7 +69,9 @@ router.get(
       const propertyId = getTenantId(req);
       const roomId = parseInt(String(req.params.id), 10);
       if (!roomId || isNaN(roomId)) {
-        res.status(400).json({ error: "Invalid roomId" });
+        res
+          .status(400)
+          .json({ error: "معرّف الغرفة غير صالح", errorEn: "Invalid roomId" });
         return;
       }
 
@@ -163,7 +165,9 @@ router.get(
       });
 
       if (!result) {
-        res.status(404).json({ error: "Room not found" });
+        res
+          .status(404)
+          .json({ error: "الغرفة غير موجودة", errorEn: "Room not found" });
         return;
       }
 
@@ -273,7 +277,9 @@ router.get(
       });
 
       if (!roomDetails) {
-        res.status(404).json({ error: "Room not found" });
+        res
+          .status(404)
+          .json({ error: "الغرفة غير موجودة", errorEn: "Room not found" });
         return;
       }
 
@@ -436,7 +442,9 @@ router.get(
     try {
       const id = parseInt(req.params.id as string);
       if (isNaN(id)) {
-        res.status(400).json({ error: "Invalid room id" });
+        res
+          .status(400)
+          .json({ error: "معرّف الغرفة غير صالح", errorEn: "Invalid room id" });
         return;
       }
       let propertyId = getTenantId(req);
@@ -457,7 +465,9 @@ router.get(
       });
 
       if (!room) {
-        res.status(404).json({ error: "Room not found" });
+        res
+          .status(404)
+          .json({ error: "الغرفة غير موجودة", errorEn: "Room not found" });
         return;
       }
 
@@ -616,7 +626,8 @@ router.post(
       });
       if (existingRoom.length > 0) {
         res.status(409).json({
-          error: `Room ${parsed.data.roomNumber} already exists in this building`,
+          error: `الغرفة ${parsed.data.roomNumber} موجودة بالفعل في هذا المبنى`,
+          errorEn: `Room ${parsed.data.roomNumber} already exists in this building`,
           code: "ROOM_DUPLICATE",
         });
         return;
@@ -717,7 +728,10 @@ router.post(
       logger.error({ err }, "[rooms/create] Error");
       // Check for Postgres Foreign Key constraint violation
       if (err.code === "23503") {
-        res.status(400).json({ error: "Building or floor does not exist." });
+        res.status(400).json({
+          error: "المبنى أو الطابق غير موجود",
+          errorEn: "Building or floor does not exist.",
+        });
         return;
       }
       res.status(500).json({
@@ -768,7 +782,9 @@ router.get(
       }
 
       if (!room || !propertyId) {
-        res.status(404).json({ error: "Room not found" });
+        res
+          .status(404)
+          .json({ error: "الغرفة غير موجودة", errorEn: "Room not found" });
         return;
       }
       if (!assertPropertyAccess(req, res, propertyId)) return;
@@ -812,7 +828,9 @@ router.patch(
       }
 
       if (!propertyId) {
-        res.status(404).json({ error: "Room not found" });
+        res
+          .status(404)
+          .json({ error: "الغرفة غير موجودة", errorEn: "Room not found" });
         return;
       }
       // Tenant isolation: block writes to a room resolved in a foreign property.
@@ -860,7 +878,9 @@ router.patch(
       });
 
       if (!currentRoom) {
-        res.status(404).json({ error: "Room not found" });
+        res
+          .status(404)
+          .json({ error: "الغرفة غير موجودة", errorEn: "Room not found" });
         return;
       }
 
@@ -966,7 +986,8 @@ router.patch(
 
         if (duplicateRooms.length > 0) {
           res.status(409).json({
-            error: `Room ${targetRoomNumber} already exists in this building`,
+            error: `الغرفة ${targetRoomNumber} موجودة بالفعل في هذا المبنى`,
+            errorEn: `Room ${targetRoomNumber} already exists in this building`,
             message: `الغرفة رقم ${targetRoomNumber} مسجلة مسبقاً في هذا المبنى`,
             code: "ROOM_DUPLICATE",
           });
@@ -1043,7 +1064,9 @@ router.patch(
       );
 
       if (!updated) {
-        res.status(404).json({ error: "Room not found" });
+        res
+          .status(404)
+          .json({ error: "الغرفة غير موجودة", errorEn: "Room not found" });
         return;
       }
 
@@ -1157,7 +1180,9 @@ router.patch(
       let propertyId = getTenantId(req);
       const id = parseInt(req.params.id as string);
       if (isNaN(id)) {
-        res.status(400).json({ error: "Invalid room id" });
+        res
+          .status(400)
+          .json({ error: "معرّف الغرفة غير صالح", errorEn: "Invalid room id" });
         return;
       }
 
@@ -1177,7 +1202,9 @@ router.patch(
       }
 
       if (!propertyId) {
-        res.status(404).json({ error: "Room not found" });
+        res
+          .status(404)
+          .json({ error: "الغرفة غير موجودة", errorEn: "Room not found" });
         return;
       }
       // Tenant isolation: block writes to a room resolved in a foreign property.
@@ -1203,7 +1230,9 @@ router.patch(
       });
 
       if (!updated) {
-        res.status(404).json({ error: "Room not found" });
+        res
+          .status(404)
+          .json({ error: "الغرفة غير موجودة", errorEn: "Room not found" });
         return;
       }
 
@@ -1243,7 +1272,8 @@ router.patch(
         !hasPermission(user, "maintenance", "view_housekeeping")
       ) {
         res.status(403).json({
-          error:
+          error: "لا تملك صلاحية الوصول إلى الغرف",
+          errorEn:
             "Permission denied. Requires accommodation, housing, or housekeeping permission",
         });
         return;
@@ -1260,7 +1290,9 @@ router.patch(
       let propertyId = getTenantId(req);
       const id = parseInt(req.params.id as string);
       if (isNaN(id)) {
-        res.status(400).json({ error: "Invalid room id" });
+        res
+          .status(400)
+          .json({ error: "معرّف الغرفة غير صالح", errorEn: "Invalid room id" });
         return;
       }
 
@@ -1280,7 +1312,9 @@ router.patch(
       }
 
       if (!propertyId) {
-        res.status(404).json({ error: "Room not found" });
+        res
+          .status(404)
+          .json({ error: "الغرفة غير موجودة", errorEn: "Room not found" });
         return;
       }
       // Tenant isolation: the room may have been resolved in a foreign property
@@ -1288,7 +1322,9 @@ router.patch(
       if (!assertPropertyAccess(req, res, propertyId)) return;
       const { status } = req.body;
       if (!status) {
-        res.status(400).json({ error: "Status is required" });
+        res
+          .status(400)
+          .json({ error: "الحالة مطلوبة", errorEn: "Status is required" });
         return;
       }
 
@@ -1301,7 +1337,9 @@ router.patch(
       });
 
       if (!updated) {
-        res.status(404).json({ error: "Room not found" });
+        res
+          .status(404)
+          .json({ error: "الغرفة غير موجودة", errorEn: "Room not found" });
         return;
       }
 
@@ -1382,7 +1420,10 @@ router.post(
         .map((id: any) => Number(id))
         .filter((id: number) => !isNaN(id) && id > 0);
       if (numIds.length === 0) {
-        res.status(400).json({ error: "No valid room IDs provided" });
+        res.status(400).json({
+          error: "لم يتم تحديد أي غرفة صالحة",
+          errorEn: "No valid room IDs provided",
+        });
         return;
       }
 
@@ -1524,7 +1565,9 @@ router.delete(
       let propertyId = getTenantId(req);
       const roomId = parseInt(String(req.params.id), 10);
       if (isNaN(roomId)) {
-        res.status(400).json({ error: "Invalid room ID" });
+        res
+          .status(400)
+          .json({ error: "معرّف الغرفة غير صالح", errorEn: "Invalid room ID" });
         return;
       }
 
@@ -1602,7 +1645,9 @@ router.delete(
       });
 
       if (result.notFound) {
-        res.status(404).json({ error: "Room not found" });
+        res
+          .status(404)
+          .json({ error: "الغرفة غير موجودة", errorEn: "Room not found" });
         return;
       }
 
