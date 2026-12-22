@@ -103,9 +103,11 @@ router.post("/login", portalLoginRateLimit, async (req, res): Promise<void> => {
     }
 
     if (!profile) {
-      res
-        .status(401)
-        .json({ success: false, message: "Invalid profile ID or password" });
+      res.status(401).json({
+        success: false,
+        message: "رقم الملف أو كلمة المرور غير صحيحة",
+        messageEn: "Invalid profile ID or password",
+      });
       return;
     }
 
@@ -121,7 +123,8 @@ router.post("/login", portalLoginRateLimit, async (req, res): Promise<void> => {
     if (!account || !account.isActive) {
       res.status(401).json({
         success: false,
-        message: "Portal access not enabled for this profile",
+        message: "بوابة السكن غير مفعّلة لهذا الملف",
+        messageEn: "Portal access not enabled for this profile",
       });
       return;
     }
@@ -132,7 +135,8 @@ router.post("/login", portalLoginRateLimit, async (req, res): Promise<void> => {
       );
       res.status(429).json({
         success: false,
-        message: `Account locked. Try again in ${minutes} minute(s).`,
+        message: `الحساب مقفل، حاول بعد ${minutes} دقيقة`,
+        messageEn: `Account locked. Try again in ${minutes} minute(s).`,
       });
       return;
     }
@@ -183,6 +187,9 @@ router.post("/login", portalLoginRateLimit, async (req, res): Promise<void> => {
       res.status(401).json({
         success: false,
         message: isLocked
+          ? `محاولات دخول كثيرة فاشلة، الحساب مقفل ${LOCK_MINUTES} دقيقة`
+          : "رقم الملف أو كلمة المرور غير صحيحة",
+        messageEn: isLocked
           ? `Too many failed attempts. Account locked for ${LOCK_MINUTES} minutes.`
           : "Invalid profile ID or password",
       });
@@ -299,7 +306,11 @@ router.get("/me", requirePortalAuth, async (req, res): Promise<void> => {
     });
 
     if (!result) {
-      res.status(404).json({ success: false, message: "Profile not found" });
+      res.status(404).json({
+        success: false,
+        message: "الملف غير موجود",
+        messageEn: "Profile not found",
+      });
       return;
     }
 
@@ -378,19 +389,29 @@ router.post(
         .from(profilePortalAccountsTable)
         .where(eq(profilePortalAccountsTable.profileId, sess.profileId))
         .limit(1);
-      if (!account) return { status: 404, message: "Account not found" };
+      if (!account)
+        return {
+          status: 404,
+          message: "الحساب غير موجود",
+          messageEn: "Account not found",
+        };
 
       const valid = await bcrypt.compare(
         parsed.data.currentPassword,
         account.passwordHash,
       );
       if (!valid)
-        return { status: 401, message: "Current password is incorrect" };
+        return {
+          status: 401,
+          message: "كلمة المرور الحالية غير صحيحة",
+          messageEn: "Current password is incorrect",
+        };
 
       if (parsed.data.newPassword === parsed.data.currentPassword) {
         return {
           status: 400,
-          message: "New password must be different from current password",
+          message: "كلمة المرور الجديدة يجب أن تختلف عن الحالية",
+          messageEn: "New password must be different from current password",
         };
       }
 
@@ -464,12 +485,18 @@ router.post(
         .from(profilePortalAccountsTable)
         .where(eq(profilePortalAccountsTable.profileId, sess.profileId))
         .limit(1);
-      if (!account) return { status: 404, message: "Account not found" };
+      if (!account)
+        return {
+          status: 404,
+          message: "الحساب غير موجود",
+          messageEn: "Account not found",
+        };
 
       if (!account.mustChangePassword) {
         return {
           status: 400,
-          message: "Password reset not required or already completed",
+          message: "لا حاجة لتغيير كلمة المرور أو تم بالفعل",
+          messageEn: "Password reset not required or already completed",
         };
       }
 
