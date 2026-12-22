@@ -258,6 +258,8 @@ export const ROLE_DEFAULT_PERMISSIONS: Record<string, string[]> = {
     ...allModulePerms("hosting_requests"),
     // Guest Hosting
     ...allModulePerms("guest_hosting"),
+    // Front Office (rates, folios, end of day)
+    ...allModulePerms("front_office"),
     // Maintenance
     ...allModulePerms("maintenance"),
     // Reports
@@ -308,6 +310,10 @@ export const ROLE_DEFAULT_PERMISSIONS: Record<string, string[]> = {
   ],
   receptionist: [
     "dashboard.view",
+    "front_office.view",
+    "front_office.create",
+    "front_office.edit",
+    "front_office.close_day",
     "housing.view",
     "housing.export",
     "housekeeping.view",
