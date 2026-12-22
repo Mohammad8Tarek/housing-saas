@@ -4,6 +4,7 @@ import "./index.css";
 import { registerServiceWorker } from "./register-service-worker";
 import { setBaseUrl } from "@workspace/api-client-react";
 import { getApiBaseUrl, installApiFetchInterceptor } from "@/lib/api-origin";
+import { handleStaleChunk, showStaleChunkNotice } from "@/lib/stale-chunk";
 
 // Load the Sentry SDK lazily and only when a DSN is configured, so the
 // ~200kB browser-tracing + replay bundle never enters the main entry chunk
@@ -26,17 +27,12 @@ if (import.meta.env.VITE_SENTRY_DSN) {
 setBaseUrl(getApiBaseUrl());
 installApiFetchInterceptor();
 
-// Auto-heal stale chunk load errors on new builds/deployments
+// Auto-heal stale chunk load errors on new builds/deployments: reload once,
+// and if that did not help say so on the page instead of looping.
 window.addEventListener("vite:preloadError", (event) => {
   event.preventDefault();
-  const now = Date.now();
-  const lastReload = Number(
-    sessionStorage.getItem("sunrise_last_chunk_reload") || 0,
-  );
-  if (now - lastReload > 10000) {
-    sessionStorage.setItem("sunrise_last_chunk_reload", String(now));
-    window.location.reload();
-  }
+  const ar = document.documentElement.lang === "ar";
+  if (handleStaleChunk() === "already-reloaded") showStaleChunkNotice(ar);
 });
 
 import { inject as injectAnalytics } from "@vercel/analytics";
