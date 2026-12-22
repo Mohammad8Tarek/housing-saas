@@ -138,7 +138,7 @@ export function useReportExport({
           [ar ? "الطابق" : "Floor"]: d.floorName,
           [ar ? "رقم الغرفة" : "Room No"]: d.roomNumber,
           [ar ? "حالة الاستقبال (FO)" : "FO Status"]: d.foStatus,
-          [ar ? "حالة الهاوس كيبنج (HK)" : "HK Status"]: d.hkStatus,
+          [ar ? "حالة التدبير المنزلي (HK)" : "HK Status"]: d.hkStatus,
           [ar ? "النزلاء المتأثرون" : "Impacted Residents"]:
             d.impactedResidents,
           [ar ? "الإجراء الموصى به" : "Recommended Action"]:

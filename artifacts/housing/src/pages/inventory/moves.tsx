@@ -7,6 +7,7 @@
  * stores. Receipts arrive here on their own: a goods receipt in procurement
  * posts the lines that are linked to a store item.
  */
+import { pageName } from "@/config/page-names";
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "wouter";
@@ -217,7 +218,7 @@ export default function StockLedgerPage() {
     <div className="space-y-5">
       <PageHeader
         breadcrumb={ar ? "المخزن" : "Store"}
-        title={ar ? "سجل حركة المخزن" : "Stock ledger"}
+        title={pageName("stockLedger", ar)}
         subtitle={
           ar
             ? "كل حركة في سطر، بالرصيد الناتج عنها."

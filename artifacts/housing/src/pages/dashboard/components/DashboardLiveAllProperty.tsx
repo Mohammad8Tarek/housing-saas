@@ -190,12 +190,12 @@ export function DashboardLiveAllProperty({
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-status-approved-text"></span>
                 </span>
                 {ar
-                  ? "مركز القيادة الموحد — بث مباشر"
+                  ? "لوحة قيادة كل الفنادق"
                   : "LIVE ALL-PROPERTIES COMMAND CENTER"}
               </Badge>
               <Badge variant="secondary" className="text-xs">
                 {perProperty.length}{" "}
-                {ar ? "فنادق وفروع تحت الإشراف" : "Properties Under Management"}
+                {ar ? "فنادق تحت الإشراف" : "Properties Under Management"}
               </Badge>
               <Badge
                 variant="outline"
@@ -208,7 +208,7 @@ export function DashboardLiveAllProperty({
             </div>
             <h2 className="text-xl font-bold tracking-tight text-foreground">
               {ar
-                ? "نظرة شمولية موحدة على إدارة الإقامة بكافة الفروع"
+                ? "نظرة شمولية موحدة على إدارة الإقامة بكافة الفنادق"
                 : "Unified Accommodation Management Overview Across All Properties"}
             </h2>
             <p className="text-xs text-muted-foreground">
@@ -307,7 +307,9 @@ export function DashboardLiveAllProperty({
         <DashboardKpiCard
           title={ar ? "البلاغات المفتوحة" : "Active Service Tickets"}
           value={totals?.openMaintenance ?? 0}
-          sub={ar ? "صيانة وخدمات عبر كل الفروع" : "Orders across all branches"}
+          sub={
+            ar ? "صيانة وخدمات عبر كل الفنادق" : "Orders across all branches"
+          }
           icon={Wrench}
           href="/maintenance"
           color="text-status-rejected-text"
@@ -421,7 +423,7 @@ export function DashboardLiveAllProperty({
             <CardTitle className="text-base font-bold flex items-center gap-2">
               <Compass className="w-4 h-4 text-primary" />
               {ar
-                ? "مصفوفة مقارنة الفنادق والفروع (Live Branch Performance Matrix)"
+                ? "مصفوفة مقارنة الفنادق (Live Branch Performance Matrix)"
                 : "Branch Performance & Occupancy Matrix"}
             </CardTitle>
             <CardDescription className="text-xs">
@@ -434,7 +436,7 @@ export function DashboardLiveAllProperty({
             variant="outline"
             className="font-mono text-xs self-start sm:self-auto"
           >
-            {perProperty.length} {ar ? "فروع نشطة" : "Active Branches"}
+            {perProperty.length} {ar ? "فنادق نشطة" : "Active Branches"}
           </Badge>
         </CardHeader>
         <CardContent className="p-0">
@@ -443,7 +445,7 @@ export function DashboardLiveAllProperty({
               <thead>
                 <tr className="border-b border-border bg-muted/30 text-muted-foreground text-xs font-bold uppercase tracking-wider">
                   <th className="text-start py-3 px-4">
-                    {ar ? "الفندق / الفرع" : "Hotel Branch"}
+                    {ar ? "الفندق" : "Hotel Branch"}
                   </th>
                   <th className="text-center py-3 px-3">
                     {ar ? "إشغال الأسرة" : "Bed Occupancy"}
@@ -595,7 +597,7 @@ export function DashboardLiveAllProperty({
                           size="sm"
                           className="h-7 text-xs font-semibold gap-1 text-primary hover:text-primary hover:bg-primary/10"
                         >
-                          <span>{ar ? "فتح الفرع" : "Enter"}</span>
+                          <span>{ar ? "فتح الفندق" : "Enter"}</span>
                           <ChevronRight className="w-3.5 h-3.5 rtl:rotate-180" />
                         </Button>
                       </td>
@@ -616,7 +618,7 @@ export function DashboardLiveAllProperty({
             <CardTitle className="text-base font-bold flex items-center gap-2">
               <BarChart3 className="w-4 h-4 text-primary" />
               {ar
-                ? "مقارنة نسب الإشغال بين كافة الفروع"
+                ? "مقارنة نسب الإشغال بين كافة الفنادق"
                 : "Comparative Hotel Occupancy Rates"}
             </CardTitle>
             <CardDescription className="text-xs">

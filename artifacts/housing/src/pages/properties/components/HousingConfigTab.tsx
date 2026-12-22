@@ -35,7 +35,7 @@ export function renderHousingConfigTab(s: PropertiesState) {
         </div>
         <p className="text-xs text-muted-foreground">
           {ar
-            ? "يمكنك إرفاق ملف Excel (.xlsx / .xls) أو CSV بتكوين الغرف والمباني ليقوم النظام تلقائياً بإنشاء الطوابق والمباني والغرف والأسرة الفيزيائية فور حفظ هذا العقار!"
+            ? "يمكنك إرفاق ملف Excel (.xlsx / .xls) أو CSV بتكوين الغرف والمباني ليقوم النظام تلقائياً بإنشاء الطوابق والمباني والغرف والأسرة الفيزيائية فور حفظ هذا الفندق!"
             : "Upload an Excel (.xlsx / .xls) or CSV room configuration file to automatically set up buildings, floors, rooms, and beds when this property is created!"}
         </p>
       </div>
@@ -194,7 +194,7 @@ export function renderHousingConfigTab(s: PropertiesState) {
           <div>
             <h5 className="font-bold text-sm text-foreground">
               {ar
-                ? "استيراد وتحديث غرف هذا العقار"
+                ? "استيراد وتحديث غرف هذا الفندق"
                 : "Import & Update Rooms for this Property"}
             </h5>
             <p className="text-xs text-muted-foreground max-w-sm mx-auto mt-1">
@@ -214,7 +214,7 @@ export function renderHousingConfigTab(s: PropertiesState) {
             >
               <FileSpreadsheet className="w-4 h-4" />
               {ar
-                ? "فتح معالج استيراد الغرف لهذا العقار"
+                ? "فتح معالج استيراد الغرف لهذا الفندق"
                 : "Open Room Importer for this Property"}
             </Button>
           </PermissionGate>

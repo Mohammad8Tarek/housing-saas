@@ -461,7 +461,7 @@ router.get("/templates/list", requireAuth, async (req, res, next) => {
         name: "Engagement Analysis",
         nameAr: "تحليل المشاركة",
         description: "Profile engagement analysis",
-        descriptionAr: "تحليل مشاركة الموظفين",
+        descriptionAr: "تحليل مشاركة السكان",
         type: "engagement",
         icon: "👥",
       },

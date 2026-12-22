@@ -219,7 +219,7 @@ export const buildRoomRosterHtml = async (
     <hr class="gold-line" />
     <h1 class="rep-title">${isAr ? "كشف المقيمين في الغرف" : "Room Occupancy Roster"}</h1>
     <div class="rep-sub">
-      ${isAr ? "الفرع" : "Property"}: <strong>${escapeHtml(propertyName || (isAr ? "إدارة الإقامة" : "Accommodation Management"))}</strong>${propAddress ? ` (${escapeHtml(propAddress)})` : ""}
+      ${isAr ? "الفندق" : "Property"}: <strong>${escapeHtml(propertyName || (isAr ? "إدارة الإقامة" : "Accommodation Management"))}</strong>${propAddress ? ` (${escapeHtml(propAddress)})` : ""}
       · ${isAr ? "إجمالي الأسِرّة" : "Total beds"}: ${totalBeds} · ${isAr ? "المقيمون" : "Residents"}: ${totalResidents}
     </div>
 

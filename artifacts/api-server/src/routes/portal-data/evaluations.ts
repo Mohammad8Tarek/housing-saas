@@ -332,7 +332,7 @@ router.post(
         propertyId: sess.propertyId,
         username: sess.fullName,
         userRole: "profile",
-        action: `تقييم موظف: ${template.titleAr || template.titleEn || template.category}`,
+        action: `تقييم ساكن: ${template.titleAr || template.titleEn || template.category}`,
         actionType: "UPDATE",
         module: "evaluations",
         entityType: "evaluation",

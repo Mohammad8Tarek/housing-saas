@@ -138,7 +138,7 @@ router.get(
       const columns: CsvColumn<OverviewRow>[] = [
         {
           key: "name",
-          headerAr: "العقار",
+          headerAr: "الفندق",
           headerEn: "Property",
           value: (r) => r.name,
         },
@@ -198,7 +198,7 @@ router.get(
         },
         {
           key: "propertyStatus",
-          headerAr: "حالة العقار",
+          headerAr: "حالة الفندق",
           headerEn: "Property status",
           value: (r) => {
             const st = String(r.propertyStatus ?? "");
@@ -318,7 +318,7 @@ router.post(
         username: actor.username,
         userId: actor.userId,
         userRole: actor.userRole,
-        action: `إصدار/تجديد رخصة العقار: ${plan} حتى ${endsAt.toISOString().slice(0, 10)} بسقف ${bedCap} سرير`,
+        action: `إصدار/تجديد رخصة الفندق: ${plan} حتى ${endsAt.toISOString().slice(0, 10)} بسقف ${bedCap} سرير`,
         actionType: "UPDATE",
         module: "properties",
         entityType: "property_license",
@@ -367,7 +367,7 @@ router.post(
         username: actor.username,
         userId: actor.userId,
         userRole: actor.userRole,
-        action: `إيقاف تشغيل العقار${reason ? `: ${reason}` : ""}`,
+        action: `إيقاف تشغيل الفندق${reason ? `: ${reason}` : ""}`,
         actionType: "UPDATE",
         module: "properties",
         entityType: "property_license",
@@ -408,7 +408,7 @@ router.post(
         username: actor.username,
         userId: actor.userId,
         userRole: actor.userRole,
-        action: "إعادة تفعيل تشغيل العقار",
+        action: "إعادة تفعيل تشغيل الفندق",
         actionType: "UPDATE",
         module: "properties",
         entityType: "property_license",

@@ -1,4 +1,5 @@
-﻿import { RoomImportWizard } from "@/pages/housing/components/import/RoomImportWizard";
+﻿import { pageName } from "@/config/page-names";
+import { RoomImportWizard } from "@/pages/housing/components/import/RoomImportWizard";
 import { FileSpreadsheet } from "lucide-react";
 import { PermissionGate } from "@/components/ui/permission-gate";
 import { AnimatedConfirmModal } from "@/components/shared/AnimatedConfirmModal";
@@ -60,9 +61,7 @@ export default function Properties() {
       {/* Header */}
       <div className="flex justify-between items-center gap-2 flex-wrap">
         <div>
-          <h1 className="text-2xl font-bold">
-            {ar ? "العقارات" : "Properties"}
-          </h1>
+          <h1 className="text-2xl font-bold">{pageName("properties", ar)}</h1>
         </div>
         <div className="flex items-center gap-2">
           <ColumnChooser
@@ -75,7 +74,7 @@ export default function Properties() {
           <PermissionGate module="properties" action="create">
             <Button onClick={openCreate}>
               <Plus className="w-4 h-4 me-2" />
-              {ar ? "إضافة عقار" : "Add Property"}
+              {ar ? "إضافة فندق" : "Add Property"}
             </Button>
           </PermissionGate>
         </div>
@@ -107,10 +106,10 @@ export default function Properties() {
           srTitle={
             editingId
               ? ar
-                ? "تعديل العقار"
+                ? "تعديل الفندق"
                 : "Edit Property"
               : ar
-                ? "عقار جديد"
+                ? "فندق جديد"
                 : "New Property"
           }
         >
@@ -119,10 +118,10 @@ export default function Properties() {
               <Building2 className="w-5 h-5" />
               {editingId
                 ? ar
-                  ? "تعديل العقار"
+                  ? "تعديل الفندق"
                   : "EDIT PROPERTY"
                 : ar
-                  ? "عقار جديد"
+                  ? "فندق جديد"
                   : "NEW PROPERTY"}
             </DialogTitle>
           </DialogHeader>
@@ -193,7 +192,7 @@ export default function Properties() {
                   ? "جاري الحفظ..."
                   : "Saving..."
                 : ar
-                  ? "حفظ العقار"
+                  ? "حفظ الفندق"
                   : "Save Property"}
             </Button>
           </div>

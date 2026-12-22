@@ -1,3 +1,4 @@
+import { pageName } from "@/config/page-names";
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "wouter";
 import { Badge } from "@/components/ui/badge";
@@ -117,24 +118,24 @@ export default function ManageEndOfDay() {
             href: `${base}/dashboard`,
           },
           { label: ar ? "المالية" : "Financials" },
-          { label: ar ? "إدارة نهاية اليوم" : "Manage End Of Day" },
+          { label: pageName("endOfDay", ar) },
         ]}
       />
       <TitleBar
-        title={ar ? "إدارة نهاية اليوم" : "Manage End Of Day"}
+        title={pageName("endOfDay", ar)}
         ar={ar}
         helpText={
           ar
-            ? "تعرض هذه الشاشة يوم العمل لكل فرع وما ينتظر قبل الإغلاق. اضغط إدارة لفتح شاشة الإغلاق."
+            ? "تعرض هذه الشاشة يوم العمل لكل فندق وما ينتظر قبل الإغلاق. اضغط إدارة لفتح شاشة الإغلاق."
             : "Shows each property's business date and what is still waiting before the day can close. Press Manage to open the close screen."
         }
         iWantTo={[
           {
-            label: ar ? "تقارير نهاية اليوم" : "End of Day Reports",
+            label: pageName("endOfDayReports", ar),
             href: `${base}/front-office/end-of-day-reports`,
           },
           {
-            label: ar ? "الحسابات" : "Billing",
+            label: pageName("guestBilling", ar),
             href: `${base}/front-office/billing`,
           },
         ]}
@@ -146,7 +147,7 @@ export default function ManageEndOfDay() {
         collapsed={collapsed}
         onToggle={() => setCollapsed((v) => !v)}
         columns={[
-          <Field key="p" label={ar ? "الفرع" : "Property"} required>
+          <Field key="p" label={ar ? "الفندق" : "Property"} required>
             <select
               value={String(propertyId)}
               disabled

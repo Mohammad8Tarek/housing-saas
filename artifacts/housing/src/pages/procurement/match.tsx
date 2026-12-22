@@ -6,6 +6,7 @@
  * side by side and says what is wrong when they disagree: goods still to come,
  * an invoice still to arrive, or a supplier billing more than was received.
  */
+import { pageName } from "@/config/page-names";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { AlertTriangle, CheckCircle2, Clock, FileText } from "lucide-react";
@@ -135,7 +136,7 @@ export default function ThreeWayMatchPage() {
     <div className="space-y-5">
       <PageHeader
         breadcrumb={ar ? "سلسلة التوريد" : "Supply chain"}
-        title={ar ? "المطابقة الثلاثية" : "Three-way match"}
+        title={pageName("threeWayMatch", ar)}
         subtitle={
           ar
             ? "المطلوب مقابل المستلم مقابل المفوتر، أمراً بأمر."

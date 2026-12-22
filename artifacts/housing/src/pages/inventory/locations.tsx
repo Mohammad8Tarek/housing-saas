@@ -6,6 +6,7 @@
  * posts against, which is what makes "how much linen is in housekeeping" a
  * question with an answer.
  */
+import { pageName } from "@/config/page-names";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Download, Pencil, Plus, RefreshCw, Upload } from "lucide-react";
@@ -182,7 +183,7 @@ export default function StoreLocationsPage() {
     <div className="space-y-5">
       <PageHeader
         breadcrumb={ar ? "المخزن" : "Store"}
-        title={ar ? "المخازن" : "Stores"}
+        title={pageName("stores", ar)}
         subtitle={
           ar
             ? "كل مخزن في الفندق: الرئيسي، النظافة، الصيانة، الأغذية والمشروبات."

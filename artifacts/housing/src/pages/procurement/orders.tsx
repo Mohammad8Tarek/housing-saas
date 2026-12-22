@@ -6,6 +6,7 @@
  * receipt is its own document (GRN), so a part delivery does not overwrite the
  * first one.
  */
+import { pageName } from "@/config/page-names";
 import { useState } from "react";
 import { useLocation } from "wouter";
 import {
@@ -294,7 +295,7 @@ export default function PurchaseOrdersPage() {
     <div className="p-4 md:p-6 space-y-5">
       <PageHeader
         breadcrumb={ar ? "سلسلة التوريد" : "Supply chain"}
-        title={ar ? "أوامر الشراء" : "Purchase Orders"}
+        title={pageName("purchaseOrders", ar)}
         subtitle={
           ar
             ? "أمر الشراء مرتبط بالطلب والمورد ومركز التكلفة، والاستلام يحرك الأرقام."

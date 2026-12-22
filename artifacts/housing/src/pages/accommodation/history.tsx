@@ -1,4 +1,5 @@
-﻿import { useState, useEffect } from "react";
+﻿import { pageName } from "@/config/page-names";
+import { useState, useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   useListProfiles,
@@ -701,7 +702,7 @@ export default function HistoryPage() {
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <PageHeader
           breadcrumb={ar ? "الإقامة" : "Accommodation"}
-          title={ar ? "سجل التسكين" : "Housing History"}
+          title={pageName("housingHistory", ar)}
           actions={<History className="w-5 h-5 text-gold-muted" />}
         />
         <div className="flex items-center gap-2">

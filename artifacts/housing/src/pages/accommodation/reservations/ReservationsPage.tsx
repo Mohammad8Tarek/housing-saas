@@ -1,3 +1,4 @@
+import { pageName } from "@/config/page-names";
 import { recommendBestRooms } from "@/lib/room-recommender";
 import { matchesSearch } from "@/lib/search-utils";
 import { PolicyExceptionApprovalModal } from "@/components/PolicyExceptionApprovalModal";
@@ -1248,7 +1249,7 @@ export default function ReservationsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <PageHeader
           breadcrumb={ar ? "الإقامة" : "Accommodation"}
-          title={ar ? "الحجوزات والتسكين" : "Reservations & Housing"}
+          title={pageName("reservations", ar)}
         />
         <PermissionGate module="accommodation" action="create">
           <Button

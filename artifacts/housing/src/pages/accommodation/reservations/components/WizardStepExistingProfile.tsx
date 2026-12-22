@@ -75,11 +75,11 @@ export function WizardStepExistingProfile({
           }}
         >
           <SelectTrigger className="h-9 text-sm">
-            <SelectValue placeholder={ar ? "كل الفروع" : "All Properties"} />
+            <SelectValue placeholder={ar ? "كل الفنادق" : "All Properties"} />
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">
-              {ar ? "كل الفروع" : "All Properties"}
+              {ar ? "كل الفنادق" : "All Properties"}
             </SelectItem>
             {allProperties.map((p: any) => (
               <SelectItem key={p.id} value={String(p.id)}>

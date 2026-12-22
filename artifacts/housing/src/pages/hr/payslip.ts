@@ -34,7 +34,7 @@ export function payslipHtml(run: PayslipRun, line: PayslipLine): string {
 <html dir="rtl" lang="ar">
 <head>
 <meta charset="utf-8" />
-<title>إيصال راتب ${run.period} - ${line.employeeName}</title>
+<title>قسيمة راتب ${run.period} - ${line.employeeName}</title>
 <style>
   body { font-family: "Cairo", "Segoe UI", Arial, sans-serif; padding: 28px; color: #111; }
   h1 { font-size: 18px; margin: 0 0 2px; }
@@ -49,7 +49,7 @@ export function payslipHtml(run: PayslipRun, line: PayslipLine): string {
 </style>
 </head>
 <body>
-  <h1>إيصال راتب</h1>
+  <h1>قسيمة راتب</h1>
   <div class="meta">الفترة: ${run.period} · الحالة: ${statusAr(run.status)}</div>
   <div class="person">${line.employeeName}</div>
   <table>

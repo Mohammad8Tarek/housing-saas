@@ -774,7 +774,7 @@ export default function TicketDetailModal({
                             <Clock className="w-4 h-4 shrink-0 text-amber-600 animate-pulse" />
                             <span>
                               {ar
-                                ? "تم إنجاز التذكرة، وبانتظار قيام النزيل بتقييم مستوى الخدمة عبر بورتال السكان."
+                                ? "تم إنجاز التذكرة، وبانتظار قيام النزيل بتقييم مستوى الخدمة عبر بوابة المقيمين."
                                 : "Ticket marked as completed. Awaiting resident service evaluation in Resident Portal."}
                             </span>
                           </div>
@@ -1061,7 +1061,7 @@ export default function TicketDetailModal({
                                   placeholder={
                                     ticket?.category === "housekeeping"
                                       ? ar
-                                        ? "اختر ساكن النظافة..."
+                                        ? "اختر عامل النظافة..."
                                         : "Select cleaner..."
                                       : ar
                                         ? "اختر الفني المختص..."
@@ -1074,7 +1074,7 @@ export default function TicketDetailModal({
                                   —{" "}
                                   {ticket?.category === "housekeeping"
                                     ? ar
-                                      ? "بدون ساكن نظافة مسند"
+                                      ? "لم يُسند لعامل نظافة"
                                       : "No Cleaner"
                                     : ar
                                       ? "بدون فني مسند"

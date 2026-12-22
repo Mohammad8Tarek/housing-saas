@@ -121,7 +121,7 @@ export function renderSummaryCard(s: UserDetailPageState) {
               </div>
               <div>
                 <p className="text-xs text-muted-foreground">
-                  {ar ? "الفروع المصرحة" : "Properties"}
+                  {ar ? "الفنادق المصرحة" : "Properties"}
                 </p>
                 <p className="text-sm font-bold">
                   {selectedPropertyIds.length || (ar ? "عام" : "Global")}

@@ -142,7 +142,7 @@ router.post(
       username: s.username,
       userId: s.userId,
       userRole: s.userRole,
-      action: `إضافة موظف جديد: ${profile.firstName} ${profile.lastName}`,
+      action: `إضافة ساكن جديد: ${profile.firstName} ${profile.lastName}`,
       actionType: "CREATE",
       module: "profiles",
       entityType: "profile",

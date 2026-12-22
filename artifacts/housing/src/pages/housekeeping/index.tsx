@@ -76,11 +76,7 @@ export default function HousekeepingPage() {
       {/* Page Header */}
       <PageHeader
         breadcrumb={ar ? "التدبير المنزلي" : "Housekeeping"}
-        title={
-          ar
-            ? "إدارة نظافة الغرف (الهاوس كيبنج)"
-            : "Housekeeping & Room Cleaning"
-        }
+        title={ar ? "التدبير المنزلي" : "Housekeeping"}
         actions={<Brush className="w-5 h-5 text-gold-muted" />}
       />
 

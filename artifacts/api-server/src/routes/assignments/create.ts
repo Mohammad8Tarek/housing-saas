@@ -198,7 +198,7 @@ router.post(
         )
       ) {
         return {
-          error: `لا يمكن تسكين هذا الموظف لأن حالته (${person.status}). حدّث حالته أولاً من ملفه الشخصي.`,
+          error: `لا يمكن تسكين هذا الساكن لأن حالته (${person.status}). حدّث حالته أولاً من ملفه الشخصي.`,
           errorEn: `This employee cannot be housed while their status is ${person.status}. Update their profile first.`,
           code: "PROFILE_NOT_ELIGIBLE",
           status: 409,
@@ -257,7 +257,7 @@ router.post(
         );
       if (existingEntireRoom) {
         return {
-          error: `هذه الغرفة مخصصة بالكامل للموظف (${existingEntireRoom.firstName} ${existingEntireRoom.lastName}) كغرفة خاصة/فردية بالكامل. لا يمكن تسكين أي شخص إضافي عليها مطلقاً.`,
+          error: `هذه الغرفة مخصصة بالكامل للساكن (${existingEntireRoom.firstName} ${existingEntireRoom.lastName}) كغرفة خاصة/فردية بالكامل. لا يمكن تسكين أي شخص إضافي عليها مطلقاً.`,
           code: "ROOM_ENTIRE_OCCUPIED",
           status: 409,
         };
@@ -357,7 +357,7 @@ router.post(
         );
       if (existingActive.length > 0) {
         return {
-          error: `الموظف مسكّن بالفعل في غرفة أخرى (#${existingActive[0].roomId}). لا يمكن تسكين نفس الشخص في أكثر من مكان؛ يجب تسجيل خروجه أولاً.`,
+          error: `الساكن مسكّن بالفعل في غرفة أخرى (#${existingActive[0].roomId}). لا يمكن تسكين نفس الشخص في أكثر من مكان؛ يجب تسجيل خروجه أولاً.`,
           code: "PROFILE_ALREADY_ASSIGNED",
           existingAssignmentId: existingActive[0].id,
           existingRoomId: existingActive[0].roomId,
@@ -399,7 +399,7 @@ router.post(
           if (!isOccupantOnVacation) {
             // المقيم موجود فعلياً بالسكن: ممنوع قطعياً تسكين شخص فوق شخص
             return {
-              error: `السرير رقم ${parsed.data.bedNumber} مشغول حالياً بالموظف (${primaryOccupant.firstName} ${primaryOccupant.lastName}) وهو مقيم بالسكن. ممنوع منعاً باتاً تسكين شخص فوق شخص على نفس السرير.`,
+              error: `السرير رقم ${parsed.data.bedNumber} مشغول حالياً بالساكن (${primaryOccupant.firstName} ${primaryOccupant.lastName}) وهو مقيم بالسكن. ممنوع منعاً باتاً تسكين شخص فوق شخص على نفس السرير.`,
               code: "BED_TAKEN",
               status: 409,
             };
@@ -431,7 +431,7 @@ router.post(
 
           if (!isManagerOrAdmin) {
             return {
-              error: `السرير رقم ${parsed.data.bedNumber} محجوز للموظف (${primaryOccupant.firstName} ${primaryOccupant.lastName}) وهو في إجازة. تسكين شخص بديل مؤقت يتطلب صلاحية مدير السكن أو الآدمن أو صلاحية (accommodation.override_vacation).`,
+              error: `السرير رقم ${parsed.data.bedNumber} محجوز للساكن (${primaryOccupant.firstName} ${primaryOccupant.lastName}) وهو في إجازة. تسكين شخص بديل مؤقت يتطلب صلاحية مدير السكن أو الآدمن أو صلاحية (accommodation.override_vacation).`,
               code: "PERMISSION_DENIED_VACATION_OVERRIDE",
               status: 403,
             };
@@ -439,7 +439,7 @@ router.post(
 
           if (!isTemporaryVacationOverride) {
             return {
-              error: `السرير رقم ${parsed.data.bedNumber} مخصص للموظف (${primaryOccupant.firstName} ${primaryOccupant.lastName}) وهو في إجازة حالياً${
+              error: `السرير رقم ${parsed.data.bedNumber} مخصص للساكن (${primaryOccupant.firstName} ${primaryOccupant.lastName}) وهو في إجازة حالياً${
                 primaryOccupant.vacationEndDate
                   ? ` حتى تاريخ ${primaryOccupant.vacationEndDate}`
                   : ""
@@ -458,7 +458,7 @@ router.post(
           ) {
             return {
               error:
-                "التسكين المؤقت كبديل لموظف في إجازة يستلزم تحديد تاريخ المغادرة المتوقع لضمان عدم التعارض مع عودة المقيم الأصلي.",
+                "التسكين المؤقت كبديل لساكن في إجازة يستلزم تحديد تاريخ المغادرة المتوقع لضمان عدم التعارض مع عودة المقيم الأصلي.",
               code: "MISSING_TEMPORARY_CHECKOUT_DATE",
               status: 400,
             };
@@ -472,7 +472,7 @@ router.post(
       if (isTemporaryVacationOverride && !vacationOccupantFound) {
         return {
           error:
-            "التسكين كبديل إجازة متاح فقط على سرير موظف في إجازة. اختار السرير ده بالتحديد.",
+            "التسكين كبديل إجازة متاح فقط على سرير ساكن في إجازة. اختار السرير ده بالتحديد.",
           errorEn:
             "A vacation substitute can only take the bed of a resident who is on vacation. Pick that bed.",
           code: "VACATION_OVERRIDE_INVALID",
@@ -629,8 +629,8 @@ router.post(
       userId: s.userId,
       userRole: s.userRole,
       action: isTemporaryVacationOverride
-        ? `تسكين موظف في الغرفة رقم ${roomNum} سرير ${result.assignment!.bedNumber} (مؤقت بديل إجازة) - الموظف #${result.assignment!.profileId}`
-        : `تسكين موظف في الغرفة رقم ${roomNum} سرير ${result.assignment!.bedNumber} - الموظف #${result.assignment!.profileId}`,
+        ? `تسكين ساكن في الغرفة رقم ${roomNum} سرير ${result.assignment!.bedNumber} (مؤقت بديل إجازة) - الساكن #${result.assignment!.profileId}`
+        : `تسكين ساكن في الغرفة رقم ${roomNum} سرير ${result.assignment!.bedNumber} - الساكن #${result.assignment!.profileId}`,
       actionType: "CREATE",
       module: "accommodation",
       entityType: "assignment",

@@ -112,7 +112,7 @@ export function renderPermissionsTab(s: UserDetailPageState) {
           <div>
             <h3 className="font-bold text-sm">
               {ar
-                ? "صلاحيات مباشرة ومستقلة (Pure Fine-Grained RBAC)"
+                ? "صلاحيات مستقلة لكل موديول وكل زرار"
                 : "Direct Fine-Grained Permissions"}
             </h3>
             <p className="text-xs text-muted-foreground">

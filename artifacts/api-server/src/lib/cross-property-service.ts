@@ -531,7 +531,7 @@ export async function executeCrossPropertyTransfer(
 
     if (existingEntireRoom) {
       return {
-        error: `الغرفة الجديدة مخصصة بالكامل لموظف آخر (${existingEntireRoom.firstName} ${existingEntireRoom.lastName}) كغرفة خاصة بالكامل.`,
+        error: `الغرفة الجديدة مخصصة بالكامل لساكن آخر (${existingEntireRoom.firstName} ${existingEntireRoom.lastName}) كغرفة خاصة بالكامل.`,
         code: "ROOM_ENTIRE_OCCUPIED",
         status: 409,
       };
@@ -579,14 +579,14 @@ export async function executeCrossPropertyTransfer(
         const isVac = occupant.profileStatus?.toUpperCase() === "VACATION";
         if (!isVac) {
           return {
-            error: `السرير رقم ${newBedNumber} في الغرفة الجديدة مشغول حالياً بالموظف (${occupant.firstName} ${occupant.lastName}).`,
+            error: `السرير رقم ${newBedNumber} في الغرفة الجديدة مشغول حالياً بالساكن (${occupant.firstName} ${occupant.lastName}).`,
             code: "BED_TAKEN",
             status: 409,
           };
         }
         if (!isTemporaryVacationOverride) {
           return {
-            error: `السرير رقم ${newBedNumber} محجوز للموظف (${occupant.firstName} ${occupant.lastName}) وهو في إجازة حالياً${occupant.vacationEndDate ? ` حتى ${occupant.vacationEndDate}` : ""}. هل ترغب في تأكيد النقل المؤقت كبديل؟`,
+            error: `السرير رقم ${newBedNumber} محجوز للساكن (${occupant.firstName} ${occupant.lastName}) وهو في إجازة حالياً${occupant.vacationEndDate ? ` حتى ${occupant.vacationEndDate}` : ""}. هل ترغب في تأكيد النقل المؤقت كبديل؟`,
             code: "BED_OCCUPANT_ON_VACATION",
             occupantName: `${occupant.firstName} ${occupant.lastName}`,
             vacationEndDate: occupant.vacationEndDate,
@@ -599,7 +599,7 @@ export async function executeCrossPropertyTransfer(
         ) {
           return {
             error:
-              "النقل كبديل مؤقت على سرير موظف في إجازة يتطلب صلاحية (accommodation.override_vacation).",
+              "النقل كبديل مؤقت على سرير ساكن في إجازة يتطلب صلاحية (accommodation.override_vacation).",
             code: "PERMISSION_DENIED_VACATION_OVERRIDE",
             status: 403,
           };
@@ -610,7 +610,7 @@ export async function executeCrossPropertyTransfer(
     if (isTemporaryVacationOverride && !vacationOccupantFound) {
       return {
         error:
-          "النقل كبديل إجازة متاح فقط على سرير موظف في إجازة. اختار السرير ده بالتحديد.",
+          "النقل كبديل إجازة متاح فقط على سرير ساكن في إجازة. اختار السرير ده بالتحديد.",
         code: "VACATION_OVERRIDE_INVALID",
         status: 400,
       };
@@ -804,7 +804,7 @@ export async function executeCrossPropertyTransfer(
     username: s.username,
     userId: s.userId,
     userRole: s.userRole,
-    action: `نقل موظف #${oldAssignment.profileId} من الغرفة ${oldRoomNum} إلى فندق ${targetName} الغرفة ${newRoomNum}`,
+    action: `نقل ساكن #${oldAssignment.profileId} من الغرفة ${oldRoomNum} إلى فندق ${targetName} الغرفة ${newRoomNum}`,
     actionType: "TRANSFER",
     module: "accommodation",
     entityType: "assignment",
@@ -826,7 +826,7 @@ export async function executeCrossPropertyTransfer(
     username: s.username,
     userId: s.userId,
     userRole: s.userRole,
-    action: `استقبال موظف محوّل من فندق ${srcName} في الغرفة ${newRoomNum}`,
+    action: `استقبال ساكن محوّل من فندق ${srcName} في الغرفة ${newRoomNum}`,
     actionType: "ASSIGN",
     module: "accommodation",
     entityType: "assignment",

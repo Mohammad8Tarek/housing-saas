@@ -47,7 +47,7 @@ export function PoliciesSection(props: PoliciesSectionProps) {
           </h2>
           <p className="text-xs text-muted-foreground mt-0.5">
             {ar
-              ? "يتبع النظام هذه القواعد تلقائياً في التسكين والبحث عن الغرف المناسبة واحتساب المخالفات لكل عقار"
+              ? "يتبع النظام هذه القواعد تلقائياً في التسكين والبحث عن الغرف المناسبة واحتساب المخالفات لكل فندق"
               : "The system enforces these rules automatically during room allocations, matching, and violation audits"}
           </p>
         </div>

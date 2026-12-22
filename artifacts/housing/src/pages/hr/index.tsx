@@ -6,6 +6,7 @@
  * contracts, leave, attendance and payroll history live - the list stays a
  * register, not a place to edit history.
  */
+import { pageName } from "@/config/page-names";
 import { useMemo, useRef, useState } from "react";
 import {
   keepPreviousData,
@@ -402,7 +403,7 @@ export default function HrEmployeesPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title={ar ? "المشتركون" : "Members"}
+        title={pageName("members", ar)}
         subtitle={
           ar
             ? "الإدارات والمشتركون والعقود والإجازات والحضور والرواتب."

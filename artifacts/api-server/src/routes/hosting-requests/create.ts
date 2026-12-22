@@ -101,7 +101,7 @@ router.post(
         const dup = duplicateRes.rows[0];
         res.status(409).json({
           success: false,
-          message: `يوجد طلب استضافة مكرر للموظف في نفس الفترة الزمنية (طلب رقم ${dup.request_number}) / A duplicate hosting request already exists for this profile in the same date range (Request ${dup.request_number})`,
+          message: `يوجد طلب استضافة مكرر للساكن في نفس الفترة الزمنية (طلب رقم ${dup.request_number}) / A duplicate hosting request already exists for this profile in the same date range (Request ${dup.request_number})`,
         });
         return;
       }
@@ -195,7 +195,7 @@ router.post(
         if ((countRes.rows[0]?.n ?? 0) >= maxVisitsPerYear) {
           res.status(409).json({
             success: false,
-            message: `تم بلوغ الحد الأقصى لعدد الزيارات في السنة (${maxVisitsPerYear}) لهذا الموظف / This employee has reached the maximum number of visits per year (${maxVisitsPerYear})`,
+            message: `تم بلوغ الحد الأقصى لعدد الزيارات في السنة (${maxVisitsPerYear}) لهذا الساكن / This employee has reached the maximum number of visits per year (${maxVisitsPerYear})`,
           });
           return;
         }
@@ -457,7 +457,7 @@ router.post(
           res.status(404).json({
             success: false,
             message:
-              "لم يتم العثور على الموظف في النظام لتسكينه / Profile not found in housing system to accommodate",
+              "لم يتم العثور على الساكن في النظام لتسكينه / Profile not found in housing system to accommodate",
           });
           return;
         }
@@ -504,7 +504,7 @@ router.post(
           userId: user.userId,
           userRole: user.userRole,
           module: "accommodation",
-          action: `إنشاء طلب استضافة ضيوف للموظف #${visit.profile_name}`,
+          action: `إنشاء طلب استضافة ضيوف للساكن #${visit.profile_name}`,
           entityType: "hosting",
           entityId: hostingId,
           details: `Created from hosting request #${requestId}`,

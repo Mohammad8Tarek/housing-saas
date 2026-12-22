@@ -6,6 +6,7 @@
  * list per item and per store. Everything here is read from the ledger, so the
  * numbers can be traced back to individual movements.
  */
+import { pageName } from "@/config/page-names";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
@@ -101,7 +102,7 @@ export default function InventoryOverviewPage() {
     <div className="space-y-5">
       <PageHeader
         breadcrumb={ar ? "سلسلة التوريد / المخزن" : "Supply Chain / Inventory"}
-        title={ar ? "مخزن الفندق" : "Hotel store"}
+        title={pageName("inventory", ar)}
         subtitle={
           ar
             ? "المخزون بالحركة: كل استلام وصرف وتحويل وتسوية في سجل واحد."

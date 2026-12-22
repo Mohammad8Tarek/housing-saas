@@ -762,78 +762,45 @@ export const ROLE_DEFAULT_PERMISSIONS: Record<string, string[]> = {
 };
 
 export const MODULE_LABELS: Record<Module, { en: string; ar: string }> = {
-  dashboard: { en: "Dashboard & KPIs", ar: "لوحة القيادة والمؤشرات" },
-  housing: { en: "Housing & Rooms", ar: "الإسكان والغرف والمباني" },
-  housekeeping: { en: "Housekeeping & Cleaning", ar: "نظافة وجاهزية الغرف" },
-  profiles: { en: "Profiles & Residents", ar: "دليل السكان والنزلاء" },
-  accommodation: { en: "In-House Residents", ar: "المقيمون حالياً بالسكن" },
-  reservations: { en: "Advance Reservations", ar: "الحجوزات المسبقة والتسكين" },
-  hosting_requests: { en: "Hosting Requests", ar: "طلبات استضافة الزوار" },
-  guest_hosting: { en: "Guest Housing", ar: "تسكين الاستضافات والزوار" },
-  maintenance: { en: "Maintenance Tickets", ar: "تذاكر وبلاغات الصيانة" },
-  reports: { en: "Reports & Analytics", ar: "التقارير والإحصائيات الفندقية" },
-  users: { en: "Users & Governance", ar: "المستخدمون والحوكمة والصلاحيات" },
-  properties: { en: "Properties & Hotels", ar: "العقارات والفروع (سوبر أدمن)" },
-  portal_content: { en: "Resident Portal", ar: "محتوى وتغذية بوابة المقيمين" },
-  settings: { en: "System Settings", ar: "إعدادات النظام والقوائم" },
-  activity_log: { en: "Activity Audit Log", ar: "سجل النشاط والرقابة الأمنية" },
+  dashboard: { en: "Dashboard", ar: "لوحة القيادة" },
+  housing: { en: "Housing, Buildings & Rooms", ar: "السكن والمباني والغرف" },
+  housekeeping: { en: "Housekeeping", ar: "التدبير المنزلي" },
+  profiles: { en: "Residents", ar: "دليل السكان" },
+  accommodation: { en: "Residents In House", ar: "المقيمون بالسكن" },
+  reservations: { en: "Reservations & Housing", ar: "الحجوزات والتسكين" },
+  hosting_requests: { en: "Hosting Requests", ar: "طلبات الاستضافة" },
+  guest_hosting: { en: "Guest Hosting", ar: "تسكين الضيوف" },
+  maintenance: { en: "Maintenance & Tickets", ar: "الصيانة والبلاغات" },
+  reports: { en: "Reports", ar: "التقارير" },
+  users: { en: "Users & Permissions", ar: "المستخدمون والصلاحيات" },
+  properties: { en: "Properties", ar: "الفنادق" },
+  portal_content: { en: "Resident Portal Content", ar: "محتوى بوابة المقيمين" },
+  settings: { en: "Settings", ar: "الإعدادات" },
+  activity_log: { en: "Activity Log", ar: "سجل النشاط" },
   front_office: {
-    en: "Front Office, Rates & Folios",
-    ar: "المكتب الأمامي والأسعار والحسابات",
+    en: "Front Desk, Rates & Guest Billing",
+    ar: "الاستقبال والأسعار وحسابات النزلاء",
   },
-  documents: { en: "Document Archive", ar: "أرشيف المستندات والسياسات" },
-  evaluations: {
-    en: "Evaluations & Surveys",
-    ar: "التقييمات واستبيانات الرأي",
-  },
-  activities: { en: "Portal Activities", ar: "الفعاليات والأنشطة الترفيهية" },
+  documents: { en: "Documents", ar: "المستندات والسياسات" },
+  evaluations: { en: "Evaluations & Surveys", ar: "التقييمات والاستبيانات" },
+  activities: { en: "Resident Activities", ar: "فعاليات المقيمين" },
   smart_locks: {
-    en: "Smart Locks & Encoders",
-    ar: "الأقفال ومشفرات الكروت الذكية",
+    en: "Door Locks & Key Cards",
+    ar: "أقفال الأبواب وكروت الغرف",
   },
-  whatsapp: { en: "WhatsApp & Broadcasts", ar: "محرك الواتساب والبث الجماعي" },
-  inventory: {
-    en: "Store & Room Amenities",
-    ar: "المخزن وجرد عهد الغرف",
-  },
-  workers: {
-    en: "Technicians & Workers",
-    ar: "الفنيون وعمال الصيانة والنظافة",
-  },
-  hr_sync: {
-    en: "HR Auto-Synchronization",
-    ar: "الربط الآلي مع الموارد البشرية",
-  },
-  portal_notifications: {
-    en: "Portal Push Notifications",
-    ar: "إشعارات وتنبيهات البوابة",
-  },
-  gate: { en: "Gate & Security Scanner", ar: "بوابة السكن والتحقق الأمني" },
+  whatsapp: { en: "WhatsApp Messages", ar: "رسائل واتساب" },
+  inventory: { en: "Inventory & Room Contents", ar: "المخزون ومحتويات الغرف" },
+  workers: { en: "Technicians & Cleaners", ar: "الفنيون وعمال النظافة" },
+  hr_sync: { en: "HR System Link", ar: "الربط مع نظام الموارد البشرية" },
+  portal_notifications: { en: "Portal Notifications", ar: "إشعارات البوابة" },
+  gate: { en: "Housing Gate", ar: "بوابة السكن" },
   suppliers: { en: "Suppliers & Cost Centres", ar: "الموردون ومراكز التكلفة" },
-  restaurant: {
-    en: "Restaurant & POS",
-    ar: "المطعم ونقاط البيع",
-  },
-  hr: {
-    en: "Human Resources",
-    ar: "الموارد البشرية",
-  },
-  accounting: {
-    en: "Accounting & Ledger",
-    ar: "الحسابات والأستاذ العام",
-  },
-  sports: {
-    en: "Sports Activities",
-    ar: "الأنشطة الرياضية",
-  },
-  memberships: {
-    en: "Memberships & Club",
-    ar: "العضويات والنادي",
-  },
-  procurement: {
-    en: "Procurement & Purchasing",
-    ar: "المشتريات وأوامر الشراء",
-  },
+  restaurant: { en: "Restaurant & POS", ar: "المطعم ونقاط البيع" },
+  hr: { en: "Human Resources", ar: "الموارد البشرية" },
+  accounting: { en: "Accounting", ar: "الحسابات" },
+  sports: { en: "Sports Activities", ar: "الأنشطة الرياضية" },
+  memberships: { en: "Club Memberships", ar: "عضويات النادي" },
+  procurement: { en: "Procurement", ar: "المشتريات" },
 };
 
 export const MODULE_DESCRIPTIONS: Record<Module, { en: string; ar: string }> = {
@@ -842,12 +809,12 @@ export const MODULE_DESCRIPTIONS: Record<Module, { en: string; ar: string }> = {
     ar: "دليل الحسابات والقيود اليومية التي لا تُرحَّل إلا إذا توازن طرفاها، وميزان مراجعة وقائمة أرباح وخسائر، مع استيراد دليل الحسابات من ملف الإكسل.",
   },
   hr: {
-    en: "Departments, residents, contracts, leave, daily attendance and monthly payroll that balances before it is approved.",
-    ar: "الإدارات والساكنون والعقود والإجازات والحضور اليومي ورواتب شهرية لا تُعتمد إلا إذا طابقت سطورها إجماليها.",
+    en: "Departments, members, contracts, leave, daily attendance and monthly payroll that balances before it is approved.",
+    ar: "الإدارات والمشتركون والعقود والإجازات والحضور اليومي ورواتب شهرية لا تُعتمد إلا إذا طابقت سطورها إجماليها.",
   },
   restaurant: {
     en: "Outlets, menus, tables and checks: open a check, add lines, settle it to cash, card, room charge or a member account.",
-    ar: "المنافذ والقوائم والطربيزات والفواتير: افتح فاتورة، أضف الأصناف، واحسمها نقداً أو بالكارت أو على الغرفة أو على حساب العضو.",
+    ar: "المنافذ والقوائم والطربيزات والفواتير: افتح فاتورة، أضف الأصناف، وسدّدها نقداً أو بالكارت أو على الغرفة أو على حساب العضو.",
   },
   sports: {
     en: "Classes and coaching: weekly sessions, coaches, venues, enrolments, member and guest pricing, and attendance.",
@@ -903,7 +870,7 @@ export const MODULE_DESCRIPTIONS: Record<Module, { en: string; ar: string }> = {
   },
   properties: {
     en: "Hotel branches and schema isolation setup (Restricted to Super Admin).",
-    ar: "إدارة الفنادق والفروع وعزل قواعد البيانات (خاص بالسوبر أدمن فقط).",
+    ar: "إدارة الفنادق وعزل قواعد البيانات (خاص بالسوبر أدمن فقط).",
   },
   portal_content: {
     en: "Portal announcements, feeds, contact directory, and self-service items.",
@@ -938,7 +905,7 @@ export const MODULE_DESCRIPTIONS: Record<Module, { en: string; ar: string }> = {
     ar: "ربط هاتف الواتساب، إرسال رسائل الحجز التلقائية، وإطلاق البث الجماعي للمقيمين.",
   },
   inventory: {
-    en: "Store items, locations and stock movements, plus room amenities and equipment conditions.",
+    en: "Inventory items, locations and stock movements, plus room amenities and equipment conditions.",
     ar: "أصناف المخزن ومواقعه وحركة الأصناف، وجرد أجهزة وأثاث الغرف وحالتها.",
   },
   workers: {
@@ -1045,7 +1012,7 @@ export const ACTION_LABELS: Record<Action, { en: string; ar: string }> = {
   },
   assign: {
     en: "Assign to Technician / Staff",
-    ar: "تعيين الطلب لفني أو ساكن",
+    ar: "تعيين الطلب لفني أو عامل نظافة",
   },
   close_day: { en: "Close the business day", ar: "إغلاق يوم العمل" },
   post: { en: "Post journal entries", ar: "ترحيل القيود" },
@@ -1152,12 +1119,12 @@ const MODULE_ACTION_LABELS: Partial<
   },
   hr: {
     create: {
-      en: "Add employees, contracts and leave",
-      ar: "إضافة الموظفين والعقود والإجازات",
+      en: "Add members, contracts and leave",
+      ar: "إضافة المشتركين والعقود والإجازات",
     },
     edit: {
-      en: "Edit employees and attendance",
-      ar: "تعديل بيانات الموظفين والحضور",
+      en: "Edit members and attendance",
+      ar: "تعديل بيانات المشتركين والحضور",
     },
     approve: { en: "Approve leave", ar: "اعتماد الإجازات" },
   },
@@ -1272,8 +1239,8 @@ export const PERMISSION_GROUPS: Array<{
     labelEn: "Finance, Purchasing & HR",
     labelAr: "الحسابات والمشتريات والموارد البشرية",
     description: {
-      en: "The ledger, purchase orders and supplier invoices, suppliers, employees and payroll.",
-      ar: "القيود والأستاذ العام وأوامر الشراء وفواتير الموردين والموردون والموظفون والرواتب.",
+      en: "The ledger, purchase orders and supplier invoices, suppliers, members and payroll.",
+      ar: "القيود والأستاذ العام وأوامر الشراء وفواتير الموردين والموردون والمشتركون والرواتب.",
     },
     modules: ["accounting", "procurement", "suppliers", "hr"],
   },

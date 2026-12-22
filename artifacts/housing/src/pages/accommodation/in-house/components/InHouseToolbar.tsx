@@ -1,3 +1,4 @@
+import { pageName } from "@/config/page-names";
 import { Button } from "@/components/ui/button";
 import { DebouncedSearchInput } from "@/components/ui/debounced-search-input";
 import { BulkActionBar } from "@/components/ui/bulk-action-bar";
@@ -46,7 +47,7 @@ export function InHouseToolbar({
       <div className="flex justify-between items-start flex-wrap gap-3">
         <PageHeader
           breadcrumb={ar ? "الإقامة" : "Accommodation"}
-          title={ar ? "المقيمون حالياً" : "In-House"}
+          title={pageName("residentsInHouse", ar)}
         />
         <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
           {/* Broadcasting risks the WhatsApp number: WhatsApp send permission only */}

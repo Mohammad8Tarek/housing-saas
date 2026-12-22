@@ -1,3 +1,4 @@
+import { pageName } from "@/config/page-names";
 import { MaintenanceServicesSection } from "./components/MaintenanceServicesSection";
 import { useEffect, useRef, useState, useMemo } from "react";
 import { FormProvider } from "react-hook-form";
@@ -400,7 +401,7 @@ export default function Settings() {
           </div>
           <div className="min-w-0">
             <h1 className="text-2xl font-bold tracking-tight text-foreground">
-              {ar ? "الإعدادات" : "Settings"}
+              {pageName("settings", ar)}
             </h1>
             <p className="text-sm text-muted-foreground">
               {ar
@@ -706,7 +707,7 @@ export default function Settings() {
               ) : (
                 <div className="text-center py-12 text-muted-foreground text-sm bg-card border rounded-xl p-8">
                   {ar
-                    ? "يرجى اختيار الفندق / العقار أولاً لعرض وإدارة الفنيين"
+                    ? "يرجى اختيار الفندق أولاً لعرض وإدارة الفنيين"
                     : "Please select a hotel/property first to manage workers"}
                 </div>
               )}

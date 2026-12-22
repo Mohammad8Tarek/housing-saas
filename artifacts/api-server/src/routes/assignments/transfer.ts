@@ -109,7 +109,7 @@ router.post(
       !["ACTIVE", "VACATION", "OCCUPIED_VACATION"].includes(asgnStatusUpper)
     ) {
       res.status(409).json({
-        error: `لا يمكن نقل الموظف لأن حالة الإقامة الحالية هي (${assignment.status}). النقل متاح فقط للتسكين النشط أو المقيمين في إجازة.`,
+        error: `لا يمكن نقل الساكن لأن حالة الإقامة الحالية هي (${assignment.status}). النقل متاح فقط للتسكين النشط أو المقيمين في إجازة.`,
       });
       return;
     }
@@ -200,7 +200,7 @@ router.post(
         ].includes(newRoomStatus)
       ) {
         return {
-          error: `لا يمكن نقل الموظف إلى هذه الغرفة لأنها غير صالحة للسكن حالياً (الحالة: ${newRoom.status}). يرجى إنهاء أعمال الصيانة أولاً.`,
+          error: `لا يمكن نقل الساكن إلى هذه الغرفة لأنها غير صالحة للسكن حالياً (الحالة: ${newRoom.status}). يرجى إنهاء أعمال الصيانة أولاً.`,
           code: "ROOM_NOT_ELIGIBLE",
           status: 400,
         };
@@ -228,7 +228,7 @@ router.post(
         );
       if (existingEntireRoomInNew) {
         return {
-          error: `الغرفة الجديدة مخصصة بالكامل لموظف آخر (${existingEntireRoomInNew.firstName} ${existingEntireRoomInNew.lastName}) كغرفة خاصة/فردية بالكامل. لا يمكن النقل إليها.`,
+          error: `الغرفة الجديدة مخصصة بالكامل لساكن آخر (${existingEntireRoomInNew.firstName} ${existingEntireRoomInNew.lastName}) كغرفة خاصة/فردية بالكامل. لا يمكن النقل إليها.`,
           code: "ROOM_ENTIRE_OCCUPIED",
           status: 409,
         };
@@ -311,7 +311,7 @@ router.post(
 
           if (!isOccupantOnVacation) {
             return {
-              error: `السرير رقم ${parsed.data.newBedNumber} في الغرفة الجديدة مشغول حالياً بالموظف (${primaryOccupant.firstName} ${primaryOccupant.lastName}). لا يمكن نقل موظف فوق موظف على نفس السرير.`,
+              error: `السرير رقم ${parsed.data.newBedNumber} في الغرفة الجديدة مشغول حالياً بالساكن (${primaryOccupant.firstName} ${primaryOccupant.lastName}). لا يمكن نقل ساكن فوق ساكن على نفس السرير.`,
               code: "BED_TAKEN",
               status: 409,
             };
@@ -346,7 +346,7 @@ router.post(
 
           if (!isManagerOrAdmin) {
             return {
-              error: `السرير رقم ${parsed.data.newBedNumber} محجوز للموظف (${primaryOccupant.firstName} ${primaryOccupant.lastName}) وهو في إجازة. النقل المؤقت كبديل يتطلب صلاحية مدير السكن أو الآدمن أو صلاحية (accommodation.override_vacation).`,
+              error: `السرير رقم ${parsed.data.newBedNumber} محجوز للساكن (${primaryOccupant.firstName} ${primaryOccupant.lastName}) وهو في إجازة. النقل المؤقت كبديل يتطلب صلاحية مدير السكن أو الآدمن أو صلاحية (accommodation.override_vacation).`,
               code: "PERMISSION_DENIED_VACATION_OVERRIDE",
               status: 403,
             };
@@ -354,7 +354,7 @@ router.post(
 
           if (!isTemporaryVacationOverride) {
             return {
-              error: `السرير رقم ${parsed.data.newBedNumber} محجوز للموظف (${primaryOccupant.firstName} ${primaryOccupant.lastName}) وهو حالياً في إجازة${
+              error: `السرير رقم ${parsed.data.newBedNumber} محجوز للساكن (${primaryOccupant.firstName} ${primaryOccupant.lastName}) وهو حالياً في إجازة${
                 primaryOccupant.vacationEndDate
                   ? ` حتى تاريخ ${primaryOccupant.vacationEndDate}`
                   : ""
@@ -373,7 +373,7 @@ router.post(
       if (isTemporaryVacationOverride && !vacationOccupantFound) {
         return {
           error:
-            "النقل كبديل إجازة متاح فقط على سرير موظف في إجازة. اختار السرير ده بالتحديد.",
+            "النقل كبديل إجازة متاح فقط على سرير ساكن في إجازة. اختار السرير ده بالتحديد.",
           errorEn:
             "A vacation substitute can only take the bed of a resident who is on vacation. Pick that bed.",
           code: "VACATION_OVERRIDE_INVALID",
@@ -569,7 +569,7 @@ router.post(
       username: s.username,
       userId: s.userId,
       userRole: s.userRole,
-      action: `نقل موظف #${transferData.updated?.profileId} من الغرفة رقم ${oldRoomNum} إلى الغرفة رقم ${newRoomNum}`,
+      action: `نقل ساكن #${transferData.updated?.profileId} من الغرفة رقم ${oldRoomNum} إلى الغرفة رقم ${newRoomNum}`,
       actionType: "TRANSFER",
       module: "accommodation",
       entityType: "assignment",

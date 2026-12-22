@@ -6,6 +6,7 @@
  * the subscriptions, the family and the cards live - the list never becomes the
  * place you edit those, because they are history rather than a field.
  */
+import { pageName } from "@/config/page-names";
 import { useState } from "react";
 import {
   keepPreviousData,
@@ -241,7 +242,7 @@ export default function MembersPage() {
     <div className="p-4 md:p-6 space-y-5">
       <PageHeader
         breadcrumb={ar ? "النادي والعضويات" : "Club & Memberships"}
-        title={ar ? "الأعضاء" : "Club members"}
+        title={pageName("clubMembers", ar)}
         subtitle={
           ar
             ? "سجل النادي: العضو، ونوع عضويته، وتاريخ الانتهاء، وحالة الاشتراك."

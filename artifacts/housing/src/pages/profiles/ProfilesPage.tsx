@@ -1,3 +1,4 @@
+import { pageName } from "@/config/page-names";
 import { useState, useEffect, useMemo } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -749,9 +750,7 @@ export function ProfilesPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">
-            {ar ? "الملفات الشخصية" : "Profiles"}
-          </h1>
+          <h1 className="text-2xl font-bold">{pageName("residents", ar)}</h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <ColumnChooser

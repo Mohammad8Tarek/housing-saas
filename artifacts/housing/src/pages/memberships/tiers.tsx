@@ -6,6 +6,7 @@
  * discount and how many days a member may freeze. The member page reads this
  * list, so a price is edited in one place and every renewal picks it up.
  */
+import { pageName } from "@/config/page-names";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Download, Pencil, Plus, RefreshCw, Upload } from "lucide-react";
@@ -203,7 +204,7 @@ export default function MembershipTiersPage() {
     <div className="p-4 md:p-6 space-y-5">
       <PageHeader
         breadcrumb={ar ? "النادي والعضويات" : "Club & Memberships"}
-        title={ar ? "أنواع العضوية" : "Membership Tiers"}
+        title={pageName("membershipTiers", ar)}
         subtitle={
           ar
             ? "قائمة الأسعار التي يبيع منها النادي: السعر ودورة الفحص والعائلة والأنشطة والخصم وأيام التجميد."

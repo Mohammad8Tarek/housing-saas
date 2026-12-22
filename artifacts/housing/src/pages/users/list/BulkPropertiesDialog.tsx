@@ -30,14 +30,14 @@ export function renderBulkPropertiesDialog(s: UsersPageState) {
           <DialogTitle className="flex items-center gap-2 text-base font-bold">
             <Building2 className="w-5 h-5 text-blue-500" />
             {ar
-              ? `تخصيص الفروع الفندقية لـ (${selectedRows.size}) مستخدم`
+              ? `تخصيص الفنادق لـ (${selectedRows.size}) مستخدم`
               : `Assign Properties for (${selectedRows.size}) Users`}
           </DialogTitle>
         </DialogHeader>
         <div className="space-y-4 py-2">
           <p className="text-sm text-muted-foreground">
             {ar
-              ? "حدد الفنادق والفروع المسموح للمستخدمين المحددين الوصول إليها وإدارتها:"
+              ? "حدد الفنادق المسموح للمستخدمين المحددين الوصول إليها وإدارتها:"
               : "Select the hotel properties these selected users will have access to:"}
           </p>
           <div className="space-y-2 max-h-56 overflow-y-auto border rounded-lg p-2.5 bg-muted/20">
@@ -89,7 +89,7 @@ export function renderBulkPropertiesDialog(s: UsersPageState) {
             ) : (
               <Check className="w-4 h-4 me-1.5" />
             )}
-            {ar ? "تطبيق الفروع" : "Apply Properties"}
+            {ar ? "تطبيق الفنادق" : "Apply Properties"}
           </Button>
         </DialogFooter>
       </DialogContent>

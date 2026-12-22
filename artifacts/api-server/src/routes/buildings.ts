@@ -340,7 +340,7 @@ router.delete(
 
       if (result.hasActiveResidents) {
         res.status(400).json({
-          error: `لا يمكن حذف المبنى لوجود ${result.count} موظف مسكن به حالياً. يرجى نقل أو إخلاء الموظفين أولاً.`,
+          error: `لا يمكن حذف المبنى لوجود ${result.count} ساكن مسكن به حالياً. يرجى نقل أو إخلاء السكان أولاً.`,
           code: "BUILDING_HAS_ACTIVE_RESIDENTS",
         });
         return;

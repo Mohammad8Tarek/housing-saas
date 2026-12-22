@@ -5,6 +5,7 @@
  * supervisor actually marks it: pick the date, set each person, save once. A
  * saved day is an upsert, so correcting an entry never creates a second row.
  */
+import { pageName } from "@/config/page-names";
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "wouter";
@@ -179,7 +180,7 @@ export default function HrAttendancePage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title={ar ? "الحضور والانصراف" : "Attendance"}
+        title={pageName("attendance", ar)}
         subtitle={
           ar
             ? "سجّل حضور اليوم لكل المشتركين مرة واحدة."

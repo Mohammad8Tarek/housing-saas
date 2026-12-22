@@ -175,7 +175,7 @@ export function MaintenanceDualTrackReportRibbon({
             <div className="flex items-center gap-2">
               <h3 className="font-bold text-base text-foreground">
                 {ar
-                  ? "المؤشرات التنفيذية المزدوجة للصيانة والهاوس كيبنج"
+                  ? "المؤشرات التنفيذية المزدوجة للصيانة والتدبير المنزلي"
                   : "Executive Dual-Track Service & Maintenance Hub"}
               </h3>
               <Badge
@@ -241,7 +241,7 @@ export function MaintenanceDualTrackReportRibbon({
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
-            {ar ? "الهاوس كيبنج" : "Housekeeping"}
+            {ar ? "التدبير المنزلي" : "Housekeeping"}
           </Button>
         </div>
       </div>
@@ -374,9 +374,7 @@ export function MaintenanceDualTrackReportRibbon({
                 <div className="p-2 rounded-lg bg-sky-500/10 text-sky-600 dark:text-sky-400"></div>
                 <div>
                   <h4 className="font-bold text-sm text-foreground">
-                    {ar
-                      ? "شق الهاوس كيبنج والنظافة"
-                      : "Housekeeping & Room Service"}
+                    {ar ? "شق التدبير المنزلي" : "Housekeeping & Room Service"}
                   </h4>
                   <p className="text-xs text-muted-foreground">
                     {ar

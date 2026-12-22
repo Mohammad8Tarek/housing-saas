@@ -357,7 +357,7 @@ router.post(
             void sendWhatsAppMessageSafe(
               requestPropertyId,
               String(r.phone),
-              `تمت الموافقة على طلب استضافتك ${request.request_number} للموظف ${r.profile_name}.\nYour hosting request ${request.request_number} for ${r.profile_name} has been approved.`,
+              `تمت الموافقة على طلب استضافتك ${request.request_number} للساكن ${r.profile_name}.\nYour hosting request ${request.request_number} for ${r.profile_name} has been approved.`,
               "HOSTING_APPROVED",
               r.username,
             ).catch(() => {});

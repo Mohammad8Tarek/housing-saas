@@ -131,7 +131,7 @@ export function TransferDialog({
           {/* Cross-property transfer for super_admin or users with accommodation.transfer */}
           {canCrossProperty && contextProperties.length > 1 && (
             <div className="space-y-1.5">
-              <Label>{ar ? "الفرع المستهدف" : "Target Property"}</Label>
+              <Label>{ar ? "الفندق المستهدف" : "Target Property"}</Label>
               <Select
                 value={transferPropertyId || String(activePropertyId ?? "")}
                 onValueChange={(v) => {
@@ -142,7 +142,7 @@ export function TransferDialog({
               >
                 <SelectTrigger className="h-9 text-sm">
                   <SelectValue
-                    placeholder={ar ? "اختر الفرع..." : "Select property..."}
+                    placeholder={ar ? "اختر الفندق..." : "Select property..."}
                   />
                 </SelectTrigger>
                 <SelectContent>
@@ -339,7 +339,7 @@ export function TransferDialog({
                   <ArrowRightLeft className="w-4 h-4 text-status-low-text shrink-0" />
                   <span className="text-xs font-bold">
                     {ar
-                      ? "نقل ساكن إلى فرع/فندق آخر (Cross-Property Transfer)"
+                      ? "نقل ساكن إلى فندق آخر (Cross-Property Transfer)"
                       : "Cross-Property Transfer"}
                   </span>
                 </div>

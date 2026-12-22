@@ -6,6 +6,7 @@
  * validate first, and an account that already has lines can be deactivated but
  * not deleted.
  */
+import { pageName } from "@/config/page-names";
 import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Download, Plus, Upload, Pencil } from "lucide-react";
@@ -159,7 +160,7 @@ export default function AccountingAccountsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title={ar ? "دليل الحسابات" : "Chart of accounts"}
+        title={pageName("chartOfAccounts", ar)}
         subtitle={
           ar
             ? "كل حساب بنوعه ورصيده المُرحَّل."

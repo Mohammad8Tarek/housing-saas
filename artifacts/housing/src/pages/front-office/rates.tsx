@@ -1,3 +1,4 @@
+import { pageName } from "@/config/page-names";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Card,
@@ -219,7 +220,7 @@ export default function Rates() {
       <ScreenHeader
         icon={<Coins className="w-6 h-6 text-primary" />}
         eyebrow={ar ? "المكتب الأمامي › الأسعار" : "Front Office › Rates"}
-        title={ar ? "الأسعار والحزم" : "Rates & Packages"}
+        title={pageName("rates", ar)}
         description={
           ar
             ? "خطط الأسعار، سعر كل نوع غرفة، مواسم الزيادة، ومعاينة سعر إقامة."

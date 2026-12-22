@@ -393,7 +393,7 @@ router.post(
       if (overlapping.length > 0) {
         return {
           conflict: true,
-          customError: `يوجد طلب استضافة نشط لهذا الموظف في نفس الفترة (طلب #${overlapping[0].id})`,
+          customError: `يوجد طلب استضافة نشط لهذا الساكن في نفس الفترة (طلب #${overlapping[0].id})`,
         } as const;
       }
 
@@ -465,7 +465,7 @@ router.post(
       username: s.username,
       userId: s.userId,
       userRole: s.userRole,
-      action: `طلب استضافة جديد للموظف #${resData.hosting.profileId}`,
+      action: `طلب استضافة جديد للساكن #${resData.hosting.profileId}`,
       actionType: "CREATE",
       module: "accommodation",
       entityType: "hosting",
@@ -1067,7 +1067,7 @@ router.post(
         username: s.username,
         userId: s.userId,
         userRole: s.userRole,
-        action: `وصول الضيوف للموظف #${updated.profileId}`,
+        action: `وصول الضيوف للساكن #${updated.profileId}`,
         actionType: "CHECKIN",
         module: "accommodation",
         entityType: "hosting",
@@ -1199,7 +1199,7 @@ router.post(
         username: s.username,
         userId: s.userId,
         userRole: s.userRole,
-        action: `تسجيل مغادرة ضيوف للموظف #${updated.profileId}`,
+        action: `تسجيل مغادرة ضيوف للساكن #${updated.profileId}`,
         actionType: "CHECKOUT",
         module: "accommodation",
         entityType: "hosting",

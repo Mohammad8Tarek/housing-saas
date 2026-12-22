@@ -234,7 +234,7 @@ export function isDuplicateActiveStay(err: unknown): boolean {
 
 export const DUPLICATE_STAY_ERROR = {
   error:
-    "الموظف مسكّن بالفعل في غرفة أخرى (تم تسكينه للتو من طلب آخر). لا يمكن تسكين نفس الشخص مرتين.",
+    "الساكن مسكّن بالفعل في غرفة أخرى (تم تسكينه للتو من طلب آخر). لا يمكن تسكين نفس الشخص مرتين.",
   errorEn:
     "This employee was just housed by another request. One person cannot have two active stays.",
   code: "PROFILE_ALREADY_ASSIGNED",

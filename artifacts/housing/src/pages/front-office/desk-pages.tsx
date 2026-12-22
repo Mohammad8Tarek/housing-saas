@@ -1,3 +1,4 @@
+import { PAGE_NAMES } from "@/config/page-names";
 import DeskListScreen, {
   COMMON_COLUMNS as C,
   TEXT,
@@ -46,7 +47,7 @@ const SORTS = [
 const ARRIVALS: DeskScreenConfig = {
   list: "arrivals",
   crumb: { en: "Front Desk", ar: "الاستقبال" },
-  title: { en: "Arrivals", ar: "الوصول" },
+  title: PAGE_NAMES.arrivals,
   help: {
     en: "Guests due to arrive on the business date. Tick Checked In to include guests who have already arrived today.",
     ar: "المقيمون المتوقع وصولهم في يوم العمل. فعّل «تم التسكين» لإظهار من وصل اليوم.",
@@ -82,7 +83,7 @@ const ARRIVALS: DeskScreenConfig = {
 const DEPARTURES: DeskScreenConfig = {
   list: "departures",
   crumb: { en: "Front Desk", ar: "الاستقبال" },
-  title: { en: "Departures", ar: "المغادرة" },
+  title: PAGE_NAMES.departures,
   help: {
     en: "Guests due to leave on the business date, plus any whose departure is overdue. Tick Checked Out to include guests who have already left today.",
     ar: "المقيمون المتوقع مغادرتهم في يوم العمل مع المتأخرين. فعّل «تم المغادرة» لإظهار من غادر اليوم.",
@@ -116,7 +117,7 @@ const DEPARTURES: DeskScreenConfig = {
 const IN_HOUSE: DeskScreenConfig = {
   list: "in-house",
   crumb: { en: "Front Desk", ar: "الاستقبال" },
-  title: { en: "In House", ar: "المقيمون حالياً" },
+  title: PAGE_NAMES.guestsInHouse,
   help: {
     en: "Every guest currently checked in, including those arriving and leaving today.",
     ar: "كل المقيمين المسكّنين حالياً بمن فيهم الواصلون والمغادرون اليوم.",
@@ -146,7 +147,7 @@ const IN_HOUSE: DeskScreenConfig = {
 const ROOM_ASSIGNMENT: DeskScreenConfig = {
   list: "unassigned",
   crumb: { en: "Front Desk", ar: "الاستقبال" },
-  title: { en: "Room Assignment", ar: "تعيين الغرف" },
+  title: PAGE_NAMES.roomAssignment,
   help: {
     en: "Arrivals that have no room yet. Assign Room records the room on the reservation; it does not check the guest in.",
     ar: "الوصول الذي لم تُعيَّن له غرفة بعد. التعيين يسجل الغرفة على الحجز ولا يسكّن الضيف.",
@@ -185,7 +186,7 @@ const STATUS_OPTIONS = Object.entries(STATE_LABELS).map(([value, l]) => ({
 const MANAGE_RESERVATION: DeskScreenConfig = {
   list: "all",
   crumb: { en: "Reservations", ar: "الحجوزات" },
-  title: { en: "Manage Reservation", ar: "إدارة الحجوزات" },
+  title: PAGE_NAMES.manageReservations,
   help: {
     en: "Find any reservation by name, number, dates or state. Advanced Search adds the audit fields: who created or cancelled a reservation, and when.",
     ar: "ابحث عن أي حجز بالاسم أو الرقم أو التواريخ أو الحالة. البحث المتقدم يضيف حقول التدقيق: من أنشأ الحجز أو ألغاه ومتى.",

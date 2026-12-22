@@ -119,7 +119,7 @@ export function renderUsersTable(s: UsersPageState) {
             )}
             {isUVisible("property") && showPropertyCol && (
               <TableHead className="font-semibold">
-                {ar ? "الفرع" : "Property"}
+                {ar ? "الفندق" : "Property"}
               </TableHead>
             )}
             {isUVisible("permissions") && (
@@ -357,7 +357,7 @@ export function renderUsersTable(s: UsersPageState) {
                             onClick={() => openUserSheet(u, "properties")}
                             title={
                               ar
-                                ? "انقر لتعديل صلاحيات الفروع"
+                                ? "انقر لتعديل صلاحيات الفنادق"
                                 : "Click to edit hotel properties"
                             }
                           >

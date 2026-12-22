@@ -17,7 +17,7 @@ export function renderGeneralTab(s: PropertiesState) {
     <TabsContent value="general" className="space-y-4 mt-4">
       <div className="space-y-1.5">
         <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-          {ar ? "اسم العقار (داخلي)" : "PROPERTY NAME (INTERNAL)"}{" "}
+          {ar ? "اسم الفندق (داخلي)" : "PROPERTY NAME (INTERNAL)"}{" "}
           <span className="text-status-rejected-text">*</span>
         </Label>
         <Input
@@ -30,7 +30,7 @@ export function renderGeneralTab(s: PropertiesState) {
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-1.5">
           <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-            {ar ? "كود العقار (فريد)" : "PROPERTY CODE (UNIQUE)"}{" "}
+            {ar ? "كود الفندق (فريد)" : "PROPERTY CODE (UNIQUE)"}{" "}
             <span className="text-status-rejected-text">*</span>
           </Label>
           <Input

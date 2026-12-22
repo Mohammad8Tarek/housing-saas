@@ -164,7 +164,7 @@ export function NoPropertyCard({ ar }: { ar: boolean }) {
       <Card>
         <CardContent className="py-10 text-center text-sm text-muted-foreground">
           {ar
-            ? "اختر فرعاً أولاً لإدارة المكتب الأمامي."
+            ? "اختر فندقاً أولاً لإدارة المكتب الأمامي."
             : "Select a property first to use the front office."}
         </CardContent>
       </Card>
@@ -204,4 +204,29 @@ export function ScreenHeader({
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>
   );
+}
+
+const WORDS: Record<string, { en: string; ar: string }> = {
+  charge: { en: "Charge", ar: "بند" },
+  payment: { en: "Payment", ar: "دفعة" },
+  discount: { en: "Discount", ar: "خصم" },
+  refund: { en: "Refund", ar: "رد مبلغ" },
+  adjustment: { en: "Adjustment", ar: "تسوية" },
+  tax: { en: "Tax", ar: "ضريبة" },
+  room: { en: "Room", ar: "إقامة" },
+  cash: { en: "Cash", ar: "نقدي" },
+  card: { en: "Card", ar: "بطاقة" },
+  transfer: { en: "Transfer", ar: "تحويل" },
+  ota: { en: "OTA", ar: "موقع حجوزات" },
+  open: { en: "Open", ar: "مفتوح" },
+  closed: { en: "Closed", ar: "مقفول" },
+  settled: { en: "Settled", ar: "مسدَّد" },
+  running: { en: "Running", ar: "جارٍ" },
+  completed: { en: "Completed", ar: "تم" },
+  failed: { en: "Failed", ar: "فشل" },
+};
+
+/** A stored value (a posting kind, a payment method, a status) as a word. */
+export function deskWord(value: string, ar: boolean): string {
+  return WORDS[value]?.[ar ? "ar" : "en"] ?? value;
 }

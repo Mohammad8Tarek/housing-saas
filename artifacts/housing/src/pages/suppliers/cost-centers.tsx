@@ -5,6 +5,7 @@
  * spend can be read per centre (maintenance, housekeeping, admin …) without
  * changing the shape of the data later.
  */
+import { pageName } from "@/config/page-names";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Download, Pencil, Plus, Trash2, Upload } from "lucide-react";
@@ -209,7 +210,7 @@ export default function CostCentersPage() {
     <div className="p-4 md:p-6 space-y-5">
       <PageHeader
         breadcrumb={ar ? "سلسلة التوريد" : "Supply chain"}
-        title={ar ? "مراكز التكلفة" : "Cost Centres"}
+        title={pageName("costCentres", ar)}
         subtitle={
           ar
             ? "البعد الذي تُنسب إليه الطلبات والأوامر، فيمكن قراءة المصروف لكل مركز."
