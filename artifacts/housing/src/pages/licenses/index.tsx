@@ -26,6 +26,7 @@ import { TableSkeleton } from "@/components/ui/page-states";
 import {
   BedDouble,
   CalendarClock,
+  Download,
   History,
   KeyRound,
   Lock,
@@ -170,6 +171,27 @@ export default function LicensesPage() {
   });
 
   const rows = overview.data?.properties ?? [];
+
+  const exportLicenses = async () => {
+    try {
+      const response = await fetch("/api/licensing/overview/export.csv", {
+        credentials: "include",
+      });
+      if (!response.ok) {
+        toast.error(ar ? "فشل التصدير" : "Export failed");
+        return;
+      }
+      const blob = await response.blob();
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `licenses-${new Date().toISOString().slice(0, 10)}.csv`;
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      toast.error(ar ? "فشل التصدير" : "Export failed");
+    }
+  };
   const totals = useMemo(() => {
     const active = rows.filter((r) => r.status === "active").length;
     const expiring = rows.filter(
@@ -236,16 +258,27 @@ export default function LicensesPage() {
               : "One license per property: an activation period and a bed cap. Any extra bed needs a license from you."}
           </p>
         </div>
-        <Button
-          variant="outline"
-          onClick={refresh}
-          disabled={overview.isFetching}
-        >
-          <RefreshCw
-            className={`w-4 h-4 me-2 ${overview.isFetching ? "animate-spin" : ""}`}
-          />
-          {ar ? "تحديث" : "Refresh"}
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            onClick={exportLicenses}
+            disabled={!rows.length}
+            title={ar ? "تصدير سجل التراخيص" : "Export the license register"}
+          >
+            <Download className="w-4 h-4 me-2" />
+            {ar ? "تصدير" : "Export"}
+          </Button>
+          <Button
+            variant="outline"
+            onClick={refresh}
+            disabled={overview.isFetching}
+          >
+            <RefreshCw
+              className={`w-4 h-4 me-2 ${overview.isFetching ? "animate-spin" : ""}`}
+            />
+            {ar ? "تحديث" : "Refresh"}
+          </Button>
+        </div>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-3">

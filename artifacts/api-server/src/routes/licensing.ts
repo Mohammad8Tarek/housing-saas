@@ -33,6 +33,7 @@ import {
 } from "../lib/licensing.js";
 import { logActivity } from "../lib/activity-logger.js";
 import { logger } from "../lib/logger.js";
+import { toCsv, type CsvColumn } from "../lib/csv.js";
 
 const router: Router = Router();
 
@@ -69,32 +70,148 @@ router.get(
 );
 
 // ─── Super admin: every property with its license state ────────────────────
+/** Every property with its license state, in the order the screen lists them. */
+async function collectOverviewRows() {
+  const props = await pool.query(
+    `SELECT id, name, code, schema_name, status
+       FROM public.properties
+      ORDER BY id`,
+  );
+  const rows = [];
+  for (const p of props.rows ?? []) {
+    const state = await getLicenseState(Number(p.id));
+    rows.push({
+      ...state,
+      propertyId: Number(p.id),
+      name: p.name,
+      code: p.code,
+      schemaName: p.schema_name,
+      propertyStatus: p.status,
+    });
+  }
+  return rows;
+}
+
+type OverviewRow = Awaited<ReturnType<typeof collectOverviewRows>>[number];
+
 router.get(
   "/licensing/overview",
   requireSuperAdmin(),
   async (_req, res): Promise<void> => {
     try {
-      const props = await pool.query(
-        `SELECT id, name, code, schema_name, status
-           FROM public.properties
-          ORDER BY id`,
-      );
-      const rows = [];
-      for (const p of props.rows ?? []) {
-        const state = await getLicenseState(Number(p.id));
-        rows.push({
-          ...state,
-          propertyId: Number(p.id),
-          name: p.name,
-          code: p.code,
-          schemaName: p.schema_name,
-          propertyStatus: p.status,
-        });
-      }
+      const rows = await collectOverviewRows();
       res.json({ properties: rows, generatedAt: new Date().toISOString() });
     } catch (err: any) {
       logger.error({ err }, "[licensing/overview] error");
       res.status(500).json({ error: "Failed to read licenses" });
+    }
+  },
+);
+
+/** The license state in the words the screen uses. */
+const LICENSE_STATUS_AR: Record<string, string> = {
+  active: "سارية",
+  expired: "منتهية",
+  suspended: "موقوفة",
+  not_started: "لم تبدأ",
+  missing: "بدون رخصة",
+};
+
+const day = (value: string | null): string =>
+  value ? String(value).slice(0, 10) : "";
+
+// ─── Super admin: the license register as a file ───────────────────────────
+router.get(
+  "/licensing/overview/export.csv",
+  requireSuperAdmin(),
+  async (_req, res): Promise<void> => {
+    try {
+      const rows = await collectOverviewRows();
+      const columns: CsvColumn<OverviewRow>[] = [
+        {
+          key: "name",
+          headerAr: "العقار",
+          headerEn: "Property",
+          value: (r) => r.name,
+        },
+        {
+          key: "code",
+          headerAr: "الكود",
+          headerEn: "Code",
+          value: (r) => r.code,
+        },
+        {
+          key: "status",
+          headerAr: "حالة الرخصة",
+          headerEn: "License status",
+          value: (r) => LICENSE_STATUS_AR[r.status] ?? r.status,
+        },
+        {
+          key: "plan",
+          headerAr: "الخطة",
+          headerEn: "Plan",
+          value: (r) => r.plan ?? "",
+        },
+        {
+          key: "startsAt",
+          headerAr: "بداية الرخصة",
+          headerEn: "Starts",
+          value: (r) => day(r.startsAt),
+        },
+        {
+          key: "endsAt",
+          headerAr: "نهاية الرخصة",
+          headerEn: "Ends",
+          value: (r) => day(r.endsAt),
+        },
+        {
+          key: "daysLeft",
+          headerAr: "الأيام المتبقية",
+          headerEn: "Days left",
+          value: (r) => (r.daysLeft === null ? "" : r.daysLeft),
+        },
+        {
+          key: "bedCap",
+          headerAr: "سقف الأسرّة",
+          headerEn: "Bed cap",
+          value: (r) => (r.bedCap === null ? "" : r.bedCap),
+        },
+        {
+          key: "bedCount",
+          headerAr: "الأسرّة الحالية",
+          headerEn: "Beds",
+          value: (r) => (r.bedCount === null ? "" : r.bedCount),
+        },
+        {
+          key: "bedsRemaining",
+          headerAr: "الأسرّة المتبقية",
+          headerEn: "Beds remaining",
+          value: (r) => (r.bedsRemaining === null ? "" : r.bedsRemaining),
+        },
+        {
+          key: "propertyStatus",
+          headerAr: "حالة العقار",
+          headerEn: "Property status",
+          value: (r) => r.propertyStatus ?? "",
+        },
+        {
+          key: "suspendReason",
+          headerAr: "سبب الإيقاف",
+          headerEn: "Suspension reason",
+          value: (r) => r.suspendReason ?? "",
+        },
+      ];
+      const body = toCsv(rows, columns);
+      const stamp = new Date().toISOString().slice(0, 10);
+      res.setHeader("Content-Type", "text/csv; charset=utf-8");
+      res.setHeader(
+        "Content-Disposition",
+        `attachment; filename="licenses-${stamp}.csv"`,
+      );
+      res.send(body);
+    } catch (err: any) {
+      logger.error({ err }, "[licensing/overview/export] error");
+      res.status(500).json({ error: "Failed to export licenses" });
     }
   },
 );
