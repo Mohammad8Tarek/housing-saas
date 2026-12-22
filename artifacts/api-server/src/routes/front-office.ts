@@ -601,9 +601,11 @@ router.post(
     if (!propertyId) return;
     const parsed = RatePlanBody.safeParse(req.body ?? {});
     if (!parsed.success) {
-      res
-        .status(400)
-        .json({ error: "Invalid rate plan", details: parsed.error.issues });
+      res.status(400).json({
+        error: "خطة السعر غير صالحة",
+        errorEn: "Invalid rate plan",
+        details: parsed.error.issues,
+      });
       return;
     }
     const body = parsed.data;
@@ -676,7 +678,10 @@ router.get(
         loadRatePlan(tenantDb, ratePlanId),
       );
       if (!loaded) {
-        res.status(404).json({ error: "Rate plan not found" });
+        res.status(404).json({
+          error: "خطة السعر غير موجودة",
+          errorEn: "Rate plan not found",
+        });
         return;
       }
       const rate = computeStayRate({
@@ -896,9 +901,11 @@ router.post(
     if (!propertyId) return;
     const parsed = CreateFolioBody.safeParse(req.body ?? {});
     if (!parsed.success) {
-      res
-        .status(400)
-        .json({ error: "Invalid folio", details: parsed.error.issues });
+      res.status(400).json({
+        error: "الحساب غير صالح",
+        errorEn: "Invalid folio",
+        details: parsed.error.issues,
+      });
       return;
     }
     const body = parsed.data;
@@ -975,7 +982,9 @@ router.get(
         return { ...shapeFolio(folio, postings), businessDate };
       });
       if (!out) {
-        res.status(404).json({ error: "Folio not found" });
+        res
+          .status(404)
+          .json({ error: "الحساب غير موجود", errorEn: "Folio not found" });
         return;
       }
       res.json(out);
@@ -1001,9 +1010,11 @@ async function addPosting(req: any, res: any, forcedKind?: string) {
   if (!propertyId) return;
   const parsed = PostingBody.safeParse(req.body ?? {});
   if (!parsed.success) {
-    res
-      .status(400)
-      .json({ error: "Invalid posting", details: parsed.error.issues });
+    res.status(400).json({
+      error: "القيد غير صالح",
+      errorEn: "Invalid posting",
+      details: parsed.error.issues,
+    });
     return;
   }
   const body = {
@@ -1020,13 +1031,26 @@ async function addPosting(req: any, res: any, forcedKind?: string) {
     const folioId = Number(req.params.id);
     const out = await withTenant(propertyId, async (tenantDb) => {
       const folio = await readFolio(tenantDb, folioId);
-      if (!folio) return { error: 404 as const, message: "Folio not found" };
+      if (!folio)
+        return {
+          error: 404 as const,
+          message: "الحساب غير موجود",
+          messageEn: "Folio not found",
+        };
       if (folio.status !== "open") {
-        return { error: 409 as const, message: "This folio is closed" };
+        return {
+          error: 409 as const,
+          message: "هذا الحساب مغلق",
+          messageEn: "This folio is closed",
+        };
       }
       const businessDateRow = await ensureBusinessDate(tenantDb);
       if (businessDateRow.status !== "open") {
-        return { error: 409 as const, message: "The business date is closed" };
+        return {
+          error: 409 as const,
+          message: "يوم العمل مغلق",
+          messageEn: "The business date is closed",
+        };
       }
       const businessDate = String(businessDateRow.business_date);
       const amount = signedAmount(body.kind, valid.amount);
@@ -1064,7 +1088,9 @@ async function addPosting(req: any, res: any, forcedKind?: string) {
       return { folio: shapeFolio(folio, postings), businessDate, ledger };
     });
     if ("error" in out) {
-      res.status(out.error).json({ error: out.message });
+      const errBody: Record<string, unknown> = { error: out.message };
+      if ((out as any).messageEn) errBody.errorEn = (out as any).messageEn;
+      res.status(out.error).json(errBody);
       return;
     }
     await logActivity({
@@ -1117,9 +1143,18 @@ router.post(
       const postingId = Number(req.params.postingId);
       const out = await withTenant(propertyId, async (tenantDb) => {
         const folio = await readFolio(tenantDb, folioId);
-        if (!folio) return { error: 404 as const, message: "Folio not found" };
+        if (!folio)
+          return {
+            error: 404 as const,
+            message: "الحساب غير موجود",
+            messageEn: "Folio not found",
+          };
         if (folio.status !== "open") {
-          return { error: 409 as const, message: "This folio is closed" };
+          return {
+            error: 409 as const,
+            message: "هذا الحساب مغلق",
+            messageEn: "This folio is closed",
+          };
         }
         const voided = await tenantDb.execute(
           sql`UPDATE folio_postings
@@ -1131,7 +1166,8 @@ router.post(
         if (!line) {
           return {
             error: 404 as const,
-            message: "Posting not found or already voided",
+            message: "القيد غير موجود أو تم إلغاؤه",
+            messageEn: "Posting not found or already voided",
           };
         }
         // The books get the entry backwards; nothing is deleted.
@@ -1153,7 +1189,9 @@ router.post(
         return { folio: shapeFolio(folio, postings), ledger };
       });
       if ("error" in out) {
-        res.status(Number(out.error) || 500).json({ error: out.message });
+        const errBody: Record<string, unknown> = { error: out.message };
+        if ((out as any).messageEn) errBody.errorEn = (out as any).messageEn;
+        res.status(Number(out.error) || 500).json(errBody);
         return;
       }
       res.json(out);
@@ -1238,11 +1276,17 @@ router.post(
                WHERE id = ${postingId} AND folio_id = ${folioId}`,
         );
         const line = (row.rows ?? [])[0] as Row | undefined;
-        if (!line) return { error: 404 as const, message: "Posting not found" };
+        if (!line)
+          return {
+            error: 404 as const,
+            message: "القيد غير موجود",
+            messageEn: "Posting not found",
+          };
         if (line.voided_at) {
           return {
             error: 409 as const,
-            message: "This line is void; there is nothing to post",
+            message: "هذا البند ملغى، لا يوجد ما يُرحّل",
+            messageEn: "This line is void; there is nothing to post",
           };
         }
         const already = await tenantDb.execute(
@@ -1271,7 +1315,9 @@ router.post(
         return { ledger };
       });
       if ("error" in out) {
-        res.status(Number(out.error) || 500).json({ error: out.message });
+        const errBody: Record<string, unknown> = { error: out.message };
+        if ((out as any).messageEn) errBody.errorEn = (out as any).messageEn;
+        res.status(Number(out.error) || 500).json(errBody);
         return;
       }
       await logActivity({
@@ -1308,11 +1354,17 @@ router.post(
       const folioId = Number(req.params.id);
       const out = await withTenant(propertyId, async (tenantDb) => {
         const folio = await readFolio(tenantDb, folioId);
-        if (!folio) return { error: 404 as const, message: "Folio not found" };
+        if (!folio)
+          return {
+            error: 404 as const,
+            message: "الحساب غير موجود",
+            messageEn: "Folio not found",
+          };
         if (folio.status !== "open") {
           return {
             error: 409 as const,
-            message: "This folio is already closed",
+            message: "هذا الحساب مغلق بالفعل",
+            messageEn: "This folio is already closed",
           };
         }
         const postings = await folioPostings(tenantDb, folioId);
@@ -1324,7 +1376,8 @@ router.post(
         if (!canCloseFolio(shaped)) {
           return {
             error: 409 as const,
-            message: `Folio balance must be zero before closing (balance ${folioBalance(shaped).toFixed(2)})`,
+            message: `لا يمكن إغلاق الحساب إلا برصيد صفر، الرصيد الحالي ${folioBalance(shaped).toFixed(2)}`,
+            messageEn: `Folio balance must be zero before closing (balance ${folioBalance(shaped).toFixed(2)})`,
           };
         }
         await tenantDb.execute(
@@ -1334,7 +1387,9 @@ router.post(
         return { ok: true as const, folioId };
       });
       if ("error" in out) {
-        res.status(Number(out.error) || 500).json({ error: out.message });
+        const errBody: Record<string, unknown> = { error: out.message };
+        if ((out as any).messageEn) errBody.errorEn = (out as any).messageEn;
+        res.status(Number(out.error) || 500).json(errBody);
         return;
       }
       res.json(out);
@@ -1509,7 +1564,9 @@ router.post(
         };
       });
       if ("error" in out) {
-        res.status(Number(out.error) || 500).json({ error: out.message });
+        const errBody: Record<string, unknown> = { error: out.message };
+        if ((out as any).messageEn) errBody.errorEn = (out as any).messageEn;
+        res.status(Number(out.error) || 500).json(errBody);
         return;
       }
       await logActivity({
