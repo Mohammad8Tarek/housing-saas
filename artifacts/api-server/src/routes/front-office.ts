@@ -1553,6 +1553,7 @@ router.get(
         res,
         err,
         "end-of-day/runs",
+        "تعذر تحميل سجل إغلاقات اليوم",
         "Failed to load the end-of-day history",
       );
     }
