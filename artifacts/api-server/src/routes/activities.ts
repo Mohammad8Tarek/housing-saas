@@ -103,7 +103,7 @@ router.post(
       if (!parsed.success)
         return res.status(400).json({
           success: false,
-          message: parsed.error.issues[0]?.message ?? "Invalid input",
+          ...zodErrorFields(parsed.error, req, "message"),
         });
 
       const sanitized = sanitizeFields(parsed.data, [
@@ -225,7 +225,7 @@ router.put(
       if (!parsed.success)
         return res.status(400).json({
           success: false,
-          message: parsed.error.issues[0]?.message ?? "Invalid input",
+          ...zodErrorFields(parsed.error, req, "message"),
         });
 
       const sanitized = sanitizeFields(parsed.data, [

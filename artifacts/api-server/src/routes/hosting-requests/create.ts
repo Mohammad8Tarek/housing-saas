@@ -31,7 +31,7 @@ router.post(
       if (!parsed.success) {
         res.status(400).json({
           success: false,
-          message: parsed.error.issues.map((e: any) => e.message).join(", "),
+          ...zodErrorFields(parsed.error, req, "message"),
         });
         return;
       }

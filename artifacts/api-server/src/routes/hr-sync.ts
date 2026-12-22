@@ -212,9 +212,7 @@ router.put(
 
     const parsed = HrSyncConfigSchema.safeParse(req.body);
     if (!parsed.success) {
-      res
-        .status(400)
-        .json({ error: parsed.error.issues[0]?.message ?? "Invalid input" });
+      res.status(400).json({ ...zodErrorFields(parsed.error, req) });
       return;
     }
 

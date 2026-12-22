@@ -154,9 +154,10 @@ router.post("/surveys/:token/respond", async (req, res): Promise<void> => {
   const token = String(req.params.token || "").trim();
   const parsed = RespondBody.safeParse(req.body);
   if (!parsed.success) {
-    res
-      .status(400)
-      .json({ success: false, message: parsed.error.issues[0]?.message });
+    res.status(400).json({
+      success: false,
+      ...zodErrorFields(parsed.error, req, "message"),
+    });
     return;
   }
   const resolved = await resolveSurveyByToken(token);
