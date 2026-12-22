@@ -40,7 +40,11 @@ router.get("/my-evaluations", async (req, res): Promise<void> => {
   try {
     const sess = portalSession(req)!;
     if (!sess) {
-      res.status(401).json({ success: false, message: "Not authenticated" });
+      res.status(401).json({
+        success: false,
+        message: "لم يتم تسجيل الدخول",
+        messageEn: "Not authenticated",
+      });
       return;
     }
 
@@ -174,7 +178,11 @@ router.post(
     try {
       const sess = portalSession(req)!;
       if (!sess) {
-        res.status(401).json({ success: false, message: "Not authenticated" });
+        res.status(401).json({
+          success: false,
+          message: "لم يتم تسجيل الدخول",
+          messageEn: "Not authenticated",
+        });
         return;
       }
       const evaluationId = Number(req.params.id);
@@ -194,9 +202,11 @@ router.post(
         }>) || [];
 
       if (!evaluationId) {
-        res
-          .status(400)
-          .json({ success: false, message: "Evaluation ID required" });
+        res.status(400).json({
+          success: false,
+          message: "معرّف التقييم مطلوب",
+          messageEn: "Evaluation ID required",
+        });
         return;
       }
 
@@ -213,9 +223,11 @@ router.post(
       });
 
       if (!template) {
-        res
-          .status(404)
-          .json({ success: false, message: "Evaluation not found" });
+        res.status(404).json({
+          success: false,
+          message: "التقييم غير موجود",
+          messageEn: "Evaluation not found",
+        });
         return;
       }
 
@@ -354,7 +366,11 @@ router.post(
 router.get("/housing-rating-status", async (req, res): Promise<void> => {
   const sess = portalSession(req);
   if (!sess) {
-    res.status(401).json({ success: false, message: "Not authenticated" });
+    res.status(401).json({
+      success: false,
+      message: "لم يتم تسجيل الدخول",
+      messageEn: "Not authenticated",
+    });
     return;
   }
 
@@ -495,7 +511,11 @@ router.post(
   async (req, res): Promise<void> => {
     const sess = portalSession(req);
     if (!sess) {
-      res.status(401).json({ success: false, message: "Not authenticated" });
+      res.status(401).json({
+        success: false,
+        message: "لم يتم تسجيل الدخول",
+        messageEn: "Not authenticated",
+      });
       return;
     }
 
