@@ -30,7 +30,7 @@ import {
   isPasswordExpired,
 } from "../lib/password-policy.js";
 import { BCRYPT_ROUNDS } from "../lib/security-constants.js";
-import { formatZodError } from "../utils/error-response.js";
+import { formatZodError, wantsArabic } from "../utils/error-response.js";
 import { createWsAuthToken } from "../lib/ws-auth-token.js";
 import { isSignInBlockedByLicense } from "../lib/licensing.js";
 import { validate } from "../middlewares/validate.js";
@@ -68,9 +68,7 @@ const DUMMY_HASH = bcrypt.hashSync(
 router.post("/auth/login", async (req, res): Promise<void> => {
   const parsed = LoginBody.safeParse(req.body);
   if (!parsed.success) {
-    const ar = (req.headers["accept-language"] ?? "")
-      .toLowerCase()
-      .startsWith("ar");
+    const ar = wantsArabic(req);
     res
       .status(400)
       .json({ success: false, message: formatZodError(parsed.error, ar) });
@@ -661,9 +659,7 @@ router.post(
 
     const parsed = ChangePasswordBody.safeParse(req.body);
     if (!parsed.success) {
-      const ar = (req.headers["accept-language"] ?? "")
-        .toLowerCase()
-        .startsWith("ar");
+      const ar = wantsArabic(req);
       res
         .status(400)
         .json({ success: false, message: formatZodError(parsed.error, ar) });
