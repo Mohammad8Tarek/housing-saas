@@ -546,12 +546,20 @@ router.get(
     const propertyId = requestedPropertyId || sessionPropertyId;
 
     if (!userId || !sessionPropertyId || !propertyId) {
-      res.status(401).json({ success: false, message: "Unauthorized" });
+      res.status(401).json({
+        success: false,
+        message: "غير مصرح لك بالدخول",
+        messageEn: "Unauthorized",
+      });
       return;
     }
 
     if (!isSystemAdmin && propertyId !== sessionPropertyId) {
-      res.status(403).json({ success: false, message: "Access denied" });
+      res.status(403).json({
+        success: false,
+        message: "تم رفض الوصول",
+        messageEn: "Access denied",
+      });
       return;
     }
 
@@ -615,7 +623,9 @@ router.post("/auth/logout", async (req, res): Promise<void> => {
 router.get("/auth/me", async (req, res): Promise<void> => {
   const userId = (req.session as any)?.userId;
   if (!userId) {
-    res.status(401).json({ error: "Not authenticated" });
+    res
+      .status(401)
+      .json({ error: "لم يتم تسجيل الدخول", errorEn: "Not authenticated" });
     return;
   }
 
@@ -626,7 +636,9 @@ router.get("/auth/me", async (req, res): Promise<void> => {
     .limit(1);
   if (!user) {
     req.session.destroy(() => {});
-    res.status(401).json({ error: "User not found" });
+    res
+      .status(401)
+      .json({ error: "المستخدم غير موجود", errorEn: "User not found" });
     return;
   }
 
@@ -653,7 +665,9 @@ router.post(
   async (req, res): Promise<void> => {
     const userId = (req.session as any)?.userId;
     if (!userId) {
-      res.status(401).json({ error: "Not authenticated" });
+      res
+        .status(401)
+        .json({ error: "لم يتم تسجيل الدخول", errorEn: "Not authenticated" });
       return;
     }
 
@@ -672,7 +686,9 @@ router.post(
       .where(eq(usersTable.id, userId))
       .limit(1);
     if (!user) {
-      res.status(404).json({ error: "User not found" });
+      res
+        .status(404)
+        .json({ error: "المستخدم غير موجود", errorEn: "User not found" });
       return;
     }
 
@@ -681,7 +697,10 @@ router.post(
       user.passwordHash,
     );
     if (!valid) {
-      res.status(401).json({ error: "Current password is incorrect" });
+      res.status(401).json({
+        error: "كلمة المرور الحالية غير صحيحة",
+        errorEn: "Current password is incorrect",
+      });
       return;
     }
 
@@ -757,16 +776,19 @@ router.post(
     const session = req.session as any;
     const userId = session?.userId;
     if (!userId) {
-      res.status(401).json({ error: "Not authenticated" });
+      res
+        .status(401)
+        .json({ error: "لم يتم تسجيل الدخول", errorEn: "Not authenticated" });
       return;
     }
 
     const newPropertyId = Number(req.body?.propertyId);
     // Guard against NaN, zero, negative values that could slip past DB constraints
     if (!Number.isFinite(newPropertyId) || newPropertyId <= 0) {
-      res
-        .status(400)
-        .json({ error: "A valid positive propertyId is required" });
+      res.status(400).json({
+        error: "معرّف العقار مطلوب ويجب أن يكون رقماً صحيحاً",
+        errorEn: "A valid positive propertyId is required",
+      });
       return;
     }
 
@@ -776,7 +798,9 @@ router.post(
       .where(eq(usersTable.id, userId))
       .limit(1);
     if (!user) {
-      res.status(404).json({ error: "User not found" });
+      res
+        .status(404)
+        .json({ error: "المستخدم غير موجود", errorEn: "User not found" });
       return;
     }
 
@@ -808,7 +832,10 @@ router.post(
           details: `Access denied switching to property ${newPropertyId} (allowed: ${JSON.stringify(allowedIds)})`,
           ipAddress: getClientIp(req),
         });
-        res.status(403).json({ error: "Access denied to this property" });
+        res.status(403).json({
+          error: "لا تملك صلاحية الوصول إلى هذا العقار",
+          errorEn: "Access denied to this property",
+        });
         return;
       }
     }
