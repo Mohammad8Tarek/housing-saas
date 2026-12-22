@@ -481,7 +481,9 @@ router.get(
   async (req, res): Promise<void> => {
     const id = parseInt(String(req.params.id), 10);
     if (isNaN(id)) {
-      res.status(400).json({ error: "Invalid user ID" });
+      res
+        .status(400)
+        .json({ error: "معرّف المستخدم غير صالح", errorEn: "Invalid user ID" });
       return;
     }
 
@@ -516,7 +518,9 @@ router.get(
       .limit(1);
 
     if (!user || !canActOnUser((req as any).authUser, user, "view")) {
-      res.status(404).json({ error: "User not found" });
+      res
+        .status(404)
+        .json({ error: "المستخدم غير موجود", errorEn: "User not found" });
       return;
     }
 
@@ -579,7 +583,7 @@ router.post(
       const unknownIds = namedPropertyIds.filter((id) => !knownIds.has(id));
       if (unknownIds.length > 0) {
         res.status(400).json({
-          error: `Unknown property: ${unknownIds.join(", ")}`,
+          error: `الفرع غير موجود: ${unknownIds.join("، ")}`,
           errorEn: `Unknown property: ${unknownIds.join(", ")}`,
           errorAr: `الفندق غير موجود: ${unknownIds.join("، ")}`,
         });
@@ -605,9 +609,10 @@ router.post(
       isSystemAdminRoles(userData.roles ?? []) &&
       !(req.session as any)?.isSystemAdmin
     ) {
-      res
-        .status(403)
-        .json({ error: "Only system admins can create system admins" });
+      res.status(403).json({
+        error: "إنشاء حساب مدير نظام متاح لمدير النظام فقط",
+        errorEn: "Only system admins can create system admins",
+      });
       return;
     }
 
@@ -680,7 +685,9 @@ router.patch(
       .where(eq(usersTable.id, params.data.id))
       .limit(1);
     if (!targetUser) {
-      res.status(404).json({ error: "User not found" });
+      res
+        .status(404)
+        .json({ error: "المستخدم غير موجود", errorEn: "User not found" });
       return;
     }
 
@@ -694,7 +701,9 @@ router.patch(
 
     const requesterIsSystemAdmin = (req.session as any)?.isSystemAdmin;
     if (isSystemAdminRoles(targetUser.roles ?? []) && !requesterIsSystemAdmin) {
-      res.status(403).json({ error: "Permission denied" });
+      res
+        .status(403)
+        .json({ error: "لا تملك الصلاحية", errorEn: "Permission denied" });
       return;
     }
 
@@ -756,7 +765,10 @@ router.patch(
         .where(eq(usersTable.username, updateData.username))
         .limit(1);
       if (existingUser) {
-        res.status(400).json({ error: "Username already exists" });
+        res.status(400).json({
+          error: "اسم المستخدم مستخدم بالفعل",
+          errorEn: "Username already exists",
+        });
         return;
       }
     }
@@ -766,9 +778,10 @@ router.patch(
       isSystemAdminRoles(updateData.roles) &&
       !requesterIsSystemAdmin
     ) {
-      res
-        .status(403)
-        .json({ error: "Only system admins can grant system-admin roles" });
+      res.status(403).json({
+        error: "منح أدوار مدير النظام متاح لمدير النظام فقط",
+        errorEn: "Only system admins can grant system-admin roles",
+      });
       return;
     }
     let extraData: any = {};
@@ -1001,7 +1014,9 @@ router.get(
         !targetUser ||
         !canActOnUser((req as any).authUser, targetUser, "view")
       ) {
-        res.status(404).json({ error: "User not found" });
+        res
+          .status(404)
+          .json({ error: "المستخدم غير موجود", errorEn: "User not found" });
         return;
       }
       const limit = Math.min(Math.max(1, Number(req.query.limit) || 50), 200);
@@ -1048,7 +1063,9 @@ router.post(
   async (req, res): Promise<void> => {
     const id = Number(req.params.id);
     if (!id) {
-      res.status(400).json({ error: "Invalid user ID" });
+      res
+        .status(400)
+        .json({ error: "معرّف المستخدم غير صالح", errorEn: "Invalid user ID" });
       return;
     }
 
@@ -1058,7 +1075,9 @@ router.post(
       .where(eq(usersTable.id, id))
       .limit(1);
     if (!targetUser) {
-      res.status(404).json({ error: "User not found" });
+      res
+        .status(404)
+        .json({ error: "المستخدم غير موجود", errorEn: "User not found" });
       return;
     }
 
@@ -1074,7 +1093,9 @@ router.post(
       isSystemAdminRoles(targetUser.roles ?? []) &&
       !(req.session as any)?.isSystemAdmin
     ) {
-      res.status(403).json({ error: "Permission denied" });
+      res
+        .status(403)
+        .json({ error: "لا تملك الصلاحية", errorEn: "Permission denied" });
       return;
     }
 
@@ -1120,7 +1141,9 @@ router.delete(
       .where(eq(usersTable.id, params.data.id))
       .limit(1);
     if (!targetUser) {
-      res.status(404).json({ error: "User not found" });
+      res
+        .status(404)
+        .json({ error: "المستخدم غير موجود", errorEn: "User not found" });
       return;
     }
 
@@ -1143,9 +1166,10 @@ router.delete(
 
     const requesterIsSystemAdmin = (req.session as any)?.isSystemAdmin;
     if (isSystemAdminRoles(targetUser.roles ?? []) && !requesterIsSystemAdmin) {
-      res
-        .status(403)
-        .json({ error: "Permission denied: Cannot delete system admin" });
+      res.status(403).json({
+        error: "لا يمكن حذف حساب مدير نظام",
+        errorEn: "Permission denied: Cannot delete system admin",
+      });
       return;
     }
 
@@ -1234,9 +1258,10 @@ router.post(
       };
 
       if (!Array.isArray(ids) || ids.length === 0) {
-        res
-          .status(400)
-          .json({ error: "ids must be a non-empty array of user IDs" });
+        res.status(400).json({
+          error: "يجب اختيار مستخدم واحد على الأقل",
+          errorEn: "ids must be a non-empty array of user IDs",
+        });
         return;
       }
 
@@ -1278,9 +1303,10 @@ router.post(
           return;
         }
         if (isSystemAdminRoles([role]) && !isRootUser(actor)) {
-          res
-            .status(403)
-            .json({ error: "Only system admins can grant system-admin roles" });
+          res.status(403).json({
+            error: "منح أدوار مدير النظام متاح لمدير النظام فقط",
+            errorEn: "Only system admins can grant system-admin roles",
+          });
           return;
         }
         const check = validateNoPrivilegeEscalation(actor, [role]);
@@ -1369,9 +1395,10 @@ router.post(
           severity: "info",
         });
       } else {
-        res
-          .status(400)
-          .json({ error: "Invalid action or missing required parameters" });
+        res.status(400).json({
+          error: "إجراء غير صالح أو معاملات مطلوبة ناقصة",
+          errorEn: "Invalid action or missing required parameters",
+        });
         return;
       }
 
@@ -1395,13 +1422,18 @@ router.patch(
   async (req, res): Promise<void> => {
     const userId = (req.session as any)?.userId;
     if (!userId) {
-      res.status(401).json({ error: "Not authenticated" });
+      res
+        .status(401)
+        .json({ error: "لم يتم تسجيل الدخول", errorEn: "Not authenticated" });
       return;
     }
 
     const { propertyId } = req.body as { propertyId?: number };
     if (propertyId == null || typeof propertyId !== "number") {
-      res.status(400).json({ error: "propertyId (number) is required" });
+      res.status(400).json({
+        error: "معرّف العقار مطلوب",
+        errorEn: "propertyId (number) is required",
+      });
       return;
     }
 

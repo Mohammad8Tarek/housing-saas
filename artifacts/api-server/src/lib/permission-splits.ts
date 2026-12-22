@@ -57,7 +57,9 @@ export const PERMISSION_SPLITS: Record<string, string[]> = {
 
 /**
  * Runs once, in one statement: the marker row is what makes it once, because a
- * second run would hand back a button an administrator had taken away. Grants,
+ * second run would hand back a button an administrator had taken away. What
+ * everyone held before it is kept in permission_upgrade_snapshots, in the same
+ * statement, so the upgrade can be undone person by person. Grants,
  * explicit denials and per-property scopes all follow the old permission.
  */
 export function permissionSplitUpgradeSql(): string {
@@ -76,11 +78,31 @@ export function permissionSplitUpgradeSql(): string {
       name TEXT PRIMARY KEY,
       applied_at TIMESTAMPTZ NOT NULL DEFAULT now()
     );
+    CREATE TABLE IF NOT EXISTS public.permission_upgrade_snapshots (
+      upgrade TEXT NOT NULL,
+      kind TEXT NOT NULL,
+      record_id INTEGER NOT NULL,
+      permissions TEXT[],
+      denied_permissions TEXT[],
+      permission_scopes JSONB,
+      PRIMARY KEY (upgrade, kind, record_id)
+    );
     DO $$
     BEGIN
       INSERT INTO public.permission_upgrades (name) VALUES ('split_per_button')
         ON CONFLICT DO NOTHING;
       IF NOT FOUND THEN RETURN; END IF;
+
+      INSERT INTO public.permission_upgrade_snapshots
+        SELECT 'split_per_button', 'user', id, permissions,
+               denied_permissions, permission_scopes
+          FROM public.users;
+      IF to_regclass('public.role_templates') IS NOT NULL THEN
+        INSERT INTO public.permission_upgrade_snapshots
+          SELECT 'split_per_button', 'role_template', id, permissions,
+                 NULL, NULL
+            FROM public.role_templates;
+      END IF;
 
       CREATE TEMP TABLE split (old TEXT, next TEXT) ON COMMIT DROP;
       INSERT INTO split VALUES

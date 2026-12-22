@@ -25,7 +25,11 @@ router.put(
     try {
       const requestId = await resolveRequestId(String(req.params.id));
       if (!requestId) {
-        res.status(404).json({ success: false, message: "Request not found" });
+        res.status(404).json({
+          success: false,
+          message: "الطلب غير موجود",
+          messageEn: "Request not found",
+        });
         return;
       }
 
@@ -51,7 +55,8 @@ router.put(
           await client.query("ROLLBACK");
           res.status(404).json({
             success: false,
-            message: "Request not found or access denied",
+            message: "الطلب غير موجود أو لا تملك صلاحية الوصول إليه",
+            messageEn: "Request not found or access denied",
           });
           return;
         }
@@ -69,7 +74,8 @@ router.put(
           await client.query("ROLLBACK");
           res.status(404).json({
             success: false,
-            message: "Request not found or access denied",
+            message: "الطلب غير موجود أو لا تملك صلاحية الوصول إليه",
+            messageEn: "Request not found or access denied",
           });
           return;
         }
@@ -84,6 +90,8 @@ router.put(
           res.status(400).json({
             success: false,
             message:
+              "لا يمكن تعديل هذا الطلب في حالته الحالية، إلا لمدير النظام",
+            messageEn:
               "Cannot edit this request in its current status unless you are an admin",
           });
           return;
@@ -164,7 +172,11 @@ router.delete(
     try {
       const requestId = await resolveRequestId(String(req.params.id));
       if (!requestId) {
-        res.status(404).json({ success: false, message: "Request not found" });
+        res.status(404).json({
+          success: false,
+          message: "الطلب غير موجود",
+          messageEn: "Request not found",
+        });
         return;
       }
 
@@ -188,7 +200,8 @@ router.delete(
           await client.query("ROLLBACK");
           res.status(404).json({
             success: false,
-            message: "Request not found or access denied",
+            message: "الطلب غير موجود أو لا تملك صلاحية الوصول إليه",
+            messageEn: "Request not found or access denied",
           });
           return;
         }
@@ -205,7 +218,8 @@ router.delete(
           await client.query("ROLLBACK");
           res.status(409).json({
             success: false,
-            message: `this request has ${signedCount} signed approval${signedCount === 1 ? "" : "s"} on record; cancel the request instead of deleting it`,
+            message: `لا يمكن حذف الطلب لأن عليه ${signedCount === 1 ? "موافقة موقعة" : signedCount === 2 ? "موافقتين موقعة" : `${signedCount} موافقات موقعة`}؛ ألغِ الطلب بدل حذفه`,
+            messageEn: `this request has ${signedCount} signed approval${signedCount === 1 ? "" : "s"} on record; cancel the request instead of deleting it`,
             messageAr: `لا يمكن حذف الطلب لأن عليه ${signedCount} ${signedCount === 1 ? "موافقة موقعة" : "موافقات موقعة"}؛ ألغِ الطلب بدل حذفه`,
             used: [
               `${signedCount} signed approval${signedCount === 1 ? "" : "s"}`,

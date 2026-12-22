@@ -168,9 +168,24 @@ function resolveProperty(req: any, res: any): number | null {
   return propertyId;
 }
 
-function fail(res: any, err: any, tag: string, message: string) {
+function fail(
+  res: any,
+  err: any,
+  tag: string,
+  message: string,
+  messageEn: string,
+): void {
   logger.error({ err }, `[front-office/${tag}] Error`);
-  res.status(500).json({ error: message });
+  res.status(500).json({ error: message, errorEn: messageEn });
+}
+
+/** A refusal in both languages, whichever of them the step worded it in. */
+function refusal(out: { message?: string }): Record<string, unknown> {
+  const { messageEn, messageAr } = out as {
+    messageEn?: string;
+    messageAr?: string;
+  };
+  return { error: out.message, errorEn: messageEn, messageAr };
 }
 
 // ─── business date ───────────────────────────────────────────────────────────
@@ -607,7 +622,13 @@ router.get(
       );
       res.json({ ratePlans: plans });
     } catch (err) {
-      fail(res, err, "rate-plans/list", "Failed to load rate plans");
+      fail(
+        res,
+        err,
+        "rate-plans/list",
+        "تعذر تحميل خطط الأسعار",
+        "Failed to load rate plans",
+      );
     }
   },
 );
@@ -667,7 +688,13 @@ router.post(
       });
       res.status(201).json({ id: created });
     } catch (err) {
-      fail(res, err, "rate-plans/create", "Failed to create the rate plan");
+      fail(
+        res,
+        err,
+        "rate-plans/create",
+        "تعذر إنشاء خطة السعر",
+        "Failed to create the rate plan",
+      );
     }
   },
 );
@@ -693,7 +720,10 @@ router.get(
         loadRatePlan(tenantDb, ratePlanId),
       );
       if (!loaded) {
-        res.status(404).json({ error: "Rate plan not found" });
+        res.status(404).json({
+          error: "خطة السعر غير موجودة",
+          errorEn: "Rate plan not found",
+        });
         return;
       }
       const rate = computeStayRate({
@@ -706,7 +736,13 @@ router.get(
       });
       res.json(rate);
     } catch (err) {
-      fail(res, err, "rate-plans/preview", "Failed to price the stay");
+      fail(
+        res,
+        err,
+        "rate-plans/preview",
+        "تعذر حساب سعر الإقامة",
+        "Failed to price the stay",
+      );
     }
   },
 );
@@ -749,7 +785,13 @@ router.get(
         })),
       });
     } catch (err) {
-      fail(res, err, "folios/list", "Failed to load folios");
+      fail(
+        res,
+        err,
+        "folios/list",
+        "تعذر تحميل الحسابات",
+        "Failed to load folios",
+      );
     }
   },
 );
@@ -887,7 +929,13 @@ router.get(
         )
         .send(body);
     } catch (err) {
-      fail(res, err, "folios/export", "Failed to export the folios");
+      fail(
+        res,
+        err,
+        "folios/export",
+        "تعذر تصدير الحسابات",
+        "Failed to export the folios",
+      );
     }
   },
 );
@@ -971,7 +1019,13 @@ router.post(
       });
       res.status(201).json(result);
     } catch (err) {
-      fail(res, err, "folios/create", "Failed to open the folio");
+      fail(
+        res,
+        err,
+        "folios/create",
+        "تعذر فتح الحساب",
+        "Failed to open the folio",
+      );
     }
   },
 );
@@ -994,12 +1048,20 @@ router.get(
         return { ...shapeFolio(folio, postings), businessDate };
       });
       if (!out) {
-        res.status(404).json({ error: "Folio not found" });
+        res
+          .status(404)
+          .json({ error: "الحساب غير موجود", errorEn: "Folio not found" });
         return;
       }
       res.json(out);
     } catch (err) {
-      fail(res, err, "folios/get", "Failed to load the folio");
+      fail(
+        res,
+        err,
+        "folios/get",
+        "تعذر تحميل الحساب",
+        "Failed to load the folio",
+      );
     }
   },
 );
@@ -1052,13 +1114,26 @@ async function addPosting(req: any, res: any, forcedKind?: string) {
     const folioId = Number(req.params.id);
     const out = await withTenant(propertyId, async (tenantDb) => {
       const folio = await readFolio(tenantDb, folioId, true);
-      if (!folio) return { error: 404 as const, message: "Folio not found" };
+      if (!folio)
+        return {
+          error: 404 as const,
+          message: "الحساب غير موجود",
+          messageEn: "Folio not found",
+        };
       if (folio.status !== "open") {
-        return { error: 409 as const, message: "This folio is closed" };
+        return {
+          error: 409 as const,
+          message: "هذا الحساب مغلق",
+          messageEn: "This folio is closed",
+        };
       }
       const businessDateRow = await ensureBusinessDate(tenantDb);
       if (businessDateRow.status !== "open") {
-        return { error: 409 as const, message: "The business date is closed" };
+        return {
+          error: 409 as const,
+          message: "يوم العمل مغلق",
+          messageEn: "The business date is closed",
+        };
       }
       const businessDate = String(businessDateRow.business_date);
       const amount = signedAmount(body.kind, valid.amount);
@@ -1084,7 +1159,7 @@ async function addPosting(req: any, res: any, forcedKind?: string) {
       return { folio: shapeFolio(folio, postings), businessDate, ledger };
     });
     if ("error" in out) {
-      res.status(out.error).json({ error: out.message });
+      res.status(out.error).json(refusal(out));
       return;
     }
     await logActivity({
@@ -1109,7 +1184,13 @@ async function addPosting(req: any, res: any, forcedKind?: string) {
     });
     res.status(201).json(out);
   } catch (err) {
-    fail(res, err, "folios/posting", "Failed to post to the folio");
+    fail(
+      res,
+      err,
+      "folios/posting",
+      "تعذر الترحيل على الحساب",
+      "Failed to post to the folio",
+    );
   }
 }
 
@@ -1142,9 +1223,18 @@ router.post(
       const postingId = Number(req.params.postingId);
       const out = await withTenant(propertyId, async (tenantDb) => {
         const folio = await readFolio(tenantDb, folioId, true);
-        if (!folio) return { error: 404 as const, message: "Folio not found" };
+        if (!folio)
+          return {
+            error: 404 as const,
+            message: "الحساب غير موجود",
+            messageEn: "Folio not found",
+          };
         if (folio.status !== "open") {
-          return { error: 409 as const, message: "This folio is closed" };
+          return {
+            error: 409 as const,
+            message: "هذا الحساب مغلق",
+            messageEn: "This folio is closed",
+          };
         }
         const found = await tenantDb.execute(
           sql`SELECT id, business_date, kind, code, source FROM folio_postings
@@ -1156,7 +1246,8 @@ router.post(
         if (!line) {
           return {
             error: 404 as const,
-            message: "Posting not found or already voided",
+            message: "القيد غير موجود أو تم إلغاؤه",
+            messageEn: "Posting not found or already voided",
           };
         }
         if (line.source === "restaurant") {
@@ -1214,10 +1305,7 @@ router.post(
         return { folio: shapeFolio(folio, postings), ledger };
       });
       if ("error" in out) {
-        res.status(Number(out.error) || 500).json({
-          error: out.message,
-          messageAr: "messageAr" in out ? out.messageAr : undefined,
-        });
+        res.status(Number(out.error) || 500).json(refusal(out));
         return;
       }
       await logActivity({
@@ -1236,7 +1324,13 @@ router.post(
       });
       res.json(out);
     } catch (err) {
-      fail(res, err, "folios/void", "Failed to void the posting");
+      fail(
+        res,
+        err,
+        "folios/void",
+        "تعذر إلغاء القيد",
+        "Failed to void the posting",
+      );
     }
   },
 );
@@ -1291,7 +1385,13 @@ router.get(
         })),
       });
     } catch (err) {
-      fail(res, err, "folios/unposted", "Failed to load the unposted lines");
+      fail(
+        res,
+        err,
+        "folios/unposted",
+        "تعذر تحميل السطور غير المرحّلة",
+        "Failed to load the unposted lines",
+      );
     }
   },
 );
@@ -1320,11 +1420,16 @@ router.post(
         );
         const line = (row.rows ?? [])[0] as Row | undefined;
         if (!line || !folio)
-          return { error: 404 as const, message: "Posting not found" };
+          return {
+            error: 404 as const,
+            message: "القيد غير موجود",
+            messageEn: "Posting not found",
+          };
         if (line.voided_at) {
           return {
             error: 409 as const,
-            message: "This line is void; there is nothing to post",
+            message: "هذا البند ملغى، لا يوجد ما يُرحّل",
+            messageEn: "This line is void; there is nothing to post",
           };
         }
         const already = await tenantDb.execute(
@@ -1344,7 +1449,7 @@ router.post(
         return { ledger };
       });
       if ("error" in out) {
-        res.status(Number(out.error) || 500).json({ error: out.message });
+        res.status(Number(out.error) || 500).json(refusal(out));
         return;
       }
       await logActivity({
@@ -1365,7 +1470,13 @@ router.post(
       });
       res.json(out);
     } catch (err) {
-      fail(res, err, "folios/repost", "Failed to post the line");
+      fail(
+        res,
+        err,
+        "folios/repost",
+        "تعذر ترحيل السطر",
+        "Failed to post the line",
+      );
     }
   },
 );
@@ -1381,11 +1492,17 @@ router.post(
       const folioId = Number(req.params.id);
       const out = await withTenant(propertyId, async (tenantDb) => {
         const folio = await readFolio(tenantDb, folioId, true);
-        if (!folio) return { error: 404 as const, message: "Folio not found" };
+        if (!folio)
+          return {
+            error: 404 as const,
+            message: "الحساب غير موجود",
+            messageEn: "Folio not found",
+          };
         if (folio.status !== "open") {
           return {
             error: 409 as const,
-            message: "This folio is already closed",
+            message: "هذا الحساب مغلق بالفعل",
+            messageEn: "This folio is already closed",
           };
         }
         const postings = await folioPostings(tenantDb, folioId);
@@ -1397,7 +1514,8 @@ router.post(
         if (!canCloseFolio(shaped)) {
           return {
             error: 409 as const,
-            message: `Folio balance must be zero before closing (balance ${folioBalance(shaped).toFixed(2)})`,
+            message: `لا يمكن إغلاق الحساب إلا برصيد صفر، الرصيد الحالي ${folioBalance(shaped).toFixed(2)}`,
+            messageEn: `Folio balance must be zero before closing (balance ${folioBalance(shaped).toFixed(2)})`,
           };
         }
         await tenantDb.execute(
@@ -1407,12 +1525,18 @@ router.post(
         return { ok: true as const, folioId };
       });
       if ("error" in out) {
-        res.status(Number(out.error) || 500).json({ error: out.message });
+        res.status(Number(out.error) || 500).json(refusal(out));
         return;
       }
       res.json(out);
     } catch (err) {
-      fail(res, err, "folios/close", "Failed to close the folio");
+      fail(
+        res,
+        err,
+        "folios/close",
+        "تعذر إغلاق الحساب",
+        "Failed to close the folio",
+      );
     }
   },
 );
@@ -1448,7 +1572,13 @@ router.get(
       });
       res.json(out);
     } catch (err) {
-      fail(res, err, "business-date/get", "Failed to load the business date");
+      fail(
+        res,
+        err,
+        "business-date/get",
+        "تعذر تحميل يوم العمل",
+        "Failed to load the business date",
+      );
     }
   },
 );
@@ -1487,6 +1617,7 @@ router.get(
         res,
         err,
         "end-of-day/runs",
+        "تعذر تحميل سجل إغلاقات اليوم",
         "Failed to load the end-of-day history",
       );
     }
@@ -1582,7 +1713,7 @@ router.post(
         };
       });
       if ("error" in out) {
-        res.status(Number(out.error) || 500).json({ error: out.message });
+        res.status(Number(out.error) || 500).json(refusal(out));
         return;
       }
       await logActivity({
@@ -1599,7 +1730,13 @@ router.post(
       });
       res.json(out);
     } catch (err) {
-      fail(res, err, "end-of-day/close", "Failed to close the business day");
+      fail(
+        res,
+        err,
+        "end-of-day/close",
+        "تعذر إغلاق يوم العمل",
+        "Failed to close the business day",
+      );
     }
   },
 );

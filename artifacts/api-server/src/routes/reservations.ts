@@ -65,6 +65,17 @@ import {
 const router: Router = Router();
 
 /**
+ * The four reservation statuses in Arabic, for refusals that have to name the
+ * status a person is looking at. The code stays English in errorEn.
+ */
+const RESERVATION_STATUS_AR: Record<string, string> = {
+  UPCOMING: "قادم",
+  CHECKED_IN: "مسكّن",
+  COMPLETED: "منتهي",
+  CANCELLED: "ملغي",
+};
+
+/**
  * Block a non-system-admin from acting on a reservation that lives in a hotel
  * they are not a member of. These handlers resolve the owning property from the
  * reservation id (findReservationAcrossAllProperties) when it is not in the
@@ -78,9 +89,10 @@ function assertResvPropertyAccess(
 ): boolean {
   const authUser = req.authUser;
   if (!userCanAccessProperty(authUser, propertyId)) {
-    res
-      .status(403)
-      .json({ error: "Access denied to this reservation's hotel" });
+    res.status(403).json({
+      error: "لا تملك صلاحية الوصول إلى حجز هذا العقار",
+      errorEn: "Access denied to this reservation's hotel",
+    });
     return false;
   }
   return true;
@@ -552,7 +564,9 @@ router.get(
       }
 
       if (!reservation) {
-        res.status(404).json({ error: "Reservation not found" });
+        res
+          .status(404)
+          .json({ error: "الحجز غير موجود", errorEn: "Reservation not found" });
         return;
       }
 
@@ -579,7 +593,9 @@ router.patch(
       const params = UpdateReservationParams.safeParse(req.params);
       const parsed = UpdateReservationBody.safeParse(req.body);
       if (!params.success || !parsed.success) {
-        res.status(400).json({ error: "Invalid request" });
+        res
+          .status(400)
+          .json({ error: "طلب غير صالح", errorEn: "Invalid request" });
         return;
       }
 
@@ -611,7 +627,9 @@ router.patch(
       }
 
       if (!existingReservation || !propertyId) {
-        res.status(404).json({ error: "Reservation not found" });
+        res
+          .status(404)
+          .json({ error: "الحجز غير موجود", errorEn: "Reservation not found" });
         return;
       }
 
@@ -722,7 +740,9 @@ router.patch(
       const updated = saved.updated;
 
       if (!updated) {
-        res.status(404).json({ error: "Reservation not found" });
+        res
+          .status(404)
+          .json({ error: "الحجز غير موجود", errorEn: "Reservation not found" });
         return;
       }
       broadcastToProperty(propertyId, {
@@ -775,7 +795,9 @@ router.delete(
       }
 
       if (!existing || !propertyId) {
-        res.status(404).json({ error: "Reservation not found" });
+        res
+          .status(404)
+          .json({ error: "الحجز غير موجود", errorEn: "Reservation not found" });
         return;
       }
 
@@ -839,7 +861,9 @@ router.post(
     const params = CheckinReservationParams.safeParse(req.params);
     const parsed = CheckinReservationBody.safeParse(req.body);
     if (!params.success || !parsed.success) {
-      res.status(400).json({ error: "Invalid request" });
+      res
+        .status(400)
+        .json({ error: "طلب غير صالح", errorEn: "Invalid request" });
       return;
     }
 
@@ -866,7 +890,9 @@ router.post(
       }
 
       if (!propertyId) {
-        res.status(404).json({ error: "Reservation not found" });
+        res
+          .status(404)
+          .json({ error: "الحجز غير موجود", errorEn: "Reservation not found" });
         return;
       }
 
@@ -1184,22 +1210,28 @@ router.post(
       }
 
       if ("notFound" in result) {
-        res.status(404).json({ error: "Reservation not found" });
+        res
+          .status(404)
+          .json({ error: "الحجز غير موجود", errorEn: "Reservation not found" });
         return;
       }
       if ("conflict" in result) {
         res.status(409).json({
-          error: `Cannot check in: reservation is "${result.status}", expected "UPCOMING"`,
+          error: `لا يمكن تسجيل الدخول، حالة الحجز ${RESERVATION_STATUS_AR[result.status ?? ""] ?? "غير معروفة"} والمطلوب حجز لم يصل بعد`,
+          errorEn: `Cannot check in: reservation is "${result.status}", expected "UPCOMING"`,
         });
         return;
       }
       if ("roomNotFound" in result) {
-        res.status(404).json({ error: "Room not found" });
+        res
+          .status(404)
+          .json({ error: "الغرفة غير موجودة", errorEn: "Room not found" });
         return;
       }
       if ("roomFull" in result) {
         res.status(409).json({
-          error: `Room is full (capacity ${result.capacity})`,
+          error: `الغرفة ممتلئة بالكامل، لا يوجد سرير شاغر فيها`,
+          errorEn: `Room is full (capacity ${result.capacity})`,
         });
         return;
       }
@@ -1317,7 +1349,7 @@ router.patch(
     let propertyId = getTenantId(req);
     const id = parseInt(req.params.id as string);
     if (isNaN(id)) {
-      res.status(400).json({ error: "Invalid id" });
+      res.status(400).json({ error: "معرّف غير صالح", errorEn: "Invalid id" });
       return;
     }
 
@@ -1339,7 +1371,9 @@ router.patch(
     }
 
     if (!propertyId) {
-      res.status(404).json({ error: "Reservation not found" });
+      res
+        .status(404)
+        .json({ error: "الحجز غير موجود", errorEn: "Reservation not found" });
       return;
     }
 
@@ -1351,10 +1385,15 @@ router.patch(
         .from(reservationsTable)
         .where(eq(reservationsTable.id, id));
       if (!reservation)
-        return { error: "Reservation not found", status: 404 } as const;
+        return {
+          error: "الحجز غير موجود",
+          errorEn: "Reservation not found",
+          status: 404,
+        } as const;
       if (reservation.status !== "CHECKED_IN")
         return {
-          error: "Reservation is not checked in",
+          error: "الحجز لم يتم تسكينه بعد",
+          errorEn: "Reservation is not checked in",
           status: 409,
           currentStatus: reservation.status,
         } as const;
@@ -1451,7 +1490,7 @@ const handleCancelReservation = async (req: any, res: any): Promise<void> => {
   try {
     const id = parseInt(req.params.id as string);
     if (isNaN(id)) {
-      res.status(400).json({ error: "Invalid id" });
+      res.status(400).json({ error: "معرّف غير صالح", errorEn: "Invalid id" });
       return;
     }
 
@@ -1473,7 +1512,9 @@ const handleCancelReservation = async (req: any, res: any): Promise<void> => {
     }
 
     if (!propertyId) {
-      res.status(404).json({ error: "Reservation not found" });
+      res
+        .status(404)
+        .json({ error: "الحجز غير موجود", errorEn: "Reservation not found" });
       return;
     }
 
@@ -1488,7 +1529,9 @@ const handleCancelReservation = async (req: any, res: any): Promise<void> => {
     });
 
     if (!updated) {
-      res.status(404).json({ error: "Reservation not found" });
+      res
+        .status(404)
+        .json({ error: "الحجز غير موجود", errorEn: "Reservation not found" });
       return;
     }
 
@@ -1563,7 +1606,10 @@ router.post(
 
       const reservationId = parseInt(String(req.params.id), 10);
       if (isNaN(reservationId)) {
-        res.status(400).json({ error: "Invalid reservation ID" });
+        res.status(400).json({
+          error: "معرّف الحجز غير صالح",
+          errorEn: "Invalid reservation ID",
+        });
         return;
       }
 

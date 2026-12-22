@@ -8,6 +8,7 @@ import {
   uniqueIndex,
   boolean,
   jsonb,
+  primaryKey,
 } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { propertiesTable } from "./properties";
@@ -139,3 +140,20 @@ export const permissionUpgradesTable = pgTable("permission_upgrades", {
     .notNull()
     .defaultNow(),
 });
+
+// What every user and role template held just before such a change, so it can
+// be put back person by person.
+export const permissionUpgradeSnapshotsTable = pgTable(
+  "permission_upgrade_snapshots",
+  {
+    upgrade: text("upgrade").notNull(),
+    kind: text("kind").notNull(), // user | role_template
+    recordId: integer("record_id").notNull(),
+    permissions: text("permissions").array(),
+    deniedPermissions: text("denied_permissions").array(),
+    permissionScopes: jsonb("permission_scopes"),
+  },
+  (table) => [
+    primaryKey({ columns: [table.upgrade, table.kind, table.recordId] }),
+  ],
+);
