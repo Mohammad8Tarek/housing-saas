@@ -70,6 +70,7 @@ import { STATE_TONES } from "@/lib/state-colors";
 import { DashboardCustomizeDialog } from "./components/DashboardCustomizeDialog";
 import { TicketsDualTrackHub } from "./components/TicketsDualTrackHub";
 import { DashboardLiveAllProperty } from "./components/DashboardLiveAllProperty";
+import { formatDate } from "@/lib/date-utils";
 
 function AnimatedNumber({ value }: { value: string | number }) {
   const reducedMotion = usePrefersReducedMotion();
@@ -1036,6 +1037,12 @@ export default function Dashboard() {
                               fontSize={12}
                               tickLine={false}
                               axisLine={false}
+                              tickFormatter={(value: any) => {
+                                const text = String(value ?? "");
+                                return /^\d{4}-\d{2}-\d{2}$/.test(text)
+                                  ? formatDate(text)
+                                  : text;
+                              }}
                             />
                             <YAxis
                               stroke="hsl(var(--muted-foreground))"
