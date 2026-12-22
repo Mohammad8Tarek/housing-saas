@@ -104,13 +104,14 @@ export function wantsArabic(req: {
  * message as a wall of braces.
  */
 export function zodErrorFields(
-  err: ZodError,
+  err: unknown,
   req: { query?: Record<string, unknown>; headers?: Record<string, unknown> },
   key: "error" | "message" = "error",
 ): Record<string, unknown> {
+  const zodErr = err as ZodError;
   return {
-    [key]: formatZodError(err, wantsArabic(req)),
-    [`${key}En`]: formatZodError(err, false),
-    details: err.issues,
+    [key]: formatZodError(zodErr, wantsArabic(req)),
+    [`${key}En`]: formatZodError(zodErr, false),
+    details: (err as { issues?: unknown[] })?.issues ?? [],
   };
 }
