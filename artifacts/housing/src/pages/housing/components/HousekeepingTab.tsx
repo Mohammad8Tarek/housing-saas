@@ -52,6 +52,26 @@ interface HousekeepingTabProps {
   rooms: any[];
 }
 
+/**
+ * The room types a room is normally recorded with, in Arabic, for a property
+ * that has not named them itself in the room classification settings.
+ */
+const ROOM_TYPE_AR: Record<string, string> = {
+  single: "فردية",
+  double: "مزدوجة",
+  twin: "مزدوجة بسريرين",
+  triple: "ثلاثية",
+  quad: "رباعية",
+  suite: "جناح",
+  studio: "استوديو",
+  shared: "مشتركة",
+  dormitory: "سكن جماعي",
+  standard: "قياسية",
+  deluxe: "ديلوكس",
+  superior: "سوبيريور",
+  executive: "تنفيذية",
+};
+
 export function HousekeepingTab({
   propertyId,
   buildings = [],
@@ -91,7 +111,7 @@ export function HousekeepingTab({
     const match = roomTypeValues.find(
       (t) => t.value.trim().toLowerCase() === raw.toLowerCase(),
     );
-    return match?.valueAr?.trim() || raw;
+    return match?.valueAr?.trim() || ROOM_TYPE_AR[raw.toLowerCase()] || raw;
   };
 
   // Filters state
