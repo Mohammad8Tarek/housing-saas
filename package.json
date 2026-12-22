@@ -13,6 +13,7 @@
     "test": "pnpm -r --filter \"./artifacts/**\" --if-present run test",
     "test:lifecycle": "node --test tests/e2e-room-lifecycle.test.mjs",
     "test:buttons": "node --test tests/e2e-button-permissions.test.mjs",
+    "test:entry": "node --test tests/e2e-data-entry.test.mjs",
     "test:accounting": "node --test tests/e2e-accounting.test.mjs",
     "deadcode": "npx -y knip@5.88.1",
     "test:portal": "node --test tests/e2e-portal-smoke.test.mjs",

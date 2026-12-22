@@ -3,6 +3,7 @@
  * without validation. Grouped by route file. Apply with `validate({ body, query, params })`.
  */
 import { z } from "zod";
+import { isValidDate } from "../lib/rates.js";
 import {
   zId,
   zOptionalId,
@@ -629,7 +630,12 @@ export const ReservationCheckoutBody = body({
 export const UpdateMaintenanceTicketBody = z.object({
   propertyId: o(bId),
   status: o(z.enum(["open", "pending", "in_progress", "resolved", "closed"])),
-  priority: o(bText(20)),
+  priority: o(
+    z.preprocess(
+      (v) => (typeof v === "string" ? v.trim().toLowerCase() : v),
+      z.enum(["low", "normal", "medium", "high", "urgent", "emergency"]),
+    ),
+  ),
   description: o(bText(5000)),
   notes: o(bText(20000)),
   problemType: o(bText(100)),
@@ -1191,7 +1197,9 @@ export const CreateSupplierBody = z
     category: zText(60).optional(),
     contactName: optText(200),
     phone: optText(40),
-    email: optText(200),
+    email: z
+      .union([z.literal(""), z.null(), z.string().trim().email().max(200)])
+      .optional(),
     address: optText(500),
     taxId: optText(60),
     currency: zText(8).optional(),
@@ -1331,7 +1339,30 @@ const erpListQuery = <T extends z.ZodRawShape>(shape: T = {} as T) =>
 const erpDate = z
   .string()
   .trim()
-  .regex(/^\d{4}-\d{2}-\d{2}$/, "must be a date (YYYY-MM-DD)");
+  .refine(isValidDate, {
+    message: "The date is not valid",
+    params: { ar: "التاريخ غير صحيح" },
+  });
+
+/** One of a fixed list; "", null and absent all mean "leave it as it is". */
+const erpOneOf = <T extends string>(...values: [T, ...T[]]) =>
+  z.union([z.literal(""), z.null(), z.enum(values)]).optional();
+
+/** Refuses an end day before the start day when the form carries both. */
+const erpInOrder = (
+  from: string,
+  to: string,
+): [
+  (b: Record<string, unknown>) => boolean,
+  { path: string[]; message: string; params: { ar: string } },
+] => [
+  (b) => !(b[from] && b[to] && String(b[to]) < String(b[from])),
+  {
+    path: [to],
+    message: "The end is before the start.",
+    params: { ar: "النهاية قبل البداية." },
+  },
+];
 
 /** Optional date; "" and null pass through (handlers treat them as "none"). */
 const erpOptDate = z
@@ -1361,7 +1392,10 @@ const erpAmount = (max: number) =>
       (v) =>
         v === "" ||
         (Number.isFinite(Number(v)) && Number(v) >= 0 && Number(v) <= max),
-      `must be an amount between 0 and ${max}`,
+      {
+        message: `The amount must be between 0 and ${max}`,
+        params: { ar: `المبلغ لازم يكون بين 0 و ${max}` },
+      },
     )
     .nullable()
     .optional();
@@ -1385,7 +1419,12 @@ const erpPaymentMethod = z
 const erpTime = z
   .string()
   .trim()
-  .regex(/^([01]?\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/, "must be a time (HH:MM)");
+  .refine((v) => /^([01]?\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/.test(v), {
+    message: "The time is not valid",
+    params: { ar: "الوقت غير صحيح" },
+  })
+  // "9:00" and "09:00" are one time, and only the second sorts correctly.
+  .transform((v) => (v.indexOf(":") === 1 ? `0${v}` : v));
 
 /** Quantity on a line: positive, decimals allowed. */
 const erpQuantity = z.coerce.number().positive().max(1_000_000);
@@ -1525,13 +1564,13 @@ const hrEmployeeFields = {
   departmentId: erpRefId,
   jobTitleAr: optText(200),
   jobTitleEn: optText(200),
-  employmentType: optText(40),
+  employmentType: erpOneOf("full_time", "part_time", "contract", "seasonal"),
   endDate: erpOptDate,
   baseSalary: erpMoney,
   housingAllowance: erpMoney,
   transportAllowance: erpMoney,
   annualLeaveDays: optInt(0, 366),
-  status: optText(40),
+  status: erpOneOf("active", "on_leave", "suspended", "terminated"),
   profileId: erpRefId,
   managerId: erpRefId,
   gender: optText(40),
@@ -1562,7 +1601,9 @@ export const CreateHrEmployeeBody = z
     hireDate: erpDate,
     ...hrEmployeeFields,
   })
-  .passthrough();
+  .passthrough()
+  .refine(...erpInOrder("hireDate", "endDate"))
+  .refine(...erpInOrder("contractStartDate", "contractEndDate"));
 
 export const UpdateHrEmployeeBody = z
   .object({
@@ -1571,14 +1612,16 @@ export const UpdateHrEmployeeBody = z
     hireDate: erpDate.optional(),
     ...hrEmployeeFields,
   })
-  .passthrough();
+  .passthrough()
+  .refine(...erpInOrder("hireDate", "endDate"))
+  .refine(...erpInOrder("contractStartDate", "contractEndDate"));
 
 const hrContractFields = {
   contractType: optText(40),
   endDate: erpOptDate,
   basicSalary: erpMoney,
   allowances: erpMoney,
-  status: optText(40),
+  status: erpOneOf("draft", "active", "expired", "terminated"),
   notes: optText(5000),
 };
 
@@ -1589,21 +1632,31 @@ export const CreateHrContractBody = z
     startDate: erpDate,
     ...hrContractFields,
   })
-  .passthrough();
+  .passthrough()
+  .refine(...erpInOrder("startDate", "endDate"));
 
 export const UpdateHrContractBody = z
   .object({ startDate: erpDate.optional(), ...hrContractFields })
-  .passthrough();
+  .passthrough()
+  .refine(...erpInOrder("startDate", "endDate"));
 
 export const CreateHrLeaveBody = z
   .object({
     employeeId: zId,
     startDate: erpDate,
     endDate: erpDate,
-    leaveType: optText(40),
+    leaveType: erpOneOf(
+      "annual",
+      "sick",
+      "unpaid",
+      "emergency",
+      "maternity",
+      "hajj",
+    ),
     reason: optText(2000),
   })
-  .passthrough();
+  .passthrough()
+  .refine(...erpInOrder("startDate", "endDate"));
 
 export const DecideHrLeaveBody = z
   .object({
@@ -1615,7 +1668,7 @@ export const DecideHrLeaveBody = z
 const HrAttendanceRowBody = z
   .object({
     employeeId: zId,
-    status: optText(40),
+    status: erpOneOf("present", "absent", "late", "leave", "holiday", "remote"),
     checkIn: optText(20),
     checkOut: optText(20),
     lateMinutes: optInt(0, 100_000),
@@ -1626,7 +1679,15 @@ const HrAttendanceRowBody = z
 
 export const SaveHrAttendanceBody = z
   .object({
-    workDate: erpDate,
+    // The sheet is for days that have come; the day after covers a hotel whose
+    // clock is ahead of the server's.
+    workDate: erpDate.refine(
+      (d) => d <= new Date(Date.now() + 86_400_000).toISOString().slice(0, 10),
+      {
+        message: "Attendance cannot be recorded for a future day.",
+        params: { ar: "مينفعش تسجل حضور ليوم لسه ماجاش." },
+      },
+    ),
     rows: z.array(HrAttendanceRowBody).max(5_000).optional(),
   })
   .passthrough();
@@ -1683,9 +1744,9 @@ export const CreateMembershipTierBody = z
     nameEn: zText(200).min(1),
     descriptionAr: optText(2000),
     descriptionEn: optText(2000),
-    kind: optText(40),
+    kind: erpOneOf("individual", "family", "corporate"),
     price: erpMoney,
-    billingPeriod: optText(40),
+    billingPeriod: erpOneOf("monthly", "quarterly", "semi_annual", "annual"),
     maxFamilyMembers: optInt(0, 1_000),
     includesActivities: erpBool,
     discountPercent: erpPercent,
@@ -1702,14 +1763,14 @@ export const CreateMemberBody = z
   .object({
     fullNameAr: zText(200).min(1),
     fullNameEn: optText(200),
-    memberKind: optText(40),
+    memberKind: erpOneOf("individual", "family", "corporate"),
     phone: optText(100),
     email: optText(200),
     nationalId: optText(60),
     address: optText(1000),
     companyName: optText(200),
     joinDate: erpOptDate,
-    status: optText(40),
+    status: erpOneOf("active", "frozen", "expired", "cancelled"),
     photoUrl: z
       .string()
       .max(20 * 1024 * 1024)
@@ -1752,7 +1813,7 @@ export const UpdateSubscriptionBody = z
     freezeStart: erpOptDate,
     freezeEnd: erpOptDate,
     freezeReason: optText(500),
-    status: optText(40),
+    status: erpOneOf("active", "frozen", "expired", "cancelled"),
     paidAmount: erpMoney,
     paymentMethod: erpPaymentMethod,
     price: erpMoney,
@@ -1774,7 +1835,7 @@ export const IssueMemberCardBody = optionalBody(
 
 export const UpdateMemberCardBody = z
   .object({
-    status: optText(40),
+    status: erpOneOf("active", "blocked", "lost", "replaced"),
     notes: optText(2000),
     expiresAt: erpOptDate,
   })
@@ -1929,7 +1990,7 @@ export const CreateSportActivityBody = z
     memberPrice: erpMoney,
     nonMemberPrice: erpMoney,
     includedInTiers: erpBool,
-    status: optText(40),
+    status: erpOneOf("planned", "running", "paused", "ended"),
     isActive: erpBool,
   })
   .passthrough();
@@ -1947,7 +2008,8 @@ export const CreateSportSessionBody = z
     capacity: optInt(0, 100_000),
     isActive: erpBool,
   })
-  .passthrough();
+  .passthrough()
+  .refine(...erpInOrder("startTime", "endTime"));
 
 export const CreateSportEnrollmentBody = z
   .object({
@@ -1965,7 +2027,7 @@ export const CreateSportEnrollmentBody = z
 
 export const UpdateSportEnrollmentBody = z
   .object({
-    status: optText(40),
+    status: erpOneOf("enrolled", "cancelled", "completed"),
     paidAmount: erpMoney,
     paymentMethod: erpPaymentMethod,
     price: erpMoney,
@@ -1977,7 +2039,14 @@ export const SaveSportAttendanceBody = z
   .object({
     date: erpOptDate,
     rows: z
-      .array(z.object({ enrollmentId: zId, status: optText(40) }).passthrough())
+      .array(
+        z
+          .object({
+            enrollmentId: zId,
+            status: erpOneOf("present", "late", "absent", "excused"),
+          })
+          .passthrough(),
+      )
       .max(5_000)
       .optional(),
   })

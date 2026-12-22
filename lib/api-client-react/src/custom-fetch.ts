@@ -171,12 +171,12 @@ function buildErrorMessage(response: Response, data: unknown): string {
   const title = getStringField(data, "title");
   const detail = getStringField(data, "detail");
   // Refusals a person has to act on carry both languages; show the one on screen.
-  const arabic =
-    typeof document !== "undefined" && document.documentElement?.lang === "ar"
-      ? getStringField(data, "messageAr")
-      : undefined;
+  const lang =
+    typeof document !== "undefined" ? document.documentElement?.lang : "";
   const message =
-    arabic ??
+    (lang === "ar"
+      ? getStringField(data, "messageAr")
+      : getStringField(data, "messageEn")) ??
     getStringField(data, "message") ??
     getStringField(data, "error_description") ??
     getStringField(data, "error");

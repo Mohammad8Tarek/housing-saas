@@ -1,3 +1,5 @@
+import { badInput } from "../../utils/error-response.js";
+import { ProfileEdit } from "../../validation/entry-forms.js";
 import { Router } from "express";
 import {
   db,
@@ -44,11 +46,11 @@ const router: Router = Router();
 router.patch(
   "/profiles/:id",
   requirePermission("profiles", "edit"),
-  validate({ params: IdParams }),
+  validate({ params: IdParams, body: ProfileEdit }),
   async (req, res): Promise<void> => {
     const params = UpdateProfileParams.safeParse(req.params);
     if (!params.success) {
-      res.status(400).json({ error: params.error.message });
+      res.status(400).json(badInput(params.error));
       return;
     }
 
@@ -113,7 +115,7 @@ router.patch(
 
     const parsed = UpdateProfileBody.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({ error: parsed.error.message });
+      res.status(400).json(badInput(parsed.error));
       return;
     }
 
@@ -427,7 +429,7 @@ router.delete(
 
     const params = DeleteProfileParams.safeParse(req.params);
     if (!params.success) {
-      res.status(400).json({ error: params.error.message });
+      res.status(400).json(badInput(params.error));
       return;
     }
 

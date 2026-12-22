@@ -122,6 +122,9 @@ API_URL=http://localhost:4000 ADMIN_USER=admin ADMIN_PASS=<password> PROPERTY_ID
 # 4c. Button permissions suite (local API only: it creates users)
 API_URL=http://localhost:4000 ADMIN_USER=admin ADMIN_PASS=<password> PROPERTY_ID=1 pnpm run test:buttons
 
+# 4d. Data entry suite: double presses, double bookings, wrong dates (local API only)
+API_URL=http://localhost:4000 ADMIN_USER=admin ADMIN_PASS=<password> PROPERTY_ID=1 pnpm run test:entry
+
 # 5. Portal browser smoke suite (needs the portal dev server + API; self-skips otherwise)
 PORTAL_URL=http://localhost:10000 PORTAL_USER=<profile id> PORTAL_PASS=<password> pnpm run test:portal
 

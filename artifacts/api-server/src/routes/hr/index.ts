@@ -35,8 +35,10 @@ import {
   count,
   desc,
   eq,
+  gte,
   ilike,
   inArray,
+  lte,
   or,
   sql,
   type SQL,
@@ -827,6 +829,14 @@ router.patch(
         patch.transportAllowance = money(body.transportAllowance);
       if (body.annualLeaveDays !== undefined)
         patch.annualLeaveDays = Number(body.annualLeaveDays);
+      if (Number(body.managerId) === Number(req.params.id)) {
+        res.status(400).json({
+          success: false,
+          message: "Someone cannot be their own manager.",
+          messageAr: "مينفعش حد يبقى مدير نفسه.",
+        });
+        return;
+      }
       if (body.managerId !== undefined)
         patch.managerId = body.managerId ? Number(body.managerId) : null;
       if (body.nationalIdExpiry !== undefined)
@@ -1275,6 +1285,24 @@ router.post(
           .limit(1);
         if (!employee) return null;
 
+        // The same days asked for twice would be counted twice.
+        const [other] = await tenantDb
+          .select({
+            startDate: hrLeaveRequestsTable.startDate,
+            endDate: hrLeaveRequestsTable.endDate,
+          })
+          .from(hrLeaveRequestsTable)
+          .where(
+            and(
+              eq(hrLeaveRequestsTable.employeeId, employeeId),
+              inArray(hrLeaveRequestsTable.status, ["pending", "approved"]),
+              lte(hrLeaveRequestsTable.startDate, end),
+              gte(hrLeaveRequestsTable.endDate, start),
+            ),
+          )
+          .limit(1);
+        if (other) return { overlaps: other };
+
         const [row] = await tenantDb
           .insert(hrLeaveRequestsTable)
           .values({
@@ -1292,6 +1320,16 @@ router.post(
 
       if (!created) {
         res.status(404).json({ success: false, message: "member not found" });
+        return;
+      }
+
+      if ("overlaps" in created) {
+        const { startDate, endDate } = created.overlaps;
+        res.status(409).json({
+          success: false,
+          message: `There is already a leave from ${startDate} to ${endDate}.`,
+          messageAr: `فيه إجازة متسجلة بالفعل من ${startDate} لحد ${endDate}.`,
+        });
         return;
       }
 

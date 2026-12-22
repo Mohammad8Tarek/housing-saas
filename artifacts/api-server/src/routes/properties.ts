@@ -1,3 +1,4 @@
+import { badInput } from "../utils/error-response.js";
 import { Router } from "express";
 import {
   db,
@@ -161,7 +162,7 @@ router.post(
     try {
       const parsed = CreatePropertyBody.safeParse(req.body);
       if (!parsed.success) {
-        res.status(400).json({ error: parsed.error.message });
+        res.status(400).json(badInput(parsed.error));
         return;
       }
 
@@ -379,7 +380,7 @@ router.get(
   async (req, res): Promise<void> => {
     const params = GetPropertyParams.safeParse(req.params);
     if (!params.success) {
-      res.status(400).json({ error: params.error.message });
+      res.status(400).json(badInput(params.error));
       return;
     }
 
@@ -419,14 +420,14 @@ router.patch(
   async (req, res): Promise<void> => {
     const params = UpdatePropertyParams.safeParse(req.params);
     if (!params.success) {
-      res.status(400).json({ error: params.error.message });
+      res.status(400).json(badInput(params.error));
       return;
     }
     if (!assertPropertyAccess(req, res, params.data.id)) return;
 
     const parsed = UpdatePropertyBody.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({ error: parsed.error.message });
+      res.status(400).json(badInput(parsed.error));
       return;
     }
 
@@ -631,7 +632,7 @@ router.delete(
   async (req, res): Promise<void> => {
     const params = DeletePropertyParams.safeParse(req.params);
     if (!params.success) {
-      res.status(400).json({ error: params.error.message });
+      res.status(400).json(badInput(params.error));
       return;
     }
     if (!assertPropertyAccess(req, res, params.data.id)) return;

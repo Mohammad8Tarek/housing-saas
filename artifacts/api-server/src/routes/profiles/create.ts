@@ -1,3 +1,6 @@
+import { badInput } from "../../utils/error-response.js";
+import { validate } from "../../middlewares/validate.js";
+import { ProfileEntry } from "../../validation/entry-forms.js";
 import { Router } from "express";
 import {
   withTenant,
@@ -18,6 +21,7 @@ const router: Router = Router();
 router.post(
   "/profiles",
   requirePermission("profiles", "create"),
+  validate({ body: ProfileEntry }),
   async (req, res): Promise<void> => {
     const propertyId = getTenantId(req);
     if (!propertyId) {
@@ -67,7 +71,7 @@ router.post(
 
     const parsed = CreateProfileBody.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({ error: parsed.error.message });
+      res.status(400).json(badInput(parsed.error));
       return;
     }
 

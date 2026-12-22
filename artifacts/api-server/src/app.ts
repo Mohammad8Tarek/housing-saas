@@ -37,7 +37,11 @@ import {
   type WsAction,
 } from "./lib/websocket.js";
 import { setupSwagger } from "./lib/swagger.js";
-import { errorHandler, notFoundHandler } from "./middlewares/error-handler.js";
+import {
+  errorHandler,
+  hideDatabaseErrors,
+  notFoundHandler,
+} from "./middlewares/error-handler.js";
 import { clearReportDatasetCache } from "./lib/report-datasets.js";
 
 // 1. تعريف الـ Express instance أولاً ✅
@@ -123,6 +127,7 @@ app.use((req, res, next) => {
 app.use(securityHeadersMiddleware);
 
 // 4. الـ Body Parsers
+app.use(hideDatabaseErrors);
 app.use(express.json({ limit: "50mb" }));
 app.use(express.urlencoded({ limit: "50mb", extended: true }));
 

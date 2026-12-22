@@ -38,7 +38,11 @@ const router: Router = Router();
 function requireProperty(req: Request, res: Response): number | null {
   const propertyId = getTenantId(req);
   if (!propertyId) {
-    res.status(400).json({ success: false, message: "propertyId required" });
+    res.status(400).json({
+      success: false,
+      message: "معرّف الفندق مطلوب",
+      messageEn: "propertyId required",
+    });
     return null;
   }
   return propertyId;
@@ -110,6 +114,19 @@ const StoreItemBody = z
     notes: z.string().trim().max(1000).optional(),
   })
   .passthrough();
+
+/** The reorder point sits under the most the store should hold. */
+const levelsInOrder: [
+  (b: Record<string, unknown>) => boolean,
+  { path: string[]; message: string; params: { ar: string } },
+] = [
+  (b) => !(Number(b.maxLevel) > 0 && Number(b.minLevel) > Number(b.maxLevel)),
+  {
+    path: ["maxLevel"],
+    message: "The maximum level is below the minimum level.",
+    params: { ar: "الحد الأقصى أقل من الحد الأدنى." },
+  },
+];
 
 const UpdateStoreItemBody = StoreItemBody.partial()
   .extend({ status: z.enum(["active", "inactive"]).optional() })
@@ -239,7 +256,11 @@ router.patch(
       });
 
       if (!updated) {
-        res.status(404).json({ success: false, message: "Store not found" });
+        res.status(404).json({
+          success: false,
+          message: "المخزن غير موجود",
+          messageEn: "Store not found",
+        });
         return;
       }
 
@@ -289,13 +310,18 @@ router.delete(
       if ("error" in result && result.error === "in_use") {
         res.status(409).json({
           success: false,
-          message:
+          message: "هذا المخزن عليه حركات مخزون، أوقفه بدل حذفه",
+          messageEn:
             "This store already has stock movements - deactivate it instead",
         });
         return;
       }
       if ("error" in result) {
-        res.status(404).json({ success: false, message: "Store not found" });
+        res.status(404).json({
+          success: false,
+          message: "المخزن غير موجود",
+          messageEn: "Store not found",
+        });
         return;
       }
 
@@ -399,7 +425,7 @@ router.get(
 router.post(
   "/items",
   requirePermission("inventory", "create"),
-  validate({ body: StoreItemBody }),
+  validate({ body: StoreItemBody.refine(...levelsInOrder) }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -448,7 +474,10 @@ router.post(
 router.patch(
   "/items/:id",
   requirePermission("inventory", "edit"),
-  validate({ params: IdParams, body: UpdateStoreItemBody }),
+  validate({
+    params: IdParams,
+    body: UpdateStoreItemBody.refine(...levelsInOrder),
+  }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -541,7 +570,8 @@ router.delete(
       if ("error" in result && result.error === "in_use") {
         res.status(409).json({
           success: false,
-          message:
+          message: "هذا الصنف عليه حركات مخزون، أوقفه بدل حذفه",
+          messageEn:
             "This item already has stock movements - deactivate it instead",
         });
         return;

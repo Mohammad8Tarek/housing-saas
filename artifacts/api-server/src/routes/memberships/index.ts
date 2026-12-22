@@ -32,8 +32,10 @@ import {
   count,
   desc,
   eq,
+  gt,
   ilike,
   inArray,
+  lt,
   or,
   sql,
   type SQL,
@@ -764,6 +766,33 @@ router.post(
         if (paidAmount > price) return { overpaid: price };
         if (endDate < startDate) return { backwards: true as const };
 
+        // Pressing Save twice, or selling a tier the member already holds for
+        // these dates, would bill them twice. A renewal names the one it follows.
+        await tenantDb
+          .select({ id: membersTable.id })
+          .from(membersTable)
+          .where(eq(membersTable.id, memberId))
+          .for("update");
+        const [running] = body.renewedFromId
+          ? []
+          : await tenantDb
+              .select({ endDate: memberSubscriptionsTable.endDate })
+              .from(memberSubscriptionsTable)
+              .where(
+                and(
+                  eq(memberSubscriptionsTable.memberId, memberId),
+                  eq(memberSubscriptionsTable.tierId, tierId),
+                  inArray(memberSubscriptionsTable.status, [
+                    "active",
+                    "frozen",
+                  ]),
+                  lt(memberSubscriptionsTable.startDate, endDate),
+                  gt(memberSubscriptionsTable.endDate, startDate),
+                ),
+              )
+              .limit(1);
+        if (running) return { runningUntil: running.endDate };
+
         const [row] = await tenantDb
           .insert(memberSubscriptionsTable)
           .values({
@@ -819,6 +848,14 @@ router.post(
         res
           .status(400)
           .json({ success: false, ...overpaidRefusal(created.overpaid!) });
+        return;
+      }
+      if ("runningUntil" in created) {
+        res.status(409).json({
+          success: false,
+          message: `This member already holds this membership until ${created.runningUntil}.`,
+          messageAr: `العضو عنده نفس العضوية وسارية لحد ${created.runningUntil}.`,
+        });
         return;
       }
       if ("backwards" in created) {

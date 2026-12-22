@@ -1,3 +1,4 @@
+import { StayTransfer } from "../../validation/entry-forms.js";
 import {
   decidePolicy,
   evaluatePlacementPolicy,
@@ -53,7 +54,7 @@ router.post(
     ["accommodation", "transfer"],
     ["accommodation", "edit"],
   ),
-  validate({ params: IdParams }),
+  validate({ params: IdParams, body: StayTransfer }),
   async (req, res): Promise<void> => {
     let propertyId = getTenantId(req);
 

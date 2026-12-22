@@ -1,5 +1,7 @@
+import { badInput } from "../utils/error-response.js";
+import { FloorEntry, FloorEdit } from "../validation/entry-forms.js";
 import { Router } from "express";
-import { withTenant, floorsTable } from "@workspace/db";
+import { withTenant, buildingsTable, floorsTable } from "@workspace/db";
 import { eq, and, sql } from "drizzle-orm";
 import {
   CreateFloorBody,
@@ -59,6 +61,7 @@ router.get(
 router.post(
   "/floors",
   requirePermission("housing", "create"),
+  validate({ body: FloorEntry }),
   async (req, res): Promise<void> => {
     const propertyId = getTenantId(req);
     if (!propertyId) {
@@ -68,7 +71,22 @@ router.post(
 
     const parsed = CreateFloorBody.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({ error: parsed.error.message });
+      res.status(400).json(badInput(parsed.error));
+      return;
+    }
+
+    const [building] = await withTenant(propertyId, (tenantDb) =>
+      tenantDb
+        .select({ id: buildingsTable.id })
+        .from(buildingsTable)
+        .where(eq(buildingsTable.id, parsed.data.buildingId)),
+    );
+    if (!building) {
+      res.status(400).json({
+        error: "This building does not exist in the hotel.",
+        messageAr: "المبنى ده مش موجود في الفندق.",
+        code: "BUILDING_NOT_FOUND",
+      });
       return;
     }
 
@@ -118,7 +136,7 @@ router.post(
 router.patch(
   "/floors/:id",
   requirePermission("housing", "edit"),
-  validate({ params: IdParams }),
+  validate({ params: IdParams, body: FloorEdit }),
   async (req, res): Promise<void> => {
     const propertyId = getTenantId(req);
     if (!propertyId) {
@@ -128,13 +146,13 @@ router.patch(
 
     const params = UpdateFloorParams.safeParse(req.params);
     if (!params.success) {
-      res.status(400).json({ error: params.error.message });
+      res.status(400).json(badInput(params.error));
       return;
     }
 
     const parsed = UpdateFloorBody.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({ error: parsed.error.message });
+      res.status(400).json(badInput(parsed.error));
       return;
     }
 
@@ -215,7 +233,7 @@ router.delete(
 
     const params = DeleteFloorParams.safeParse(req.params);
     if (!params.success) {
-      res.status(400).json({ error: params.error.message });
+      res.status(400).json(badInput(params.error));
       return;
     }
 

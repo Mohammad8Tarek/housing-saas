@@ -1,3 +1,4 @@
+import { badInput } from "../utils/error-response.js";
 import { Router } from "express";
 import { z } from "zod/v4";
 import { pool } from "@workspace/db";
@@ -97,9 +98,7 @@ router.post(
   async (req, res): Promise<void> => {
     const parsed = HotekServerBody.safeParse(req.body);
     if (!parsed.success) {
-      res
-        .status(400)
-        .json({ error: "Invalid body", details: parsed.error.issues });
+      res.status(400).json(badInput(parsed.error));
       return;
     }
 
@@ -165,9 +164,7 @@ router.patch(
   async (req, res): Promise<void> => {
     const parsed = HotekServerPatchBody.safeParse(req.body);
     if (!parsed.success) {
-      res
-        .status(400)
-        .json({ error: "Invalid body", details: parsed.error.issues });
+      res.status(400).json(badInput(parsed.error));
       return;
     }
 

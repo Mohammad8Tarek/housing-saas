@@ -13,7 +13,7 @@
  * than the system believed is exactly what an adjustment is for.
  */
 import { and, eq, sql } from "drizzle-orm";
-import { stockMovesTable } from "@workspace/db";
+import { stockMovesTable, storeItemsTable } from "@workspace/db";
 import { money, num } from "../procurement/shared.js";
 
 /**
@@ -52,7 +52,12 @@ export const MOVE_KINDS: MoveKind[] = [
 ];
 
 /** Kinds that may not take a location below zero. */
-const MUST_BE_BACKED = new Set<MoveKind>(["issue", "transfer_out"]);
+// A count can correct a store down to nothing, never below it.
+const MUST_BE_BACKED = new Set<MoveKind>([
+  "issue",
+  "transfer_out",
+  "adjustment",
+]);
 
 export type StockMoveInput = {
   itemId: number;
@@ -107,9 +112,16 @@ export async function postStockMove(
   const quantity = Math.round(num(input.quantity) * 100) / 100;
   if (quantity === 0) return { ok: false, error: "bad_quantity" };
 
+  // Hold the item until the move is written: two issues at the same moment must
+  // not both read the last unit.
+  await tenantDb
+    .select({ id: storeItemsTable.id })
+    .from(storeItemsTable)
+    .where(eq(storeItemsTable.id, input.itemId))
+    .for("update");
   const current = await balanceOf(tenantDb, input.itemId, input.locationId);
   const after = Math.round((current + quantity) * 100) / 100;
-  if (MUST_BE_BACKED.has(input.kind) && after < 0) {
+  if (MUST_BE_BACKED.has(input.kind) && quantity < 0 && after < 0) {
     return { ok: false, error: "insufficient_stock" };
   }
 

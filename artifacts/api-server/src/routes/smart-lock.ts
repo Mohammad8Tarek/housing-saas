@@ -1,3 +1,4 @@
+import { badInput } from "../utils/error-response.js";
 import { Router, Request, Response } from "express";
 import { z } from "zod/v4";
 import {
@@ -189,9 +190,7 @@ router.post(
       const propertyId = getTenantId(req);
       const parsed = DirectEncodeBody.safeParse(req.body);
       if (!parsed.success) {
-        res
-          .status(400)
-          .json({ error: "Invalid body", details: parsed.error.issues });
+        res.status(400).json(badInput(parsed.error));
         return;
       }
 
@@ -250,9 +249,7 @@ router.post(
     try {
       const parsed = SmartIssueBody.safeParse(req.body);
       if (!parsed.success) {
-        res
-          .status(400)
-          .json({ error: "Invalid body", details: parsed.error.issues });
+        res.status(400).json(badInput(parsed.error));
         return;
       }
 
@@ -394,9 +391,7 @@ router.post(
     try {
       const parsed = CreateLockBody.safeParse(req.body);
       if (!parsed.success) {
-        res
-          .status(400)
-          .json({ error: "Invalid body", details: parsed.error.issues });
+        res.status(400).json(badInput(parsed.error));
         return;
       }
 
@@ -540,9 +535,7 @@ router.post(
     try {
       const parsed = IssueKeyBody.safeParse(req.body);
       if (!parsed.success) {
-        res
-          .status(400)
-          .json({ error: "Invalid body", details: parsed.error.issues });
+        res.status(400).json(badInput(parsed.error));
         return;
       }
 

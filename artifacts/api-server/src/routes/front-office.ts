@@ -11,6 +11,7 @@
  * after licenseGuard(), an expired licence makes them read-only and a suspended
  * property is refused - with no new licensing logic here.
  */
+import { badInput } from "../utils/error-response.js";
 import { Router } from "express";
 import { sql } from "drizzle-orm";
 import { z } from "zod/v4";
@@ -619,9 +620,7 @@ router.post(
     if (!propertyId) return;
     const parsed = RatePlanBody.safeParse(req.body ?? {});
     if (!parsed.success) {
-      res
-        .status(400)
-        .json({ error: "Invalid rate plan", details: parsed.error.issues });
+      res.status(400).json(badInput(parsed.error));
       return;
     }
     const body = parsed.data;
@@ -914,9 +913,7 @@ router.post(
     if (!propertyId) return;
     const parsed = CreateFolioBody.safeParse(req.body ?? {});
     if (!parsed.success) {
-      res
-        .status(400)
-        .json({ error: "Invalid folio", details: parsed.error.issues });
+      res.status(400).json(badInput(parsed.error));
       return;
     }
     const body = parsed.data;
@@ -1024,9 +1021,7 @@ async function addPosting(req: any, res: any, forcedKind?: string) {
   if (!propertyId) return;
   const parsed = PostingBody.safeParse(req.body ?? {});
   if (!parsed.success) {
-    res
-      .status(400)
-      .json({ error: "Invalid posting", details: parsed.error.issues });
+    res.status(400).json(badInput(parsed.error));
     return;
   }
   const body = {
