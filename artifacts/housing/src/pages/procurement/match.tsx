@@ -21,6 +21,7 @@ type MatchRow = {
   orderId: number;
   orderNumber: string | null;
   supplierName: string;
+  supplierNameAr?: string | null;
   orderStatus: string;
   issueDate: string;
   currency: string;
@@ -239,7 +240,11 @@ export default function ThreeWayMatchPage() {
                   <td className="px-4 py-2 font-mono text-xs">
                     {row.orderNumber ?? row.orderId}
                   </td>
-                  <td className="px-4 py-2">{row.supplierName || "-"}</td>
+                  <td className="px-4 py-2">
+                    {ar && row.supplierNameAr
+                      ? row.supplierNameAr
+                      : row.supplierName || "-"}
+                  </td>
                   <td className="px-4 py-2 text-end font-mono">
                     {money(row.orderedValue, row.currency)}
                   </td>
