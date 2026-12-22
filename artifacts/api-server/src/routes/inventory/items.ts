@@ -111,6 +111,19 @@ const StoreItemBody = z
   })
   .passthrough();
 
+/** The reorder point sits under the most the store should hold. */
+const levelsInOrder: [
+  (b: Record<string, unknown>) => boolean,
+  { path: string[]; message: string; params: { ar: string } },
+] = [
+  (b) => !(Number(b.maxLevel) > 0 && Number(b.minLevel) > Number(b.maxLevel)),
+  {
+    path: ["maxLevel"],
+    message: "The maximum level is below the minimum level.",
+    params: { ar: "الحد الأقصى أقل من الحد الأدنى." },
+  },
+];
+
 const UpdateStoreItemBody = StoreItemBody.partial()
   .extend({ status: z.enum(["active", "inactive"]).optional() })
   .passthrough();
@@ -399,7 +412,7 @@ router.get(
 router.post(
   "/items",
   requirePermission("inventory", "create"),
-  validate({ body: StoreItemBody }),
+  validate({ body: StoreItemBody.refine(...levelsInOrder) }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
@@ -448,7 +461,10 @@ router.post(
 router.patch(
   "/items/:id",
   requirePermission("inventory", "edit"),
-  validate({ params: IdParams, body: UpdateStoreItemBody }),
+  validate({
+    params: IdParams,
+    body: UpdateStoreItemBody.refine(...levelsInOrder),
+  }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);

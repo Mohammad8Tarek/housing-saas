@@ -1,3 +1,5 @@
+import { badInput } from "../utils/error-response.js";
+import { RoomEntry, RoomEdit } from "../validation/entry-forms.js";
 import { normalizeGender } from "@workspace/report-rows";
 import { Router } from "express";
 import {
@@ -563,6 +565,7 @@ router.get(
 router.post(
   "/rooms",
   requirePermission("housing", "create"),
+  validate({ body: RoomEntry }),
   async (req, res): Promise<void> => {
     try {
       const propertyId = getTenantId(req);
@@ -573,7 +576,22 @@ router.post(
 
       const parsed = CreateRoomBody.safeParse(req.body);
       if (!parsed.success) {
-        res.status(400).json({ error: parsed.error.message });
+        res.status(400).json(badInput(parsed.error));
+        return;
+      }
+
+      const [floor] = await withTenant(propertyId, (tenantDb) =>
+        tenantDb
+          .select({ buildingId: floorsTable.buildingId })
+          .from(floorsTable)
+          .where(eq(floorsTable.id, parsed.data.floorId)),
+      );
+      if (!floor || floor.buildingId !== parsed.data.buildingId) {
+        res.status(400).json({
+          error: "This floor is not in the chosen building.",
+          messageAr: "الطابق ده مش تبع المبنى المختار.",
+          code: "FLOOR_NOT_IN_BUILDING",
+        });
         return;
       }
 
@@ -730,7 +748,7 @@ router.get(
       let propertyId = getTenantId(req);
       const params = GetRoomParams.safeParse(req.params);
       if (!params.success) {
-        res.status(400).json({ error: params.error.message });
+        res.status(400).json(badInput(params.error));
         return;
       }
 
@@ -769,14 +787,14 @@ router.get(
 router.patch(
   "/rooms/:id",
   requireAnyPermission(["housing", "edit"], ["housekeeping", "edit"]),
-  validate({ params: IdParams }),
+  validate({ params: IdParams, body: RoomEdit }),
   async (req, res): Promise<void> => {
     try {
       let propertyId = getTenantId(req);
 
       const params = UpdateRoomParams.safeParse(req.params);
       if (!params.success) {
-        res.status(400).json({ error: params.error.message });
+        res.status(400).json(badInput(params.error));
         return;
       }
 
@@ -816,9 +834,7 @@ router.patch(
 
       const parsed = UpdateRoomBody.safeParse(bodyToParse);
       if (!parsed.success) {
-        res.status(400).json({
-          error: parsed.error.issues[0]?.message || parsed.error.message,
-        });
+        res.status(400).json(badInput(parsed.error));
         return;
       }
 

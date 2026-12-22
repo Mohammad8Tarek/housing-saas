@@ -1,3 +1,4 @@
+import { badInput } from "../../utils/error-response.js";
 import { Router } from "express";
 import {
   db,
@@ -488,7 +489,7 @@ router.get(
   async (req, res): Promise<void> => {
     const params = GetProfileParams.safeParse(req.params);
     if (!params.success) {
-      res.status(400).json({ error: params.error.message });
+      res.status(400).json(badInput(params.error));
       return;
     }
 

@@ -514,6 +514,7 @@ router.post(
         res.status(400).json({
           success: false,
           message: "Source and destination store must be different",
+          messageAr: "اختار مخزنين مختلفين للتحويل.",
         });
         return;
       }

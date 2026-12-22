@@ -1,3 +1,5 @@
+import { badInput } from "../../utils/error-response.js";
+import { StayEntry } from "../../validation/entry-forms.js";
 import { Router } from "express";
 import {
   withTenant,
@@ -52,6 +54,7 @@ const router: Router = Router();
 router.post(
   "/assignments",
   requirePermission("accommodation", "create"),
+  validate({ body: StayEntry }),
   async (req, res): Promise<void> => {
     const propertyId = getTenantId(req);
     if (!propertyId) {
@@ -61,7 +64,7 @@ router.post(
 
     const parsed = CreateAssignmentBody.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({ error: parsed.error.message });
+      res.status(400).json(badInput(parsed.error));
       return;
     }
 

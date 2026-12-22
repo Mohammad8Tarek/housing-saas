@@ -1,3 +1,5 @@
+import { badInput } from "../utils/error-response.js";
+import { TicketEntry } from "../validation/entry-forms.js";
 import { buildSlaWatch } from "../lib/maintenance-sla-watch.js";
 import {
   cachedService,
@@ -1437,6 +1439,7 @@ router.post(
     ["housekeeping", "edit"],
   ),
   validate({ query: CommonListQuery }),
+  validate({ body: TicketEntry }),
   async (req, res, next) => {
     try {
       const user = (req as any).authUser;
@@ -1456,7 +1459,7 @@ router.post(
 
       const parsed = CreateMaintenanceBody.safeParse(req.body);
       if (!parsed.success) {
-        res.status(400).json({ success: false, message: parsed.error.message });
+        res.status(400).json(badInput(parsed.error));
         return;
       }
 
@@ -1663,7 +1666,7 @@ router.patch(
 
       const p = UpdateMaintenanceParams.safeParse(req.params);
       if (!p.success) {
-        res.status(400).json({ success: false, message: p.error.message });
+        res.status(400).json(badInput(p.error));
         return;
       }
 
@@ -2010,7 +2013,7 @@ router.delete(
 
       const p = DeleteMaintenanceParams.safeParse(req.params);
       if (!p.success) {
-        res.status(400).json({ success: false, message: p.error.message });
+        res.status(400).json(badInput(p.error));
         return;
       }
 

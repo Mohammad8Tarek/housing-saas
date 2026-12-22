@@ -1,3 +1,12 @@
+import { bookedBed, findBookingClash } from "../lib/booking-clash.js";
+import { badInput } from "../utils/error-response.js";
+import {
+  DATES_REVERSED,
+  endsBeforeItStarts,
+  ReservationEntry,
+  ReservationEdit,
+  ReservationCheckin,
+} from "../validation/entry-forms.js";
 import {
   DUPLICATE_STAY_ERROR,
   decidePolicy,
@@ -231,6 +240,7 @@ router.get(
 router.post(
   "/reservations",
   requirePermission("reservations", "create"),
+  validate({ body: ReservationEntry }),
   async (req, res): Promise<void> => {
     const propertyId = getTenantId(req);
     if (!propertyId) {
@@ -240,7 +250,7 @@ router.post(
 
     const parsed = CreateReservationBody.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({ error: parsed.error.message });
+      res.status(400).json(badInput(parsed.error));
       return;
     }
 
@@ -324,64 +334,14 @@ router.post(
           }
         }
 
-        if (rId && bedNum && bedNum !== "ALL" && checkIn) {
-          const [existingBedRes] = await tenantDb
-            .select({
-              id: reservationsTable.id,
-              firstName: reservationsTable.firstName,
-              lastName: reservationsTable.lastName,
-            })
-            .from(reservationsTable)
-            .where(
-              and(
-                eq(reservationsTable.roomId, rId),
-                eq(reservationsTable.bedNumber, bedNum),
-                eq(reservationsTable.checkInDate, checkIn),
-                inArray(reservationsTable.status, [
-                  "UPCOMING",
-                  "CONFIRMED",
-                  "PENDING",
-                ]),
-              ),
-            )
-            .limit(1);
-
-          if (existingBedRes) {
-            return {
-              error: `السرير رقم ${bedNum} في هذه الغرفة محجوز بالفعل لنفس تاريخ الوصول للنزيل (${existingBedRes.firstName} ${existingBedRes.lastName}).`,
-              code: "BED_ALREADY_RESERVED",
-              status: 409,
-            };
-          }
-
-          // فحص التسكين النشط على نفس السرير
-          const [existingActiveBed] = await tenantDb
-            .select({
-              id: assignmentsTable.id,
-              firstName: profilesTable.firstName,
-              lastName: profilesTable.lastName,
-            })
-            .from(assignmentsTable)
-            .leftJoin(
-              profilesTable,
-              eq(assignmentsTable.profileId, profilesTable.id),
-            )
-            .where(
-              and(
-                eq(assignmentsTable.roomId, rId),
-                eq(assignmentsTable.bedNumber, parseInt(bedNum)),
-                eq(assignmentsTable.status, "ACTIVE"),
-              ),
-            )
-            .limit(1);
-
-          if (existingActiveBed) {
-            return {
-              error: `السرير رقم ${bedNum} مشغول حالياً بالساكن (${existingActiveBed.firstName || ""} ${existingActiveBed.lastName || ""}) ومقيم بالسكن. لا يمكن اختياره.`,
-              code: "BED_ALREADY_OCCUPIED",
-              status: 409,
-            };
-          }
+        if (rId) {
+          const clash = await findBookingClash(tenantDb, {
+            roomId: rId,
+            bed: bookedBed({ bedNumber: bedNum, notes }),
+            from: body.checkInDate,
+            to: body.checkOutDate ?? null,
+          });
+          if (clash) return clash as Record<string, any>;
         }
 
         // ── فحص التسكين في غرفة بها شخص بمفرده أو حجز غرفة كاملة ───────────
@@ -472,11 +432,13 @@ router.post(
         INSERT INTO reservations
           (room_id, first_name, last_name, room_type, check_in_date, check_out_date,
            notes, guest_id_card_number, guest_phone, job_title, department,
-           status, nationality, gender, profile_code, level, employment_type, company_name)
+           status, nationality, gender, profile_code, level, employment_type, company_name,
+           bed_number)
         VALUES
           (${rId}, ${fn}, ${ln}, ${rt}, ${body.checkInDate ?? null}, ${body.checkOutDate ?? null},
            ${finalNotes}, ${idNum}, ${phone}, ${jt}, ${dept},
-           'UPCOMING', ${nat}, ${gen}, ${code}, ${lvl}, ${empType}, ${compName})
+           'UPCOMING', ${nat}, ${gen}, ${code}, ${lvl}, ${empType}, ${compName},
+           ${bedNum ?? ""})
         RETURNING *
       `)) as any;
         const rows = Array.isArray(insertRes)
@@ -506,9 +468,11 @@ router.post(
       }
 
       if ("error" in result && result.error) {
-        res
-          .status(result.status || 400)
-          .json({ error: result.error, code: result.code });
+        res.status(result.status || 400).json({
+          error: result.error,
+          messageAr: result.messageAr,
+          code: result.code,
+        });
         return;
       }
 
@@ -564,7 +528,7 @@ router.get(
       let propertyId = getTenantId(req);
       const params = GetReservationParams.safeParse(req.params);
       if (!params.success) {
-        res.status(400).json({ error: params.error.message });
+        res.status(400).json(badInput(params.error));
         return;
       }
 
@@ -608,7 +572,7 @@ router.get(
 router.patch(
   "/reservations/:id",
   requirePermission("reservations", "edit"),
-  validate({ params: IdParams }),
+  validate({ params: IdParams, body: ReservationEdit }),
   async (req, res): Promise<void> => {
     try {
       let propertyId = getTenantId(req);
@@ -623,7 +587,15 @@ router.patch(
       if (propertyId) {
         const [found] = await withTenant(propertyId, async (tenantDb) => {
           return await tenantDb
-            .select({ id: reservationsTable.id })
+            .select({
+              id: reservationsTable.id,
+              checkInDate: reservationsTable.checkInDate,
+              checkOutDate: reservationsTable.checkOutDate,
+              roomId: reservationsTable.roomId,
+              bedNumber: reservationsTable.bedNumber,
+              notes: reservationsTable.notes,
+              status: reservationsTable.status,
+            })
             .from(reservationsTable)
             .where(eq(reservationsTable.id, params.data.id));
         });
@@ -644,6 +616,19 @@ router.patch(
       }
 
       if (!assertResvPropertyAccess(req, res, propertyId)) return;
+
+      // Either date may be sent alone, so check it against the stored other.
+      if (
+        endsBeforeItStarts(
+          req.body.checkInDate ?? existingReservation.checkInDate,
+          req.body.checkOutDate !== undefined
+            ? req.body.checkOutDate
+            : existingReservation.checkOutDate,
+        )
+      ) {
+        res.status(400).json(DATES_REVERSED);
+        return;
+      }
 
       const body = req.body as any;
       const updateData: Record<string, any> = { ...parsed.data };
@@ -677,7 +662,29 @@ router.patch(
         updateData.roomType = body.roomType ? String(body.roomType) : null;
       if (body.status !== undefined) updateData.status = String(body.status);
 
-      const [updated] = await withTenant(propertyId, async (tenantDb) => {
+      const saved = await withTenant(propertyId, async (tenantDb) => {
+        // Moving an open booking to another room, bed or dates asks the same
+        // question a new booking does. A phone number correction does not.
+        const was = existingReservation;
+        const next = { ...was, ...updateData };
+        const moved =
+          next.roomId !== was.roomId ||
+          bookedBed(next) !== bookedBed(was) ||
+          String(next.checkInDate).slice(0, 10) !==
+            String(was.checkInDate).slice(0, 10) ||
+          String(next.checkOutDate ?? "").slice(0, 10) !==
+            String(was.checkOutDate ?? "").slice(0, 10);
+        if (next.roomId && moved && next.status === "UPCOMING") {
+          const clash = await findBookingClash(tenantDb, {
+            roomId: next.roomId,
+            bed: bookedBed(next),
+            from: next.checkInDate,
+            to: next.checkOutDate ?? null,
+            exceptReservationId: params.data.id,
+          });
+          if (clash) return { clash };
+        }
+
         const [res] = await tenantDb
           .update(reservationsTable)
           .set(updateData)
@@ -706,8 +713,13 @@ router.patch(
               .where(eq(profilesTable.nationalId, res.guestIdCardNumber));
           }
         }
-        return [res];
+        return { updated: res };
       });
+      if (saved.clash) {
+        res.status(saved.clash.status).json(saved.clash);
+        return;
+      }
+      const updated = saved.updated;
 
       if (!updated) {
         res.status(404).json({ error: "Reservation not found" });
@@ -739,7 +751,7 @@ router.delete(
       let propertyId = getTenantId(req);
       const params = DeleteReservationParams.safeParse(req.params);
       if (!params.success) {
-        res.status(400).json({ error: params.error.message });
+        res.status(400).json(badInput(params.error));
         return;
       }
 
@@ -821,7 +833,7 @@ class CheckinRefused extends Error {
 router.post(
   "/reservations/:id/checkin",
   requireAnyPermission(["reservations", "checkin"], ["reservations", "edit"]),
-  validate({ params: IdParams }),
+  validate({ params: IdParams, body: ReservationCheckin }),
   async (req, res): Promise<void> => {
     let propertyId = getTenantId(req);
     const params = CheckinReservationParams.safeParse(req.params);
@@ -1043,9 +1055,10 @@ router.post(
         const isEntireRoom = Boolean(
           current.notes?.includes("[حجز الغرفة بالكامل]") ||
           current.notes?.includes("[تسكين الغرفة بالكامل]") ||
+          current.bedNumber === "ALL" ||
           (current as any).isEntireRoom,
         );
-        const bedMatch = current.notes?.match(/\[سرير رقم:?\s*(\d+)\]/);
+        const chosenBed = bookedBed(current);
         if (isEntireRoom && roomActive.length > 0) {
           throw new CheckinRefused(409, {
             error: `لا يمكن تخصيص الغرفة بالكامل لوجود مقيمين حاليين بها (${roomActive.length}).`,
@@ -1056,7 +1069,7 @@ router.post(
         const takenBeds = new Set(
           roomActive.map((a) => Number(a.bedNumber)).filter(Boolean),
         );
-        let bed: number | null = bedMatch ? parseInt(bedMatch[1]) : null;
+        let bed: number | null = chosenBed === "ALL" ? null : chosenBed;
         if (isEntireRoom) {
           bed = bed ?? 1;
         } else if (bed != null) {

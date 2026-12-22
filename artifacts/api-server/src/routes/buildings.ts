@@ -1,3 +1,5 @@
+import { badInput } from "../utils/error-response.js";
+import { BuildingEntry, BuildingEdit } from "../validation/entry-forms.js";
 import { Router } from "express";
 import { withTenant, buildingsTable } from "@workspace/db";
 import { eq, and, ilike, sql, SQL, asc } from "drizzle-orm";
@@ -135,6 +137,7 @@ router.get(
 router.post(
   "/buildings",
   requirePermission("housing", "create"),
+  validate({ body: BuildingEntry }),
   async (req, res): Promise<void> => {
     try {
       const propertyId = getTenantId(req);
@@ -145,7 +148,7 @@ router.post(
 
       const parsed = CreateBuildingBody.safeParse(req.body);
       if (!parsed.success) {
-        res.status(400).json({ error: parsed.error.message });
+        res.status(400).json(badInput(parsed.error));
         return;
       }
 
@@ -200,7 +203,7 @@ router.post(
 router.patch(
   "/buildings/:id",
   requirePermission("housing", "edit"),
-  validate({ params: IdParams }),
+  validate({ params: IdParams, body: BuildingEdit }),
   async (req, res): Promise<void> => {
     try {
       const propertyId = getTenantId(req);
@@ -211,13 +214,13 @@ router.patch(
 
       const params = UpdateBuildingParams.safeParse(req.params);
       if (!params.success) {
-        res.status(400).json({ error: params.error.message });
+        res.status(400).json(badInput(params.error));
         return;
       }
 
       const parsed = UpdateBuildingBody.safeParse(req.body);
       if (!parsed.success) {
-        res.status(400).json({ error: parsed.error.message });
+        res.status(400).json(badInput(parsed.error));
         return;
       }
 
@@ -292,7 +295,7 @@ router.delete(
 
       const params = DeleteBuildingParams.safeParse(req.params);
       if (!params.success) {
-        res.status(400).json({ error: params.error.message });
+        res.status(400).json(badInput(params.error));
         return;
       }
 
