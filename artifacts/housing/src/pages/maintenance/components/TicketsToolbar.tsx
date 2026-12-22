@@ -1,7 +1,8 @@
 import { Button } from "@/components/ui/button";
 import { DebouncedSearchInput } from "@/components/ui/debounced-search-input";
 import { ColumnChooser } from "@/components/ui/column-chooser";
-import { List, LayoutGrid, FileText } from "lucide-react";
+import { List, LayoutGrid, FileText, Upload } from "lucide-react";
+import { usePermission } from "@/hooks/use-permission";
 
 interface TicketsToolbarProps {
   ar: boolean;
@@ -11,6 +12,7 @@ interface TicketsToolbarProps {
   onSetViewMode: (mode: "list" | "kanban") => void;
   onExportExcel: () => void;
   isExporting?: boolean;
+  onImport?: () => void;
   cols: any[];
   visible: Set<string>;
   toggle: (key: string, checked: boolean) => void;
@@ -26,12 +28,16 @@ export function TicketsToolbar({
   onSetViewMode,
   onExportExcel,
   isExporting = false,
+  onImport,
   cols,
   visible,
   toggle,
   showAll,
   hideAll,
 }: TicketsToolbarProps) {
+  const { can } = usePermission();
+  const canImport = !!onImport && can("maintenance", "create");
+
   return (
     <div className="px-4 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-3 bg-card p-2.5 rounded-xl border shadow-xs">
@@ -88,6 +94,24 @@ export function TicketsToolbar({
             <FileText className="w-3.5 h-3.5" />
             <span className="hidden md:inline">{ar ? "تصدير" : "Export"}</span>
           </Button>
+
+          {/* Import CSV */}
+          {canImport && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={onImport}
+              className="h-8 text-xs gap-1.5 font-medium bg-background"
+              title={
+                ar ? "استيراد بلاغات من ملف" : "Import tickets from a file"
+              }
+            >
+              <Upload className="w-3.5 h-3.5" />
+              <span className="hidden md:inline">
+                {ar ? "استيراد" : "Import"}
+              </span>
+            </Button>
+          )}
 
           {/* Toggle Columns */}
           {viewMode === "list" && (

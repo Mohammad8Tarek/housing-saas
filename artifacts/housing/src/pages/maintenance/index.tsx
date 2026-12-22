@@ -28,6 +28,15 @@ import { TicketsTable } from "./components/TicketsTable";
 import { TicketPhotoLightbox } from "./components/TicketPhotoLightbox";
 import { TicketDeleteDialog } from "./components/TicketDeleteDialog";
 import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Download, Upload } from "lucide-react";
+import {
   CATEGORIES,
   CATEGORIES_AR,
   CATEGORY_ICONS,
@@ -218,6 +227,11 @@ export default function Tickets() {
   ]);
 
   const [photoDialog, setPhotoDialog] = useState<string | null>(null);
+  const [importOpen, setImportOpen] = useState(false);
+  const [importCsv, setImportCsv] = useState("");
+  const [importFileName, setImportFileName] = useState("");
+  const [importPlan, setImportPlan] = useState<any>(null);
+  const [importBusy, setImportBusy] = useState(false);
   const [filterBarFilters, setFilterBarFilters] = useState<Record<string, any>>(
     {},
   );
@@ -787,6 +801,42 @@ export default function Tickets() {
 
   // Exports every ticket matching the filters, not just the rows on screen.
   const [isExporting, setIsExporting] = useState(false);
+  const runTicketImport = async (dryRun: boolean) => {
+    setImportBusy(true);
+    try {
+      const pId = activePropertyId !== "all" ? activePropertyId : undefined;
+      const res = await fetch("/api/maintenance/import", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ csv: importCsv, dryRun, propertyId: pId }),
+      });
+      const json = await res.json().catch(() => null);
+      const plan = json?.data ?? null;
+      if (!res.ok) {
+        if (plan) setImportPlan({ ...plan, dryRun });
+        toast.error(json?.message || (ar ? "فشل الاستيراد" : "Import failed"));
+        return;
+      }
+      setImportPlan({ ...(plan ?? {}), dryRun });
+      if (!dryRun) {
+        toast.success(
+          ar
+            ? `تم الاستيراد: ${plan?.written ?? 0} بلاغ`
+            : `Imported: ${plan?.written ?? 0} tickets`,
+        );
+        setImportOpen(false);
+        setImportPlan(null);
+        setImportCsv("");
+        setImportFileName("");
+        queryClient.invalidateQueries();
+      }
+    } catch {
+      toast.error(ar ? "فشل الاستيراد" : "Import failed");
+    } finally {
+      setImportBusy(false);
+    }
+  };
+
   const exportExcel = async () => {
     if (isExporting) return;
     setIsExporting(true);
@@ -987,12 +1037,152 @@ export default function Tickets() {
         onSetViewMode={handleSetViewMode}
         onExportExcel={exportExcel}
         isExporting={isExporting}
+        onImport={() => setImportOpen(true)}
         cols={COLS}
         visible={visible}
         toggle={toggle}
         showAll={showAll}
         hideAll={hideAll}
       />
+
+      {/* Import tickets from a CSV */}
+      <Dialog
+        open={importOpen}
+        onOpenChange={(v) => {
+          setImportOpen(v);
+          if (!v) {
+            setImportPlan(null);
+            setImportCsv("");
+            setImportFileName("");
+          }
+        }}
+      >
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle>
+              {ar ? "استيراد بلاغات" : "Import tickets"}
+            </DialogTitle>
+            <DialogDescription>
+              {ar
+                ? "نزّل القالب، املأه، ثم ارفعه. المعاينة تعرض كل صف فيه مشكلة قبل أي حفظ."
+                : "Download the template, fill it in, then upload it. The preview lists every bad row before anything is written."}
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  const pId =
+                    activePropertyId !== "all" ? activePropertyId : undefined;
+                  const url = pId
+                    ? `/api/maintenance/import-template.csv?propertyId=${pId}`
+                    : "/api/maintenance/import-template.csv";
+                  const link = document.createElement("a");
+                  link.href = url;
+                  link.download = "maintenance-template.csv";
+                  link.click();
+                }}
+              >
+                <Download className="h-4 w-4 me-2" />
+                {ar ? "تنزيل القالب" : "Download template"}
+              </Button>
+              <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-border px-3 py-2 text-[12.5px]">
+                <Upload className="h-4 w-4" />
+                {importFileName || (ar ? "اختر ملف CSV" : "Choose a CSV file")}
+                <input
+                  type="file"
+                  accept=".csv,text/csv"
+                  className="hidden"
+                  onChange={async (event) => {
+                    const file = event.target.files?.[0];
+                    if (!file) return;
+                    setImportFileName(file.name);
+                    setImportCsv(await file.text());
+                    setImportPlan(null);
+                  }}
+                />
+              </label>
+            </div>
+
+            {importPlan && (
+              <div className="rounded-md border border-border p-3 text-[12.5px]">
+                <div className="flex flex-wrap gap-4">
+                  <span>
+                    {ar ? "صفوف الملف" : "Rows"}: <b>{importPlan.total}</b>
+                  </span>
+                  <span>
+                    {ar ? "جديد" : "New"}: <b>{importPlan.toCreate}</b>
+                  </span>
+                  <span>
+                    {ar ? "مكتوب" : "Written"}: <b>{importPlan.written ?? 0}</b>
+                  </span>
+                  <span>
+                    {ar ? "أخطاء" : "Errors"}:{" "}
+                    <b>{importPlan.issues?.length ?? 0}</b>
+                  </span>
+                </div>
+                {(importPlan.issues?.length ?? 0) > 0 && (
+                  <div className="mt-2 max-h-48 overflow-y-auto">
+                    <table className="w-full text-[12px]">
+                      <thead className="text-muted-foreground">
+                        <tr>
+                          <th className="w-12 p-1 text-start">
+                            {ar ? "سطر" : "Line"}
+                          </th>
+                          <th className="w-32 p-1 text-start">
+                            {ar ? "العمود" : "Column"}
+                          </th>
+                          <th className="p-1 text-start">
+                            {ar ? "السبب" : "Reason"}
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {importPlan.issues.map((row: any, index: number) => (
+                          <tr key={index} className="border-t border-border">
+                            <td className="p-1 tabular-nums">{row.line}</td>
+                            <td className="p-1">{row.column}</td>
+                            <td className="p-1">
+                              {ar ? row.messageAr : row.message}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          <div className="flex justify-end gap-2 pt-2">
+            <Button variant="ghost" onClick={() => setImportOpen(false)}>
+              {ar ? "إغلاق" : "Close"}
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => runTicketImport(true)}
+              disabled={!importCsv || importBusy}
+            >
+              {ar ? "معاينة" : "Preview"}
+            </Button>
+            <Button
+              onClick={() => runTicketImport(false)}
+              disabled={
+                !importCsv ||
+                importBusy ||
+                !importPlan ||
+                (importPlan?.issues?.length ?? 0) > 0
+              }
+            >
+              {ar ? "تنفيذ الاستيراد" : "Commit import"}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* New Ticket Dialog */}
       <NewTicketDialog
