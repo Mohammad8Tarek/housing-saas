@@ -43,6 +43,7 @@ import {
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { DataPagination } from "@/components/DataPagination";
+import { useLookupValues, LOOKUP_CATEGORIES } from "@/hooks/use-lookup-values";
 
 interface HousekeepingTabProps {
   propertyId: number;
@@ -76,6 +77,22 @@ export function HousekeepingTab({
     isSuperAdmin ||
     can("housekeeping", "export") ||
     can("housekeeping", "view");
+
+  // Room types are stored as their lookup value; the board shows the Arabic
+  // name the property gave that value, and falls back to the stored one.
+  const { data: roomTypeValues = [] } = useLookupValues(
+    propertyId,
+    LOOKUP_CATEGORIES.ROOM_TYPE,
+  );
+  const roomTypeLabel = (value?: string | null) => {
+    const raw = String(value ?? "").trim();
+    if (!raw) return ar ? "قياسي" : "Standard";
+    if (!ar) return raw;
+    const match = roomTypeValues.find(
+      (t) => t.value.trim().toLowerCase() === raw.toLowerCase(),
+    );
+    return match?.valueAr?.trim() || raw;
+  };
 
   // Filters state
   const [buildingFilter, setBuildingFilter] = useState<string>("all");
@@ -1091,7 +1108,7 @@ export function HousekeepingTab({
                       <div className="flex items-center gap-1.5">
                         <BedDouble className="w-3.5 h-3.5 text-foreground/70" />
                         <span className="font-medium text-foreground">
-                          {room.roomType || (ar ? "قياسي" : "Standard")}
+                          {roomTypeLabel(room.roomType)}
                         </span>
                       </div>
                       <div className="flex items-center gap-1">
