@@ -824,7 +824,10 @@ router.get(
       // التحقق من صلاحية الوصول للعقار
       const propObj = accessibleProps.find((p) => p.id === targetPropId);
       if (!isSysAdmin && !propObj) {
-        res.status(403).json({ error: "Access denied to this property" });
+        res.status(403).json({
+          error: "لا تملك صلاحية الوصول إلى هذا العقار",
+          errorEn: "Access denied to this property",
+        });
         return;
       }
 
@@ -1059,7 +1062,11 @@ router.patch(
       }
       const { propertyId: _p, ...changes } = req.body;
       if (Object.keys(changes).length === 0) {
-        res.status(400).json({ success: false, message: "No changes" });
+        res.status(400).json({
+          success: false,
+          message: "لا يوجد تغيير للحفظ",
+          messageEn: "No changes",
+        });
         return;
       }
       const [row] = await withTenant(propertyId, (tenantDb) =>
@@ -1070,7 +1077,11 @@ router.patch(
           .returning(),
       );
       if (!row) {
-        res.status(404).json({ success: false, message: "Service not found" });
+        res.status(404).json({
+          success: false,
+          message: "الخدمة غير موجودة",
+          messageEn: "Service not found",
+        });
         return;
       }
       invalidateServiceCatalogue(propertyId);
@@ -1219,7 +1230,8 @@ router.get(
       const photo = rows[0]?.photoUrl;
       if (!photo) {
         res.status(404).json({
-          error: "Photo not found",
+          error: "الصورة غير موجودة",
+          errorEn: "Photo not found",
           errorAr: "لا توجد صورة لهذا البلاغ",
         });
         return;
@@ -1231,7 +1243,8 @@ router.get(
       const m = /^data:(image\/[a-z0-9.+-]+);base64,(.*)$/is.exec(photo);
       if (!m) {
         res.status(404).json({
-          error: "Photo not found",
+          error: "الصورة غير موجودة",
+          errorEn: "Photo not found",
           errorAr: "لا توجد صورة لهذا البلاغ",
         });
         return;
@@ -1280,7 +1293,10 @@ router.get(
 
       const id = parseInt(String(req.params.id), 10);
       if (isNaN(id)) {
-        res.status(400).json({ error: "Invalid maintenance ID" });
+        res.status(400).json({
+          error: "معرّف طلب الصيانة غير صالح",
+          errorEn: "Invalid maintenance ID",
+        });
         return;
       }
 
@@ -1390,7 +1406,10 @@ router.get(
       }
 
       if (!foundRecord) {
-        res.status(404).json({ error: "Maintenance request not found" });
+        res.status(404).json({
+          error: "طلب الصيانة غير موجود",
+          errorEn: "Maintenance request not found",
+        });
         return;
       }
 
@@ -1400,16 +1419,18 @@ router.get(
       if (!isSysAdmin) {
         if (foundRecord.category === "housekeeping") {
           if (!userHasHousekeeping) {
-            res
-              .status(403)
-              .json({ error: "Permission denied to view housekeeping orders" });
+            res.status(403).json({
+              error: "لا تملك صلاحية عرض طلبات التدبير المنزلي",
+              errorEn: "Permission denied to view housekeeping orders",
+            });
             return;
           }
         } else {
           if (!userHasMaintenance) {
-            res
-              .status(403)
-              .json({ error: "Permission denied to view maintenance orders" });
+            res.status(403).json({
+              error: "لا تملك صلاحية عرض طلبات الصيانة",
+              errorEn: "Permission denied to view maintenance orders",
+            });
             return;
           }
         }
@@ -1474,14 +1495,16 @@ router.post(
         if (category === "housekeeping") {
           if (!userHasHskCreate) {
             res.status(403).json({
-              error: "Permission denied to create housekeeping orders",
+              error: "لا تملك صلاحية إنشاء طلبات التدبير المنزلي",
+              errorEn: "Permission denied to create housekeeping orders",
             });
             return;
           }
         } else {
           if (!userHasMntCreate) {
             res.status(403).json({
-              error: "Permission denied to create maintenance orders",
+              error: "لا تملك صلاحية إنشاء طلبات الصيانة",
+              errorEn: "Permission denied to create maintenance orders",
             });
             return;
           }
@@ -1501,7 +1524,10 @@ router.post(
       // التحقق من صلاحية الوصول للعقار
       const accessibleProps = await getAccessibleProperties(user);
       if (!isSysAdmin && !accessibleProps.some((p) => p.id === propertyId)) {
-        res.status(403).json({ error: "Access denied to target property" });
+        res.status(403).json({
+          error: "لا تملك صلاحية الوصول إلى العقار المطلوب",
+          errorEn: "Access denied to target property",
+        });
         return;
       }
 
@@ -1736,16 +1762,18 @@ router.patch(
         // neither maintenance nor housekeeping edit rights is still refused.
         if (existingRecord.category === "housekeeping") {
           if (!userHasHskEdit && !userHasMntEdit) {
-            res
-              .status(403)
-              .json({ error: "Permission denied to edit housekeeping orders" });
+            res.status(403).json({
+              error: "لا تملك صلاحية تعديل طلبات التدبير المنزلي",
+              errorEn: "Permission denied to edit housekeeping orders",
+            });
             return;
           }
         } else {
           if (!userHasMntEdit) {
-            res
-              .status(403)
-              .json({ error: "Permission denied to edit maintenance orders" });
+            res.status(403).json({
+              error: "لا تملك صلاحية تعديل طلبات الصيانة",
+              errorEn: "Permission denied to edit maintenance orders",
+            });
             return;
           }
         }
@@ -2081,14 +2109,16 @@ router.delete(
         if (existingRecord.category === "housekeeping") {
           if (!userHasHskDelete) {
             res.status(403).json({
-              error: "Permission denied to delete housekeeping orders",
+              error: "لا تملك صلاحية حذف طلبات التدبير المنزلي",
+              errorEn: "Permission denied to delete housekeeping orders",
             });
             return;
           }
         } else {
           if (!userHasMntDelete) {
             res.status(403).json({
-              error: "Permission denied to delete maintenance orders",
+              error: "لا تملك صلاحية حذف طلبات الصيانة",
+              errorEn: "Permission denied to delete maintenance orders",
             });
             return;
           }
@@ -2182,7 +2212,9 @@ router.get(
       const user = (req as any).authUser;
       const parentId = parseInt(String(req.params.id), 10);
       if (isNaN(parentId)) {
-        res.status(400).json({ error: "Invalid id" });
+        res
+          .status(400)
+          .json({ error: "معرّف غير صالح", errorEn: "Invalid id" });
         return;
       }
 
@@ -2250,7 +2282,10 @@ router.post(
       const user = (req as any).authUser;
       const parentId = parseInt(String(req.params.id), 10);
       if (isNaN(parentId)) {
-        res.status(400).json({ error: "Invalid parent ID" });
+        res.status(400).json({
+          error: "معرّف الطلب الأصلي غير صالح",
+          errorEn: "Invalid parent ID",
+        });
         return;
       }
 
@@ -2285,7 +2320,10 @@ router.post(
       }
 
       if (!parentRecord || !targetPropertyId) {
-        res.status(404).json({ error: "Parent ticket not found" });
+        res.status(404).json({
+          error: "الطلب الأصلي غير موجود",
+          errorEn: "Parent ticket not found",
+        });
         return;
       }
 
@@ -2366,7 +2404,11 @@ async function loadTicketForHistory(req: any, res: any, mode: "view" | "edit") {
         hasPermission(user, "maintenance", "view") ||
         hasPermission(user, "maintenance", "view_maintenance");
     if (!allowed) {
-      res.status(403).json({ success: false, message: "Permission denied" });
+      res.status(403).json({
+        success: false,
+        message: "لا تملك الصلاحية",
+        messageEn: "Permission denied",
+      });
       return null;
     }
   }
