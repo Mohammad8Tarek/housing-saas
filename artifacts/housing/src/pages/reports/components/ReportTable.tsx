@@ -164,7 +164,7 @@ export function ReportTable({
           <TableRow className="bg-sidebar hover:bg-sidebar text-white">
             <TableHead className="w-10 px-3 text-white">
               <Checkbox
-                className="border-white/50 data-[state=checked]:bg-white data-[state=checked]:text-foreground"
+                className="border-white/50 data-[state=checked]:bg-white data-[state=checked]:text-sidebar"
                 checked={isAllSelected}
                 onCheckedChange={toggleAll}
               />

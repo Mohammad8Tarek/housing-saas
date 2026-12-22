@@ -436,11 +436,11 @@ export default function Login() {
       ];
 
   const fieldClass =
-    "h-[50px] rounded-[10px] border-[#DDD6C8] bg-white text-[15.5px] placeholder:text-[#9AA5B1] focus-visible:border-sidebar focus-visible:ring-gold/30";
+    "h-[50px] rounded-[10px] border-[#DDD6C8] bg-white text-[15.5px] text-foreground placeholder:text-[#9AA5B1] focus-visible:border-sidebar focus-visible:ring-gold/30";
 
   return (
     <div
-      className="flex min-h-[100dvh] flex-col bg-[#F6F3ED] selection:bg-primary/20 lg:flex-row"
+      className="light-scope flex min-h-[100dvh] flex-col bg-[#F6F3ED] selection:bg-primary/20 lg:flex-row"
       dir={dir}
     >
       {/* ---------- brand panel (desktop) ---------- */}
