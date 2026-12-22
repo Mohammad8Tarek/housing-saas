@@ -18,6 +18,7 @@ import {
 } from "@workspace/db";
 import { eq, and, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
+import { zodErrorFields } from "../utils/error-response.js";
 
 const router: Router = Router();
 

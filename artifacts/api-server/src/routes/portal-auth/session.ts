@@ -20,6 +20,7 @@ import {
   ChangePasswordSchema,
 } from "./shared.js";
 import { logger } from "../../lib/logger.js";
+import { zodErrorFields } from "../../utils/error-response.js";
 
 const router: Router = Router();
 

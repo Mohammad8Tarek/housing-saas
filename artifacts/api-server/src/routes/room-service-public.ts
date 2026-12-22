@@ -29,6 +29,7 @@ import {
 } from "../middlewares/rate-limit.js";
 import { requireAnyPermission } from "../middlewares/permissions.js";
 import { assertPropertyAccess } from "../lib/request-utils.js";
+import { zodErrorFields } from "../utils/error-response.js";
 
 // One answer for "bad link", "unknown property" and "unknown room", so the
 // public endpoints cannot be used to find which ids exist.

@@ -12,6 +12,7 @@ import {
 import { validate } from "../../middlewares/validate.js";
 import { RequestRefParams } from "../../validation/schemas.js";
 import { logger } from "../../lib/logger.js";
+import { zodErrorFields } from "../../utils/error-response.js";
 
 const router: Router = Router();
 

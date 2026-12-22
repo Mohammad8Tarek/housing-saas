@@ -16,6 +16,7 @@ import { getTenantId } from "../lib/request-utils.js";
 import { validate } from "../middlewares/validate.js";
 import { IdParams } from "../validation/schemas.js";
 import { historyPartsAr, historyPartsEn } from "../lib/history-labels.js";
+import { zodErrorFields } from "../utils/error-response.js";
 
 const router: Router = Router();
 

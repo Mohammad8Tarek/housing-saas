@@ -22,6 +22,7 @@ import {
   ForgotPasswordVerifySchema,
   ForgotPasswordResetSchema,
 } from "./shared.js";
+import { zodErrorFields } from "../../utils/error-response.js";
 
 const router: Router = Router();
 

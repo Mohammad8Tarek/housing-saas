@@ -104,6 +104,7 @@ import {
   EsignRangeSyncBody,
   EsignRefreshBody,
 } from "../validation/schemas.js";
+import { zodErrorFields } from "../utils/error-response.js";
 
 // ============================================================================
 // GET /api/hr-sync/config — Get HR sync config for current property

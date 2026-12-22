@@ -14,6 +14,7 @@ import { logActivity } from "../../lib/activity-logger.js";
 import { CreateMaintenanceSchema, RateMaintenanceSchema } from "./shared.js";
 import { validate } from "../../middlewares/validate.js";
 import { CommonListQuery } from "../../validation/schemas.js";
+import { zodErrorFields } from "../../utils/error-response.js";
 
 const router: Router = Router();
 

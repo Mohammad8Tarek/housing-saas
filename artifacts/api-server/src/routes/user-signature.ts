@@ -8,6 +8,7 @@ import { loadAuthUser, hasPermission } from "../middlewares/permissions.js";
 import { validate } from "../middlewares/validate.js";
 import { IdParams } from "../validation/schemas.js";
 import { logger } from "../lib/logger.js";
+import { zodErrorFields } from "../utils/error-response.js";
 
 const router: Router = Router();
 

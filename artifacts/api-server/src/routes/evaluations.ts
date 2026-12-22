@@ -22,6 +22,7 @@ import { IdParams, HousingPulseConfigBody } from "../validation/schemas.js";
 import { generateSurveyToken } from "./public-surveys.js";
 import QRCode from "qrcode";
 import { logger } from "../lib/logger.js";
+import { zodErrorFields } from "../utils/error-response.js";
 
 const router: Router = Router();
 
