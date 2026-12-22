@@ -26,6 +26,7 @@ import {
   money,
   useActivePropertyId,
 } from "./shared";
+import { formatDate } from "@/lib/date-utils";
 
 type SubscriptionDetail = {
   subscription: {
@@ -135,7 +136,7 @@ export default function SubscriptionPage() {
         subtitle={[
           memberName,
           tier ? (ar ? tier.nameAr : tier.nameEn) : "",
-          `${subscription.startDate} → ${subscription.endDate}`,
+          `${formatDate(subscription.startDate)} → ${formatDate(subscription.endDate)}`,
         ]
           .filter(Boolean)
           .join(" · ")}
@@ -194,7 +195,11 @@ export default function SubscriptionPage() {
               value={subscription.startDate}
               plain
             />
-            <Row label={ar ? "إلى" : "To"} value={subscription.endDate} plain />
+            <Row
+              label={ar ? "إلى" : "To"}
+              value={formatDate(subscription.endDate)}
+              plain
+            />
             <Row
               label={ar ? "السعر" : "Price"}
               value={money(subscription.price)}

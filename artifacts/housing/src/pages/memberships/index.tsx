@@ -58,6 +58,7 @@ import {
   useActivePropertyId,
   type Member,
 } from "./shared";
+import { formatDate } from "@/lib/date-utils";
 
 type Summary = {
   members: { active: number; frozen: number; total: number };
@@ -480,7 +481,9 @@ export default function MembersPage() {
                     : "—"}
                 </td>
                 <td className="p-3 tabular-nums">
-                  {m.subscription?.endDate ?? "—"}
+                  {m.subscription?.endDate
+                    ? formatDate(m.subscription.endDate)
+                    : "—"}
                 </td>
                 <td className="p-3">
                   <StatusChip

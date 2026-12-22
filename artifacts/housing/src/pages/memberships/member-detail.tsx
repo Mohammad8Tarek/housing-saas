@@ -45,6 +45,7 @@ import {
   type MemberDetail,
   type Tier,
 } from "./shared";
+import { formatDate } from "@/lib/date-utils";
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -310,7 +311,8 @@ export default function MemberDetailPage() {
           </div>
           {activeSub && (
             <div className="text-xs text-muted-foreground tabular-nums">
-              {activeSub.startDate} → {activeSub.endDate}
+              {formatDate(activeSub.startDate)} →{" "}
+              {formatDate(activeSub.endDate)}
             </div>
           )}
         </div>
@@ -378,8 +380,10 @@ export default function MemberDetailPage() {
                   </Link>
                 </td>
                 <td className="p-3">{ar ? sub.tierNameAr : sub.tierNameEn}</td>
-                <td className="p-3 tabular-nums">{sub.startDate}</td>
-                <td className="p-3 tabular-nums">{sub.endDate}</td>
+                <td className="p-3 tabular-nums">
+                  {formatDate(sub.startDate)}
+                </td>
+                <td className="p-3 tabular-nums">{formatDate(sub.endDate)}</td>
                 <td className="p-3 tabular-nums">{money(sub.price)}</td>
                 <td className="p-3 tabular-nums">{money(sub.paidAmount)}</td>
                 <td className="p-3">
