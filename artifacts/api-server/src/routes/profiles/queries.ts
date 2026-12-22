@@ -33,6 +33,7 @@ import { resolveProfileTenant, filterSensitive } from "./shared.js";
 import { validate } from "../../middlewares/validate.js";
 import { CommonListQuery, IdParams } from "../../validation/schemas.js";
 import { logger } from "../../lib/logger.js";
+import { zodErrorFields } from "../../utils/error-response.js";
 
 const router: Router = Router();
 
@@ -489,7 +490,7 @@ router.get(
   async (req, res): Promise<void> => {
     const params = GetProfileParams.safeParse(req.params);
     if (!params.success) {
-      res.status(400).json({ error: params.error.message });
+      res.status(400).json({ ...zodErrorFields(params.error, req) });
       return;
     }
 

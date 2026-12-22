@@ -78,6 +78,7 @@ import {
   SubTicketBody,
 } from "../validation/schemas.js";
 import { logger } from "../lib/logger.js";
+import { zodErrorFields } from "../utils/error-response.js";
 
 const router: Router = Router();
 const assignedProfile = aliasedTable(profilesTable, "assigned_profile");
@@ -1477,7 +1478,10 @@ router.post(
 
       const parsed = CreateMaintenanceBody.safeParse(req.body);
       if (!parsed.success) {
-        res.status(400).json({ success: false, message: parsed.error.message });
+        res.status(400).json({
+          success: false,
+          ...zodErrorFields(parsed.error, req, "message"),
+        });
         return;
       }
 
@@ -1689,7 +1693,9 @@ router.patch(
 
       const p = UpdateMaintenanceParams.safeParse(req.params);
       if (!p.success) {
-        res.status(400).json({ success: false, message: p.error.message });
+        res
+          .status(400)
+          .json({ success: false, ...zodErrorFields(p.error, req, "message") });
         return;
       }
 
@@ -2038,7 +2044,9 @@ router.delete(
 
       const p = DeleteMaintenanceParams.safeParse(req.params);
       if (!p.success) {
-        res.status(400).json({ success: false, message: p.error.message });
+        res
+          .status(400)
+          .json({ success: false, ...zodErrorFields(p.error, req, "message") });
         return;
       }
 
