@@ -421,7 +421,11 @@ router.get("/roommates", async (req, res): Promise<void> => {
     res.json({ success: true, roommates: result.roommates ?? [] });
   } catch (err) {
     logger.error({ err }, "/roommates error");
-    res.status(500).json({ success: false, message: "Internal server error" });
+    res.status(500).json({
+      success: false,
+      message: "حدث خطأ في الخادم",
+      messageEn: "Internal server error",
+    });
   }
 });
 

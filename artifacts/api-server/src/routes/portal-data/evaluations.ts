@@ -163,9 +163,11 @@ router.get("/my-evaluations", async (req, res): Promise<void> => {
     );
   } catch (err) {
     logger.error({ err }, "GET /my-evaluations error");
-    res
-      .status(500)
-      .json({ success: false, message: "Failed to fetch evaluations" });
+    res.status(500).json({
+      success: false,
+      message: "تعذر تحميل التقييمات",
+      messageEn: "Failed to fetch evaluations",
+    });
   }
 });
 
@@ -356,7 +358,8 @@ router.post(
       logger.error({ err }, "POST /my-evaluations/:id/respond error");
       res.status(500).json({
         success: false,
-        message: "Failed to submit evaluation response",
+        message: "تعذر إرسال إجابات التقييم",
+        messageEn: "Failed to submit evaluation response",
       });
     }
   },
@@ -500,7 +503,11 @@ router.get("/housing-rating-status", async (req, res): Promise<void> => {
     }
   } catch (err: any) {
     logger.error({ err }, "Failed to check housing rating status");
-    res.status(500).json({ success: false, message: "Failed to check status" });
+    res.status(500).json({
+      success: false,
+      message: "تعذر التحقق من الحالة",
+      messageEn: "Failed to check status",
+    });
   }
 });
 
