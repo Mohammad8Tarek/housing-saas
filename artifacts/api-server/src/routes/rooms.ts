@@ -169,7 +169,10 @@ router.get(
 
       res.json(result);
     } catch (e: any) {
-      res.status(500).json({ error: e.message });
+      res.status(500).json({
+        error: "تعذر تحميل حالة الأسرّة",
+        errorEn: e.message,
+      });
     }
   },
 );
@@ -276,7 +279,10 @@ router.get(
 
       res.json(roomDetails);
     } catch (err: any) {
-      res.status(500).json({ error: err.message });
+      res.status(500).json({
+        error: "تعذر تحميل بيانات الغرفة",
+        errorEn: err.message,
+      });
     }
   },
 );
@@ -414,7 +420,9 @@ router.get(
       });
     } catch (err: any) {
       logger.error({ err }, "[rooms/list] Error");
-      res.status(500).json({ error: "Failed to fetch rooms" });
+      res
+        .status(500)
+        .json({ error: "تعذر تحميل الغرف", errorEn: "Failed to fetch rooms" });
     }
   },
 );
@@ -555,7 +563,10 @@ router.get(
       });
     } catch (err: any) {
       logger.error({ err }, "[rooms/history] Error");
-      res.status(500).json({ error: "Failed to fetch room history" });
+      res.status(500).json({
+        error: "تعذر تحميل سجل الغرفة",
+        errorEn: "Failed to fetch room history",
+      });
     }
   },
 );
@@ -709,7 +720,10 @@ router.post(
         res.status(400).json({ error: "Building or floor does not exist." });
         return;
       }
-      res.status(500).json({ error: "Failed to create room: " + err.message });
+      res.status(500).json({
+        error: "تعذر إنشاء الغرفة",
+        errorEn: "Failed to create room: " + err.message,
+      });
     }
   },
 );
@@ -761,7 +775,9 @@ router.get(
       res.json({ ...room, genderPolicy: room.gender, propertyId });
     } catch (err: any) {
       logger.error({ err }, "[rooms/get] Error");
-      res.status(500).json({ error: err.message || "Failed to fetch room" });
+      res
+        .status(500)
+        .json({ error: "تعذر تحميل الغرفة", errorEn: "Failed to fetch room" });
     }
   },
 );
@@ -1124,7 +1140,9 @@ router.patch(
         });
         return;
       }
-      res.status(500).json({ error: err.message || "Failed to update room" });
+      res
+        .status(500)
+        .json({ error: "تعذر تحديث الغرفة", errorEn: "Failed to update room" });
     }
   },
 );
@@ -1200,7 +1218,10 @@ router.patch(
 
       res.json({ success: true, room: { ...updated, propertyId } });
     } catch (err: any) {
-      res.status(500).json({ error: err.message });
+      res.status(500).json({
+        error: "تعذر حفظ مميزات الغرفة",
+        errorEn: err.message,
+      });
     }
   },
 );
@@ -1316,7 +1337,10 @@ router.patch(
 
       res.json({ success: true, room: { ...updated, propertyId } });
     } catch (err: any) {
-      res.status(500).json({ error: err.message });
+      res.status(500).json({
+        error: "تعذر تحديث حالة الغرفة",
+        errorEn: err.message,
+      });
     }
   },
 );
@@ -1483,9 +1507,10 @@ router.post(
 
       res.json(result);
     } catch (err: any) {
-      res
-        .status(500)
-        .json({ error: err.message || "Failed to bulk delete rooms" });
+      res.status(500).json({
+        error: "تعذر حذف الغرف",
+        errorEn: err.message || "Failed to bulk delete rooms",
+      });
     }
   },
 );
@@ -1631,7 +1656,9 @@ router.delete(
       res.json({ success: true, id: roomId });
     } catch (err: any) {
       logger.error({ err }, "[rooms/delete] Error");
-      res.status(500).json({ error: err.message || "Failed to delete room" });
+      res
+        .status(500)
+        .json({ error: "تعذر حذف الغرفة", errorEn: "Failed to delete room" });
     }
   },
 );
