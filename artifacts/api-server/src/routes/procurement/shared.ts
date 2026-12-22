@@ -7,6 +7,8 @@
  * order and the invoice all add up the same way.
  */
 
+import { hotelToday } from "../../lib/business-date.js";
+
 /** numeric(12,2) columns come back as strings; the API speaks numbers. */
 export function num(value: unknown): number {
   const n = Number(value ?? 0);
@@ -41,7 +43,7 @@ export function documentNumber(prefix: string, id: number): string {
 
 /** Today as YYYY-MM-DD (the app stores dates as text, DD/MM/YYYY on screen). */
 export function today(): string {
-  return new Date().toISOString().slice(0, 10);
+  return hotelToday();
 }
 
 export type Actor = { userId: number | null; name: string };

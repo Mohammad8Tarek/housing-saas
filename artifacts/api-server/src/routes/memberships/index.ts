@@ -38,6 +38,7 @@ import {
   sql,
   type SQL,
 } from "drizzle-orm";
+import { hotelToday } from "../../lib/business-date.js";
 import { getTenantId } from "../../lib/request-utils.js";
 import { requirePermission } from "../../middlewares/permissions.js";
 import {
@@ -78,7 +79,7 @@ function requireProperty(req: Request, res: Response): number | null {
   return propertyId;
 }
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = hotelToday;
 
 function addPeriod(start: string, period: string): string {
   const d = new Date(`${start}T00:00:00Z`);

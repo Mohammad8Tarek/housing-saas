@@ -28,6 +28,7 @@ import { getTenantId } from "../../lib/request-utils.js";
 import { requirePermission } from "../../middlewares/permissions.js";
 import { logActivity } from "../../lib/activity-logger.js";
 import { actorOf } from "../procurement/shared.js";
+import { inTheBooks, lockLedger } from "../../lib/ledger.js";
 import { vatReturnFrom } from "../../lib/vat-return.js";
 import { validate } from "../../middlewares/validate.js";
 import {
@@ -111,6 +112,7 @@ router.post(
       const period = String(req.params.period);
 
       const result = await withTenant(propertyId, async (tenantDb) => {
+        await lockLedger(tenantDb);
         const [drafts] = await tenantDb
           .select({ total: count() })
           .from(glEntriesTable)
@@ -282,7 +284,7 @@ router.get(
           )
           .where(
             and(
-              eq(glEntriesTable.status, "posted"),
+              inTheBooks,
               sql`${glAccountsTable.code} in ('2020', '1070')`,
               period ? eq(glEntriesTable.period, period) : undefined,
             ),

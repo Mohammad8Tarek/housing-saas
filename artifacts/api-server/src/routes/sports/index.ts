@@ -35,6 +35,7 @@ import {
   sql,
   type SQL,
 } from "drizzle-orm";
+import { hotelToday } from "../../lib/business-date.js";
 import { getTenantId } from "../../lib/request-utils.js";
 import {
   requireAnyPermission,
@@ -75,7 +76,7 @@ function requireProperty(req: Request, res: Response): number | null {
   return propertyId;
 }
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = hotelToday;
 
 // ─── Summary ──────────────────────────────────────────────────────────────
 

@@ -114,6 +114,9 @@ npx tsx src/run-migration.ts
 # 4. Room lifecycle integration suite (needs a running api-server + DB; self-skips otherwise)
 API_URL=http://localhost:4000 ADMIN_USER=admin ADMIN_PASS=<password> PROPERTY_ID=1 pnpm run test:lifecycle
 
+# 4b. Accounting suite (local API only: posted entries cannot be deleted)
+API_URL=http://localhost:4000 ADMIN_USER=admin ADMIN_PASS=<password> PROPERTY_ID=1 pnpm run test:accounting
+
 # 5. Portal browser smoke suite (needs the portal dev server + API; self-skips otherwise)
 PORTAL_URL=http://localhost:10000 PORTAL_USER=<profile id> PORTAL_PASS=<password> pnpm run test:portal
 

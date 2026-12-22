@@ -20,7 +20,6 @@ import {
   glAccountsTable,
   glEntriesTable,
   glLinesTable,
-  glPeriodsTable,
   activityLogsTable,
   sportEnrollmentsTable,
   restaurantChecksTable,
@@ -46,7 +45,13 @@ import {
   POSTING_REFUSAL_PREFIX,
 } from "../../lib/activity-logger.js";
 import { actorOf, today } from "../procurement/shared.js";
-import { postToLedger } from "../../lib/ledger.js";
+import {
+  inTheBooks,
+  lockLedger,
+  nextEntryNo,
+  periodIsClosed,
+  postToLedger,
+} from "../../lib/ledger.js";
 import {
   membershipDuesPosting,
   restaurantCheckPosting,
@@ -92,19 +97,6 @@ const money = (value: unknown, fallback = "0"): string => {
 
 const cents = (value: string | number): number =>
   Math.round(Number(value) * 100);
-
-/** A closed month refuses new entries and refuses to post a draft. */
-async function periodIsClosed(
-  tenantDb: Parameters<Parameters<typeof withTenant>[1]>[0],
-  period: string,
-): Promise<boolean> {
-  const [row] = await tenantDb
-    .select({ status: glPeriodsTable.status })
-    .from(glPeriodsTable)
-    .where(eq(glPeriodsTable.period, period))
-    .limit(1);
-  return row?.status === "closed";
-}
 
 type LineInput = {
   accountId?: unknown;
@@ -517,7 +509,7 @@ router.get(
             glAccountsTable,
             eq(glLinesTable.accountId, glAccountsTable.id),
           )
-          .where(eq(glEntriesTable.status, "posted"))
+          .where(inTheBooks)
           .groupBy(glAccountsTable.accountType);
 
         const byType: Record<string, number> = {
@@ -582,11 +574,11 @@ router.get(
             costCenter: glAccountsTable.costCenter,
             isActive: glAccountsTable.isActive,
             debit:
-              sql<number>`coalesce(sum(case when ${glEntriesTable.status} = 'posted' then ${glLinesTable.debit} else 0 end), 0)`.mapWith(
+              sql<number>`coalesce(sum(case when ${inTheBooks} then ${glLinesTable.debit} else 0 end), 0)`.mapWith(
                 Number,
               ),
             credit:
-              sql<number>`coalesce(sum(case when ${glEntriesTable.status} = 'posted' then ${glLinesTable.credit} else 0 end), 0)`.mapWith(
+              sql<number>`coalesce(sum(case when ${inTheBooks} then ${glLinesTable.credit} else 0 end), 0)`.mapWith(
                 Number,
               ),
           })
@@ -705,6 +697,34 @@ router.patch(
       }
 
       const updated = await withTenant(propertyId, async (tenantDb) => {
+        // A heading takes no lines, so an account that already has some cannot
+        // become one: its balance would sit where no report expects it.
+        if (patch.isPostable === false) {
+          const [used] = await tenantDb
+            .select({ total: count() })
+            .from(glLinesTable)
+            .where(eq(glLinesTable.accountId, id));
+          if ((used?.total ?? 0) > 0) return "has_lines" as const;
+        }
+        if (patch.parentId) {
+          const parents = new Map(
+            (
+              await tenantDb
+                .select({
+                  id: glAccountsTable.id,
+                  parentId: glAccountsTable.parentId,
+                })
+                .from(glAccountsTable)
+            ).map((row) => [row.id, row.parentId]),
+          );
+          if (!parents.has(Number(patch.parentId)))
+            return "bad_parent" as const;
+          let up: number | null | undefined = Number(patch.parentId);
+          for (let step = 0; up && step <= parents.size; step++) {
+            if (up === id) return "bad_parent" as const;
+            up = parents.get(up);
+          }
+        }
         const [row] = await tenantDb
           .update(glAccountsTable)
           .set(patch)
@@ -713,6 +733,24 @@ router.patch(
         return row;
       });
 
+      if (updated === "has_lines") {
+        res.status(409).json({
+          success: false,
+          message:
+            "this account already has ledger lines, so it cannot become a heading",
+          messageAr: "الحساب عليه قيود، فلا يمكن تحويله لحساب رئيسي",
+        });
+        return;
+      }
+      if (updated === "bad_parent") {
+        res.status(400).json({
+          success: false,
+          message:
+            "choose a parent that exists and does not sit under this account",
+          messageAr: "اختر حساباً رئيسياً موجوداً وليس تابعاً لهذا الحساب",
+        });
+        return;
+      }
       if (!updated) {
         res.status(404).json({ success: false, message: "account not found" });
         return;
@@ -938,6 +976,7 @@ router.post(
       const period = entryDate.slice(0, 7);
 
       const result = await withTenant(propertyId, async (tenantDb) => {
+        await lockLedger(tenantDb);
         if (await periodIsClosed(tenantDb, period)) {
           return { closed: true as const };
         }
@@ -948,6 +987,7 @@ router.post(
             nameAr: glAccountsTable.nameAr,
             costCenter: glAccountsTable.costCenter,
             isPostable: glAccountsTable.isPostable,
+            isActive: glAccountsTable.isActive,
           })
           .from(glAccountsTable);
         const accountById = new Map(accounts.map((a) => [a.id, a]));
@@ -970,6 +1010,7 @@ router.post(
           if (!account) return { badAccount: accountId } as const;
           if (!account.isPostable)
             return { notPostable: account.code } as const;
+          if (!account.isActive) return { retired: account.code } as const;
           const debit = money(raw.debit ?? "0");
           const credit = money(raw.credit ?? "0");
           if (cents(debit) === 0 && cents(credit) === 0) {
@@ -999,13 +1040,7 @@ router.post(
           };
         }
 
-        const [seq] = await tenantDb
-          .select({ total: count() })
-          .from(glEntriesTable)
-          .where(eq(glEntriesTable.period, period));
-        const entryNo = `JE-${period.replace("-", "")}-${String(
-          (seq?.total ?? 0) + 1,
-        ).padStart(4, "0")}`;
+        const entryNo = await nextEntryNo(tenantDb, period);
 
         const [entry] = await tenantDb
           .insert(glEntriesTable)
@@ -1015,8 +1050,11 @@ router.post(
             period,
             descriptionAr: String(body.descriptionAr ?? ""),
             descriptionEn: String(body.descriptionEn ?? ""),
-            sourceType: String(body.sourceType ?? "manual"),
-            sourceId: body.sourceId ? Number(body.sourceId) : null,
+            // An entry typed here is manual whatever the request says. The other
+            // sources belong to the module that posts from its own record, and
+            // "already posted" is decided by them.
+            sourceType: "manual",
+            sourceId: null,
             status: "draft",
             totalDebit: (debitTotal / 100).toFixed(2),
             totalCredit: (creditTotal / 100).toFixed(2),
@@ -1048,6 +1086,14 @@ router.post(
         res.status(400).json({
           success: false,
           message: `account ${result.notPostable} is a heading, not a postable account`,
+        });
+        return;
+      }
+      if ("retired" in result) {
+        res.status(400).json({
+          success: false,
+          message: `account ${result.retired} is not active; choose another or reactivate it`,
+          messageAr: `الحساب ${result.retired} موقوف؛ اختر حساباً آخر أو أعد تفعيله`,
         });
         return;
       }
@@ -1104,6 +1150,7 @@ router.post(
       const id = Number(req.params.id);
 
       const result = await withTenant(propertyId, async (tenantDb) => {
+        await lockLedger(tenantDb);
         const [entry] = await tenantDb
           .select()
           .from(glEntriesTable)
@@ -1207,6 +1254,7 @@ router.post(
       const reason = String((req.body as Record<string, unknown>).reason ?? "");
 
       const result = await withTenant(propertyId, async (tenantDb) => {
+        await lockLedger(tenantDb);
         const [entry] = await tenantDb
           .select()
           .from(glEntriesTable)
@@ -1220,20 +1268,23 @@ router.post(
           .from(glLinesTable)
           .where(eq(glLinesTable.entryId, id));
 
-        const [seq] = await tenantDb
-          .select({ total: count() })
-          .from(glEntriesTable)
-          .where(eq(glEntriesTable.period, entry.period));
-        const entryNo = `JE-${entry.period.replace("-", "")}-${String(
-          (seq?.total ?? 0) + 1,
-        ).padStart(4, "0")}`;
+        // The correction belongs to the day it is made, so the month it was
+        // found in stays as it was. An entry dated ahead (next month's payroll)
+        // is reversed on its own date, never before it existed.
+        const reversalDate =
+          entry.entryDate > today() ? entry.entryDate : today();
+        const reversalPeriod = reversalDate.slice(0, 7);
+        if (await periodIsClosed(tenantDb, reversalPeriod)) {
+          return { closed: reversalPeriod };
+        }
+        const entryNo = await nextEntryNo(tenantDb, reversalPeriod);
 
         const [reversal] = await tenantDb
           .insert(glEntriesTable)
           .values({
             entryNo,
-            entryDate: new Date().toISOString().slice(0, 10),
-            period: new Date().toISOString().slice(0, 7),
+            entryDate: reversalDate,
+            period: reversalPeriod,
             descriptionAr: `قيد عكسي للقيد ${entry.entryNo}`,
             descriptionEn: `Reversal of ${entry.entryNo}`,
             sourceType: "manual",
@@ -1269,6 +1320,14 @@ router.post(
 
       if ("missing" in result) {
         res.status(404).json({ success: false, message: "entry not found" });
+        return;
+      }
+      if ("closed" in result) {
+        res.status(409).json({
+          success: false,
+          message: `the period ${result.closed} is closed; reopen it before reversing into it`,
+          messageAr: `شهر ${result.closed} مقفول؛ أعد فتحه قبل عكس القيد فيه`,
+        });
         return;
       }
       if ("notPosted" in result) {
@@ -1309,6 +1368,7 @@ router.delete(
       const id = Number(req.params.id);
 
       const result = await withTenant(propertyId, async (tenantDb) => {
+        await lockLedger(tenantDb);
         const [entry] = await tenantDb
           .select()
           .from(glEntriesTable)
@@ -1389,7 +1449,7 @@ router.get(
           )
           .where(
             and(
-              eq(glEntriesTable.status, "posted"),
+              inTheBooks,
               period ? eq(glEntriesTable.period, period) : undefined,
             ),
           )
@@ -1458,7 +1518,7 @@ router.get(
           )
           .where(
             and(
-              eq(glEntriesTable.status, "posted"),
+              inTheBooks,
               sql`${glAccountsTable.accountType} in ('revenue', 'expense')`,
               period ? eq(glEntriesTable.period, period) : undefined,
             ),
