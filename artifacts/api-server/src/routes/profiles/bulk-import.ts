@@ -121,7 +121,7 @@ export async function runBulkProfiles(
           name: pName,
           nationalId: nid,
           phone: ph,
-          reason: `كود الموظف مكرر داخل نفس ملف الإكسل (${pId})`,
+          reason: `كود الساكن مكرر داخل نفس ملف الإكسل (${pId})`,
         });
         continue;
       }

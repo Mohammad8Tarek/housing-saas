@@ -6,6 +6,7 @@
  * supplier. The approval buttons only appear for someone who holds
  * `procurement.approve`, and the server refuses self-approval as well.
  */
+import { pageName } from "@/config/page-names";
 import { useMemo, useState } from "react";
 import {
   keepPreviousData,
@@ -348,10 +349,10 @@ export default function PurchaseRequestsPage() {
     <div className="p-4 md:p-6 space-y-5">
       <PageHeader
         breadcrumb={ar ? "سلسلة التوريد" : "Supply chain"}
-        title={ar ? "طلبات الشراء" : "Purchase Requests"}
+        title={pageName("purchaseRequests", ar)}
         subtitle={
           ar
-            ? "من الطلب إلى الاعتماد إلى أمر الشراء، وكلها مرتبطة بالمورد والعقار."
+            ? "من الطلب إلى الاعتماد إلى أمر الشراء، وكلها مرتبطة بالمورد والفندق."
             : "From request to approval to purchase order, linked to the property."
         }
         actions={

@@ -7,6 +7,7 @@
  * store it normally lives in. Quantities are never typed here - they come from
  * the ledger.
  */
+import { pageName } from "@/config/page-names";
 import { useMemo, useState } from "react";
 import { useSearch } from "wouter";
 import {
@@ -240,7 +241,7 @@ export default function StoreItemsPage() {
     <div className="space-y-5">
       <PageHeader
         breadcrumb={ar ? "سلسلة التوريد / المخزن" : "Supply Chain / Inventory"}
-        title={ar ? "أصناف المخزن" : "Store items"}
+        title={pageName("inventoryItems", ar)}
         subtitle={
           ar
             ? "دليل الأصناف التي يحملها المخزن، بالوحدة والحد الأدنى."

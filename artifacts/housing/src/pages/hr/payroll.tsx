@@ -7,6 +7,7 @@
  * paid under, so a later rename never rewrites a month that has already been
  * paid.
  */
+import { pageName } from "@/config/page-names";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { BadgeCheck, Download, Plus, Wallet } from "lucide-react";
@@ -211,7 +212,7 @@ export default function HrPayrollPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title={ar ? "الرواتب" : "Payroll"}
+        title={pageName("payroll", ar)}
         subtitle={
           ar
             ? "كشف شهري من سطور المشتركين، لا يُعتمد إلا إذا طابق إجماليه."
@@ -333,7 +334,7 @@ export default function HrPayrollPage() {
                           if (
                             window.confirm(
                               ar
-                                ? `حذف مسودة رواتب ${run.period}؟ تقدر تنشئها تاني من بيانات الموظفين الحالية.`
+                                ? `حذف مسودة رواتب ${run.period}؟ تقدر تنشئها تاني من بيانات المشتركين الحالية.`
                                 : `Delete the ${run.period} draft? You can build it again from the current staff records.`,
                             )
                           )
@@ -474,7 +475,7 @@ export default function HrPayrollPage() {
                         variant="ghost"
                         onClick={() => printPayslip(line)}
                       >
-                        {ar ? "إيصال" : "Payslip"}
+                        {ar ? "قسيمة" : "Payslip"}
                       </Button>
                       {editable &&
                         (editLine?.id === line.id ? (

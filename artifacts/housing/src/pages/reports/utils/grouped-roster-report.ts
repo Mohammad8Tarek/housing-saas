@@ -166,7 +166,7 @@ export const buildGroupedRosterHtml = async (
     </div>
     <hr class="gold-line" />
     <h1 class="rep-title">${escapeHtml(title)}</h1>
-    <div class="rep-sub">${isAr ? "الفرع" : "Property"}: <strong>${escapeHtml(propertyName || (isAr ? "إدارة الإقامة" : "Accommodation Management"))}</strong>${subtitle ? ` · ${escapeHtml(subtitle)}` : ""} · ${isAr ? "الإجمالي" : "Total"}: ${totalRows}</div>
+    <div class="rep-sub">${isAr ? "الفندق" : "Property"}: <strong>${escapeHtml(propertyName || (isAr ? "إدارة الإقامة" : "Accommodation Management"))}</strong>${subtitle ? ` · ${escapeHtml(subtitle)}` : ""} · ${isAr ? "الإجمالي" : "Total"}: ${totalRows}</div>
     <table>
       <thead><tr>${headCells}</tr></thead>
       <tbody>${bodyRows}</tbody>

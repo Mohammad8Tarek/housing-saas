@@ -1,3 +1,4 @@
+import { pageName } from "@/config/page-names";
 import { useCallback, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import { useProperty } from "@/context/PropertyContext";
@@ -419,19 +420,19 @@ export default function DeskListScreen({
 
   const iWantTo: IWantTo[] = [
     {
-      label: ar ? "إدارة الحجوزات" : "Manage Reservation",
+      label: pageName("manageReservations", ar),
       href: `${base}/front-desk/manage-reservation`,
     },
     {
-      label: ar ? "تعيين الغرف" : "Room Assignment",
+      label: pageName("roomAssignment", ar),
       href: `${base}/front-desk/room-assignment`,
     },
     {
-      label: ar ? "الحسابات" : "Billing",
+      label: pageName("guestBilling", ar),
       href: `${base}/front-office/billing`,
     },
     {
-      label: ar ? "إدارة نهاية اليوم" : "Manage End Of Day",
+      label: pageName("endOfDay", ar),
       href: `${base}/front-office/end-of-day`,
     },
   ];

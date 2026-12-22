@@ -14,7 +14,7 @@ export function renderBrandingTab(s: PropertiesState) {
       {/* Logo Upload */}
       <div className="space-y-1.5">
         <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-          {ar ? "شعار العقار (اختياري)" : "PROPERTY LOGO (OPTIONAL)"}
+          {ar ? "شعار الفندق (اختياري)" : "PROPERTY LOGO (OPTIONAL)"}
         </Label>
         <input
           ref={logoFileRef}
@@ -143,7 +143,7 @@ export function renderBrandingTab(s: PropertiesState) {
             <p className="font-bold text-sm">
               {form.displayName ||
                 form.name ||
-                (ar ? "اسم العقار" : "Property Name")}
+                (ar ? "اسم الفندق" : "Property Name")}
             </p>
             <p className="text-xs text-muted-foreground font-mono">
               {form.code || "CODE"}

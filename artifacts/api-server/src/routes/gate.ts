@@ -414,7 +414,7 @@ router.post(
           success: false,
           verdict: "DENIED",
           reason:
-            "لم يتم التعرف على كود الموظف أو رمز الـ QR / Invalid QR payload",
+            "لم يتم التعرف على كود الساكن أو رمز الـ QR / Invalid QR payload",
         });
         return;
       }
@@ -512,7 +512,7 @@ router.post(
           verdict: "DENIED",
           statusCode: "RESIDENT_NOT_FOUND",
           reason:
-            "الموظف غير مسجل بنظام السكن / Resident not found in housing records",
+            "الساكن غير مسجل بنظام السكن / Resident not found in housing records",
           employeeId: targetEmployeeId,
         });
         return;
@@ -559,7 +559,7 @@ router.post(
           verdict: "WARNING",
           statusCode: "VACATION",
           reason:
-            "الموظف مسجل في إجازة رسمية / Resident is currently on vacation",
+            "الساكن مسجل في إجازة رسمية / Resident is currently on vacation",
           resident: residentPayload,
         });
         return;
@@ -572,7 +572,7 @@ router.post(
           verdict: "DENIED",
           statusCode: "NO_ACTIVE_HOUSING",
           reason:
-            "لا يوجد تسكين نشط للموظف - تم إخلاء الغرفة أو غير مسكن / No active room assignment",
+            "لا يوجد تسكين نشط للساكن - تم إخلاء الغرفة أو غير مسكن / No active room assignment",
           resident: residentPayload,
         });
         return;

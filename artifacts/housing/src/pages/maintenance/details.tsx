@@ -49,7 +49,7 @@ const PROBLEM_TYPES_AR = {
 };
 const CATEGORIES_AR: Record<string, string> = {
   maintenance: "صيانة",
-  housekeeping: "هاوس كيبنج",
+  housekeeping: "تدبير منزلي",
   general: "عام",
 };
 const CATEGORIES_EN: Record<string, string> = {

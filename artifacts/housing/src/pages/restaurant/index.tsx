@@ -7,6 +7,7 @@
  * a menu or a price - that is the menu screen, because a price change must not
  * be one mis-click away from a live bill.
  */
+import { pageName } from "@/config/page-names";
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useLocation } from "wouter";
@@ -161,7 +162,7 @@ export default function RestaurantBoardPage() {
     <div className="p-4 md:p-6 space-y-5">
       <PageHeader
         breadcrumb={ar ? "المطعم ونقاط البيع" : "Restaurant & POS"}
-        title={ar ? "لوحة الصالة" : "POS Board"}
+        title={pageName("posBoard", ar)}
         subtitle={
           ar
             ? "التربيزات والفواتير المفتوحة على المنفذ المختار، من الفتح إلى الحساب."

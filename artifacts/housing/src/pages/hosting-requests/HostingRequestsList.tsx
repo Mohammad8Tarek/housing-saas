@@ -1,3 +1,4 @@
+import { pageName } from "@/config/page-names";
 import { useState, useCallback, type FormEvent } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLanguage } from "@/context/LanguageContext";
@@ -150,7 +151,7 @@ export default function HostingRequestsList() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-foreground">
-            {ar ? "طلبات الاستضافة" : "Hosting Requests"}
+            {pageName("hostingRequests", ar)}
           </h1>
         </div>
         <div className="flex items-center gap-2">

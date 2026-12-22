@@ -256,7 +256,7 @@ router.post("/auth/login", async (req, res): Promise<void> => {
       });
       res.status(403).json({
         error:
-          "تم إيقاف تشغيل هذا العقار. تواصل مع مالك النظام لإعادة التفعيل.",
+          "تم إيقاف النظام لهذا الفندق. تواصل مع مالك النظام لإعادة التفعيل.",
         errorEn:
           "This property's operation has been suspended. Contact the system owner to reactivate it.",
         code: "PROPERTY_SUSPENDED",

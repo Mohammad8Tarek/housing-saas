@@ -322,7 +322,7 @@ export function CreateUserDialog({ properties }: CreateUserDialogProps) {
 
     if (needsProperty && pids.length === 0) {
       newErrors.properties = ar
-        ? "الرجاء اختيار فرع واحد على الأقل"
+        ? "الرجاء اختيار فندق واحد على الأقل"
         : "Please select at least one property";
     }
 
@@ -420,7 +420,7 @@ export function CreateUserDialog({ properties }: CreateUserDialogProps) {
                 </div>
                 <span className="block text-xs font-normal text-slate-300 mt-1">
                   {ar
-                    ? "أدخل بيانات الاعتماد، الصلاحيات، وربط الفروع الفندقية بدقة"
+                    ? "أدخل بيانات الاعتماد، الصلاحيات، وربط الفنادق بدقة"
                     : "Configure user credentials, role permissions, and hotel property assignments"}
                 </span>
               </div>
@@ -669,9 +669,7 @@ export function CreateUserDialog({ properties }: CreateUserDialogProps) {
                 </div>
                 <h3 className="text-sm font-semibold text-foreground flex items-center gap-1.5">
                   <Shield className="w-4 h-4 text-purple-500" />
-                  {ar
-                    ? "الأدوار ومستويات الوصول (RBAC)"
-                    : "Roles & Access Level (RBAC)"}
+                  {ar ? "الدور ومستوى الوصول" : "Role & access level"}
                 </h3>
               </div>
               <Badge
@@ -750,7 +748,7 @@ export function CreateUserDialog({ properties }: CreateUserDialogProps) {
                 <p className="text-xs text-muted-foreground">
                   {form.role === "super_admin"
                     ? ar
-                      ? "صلاحيات كاملة وغير مقيدة على جميع فروع المجمعات."
+                      ? "صلاحيات كاملة وغير مقيدة على جميع الفنادق."
                       : "Unrestricted full administrative access across all properties."
                     : form.role === "admin"
                       ? ar
@@ -758,11 +756,11 @@ export function CreateUserDialog({ properties }: CreateUserDialogProps) {
                         : "High-level management of users and housing modules."
                       : form.role === "manager"
                         ? ar
-                          ? "إدارة التسكين والغرف وتوزيع الأسرة في الفروع المحددة."
+                          ? "إدارة التسكين والغرف وتوزيع الأسرة في الفنادق المحددة."
                           : "Manages accommodation, rooms, and assignments in assigned branches."
                         : form.role === "receptionist"
                           ? ar
-                            ? "ساكن الاستقبال: تسجيل الوصول والمغادرة والنزلاء."
+                            ? "مسؤول الاستقبال: تسجيل الوصول والمغادرة والنزلاء."
                             : "Front desk: Check-in, check-out, and guest hosting."
                           : ar
                             ? "فني الصيانة: إدارة واستلام بلاغات وتذاكر الصيانة."
@@ -810,9 +808,7 @@ export function CreateUserDialog({ properties }: CreateUserDialogProps) {
                 </div>
                 <h3 className="text-sm font-semibold text-foreground flex items-center gap-1.5">
                   <Building className="w-4 h-4 text-status-approved-text" />
-                  {ar
-                    ? "تعيين الفروع الفندقية والمجمعات"
-                    : "Property Assignment"}
+                  {ar ? "تعيين الفنادق" : "Property Assignment"}
                 </h3>
               </div>
               {form.role !== "super_admin" && (
@@ -845,10 +841,12 @@ export function CreateUserDialog({ properties }: CreateUserDialogProps) {
                 <Crown className="w-5 h-5 text-purple-600 shrink-0" />
                 <div className="text-xs leading-relaxed">
                   <span className="font-semibold block mb-0.5">
-                    {ar ? "وصول عام وشامل لجميع الفروع" : "Global Hotel Access"}
+                    {ar
+                      ? "وصول عام وشامل لجميع الفنادق"
+                      : "Global Hotel Access"}
                   </span>
                   {ar
-                    ? "حساب مدير النظام العام (Super Admin) يمتلك صلاحية الوصول التلقائي لجميع الفروع الفندقية ومجمعات سكن العاملين الحالية والمستقبلية."
+                    ? "حساب مدير النظام العام (Super Admin) يمتلك صلاحية الوصول التلقائي لجميع الفنادق ومجمعات سكن العاملين الحالية والمستقبلية."
                     : "Super Admin accounts inherently possess unrestricted access to all current and future hotel properties and housing compounds."}
                 </div>
               </div>
@@ -857,7 +855,7 @@ export function CreateUserDialog({ properties }: CreateUserDialogProps) {
                 <div className="flex items-center justify-between text-xs text-muted-foreground">
                   <span>
                     {ar
-                      ? "اختر الفروع المسموح للمستخدم إدارتها (انقر النجمة لتحديد الفرع الأساسي):"
+                      ? "اختر الفنادق المسموح للمستخدم إدارتها (انقر النجمة لتحديد الفندق الأساسي):"
                       : "Select properties this user can manage (click star for primary branch):"}
                   </span>
                   <span className="font-mono text-xs font-semibold text-foreground">

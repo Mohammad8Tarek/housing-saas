@@ -401,7 +401,7 @@ router.post(
             u.line,
             "رقم العضو",
             `Member ${u.memberNumber} does not exist in this property.`,
-            `العضو ${u.memberNumber} غير موجود في هذا العقار.`,
+            `العضو ${u.memberNumber} غير موجود في هذا الفندق.`,
           ),
         );
       }

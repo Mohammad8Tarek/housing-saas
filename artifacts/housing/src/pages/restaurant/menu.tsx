@@ -6,6 +6,7 @@
  * their price and cost. The POS reads this screen, so a price is edited here
  * and nowhere else.
  */
+import { pageName } from "@/config/page-names";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "wouter";
@@ -214,7 +215,7 @@ export default function RestaurantMenuPage() {
     <div className="p-4 md:p-6 space-y-5">
       <PageHeader
         breadcrumb={ar ? "المطعم ونقاط البيع" : "Restaurant & POS"}
-        title={ar ? "القوائم والأسعار" : "Outlets & Menus"}
+        title={pageName("menus", ar)}
         subtitle={
           ar
             ? "المنافذ ونسبة الخدمة والضريبة لكل منفذ، ثم الأصناف وأسعارها."

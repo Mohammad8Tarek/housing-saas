@@ -168,7 +168,7 @@ export function ServiceRatingsTab({
             : "Maintenance"
           : t.category === "housekeeping"
             ? ar
-              ? "هاوس كيبنج"
+              ? "تدبير منزلي"
               : "Housekeeping"
             : t.category,
       [ar ? "نوع المشكلة" : "Problem Type"]: t.problemType,
@@ -280,7 +280,7 @@ export function ServiceRatingsTab({
                 : "Maintenance"
               : t.category === "housekeeping"
                 ? ar
-                  ? "هاوس كيبنج"
+                  ? "تدبير منزلي"
                   : "Housekeeping"
                 : t.category,
           problem: t.problemType,
@@ -362,7 +362,7 @@ export function ServiceRatingsTab({
                   {ar ? "صيانة فنية فقط" : "Maintenance Only"}
                 </SelectItem>
                 <SelectItem value="housekeeping">
-                  {ar ? "هاوس كيبنج فقط" : "Housekeeping Only"}
+                  {ar ? "تدبير منزلي فقط" : "Housekeeping Only"}
                 </SelectItem>
               </SelectContent>
             </Select>
@@ -500,7 +500,7 @@ export function ServiceRatingsTab({
             </span>
           </div>
           <p className="mt-1 text-xs text-muted-foreground">
-            {ar ? "نظافة وهاوس كيبنج" : "Room cleaning & linens"}
+            {ar ? "تدبير منزلي" : "Room cleaning & linens"}
           </p>
         </div>
 
@@ -776,7 +776,7 @@ export function ServiceRatingsTab({
                               : "Maintenance"
                             : t.category === "housekeeping"
                               ? ar
-                                ? "هاوس كيبنج"
+                                ? "تدبير منزلي"
                                 : "Housekeeping"
                               : t.category}
                         </span>

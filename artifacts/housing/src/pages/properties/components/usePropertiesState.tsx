@@ -118,7 +118,7 @@ export function usePropertiesState() {
           }
         } else {
           toast.success(
-            ar ? "تم إنشاء العقار بنجاح" : "Property created successfully",
+            ar ? "تم إنشاء الفندق بنجاح" : "Property created successfully",
           );
         }
 
@@ -152,7 +152,7 @@ export function usePropertiesState() {
     mutation: {
       onSuccess: () => {
         invalidate();
-        toast.success(ar ? "تم حذف العقار" : "Property deleted");
+        toast.success(ar ? "تم حذف الفندق" : "Property deleted");
       },
     },
   });
@@ -296,11 +296,11 @@ export function usePropertiesState() {
 
   const onSubmit = () => {
     if (!form.name.trim()) {
-      toast.error(ar ? "اسم العقار مطلوب" : "Property name is required");
+      toast.error(ar ? "اسم الفندق مطلوب" : "Property name is required");
       return;
     }
     if (!form.code.trim()) {
-      toast.error(ar ? "كود العقار مطلوب" : "Property code is required");
+      toast.error(ar ? "كود الفندق مطلوب" : "Property code is required");
       return;
     }
 

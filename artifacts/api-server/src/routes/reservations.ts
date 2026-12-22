@@ -377,7 +377,7 @@ router.post(
 
           if (existingActiveBed) {
             return {
-              error: `السرير رقم ${bedNum} مشغول حالياً بالموظف (${existingActiveBed.firstName || ""} ${existingActiveBed.lastName || ""}) ومقيم بالسكن. لا يمكن اختياره.`,
+              error: `السرير رقم ${bedNum} مشغول حالياً بالساكن (${existingActiveBed.firstName || ""} ${existingActiveBed.lastName || ""}) ومقيم بالسكن. لا يمكن اختياره.`,
               code: "BED_ALREADY_OCCUPIED",
               status: 409,
             };
@@ -922,7 +922,7 @@ router.post(
         if (roomActive.some((a) => a.isEntireRoom)) {
           throw new CheckinRefused(409, {
             error:
-              "هذه الغرفة مخصصة بالكامل لموظف آخر ولا يمكن تسكين أي شخص إضافي عليها.",
+              "هذه الغرفة مخصصة بالكامل لساكن آخر ولا يمكن تسكين أي شخص إضافي عليها.",
             errorEn: "This room is booked entirely by another resident.",
             code: "ROOM_ENTIRE_OCCUPIED",
           });
@@ -1192,7 +1192,7 @@ router.post(
       }
       if ("alreadyAssigned" in result) {
         res.status(409).json({
-          error: `الموظف (${result.profileName}) مسكّن بالفعل في الغرفة #${result.roomNumber}. لا يمكن تسكينه مرتين دون تسجيل خروجه أولاً أو عمل روم موف.`,
+          error: `الساكن (${result.profileName}) مسكّن بالفعل في الغرفة #${result.roomNumber}. لا يمكن تسكينه مرتين دون تسجيل خروجه أولاً أو عمل روم موف.`,
           code: "PROFILE_ALREADY_ASSIGNED",
         });
         return;

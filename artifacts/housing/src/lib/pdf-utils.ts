@@ -727,12 +727,12 @@ async function generateArabicHousingLetterPdf(
 <body>
   <div class="page">
     <div class="header">
-      ${propLogo ? `<img src="${escapeHtml(propLogo.dataUrl)}" alt="شعار الفرع" />` : "<div></div>"}
+      ${propLogo ? `<img src="${escapeHtml(propLogo.dataUrl)}" alt="شعار الفندق" />` : "<div></div>"}
       ${sysLogo ? `<img src="${escapeHtml(sysLogo.dataUrl)}" alt="شعار النظام" />` : "<div></div>"}
     </div>
     <hr class="gold" />
     <h1>خطاب تسكين</h1>
-    ${resolvedPropAr ? `<div class="sub">الفرع: ${escapeHtml(resolvedPropAr)}${propAddress ? ` — ${propAddress}` : ""}</div>` : ""}
+    ${resolvedPropAr ? `<div class="sub">الفندق: ${escapeHtml(resolvedPropAr)}${propAddress ? ` — ${propAddress}` : ""}</div>` : ""}
     <hr class="gray" />
 
     <table>

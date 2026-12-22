@@ -817,7 +817,7 @@ export function HousingMapReportTab({
             >
               <SelectTrigger className="w-[180px] h-9 text-xs font-semibold rounded-xl">
                 <SelectValue
-                  placeholder={ar ? "اختر الفرع" : "Select Property"}
+                  placeholder={ar ? "اختر الفندق" : "Select Property"}
                 />
               </SelectTrigger>
               <SelectContent>

@@ -8,6 +8,7 @@
  * Nothing here talks to an external license server: the API validates against
  * the app's own database.
  */
+import { pageName } from "@/config/page-names";
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { customFetch } from "@workspace/api-client-react";
@@ -145,7 +146,7 @@ export default function LicensesPage() {
         },
       ),
     onSuccess: () => {
-      toast.success(ar ? "تم إيقاف تشغيل العقار" : "Property suspended");
+      toast.success(ar ? "تم إيقاف تشغيل الفندق" : "Property suspended");
       setSuspendFor(null);
       setReason("");
       refresh();
@@ -250,11 +251,11 @@ export default function LicensesPage() {
         <div>
           <h1 className="text-2xl font-bold flex items-center gap-2">
             <KeyRound className="w-6 h-6 text-primary" />
-            {ar ? "التراخيص والتفعيل" : "Licensing & activation"}
+            {pageName("licenses", ar)}
           </h1>
           <p className="text-sm text-muted-foreground mt-1">
             {ar
-              ? "رخصة لكل عقار: مدة التفعيل وسقف الأسرّة. أي سرير زيادة يحتاج رخصة جديدة منك."
+              ? "رخصة لكل فندق: مدة التفعيل وسقف الأسرّة. أي سرير زيادة يحتاج رخصة جديدة منك."
               : "One license per property: an activation period and a bed cap. Any extra bed needs a license from you."}
           </p>
         </div>
@@ -284,7 +285,7 @@ export default function LicensesPage() {
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="rounded-xl border bg-card p-4">
           <p className="text-xs text-muted-foreground uppercase tracking-wide">
-            {ar ? "عقارات مفعّلة" : "Active licenses"}
+            {ar ? "فنادق مفعّلة" : "Active licenses"}
           </p>
           <p className="text-2xl font-bold">{totals.active}</p>
         </div>
@@ -318,7 +319,7 @@ export default function LicensesPage() {
             <thead className="bg-muted/50 text-xs uppercase tracking-wide text-muted-foreground">
               <tr>
                 <th className="text-start px-4 py-3">
-                  {ar ? "العقار" : "Property"}
+                  {ar ? "الفندق" : "Property"}
                 </th>
                 <th className="text-start px-3 py-3">
                   {ar ? "الحالة" : "Status"}
@@ -461,7 +462,7 @@ export default function LicensesPage() {
                     colSpan={6}
                     className="px-4 py-8 text-center text-muted-foreground"
                   >
-                    {ar ? "لا توجد عقارات" : "No properties"}
+                    {ar ? "لا توجد فنادق" : "No properties"}
                   </td>
                 </tr>
               )}

@@ -1,4 +1,5 @@
-﻿import { RoomImportWizard } from "./components/import/RoomImportWizard";
+﻿import { pageName } from "@/config/page-names";
+import { RoomImportWizard } from "./components/import/RoomImportWizard";
 import {
   FileSpreadsheet,
   Download,
@@ -469,7 +470,7 @@ export function HousingPage() {
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">
-            {ar ? "إدارة السكن" : "Housing Management"}
+            {pageName("housing", ar)}
           </h1>
         </div>
 

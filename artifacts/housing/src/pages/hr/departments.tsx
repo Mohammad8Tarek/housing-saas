@@ -5,6 +5,7 @@
  * so the number here is always the live one rather than a field someone forgets
  * to update. A department with employees cannot be deleted.
  */
+import { pageName } from "@/config/page-names";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Download, Pencil, Plus, Upload } from "lucide-react";
@@ -144,7 +145,7 @@ export default function HrDepartmentsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title={ar ? "الإدارات" : "Departments"}
+        title={pageName("departments", ar)}
         subtitle={
           ar
             ? "الإدارات ومراكز التكلفة وعدد العاملين في كل إدارة."

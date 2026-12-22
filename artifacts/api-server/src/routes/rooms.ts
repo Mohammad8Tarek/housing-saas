@@ -1593,7 +1593,7 @@ router.delete(
 
       if (result.hasActiveResidents) {
         res.status(400).json({
-          error: `لا يمكن حذف الغرفة لوجود ${result.count} موظف مسكن بها حالياً. يرجى إخلاء أو نقل الموظف أولاً.`,
+          error: `لا يمكن حذف الغرفة لوجود ${result.count} ساكن مسكن بها حالياً. يرجى إخلاء أو نقل الساكن أولاً.`,
           code: "ROOM_HAS_ACTIVE_RESIDENTS",
         });
         return;

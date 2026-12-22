@@ -589,7 +589,7 @@ export function RoomModals({
                     <span className="text-xs text-muted-foreground truncate">
                       (
                       {ar
-                        ? "تدار عبر الهاوس كيبنج"
+                        ? "تدار عبر التدبير المنزلي"
                         : "Managed via Housekeeping"}
                       )
                     </span>

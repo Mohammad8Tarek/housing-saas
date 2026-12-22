@@ -1,3 +1,4 @@
+import { pageName } from "@/config/page-names";
 import { useState } from "react";
 import { useLanguage } from "@/context/LanguageContext";
 import { Card, CardContent } from "@/components/ui/card";
@@ -43,9 +44,7 @@ export function PortalPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">
-          {ar ? "إدارة محتوى بوابة المقيمين" : "Resident Portal Management"}
-        </h1>
+        <h1 className="text-2xl font-bold">{pageName("portal", ar)}</h1>
         <p className="text-xs text-muted-foreground mt-1">
           {ar
             ? "لوحة الإدارة والتحكم لمحتوى، حسابات، فعاليات، ومستندات بوابة السكان"

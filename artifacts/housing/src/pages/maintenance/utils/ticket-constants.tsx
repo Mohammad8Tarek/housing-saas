@@ -3,7 +3,7 @@ import { Wrench, Sparkles, FileText } from "lucide-react";
 export const CATEGORIES = ["maintenance", "housekeeping", "general"];
 export const CATEGORIES_AR = {
   maintenance: "صيانة",
-  housekeeping: "هاوس كيبنج",
+  housekeeping: "تدبير منزلي",
   general: "عام",
 };
 export const CATEGORIES_EN: Record<string, string> = {

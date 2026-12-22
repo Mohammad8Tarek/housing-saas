@@ -25,15 +25,15 @@ export function TicketsHeader({
           title={
             isOnlyHousekeeping
               ? ar
-                ? "طلبات وأوامر الهاوس كيبنج"
+                ? "طلبات النظافة"
                 : "Housekeeping Orders"
               : isOnlyMaintenance
                 ? ar
-                  ? "بلاغات وأوامر الصيانة الفنية"
-                  : "Maintenance Work Orders"
+                  ? "بلاغات الصيانة"
+                  : "Maintenance Tickets"
                 : ar
-                  ? "مركز التذاكر وأوامر العمل"
-                  : "Operations & Tickets Hub"
+                  ? "الصيانة والبلاغات"
+                  : "Maintenance & Tickets"
           }
           subtitle={
             isOnlyHousekeeping
@@ -62,7 +62,7 @@ export function TicketsHeader({
               <span>
                 {isOnlyHousekeeping
                   ? ar
-                    ? "طلب هاوس كيبنج جديد"
+                    ? "طلب تدبير منزلي جديد"
                     : "New Housekeeping Order"
                   : isOnlyMaintenance
                     ? ar

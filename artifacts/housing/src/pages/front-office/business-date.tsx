@@ -1,3 +1,4 @@
+import { pageName } from "@/config/page-names";
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "wouter";
 import {
@@ -37,7 +38,13 @@ import {
   RefreshCw,
   SunMedium,
 } from "lucide-react";
-import { NoPropertyCard, ScreenHeader, money, useFrontOffice } from "./shared";
+import {
+  deskWord,
+  NoPropertyCard,
+  ScreenHeader,
+  money,
+  useFrontOffice,
+} from "./shared";
 import type { BusinessDateState, CloseException, EndOfDayRun } from "./shared";
 
 /**
@@ -154,7 +161,7 @@ export default function BusinessDateScreen() {
         eyebrow={
           ar ? "المكتب الأمامي › يوم العمل" : "Front Office › End of Day"
         }
-        title={ar ? "يوم العمل والإغلاق" : "Business Date & End of Day"}
+        title={pageName("businessDate", ar)}
         description={
           ar
             ? "يوم العمل الحالي، إجماليات اليوم، استثناءات الإغلاق، وتاريخ الإغلاقات."
@@ -224,7 +231,7 @@ export default function BusinessDateScreen() {
               </CardHeader>
               <CardContent className="space-y-2 text-xs text-muted-foreground">
                 <Badge variant="outline" className="text-xs">
-                  {day.status === "open" ? (ar ? "مفتوح" : "Open") : day.status}
+                  {deskWord(day.status, ar)}
                 </Badge>
                 <p>
                   {day.lastClosedAt
@@ -479,7 +486,7 @@ export default function BusinessDateScreen() {
                           </TableCell>
                           <TableCell>
                             <Badge variant="outline" className="text-xs">
-                              {r.status}
+                              {deskWord(r.status, ar)}
                             </Badge>
                           </TableCell>
                         </TableRow>

@@ -580,7 +580,7 @@ router.post(
         res.status(400).json({
           error: `Unknown property: ${unknownIds.join(", ")}`,
           errorEn: `Unknown property: ${unknownIds.join(", ")}`,
-          errorAr: `الفرع غير موجود: ${unknownIds.join("، ")}`,
+          errorAr: `الفندق غير موجود: ${unknownIds.join("، ")}`,
         });
         return;
       }

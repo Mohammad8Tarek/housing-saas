@@ -77,14 +77,14 @@ export function LicenseBanner() {
         <p className="font-semibold">
           {data.warning === "suspended"
             ? ar
-              ? "تشغيل العقار موقوف"
+              ? "تشغيل النظام موقوف لهذا الفندق"
               : "Property operation suspended"
             : data.warning === "expired"
               ? ar
-                ? "انتهت رخصة العقار — قراءة فقط"
+                ? "انتهى ترخيص النظام: قراءة فقط"
                 : "Property license expired — read-only"
               : ar
-                ? "رخصة العقار قاربت على الانتهاء"
+                ? "ترخيص النظام قرب ينتهي"
                 : "Property license expiring soon"}
         </p>
         <p>{ar ? data.messageAr : data.messageEn}</p>

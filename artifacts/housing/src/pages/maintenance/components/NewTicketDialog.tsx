@@ -221,7 +221,7 @@ export function NewTicketDialog({
                       : "bg-background hover:bg-muted/50 text-muted-foreground"
                   }`}
                 >
-                  <span>{ar ? "هاوس كيبنج" : "Housekeeping"}</span>
+                  <span>{ar ? "تدبير منزلي" : "Housekeeping"}</span>
                 </button>
                 {allowedCreateCategories.includes("general") && (
                   <button
@@ -248,9 +248,7 @@ export function NewTicketDialog({
               <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-muted/60 border text-xs font-semibold">
                 {form.category === "housekeeping" ? (
                   <>
-                    <span>
-                      {ar ? "طلب هاوس كيبنج ونظافة" : "Housekeeping Order"}
-                    </span>
+                    <span>{ar ? "طلب تدبير منزلي" : "Housekeeping Order"}</span>
                   </>
                 ) : (
                   <>

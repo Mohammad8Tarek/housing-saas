@@ -981,7 +981,7 @@ export function HousekeepingTab({
           </h3>
           <p className="text-sm text-muted-foreground mt-1 max-w-md">
             {ar
-              ? "يرجى إضافة الغرف إلى العقار للبدء."
+              ? "يرجى إضافة الغرف إلى الفندق للبدء."
               : "Please add rooms to the property to begin."}
           </p>
         </div>

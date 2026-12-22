@@ -7,6 +7,7 @@
  * same screen, and the running difference between debits and credits is shown
  * while typing, because an entry that does not balance cannot be posted.
  */
+import { pageName } from "@/config/page-names";
 import { useMemo, useState } from "react";
 import { getApiBaseUrl } from "@/lib/api-origin";
 import {
@@ -511,7 +512,7 @@ export default function AccountingEntriesPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title={ar ? "الحسابات" : "Accounting"}
+        title={pageName("accounting", ar)}
         subtitle={
           ar
             ? "القيود اليومية وميزان المراجعة وقائمة الأرباح والخسائر."

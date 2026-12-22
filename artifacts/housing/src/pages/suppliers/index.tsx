@@ -5,6 +5,7 @@
  * terms, and — optionally — the cost centre they are kept against. Procurement
  * reads this list when an approved request becomes a purchase order.
  */
+import { pageName } from "@/config/page-names";
 import { useState } from "react";
 import {
   keepPreviousData,
@@ -257,7 +258,7 @@ export default function SuppliersPage() {
     <div className="p-4 md:p-6 space-y-5">
       <PageHeader
         breadcrumb={ar ? "سلسلة التوريد" : "Supply chain"}
-        title={ar ? "دليل الموردين" : "Supplier Directory"}
+        title={pageName("suppliers", ar)}
         subtitle={
           ar
             ? "من نشتري منهم، وشروطهم، ومركز التكلفة المرتبط بكل مورد."

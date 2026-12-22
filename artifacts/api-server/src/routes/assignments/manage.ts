@@ -87,7 +87,7 @@ router.patch(
       userId: s.userId,
       userRole: s.userRole,
       action: parsed.data.expectedCheckOutDate
-        ? `تمديد إقامة الموظف #${updated.profileId} حتى ${parsed.data.expectedCheckOutDate}`
+        ? `تمديد إقامة الساكن #${updated.profileId} حتى ${parsed.data.expectedCheckOutDate}`
         : `تحديث بيانات الإقامة #${updated.id}`,
       actionType: "UPDATE",
       module: "accommodation",

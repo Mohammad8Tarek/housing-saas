@@ -298,7 +298,7 @@ router.post(
             line: row.line,
             column: "رقم الغرفة",
             message: `No room ${roomNumber} in this property.`,
-            messageAr: `لا توجد غرفة ${roomNumber} في هذا الفرع.`,
+            messageAr: `لا توجد غرفة ${roomNumber} في هذا الفندق.`,
           });
           return;
         }

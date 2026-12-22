@@ -227,7 +227,7 @@ export function GatesDevicesSection({
     return (
       <div className="text-center py-12 text-muted-foreground text-sm bg-card border rounded-xl p-8">
         {ar
-          ? "يرجى اختيار الفندق / العقار أولاً لإدارة أجهزة البوابة"
+          ? "يرجى اختيار الفندق أولاً لإدارة أجهزة البوابة"
           : "Please select a hotel/property first to manage gate devices"}
       </div>
     );

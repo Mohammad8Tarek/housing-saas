@@ -1,3 +1,4 @@
+import { pageName } from "@/config/page-names";
 import { ProfileProfilePopup } from "@/components/ui/profile-profile-popup";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -69,7 +70,7 @@ export default function GuestHosting() {
       <div className="flex justify-between items-center gap-2 flex-wrap">
         <PageHeader
           breadcrumb={ar ? "الإقامة" : "Accommodation"}
-          title={ar ? "استضافة الضيوف" : "Guest Hosting"}
+          title={pageName("guestHosting", ar)}
         />
         <div className="flex items-center gap-2">
           <PermissionGate module="guest_hosting" action="export">

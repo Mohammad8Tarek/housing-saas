@@ -75,7 +75,7 @@ export function ProfileSearchResults({
           </p>
           <p className="text-xs text-muted-foreground/80 mt-1">
             {ar
-              ? `لا يوجد ساكن يطابق "${empSearch}" في نطاق البحث الحالي. جرب تغيير النطاق إلى "كل الفروع".`
+              ? `لا يوجد ساكن يطابق "${empSearch}" في نطاق البحث الحالي. جرب تغيير النطاق إلى "كل الفنادق".`
               : `No profile matches "${empSearch}". Try switching scope to "All Properties".`}
           </p>
         </div>

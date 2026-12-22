@@ -139,7 +139,7 @@ export default function PortalCategoriesAndTags() {
     return (
       <div className="py-12 text-center text-muted-foreground border-2 border-dashed rounded-xl">
         {ar
-          ? "يرجى اختيار العقار من القائمة أعلاه لعرض التصنيفات والحالات"
+          ? "يرجى اختيار الفندق من القائمة أعلاه لعرض التصنيفات والحالات"
           : "Please select a property above to view categories and statuses"}
       </div>
     );

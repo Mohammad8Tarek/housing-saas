@@ -29,7 +29,7 @@ const SYSTEM_TEMPLATES: Array<{ key: string; nameAr: string; nameEn: string }> =
   [
     { key: "admin", nameAr: "مدير النظام (فندق)", nameEn: "Property Admin" },
     { key: "manager", nameAr: "مدير السكن", nameEn: "Housing Manager" },
-    { key: "receptionist", nameAr: "موظف استقبال", nameEn: "Receptionist" },
+    { key: "receptionist", nameAr: "مسؤول استقبال", nameEn: "Receptionist" },
     {
       key: "maintenance_staff",
       nameAr: "فني صيانة",
@@ -37,7 +37,7 @@ const SYSTEM_TEMPLATES: Array<{ key: string; nameAr: string; nameEn: string }> =
     },
     {
       key: "housekeeping_staff",
-      nameAr: "موظف نظافة",
+      nameAr: "عامل تدبير منزلي",
       nameEn: "Housekeeping Staff",
     },
     { key: "hr_admin", nameAr: "الموارد البشرية", nameEn: "HR Admin" },
@@ -76,7 +76,7 @@ const SYSTEM_TEMPLATES: Array<{ key: string; nameAr: string; nameEn: string }> =
       nameEn: "Front Office Cashier",
     },
     { key: "night_auditor", nameAr: "مراجع ليلي", nameEn: "Night Auditor" },
-    { key: "club_desk", nameAr: "موظف النادي", nameEn: "Club Desk" },
+    { key: "club_desk", nameAr: "مسؤول مكتب النادي", nameEn: "Club Desk" },
   ];
 
 /** Every permission key the system knows ("module.action"). */

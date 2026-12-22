@@ -7,7 +7,7 @@ export const CHECKOUT_REASONS = [
   },
   {
     value: "property_transfer",
-    labelAr: "نقل لفندق أو فرع آخر",
+    labelAr: "نقل لفندق آخر",
     labelEn: "Transfer to Another Property",
   },
   {

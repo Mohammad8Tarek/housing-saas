@@ -1,3 +1,4 @@
+import { pageName } from "@/config/page-names";
 import { useCallback, useState } from "react";
 import { Info } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -155,7 +156,7 @@ export default function EndOfDayReports() {
 
   const chips = applied
     ? [
-        { label: ar ? "الفرع" : "Property", value: label },
+        { label: ar ? "الفندق" : "Property", value: label },
         {
           label: ar ? "التاريخ" : "Date",
           value: result
@@ -189,11 +190,11 @@ export default function EndOfDayReports() {
             href: `${base}/dashboard`,
           },
           { label: ar ? "المالية" : "Financials" },
-          { label: ar ? "تقارير نهاية اليوم" : "End of Day Reports" },
+          { label: pageName("endOfDayReports", ar) },
         ]}
       />
       <TitleBar
-        title={ar ? "تقارير نهاية اليوم" : "End of Day Reports"}
+        title={pageName("endOfDayReports", ar)}
         ar={ar}
         helpText={
           ar
@@ -202,7 +203,7 @@ export default function EndOfDayReports() {
         }
         iWantTo={[
           {
-            label: ar ? "إدارة نهاية اليوم" : "Manage End Of Day",
+            label: pageName("endOfDay", ar),
             href: `${base}/front-office/end-of-day`,
           },
         ]}
@@ -232,7 +233,7 @@ export default function EndOfDayReports() {
           onToggle={() => applied && setCollapsed(true)}
           columns={[
             <>
-              <Field label={ar ? "الفرع" : "Property"} required>
+              <Field label={ar ? "الفندق" : "Property"} required>
                 <select
                   disabled
                   className="h-8 w-full rounded-md border bg-background px-2 text-xs"

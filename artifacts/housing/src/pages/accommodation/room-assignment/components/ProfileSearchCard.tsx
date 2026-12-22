@@ -82,7 +82,7 @@ export function ProfileSearchCard({
           {ar ? "بيانات الساكن" : "Profile"}
         </CardTitle>
         <CardDescription>
-          {ar ? "ابحث عن ساكن من أي فرع" : "Search across all properties"}
+          {ar ? "ابحث عن ساكن من أي فندق" : "Search across all properties"}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -103,9 +103,7 @@ export function ProfileSearchCard({
             >
               <SelectTrigger className="h-8 w-full sm:w-64 text-xs font-semibold">
                 <SelectValue
-                  placeholder={
-                    ar ? "كل الفنادق والفروع (بحث شامل)" : "All Properties"
-                  }
+                  placeholder={ar ? "كل الفنادق (بحث شامل)" : "All Properties"}
                 />
               </SelectTrigger>
               <SelectContent position="popper" sideOffset={4}>
@@ -117,7 +115,7 @@ export function ProfileSearchCard({
                     <span></span>
                     <span>
                       {ar
-                        ? "كل الفنادق والفروع (بحث شامل)"
+                        ? "كل الفنادق (بحث شامل)"
                         : "All Properties (Global Search)"}
                     </span>
                   </div>

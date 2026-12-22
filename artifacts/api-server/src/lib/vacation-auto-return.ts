@@ -113,7 +113,7 @@ export async function runVacationReturnsForProperty(
       propertyId,
       username: "system",
       userRole: "system",
-      action: `إنهاء إجازة تلقائياً وعودة الموظف #${v.profileId} إلى العمل (انتهت الإجازة في ${v.endDate})`,
+      action: `إنهاء إجازة تلقائياً وعودة الساكن #${v.profileId} إلى العمل (انتهت الإجازة في ${v.endDate})`,
       actionType: "UPDATE",
       module: "profiles",
       entityType: "profile",

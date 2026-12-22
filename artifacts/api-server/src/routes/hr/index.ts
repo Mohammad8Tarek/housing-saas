@@ -933,7 +933,7 @@ router.delete(
         res.status(409).json({
           success: false,
           message: `this member has ${historyPartsEn(result.history)}; set them to terminated instead of deleting`,
-          messageAr: `لا يمكن حذف الموظف لأن له سجلاً: ${historyPartsAr(result.history)}. اجعله منتهي الخدمة بدلاً من حذفه.`,
+          messageAr: `لا يمكن حذف المشترك لأن له سجلاً: ${historyPartsAr(result.history)}. اجعله منتهي الخدمة بدلاً من حذفه.`,
           used: result.history.map(
             (h) => `${h.n} ${h.kind}${h.n === 1 ? "" : "s"}`,
           ),

@@ -1,3 +1,4 @@
+import { pageName } from "@/config/page-names";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Card,
@@ -43,6 +44,7 @@ import {
   XCircle,
 } from "lucide-react";
 import {
+  deskWord,
   NoPropertyCard,
   ScreenHeader,
   isoInDays,
@@ -145,13 +147,13 @@ function PostingTable({
               </TableCell>
               <TableCell>
                 <Badge variant="outline" className="text-xs">
-                  {p.kind}
+                  {deskWord(p.kind, ar)}
                 </Badge>
               </TableCell>
               <TableCell className="font-mono text-xs">{p.code}</TableCell>
               <TableCell>
                 {p.description || p.code}
-                {p.method ? ` · ${p.method}` : ""}
+                {p.method ? ` · ${deskWord(p.method, ar)}` : ""}
               </TableCell>
               <TableCell className="text-end tabular-nums">
                 {money(p.amount, currency)}
@@ -552,7 +554,7 @@ export default function Billing() {
       <ScreenHeader
         icon={<Receipt className="w-6 h-6 text-primary" />}
         eyebrow={ar ? "المكتب الأمامي › التحصيل" : "Front Office › Cashiering"}
-        title={ar ? "الحسابات" : "Billing"}
+        title={pageName("guestBilling", ar)}
         description={
           ar
             ? "ابحث عن حساب، راجع حركاته ومدفوعاته، ورحّل أو أغلق."
@@ -685,7 +687,7 @@ export default function Billing() {
                 </span>
                 <span>{line.businessDate}</span>
                 <span className="truncate max-w-[240px]">
-                  {line.description || line.kind}
+                  {line.description || deskWord(line.kind, ar)}
                 </span>
                 <span className="tabular-nums">{money(line.amount)}</span>
                 <Button
@@ -761,7 +763,7 @@ export default function Billing() {
                       </TableCell>
                       <TableCell>
                         <Badge variant="outline" className="text-xs">
-                          {f.status}
+                          {deskWord(f.status, ar)}
                         </Badge>
                       </TableCell>
                       <TableCell className="text-end tabular-nums">
@@ -805,7 +807,7 @@ export default function Billing() {
                   disabled={busy || folio.status !== "open"}
                 >
                   <Plus className="w-3.5 h-3.5" />
-                  {ar ? "مصروف" : "Charge"}
+                  {ar ? "بند" : "Charge"}
                 </Button>
               )}
               {can("front_office", "collect") && (
@@ -1158,7 +1160,7 @@ export default function Billing() {
                   <option value="cash">{ar ? "نقدي" : "Cash"}</option>
                   <option value="card">{ar ? "بطاقة" : "Card"}</option>
                   <option value="transfer">{ar ? "تحويل" : "Transfer"}</option>
-                  <option value="ota">OTA</option>
+                  <option value="ota">{deskWord("ota", ar)}</option>
                 </select>
               </div>
             ) : (

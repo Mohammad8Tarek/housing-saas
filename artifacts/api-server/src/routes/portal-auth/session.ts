@@ -172,7 +172,7 @@ router.post("/login", portalLoginRateLimit, async (req, res): Promise<void> => {
         propertyId: targetPropertyId!,
         username: profileId,
         userRole: "profile",
-        action: `محاولة دخول فاشلة - معرف الموظف: ${profileId}`,
+        action: `محاولة دخول فاشلة - معرف الساكن: ${profileId}`,
         actionType: "LOGIN_FAILED",
         module: "profiles",
         entityType: "profile",
@@ -197,7 +197,7 @@ router.post("/login", portalLoginRateLimit, async (req, res): Promise<void> => {
         res.status(403).json({
           success: false,
           code: "PROPERTY_SUSPENDED",
-          message: "تم إيقاف تشغيل هذا العقار. تواصل مع إدارة السكن.",
+          message: "تم إيقاف النظام لهذا الفندق. تواصل مع إدارة السكن.",
           messageEn:
             "This property's operation has been suspended. Contact your housing administrator.",
         });
@@ -222,7 +222,7 @@ router.post("/login", portalLoginRateLimit, async (req, res): Promise<void> => {
       propertyId: targetPropertyId!,
       username: profileId,
       userRole: "profile",
-      action: `دخول الموظف: ${profile.firstName} ${profile.lastName}`,
+      action: `دخول الساكن: ${profile.firstName} ${profile.lastName}`,
       actionType: "LOGIN",
       module: "profiles",
       entityType: "profile",

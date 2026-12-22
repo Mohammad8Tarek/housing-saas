@@ -345,7 +345,7 @@ export async function downloadLookupTemplate(
     {
       [colDept]: "Front Office",
       [colTitleEn]: "Receptionist",
-      [colTitleAr]: "ساكن استقبال",
+      [colTitleAr]: "مسؤول استقبال",
       [colLevel]: "Level 1",
     },
     {

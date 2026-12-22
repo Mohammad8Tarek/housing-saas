@@ -281,7 +281,7 @@ export function useUsersPageState() {
     {
       key: "property",
       label: "Property",
-      labelAr: "الفرع",
+      labelAr: "الفندق",
       defaultVisible: true,
     },
     {
@@ -423,7 +423,7 @@ export function useUsersPageState() {
       if (!res.ok) throw new Error(data.error || "Failed to assign properties");
       toast.success(
         ar
-          ? `تم تعيين الفروع لـ ${selectedRows.size} مستخدم بنجاح`
+          ? `تم تعيين الفنادق لـ ${selectedRows.size} مستخدم بنجاح`
           : `Assigned properties to ${selectedRows.size} users`,
       );
       setBulkPropModalOpen(false);
@@ -432,7 +432,7 @@ export function useUsersPageState() {
     } catch (err: any) {
       toast.error(
         err.message ||
-          (ar ? "فشل تعيين الفروع" : "Failed to assign properties"),
+          (ar ? "فشل تعيين الفنادق" : "Failed to assign properties"),
       );
     } finally {
       setIsBulkExecuting(false);

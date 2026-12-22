@@ -254,7 +254,7 @@ export function DoorLocksSection({
           </CardTitle>
           <CardDescription>
             {ar
-              ? "اختر فرع محدد لإدارة إعدادات Hotek."
+              ? "اختر فندقاً محدداً لإدارة إعدادات Hotek."
               : "Select one property to manage Hotek settings."}
           </CardDescription>
         </CardHeader>
@@ -271,7 +271,7 @@ export function DoorLocksSection({
         </CardTitle>
         <CardDescription>
           {ar
-            ? "إدارة السيرفر الخاص بالفرع الحالي."
+            ? "إدارة السيرفر الخاص بالفندق الحالي."
             : "Manage the current property's server."}
         </CardDescription>
       </CardHeader>
@@ -328,7 +328,7 @@ export function DoorLocksSection({
                 {selectedServer
                   ? `${selectedServer.host}:${selectedServer.port} · ${selectedServer.workstation}`
                   : ar
-                    ? "لم يتم حفظ سيرفر لهذا الفرع بعد."
+                    ? "لم يتم حفظ سيرفر لهذا الفندق بعد."
                     : "No server saved for this property yet."}
               </p>
             </div>

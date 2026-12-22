@@ -49,7 +49,7 @@ router.post(
       propertyScopeOf(req),
     );
     if (!resolved) {
-      res.status(404).json({ error: "الموظف غير موجود" });
+      res.status(404).json({ error: "الساكن غير موجود" });
       return;
     }
     propertyId = resolved.propertyId;
@@ -134,7 +134,7 @@ router.post(
     });
 
     if (!result) {
-      res.status(404).json({ error: "الموظف غير موجود" });
+      res.status(404).json({ error: "الساكن غير موجود" });
       return;
     }
 
@@ -145,7 +145,7 @@ router.post(
       username: s.username,
       userId: s.userId,
       userRole: s.userRole,
-      action: `تسجيل إجازة للموظف: ${result.firstName} ${result.lastName} (من ${startDate} إلى ${endDate})`,
+      action: `تسجيل إجازة للساكن: ${result.firstName} ${result.lastName} (من ${startDate} إلى ${endDate})`,
       actionType: "UPDATE",
       module: "profiles",
       entityType: "profile",
@@ -175,7 +175,7 @@ router.post(
       propertyScopeOf(req),
     );
     if (!resolved) {
-      res.status(404).json({ error: "الموظف غير موجود" });
+      res.status(404).json({ error: "الساكن غير موجود" });
       return;
     }
     propertyId = resolved.propertyId;
@@ -246,7 +246,7 @@ router.post(
     });
 
     if (!result) {
-      res.status(404).json({ error: "الموظف غير موجود" });
+      res.status(404).json({ error: "الساكن غير موجود" });
       return;
     }
 
@@ -257,7 +257,7 @@ router.post(
       username: s.username,
       userId: s.userId,
       userRole: s.userRole,
-      action: `تسجيل عودة الموظف من الإجازة: ${result.firstName} ${result.lastName}`,
+      action: `تسجيل عودة الساكن من الإجازة: ${result.firstName} ${result.lastName}`,
       actionType: "UPDATE",
       module: "profiles",
       entityType: "profile",

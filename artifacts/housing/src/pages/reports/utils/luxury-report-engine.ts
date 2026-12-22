@@ -761,7 +761,7 @@ export async function printLuxuryReport(
           <div class="opera-header-right">
             ${
               propLogo
-                ? `<img src="${escapeHtml(propLogo.dataUrl)}" alt="شعار الفرع" class="opera-logo opera-proplogo" />`
+                ? `<img src="${escapeHtml(propLogo.dataUrl)}" alt="شعار الفندق" class="opera-logo opera-proplogo" />`
                 : propName
                   ? `<div class="opera-fallback-brand right-brand">
                   <span style="font-weight: 800; font-size: 8.5pt; color: #0F2A44;">${escapeHtml(propName)}</span>

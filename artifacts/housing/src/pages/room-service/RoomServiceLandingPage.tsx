@@ -459,7 +459,7 @@ export default function RoomServiceLandingPage() {
                 <span className="font-semibold text-primary">
                   {submittedTicket.category === "housekeeping"
                     ? ar
-                      ? "خدمة نظافة وهاوس كيبنج"
+                      ? "خدمة تدبير منزلي"
                       : "Housekeeping"
                     : ar
                       ? "بلاغ صيانة وأعطال"

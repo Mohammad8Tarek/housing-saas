@@ -197,7 +197,7 @@ router.post(
       username: s.username,
       userId: s.userId,
       userRole: s.userRole,
-      action: `تسجيل مغادرة من الغرفة رقم ${roomNum} - الموظف #${result.assignment!.profileId} (السبب: ${rawReason})`,
+      action: `تسجيل مغادرة من الغرفة رقم ${roomNum} - الساكن #${result.assignment!.profileId} (السبب: ${rawReason})`,
       actionType: "CHECKOUT",
       module: "accommodation",
       entityType: "assignment",

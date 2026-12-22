@@ -1,3 +1,4 @@
+import { pageName } from "@/config/page-names";
 import { Fragment, useState, useCallback, useEffect, useRef } from "react";
 import { applyBrandColors } from "@/lib/brand-colors";
 import { Link, useLocation } from "wouter";
@@ -105,11 +106,11 @@ const NAV_SECTIONS: { id: NavSectionId; labelEn: string; labelAr: string }[] = [
   {
     id: "accommodation",
     labelEn: "Accommodation",
-    labelAr: "الإسكان والمقيمون",
+    labelAr: "السكن والمقيمون",
   },
   {
     id: "service",
-    labelEn: "Housekeeping & Tickets",
+    labelEn: "Housekeeping & Maintenance",
     labelAr: "التدبير المنزلي والصيانة",
   },
   {
@@ -117,9 +118,10 @@ const NAV_SECTIONS: { id: NavSectionId; labelEn: string; labelAr: string }[] = [
     labelEn: "Supply Chain",
     labelAr: "سلسلة التوريد",
   },
-  { id: "people", labelEn: "People & HR", labelAr: "الأفراد والموارد البشرية" },
+  { id: "people", labelEn: "Human Resources", labelAr: "الموارد البشرية" },
   { id: "club", labelEn: "Club & Members", labelAr: "النادي والعضويات" },
   { id: "fnb", labelEn: "Restaurant & POS", labelAr: "المطعم ونقاط البيع" },
+  { id: "finance", labelEn: "Finance", labelAr: "المالية" },
   { id: "insights", labelEn: "Reports & Audit", labelAr: "التقارير والسجلات" },
   { id: "admin", labelEn: "Administration", labelAr: "الإدارة والنظام" },
 ];
@@ -133,6 +135,7 @@ type NavSectionId =
   | "people"
   | "club"
   | "fnb"
+  | "finance"
   | "insights"
   | "admin";
 
@@ -414,28 +417,28 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     {
       section: "overview",
       href: "/dashboard",
-      label: ar ? "لوحة القيادة" : "Dashboard",
+      label: pageName("dashboard", ar),
       icon: LayoutDashboard,
       permissionModule: "dashboard",
     },
     {
       section: "accommodation",
       href: "/housing",
-      label: ar ? "الإسكان" : "Housing",
+      label: pageName("housing", ar),
       icon: Building2,
       permissionModule: "housing",
     },
     {
       section: "accommodation",
       href: "/profiles",
-      label: ar ? "دليل السكان" : "Profiles",
+      label: pageName("residents", ar),
       icon: Users,
       permissionModule: "profiles",
     },
     {
       section: "frontOffice",
       href: "/accommodation/reservations",
-      label: ar ? "الحجوزات" : "Reservations",
+      label: pageName("reservations", ar),
       icon: CalendarCheck,
       permissionModule: "reservations",
     },
@@ -447,19 +450,19 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       subItems: [
         {
           href: "/front-desk/arrivals",
-          label: ar ? "الوصولات" : "Arrivals",
+          label: pageName("arrivals", ar),
         },
         {
           href: "/front-desk/departures",
-          label: ar ? "المغادرات" : "Departures",
+          label: pageName("departures", ar),
         },
         {
           href: "/front-desk/in-house",
-          label: ar ? "المقيمون حالياً" : "In House",
+          label: pageName("guestsInHouse", ar),
         },
         {
           href: "/front-desk/room-assignment",
-          label: ar ? "تعيين الغرف" : "Room Assignment",
+          label: pageName("roomAssignment", ar),
         },
       ],
     },
@@ -471,23 +474,23 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       subItems: [
         {
           href: "/front-desk/manage-reservation",
-          label: ar ? "إدارة الحجوزات" : "Manage Reservation",
+          label: pageName("manageReservations", ar),
         },
       ],
     },
     {
       section: "frontOffice",
-      label: ar ? "الكاشير" : "Cashiering",
+      label: ar ? "الكاشير" : "Cashier",
       icon: Wallet,
       permissionModule: "front_office",
       subItems: [
         {
           href: "/front-office/billing",
-          label: ar ? "الحسابات والتحصيل" : "Billing",
+          label: pageName("guestBilling", ar),
         },
         {
           href: "/front-office/rates",
-          label: ar ? "الأسعار والحزم" : "Rates & Packages",
+          label: pageName("rates", ar),
         },
       ],
     },
@@ -499,50 +502,50 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       subItems: [
         {
           href: "/front-office/end-of-day",
-          label: ar ? "إدارة نهاية اليوم" : "Manage End Of Day",
+          label: pageName("endOfDay", ar),
         },
         {
           href: "/front-office/business-date",
-          label: ar ? "يوم العمل والإغلاق" : "Business Date & EOD",
+          label: pageName("businessDate", ar),
         },
         {
           href: "/front-office/end-of-day-reports",
-          label: ar ? "تقارير نهاية اليوم" : "End of Day Reports",
+          label: pageName("endOfDayReports", ar),
         },
       ],
     },
     {
       section: "accommodation",
       href: "/accommodation/in-house",
-      label: ar ? "المقيمون حالياً" : "In-House",
+      label: pageName("residentsInHouse", ar),
       icon: BedDouble,
       permissionModule: "accommodation",
     },
     {
       section: "accommodation",
       href: "/accommodation/history",
-      label: ar ? "السجل" : "History",
+      label: pageName("housingHistory", ar),
       icon: FileText,
       permissionModule: "accommodation",
     },
     {
       section: "accommodation",
       href: "/hosting-requests",
-      label: ar ? "طلبات الاستضافة" : "Hosting Requests",
+      label: pageName("hostingRequests", ar),
       icon: MessageSquare,
       permissionModule: "hosting_requests",
     },
     {
       section: "accommodation",
       href: "/accommodation/guest-hosting",
-      label: ar ? "تسكين الاستضافات" : "Guest Housing",
+      label: pageName("guestHosting", ar),
       icon: UserPlus,
       permissionModule: "guest_hosting",
     },
     {
       section: "service",
       href: "/housekeeping",
-      label: ar ? "التدبير المنزلي" : "Housekeeping",
+      label: pageName("housekeeping", ar),
       icon: Sparkles,
       permissionModule: "housekeeping",
     },
@@ -551,12 +554,8 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       href: "/maintenance",
       label:
         !canView("maintenance") && canView("housekeeping")
-          ? ar
-            ? "طلبات النظافة"
-            : "Housekeeping Orders"
-          : ar
-            ? "التذاكر"
-            : "Tickets",
+          ? pageName("housekeepingOrders", ar)
+          : pageName("maintenance", ar),
       icon:
         !canView("maintenance") && canView("housekeeping") ? Sparkles : Wrench,
       permissionModules: ["maintenance", "housekeeping"] as Module[],
@@ -569,13 +568,13 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       subItems: [
         {
           href: "/reports",
-          label: ar ? "مركز التقارير الشاملة" : "All Reports",
+          label: pageName("reports", ar),
         },
         ...(can("reports", "config")
           ? [
               {
                 href: "/reports/configuration",
-                label: ar ? "تقرير مخصص" : "Custom Reports",
+                label: pageName("customReports", ar),
               },
             ]
           : []),
@@ -584,7 +583,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     {
       section: "accommodation",
       href: "/gate-scanner",
-      label: ar ? "بوابة السكن" : "Gate Scanner",
+      label: pageName("gate", ar),
       icon: QrCode,
       permissionModule: "gate",
     },
@@ -597,11 +596,11 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       subItems: [
         {
           href: "/restaurant",
-          label: ar ? "لوحة الصالة" : "POS Board",
+          label: pageName("posBoard", ar),
         },
         {
           href: "/restaurant/menu",
-          label: ar ? "القوائم والأسعار" : "Outlets & Menus",
+          label: pageName("menus", ar),
         },
       ],
     },
@@ -613,39 +612,39 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       subItems: [
         {
           href: "/sports",
-          label: ar ? "الأنشطة" : "Activities",
+          label: pageName("sports", ar),
         },
       ],
     },
     {
       section: "club",
-      label: ar ? "عضويات النادي" : "Club memberships",
+      label: ar ? "عضويات النادي" : "Club Memberships",
       icon: CreditCard,
       permissionModule: "memberships",
       subItems: [
         {
           href: "/memberships",
-          label: ar ? "الأعضاء" : "Club members",
+          label: pageName("clubMembers", ar),
         },
         {
           href: "/memberships/tiers",
-          label: ar ? "أنواع العضوية" : "Membership Tiers",
+          label: pageName("membershipTiers", ar),
         },
       ],
     },
     {
-      section: "insights",
+      section: "finance",
       label: ar ? "الحسابات" : "Accounting",
       icon: BookOpen,
       permissionModule: "accounting",
       subItems: [
         {
           href: "/accounting",
-          label: ar ? "القيود والتقارير" : "Entries & Reports",
+          label: pageName("accounting", ar),
         },
         {
           href: "/accounting/accounts",
-          label: ar ? "دليل الحسابات" : "Chart of Accounts",
+          label: pageName("chartOfAccounts", ar),
         },
       ],
     },
@@ -657,36 +656,36 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       subItems: [
         {
           href: "/hr",
-          label: ar ? "المشتركون" : "Members",
+          label: pageName("members", ar),
         },
         {
           href: "/hr/departments",
-          label: ar ? "الإدارات" : "Departments",
+          label: pageName("departments", ar),
         },
         {
           href: "/hr/attendance",
-          label: ar ? "الحضور والانصراف" : "Attendance",
+          label: pageName("attendance", ar),
         },
         {
           href: "/hr/payroll",
           needs: "view_salary",
-          label: ar ? "الرواتب" : "Payroll",
+          label: pageName("payroll", ar),
         },
       ],
     },
     {
       section: "supply",
-      label: ar ? "الموردين" : "Suppliers",
+      label: ar ? "الموردون" : "Suppliers",
       icon: Truck,
       permissionModule: "suppliers",
       subItems: [
         {
           href: "/suppliers",
-          label: ar ? "دليل الموردين" : "Supplier Directory",
+          label: pageName("suppliers", ar),
         },
         {
           href: "/suppliers/cost-centers",
-          label: ar ? "مراكز التكلفة" : "Cost Centres",
+          label: pageName("costCentres", ar),
         },
       ],
     },
@@ -698,57 +697,57 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       subItems: [
         {
           href: "/procurement/requests",
-          label: ar ? "طلبات الشراء" : "Purchase Requests",
+          label: pageName("purchaseRequests", ar),
         },
         {
           href: "/procurement/orders",
-          label: ar ? "أوامر الشراء" : "Purchase Orders",
+          label: pageName("purchaseOrders", ar),
         },
         {
           href: "/procurement/invoices",
-          label: ar ? "فواتير الموردين" : "Supplier Invoices",
+          label: pageName("supplierInvoices", ar),
         },
         {
           href: "/procurement/match",
-          label: ar ? "المطابقة الثلاثية" : "Three-Way Match",
+          label: pageName("threeWayMatch", ar),
         },
       ],
     },
     {
       section: "supply",
-      label: ar ? "المخزن" : "Inventory",
+      label: ar ? "المخزون" : "Inventory",
       icon: Boxes,
       permissionModule: "inventory",
       subItems: [
         {
           href: "/inventory",
-          label: ar ? "نظرة عامة" : "Store Overview",
+          label: pageName("inventory", ar),
         },
         {
           href: "/inventory/items",
-          label: ar ? "الأصناف" : "Items",
+          label: pageName("inventoryItems", ar),
         },
         {
           href: "/inventory/locations",
-          label: ar ? "المخازن" : "Stores",
+          label: pageName("stores", ar),
         },
         {
           href: "/inventory/moves",
-          label: ar ? "سجل حركة المخزن" : "Stock Ledger",
+          label: pageName("stockLedger", ar),
         },
       ],
     },
     {
       section: "admin",
       href: "/users",
-      label: ar ? "المستخدمين" : "Users",
+      label: pageName("users", ar),
       icon: UserCheck,
       permissionModule: "users",
     },
     {
       section: "admin",
       href: "/properties",
-      label: ar ? "العقارات" : "Properties",
+      label: pageName("properties", ar),
       icon: Hotel,
       permissionModule: "properties",
     },
@@ -757,28 +756,28 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       // Licensing is the platform owner's screen: super admin only, and no
       // module permission can grant it to anyone else.
       href: "/licenses",
-      label: ar ? "التراخيص" : "Licenses",
+      label: pageName("licenses", ar),
       icon: KeyRound,
       superAdminOnly: true,
     },
     {
       section: "admin",
       href: "/portal",
-      label: ar ? "البوابة" : "Portal",
+      label: pageName("portal", ar),
       icon: Globe,
       permissionModule: "portal_content",
     },
     {
       section: "admin",
       href: "/settings",
-      label: ar ? "الإعدادات" : "Settings",
+      label: pageName("settings", ar),
       icon: Settings,
       permissionModule: "settings",
     },
     {
       section: "insights",
       href: "/activity-log",
-      label: ar ? "سجل العمليات" : "Activity Log",
+      label: pageName("activityLog", ar),
       icon: Activity,
       permissionModule: "activity_log",
     },
@@ -1156,13 +1155,13 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                         <span className="text-xs font-semibold text-sidebar-primary truncate max-w-[140px]">
                           {activePropertyId === "all"
                             ? ar
-                              ? "جميع الفروع"
+                              ? "جميع الفنادق"
                               : "All Properties"
                             : activeProperty
                               ? activeProperty.displayName ||
                                 activeProperty.name
                               : ar
-                                ? "اختر الفرع"
+                                ? "اختر الفندق"
                                 : "Select Property"}
                         </span>
                         {canSwitchOrViewProperties &&
@@ -1178,7 +1177,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                     <DropdownMenuContent className="w-60" align="start">
                       <div className="flex items-center justify-between px-2 py-1.5">
                         <DropdownMenuLabel className="p-0 text-xs text-sidebar-foreground/70 uppercase tracking-wide">
-                          {ar ? "تبديل الفرع / المنشأة" : "Switch Property"}
+                          {ar ? "تبديل الفندق" : "Switch Property"}
                         </DropdownMenuLabel>
                         {isSuperAdmin && (
                           <span className="text-xs text-amber-600 dark:text-amber-400 font-semibold flex items-center gap-0.5">
@@ -1203,7 +1202,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-1.5">
                               <p className="font-bold text-xs truncate text-primary dark:text-primary">
-                                {ar ? "جميع الفروع" : "All Properties"}
+                                {ar ? "جميع الفنادق" : "All Properties"}
                               </p>
                               <Badge
                                 variant="outline"
@@ -1478,7 +1477,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                     variant="ghost"
                     size="icon"
                     className="h-8 w-8"
-                    title="Language"
+                    title={ar ? "اللغة" : "Language"}
                   >
                     <Languages className="h-4 w-4" />
                   </Button>
@@ -1509,7 +1508,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                     variant="ghost"
                     size="icon"
                     className="h-8 w-8"
-                    title="Theme"
+                    title={ar ? "المظهر" : "Theme"}
                   >
                     <Sun className="h-4 w-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
                     <Moon className="absolute h-4 w-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
@@ -1645,7 +1644,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                     <LayoutGrid className="w-5 h-5 text-primary flex-shrink-0" />
                     <p className="text-primary dark:text-primary flex-1">
                       {ar
-                        ? "أنت تتصفح جميع الفروع حالياً. يرجى اختيار فرع محدد من قائمة الفروع للوصول إلى هذه الصفحة."
+                        ? "أنت تتصفح جميع الفنادق حالياً. يرجى اختيار فندق محدد من قائمة الفنادق للوصول إلى هذه الصفحة."
                         : "You are currently viewing all properties. Please select a specific property from the dropdown to access this page."}
                     </p>
                   </div>

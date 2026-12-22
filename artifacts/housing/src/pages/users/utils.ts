@@ -1,17 +1,17 @@
 export const SYSTEM_ROLES = [
   { value: "super_admin", label: "Super Admin", labelAr: "مدير النظام العام" },
   { value: "admin", label: "System Admin", labelAr: "مدير النظام" },
-  { value: "manager", label: "Property Manager", labelAr: "مدير المجمع" },
-  { value: "receptionist", label: "Receptionist", labelAr: "ساكن استقبال" },
+  { value: "manager", label: "Property Manager", labelAr: "مدير الفندق" },
+  { value: "receptionist", label: "Receptionist", labelAr: "مسؤول استقبال" },
   {
     value: "maintenance_staff",
     label: "Maintenance Staff",
-    labelAr: "ساكن صيانة فنية",
+    labelAr: "فني صيانة",
   },
   {
     value: "housekeeping_staff",
     label: "Housekeeping Staff",
-    labelAr: "ساكن خدمات ونظافة",
+    labelAr: "عامل تدبير منزلي",
   },
   { value: "user", label: "Standard User", labelAr: "مستخدم عادي" },
 ];

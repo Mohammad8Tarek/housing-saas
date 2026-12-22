@@ -97,7 +97,7 @@ export const WORKER_SPECIALTIES = [
   },
   {
     key: "housekeeping",
-    labelAr: "هاوس كيبنج ونظافة",
+    labelAr: "تدبير منزلي",
     labelEn: "Housekeeping",
     icon: Sparkles,
   },
