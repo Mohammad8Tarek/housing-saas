@@ -56,6 +56,22 @@ export const PERMISSION_SPLITS: Record<string, string[]> = {
 };
 
 /**
+ * Buttons that moved out from under a second old permission. Adding a menu item
+ * used to need "create" and changing one "edit"; one permission covers both
+ * now, so whoever held only "create" gets it as well rather than losing the
+ * button. Only grants follow these: refusing somebody "create" never refused
+ * them "edit".
+ */
+export const MOVED_BUTTONS: Record<string, string[]> = {
+  "accounting.create": ["accounting.manage_accounts"],
+  "accounting.delete": ["accounting.manage_accounts"],
+  "hr.edit": ["hr.run_payroll"],
+  "hr.export": ["hr.view_salary"],
+  "memberships.create": ["memberships.manage_tiers"],
+  "restaurant.create": ["restaurant.manage_menu"],
+};
+
+/**
  * Runs once, in one statement: the marker row is what makes it once, because a
  * second run would hand back a button an administrator had taken away. What
  * everyone held before it is kept in permission_upgrade_snapshots, in the same
@@ -63,15 +79,21 @@ export const PERMISSION_SPLITS: Record<string, string[]> = {
  * explicit denials and per-property scopes all follow the old permission.
  */
 export function permissionSplitUpgradeSql(): string {
-  const pairs = Object.entries(PERMISSION_SPLITS)
-    .flatMap(([from, to]) => to.map((next) => `('${from}', '${next}')`))
-    .join(",\n        ");
-  const widened = (column: string) => `(
+  const rows = (map: Record<string, string[]>, denials: boolean) =>
+    Object.entries(map).flatMap(([from, to]) =>
+      to.map((next) => `('${from}', '${next}', ${denials})`),
+    );
+  const pairs = [
+    ...rows(PERMISSION_SPLITS, true),
+    ...rows(MOVED_BUTTONS, false),
+  ].join(",\n        ");
+  const widened = (column: string, only = "") => `(
           SELECT coalesce(array_agg(DISTINCT p), '{}') FROM (
             SELECT unnest(t.${column}) AS p
             UNION
             SELECT s.next FROM split s
              WHERE s.old IN (SELECT replace(lower(trim(x)), ':', '.') FROM unnest(t.${column}) AS x)
+               ${only}
           ) AS merged)`;
   return `
     CREATE TABLE IF NOT EXISTS public.permission_upgrades (
@@ -104,16 +126,29 @@ export function permissionSplitUpgradeSql(): string {
             FROM public.role_templates;
       END IF;
 
-      CREATE TEMP TABLE split (old TEXT, next TEXT) ON COMMIT DROP;
+      CREATE TEMP TABLE split (old TEXT, next TEXT, denials BOOLEAN) ON COMMIT DROP;
       INSERT INTO split VALUES
         ${pairs};
 
       UPDATE public.users t SET
         permissions = ${widened("permissions")},
-        denied_permissions = ${widened("denied_permissions")},
+        denied_permissions = ${widened("denied_permissions", "AND s.denials")},
+        -- Limited to some hotels only if every permission it came from was, and
+        -- then to all the hotels those named between them.
         permission_scopes = coalesce(t.permission_scopes, '{}'::jsonb) || coalesce((
-          SELECT jsonb_object_agg(s.next, t.permission_scopes -> s.old)
-            FROM split s WHERE t.permission_scopes ? s.old), '{}'::jsonb)
+          SELECT jsonb_object_agg(limits.next, limits.hotels) FROM (
+            SELECT s.next, coalesce(jsonb_agg(DISTINCT hotel.id)
+                     FILTER (WHERE hotel.id IS NOT NULL), '[]'::jsonb) AS hotels
+              FROM split s
+              LEFT JOIN LATERAL jsonb_array_elements(
+                CASE WHEN jsonb_typeof(t.permission_scopes -> s.old) = 'array'
+                     THEN t.permission_scopes -> s.old END) AS hotel(id) ON true
+             WHERE t.permission_scopes ? s.old
+                OR s.old IN (
+                  SELECT replace(lower(trim(x)), ':', '.') FROM unnest(t.permissions) AS x)
+             GROUP BY s.next
+            HAVING bool_and(t.permission_scopes ? s.old)
+          ) AS limits), '{}'::jsonb)
       WHERE EXISTS (
         SELECT 1 FROM split s
          WHERE s.old IN (

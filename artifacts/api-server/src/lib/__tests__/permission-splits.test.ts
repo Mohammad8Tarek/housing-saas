@@ -6,7 +6,7 @@ vi.mock("@workspace/db", () => ({ db: {}, usersTable: {} }));
 
 const { MODULE_ACTIONS, ROLE_DEFAULT_PERMISSIONS } =
   await import("../../middlewares/permissions.js");
-const { PERMISSION_SPLITS, permissionSplitUpgradeSql } =
+const { MOVED_BUTTONS, PERMISSION_SPLITS, permissionSplitUpgradeSql } =
   await import("../permission-splits.js");
 
 const known = new Set(
@@ -80,13 +80,19 @@ describe("one permission per button", () => {
   });
 
   it("splits known permissions only, and leaves none behind", () => {
-    for (const next of Object.values(PERMISSION_SPLITS).flat())
+    for (const next of [PERMISSION_SPLITS, MOVED_BUTTONS].flatMap((map) =>
+      Object.values(map).flat(),
+    ))
       expect(known, next).toContain(next);
     // An old permission may be gone from the catalogue; every new one must
     // reach the people who held it, which is what the upgrade is for.
     const sql = permissionSplitUpgradeSql();
     for (const [old, to] of Object.entries(PERMISSION_SPLITS))
-      for (const next of to) expect(sql).toContain(`('${old}', '${next}')`);
+      for (const next of to)
+        expect(sql).toContain(`('${old}', '${next}', true)`);
+    for (const [old, to] of Object.entries(MOVED_BUTTONS))
+      for (const next of to)
+        expect(sql).toContain(`('${old}', '${next}', false)`);
   });
 
   it("keeps preparing money and releasing it in different hands", () => {
