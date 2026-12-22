@@ -96,11 +96,14 @@ export const ACTIONS: Action[] = [
   "manage_email",
   "config",
   "assign",
+  "close_day",
+  "receive",
+  "settle",
 ];
 
 export const MODULE_ACTIONS: Record<Module, Action[]> = {
   dashboard: ["view"],
-  front_office: ["view", "create", "edit", "delete", "close_day"],
+  front_office: ["view", "create", "edit", "delete", "close_day", "export"],
   suppliers: ["view", "create", "edit", "delete", "export"],
   procurement: [
     "view",
@@ -149,7 +152,7 @@ export const MODULE_ACTIONS: Record<Module, Action[]> = {
     "export",
     "override_single_occupancy",
   ],
-  hosting_requests: ["view", "create", "edit", "delete", "approve"],
+  hosting_requests: ["view", "create", "edit", "delete", "approve", "export"],
   guest_hosting: [
     "view",
     "create",
@@ -367,16 +370,6 @@ export const ROLE_DEFAULT_PERMISSIONS: Record<string, string[]> = {
     "hr.export",
     "accounting.view",
     "accounting.export",
-    // Memberships
-    ...allModulePerms("memberships"),
-    // Sports activities
-    ...allModulePerms("sports"),
-    // Restaurant and POS
-    ...allModulePerms("restaurant"),
-    // Human resources
-    ...allModulePerms("hr"),
-    // Accounting and the ledger
-    ...allModulePerms("accounting"),
   ],
   receptionist: [
     "dashboard.view",
@@ -526,8 +519,8 @@ export const MODULE_LABELS: Record<Module, { en: string; ar: string }> = {
   },
   whatsapp: { en: "WhatsApp & Broadcasts", ar: "محرك الواتساب والبث الجماعي" },
   inventory: {
-    en: "Room Amenities & Inventory",
-    ar: "جرد العهد ومحتويات الغرف",
+    en: "Store & Room Amenities",
+    ar: "المخزن وجرد عهد الغرف",
   },
   workers: {
     en: "Technicians & Workers",
@@ -671,8 +664,8 @@ export const MODULE_DESCRIPTIONS: Record<Module, { en: string; ar: string }> = {
     ar: "ربط هاتف الواتساب، إرسال رسائل الحجز التلقائية، وإطلاق البث الجماعي للمقيمين.",
   },
   inventory: {
-    en: "Room amenities, equipment conditions, asset barcode tracking, and sync.",
-    ar: "جرد أجهزة وأثاث الغرف، فحص الحالة (ممتازة/صيانة/تالف).",
+    en: "Store items, locations and stock movements, plus room amenities and equipment conditions.",
+    ar: "أصناف المخزن ومواقعه وحركة الأصناف، وجرد أجهزة وأثاث الغرف وحالتها.",
   },
   workers: {
     en: "Technicians, contractors, external labor directory, and task dispatching.",
@@ -820,17 +813,43 @@ export const PERMISSION_GROUPS: Array<{
     labelEn: "Accommodation Flow",
     labelAr: "مسار التسكين والإقامة",
     description: {
-      en: "Profiles, in-house assignments, reservations, hosting, sign-offs, and gate scanner.",
-      ar: "السكان والتسكين والمقيمون والحجوزات وطلبات الاستضافة وأمن البوابة.",
+      en: "Profiles, in-house assignments, reservations, front office and cashiering, hosting, sign-offs, and gate scanner.",
+      ar: "السكان والتسكين والمقيمون والحجوزات والاستقبال والخزينة وطلبات الاستضافة وأمن البوابة.",
     },
     modules: [
       "profiles",
       "accommodation",
       "reservations",
+      "front_office",
       "hosting_requests",
       "guest_hosting",
       "gate",
     ],
+  },
+  {
+    id: "club_restaurant",
+    label: { en: "Restaurant & Club", ar: "المطعم والنادي" },
+    labelEn: "Restaurant & Club",
+    labelAr: "المطعم والنادي",
+    description: {
+      en: "Restaurant and POS, memberships, and sports activities.",
+      ar: "المطعم ونقاط البيع والعضويات والأنشطة الرياضية.",
+    },
+    modules: ["restaurant", "memberships", "sports"],
+  },
+  {
+    id: "finance",
+    label: {
+      en: "Finance, Purchasing & HR",
+      ar: "الحسابات والمشتريات والموارد البشرية",
+    },
+    labelEn: "Finance, Purchasing & HR",
+    labelAr: "الحسابات والمشتريات والموارد البشرية",
+    description: {
+      en: "The ledger, purchase orders and supplier invoices, suppliers, employees and payroll.",
+      ar: "القيود والأستاذ العام وأوامر الشراء وفواتير الموردين والموردون والموظفون والرواتب.",
+    },
+    modules: ["accounting", "procurement", "suppliers", "hr"],
   },
   {
     id: "employee_portal",
