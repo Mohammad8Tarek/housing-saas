@@ -1877,6 +1877,13 @@ We wish you a safe trip and a pleasant stay! ✨';`,
     // predates them keeps an empty department and a null cost centre.
     // The approval trail for a purchase request: one row per step taken, so
     // who approved what and when survives the request's own status field.
+    // An expense account on the order line, so one order can mix food and
+    // maintenance and still land each line where it belongs.
+    name: "tenant.erp.purchase_order_items.expense_account",
+    q: `ALTER TABLE purchase_order_items
+        ADD COLUMN IF NOT EXISTS expense_account_code TEXT NOT NULL DEFAULT '';`,
+  },
+  {
     name: "tenant.erp.purchase_request_approvals",
     q: `CREATE TABLE IF NOT EXISTS purchase_request_approvals (
         id SERIAL PRIMARY KEY,

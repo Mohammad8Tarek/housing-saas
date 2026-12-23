@@ -863,6 +863,15 @@ router.post(
           .set({ orderNumber })
           .where(eq(purchaseOrdersTable.id, order.id));
 
+        const lineAccounts = new Map<number, string>(
+          ((req.body as any)?.lineAccounts ?? []).map(
+            (l: { requestItemId: number; expenseAccountCode?: string }) => [
+              Number(l.requestItemId),
+              String(l.expenseAccountCode ?? ""),
+            ],
+          ),
+        );
+
         await tenantDb.insert(purchaseOrderItemsTable).values(
           items.map((item, index) => ({
             orderId: order.id,
@@ -872,6 +881,7 @@ router.post(
             quantity: item.quantity,
             unitPrice: item.unitPrice,
             lineTotal: item.lineTotal,
+            expenseAccountCode: lineAccounts.get(Number(item.id)) ?? "",
             sortOrder: index,
           })),
         );

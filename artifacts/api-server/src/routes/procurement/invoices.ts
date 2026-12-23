@@ -516,6 +516,7 @@ export async function recordSupplierInvoice(
     total: number;
     notes: string;
     expenseAccountCode: string;
+    allocations?: Array<{ accountCode: string; amount: number }>;
     costCenterId?: number | null;
     costCenterName?: string;
     department?: string;
@@ -552,6 +553,7 @@ export async function recordSupplierInvoice(
       invoiceNumber: invoice.invoiceNumber,
       entryDate: String(input.invoiceDate || today()),
       expenseAccountCode: input.expenseAccountCode,
+      allocations: input.allocations,
       subtotal: input.subtotal,
       taxAmount: input.taxAmount,
       total: input.total,
@@ -703,13 +705,50 @@ router.post(
         // The account the purchase lands in is decided once, here, and kept on
         // the invoice: a posting refused by a closed month must still know
         // where the bill was meant to go, or it can never be posted at all.
-        const expenseAccountCode = String(body.expenseAccountCode || "5010");
-        const badAccount = await expenseAccountProblem(
-          tenantDb,
+        // When the order's lines name their own accounts, the invoice splits
+        // its net across them in proportion to what each line is worth, so a
+        // mixed order books food and maintenance where they belong.
+        let expenseAccountCode = String(body.expenseAccountCode || "5010");
+        const allocations: Array<{ accountCode: string; amount: number }> = [];
+        if (order && !body.expenseAccountCode) {
+          const orderLines = await tenantDb
+            .select({
+              lineTotal: purchaseOrderItemsTable.lineTotal,
+              account: purchaseOrderItemsTable.expenseAccountCode,
+            })
+            .from(purchaseOrderItemsTable)
+            .where(eq(purchaseOrderItemsTable.orderId, order.id));
+          const byAccount = new Map<string, number>();
+          let accounted = 0;
+          for (const line of orderLines) {
+            const account = String(line.account ?? "").trim();
+            if (!account) continue;
+            const value = num(line.lineTotal);
+            accounted += value;
+            byAccount.set(account, (byAccount.get(account) ?? 0) + value);
+          }
+          if (accounted > 0) {
+            let left = subtotal;
+            const entries = [...byAccount.entries()];
+            entries.forEach(([account, value], index) => {
+              const amount =
+                index === entries.length - 1
+                  ? Math.round(left * 100) / 100
+                  : Math.round(((subtotal * value) / accounted) * 100) / 100;
+              left = Math.round((left - amount) * 100) / 100;
+              allocations.push({ accountCode: account, amount });
+            });
+            expenseAccountCode = entries[0][0];
+          }
+        }
+        for (const code of new Set([
           expenseAccountCode,
-        );
-        if (badAccount)
-          return { error: "bad_account" as const, refusal: badAccount };
+          ...allocations.map((part) => part.accountCode),
+        ])) {
+          const badAccount = await expenseAccountProblem(tenantDb, code);
+          if (badAccount)
+            return { error: "bad_account" as const, refusal: badAccount };
+        }
 
         // The cost centre and department the purchase was made for: taken from
         // the caller when given, otherwise inherited from the order, and from
@@ -750,6 +789,7 @@ router.post(
           total,
           notes: body.notes ?? "",
           expenseAccountCode,
+          allocations,
           costCenterId,
           costCenterName,
           department,

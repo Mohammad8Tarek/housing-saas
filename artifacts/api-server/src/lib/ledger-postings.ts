@@ -178,15 +178,32 @@ export function supplierInvoicePosting(invoice: {
   /** the cost centre name and department the purchase belongs to */
   costCenter?: string;
   department?: string;
+  /**
+   * How the net splits across expense accounts, when the order's lines named
+   * their own. Empty means the whole net goes to expenseAccountCode.
+   */
+  allocations?: Array<{ accountCode: string; amount: number }>;
 }): LedgerRequest {
+  const debitLines: LedgerLine[] =
+    invoice.allocations && invoice.allocations.length > 0
+      ? invoice.allocations.map((allocation) => ({
+          accountCode: allocation.accountCode,
+          debit: money(allocation.amount),
+          costCenter: invoice.costCenter,
+          department: invoice.department,
+          description: `Invoice ${invoice.invoiceNumber}`,
+        }))
+      : [
+          {
+            accountCode: invoice.expenseAccountCode,
+            debit: money(invoice.subtotal),
+            costCenter: invoice.costCenter,
+            department: invoice.department,
+            description: `Invoice ${invoice.invoiceNumber}`,
+          },
+        ];
   const lines: LedgerLine[] = [
-    {
-      accountCode: invoice.expenseAccountCode,
-      debit: money(invoice.subtotal),
-      costCenter: invoice.costCenter,
-      department: invoice.department,
-      description: `Invoice ${invoice.invoiceNumber}`,
-    },
+    ...debitLines,
     {
       accountCode: "2010",
       credit: money(invoice.total),
