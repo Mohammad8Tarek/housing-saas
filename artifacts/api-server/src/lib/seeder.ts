@@ -8,10 +8,21 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 export async function runAutoSeeder() {
-  const seedFilePath = path.resolve(__dirname, "../../seed-data.json");
-  const doneFilePath = path.resolve(__dirname, "../../seed-data.json.done");
+  // The seeder runs from two layouts: from source under tsx (src/lib, so the
+  // file is two levels up) and from the bundled container image, where this
+  // module is dist/index.mjs and the file sits one level up. Looking in only
+  // one of them meant a fresh install seeded nothing and said nothing, so a
+  // new database came up with no properties and no users. Try both.
+  const seedCandidates = [
+    path.resolve(__dirname, "../../seed-data.json"),
+    path.resolve(__dirname, "../seed-data.json"),
+  ];
+  const seedFilePath = seedCandidates.find((candidate) =>
+    fs.existsSync(candidate),
+  );
+  const doneFilePath = `${seedFilePath ?? seedCandidates[0]}.done`;
 
-  if (!fs.existsSync(seedFilePath) || fs.existsSync(doneFilePath)) {
+  if (!seedFilePath || fs.existsSync(doneFilePath)) {
     return;
   }
 
