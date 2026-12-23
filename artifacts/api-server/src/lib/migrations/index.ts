@@ -3,6 +3,8 @@
  * provisions new tenant schemas. The migration lists live in
  * ./public-migrations.ts and ./tenant-migrations.ts.
  */
+import fs from "node:fs";
+import path from "node:path";
 import { pool } from "@workspace/db";
 import { safeSchemaName } from "../pg-ident.js";
 import { MIGRATIONS } from "./public-migrations.js";
@@ -55,6 +57,52 @@ async function runForAllTenants(query: string): Promise<number> {
     } catch {}
     client.release();
   }
+}
+
+// A virgin database has no base tables at all: every migration in MIGRATIONS
+// assumes public.properties already exists, so a brand-new install used to
+// come up with an empty schema, then no properties, no users and a read-only
+// app - each step failing quietly on top of the last. The complete schema
+// lives in the repo (lib/db/src/migrations) and is applied here first, but
+// only when the database is genuinely empty, so a live install never touches
+// this path.
+const BOOTSTRAP_SCHEMA_CANDIDATES = [
+  // from source under tsx: artifacts/api-server/src/lib/migrations
+  path.resolve(
+    __dirname,
+    "../../../../lib/db/src/migrations/20260904_complete_schema_and_constraints.sql",
+  ),
+  // from the bundled container image: /app/artifacts/api-server/dist
+  path.resolve(
+    __dirname,
+    "../../../lib/db/src/migrations/20260904_complete_schema_and_constraints.sql",
+  ),
+];
+
+export async function bootstrapSchemaIfEmpty(): Promise<boolean> {
+  const { rows } = await pool.query(
+    "SELECT to_regclass('public.properties') AS t",
+  );
+  if (rows[0]?.t) return false;
+
+  const file = BOOTSTRAP_SCHEMA_CANDIDATES.find((candidate) =>
+    fs.existsSync(candidate),
+  );
+  if (!file) {
+    console.error(
+      "[migrations] This database has no base schema and the complete-schema file was not found; looked in: " +
+        BOOTSTRAP_SCHEMA_CANDIDATES.join(", "),
+    );
+    return false;
+  }
+
+  console.info(
+    "[migrations] Empty database: applying the complete schema from " + file,
+  );
+  const sql = fs.readFileSync(file, "utf-8");
+  await pool.query(sql);
+  console.info("[migrations] Complete schema applied to the empty database.");
+  return true;
 }
 
 // Schema-only migrations: the public DDL (columns, constraints, indexes) and
