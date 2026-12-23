@@ -92,7 +92,10 @@ const allowAdminOrPortalAuth = async (req: any, res: any, next: any) => {
       if (user) return next();
     } catch {}
 
-    res.status(401).json({ error: "Authentication required" });
+    res.status(401).json({
+      error: "تسجيل الدخول مطلوب",
+      errorEn: "Authentication required",
+    });
   }
 };
 
@@ -114,9 +117,10 @@ router.get(
 
       if (rawParam === "me") {
         if (!pSess?.profileDbId) {
-          res
-            .status(400)
-            .json({ error: "Profile not found in portal session" });
+          res.status(400).json({
+            error: "الملف غير موجود في جلسة البوابة",
+            errorEn: "Profile not found in portal session",
+          });
           return;
         }
         profileIdNum = pSess.profileDbId;
@@ -140,7 +144,8 @@ router.get(
             !hasPermission(authUser, "profiles", "view"))
         ) {
           res.status(403).json({
-            error: "Permission denied. Requires gate.view or profiles.view",
+            error: "لا تملك صلاحية عرض البوابات أو الملفات",
+            errorEn: "Permission denied. Requires gate.view or profiles.view",
           });
           return;
         }
@@ -151,7 +156,8 @@ router.get(
           : employeeCodeStr === pSess.clockNumber;
         if (rawParam !== "me" && !isOwner) {
           res.status(403).json({
-            error: "Access denied. You can only view your own gate pass.",
+            error: "لا يمكنك عرض تصريح دخول لغيرك",
+            errorEn: "Access denied. You can only view your own gate pass.",
           });
           return;
         }
@@ -175,7 +181,10 @@ router.get(
         (req.session as any)?.userId &&
         !userCanAccessProperty((req as any).authUser, propertyId)
       ) {
-        res.status(404).json({ error: "Resident profile not found" });
+        res.status(404).json({
+          error: "ملف المقيم غير موجود",
+          errorEn: "Resident profile not found",
+        });
         return;
       }
 
@@ -252,7 +261,10 @@ router.get(
       }
 
       if (!profile) {
-        res.status(404).json({ error: "Resident profile not found" });
+        res.status(404).json({
+          error: "ملف المقيم غير موجود",
+          errorEn: "Resident profile not found",
+        });
         return;
       }
 
@@ -620,9 +632,10 @@ router.post(
       } = req.body;
 
       if (!employeeId || !fullName) {
-        res
-          .status(400)
-          .json({ error: "Missing required fields (employeeId, fullName)" });
+        res.status(400).json({
+          error: "بيانات مطلوبة ناقصة: رقم الموظف والاسم",
+          errorEn: "Missing required fields (employeeId, fullName)",
+        });
         return;
       }
 
@@ -948,7 +961,11 @@ router.post(
       }
       const presentedKey = String(req.headers["x-device-key"] || "").trim();
       if (!presentedKey) {
-        res.status(401).json({ success: false, error: "Missing x-device-key" });
+        res.status(401).json({
+          success: false,
+          error: "مفتاح الجهاز مطلوب",
+          errorEn: "Missing x-device-key",
+        });
         return;
       }
 
@@ -973,7 +990,11 @@ router.post(
 
       if (!device) {
         logger.warn("[GATE_DEVICE_AUTH_FAIL] invalid x-device-key");
-        res.status(401).json({ success: false, error: "Unauthorized device" });
+        res.status(401).json({
+          success: false,
+          error: "الجهاز غير مصرح له",
+          errorEn: "Unauthorized device",
+        });
         return;
       }
 
@@ -1216,7 +1237,9 @@ router.patch(
           .returning(),
       );
       if (!updated) {
-        res.status(404).json({ error: "Device not found" });
+        res
+          .status(404)
+          .json({ error: "الجهاز غير موجود", errorEn: "Device not found" });
         return;
       }
 
@@ -1262,7 +1285,9 @@ router.delete(
           .returning(),
       );
       if (!removed) {
-        res.status(404).json({ error: "Device not found" });
+        res
+          .status(404)
+          .json({ error: "الجهاز غير موجود", errorEn: "Device not found" });
         return;
       }
       const s = su(req);
