@@ -1053,7 +1053,6 @@ const scheduleEmails = z
     },
     {
       message: "من 1 إلى 20 بريداً إلكترونياً صالحاً",
-      messageEn: "1-20 valid email addresses",
     },
   );
 const ReportScheduleFields = {
@@ -1121,7 +1120,6 @@ export const GateDeviceEventBody = z
   })
   .refine((b) => Boolean(b.userRef) || Boolean(b.data), {
     message: "بيانات جهاز البصمة مطلوبة",
-    messageEn: "userRef or ATTLOG data is required",
   });
 
 // ─── licensing.ts ───────────────────────────────────────────────────────────

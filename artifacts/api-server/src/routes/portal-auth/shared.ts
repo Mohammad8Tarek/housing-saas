@@ -140,7 +140,6 @@ export const LoginSchema = z
   })
   .refine((d) => Boolean(d.profileId || d.employeeId), {
     message: "معرّف الملف أو رقم الموظف مطلوب",
-    messageEn: "profileId or employeeId is required",
   });
 
 export const ChangePasswordSchema = z

@@ -94,7 +94,7 @@ export function validatePostingInput(input: {
   method?: string | null;
 }):
   | { ok: true; amount: number; quantity: number; unitAmount: number }
-  | { ok: false; error: string } {
+  | { ok: false; error: string; errorEn?: string } {
   if (!["charge", "payment", "adjustment"].includes(String(input.kind))) {
     return {
       ok: false,
