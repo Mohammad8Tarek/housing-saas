@@ -2003,6 +2003,193 @@ async function auditGuests(tenantDb: any, businessDate: string) {
   };
 }
 
+/**
+ * What is free, and at what price, for a range of nights.
+ *
+ * A hotel cannot sell a future night without this: everything else in the
+ * module describes today. The price is computed by the same function the night
+ * audit uses - the plan, its room-type price and its season multiplier - so a
+ * quote given at the desk and the folio the audit posts a month later cannot
+ * disagree.
+ *
+ * Occupancy comes from both sides of the house: reservations that are not
+ * cancelled or gone, and folios that are still open. A night is taken when a
+ * stay covers it, so a guest checking out on the 20th frees the 20th.
+ */
+router.get(
+  "/front-office/availability",
+  requireAnyPermission(["front_office", "view"], ["reservations", "view"]),
+  async (req, res): Promise<void> => {
+    const propertyId = resolveProperty(req, res);
+    if (!propertyId) return;
+    const from = String(req.query.from ?? "").slice(0, 10);
+    const to = String(req.query.to ?? "").slice(0, 10);
+    if (!isValidDate(from) || !isValidDate(to)) {
+      res.status(400).json({
+        error: "تاريخ البداية والنهاية مطلوبان بصيغة صحيحة",
+        errorEn: "A valid from and to date are required",
+      });
+      return;
+    }
+    const nights = nightsBetween(from, to);
+    if (!nights.length) {
+      res.status(400).json({
+        error: "تاريخ النهاية يجب أن يكون بعد تاريخ البداية",
+        errorEn: "The end date must be after the start date",
+      });
+      return;
+    }
+    if (nights.length > 366) {
+      res.status(400).json({
+        error: "المدة أطول من سنة واحدة، اختر مدى أقصر",
+        errorEn: "The range is longer than a year; choose a shorter one",
+      });
+      return;
+    }
+    try {
+      const out = await withTenant(propertyId, async (tenantDb) => {
+        const roomRows = await tenantDb.execute(
+          sql`SELECT id, room_number, room_type FROM rooms
+               WHERE is_active = true ORDER BY room_number`,
+        );
+        const stayRows = await tenantDb.execute(
+          sql`SELECT room_id, check_in_date, check_out_date,
+                     first_name || ' ' || last_name AS guest, 'reservation' AS kind
+                FROM reservations
+               WHERE room_id IS NOT NULL
+                 AND status NOT IN ('CANCELLED','CANCELED','NO_SHOW','CHECKED_OUT')
+              UNION ALL
+              SELECT room_id, check_in_date, check_out_date, guest_name, 'folio'
+                FROM folios
+               WHERE status = 'open' AND room_id IS NOT NULL`,
+        );
+        const stays = (stayRows.rows ?? []).map((row: Row) => ({
+          roomId: Number(row.room_id),
+          checkIn: String(row.check_in_date ?? "").slice(0, 10),
+          checkOut: String(row.check_out_date ?? "").slice(0, 10),
+          guest: String(row.guest ?? ""),
+          kind: String(row.kind ?? ""),
+        }));
+
+        const rooms = (roomRows.rows ?? []).map((row: Row) => {
+          const taken: Array<{
+            from: string;
+            to: string;
+            guest: string;
+            kind: string;
+          }> = [];
+          for (const stay of stays) {
+            if (stay.roomId !== Number(row.id)) continue;
+            // A stay with no end date still holds the room from its first night.
+            const stayTo = stay.checkOut || "9999-12-31";
+            if (stay.checkIn < to && stayTo > from) {
+              taken.push({
+                from: stay.checkIn,
+                to: stayTo,
+                guest: stay.guest,
+                kind: stay.kind,
+              });
+            }
+          }
+          const freeNights = nights.filter(
+            (night) => !taken.some((t) => t.from <= night && t.to > night),
+          );
+          return {
+            roomId: Number(row.id),
+            roomNumber: String(row.room_number ?? ""),
+            roomType: String(row.room_type ?? ""),
+            free: freeNights.length === nights.length,
+            freeNights: freeNights.length,
+            taken,
+          };
+        });
+
+        const planRows = await tenantDb.execute(
+          sql`SELECT id, code, name_en, name_ar, currency, pricing_mode, base_amount,
+                     tax_percent, included_adults, extra_adult_amount, is_active
+                FROM rate_plans WHERE is_active = true ORDER BY id`,
+        );
+        const plans = (planRows.rows ?? []) as Row[];
+
+        const roomTypes: string[] = Array.from(
+          new Set(rooms.map((r: any) => String(r.roomType))),
+        ).sort() as string[];
+        const priced = [];
+        for (const roomType of roomTypes) {
+          const ofType = rooms.filter((r) => r.roomType === roomType);
+          const free = ofType.filter((r) => r.free).length;
+          // The plan that prices this room type wins; otherwise the first
+          // active plan, so a room type with no price still shows the house
+          // rate rather than nothing at all.
+          let planId: number | null = null;
+          for (const candidate of plans) {
+            const loaded = await loadRatePlan(tenantDb, Number(candidate.id));
+            if (!loaded) continue;
+            const hasType = loaded.prices.some(
+              (p) =>
+                String(p.roomType).trim().toLowerCase() ===
+                roomType.toLowerCase(),
+            );
+            if (hasType) {
+              planId = Number(candidate.id);
+              break;
+            }
+          }
+          if (planId === null && plans.length) planId = Number(plans[0].id);
+          const plan =
+            planId === null ? null : await loadRatePlan(tenantDb, planId);
+
+          const rate = plan
+            ? computeStayRate({
+                plan: plan.plan,
+                prices: plan.prices,
+                seasons: plan.seasons,
+                checkIn: from,
+                checkOut: to,
+                roomType,
+              })
+            : null;
+          const perNight = rate
+            ? rate.lines.map((line) => ({
+                date: line.date,
+                seasonName: line.seasonName ?? null,
+                amount: toAmount(line.amount),
+                tax: round2(
+                  (toAmount(line.amount) * toAmount(plan!.plan.taxPercent)) /
+                    100,
+                ),
+              }))
+            : [];
+          priced.push({
+            roomType,
+            rooms: ofType.length,
+            freeRooms: free,
+            takenRooms: ofType.length - free,
+            available: free > 0,
+            ratePlanId: plan ? planId : null,
+            ratePlanCode: plan ? String(plan.plan.code ?? "") : "",
+            currency: String(plan?.plan.currency ?? "EGP"),
+            perNight,
+            totalRoom: round2(perNight.reduce((sum, n) => sum + n.amount, 0)),
+            totalTax: round2(perNight.reduce((sum, n) => sum + n.tax, 0)),
+          });
+        }
+
+        return { from, to, nights, rooms, roomTypes: priced };
+      });
+      res.json(out);
+    } catch (err) {
+      fail(
+        res,
+        err,
+        "front-office/availability",
+        "تعذر حساب المتاح والأسعار",
+        "Failed to load availability and rates",
+      );
+    }
+  },
+);
+
 router.get(
   "/front-office/night-audit/preview",
   requireAnyPermission(["front_office", "close_day"]),
