@@ -1256,6 +1256,16 @@ export const ConvertPurchaseRequestBody = z
     expectedDate: zOptionalDateString,
     taxAmount: moneyAmount.optional(),
     notes: optText(1000),
+    // the account each request line's cost lands in; a line left out keeps
+    // an empty account and the invoice decides for it
+    lineAccounts: z
+      .array(
+        z.object({
+          requestItemId: zId,
+          expenseAccountCode: optText(20),
+        }),
+      )
+      .optional(),
   })
   .passthrough();
 
