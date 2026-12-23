@@ -29,6 +29,7 @@ import { requirePermission } from "../../middlewares/permissions.js";
 import dataRouter from "./data.js";
 import itemsRouter from "./items.js";
 import movesRouter from "./moves.js";
+import requisitionsRouter from "./requisitions.js";
 import { stockValueAggregate } from "./shared.js";
 
 const router: Router = Router();
@@ -99,5 +100,6 @@ router.get(
 router.use(dataRouter);
 router.use(itemsRouter);
 router.use(movesRouter);
+router.use("/requisitions", requisitionsRouter);
 
 export default router;
