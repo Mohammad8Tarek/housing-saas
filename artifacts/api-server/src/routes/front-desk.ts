@@ -132,13 +132,11 @@ router.get(
     if (!propertyId) return;
     const parsed = ListQuery.safeParse(req.query);
     if (!parsed.success) {
-      res
-        .status(400)
-        .json({
-          error: "بيانات البحث غير صحيحة",
-          errorEn: "Invalid search",
-          details: parsed.error.issues,
-        });
+      res.status(400).json({
+        error: "بيانات البحث غير صحيحة",
+        errorEn: "Invalid search",
+        details: parsed.error.issues,
+      });
       return;
     }
     const q = parsed.data;
@@ -278,12 +276,10 @@ router.patch(
     const id = Number(req.params.id);
     const parsed = AssignBody.safeParse(req.body ?? {});
     if (!Number.isInteger(id) || id <= 0 || !parsed.success) {
-      res
-        .status(400)
-        .json({
-          error: "البيانات المرسلة غير صحيحة",
-          errorEn: "Invalid request",
-        });
+      res.status(400).json({
+        error: "البيانات المرسلة غير صحيحة",
+        errorEn: "Invalid request",
+      });
       return;
     }
     try {
@@ -550,12 +546,10 @@ router.post(
         return (r.rows?.[0] as Row) ?? null;
       });
       if (!row) {
-        res
-          .status(409)
-          .json({
-            error: "التقرير غير موجود أو سبق حفظه",
-            errorEn: "Report not found or already filed",
-          });
+        res.status(409).json({
+          error: "التقرير غير موجود أو سبق حفظه",
+          errorEn: "Report not found or already filed",
+        });
         return;
       }
       res.json(reportRow(row));
