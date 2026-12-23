@@ -211,6 +211,11 @@ export const endOfDayRunsTable = pgTable(
     exceptions: jsonb("exceptions").notNull().default([]),
     // closed | closed_with_exceptions
     status: text("status").notNull().default("closed"),
+    // A close can be undone once. The row stays: who closed the day, who
+    // reopened it, when, and why are all on the same record.
+    reopenedAt: timestamp("reopened_at", { withTimezone: true }),
+    reopenedBy: text("reopened_by"),
+    reopenReason: text("reopen_reason").notNull().default(""),
   },
   (t) => [uniqueIndex("uq_end_of_day_runs_date").on(t.businessDate)],
 );
