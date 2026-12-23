@@ -37,6 +37,16 @@ import { postStockMove } from "./shared.js";
 
 const router: Router = Router();
 
+/** A refusal the screen can show: Arabic first, the English beside it. */
+function refuse(
+  res: Response,
+  status: number,
+  message: string,
+  messageEn: string,
+): void {
+  res.status(status).json({ success: false, message, messageEn });
+}
+
 function requireProperty(req: Request, res: Response): number | null {
   const propertyId = getTenantId(req);
   if (!propertyId) {
@@ -245,9 +255,11 @@ router.get(
       });
 
       if (!payload) {
-        res
-          .status(404)
-          .json({ success: false, message: "Store requisition not found" });
+        res.status(404).json({
+          success: false,
+          message: "طلب الصرف غير موجود",
+          messageEn: "Store requisition not found",
+        });
         return;
       }
       res.json({ success: true, data: payload });
@@ -376,12 +388,24 @@ router.patch(
       });
 
       if ("error" in result) {
-        const map = {
-          not_found: [404, "Store requisition not found"],
-          bad_status: [409, "Only a draft requisition can be edited"],
-        } as const;
-        const [status, message] = map[result.error as keyof typeof map];
-        res.status(status).json({ success: false, message });
+        const map: Record<string, [number, string, string]> = {
+          not_found: [
+            404,
+            "طلب الصرف غير موجود",
+            "Store requisition not found",
+          ],
+          bad_status: [
+            409,
+            "لا يمكن تعديل طلب إلا وهو مسودة",
+            "Only a draft requisition can be edited",
+          ],
+        };
+        const [status, message, messageEn] = map[result.error as string] ?? [
+          400,
+          "تعذّر تنفيذ الطلب",
+          "The request could not be completed",
+        ];
+        refuse(res, status, message, messageEn);
         return;
       }
 
@@ -444,16 +468,29 @@ router.post(
       });
 
       if ("error" in result) {
-        const map = {
-          not_found: [404, "Store requisition not found"],
+        const map: Record<string, [number, string, string]> = {
+          not_found: [
+            404,
+            "طلب الصرف غير موجود",
+            "Store requisition not found",
+          ],
           bad_status: [
             409,
+            "لا يمكن إرسال الطلب إلا وهو مسودة أو مرفوض",
             "Only a draft or rejected requisition can be submitted",
           ],
-          no_lines: [400, "Add at least one line before submitting"],
-        } as const;
-        const [status, message] = map[result.error as keyof typeof map];
-        res.status(status).json({ success: false, message });
+          no_lines: [
+            400,
+            "أضف صنفاً واحداً على الأقل",
+            "Add at least one line",
+          ],
+        };
+        const [status, message, messageEn] = map[result.error as string] ?? [
+          400,
+          "تعذّر تنفيذ الطلب",
+          "The request could not be completed",
+        ];
+        refuse(res, status, message, messageEn);
         return;
       }
 
@@ -520,16 +557,29 @@ router.post(
       });
 
       if ("error" in result) {
-        const map = {
-          not_found: [404, "Store requisition not found"],
-          bad_status: [409, "Only a submitted requisition can be approved"],
+        const map: Record<string, [number, string, string]> = {
+          not_found: [
+            404,
+            "طلب الصرف غير موجود",
+            "Store requisition not found",
+          ],
+          bad_status: [
+            409,
+            "لا يمكن اعتماد طلب إلا وهو مُرسل",
+            "Only a submitted requisition can be approved",
+          ],
           self_approval: [
             409,
+            "لا يعتمد الطلب من قام بإنشائه",
             "A requisition cannot be approved by whoever raised it",
           ],
-        } as const;
-        const [status, message] = map[result.error as keyof typeof map];
-        res.status(status).json({ success: false, message });
+        };
+        const [status, message, messageEn] = map[result.error as string] ?? [
+          400,
+          "تعذّر تنفيذ الطلب",
+          "The request could not be completed",
+        ];
+        refuse(res, status, message, messageEn);
         return;
       }
 
@@ -598,12 +648,24 @@ router.post(
       });
 
       if ("error" in result) {
-        const map = {
-          not_found: [404, "Store requisition not found"],
-          bad_status: [409, "Only a submitted requisition can be rejected"],
-        } as const;
-        const [status, message] = map[result.error as keyof typeof map];
-        res.status(status).json({ success: false, message });
+        const map: Record<string, [number, string, string]> = {
+          not_found: [
+            404,
+            "طلب الصرف غير موجود",
+            "Store requisition not found",
+          ],
+          bad_status: [
+            409,
+            "لا يمكن رفض طلب إلا وهو مُرسل",
+            "Only a submitted requisition can be rejected",
+          ],
+        };
+        const [status, message, messageEn] = map[result.error as string] ?? [
+          400,
+          "تعذّر تنفيذ الطلب",
+          "The request could not be completed",
+        ];
+        refuse(res, status, message, messageEn);
         return;
       }
 
@@ -724,7 +786,7 @@ router.post(
           "تعذّر صرف المخزون",
           "The stock could not be issued",
         ];
-        res.status(status).json({ success: false, message, messageEn });
+        refuse(res, status, message, messageEn);
         return;
       }
 
