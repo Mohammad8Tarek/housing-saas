@@ -56,7 +56,10 @@ router.post(
   async (req, res): Promise<void> => {
     const propertyId = getTenantId(req);
     if (!propertyId) {
-      res.status(400).json({ error: "propertyId is required" });
+      res.status(400).json({
+        error: "معرّف العقار مطلوب",
+        errorEn: "propertyId is required",
+      });
       return;
     }
 
@@ -733,7 +736,10 @@ router.post(
   async (req, res): Promise<void> => {
     const propertyId = getTenantId(req);
     if (!propertyId) {
-      res.status(400).json({ error: "propertyId is required" });
+      res.status(400).json({
+        error: "معرّف العقار مطلوب",
+        errorEn: "propertyId is required",
+      });
       return;
     }
     const id = parseInt(String(req.params.id));

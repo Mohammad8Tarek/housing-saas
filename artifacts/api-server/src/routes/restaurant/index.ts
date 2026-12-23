@@ -69,7 +69,11 @@ router.use(dataRouter);
 function requireProperty(req: Request, res: Response): number | null {
   const propertyId = getTenantId(req);
   if (!propertyId) {
-    res.status(400).json({ success: false, message: "propertyId required" });
+    res.status(400).json({
+      success: false,
+      message: "معرّف العقار مطلوب",
+      messageEn: "propertyId required",
+    });
     return null;
   }
   return propertyId;
@@ -232,7 +236,8 @@ router.post(
       if (!body.code || !body.nameAr || !body.nameEn) {
         res.status(400).json({
           success: false,
-          message: "code, nameAr and nameEn are required",
+          message: "الكود والاسم بالعربية والاسم بالإنجليزية مطلوبة",
+          messageEn: "code, nameAr and nameEn are required",
         });
         return;
       }
@@ -756,7 +761,11 @@ router.get(
       });
 
       if (!data) {
-        res.status(404).json({ success: false, message: "check not found" });
+        res.status(404).json({
+          success: false,
+          message: "الشيك غير موجود",
+          messageEn: "check not found",
+        });
         return;
       }
       res.json({ success: true, data });
@@ -788,7 +797,11 @@ router.post(
           .select()
           .from(restaurantChecksTable)
           .where(eq(restaurantChecksTable.id, checkId));
-        if (!check) return { error: "check not found" as const };
+        if (!check)
+          return {
+            error: "الشيك غير موجود",
+            errorEn: "check not found" as const,
+          };
         if (check.status !== "open")
           return { error: "check is closed" as const };
 
@@ -996,7 +1009,11 @@ router.post(
       });
 
       if (!voided) {
-        res.status(404).json({ success: false, message: "check not found" });
+        res.status(404).json({
+          success: false,
+          message: "الشيك غير موجود",
+          messageEn: "check not found",
+        });
         return;
       }
 

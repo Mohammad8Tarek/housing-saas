@@ -24,9 +24,11 @@ router.get("/", requireAuth, async (req, res, next): Promise<any> => {
   try {
     const propertyId = getTenantId(req);
     if (!propertyId)
-      return res
-        .status(400)
-        .json({ success: false, message: "propertyId required" });
+      return res.status(400).json({
+        success: false,
+        message: "معرّف العقار مطلوب",
+        messageEn: "propertyId required",
+      });
 
     const stats = await withTableFallback(
       async () =>
@@ -160,9 +162,11 @@ router.get(
       const propertyId = getTenantId(req);
       const days = parseInt(req.query.days as string) || 30;
       if (!propertyId)
-        return res
-          .status(400)
-          .json({ success: false, message: "propertyId required" });
+        return res.status(400).json({
+          success: false,
+          message: "معرّف العقار مطلوب",
+          messageEn: "propertyId required",
+        });
 
       const trends = await withTableFallback(
         async () =>
@@ -216,9 +220,11 @@ router.get(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId)
-        return res
-          .status(400)
-          .json({ success: false, message: "propertyId required" });
+        return res.status(400).json({
+          success: false,
+          message: "معرّف العقار مطلوب",
+          messageEn: "propertyId required",
+        });
 
       const performance = await withTableFallback(
         async () =>

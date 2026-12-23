@@ -36,7 +36,10 @@ router.get(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId) {
-        res.status(400).json({ error: "propertyId is required" });
+        res.status(400).json({
+          error: "معرّف العقار مطلوب",
+          errorEn: "propertyId is required",
+        });
         return;
       }
 
@@ -140,7 +143,10 @@ router.post(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId) {
-        res.status(400).json({ error: "propertyId is required" });
+        res.status(400).json({
+          error: "معرّف العقار مطلوب",
+          errorEn: "propertyId is required",
+        });
         return;
       }
 
@@ -206,7 +212,10 @@ router.patch(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId) {
-        res.status(400).json({ error: "propertyId is required" });
+        res.status(400).json({
+          error: "معرّف العقار مطلوب",
+          errorEn: "propertyId is required",
+        });
         return;
       }
 
@@ -287,7 +296,10 @@ router.delete(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId) {
-        res.status(400).json({ error: "propertyId is required" });
+        res.status(400).json({
+          error: "معرّف العقار مطلوب",
+          errorEn: "propertyId is required",
+        });
         return;
       }
 

@@ -59,7 +59,12 @@ export function resolveHrWebhookProperty(opts: {
       };
     }
     if (!requested) {
-      return { ok: false, status: 400, error: "propertyId required" };
+      return {
+        ok: false,
+        status: 400,
+        error: "معرّف العقار مطلوب",
+        errorEn: "propertyId required",
+      };
     }
     return { ok: true, propertyId: requested };
   }

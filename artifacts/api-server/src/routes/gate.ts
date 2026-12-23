@@ -956,7 +956,11 @@ router.post(
       const propertyId =
         Number(req.query?.propertyId) || Number((req.body as any)?.propertyId);
       if (!propertyId) {
-        res.status(400).json({ success: false, error: "propertyId required" });
+        res.status(400).json({
+          success: false,
+          error: "معرّف العقار مطلوب",
+          errorEn: "propertyId required",
+        });
         return;
       }
       const presentedKey = String(req.headers["x-device-key"] || "").trim();
@@ -1120,7 +1124,10 @@ router.get(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId) {
-        res.status(400).json({ error: "propertyId required" });
+        res.status(400).json({
+          error: "معرّف العقار مطلوب",
+          errorEn: "propertyId required",
+        });
         return;
       }
       const rows = await withTenant(propertyId, (tdb) =>
@@ -1142,7 +1149,10 @@ router.post(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId) {
-        res.status(400).json({ error: "propertyId required" });
+        res.status(400).json({
+          error: "معرّف العقار مطلوب",
+          errorEn: "propertyId required",
+        });
         return;
       }
       const b = req.body as any;
@@ -1203,7 +1213,10 @@ router.patch(
       const propertyId = getTenantId(req);
       const id = Number(req.params.id);
       if (!propertyId) {
-        res.status(400).json({ error: "propertyId required" });
+        res.status(400).json({
+          error: "معرّف العقار مطلوب",
+          errorEn: "propertyId required",
+        });
         return;
       }
       const b = req.body as any;
@@ -1275,7 +1288,10 @@ router.delete(
       const propertyId = getTenantId(req);
       const id = Number(req.params.id);
       if (!propertyId) {
-        res.status(400).json({ error: "propertyId required" });
+        res.status(400).json({
+          error: "معرّف العقار مطلوب",
+          errorEn: "propertyId required",
+        });
         return;
       }
       const [removed] = await withTenant(propertyId, (tdb) =>

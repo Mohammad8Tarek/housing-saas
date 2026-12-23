@@ -46,9 +46,11 @@ router.get(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId)
-        return res
-          .status(400)
-          .json({ success: false, message: "propertyId required" });
+        return res.status(400).json({
+          success: false,
+          message: "معرّف العقار مطلوب",
+          messageEn: "propertyId required",
+        });
 
       try {
         const rows = await withTenant(propertyId, async (tenantDb) => {
@@ -96,9 +98,11 @@ router.post(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId)
-        return res
-          .status(400)
-          .json({ success: false, message: "propertyId required" });
+        return res.status(400).json({
+          success: false,
+          message: "معرّف العقار مطلوب",
+          messageEn: "propertyId required",
+        });
 
       const parsed = CreateActivitySchema.safeParse(req.body);
       if (!parsed.success)
@@ -218,9 +222,11 @@ router.put(
       const propertyId = getTenantId(req);
       const id = Number(req.params.id);
       if (!propertyId || !id)
-        return res
-          .status(400)
-          .json({ success: false, message: "propertyId and id required" });
+        return res.status(400).json({
+          success: false,
+          message: "معرّف العقار والمعرّف مطلوبان",
+          messageEn: "propertyId and id required",
+        });
 
       const parsed = UpdateActivitySchema.safeParse(req.body);
       if (!parsed.success)
@@ -294,9 +300,11 @@ router.get(
       const propertyId = getTenantId(req);
       const activityId = Number(req.params.id);
       if (!propertyId || !activityId)
-        return res
-          .status(400)
-          .json({ success: false, message: "propertyId and id required" });
+        return res.status(400).json({
+          success: false,
+          message: "معرّف العقار والمعرّف مطلوبان",
+          messageEn: "propertyId and id required",
+        });
 
       const result = await withTenant(propertyId, async (tenantDb) => {
         const registrations = await tenantDb
@@ -354,9 +362,11 @@ router.delete(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId)
-        return res
-          .status(400)
-          .json({ success: false, message: "propertyId required" });
+        return res.status(400).json({
+          success: false,
+          message: "معرّف العقار مطلوب",
+          messageEn: "propertyId required",
+        });
 
       const activityId = Number(req.params.id);
       const outcome = await withTenant(propertyId, async (tenantDb) => {
@@ -392,9 +402,11 @@ router.delete(
       });
 
       if (outcome.missing) {
-        return res
-          .status(404)
-          .json({ success: false, message: "activity not found" });
+        return res.status(404).json({
+          success: false,
+          message: "النشاط غير موجود",
+          messageEn: "activity not found",
+        });
       }
 
       if (outcome.history.length > 0) {
@@ -438,9 +450,11 @@ router.post(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId)
-        return res
-          .status(400)
-          .json({ success: false, message: "propertyId required" });
+        return res.status(400).json({
+          success: false,
+          message: "معرّف العقار مطلوب",
+          messageEn: "propertyId required",
+        });
 
       const parsed = AttendanceBody.safeParse(req.body);
       if (!parsed.success)

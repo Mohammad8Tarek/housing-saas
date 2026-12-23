@@ -78,7 +78,11 @@ router.use(periodsRouter);
 function requireProperty(req: Request, res: Response): number | null {
   const propertyId = getTenantId(req);
   if (!propertyId) {
-    res.status(400).json({ success: false, message: "propertyId required" });
+    res.status(400).json({
+      success: false,
+      message: "معرّف العقار مطلوب",
+      messageEn: "propertyId required",
+    });
     return null;
   }
   return propertyId;
@@ -700,7 +704,11 @@ router.patch(
         patch.parentId = body.parentId ? Number(body.parentId) : null;
 
       if (Object.keys(patch).length === 0) {
-        res.status(400).json({ success: false, message: "nothing to update" });
+        res.status(400).json({
+          success: false,
+          message: "لا يوجد ما يُحدَّث",
+          messageEn: "nothing to update",
+        });
         return;
       }
 
@@ -714,7 +722,11 @@ router.patch(
       });
 
       if (!updated) {
-        res.status(404).json({ success: false, message: "account not found" });
+        res.status(404).json({
+          success: false,
+          message: "الحساب غير موجود",
+          messageEn: "account not found",
+        });
         return;
       }
 
@@ -769,7 +781,11 @@ router.delete(
         return;
       }
       if (!result.row) {
-        res.status(404).json({ success: false, message: "account not found" });
+        res.status(404).json({
+          success: false,
+          message: "الحساب غير موجود",
+          messageEn: "account not found",
+        });
         return;
       }
 
@@ -896,7 +912,11 @@ router.get(
       });
 
       if (!data) {
-        res.status(404).json({ success: false, message: "entry not found" });
+        res.status(404).json({
+          success: false,
+          message: "القيد غير موجود",
+          messageEn: "entry not found",
+        });
         return;
       }
 
@@ -1151,7 +1171,11 @@ router.post(
       });
 
       if ("missing" in result) {
-        res.status(404).json({ success: false, message: "entry not found" });
+        res.status(404).json({
+          success: false,
+          message: "القيد غير موجود",
+          messageEn: "entry not found",
+        });
         return;
       }
       if ("settled" in result) {
@@ -1268,7 +1292,11 @@ router.post(
       });
 
       if ("missing" in result) {
-        res.status(404).json({ success: false, message: "entry not found" });
+        res.status(404).json({
+          success: false,
+          message: "القيد غير موجود",
+          messageEn: "entry not found",
+        });
         return;
       }
       if ("notPosted" in result) {
@@ -1321,7 +1349,11 @@ router.delete(
       });
 
       if ("missing" in result) {
-        res.status(404).json({ success: false, message: "entry not found" });
+        res.status(404).json({
+          success: false,
+          message: "القيد غير موجود",
+          messageEn: "entry not found",
+        });
         return;
       }
       if ("posted" in result) {

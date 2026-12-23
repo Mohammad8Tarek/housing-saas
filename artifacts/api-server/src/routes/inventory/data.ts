@@ -46,7 +46,11 @@ const router: Router = Router();
 function requireProperty(req: Request, res: Response): number | null {
   const propertyId = getTenantId(req);
   if (!propertyId) {
-    res.status(400).json({ success: false, message: "propertyId required" });
+    res.status(400).json({
+      success: false,
+      message: "معرّف العقار مطلوب",
+      messageEn: "propertyId required",
+    });
     return null;
   }
   return propertyId;
@@ -303,7 +307,11 @@ router.post(
 
       const body = req.body as { csv?: string; dryRun?: boolean };
       if (!body.csv || typeof body.csv !== "string") {
-        res.status(400).json({ success: false, message: "csv is required" });
+        res.status(400).json({
+          success: false,
+          message: "ملف CSV مطلوب",
+          messageEn: "csv is required",
+        });
         return;
       }
       const dryRun = body.dryRun !== false;
@@ -316,7 +324,8 @@ router.post(
       if (missing.length > 0) {
         res.status(400).json({
           success: false,
-          message: "missing columns",
+          message: "أعمدة ناقصة في الملف",
+          messageEn: "missing columns",
           data: {
             missingColumns: missing,
             issues: [
@@ -728,7 +737,11 @@ router.post(
 
       const body = req.body as { csv?: string; dryRun?: boolean };
       if (!body.csv || typeof body.csv !== "string") {
-        res.status(400).json({ success: false, message: "csv is required" });
+        res.status(400).json({
+          success: false,
+          message: "ملف CSV مطلوب",
+          messageEn: "csv is required",
+        });
         return;
       }
       const dryRun = body.dryRun !== false;
@@ -741,7 +754,8 @@ router.post(
       if (missing.length > 0) {
         res.status(400).json({
           success: false,
-          message: "missing columns",
+          message: "أعمدة ناقصة في الملف",
+          messageEn: "missing columns",
           data: {
             missingColumns: missing,
             issues: [

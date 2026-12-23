@@ -155,7 +155,9 @@ type Row = Record<string, any>;
 function resolveProperty(req: any, res: any): number | null {
   const propertyId = getTenantId(req);
   if (!propertyId) {
-    res.status(400).json({ error: "propertyId required" });
+    res
+      .status(400)
+      .json({ error: "معرّف العقار مطلوب", errorEn: "propertyId required" });
     return null;
   }
   if (!assertPropertyAccess(req, res, propertyId)) return null;

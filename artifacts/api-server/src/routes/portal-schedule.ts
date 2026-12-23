@@ -49,9 +49,11 @@ router.get(
       const propertyId = getTenantId(req);
       const { month, year } = req.query;
       if (!propertyId)
-        return res
-          .status(400)
-          .json({ success: false, message: "propertyId required" });
+        return res.status(400).json({
+          success: false,
+          message: "معرّف العقار مطلوب",
+          messageEn: "propertyId required",
+        });
 
       const now = new Date();
       const targetYear = Number(year) || now.getFullYear();
@@ -295,9 +297,11 @@ router.get(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId)
-        return res
-          .status(400)
-          .json({ success: false, message: "propertyId required" });
+        return res.status(400).json({
+          success: false,
+          message: "معرّف العقار مطلوب",
+          messageEn: "propertyId required",
+        });
 
       const result = await withTenant(propertyId, async (tenantDb) => {
         const now = new Date();
@@ -453,9 +457,11 @@ router.post(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId) {
-        res
-          .status(400)
-          .json({ success: false, message: "propertyId required" });
+        res.status(400).json({
+          success: false,
+          message: "معرّف العقار مطلوب",
+          messageEn: "propertyId required",
+        });
         return;
       }
 

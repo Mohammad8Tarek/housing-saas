@@ -69,7 +69,11 @@ router.use(dataRouter);
 function requireProperty(req: Request, res: Response): number | null {
   const propertyId = getTenantId(req);
   if (!propertyId) {
-    res.status(400).json({ success: false, message: "propertyId required" });
+    res.status(400).json({
+      success: false,
+      message: "معرّف العقار مطلوب",
+      messageEn: "propertyId required",
+    });
     return null;
   }
   return propertyId;
@@ -252,7 +256,8 @@ router.post(
       if (!body.code || !body.nameAr || !body.nameEn) {
         res.status(400).json({
           success: false,
-          message: "code, nameAr and nameEn are required",
+          message: "الكود والاسم بالعربية والاسم بالإنجليزية مطلوبة",
+          messageEn: "code, nameAr and nameEn are required",
         });
         return;
       }
@@ -346,7 +351,11 @@ router.patch(
       });
 
       if (!updated) {
-        res.status(404).json({ success: false, message: "activity not found" });
+        res.status(404).json({
+          success: false,
+          message: "النشاط غير موجود",
+          messageEn: "activity not found",
+        });
         return;
       }
 
@@ -420,7 +429,11 @@ router.get(
       });
 
       if (!data) {
-        res.status(404).json({ success: false, message: "activity not found" });
+        res.status(404).json({
+          success: false,
+          message: "النشاط غير موجود",
+          messageEn: "activity not found",
+        });
         return;
       }
 
@@ -565,7 +578,11 @@ router.post(
           .select()
           .from(sportActivitiesTable)
           .where(eq(sportActivitiesTable.id, activityId));
-        if (!activity) return { error: "activity not found" as const };
+        if (!activity)
+          return {
+            error: "النشاط غير موجود",
+            errorEn: "activity not found" as const,
+          };
 
         const [live] = await tenantDb
           .select({ enrolled: count() })

@@ -60,7 +60,8 @@ router.get(
       if (!propertyId || isNaN(propertyId) || !roomId || isNaN(roomId)) {
         res.status(400).json({
           success: false,
-          message: "propertyId and roomId are required",
+          message: "معرّف العقار والغرفة مطلوبان",
+          messageEn: "propertyId and roomId are required",
         });
         return;
       }
@@ -341,7 +342,10 @@ router.get(
       const format = String(req.query.format || "dataurl"); // 'dataurl' or 'png' or 'svg'
 
       if (!propertyId || !roomId) {
-        res.status(400).json({ error: "propertyId and roomId are required" });
+        res.status(400).json({
+          error: "معرّف العقار والغرفة مطلوبان",
+          errorEn: "propertyId and roomId are required",
+        });
         return;
       }
       if (!assertPropertyAccess(req, res, propertyId)) return;
