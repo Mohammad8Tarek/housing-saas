@@ -34,9 +34,11 @@ router.get(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId) {
-        res
-          .status(400)
-          .json({ success: false, message: "Property ID is required" });
+        res.status(400).json({
+          success: false,
+          message: "معرّف العقار مطلوب",
+          messageEn: "Property ID is required",
+        });
         return;
       }
 
@@ -208,9 +210,11 @@ router.post(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId) {
-        res
-          .status(400)
-          .json({ success: false, message: "Property ID is required" });
+        res.status(400).json({
+          success: false,
+          message: "معرّف العقار مطلوب",
+          messageEn: "Property ID is required",
+        });
         return;
       }
 
@@ -228,9 +232,11 @@ router.post(
       } = req.body;
 
       if (!name || !String(name).trim()) {
-        res
-          .status(400)
-          .json({ success: false, message: "Worker name is required" });
+        res.status(400).json({
+          success: false,
+          message: "اسم العامل مطلوب",
+          messageEn: "Worker name is required",
+        });
         return;
       }
 
@@ -304,7 +310,8 @@ router.get(
       if (!propertyId || isNaN(workerId)) {
         res.status(400).json({
           success: false,
-          message: "Valid property ID and worker ID are required",
+          message: "معرّف العقار ومعرّف العامل مطلوبان وبصيغة صحيحة",
+          messageEn: "Valid property ID and worker ID are required",
         });
         return;
       }
@@ -358,7 +365,11 @@ router.get(
       });
 
       if (!result) {
-        res.status(404).json({ success: false, message: "Worker not found" });
+        res.status(404).json({
+          success: false,
+          message: "العامل غير موجود",
+          messageEn: "Worker not found",
+        });
         return;
       }
 
@@ -391,7 +402,8 @@ router.put(
       if (!propertyId || isNaN(workerId)) {
         res.status(400).json({
           success: false,
-          message: "Valid property ID and worker ID are required",
+          message: "معرّف العقار ومعرّف العامل مطلوبان وبصيغة صحيحة",
+          messageEn: "Valid property ID and worker ID are required",
         });
         return;
       }
@@ -435,7 +447,11 @@ router.put(
       });
 
       if (!updated) {
-        res.status(404).json({ success: false, message: "Worker not found" });
+        res.status(404).json({
+          success: false,
+          message: "العامل غير موجود",
+          messageEn: "Worker not found",
+        });
         return;
       }
 
@@ -490,7 +506,8 @@ router.delete(
       if (!propertyId || isNaN(workerId)) {
         res.status(400).json({
           success: false,
-          message: "Valid property ID and worker ID are required",
+          message: "معرّف العقار ومعرّف العامل مطلوبان وبصيغة صحيحة",
+          messageEn: "Valid property ID and worker ID are required",
         });
         return;
       }
@@ -521,7 +538,11 @@ router.delete(
       });
 
       if (!deleted) {
-        res.status(404).json({ success: false, message: "Worker not found" });
+        res.status(404).json({
+          success: false,
+          message: "العامل غير موجود",
+          messageEn: "Worker not found",
+        });
         return;
       }
 
@@ -547,7 +568,11 @@ router.delete(
         data: { id: workerId },
       });
 
-      res.json({ success: true, message: "Worker deleted successfully" });
+      res.json({
+        success: true,
+        message: "تم حذف العامل",
+        messageEn: "Worker deleted successfully",
+      });
     } catch (err: any) {
       logger.error({ err }, "[Workers Route] Error deleting worker");
       res.status(400).json({
