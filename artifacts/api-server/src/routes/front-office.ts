@@ -632,6 +632,11 @@ const RatePlanBody = z.object({
   includedAdults: z.coerce.number().int().min(0).max(20).optional(),
   extraAdultAmount: z.coerce.number().min(0).optional(),
   isActive: z.boolean().optional(),
+  // Cancellation policy: how many days before arrival the booking is still
+  // free to drop, and how many nights are charged inside that window. Both
+  // zero, the default, means free cancellation.
+  cancelFreeDays: z.coerce.number().int().min(0).max(365).optional(),
+  cancelPenaltyNights: z.coerce.number().int().min(0).max(30).optional(),
   prices: z
     .array(
       z.object({
@@ -709,12 +714,14 @@ router.post(
         const inserted = await tenantDb.execute(
           sql`INSERT INTO rate_plans
                 (code, name_en, name_ar, currency, pricing_mode, base_amount,
-                 tax_percent, included_adults, extra_adult_amount, is_active)
+                 tax_percent, included_adults, extra_adult_amount, is_active,
+                 cancel_free_days, cancel_penalty_nights)
               VALUES (${body.code}, ${body.nameEn}, ${body.nameAr ?? ""},
                       ${body.currency ?? "EGP"}, ${body.pricingMode ?? "nightly"},
                       ${body.baseAmount}, ${body.taxPercent ?? 0},
                       ${body.includedAdults ?? 1}, ${body.extraAdultAmount ?? 0},
-                      ${body.isActive ?? true})
+                      ${body.isActive ?? true}, ${body.cancelFreeDays ?? 0},
+                      ${body.cancelPenaltyNights ?? 0})
               RETURNING id`,
         );
         const id = Number((inserted.rows?.[0] as Row).id);
