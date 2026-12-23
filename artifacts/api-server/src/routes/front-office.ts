@@ -40,6 +40,8 @@ type FolioLineRow = {
   amount: string | number;
   method: string | null;
   description: string | null;
+  costCenter?: string | null;
+  department?: string | null;
 };
 
 type LedgerOutcome = { posted: boolean; reason?: string; entryNo?: string };
@@ -61,6 +63,8 @@ async function postInsertedLine(
     amount: String(line.amount),
     method: line.method ? String(line.method) : null,
     description: line.description ? String(line.description) : null,
+    costCenter: line.cost_center ? String(line.cost_center) : null,
+    department: line.department ? String(line.department) : null,
   });
 }
 
@@ -312,20 +316,45 @@ async function loadRatePlan(
   };
 }
 
+type PlannedNight = {
+  date: string;
+  seasonName: string | null;
+  amount: number;
+  tax: number;
+  roomPosted: boolean;
+  taxPosted: boolean;
+};
+
+/** The room's cost centre and department, so the charge reaches the books. */
+async function roomDimensions(
+  tenantDb: any,
+  roomId: number | null,
+): Promise<{ costCenter: string; department: string }> {
+  if (!roomId) return { costCenter: "", department: "" };
+  const res = await tenantDb.execute(
+    sql`SELECT cost_center, department FROM rooms WHERE id = ${roomId}`,
+  );
+  const row = (res.rows ?? [])[0] as Row | undefined;
+  return {
+    costCenter: String(row?.cost_center ?? ""),
+    department: String(row?.department ?? ""),
+  };
+}
+
 /**
- * Post the nightly rate (and its tax) for every night up to and including the
- * business date that is not already posted. Idempotent: a night is identified by
- * (folio, business date, code), so calling it twice posts nothing new.
+ * What the night audit would post for this folio, up to and including the
+ * business date, without writing anything. `rateMissing` says the folio cannot
+ * be priced at all - no rate plan, or a plan that prices nothing for this room
+ * type - so the caller refuses the whole run instead of posting a silent zero.
  */
-async function postNightsUpTo(
+async function planNightsUpTo(
   tenantDb: any,
   folio: Row,
   businessDate: string,
-  actor: string,
-): Promise<number> {
-  if (!folio.rate_plan_id) return 0;
+): Promise<{ nights: PlannedNight[]; rateMissing: boolean }> {
+  if (!folio.rate_plan_id) return { nights: [], rateMissing: true };
   const loaded = await loadRatePlan(tenantDb, Number(folio.rate_plan_id));
-  if (!loaded) return 0;
+  if (!loaded) return { nights: [], rateMissing: true };
 
   const rate = computeStayRate({
     plan: loaded.plan,
@@ -335,6 +364,7 @@ async function postNightsUpTo(
     checkOut: folio.check_out_date,
     roomType: folio.room_type,
   });
+  if (!rate.lines.length) return { nights: [], rateMissing: true };
 
   const existing = await folioPostings(tenantDb, Number(folio.id));
   const posted = new Set(
@@ -345,34 +375,73 @@ async function postNightsUpTo(
       .map((p) => `${p.business_date}|${p.code}`),
   );
 
-  let postedNow = 0;
+  const nights: PlannedNight[] = [];
   for (const line of rate.lines) {
     if (line.date > businessDate) continue;
-    if (posted.has(`${line.date}|ROOM`)) continue;
-    const roomRow = await tenantDb.execute(
-      sql`INSERT INTO folio_postings
-            (folio_id, business_date, kind, code, description, quantity,
-             unit_amount, amount, source, created_by)
-          VALUES (${folio.id}, ${line.date}, 'charge', 'ROOM',
-                  ${`Nightly rate ${line.date}${line.seasonName ? ` (${line.seasonName})` : ""}`},
-                  1, ${line.amount}, ${line.amount}, 'rate', ${actor})
-          RETURNING id, business_date, kind, source, amount, method, description`,
-    );
-    await postInsertedLine(tenantDb, folio, roomRow);
-    postedNow += 1;
+    const amount = toAmount(line.amount);
+    nights.push({
+      date: line.date,
+      seasonName: line.seasonName ?? null,
+      amount,
+      tax: round2((amount * toAmount(loaded.plan.taxPercent)) / 100),
+      roomPosted: posted.has(`${line.date}|ROOM`),
+      taxPosted: posted.has(`${line.date}|TAX`),
+    });
+  }
+  return { nights, rateMissing: false };
+}
 
-    const tax = round2((line.amount * toAmount(loaded.plan.taxPercent)) / 100);
-    if (tax > 0 && !posted.has(`${line.date}|TAX`)) {
+/**
+ * Post the nightly rate (and its tax) for every night up to and including the
+ * business date that is not already posted. Idempotent twice over: a night is
+ * identified by (folio, business date, code) here, and the database holds the
+ * same rule as a unique index, so a second press posts nothing new.
+ */
+async function postNightsUpTo(
+  tenantDb: any,
+  folio: Row,
+  businessDate: string,
+  actor: string,
+): Promise<number> {
+  const plan = await planNightsUpTo(tenantDb, folio, businessDate);
+  if (!plan.nights.length) return 0;
+  const dims = await roomDimensions(
+    tenantDb,
+    folio.room_id ? Number(folio.room_id) : null,
+  );
+
+  let postedNow = 0;
+  for (const night of plan.nights) {
+    if (!night.roomPosted) {
+      const roomRow = await tenantDb.execute(
+        sql`INSERT INTO folio_postings
+              (folio_id, business_date, kind, code, description, quantity,
+               unit_amount, amount, source, cost_center, department, created_by)
+            VALUES (${folio.id}, ${night.date}, 'charge', 'ROOM',
+                    ${`Nightly rate ${night.date}${night.seasonName ? ` (${night.seasonName})` : ""}`},
+                    1, ${night.amount}, ${night.amount}, 'rate',
+                    ${dims.costCenter}, ${dims.department}, ${actor})
+            ON CONFLICT DO NOTHING
+            RETURNING id, business_date, kind, source, amount, method, description,
+                      cost_center, department`,
+      );
+      await postInsertedLine(tenantDb, folio, roomRow);
+      if ((roomRow.rows ?? []).length) postedNow += 1;
+    }
+    if (night.tax > 0 && !night.taxPosted) {
       const taxRow = await tenantDb.execute(
         sql`INSERT INTO folio_postings
               (folio_id, business_date, kind, code, description, quantity,
-               unit_amount, amount, source, created_by)
-            VALUES (${folio.id}, ${line.date}, 'charge', 'TAX',
-                    ${`Tax ${line.date}`}, 1, ${tax}, ${tax}, 'tax', ${actor})
-            RETURNING id, business_date, kind, source, amount, method, description`,
+               unit_amount, amount, source, cost_center, department, created_by)
+            VALUES (${folio.id}, ${night.date}, 'charge', 'TAX',
+                    ${`Tax ${night.date}`}, 1, ${night.tax}, ${night.tax}, 'tax',
+                    ${dims.costCenter}, ${dims.department}, ${actor})
+            ON CONFLICT DO NOTHING
+            RETURNING id, business_date, kind, source, amount, method, description,
+                      cost_center, department`,
       );
       await postInsertedLine(tenantDb, folio, taxRow);
-      postedNow += 1;
+      if ((taxRow.rows ?? []).length) postedNow += 1;
     }
   }
   return postedNow;
@@ -1566,6 +1635,275 @@ router.get(
   },
 );
 
+/**
+ * The night audit's view of the house: every in-house folio, what the room
+ * charge for the business date would be, and whether it is already posted.
+ * Reads only - the posting run is a separate call, so the same numbers can be
+ * shown before anything is charged.
+ */
+async function auditGuests(tenantDb: any, businessDate: string) {
+  const res = await tenantDb.execute(
+    sql`SELECT f.id, f.guest_name, f.room_id, f.room_type, f.rate_plan_id,
+               f.check_in_date, f.check_out_date, f.currency, r.room_number
+          FROM folios f
+          LEFT JOIN rooms r ON r.id = f.room_id
+         WHERE f.status = 'open' AND f.stay_type = 'in_house'
+         ORDER BY r.room_number NULLS LAST, f.id`,
+  );
+
+  type AuditGuest = {
+    folioId: number;
+    guestName: string;
+    roomId: number | null;
+    roomNumber: string | null;
+    roomType: string;
+    ratePlanId: number | null;
+    currency: string;
+    costCenter: string;
+    department: string;
+    nights: { date: string; amount: number; tax: number; posted: boolean }[];
+    amountDue: number;
+    taxDue: number;
+    alreadyPosted: boolean;
+    blocker: { code: string; messageAr: string; messageEn: string } | null;
+  };
+
+  const guests: AuditGuest[] = [];
+  for (const row of (res.rows ?? []) as Row[]) {
+    const folio = {
+      id: row.id,
+      rate_plan_id: row.rate_plan_id,
+      check_in_date: row.check_in_date,
+      check_out_date: row.check_out_date,
+      room_type: row.room_type,
+      room_id: row.room_id,
+    } as Row;
+    const plan = await planNightsUpTo(tenantDb, folio, businessDate);
+    const dims = await roomDimensions(
+      tenantDb,
+      row.room_id ? Number(row.room_id) : null,
+    );
+    const pending = plan.nights.filter((n) => !n.roomPosted);
+    guests.push({
+      folioId: Number(row.id),
+      guestName: String(row.guest_name ?? ""),
+      roomId: row.room_id ? Number(row.room_id) : null,
+      roomNumber: row.room_number ? String(row.room_number) : null,
+      roomType: String(row.room_type ?? ""),
+      ratePlanId: row.rate_plan_id ? Number(row.rate_plan_id) : null,
+      currency: String(row.currency ?? "EGP"),
+      costCenter: dims.costCenter,
+      department: dims.department,
+      nights: plan.nights.map((n) => ({
+        date: n.date,
+        amount: n.amount,
+        tax: n.tax,
+        posted: n.roomPosted,
+      })),
+      amountDue: round2(pending.reduce((sum, n) => sum + n.amount, 0)),
+      taxDue: round2(
+        pending.filter((n) => !n.taxPosted).reduce((sum, n) => sum + n.tax, 0),
+      ),
+      alreadyPosted: plan.nights.length > 0 && pending.length === 0,
+      blocker: plan.rateMissing
+        ? {
+            code: "no_rate_plan",
+            messageAr:
+              "لا توجد خطة أسعار لهذا الحساب أو لا سعر لها لنوع الغرفة، فلا يمكن تسعير الليلة",
+            messageEn:
+              "This folio has no rate plan, or its plan prices nothing for this room type, so the night cannot be priced",
+          }
+        : null,
+    });
+  }
+
+  const blockers = guests
+    .filter((g) => g.blocker)
+    .map((g) => ({
+      folioId: g.folioId,
+      guestName: g.guestName,
+      roomNumber: g.roomNumber,
+      ...(g.blocker as NonNullable<typeof g.blocker>),
+    }));
+
+  return {
+    guests,
+    blockers,
+    totals: {
+      guests: guests.length,
+      amount: round2(guests.reduce((sum, g) => sum + g.amountDue, 0)),
+      tax: round2(guests.reduce((sum, g) => sum + g.taxDue, 0)),
+      pendingGuests: guests.filter((g) => g.amountDue > 0 || g.taxDue > 0)
+        .length,
+    },
+  };
+}
+
+router.get(
+  "/front-office/night-audit/preview",
+  requireAnyPermission(["front_office", "close_day"]),
+  async (req, res): Promise<void> => {
+    const propertyId = resolveProperty(req, res);
+    if (!propertyId) return;
+    try {
+      const out = await withTenant(propertyId, async (tenantDb) => {
+        const businessDate = String(
+          (await ensureBusinessDate(tenantDb)).business_date,
+        );
+        const audit = await auditGuests(tenantDb, businessDate);
+        const run = await tenantDb.execute(
+          sql`SELECT id, posted_at, posted_by, folios, room_charges, taxes
+                FROM night_audit_runs WHERE business_date = ${businessDate}`,
+        );
+        const runRow = (run.rows ?? [])[0] as Row | undefined;
+        return {
+          businessDate,
+          posted: Boolean(runRow),
+          postedAt: runRow?.posted_at ?? null,
+          postedBy: runRow?.posted_by ?? null,
+          totals: audit.totals,
+          guests: audit.guests,
+          blockers: audit.blockers,
+          canPost:
+            !runRow && audit.blockers.length === 0 && audit.guests.length > 0,
+        };
+      });
+      res.json(out);
+    } catch (err) {
+      fail(
+        res,
+        err,
+        "night-audit/preview",
+        "تعذر تجهيز معاينة ترحيل إيراد الغرف",
+        "Failed to prepare the room charge preview",
+      );
+    }
+  },
+);
+
+router.post(
+  "/front-office/night-audit/post",
+  requireAnyPermission(["front_office", "close_day"]),
+  async (req, res): Promise<void> => {
+    const propertyId = resolveProperty(req, res);
+    if (!propertyId) return;
+    try {
+      const actor = su(req);
+      const out = await withTenant(propertyId, async (tenantDb) => {
+        const businessDate = String(
+          (await ensureBusinessDate(tenantDb)).business_date,
+        );
+        // One run at a time per night: a second press waits, then finds the run.
+        await tenantDb.execute(
+          sql`SELECT pg_advisory_xact_lock(hashtext(${`night_audit:${businessDate}`}))`,
+        );
+        const existing = await tenantDb.execute(
+          sql`SELECT id FROM night_audit_runs WHERE business_date = ${businessDate}`,
+        );
+        if ((existing.rows ?? []).length) {
+          return {
+            error: 409 as const,
+            message: `تم ترحيل إيراد الغرف ليوم ${businessDate} بالفعل`,
+            messageEn: `Room charges for ${businessDate} are already posted`,
+          };
+        }
+
+        const audit = await auditGuests(tenantDb, businessDate);
+        if (audit.blockers.length) {
+          return {
+            error: 409 as const,
+            message: `لم يتم ترحيل أي شيء: ${audit.blockers.length} حساب بلا خطة أسعار أو بلا سعر لنوع الغرفة`,
+            messageEn: `Nothing was posted: ${audit.blockers.length} folio(s) have no rate plan or no price for their room type`,
+            blockers: audit.blockers,
+          };
+        }
+        if (!audit.guests.length) {
+          return {
+            error: 409 as const,
+            message: "لا يوجد نزلاء مقيمون لترحيل إيراد الغرف لهم",
+            messageEn: "There are no in-house guests to post room charges for",
+          };
+        }
+
+        let linesPosted = 0;
+        let foliosCharged = 0;
+        let roomTotal = 0;
+        let taxTotal = 0;
+        for (const guest of audit.guests) {
+          const folio = await readFolio(tenantDb, guest.folioId);
+          if (!folio || folio.status !== "open") continue;
+          const posted = await postNightsUpTo(
+            tenantDb,
+            folio,
+            businessDate,
+            actor.username,
+          );
+          if (posted > 0) {
+            foliosCharged += 1;
+            linesPosted += posted;
+            roomTotal = round2(roomTotal + guest.amountDue);
+            taxTotal = round2(taxTotal + guest.taxDue);
+          }
+        }
+
+        const run = await tenantDb.execute(
+          sql`INSERT INTO night_audit_runs
+                (business_date, posted_by, folios, room_charges, taxes)
+              VALUES (${businessDate}, ${actor.username}, ${foliosCharged},
+                      ${roomTotal}, ${taxTotal})
+              ON CONFLICT (business_date) DO NOTHING
+              RETURNING id`,
+        );
+        if (!(run.rows ?? []).length) {
+          return {
+            error: 409 as const,
+            message: `تم ترحيل إيراد الغرف ليوم ${businessDate} بالفعل`,
+            messageEn: `Room charges for ${businessDate} are already posted`,
+          };
+        }
+
+        return {
+          ok: true as const,
+          runId: Number((run.rows[0] as Row).id),
+          businessDate,
+          foliosCharged,
+          linesPosted,
+          roomCharges: roomTotal,
+          taxes: taxTotal,
+        };
+      });
+      if ("error" in out) {
+        const errBody: Record<string, unknown> = { error: out.message };
+        if ((out as any).messageEn) errBody.errorEn = (out as any).messageEn;
+        if ((out as any).blockers) errBody.blockers = (out as any).blockers;
+        res.status(Number(out.error) || 500).json(errBody);
+        return;
+      }
+      await logActivity({
+        req,
+        propertyId,
+        username: actor.username,
+        userId: actor.userId,
+        userRole: actor.userRole,
+        action: "ترحيل إيراد الغرف",
+        actionType: "CREATE",
+        module: "front_office",
+        entityType: "night_audit_run",
+        entityId: out.runId,
+      });
+      res.json(out);
+    } catch (err) {
+      fail(
+        res,
+        err,
+        "night-audit/post",
+        "تعذر ترحيل إيراد الغرف",
+        "Failed to post the room charges",
+      );
+    }
+  },
+);
+
 router.post(
   "/front-office/end-of-day/close",
   requireAnyPermission(["front_office", "close_day"]),
@@ -1581,6 +1919,18 @@ router.post(
           sql`SELECT id FROM business_dates WHERE id = ${current.id} FOR UPDATE`,
         );
         const businessDate = String(current.business_date);
+        // A day does not close on an empty revenue line: the night audit posts
+        // the room charges first, and the close refuses until it has.
+        const auditDone = await tenantDb.execute(
+          sql`SELECT id FROM night_audit_runs WHERE business_date = ${businessDate}`,
+        );
+        if (!(auditDone.rows ?? []).length) {
+          return {
+            error: 409 as const,
+            message: `لا يمكن إغلاق ${businessDate} قبل ترحيل إيراد الغرف لهذا اليوم`,
+            messageEn: `Cannot close ${businessDate} before the day's room charges are posted`,
+          };
+        }
         const state = await gatherCloseState(tenantDb, businessDate);
 
         const run = await tenantDb.execute(
@@ -1631,18 +1981,10 @@ router.post(
                WHERE id = ${current.id}`,
         );
 
-        // Night audit: post the new night for every in-house folio.
-        let nightsPosted = 0;
-        for (const f of state.openFolios) {
-          const folio = await readFolio(tenantDb, f.id);
-          if (!folio || folio.status !== "open") continue;
-          nightsPosted += await postNightsUpTo(
-            tenantDb,
-            folio,
-            next,
-            actor.username,
-          );
-        }
+        // The new night's room charges are posted by the night audit for the
+        // new business date, not silently here: a close that also charged the
+        // guests could half-post and leave the date moved.
+        const nightsPosted = 0;
 
         return {
           ok: true as const,

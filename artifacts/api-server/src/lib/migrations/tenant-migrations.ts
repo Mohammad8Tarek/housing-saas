@@ -1593,6 +1593,25 @@ We wish you a safe trip and a pleasant stay! ✨';`,
         WHERE source IN ('rate','tax') AND voided_at IS NULL;`,
   },
   {
+    name: "tenant.room_dimensions_and_night_audit",
+    q: `ALTER TABLE rooms ADD COLUMN IF NOT EXISTS cost_center TEXT NOT NULL DEFAULT '';
+      ALTER TABLE rooms ADD COLUMN IF NOT EXISTS department TEXT NOT NULL DEFAULT '';
+      ALTER TABLE folio_postings ADD COLUMN IF NOT EXISTS cost_center TEXT NOT NULL DEFAULT '';
+      ALTER TABLE folio_postings ADD COLUMN IF NOT EXISTS department TEXT NOT NULL DEFAULT '';
+      CREATE TABLE IF NOT EXISTS night_audit_runs (
+        id SERIAL PRIMARY KEY,
+        business_date TEXT NOT NULL,
+        posted_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        posted_by TEXT,
+        folios INTEGER NOT NULL DEFAULT 0,
+        room_charges NUMERIC(12,2) NOT NULL DEFAULT 0,
+        taxes NUMERIC(12,2) NOT NULL DEFAULT 0,
+        currency TEXT NOT NULL DEFAULT 'EGP'
+      );
+      CREATE UNIQUE INDEX IF NOT EXISTS uq_night_audit_runs_date
+        ON night_audit_runs (business_date);`,
+  },
+  {
     name: "tenant.business_dates",
     q: `CREATE TABLE IF NOT EXISTS business_dates (
         id SERIAL PRIMARY KEY,
