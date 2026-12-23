@@ -1628,7 +1628,13 @@ We wish you a safe trip and a pleasant stay! ✨';`,
       ALTER TABLE rate_plans
           ADD COLUMN IF NOT EXISTS cancel_penalty_nights INTEGER NOT NULL DEFAULT 0;
       ALTER TABLE reservations
-          ADD COLUMN IF NOT EXISTS rate_plan_id INTEGER;`,
+          ADD COLUMN IF NOT EXISTS rate_plan_id INTEGER;
+      ALTER TABLE rate_plans
+          ADD COLUMN IF NOT EXISTS no_show_charge_nights INTEGER NOT NULL DEFAULT 0;
+      ALTER TABLE rate_plans
+          ADD COLUMN IF NOT EXISTS cost_center TEXT NOT NULL DEFAULT '';
+      ALTER TABLE rate_plans
+          ADD COLUMN IF NOT EXISTS department TEXT NOT NULL DEFAULT '';`,
   },
   {
     name: "tenant.purchase_request_item_store_item",

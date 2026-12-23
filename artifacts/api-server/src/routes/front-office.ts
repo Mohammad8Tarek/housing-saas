@@ -637,6 +637,10 @@ const RatePlanBody = z.object({
   // zero, the default, means free cancellation.
   cancelFreeDays: z.coerce.number().int().min(0).max(365).optional(),
   cancelPenaltyNights: z.coerce.number().int().min(0).max(30).optional(),
+  // Zero means a no-show is a state change only, never a charge.
+  noShowChargeNights: z.coerce.number().int().min(0).max(30).optional(),
+  costCenter: z.string().trim().max(120).optional(),
+  department: z.string().trim().max(120).optional(),
   prices: z
     .array(
       z.object({
@@ -715,13 +719,16 @@ router.post(
           sql`INSERT INTO rate_plans
                 (code, name_en, name_ar, currency, pricing_mode, base_amount,
                  tax_percent, included_adults, extra_adult_amount, is_active,
-                 cancel_free_days, cancel_penalty_nights)
+                 cancel_free_days, cancel_penalty_nights,
+                 no_show_charge_nights, cost_center, department)
               VALUES (${body.code}, ${body.nameEn}, ${body.nameAr ?? ""},
                       ${body.currency ?? "EGP"}, ${body.pricingMode ?? "nightly"},
                       ${body.baseAmount}, ${body.taxPercent ?? 0},
                       ${body.includedAdults ?? 1}, ${body.extraAdultAmount ?? 0},
                       ${body.isActive ?? true}, ${body.cancelFreeDays ?? 0},
-                      ${body.cancelPenaltyNights ?? 0})
+                      ${body.cancelPenaltyNights ?? 0},
+                      ${body.noShowChargeNights ?? 0},
+                      ${body.costCenter ?? ""}, ${body.department ?? ""})
               RETURNING id`,
         );
         const id = Number((inserted.rows?.[0] as Row).id);

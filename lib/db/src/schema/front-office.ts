@@ -48,6 +48,14 @@ export const ratePlansTable = pgTable(
     // nothing. A property opts in by setting either.
     cancelFreeDays: integer("cancel_free_days").notNull().default(0),
     cancelPenaltyNights: integer("cancel_penalty_nights").notNull().default(0),
+    // How many nights a no-show charges. Zero, the default, charges nothing:
+    // marking a guest as a no-show is a state change, not a bill, until a
+    // property says otherwise.
+    noShowChargeNights: integer("no_show_charge_nights").notNull().default(0),
+    // The dimensions this plan's revenue belongs to, so a cancellation fee or a
+    // no-show charge reaches the ledger with a cost centre like a room night.
+    costCenter: text("cost_center").notNull().default(""),
+    department: text("department").notNull().default(""),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),

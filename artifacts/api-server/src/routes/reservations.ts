@@ -1574,6 +1574,9 @@ async function cancellationCharge(
   tax: number;
   currency: string;
   planCode: string;
+  costCenter: string;
+  department: string;
+  noShowChargeNights: number;
 }> {
   const empty = {
     penaltyNights: 0,
@@ -1583,12 +1586,16 @@ async function cancellationCharge(
     tax: 0,
     currency: reservation.currency ?? "EGP",
     planCode: "",
+    costCenter: "",
+    department: "",
+    noShowChargeNights: 0,
   };
   if (!reservation.ratePlanId || !reservation.checkInDate) return empty;
 
   const planRows = (await tenantDb.execute(sql`
     SELECT id, code, name_en, currency, pricing_mode, base_amount, tax_percent,
-           included_adults, extra_adult_amount, cancel_free_days, cancel_penalty_nights
+           included_adults, extra_adult_amount, cancel_free_days,
+           cancel_penalty_nights, no_show_charge_nights, cost_center, department
       FROM rate_plans WHERE id = ${reservation.ratePlanId}`)) as any;
   const plan = (Array.isArray(planRows) ? planRows : (planRows?.rows ?? []))[0];
   if (!plan) return empty;
@@ -1629,6 +1636,9 @@ async function cancellationCharge(
     tax: 0,
     currency: String(plan.currency ?? "EGP"),
     planCode: String(plan.code ?? ""),
+    costCenter: String(plan.cost_center ?? ""),
+    department: String(plan.department ?? ""),
+    noShowChargeNights: Number(plan.no_show_charge_nights ?? 0),
   };
   if (penaltyNights <= 0) return base;
   if (daysUntilArrival >= freeDays) return base;
@@ -1682,6 +1692,8 @@ async function postPenaltyToFolio(
     roomId: number | null;
     roomType: string | null;
     reservationId: number;
+    costCenter: string;
+    department: string;
   },
 ): Promise<number | null> {
   if (args.amount <= 0) return null;
@@ -1702,11 +1714,12 @@ async function postPenaltyToFolio(
   const postingRes = (await tenantDb.execute(sql`
     INSERT INTO folio_postings
       (folio_id, business_date, kind, code, description, quantity,
-       unit_amount, amount, source, created_by)
+       unit_amount, amount, source, cost_center, department, created_by)
     VALUES (${folioId}, ${args.businessDate}, 'charge', ${args.code},
             ${args.descriptionEn}, 1, ${args.amount}, ${args.amount}, 'rate',
-            ${args.actor})
-    RETURNING id, business_date, kind, source, amount, method, description`)) as any;
+            ${args.costCenter}, ${args.department}, ${args.actor})
+    RETURNING id, business_date, kind, source, amount, method, description,
+              cost_center, department`)) as any;
   const posting = (
     Array.isArray(postingRes) ? postingRes : (postingRes?.rows ?? [])
   )[0];
@@ -1721,6 +1734,8 @@ async function postPenaltyToFolio(
     amount: String(posting.amount),
     method: null,
     description: String(posting.description ?? args.descriptionEn),
+    costCenter: args.costCenter,
+    department: args.department,
   });
   if (entry) await postToLedger(tenantDb, entry);
   return Number(posting.id);
@@ -1830,6 +1845,8 @@ const handleCancelReservation = async (req: any, res: any): Promise<void> => {
           roomId: (updated as any).roomId ?? null,
           roomType: (updated as any).roomType ?? null,
           reservationId: id,
+          costCenter: charge.costCenter,
+          department: charge.department,
         });
         await tenantDb.execute(
           sql`UPDATE reservations
@@ -1979,66 +1996,69 @@ router.post(
           };
         }
 
-        // The first night, priced the way the audit prices it.
-        const charge = await cancellationCharge(
-          tenantDb,
-          {
-            ratePlanId: row.rate_plan_id ?? null,
-            checkInDate: arrival,
-            roomType: row.room_type ?? null,
-            currency: row.currency ?? "EGP",
-          },
-          arrival,
-        );
+        // What a no-show charges, from the plan's own policy. Zero, the
+        // default, charges nothing: the state changes and the room comes back,
+        // and no money moves until a property says it should.
         let amount = 0;
         let tax = 0;
+        let chargeNights = 0;
+        let planCostCenter = "";
+        let planDepartment = "";
+        let planCurrency = String(row.currency ?? "EGP");
         if (row.rate_plan_id) {
           const planRows = (await tenantDb.execute(sql`
-            SELECT code, name_en, pricing_mode, base_amount, tax_percent, currency
+            SELECT code, name_en, pricing_mode, base_amount, tax_percent, currency,
+                   no_show_charge_nights, cost_center, department
               FROM rate_plans WHERE id = ${row.rate_plan_id}`)) as any;
           const plan = (
             Array.isArray(planRows) ? planRows : (planRows?.rows ?? [])
           )[0];
           if (plan) {
-            const priceRows = (await tenantDb.execute(sql`
-              SELECT room_type, amount FROM rate_plan_prices
-               WHERE rate_plan_id = ${row.rate_plan_id}`)) as any;
-            const seasonRows = (await tenantDb.execute(sql`
-              SELECT name, start_date, end_date, multiplier FROM rate_seasons
-               WHERE rate_plan_id = ${row.rate_plan_id}`)) as any;
-            const rate = computeStayRate({
-              plan: {
-                code: String(plan.code ?? ""),
-                nameEn: String(plan.name_en ?? ""),
-                pricingMode: String(plan.pricing_mode ?? "nightly"),
-                baseAmount: Number(plan.base_amount ?? 0),
-                taxPercent: Number(plan.tax_percent ?? 0),
-              },
-              prices: (Array.isArray(priceRows)
-                ? priceRows
-                : (priceRows?.rows ?? [])
-              ).map((r: any) => ({
-                roomType: String(r.room_type),
-                amount: Number(r.amount),
-              })),
-              seasons: (Array.isArray(seasonRows)
-                ? seasonRows
-                : (seasonRows?.rows ?? [])
-              ).map((r: any) => ({
-                name: String(r.name),
-                startDate: String(r.start_date),
-                endDate: String(r.end_date),
-                multiplier: Number(r.multiplier),
-              })),
-              checkIn: arrival,
-              checkOut: addDays(arrival, 1),
-              roomType: row.room_type ?? undefined,
-            });
-            amount = rate.lines.reduce(
-              (sum, line) => sum + Number(line.amount),
-              0,
-            );
-            tax = (amount * Number(plan.tax_percent ?? 0)) / 100;
+            planCurrency = String(plan.currency ?? planCurrency);
+            planCostCenter = String(plan.cost_center ?? "");
+            planDepartment = String(plan.department ?? "");
+            chargeNights = Number(plan.no_show_charge_nights ?? 0);
+            if (chargeNights > 0) {
+              const priceRows = (await tenantDb.execute(sql`
+                SELECT room_type, amount FROM rate_plan_prices
+                 WHERE rate_plan_id = ${row.rate_plan_id}`)) as any;
+              const seasonRows = (await tenantDb.execute(sql`
+                SELECT name, start_date, end_date, multiplier FROM rate_seasons
+                 WHERE rate_plan_id = ${row.rate_plan_id}`)) as any;
+              const rate = computeStayRate({
+                plan: {
+                  code: String(plan.code ?? ""),
+                  nameEn: String(plan.name_en ?? ""),
+                  pricingMode: String(plan.pricing_mode ?? "nightly"),
+                  baseAmount: Number(plan.base_amount ?? 0),
+                  taxPercent: Number(plan.tax_percent ?? 0),
+                },
+                prices: (Array.isArray(priceRows)
+                  ? priceRows
+                  : (priceRows?.rows ?? [])
+                ).map((r: any) => ({
+                  roomType: String(r.room_type),
+                  amount: Number(r.amount),
+                })),
+                seasons: (Array.isArray(seasonRows)
+                  ? seasonRows
+                  : (seasonRows?.rows ?? [])
+                ).map((r: any) => ({
+                  name: String(r.name),
+                  startDate: String(r.start_date),
+                  endDate: String(r.end_date),
+                  multiplier: Number(r.multiplier),
+                })),
+                checkIn: arrival,
+                checkOut: addDays(arrival, chargeNights),
+                roomType: row.room_type ?? undefined,
+              });
+              amount = rate.lines.reduce(
+                (sum, line) => sum + Number(line.amount),
+                0,
+              );
+              tax = (amount * Number(plan.tax_percent ?? 0)) / 100;
+            }
           }
         }
         const total = Math.round((amount + tax) * 100) / 100;
@@ -2046,19 +2066,24 @@ router.post(
         const guestName =
           `${row.first_name ?? ""} ${row.last_name ?? ""}`.trim();
 
+        // A second press cannot post twice: the state check above refuses any
+        // reservation that is already a no-show, and a voided line leaves the
+        // reservation in that state, so pressing again is refused too.
         const postingId = await postPenaltyToFolio(tenantDb, {
           guestName,
-          currency: String(row.currency ?? charge.currency ?? "EGP"),
+          currency: planCurrency,
           checkIn: arrival,
           businessDate,
           amount: total,
           code: "NO_SHOW",
-          descriptionAr: `عدم حضور حجز ${id} - ليلة ${arrival}`,
-          descriptionEn: `No-show for reservation ${id} - night of ${arrival}`,
+          descriptionAr: `عدم حضور حجز ${id} - ${chargeNights} ليلة من ${arrival}`,
+          descriptionEn: `No-show for reservation ${id} - ${chargeNights} night(s) from ${arrival}`,
           actor,
           roomId: row.room_id ?? null,
           roomType: row.room_type ?? null,
           reservationId: id,
+          costCenter: planCostCenter,
+          department: planDepartment,
         });
 
         // The first night stays taken, the rest of the stay goes back to the
@@ -2076,10 +2101,13 @@ router.post(
           reservationId: id,
           arrival,
           releasedFrom: addDays(arrival, 1),
+          chargeNights,
           roomCharge: Math.round(amount * 100) / 100,
           tax: Math.round(tax * 100) / 100,
           penaltyAmount: total,
           penaltyFolioPostingId: postingId,
+          costCenter: planCostCenter,
+          department: planDepartment,
         };
       });
 
