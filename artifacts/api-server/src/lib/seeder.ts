@@ -56,10 +56,43 @@ export async function runAutoSeeder() {
         const rows = dumpData[table];
         if (rows.length === 0) continue;
 
+        // The seed file can be older than the schema: a column it carries may
+        // have been dropped or renamed since. One stale column used to lose the
+        // whole table (employees, hosting_requests and three portal tables on a
+        // fresh install), so ask the database which columns really exist, leave
+        // out the rest, and say so instead of failing quietly.
+        const { rows: liveColumnRows } = await client.query(
+          `SELECT column_name FROM information_schema.columns
+            WHERE table_schema = 'public' AND table_name = $1`,
+          [table],
+        );
+        const liveColumns = new Set<string>(
+          liveColumnRows.map((r: { column_name: string }) => r.column_name),
+        );
+        if (liveColumns.size === 0) {
+          logger.warn(
+            `[seeder] ${table} is not a table in this schema; skipped ${rows.length} seed rows.`,
+          );
+          continue;
+        }
+        const seedColumns = Object.keys(rows[0]);
+        const dropped = seedColumns.filter((c) => !liveColumns.has(c));
+        if (dropped.length > 0) {
+          logger.warn(
+            `[seeder] ${table}: the seed file has columns this schema does not have, leaving them out: ${dropped.join(", ")}`,
+          );
+        }
+        const columns = seedColumns.filter((c) => liveColumns.has(c));
+        if (columns.length === 0) {
+          logger.warn(
+            `[seeder] ${table}: no column in common with the schema; skipped ${rows.length} seed rows.`,
+          );
+          continue;
+        }
+
         // Truncate before insert to avoid duplicates
         await client.query(`TRUNCATE TABLE "${table}" CASCADE;`);
 
-        const columns = Object.keys(rows[0]);
         const batchSize = 100;
 
         for (let i = 0; i < rows.length; i += batchSize) {
