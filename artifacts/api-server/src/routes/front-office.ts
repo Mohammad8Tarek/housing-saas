@@ -147,6 +147,7 @@ import {
   collectCloseExceptions,
   dayTotals,
   nextBusinessDate,
+  previousBusinessDate,
   todayIn,
 } from "../lib/business-date.js";
 
@@ -2335,6 +2336,167 @@ router.post(
         "end-of-day/close",
         "تعذر إغلاق يوم العمل",
         "Failed to close the business day",
+      );
+    }
+  },
+);
+
+const ReopenDayBody = z.object({
+  // A reopen is a judgement call, so it carries the reason it was made.
+  reason: z.string().trim().min(5).max(500),
+});
+
+/**
+ * Undo tonight's close.
+ *
+ * A hotel closes the day at 23:00 while the bar is still posting, and until now
+ * the only way back was a database edit. This marks the close reopened (the row
+ * stays, with who and why), moves the business date back one day, and refuses
+ * outright if anything has already been posted on the later date - reopening
+ * across real postings is how books get corrupted.
+ */
+router.post(
+  "/front-office/end-of-day/reopen",
+  requireAnyPermission(["front_office", "close_day"]),
+  async (req, res): Promise<void> => {
+    const propertyId = resolveProperty(req, res);
+    if (!propertyId) return;
+    const parsed = ReopenDayBody.safeParse(req.body ?? {});
+    if (!parsed.success) {
+      res.status(400).json({
+        error: "سبب إعادة فتح اليوم مطلوب",
+        errorEn: "A reason is required to reopen the day",
+        details: parsed.error.issues,
+      });
+      return;
+    }
+    try {
+      const actor = su(req);
+      const out = await withTenant(propertyId, async (tenantDb) => {
+        const current = await ensureBusinessDate(tenantDb);
+        await tenantDb.execute(
+          sql`SELECT id FROM business_dates WHERE id = ${current.id} FOR UPDATE`,
+        );
+        const currentDate = String(current.business_date);
+        const target = previousBusinessDate(currentDate);
+
+        const runRes = await tenantDb.execute(
+          sql`SELECT id, reopened_at FROM end_of_day_runs WHERE business_date = ${target}`,
+        );
+        const run = (runRes.rows ?? [])[0] as Row | undefined;
+        if (!run) {
+          return {
+            error: 409 as const,
+            message: `لا يوجد إغلاق ليوم ${target} لإعادة فتحه`,
+            messageEn: `There is no close for ${target} to reopen`,
+          };
+        }
+        if (run.reopened_at) {
+          return {
+            error: 409 as const,
+            message: `تم إعادة فتح ${target} بالفعل`,
+            messageEn: `${target} has already been reopened`,
+          };
+        }
+
+        // Anything already posted on the later date makes the reopen unsafe.
+        const checks: Array<{ labelAr: string; labelEn: string; q: any }> = [
+          {
+            labelAr: "قيود حسابات النزلاء",
+            labelEn: "guest folio postings",
+            q: sql`SELECT count(*)::int AS n FROM folio_postings
+                    WHERE business_date = ${currentDate} AND voided_at IS NULL`,
+          },
+          {
+            labelAr: "قيود اليومية",
+            labelEn: "ledger entries",
+            q: sql`SELECT count(*)::int AS n FROM gl_entries
+                    WHERE entry_date = ${currentDate}`,
+          },
+          {
+            labelAr: "ترحيل إيراد الغرف",
+            labelEn: "night audit runs",
+            q: sql`SELECT count(*)::int AS n FROM night_audit_runs
+                    WHERE business_date = ${currentDate}`,
+          },
+        ];
+        const blocking: Array<{
+          labelAr: string;
+          labelEn: string;
+          count: number;
+        }> = [];
+        for (const check of checks) {
+          const found = await tenantDb.execute(check.q);
+          const count = Number(((found.rows ?? [])[0] as Row)?.n ?? 0);
+          if (count > 0) {
+            blocking.push({
+              labelAr: check.labelAr,
+              labelEn: check.labelEn,
+              count,
+            });
+          }
+        }
+        if (blocking.length) {
+          return {
+            error: 409 as const,
+            message: `لا يمكن إعادة فتح ${target}: تم الترحيل على ${currentDate} بالفعل (${blocking
+              .map((b) => `${b.labelAr}: ${b.count}`)
+              .join("، ")})`,
+            messageEn: `Cannot reopen ${target}: things are already posted on ${currentDate} (${blocking
+              .map((b) => `${b.labelEn}: ${b.count}`)
+              .join(", ")})`,
+            blocking,
+          };
+        }
+
+        await tenantDb.execute(
+          sql`UPDATE end_of_day_runs
+                 SET reopened_at = NOW(), reopened_by = ${actor.username},
+                     reopen_reason = ${parsed.data.reason}
+               WHERE id = ${run.id}`,
+        );
+        await tenantDb.execute(
+          sql`UPDATE business_dates
+                 SET business_date = ${target}, updated_at = NOW()
+               WHERE id = ${current.id}`,
+        );
+
+        return {
+          ok: true as const,
+          businessDate: target,
+          reopenedDate: target,
+          closedDate: currentDate,
+          runId: Number(run.id),
+          reason: parsed.data.reason,
+        };
+      });
+      if ("error" in out) {
+        const errBody: Record<string, unknown> = { error: out.message };
+        if ((out as any).messageEn) errBody.errorEn = (out as any).messageEn;
+        if ((out as any).blocking) errBody.blocking = (out as any).blocking;
+        res.status(Number(out.error) || 500).json(errBody);
+        return;
+      }
+      await logActivity({
+        req,
+        propertyId,
+        username: actor.username,
+        userId: actor.userId,
+        userRole: actor.userRole,
+        action: "إعادة فتح يوم العمل",
+        actionType: "UPDATE",
+        module: "front_office",
+        entityType: "end_of_day_run",
+        entityId: out.runId,
+      });
+      res.json(out);
+    } catch (err) {
+      fail(
+        res,
+        err,
+        "end-of-day/reopen",
+        "تعذر إعادة فتح يوم العمل",
+        "Failed to reopen the business day",
       );
     }
   },
