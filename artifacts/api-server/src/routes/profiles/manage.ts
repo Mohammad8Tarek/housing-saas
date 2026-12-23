@@ -108,7 +108,9 @@ router.patch(
     }
 
     if (!profileExistsInTenant || !propertyId) {
-      res.status(404).json({ error: "Profile not found" });
+      res
+        .status(404)
+        .json({ error: "الملف غير موجود", errorEn: "Profile not found" });
       return;
     }
 
@@ -388,7 +390,9 @@ router.patch(
     );
 
     if (!updated) {
-      res.status(404).json({ error: "Profile not found" });
+      res
+        .status(404)
+        .json({ error: "الملف غير موجود", errorEn: "Profile not found" });
       return;
     }
     await moveOrEnsureProfilePortalAccount(
@@ -438,7 +442,9 @@ router.delete(
       propertyScopeOf(req),
     );
     if (!resolved) {
-      res.status(404).json({ error: "Profile not found" });
+      res
+        .status(404)
+        .json({ error: "الملف غير موجود", errorEn: "Profile not found" });
       return;
     }
     propertyId = resolved.propertyId;
@@ -513,7 +519,9 @@ router.delete(
     });
 
     if (result.notFound) {
-      res.status(404).json({ error: "Profile not found" });
+      res
+        .status(404)
+        .json({ error: "الملف غير موجود", errorEn: "Profile not found" });
       return;
     }
 
@@ -571,7 +579,9 @@ router.patch(
   async (req, res): Promise<void> => {
     const id = Number(req.params.id);
     if (!id) {
-      res.status(400).json({ error: "Invalid id" });
+      res
+        .status(400)
+        .json({ error: "المعرّف غير صحيح", errorEn: "Invalid id" });
       return;
     }
 
@@ -630,7 +640,9 @@ router.patch(
     }
 
     if (!profileExistsInTenant || !propertyId) {
-      res.status(404).json({ error: "Profile not found" });
+      res
+        .status(404)
+        .json({ error: "الملف غير موجود", errorEn: "Profile not found" });
       return;
     }
 
@@ -684,7 +696,9 @@ router.patch(
     let propertyId = getTenantId(req);
     const id = Number(req.params.id);
     if (!id) {
-      res.status(400).json({ error: "Invalid id" });
+      res
+        .status(400)
+        .json({ error: "المعرّف غير صحيح", errorEn: "Invalid id" });
       return;
     }
 
@@ -694,7 +708,9 @@ router.patch(
       propertyScopeOf(req),
     );
     if (!resolved) {
-      res.status(404).json({ error: "Profile not found" });
+      res
+        .status(404)
+        .json({ error: "الملف غير موجود", errorEn: "Profile not found" });
       return;
     }
     propertyId = resolved.propertyId;

@@ -174,7 +174,10 @@ router.post(
         .trim()
         .toUpperCase();
       if (!normalizedCode) {
-        res.status(400).json({ error: "Property code is required" });
+        res.status(400).json({
+          error: "رمز العقار مطلوب",
+          errorEn: "Property code is required",
+        });
         return;
       }
 
@@ -223,7 +226,8 @@ router.post(
         }
         if (attempt === 99) {
           res.status(409).json({
-            error: "Could not allocate a unique schema for this property",
+            error: "تعذّر تخصيص مساحة بيانات فريدة لهذا العقار",
+            errorEn: "Could not allocate a unique schema for this property",
             code: "PROPERTY_SCHEMA_CONFLICT",
           });
           return;
@@ -246,7 +250,8 @@ router.post(
           .where(eq(propertiesTable.id, property.id))
           .catch(() => {});
         res.status(500).json({
-          error:
+          error: "تعذّر تجهيز مساحة بيانات العقار، ولم يتم إنشاء العقار",
+          errorEn:
             "Failed to provision property storage. Property was not created.",
         });
         return;
@@ -389,7 +394,9 @@ router.get(
       .from(propertiesTable)
       .where(eq(propertiesTable.id, params.data.id));
     if (!property) {
-      res.status(404).json({ error: "Property not found" });
+      res
+        .status(404)
+        .json({ error: "العقار غير موجود", errorEn: "Property not found" });
       return;
     }
     const authUser = (req as any).authUser;
@@ -397,7 +404,10 @@ router.get(
       !authUser?.isSystemAdmin &&
       !(authUser?.propertyIds ?? []).includes(property.id)
     ) {
-      res.status(403).json({ error: "Access denied to this property" });
+      res.status(403).json({
+        error: "لا تملك صلاحية الوصول إلى هذا العقار",
+        errorEn: "Access denied to this property",
+      });
       return;
     }
 
@@ -442,7 +452,10 @@ router.patch(
         .trim()
         .toUpperCase();
       if (!normalizedCode) {
-        res.status(400).json({ error: "Property code is required" });
+        res.status(400).json({
+          error: "رمز العقار مطلوب",
+          errorEn: "Property code is required",
+        });
         return;
       }
       const [codeClash] = await db
@@ -466,7 +479,9 @@ router.patch(
       .where(eq(propertiesTable.id, params.data.id))
       .returning();
     if (!updated) {
-      res.status(404).json({ error: "Property not found" });
+      res
+        .status(404)
+        .json({ error: "العقار غير موجود", errorEn: "Property not found" });
       return;
     }
 
