@@ -1,22 +1,18 @@
 import type { Request, Response, NextFunction } from "express";
 import { ZodError } from "zod";
 import { logger } from "../lib/logger.js";
-import { formatZodError, wantsArabic } from "../utils/error-response.js";
+import { formatZodError } from "../utils/error-response.js";
 
 export interface HttpError extends Error {
   status?: number;
   statusCode?: number;
 }
 
-function getLang(req: Request): boolean {
-  return wantsArabic(req);
-}
-
-export function notFoundHandler(req: Request, res: Response): void {
-  const ar = getLang(req);
+export function notFoundHandler(_req: Request, res: Response): void {
   res.status(404).json({
     success: false,
-    message: ar ? "المسار غير موجود" : "Route not found",
+    message: "المسار غير موجود",
+    messageEn: "Route not found",
   });
 }
 
@@ -26,8 +22,6 @@ export function errorHandler(
   res: Response,
   _next: NextFunction,
 ): void {
-  const ar = getLang(req);
-
   if (err instanceof ZodError) {
     logger.warn({ url: req.url, errors: err.issues }, "Zod validation error");
     // Arabic leads and the English rides beside it, the same shape the route
@@ -51,9 +45,8 @@ export function errorHandler(
     logger.warn({ url: req.url, method: req.method }, "Unique violation");
     res.status(409).json({
       success: false,
-      message: ar
-        ? "هذه القيمة مستخدمة بالفعل (كود أو رقم مكرر)"
-        : "That value is already in use (duplicate code or number)",
+      message: "هذه القيمة مستخدمة بالفعل (كود أو رقم مكرر)",
+      messageEn: "That value is already in use (duplicate code or number)",
     });
     return;
   }
@@ -74,13 +67,15 @@ export function errorHandler(
   if (status >= 500) {
     res.status(status).json({
       success: false,
-      message: ar ? "حدث خطأ في السيرفر" : "Internal server error",
+      message: "حدث خطأ في السيرفر",
+      messageEn: "Internal server error",
     });
     return;
   }
 
   res.status(status).json({
     success: false,
-    message: error.message || (ar ? "حدث خطأ" : "Request error"),
+    message: "حدث خطأ في الطلب",
+    messageEn: error.message || "Request error",
   });
 }

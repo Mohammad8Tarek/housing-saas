@@ -35,6 +35,7 @@ describe("errorHandler", () => {
   it("keeps other database errors a 500 with no detail", () => {
     const call = run(Object.assign(new Error("boom"), { code: "42P01" }));
     expect(call.status).toBe(500);
-    expect(call.body.message).toBe("Internal server error");
+    expect(call.body.message).toBe("حدث خطأ في السيرفر");
+    expect(call.body.messageEn).toBe("Internal server error");
   });
 });
