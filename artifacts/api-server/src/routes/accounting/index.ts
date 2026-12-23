@@ -1395,6 +1395,90 @@ router.delete(
 
 // ─── Reports ──────────────────────────────────────────────────────────────
 
+/**
+ * Cost by dimension: what was spent, grouped by cost centre and by department.
+ *
+ * The dimensions ride on the ledger line, so this reads the posted lines
+ * directly - a purchase that carried a cost centre all the way from the
+ * request shows up here, and one that did not lands in the empty row rather
+ * than disappearing.
+ */
+router.get(
+  "/by-dimension",
+  requirePermission("accounting", "view"),
+  validate({ query: AccountingPeriodQuery }),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+
+      const period = String(req.query.period ?? "").trim();
+
+      const data = await withTenant(propertyId, async (tenantDb) => {
+        const rows = await tenantDb
+          .select({
+            costCenter: glLinesTable.costCenter,
+            department: glLinesTable.department,
+            debit: sql<number>`coalesce(sum(${glLinesTable.debit}), 0)`.mapWith(
+              Number,
+            ),
+            credit:
+              sql<number>`coalesce(sum(${glLinesTable.credit}), 0)`.mapWith(
+                Number,
+              ),
+            lines: count(),
+          })
+          .from(glLinesTable)
+          .innerJoin(
+            glEntriesTable,
+            eq(glLinesTable.entryId, glEntriesTable.id),
+          )
+          .where(
+            and(
+              eq(glEntriesTable.status, "posted"),
+              period ? eq(glEntriesTable.period, period) : undefined,
+            ),
+          )
+          .groupBy(glLinesTable.costCenter, glLinesTable.department);
+
+        const byCostCenter = new Map<
+          string,
+          { debit: number; lines: number }
+        >();
+        const byDepartment = new Map<
+          string,
+          { debit: number; lines: number }
+        >();
+        for (const r of rows) {
+          const cc = r.costCenter || "";
+          const dep = r.department || "";
+          const c = byCostCenter.get(cc) ?? { debit: 0, lines: 0 };
+          c.debit += r.debit;
+          c.lines += Number(r.lines ?? 0);
+          byCostCenter.set(cc, c);
+          const d = byDepartment.get(dep) ?? { debit: 0, lines: 0 };
+          d.debit += r.debit;
+          d.lines += Number(r.lines ?? 0);
+          byDepartment.set(dep, d);
+        }
+        const toRows = (m: Map<string, { debit: number; lines: number }>) =>
+          [...m.entries()]
+            .map(([key, v]) => ({ key, debit: v.debit, lines: v.lines }))
+            .sort((a, b) => b.debit - a.debit);
+        return {
+          period: period || "all",
+          costCenters: toRows(byCostCenter),
+          departments: toRows(byDepartment),
+        };
+      });
+
+      res.json({ success: true, ...data });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
 router.get(
   "/trial-balance",
   requirePermission("accounting", "view"),

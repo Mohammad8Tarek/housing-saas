@@ -261,6 +261,13 @@ export const supplierInvoicesTable = pgTable(
     orderId: integer("order_id").references(() => purchaseOrdersTable.id, {
       onDelete: "set null",
     }),
+    // the dimensions the cost belongs to, carried so the ledger posting can
+    // say which cost centre and department the money was spent for
+    costCenterId: integer("cost_center_id").references(
+      () => costCentersTable.id,
+      { onDelete: "set null" },
+    ),
+    department: text("department").notNull().default(""),
     invoiceDate: text("invoice_date").notNull().default(""),
     dueDate: text("due_date").notNull().default(""),
     currency: text("currency").notNull().default("EGP"),

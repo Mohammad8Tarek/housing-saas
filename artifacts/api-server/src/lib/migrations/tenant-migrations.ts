@@ -1873,6 +1873,17 @@ We wish you a safe trip and a pleasant stay! ✨';`,
       CREATE INDEX IF NOT EXISTS idx_supplier_invoices_status ON supplier_invoices (status);`,
   },
   {
+    // The dimensions the invoice's cost belongs to. Additive: an invoice that
+    // predates them keeps an empty department and a null cost centre.
+    name: "tenant.erp.supplier_invoices.dimensions",
+    q: `ALTER TABLE supplier_invoices
+        ADD COLUMN IF NOT EXISTS cost_center_id INTEGER,
+        ADD COLUMN IF NOT EXISTS department TEXT NOT NULL DEFAULT '';
+      ALTER TABLE gl_lines
+        ADD COLUMN IF NOT EXISTS department TEXT NOT NULL DEFAULT '';
+      CREATE INDEX IF NOT EXISTS idx_gl_lines_department ON gl_lines (department);`,
+  },
+  {
     name: "tenant.erp.supplier_invoice_payments",
     q: `CREATE TABLE IF NOT EXISTS supplier_invoice_payments (
         id SERIAL PRIMARY KEY,

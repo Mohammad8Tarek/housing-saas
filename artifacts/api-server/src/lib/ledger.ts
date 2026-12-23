@@ -26,6 +26,8 @@ export type LedgerLine = {
   debit?: string | number;
   credit?: string | number;
   costCenter?: string;
+  /** the department the cost belongs to, beside the cost centre */
+  department?: string;
   description?: string;
 };
 
@@ -101,6 +103,7 @@ export async function postToLedger(
       accountCode: account.code,
       accountNameAr: account.nameAr,
       costCenter: line.costCenter ?? account.costCenter ?? "",
+      department: line.department ?? "",
       description: line.description ?? "",
       debit: fixed(debit / 100),
       credit: fixed(credit / 100),
