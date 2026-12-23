@@ -67,7 +67,10 @@ router.get(
       res.json(state);
     } catch (err: any) {
       logger.error({ err }, "[licensing/status] error");
-      res.status(500).json({ error: "Failed to read the license state" });
+      res.status(500).json({
+        error: "تعذّرت قراءة حالة الترخيص",
+        errorEn: "Failed to read the license state",
+      });
     }
   },
 );
@@ -106,7 +109,10 @@ router.get(
       res.json({ properties: rows, generatedAt: new Date().toISOString() });
     } catch (err: any) {
       logger.error({ err }, "[licensing/overview] error");
-      res.status(500).json({ error: "Failed to read licenses" });
+      res.status(500).json({
+        error: "تعذّر تحميل التراخيص",
+        errorEn: "Failed to read licenses",
+      });
     }
   },
 );
@@ -225,7 +231,10 @@ router.get(
       res.send(body);
     } catch (err: any) {
       logger.error({ err }, "[licensing/overview/export] error");
-      res.status(500).json({ error: "Failed to export licenses" });
+      res.status(500).json({
+        error: "تعذّر تصدير التراخيص",
+        errorEn: "Failed to export licenses",
+      });
     }
   },
 );
@@ -249,7 +258,10 @@ router.get(
       res.json({ events: events.rows ?? [] });
     } catch (err: any) {
       logger.error({ err }, "[licensing/history] error");
-      res.status(500).json({ error: "Failed to read the license history" });
+      res.status(500).json({
+        error: "تعذّر تحميل سجل الترخيص",
+        errorEn: "Failed to read the license history",
+      });
     }
   },
 );
@@ -263,7 +275,9 @@ router.post(
     try {
       const propertyId = Number((req.params as any).propertyId);
       if (!(await propertyExists(propertyId))) {
-        res.status(404).json({ error: "Property not found" });
+        res
+          .status(404)
+          .json({ error: "العقار غير موجود", errorEn: "Property not found" });
         return;
       }
 
@@ -296,9 +310,10 @@ router.post(
         now,
       });
       if (endsAt.getTime() <= now.getTime()) {
-        res
-          .status(400)
-          .json({ error: "The license end date must be in the future" });
+        res.status(400).json({
+          error: "تاريخ انتهاء الترخيص يجب أن يكون في المستقبل",
+          errorEn: "The license end date must be in the future",
+        });
         return;
       }
 
@@ -357,7 +372,9 @@ router.post(
     try {
       const propertyId = Number((req.params as any).propertyId);
       if (!(await propertyExists(propertyId))) {
-        res.status(404).json({ error: "Property not found" });
+        res
+          .status(404)
+          .json({ error: "العقار غير موجود", errorEn: "Property not found" });
         return;
       }
       const reason = (req.body as any)?.reason ?? null;
@@ -399,7 +416,9 @@ router.post(
     try {
       const propertyId = Number((req.params as any).propertyId);
       if (!(await propertyExists(propertyId))) {
-        res.status(404).json({ error: "Property not found" });
+        res
+          .status(404)
+          .json({ error: "العقار غير موجود", errorEn: "Property not found" });
         return;
       }
       const actor = su(req);
