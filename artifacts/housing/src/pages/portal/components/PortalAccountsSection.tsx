@@ -181,13 +181,25 @@ export function PortalAccountsSection() {
       return r.json();
     },
     onSuccess: (res) => {
-      const pw = res?.temporaryPassword || "1234";
-      toast.success(
-        ar
-          ? `تمت إعادة تعيين كلمة المرور بنجاح: ${pw}`
-          : `Password reset successfully: ${pw}`,
-        { duration: 8000 },
-      );
+      // No invented password: if the server did not issue one, say so.
+      const pw: string | undefined = res?.temporaryPassword;
+      if (!pw) {
+        toast.error(
+          ar ? "لم تُصدر كلمة مرور جديدة" : "No new password was issued",
+          {
+            description: ar
+              ? "لم يُرجع الخادم كلمة مرور. أعد المحاولة."
+              : "The server returned no password. Try again.",
+          },
+        );
+      } else {
+        toast.success(
+          ar
+            ? `تمت إعادة تعيين كلمة المرور بنجاح: ${pw}`
+            : `Password reset successfully: ${pw}`,
+          { duration: 20000 },
+        );
+      }
       queryClient.invalidateQueries({
         queryKey: ["portal-accounts", activePropertyId],
       });
