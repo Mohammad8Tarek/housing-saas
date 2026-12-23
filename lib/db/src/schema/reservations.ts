@@ -4,6 +4,7 @@ import {
   serial,
   integer,
   timestamp,
+  numeric,
   index,
 } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
