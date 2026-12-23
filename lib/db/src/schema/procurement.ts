@@ -82,6 +82,10 @@ export const purchaseRequestItemsTable = pgTable(
       .notNull()
       .references(() => purchaseRequestsTable.id, { onDelete: "cascade" }),
     description: text("description").notNull(),
+    // The store item this line buys, when the line came from the store's
+    // reorder signal rather than being typed by hand. What stops a second
+    // request for the same item while the first is still open.
+    storeItemId: integer("store_item_id"),
     unit: text("unit").notNull().default("pcs"),
     quantity: numeric("quantity", { precision: 12, scale: 2 })
       .notNull()
@@ -95,7 +99,10 @@ export const purchaseRequestItemsTable = pgTable(
     notes: text("notes").notNull().default(""),
     sortOrder: integer("sort_order").notNull().default(0),
   },
-  (t) => [index("idx_purchase_request_items_request").on(t.requestId)],
+  (t) => [
+    index("idx_purchase_request_items_request").on(t.requestId),
+    index("idx_purchase_request_items_store_item").on(t.storeItemId),
+  ],
 );
 
 export const purchaseOrdersTable = pgTable(

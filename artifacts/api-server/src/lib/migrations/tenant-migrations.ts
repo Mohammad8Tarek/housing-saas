@@ -1612,6 +1612,13 @@ We wish you a safe trip and a pleasant stay! ✨';`,
         ON night_audit_runs (business_date);`,
   },
   {
+    name: "tenant.purchase_request_item_store_item",
+    q: `ALTER TABLE purchase_request_items
+          ADD COLUMN IF NOT EXISTS store_item_id INTEGER;
+      CREATE INDEX IF NOT EXISTS idx_purchase_request_items_store_item
+        ON purchase_request_items (store_item_id);`,
+  },
+  {
     name: "tenant.end_of_day_reopen",
     q: `ALTER TABLE end_of_day_runs
           ADD COLUMN IF NOT EXISTS reopened_at TIMESTAMPTZ;
