@@ -130,6 +130,9 @@ router.get(
             totalAmount: supplierInvoicesTable.totalAmount,
             paidAmount: supplierInvoicesTable.paidAmount,
             status: supplierInvoicesTable.status,
+            costCenterId: supplierInvoicesTable.costCenterId,
+            costCenterName: costCentersTable.nameAr,
+            department: supplierInvoicesTable.department,
             createdAt: supplierInvoicesTable.createdAt,
           })
           .from(supplierInvoicesTable)
@@ -140,6 +143,10 @@ router.get(
           .leftJoin(
             purchaseOrdersTable,
             eq(supplierInvoicesTable.orderId, purchaseOrdersTable.id),
+          )
+          .leftJoin(
+            costCentersTable,
+            eq(supplierInvoicesTable.costCenterId, costCentersTable.id),
           )
           .where(whereClause)
           .orderBy(desc(supplierInvoicesTable.id))
@@ -179,6 +186,8 @@ type InvoiceExportRow = {
   totalAmount: string;
   paidAmount: string;
   balance: string;
+  costCenter: string;
+  department: string;
   status: string;
 };
 
@@ -257,6 +266,18 @@ const INVOICE_COLUMNS: CsvColumn<InvoiceExportRow>[] = [
     value: (r) => r.balance,
   },
   {
+    key: "costCenter",
+    headerAr: "مركز التكلفة",
+    headerEn: "Cost centre",
+    value: (r) => r.costCenter,
+  },
+  {
+    key: "department",
+    headerAr: "القسم",
+    headerEn: "Department",
+    value: (r) => r.department,
+  },
+  {
     key: "status",
     headerAr: "الحالة",
     headerEn: "Status",
@@ -293,6 +314,8 @@ router.get(
             taxAmount: supplierInvoicesTable.taxAmount,
             totalAmount: supplierInvoicesTable.totalAmount,
             paidAmount: supplierInvoicesTable.paidAmount,
+            costCenterName: costCentersTable.nameAr,
+            department: supplierInvoicesTable.department,
             status: supplierInvoicesTable.status,
           })
           .from(supplierInvoicesTable)
@@ -303,6 +326,10 @@ router.get(
           .leftJoin(
             purchaseOrdersTable,
             eq(supplierInvoicesTable.orderId, purchaseOrdersTable.id),
+          )
+          .leftJoin(
+            costCentersTable,
+            eq(supplierInvoicesTable.costCenterId, costCentersTable.id),
           )
           .where(
             status === "all"
@@ -325,6 +352,8 @@ router.get(
           totalAmount: r.totalAmount,
           paidAmount: r.paidAmount,
           balance: (Number(r.totalAmount) - Number(r.paidAmount)).toFixed(2),
+          costCenter: r.costCenterName ?? "",
+          department: r.department ?? "",
           status: INVOICE_STATUS_TO_AR[r.status] ?? r.status,
         })),
         INVOICE_COLUMNS,
@@ -383,6 +412,9 @@ router.get(
             paidAmount: supplierInvoicesTable.paidAmount,
             status: supplierInvoicesTable.status,
             expenseAccountCode: supplierInvoicesTable.expenseAccountCode,
+            costCenterId: supplierInvoicesTable.costCenterId,
+            costCenterName: costCentersTable.nameAr,
+            department: supplierInvoicesTable.department,
             notes: supplierInvoicesTable.notes,
             createdByName: supplierInvoicesTable.createdByName,
             createdAt: supplierInvoicesTable.createdAt,
@@ -395,6 +427,10 @@ router.get(
           .leftJoin(
             purchaseOrdersTable,
             eq(supplierInvoicesTable.orderId, purchaseOrdersTable.id),
+          )
+          .leftJoin(
+            costCentersTable,
+            eq(supplierInvoicesTable.costCenterId, costCentersTable.id),
           )
           .where(eq(supplierInvoicesTable.id, id));
 
