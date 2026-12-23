@@ -1234,6 +1234,116 @@ router.post(
   },
 );
 
+const FolioRatePlanBody = z.object({
+  // null clears the plan, which leaves the folio unpriced on purpose.
+  ratePlanId: z.coerce.number().int().positive().nullable(),
+  roomType: z.string().trim().min(1).optional(),
+});
+
+/**
+ * A folio's rate plan can be wrong: the desk checks a guest in on the walk-in
+ * plan when the company rate applies, or opens the folio before the price for
+ * that room type exists. Until now the plan could only be set at check-in, so
+ * the only repair was a new folio.
+ *
+ * This changes the plan and nothing else. The nights are posted by the night
+ * audit, not here, so a corrected folio is priced by the same run that would
+ * have priced it the first time.
+ */
+router.put(
+  "/front-office/folios/:id/rate-plan",
+  requireAnyPermission(["front_office", "edit"]),
+  async (req, res): Promise<void> => {
+    const propertyId = resolveProperty(req, res);
+    if (!propertyId) return;
+    const folioId = Number(req.params.id);
+    if (!Number.isInteger(folioId) || folioId <= 0) {
+      res
+        .status(400)
+        .json({ error: "معرّف الحساب غير صالح", errorEn: "Invalid folio id" });
+      return;
+    }
+    const parsed = FolioRatePlanBody.safeParse(req.body ?? {});
+    if (!parsed.success) {
+      res.status(400).json({
+        error: "خطة السعر غير صالحة",
+        errorEn: "Invalid rate plan",
+        details: parsed.error.issues,
+      });
+      return;
+    }
+    try {
+      const out = await withTenant(propertyId, async (tenantDb) => {
+        const folio = await readFolio(tenantDb, folioId);
+        if (!folio) {
+          return {
+            error: 404 as const,
+            message: "الحساب غير موجود",
+            messageEn: "Folio not found",
+          };
+        }
+        if (folio.status !== "open") {
+          return {
+            error: 409 as const,
+            message: "لا يمكن تغيير خطة سعر حساب مغلق",
+            messageEn: "A closed folio cannot change its rate plan",
+          };
+        }
+        if (parsed.data.ratePlanId !== null) {
+          const plan = await tenantDb.execute(
+            sql`SELECT id FROM rate_plans WHERE id = ${parsed.data.ratePlanId}`,
+          );
+          if (!(plan.rows ?? []).length) {
+            return {
+              error: 404 as const,
+              message: "خطة السعر غير موجودة",
+              messageEn: "Rate plan not found",
+            };
+          }
+        }
+        await tenantDb.execute(
+          sql`UPDATE folios
+                 SET rate_plan_id = ${parsed.data.ratePlanId},
+                     room_type = COALESCE(${parsed.data.roomType ?? null}, room_type)
+               WHERE id = ${folioId}`,
+        );
+        const updated = await readFolio(tenantDb, folioId);
+        const postings = await folioPostings(tenantDb, folioId);
+        return { folio: shapeFolio(updated as Row, postings) };
+      });
+      if ("error" in out) {
+        res.status(Number(out.error)).json({
+          error: out.message,
+          errorEn: (out as any).messageEn,
+        });
+        return;
+      }
+      const actor = su(req);
+      await logActivity({
+        req,
+        propertyId,
+        username: actor.username,
+        userId: actor.userId,
+        userRole: actor.userRole,
+        action: "تغيير خطة سعر حساب نزيل",
+        actionType: "UPDATE",
+        module: "front_office",
+        entityType: "folio",
+        entityId: folioId,
+      });
+      res.json(out);
+    } catch (err) {
+      fail(
+        res,
+        err,
+        "folios/rate-plan",
+        "تعذر تغيير خطة سعر الحساب",
+        "Failed to change the folio's rate plan",
+      );
+    }
+  },
+);
+
 router.get(
   "/front-office/folios/:id",
   requireAnyPermission(["front_office", "view"]),
