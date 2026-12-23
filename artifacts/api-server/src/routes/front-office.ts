@@ -2247,19 +2247,48 @@ router.post(
         }
         const state = await gatherCloseState(tenantDb, businessDate);
 
-        const run = await tenantDb.execute(
-          sql`INSERT INTO end_of_day_runs
-                (business_date, closed_by, revenue, tax, payments, adjustments,
-                 totals, exceptions, status)
-              VALUES (${businessDate}, ${actor.username}, ${state.totals.revenue},
-                      ${state.totals.tax}, ${state.totals.payments},
-                      ${state.totals.adjustments},
-                      ${JSON.stringify(state.totals)}::jsonb,
-                      ${JSON.stringify(state.exceptions)}::jsonb,
-                      ${state.exceptions.length ? "closed_with_exceptions" : "closed"})
-              ON CONFLICT (business_date) DO NOTHING
-              RETURNING id`,
+        // A day that was reopened can be closed again: the row is the record of
+        // the date, not a lock on it. Only a day that is closed and was not
+        // reopened since is "already closed".
+        const existingRun = await tenantDb.execute(
+          sql`SELECT id, reopened_at FROM end_of_day_runs WHERE business_date = ${businessDate}`,
         );
+        const existingRunRow = (existingRun.rows ?? [])[0] as Row | undefined;
+        if (existingRunRow && !existingRunRow.reopened_at) {
+          return {
+            error: 409 as const,
+            message: `${businessDate} is already closed`,
+          };
+        }
+
+        const run = existingRunRow
+          ? await tenantDb.execute(
+              sql`UPDATE end_of_day_runs
+                     SET closed_at = NOW(), closed_by = ${actor.username},
+                         revenue = ${state.totals.revenue},
+                         tax = ${state.totals.tax},
+                         payments = ${state.totals.payments},
+                         adjustments = ${state.totals.adjustments},
+                         totals = ${JSON.stringify(state.totals)}::jsonb,
+                         exceptions = ${JSON.stringify(state.exceptions)}::jsonb,
+                         status = ${state.exceptions.length ? "closed_with_exceptions" : "closed"},
+                         reopened_at = NULL, reopened_by = NULL, reopen_reason = ''
+                   WHERE id = ${existingRunRow.id}
+                   RETURNING id`,
+            )
+          : await tenantDb.execute(
+              sql`INSERT INTO end_of_day_runs
+                    (business_date, closed_by, revenue, tax, payments, adjustments,
+                     totals, exceptions, status)
+                  VALUES (${businessDate}, ${actor.username}, ${state.totals.revenue},
+                          ${state.totals.tax}, ${state.totals.payments},
+                          ${state.totals.adjustments},
+                          ${JSON.stringify(state.totals)}::jsonb,
+                          ${JSON.stringify(state.exceptions)}::jsonb,
+                          ${state.exceptions.length ? "closed_with_exceptions" : "closed"})
+                  ON CONFLICT (business_date) DO NOTHING
+                  RETURNING id`,
+            );
         if (!(run.rows ?? []).length) {
           return {
             error: 409 as const,
