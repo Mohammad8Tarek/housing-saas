@@ -1752,10 +1752,11 @@ router.get(
         );
         const audit = await auditGuests(tenantDb, businessDate);
         const run = await tenantDb.execute(
-          sql`SELECT id, posted_at, posted_by, folios, room_charges, taxes
+          sql`SELECT id, posted_at, posted_by, folios, room_charges, taxes, exceptions
                 FROM night_audit_runs WHERE business_date = ${businessDate}`,
         );
         const runRow = (run.rows ?? [])[0] as Row | undefined;
+        const priceable = audit.guests.filter((g) => !g.blocker);
         return {
           businessDate,
           posted: Boolean(runRow),
@@ -1763,9 +1764,13 @@ router.get(
           postedBy: runRow?.posted_by ?? null,
           totals: audit.totals,
           guests: audit.guests,
-          blockers: audit.blockers,
-          canPost:
-            !runRow && audit.blockers.length === 0 && audit.guests.length > 0,
+          // What would post, and what cannot be priced. The run posts the first
+          // and records the second, so one badly opened folio cannot stop the
+          // whole house's room revenue.
+          priceableGuests: priceable.length,
+          exceptions: audit.blockers,
+          exceptionCount: audit.blockers.length,
+          canPost: priceable.length > 0,
         };
       });
       res.json(out);
@@ -1797,26 +1802,8 @@ router.post(
         await tenantDb.execute(
           sql`SELECT pg_advisory_xact_lock(hashtext(${`night_audit:${businessDate}`}))`,
         );
-        const existing = await tenantDb.execute(
-          sql`SELECT id FROM night_audit_runs WHERE business_date = ${businessDate}`,
-        );
-        if ((existing.rows ?? []).length) {
-          return {
-            error: 409 as const,
-            message: `تم ترحيل إيراد الغرف ليوم ${businessDate} بالفعل`,
-            messageEn: `Room charges for ${businessDate} are already posted`,
-          };
-        }
 
         const audit = await auditGuests(tenantDb, businessDate);
-        if (audit.blockers.length) {
-          return {
-            error: 409 as const,
-            message: `لم يتم ترحيل أي شيء: ${audit.blockers.length} حساب بلا خطة أسعار أو بلا سعر لنوع الغرفة`,
-            messageEn: `Nothing was posted: ${audit.blockers.length} folio(s) have no rate plan or no price for their room type`,
-            blockers: audit.blockers,
-          };
-        }
         if (!audit.guests.length) {
           return {
             error: 409 as const,
@@ -1825,11 +1812,21 @@ router.post(
           };
         }
 
+        const priceable = audit.guests.filter((g) => !g.blocker);
+        if (!priceable.length) {
+          return {
+            error: 409 as const,
+            message: `لم يتم ترحيل أي شيء: كل الحسابات المقيمة (${audit.guests.length}) بلا خطة أسعار أو بلا سعر لنوع الغرفة`,
+            messageEn: `Nothing was posted: every in-house folio (${audit.guests.length}) has no rate plan or no price for its room type`,
+            exceptions: audit.blockers,
+          };
+        }
+
         let linesPosted = 0;
         let foliosCharged = 0;
         let roomTotal = 0;
         let taxTotal = 0;
-        for (const guest of audit.guests) {
+        for (const guest of priceable) {
           const folio = await readFolio(tenantDb, guest.folioId);
           if (!folio || folio.status !== "open") continue;
           const posted = await postNightsUpTo(
@@ -1846,36 +1843,67 @@ router.post(
           }
         }
 
-        const run = await tenantDb.execute(
-          sql`INSERT INTO night_audit_runs
-                (business_date, posted_by, folios, room_charges, taxes)
-              VALUES (${businessDate}, ${actor.username}, ${foliosCharged},
-                      ${roomTotal}, ${taxTotal})
-              ON CONFLICT (business_date) DO NOTHING
-              RETURNING id`,
+        // The folios that could not be priced are the run's exceptions, and the
+        // close stays refused until they are cleared - the date never advances
+        // with a guest uncharged, but the rest of the house is posted.
+        const exceptions = audit.blockers;
+        const existing = await tenantDb.execute(
+          sql`SELECT id FROM night_audit_runs WHERE business_date = ${businessDate}`,
         );
-        if (!(run.rows ?? []).length) {
-          return {
-            error: 409 as const,
-            message: `تم ترحيل إيراد الغرف ليوم ${businessDate} بالفعل`,
-            messageEn: `Room charges for ${businessDate} are already posted`,
-          };
+        const existingRow = (existing.rows ?? [])[0] as Row | undefined;
+
+        let runId: number;
+        if (existingRow) {
+          runId = Number(existingRow.id);
+          await tenantDb.execute(
+            sql`UPDATE night_audit_runs
+                   SET folios = folios + ${foliosCharged},
+                       room_charges = room_charges + ${roomTotal},
+                       taxes = taxes + ${taxTotal},
+                       exceptions = ${JSON.stringify(exceptions)}::jsonb,
+                       posted_by = ${actor.username},
+                       updated_at = NOW()
+                 WHERE id = ${runId}`,
+          );
+        } else {
+          const run = await tenantDb.execute(
+            sql`INSERT INTO night_audit_runs
+                  (business_date, posted_by, folios, room_charges, taxes, exceptions)
+                VALUES (${businessDate}, ${actor.username}, ${foliosCharged},
+                        ${roomTotal}, ${taxTotal},
+                        ${JSON.stringify(exceptions)}::jsonb)
+                ON CONFLICT (business_date) DO NOTHING
+                RETURNING id`,
+          );
+          if (!(run.rows ?? []).length) {
+            return {
+              error: 409 as const,
+              message: `تم ترحيل إيراد الغرف ليوم ${businessDate} بالفعل`,
+              messageEn: `Room charges for ${businessDate} are already posted`,
+            };
+          }
+          runId = Number((run.rows[0] as Row).id);
         }
 
         return {
           ok: true as const,
-          runId: Number((run.rows[0] as Row).id),
+          runId,
           businessDate,
           foliosCharged,
           linesPosted,
           roomCharges: roomTotal,
           taxes: taxTotal,
+          exceptions,
+          exceptionCount: exceptions.length,
+          canClose: exceptions.length === 0,
+          rerun: Boolean(existingRow),
         };
       });
       if ("error" in out) {
         const errBody: Record<string, unknown> = { error: out.message };
         if ((out as any).messageEn) errBody.errorEn = (out as any).messageEn;
-        if ((out as any).blockers) errBody.blockers = (out as any).blockers;
+        if ((out as any).exceptions)
+          errBody.exceptions = (out as any).exceptions;
         res.status(Number(out.error) || 500).json(errBody);
         return;
       }
@@ -1920,15 +1948,37 @@ router.post(
         );
         const businessDate = String(current.business_date);
         // A day does not close on an empty revenue line: the night audit posts
-        // the room charges first, and the close refuses until it has.
+        // the room charges first. The close refuses until that run exists, and
+        // until every folio the run could not price has been fixed.
         const auditDone = await tenantDb.execute(
-          sql`SELECT id FROM night_audit_runs WHERE business_date = ${businessDate}`,
+          sql`SELECT id, exceptions FROM night_audit_runs WHERE business_date = ${businessDate}`,
         );
-        if (!(auditDone.rows ?? []).length) {
+        const auditRun = (auditDone.rows ?? [])[0] as Row | undefined;
+        if (!auditRun) {
           return {
             error: 409 as const,
             message: `لا يمكن إغلاق ${businessDate} قبل ترحيل إيراد الغرف لهذا اليوم`,
             messageEn: `Cannot close ${businessDate} before the day's room charges are posted`,
+          };
+        }
+        const runExceptions = Array.isArray(auditRun.exceptions)
+          ? (auditRun.exceptions as Record<string, unknown>[])
+          : [];
+        if (runExceptions.length) {
+          const names = runExceptions
+            .map((e) => String(e.guestName ?? ""))
+            .filter(Boolean)
+            .join("، ");
+          return {
+            error: 409 as const,
+            message: `لا يمكن إغلاق ${businessDate}: ${runExceptions.length} حساب لم يتم تسعيره (${names})، افتح الحساب من الاستقبال وأسند له خطة أسعار ثم أعد الترحيل`,
+            messageEn: `Cannot close ${businessDate}: ${runExceptions.length} folio(s) could not be priced (${runExceptions
+              .map((e) => String(e.guestName ?? ""))
+              .filter(Boolean)
+              .join(
+                ", ",
+              )}). Open the folio at the front desk, assign a rate plan, and run the audit again`,
+            exceptions: runExceptions,
           };
         }
         const state = await gatherCloseState(tenantDb, businessDate);
