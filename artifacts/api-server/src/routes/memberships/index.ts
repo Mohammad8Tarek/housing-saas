@@ -72,7 +72,11 @@ router.use(dataRouter);
 function requireProperty(req: Request, res: Response): number | null {
   const propertyId = getTenantId(req);
   if (!propertyId) {
-    res.status(400).json({ success: false, message: "propertyId required" });
+    res.status(400).json({
+      success: false,
+      message: "معرّف العقار مطلوب",
+      messageEn: "propertyId required",
+    });
     return null;
   }
   return propertyId;
@@ -216,7 +220,8 @@ router.post(
       if (!body.code || !body.nameAr || !body.nameEn) {
         res.status(400).json({
           success: false,
-          message: "code, nameAr and nameEn are required",
+          message: "الكود والاسم بالعربية والاسم بالإنجليزية مطلوبة",
+          messageEn: "code, nameAr and nameEn are required",
         });
         return;
       }
@@ -309,7 +314,11 @@ router.patch(
       });
 
       if (!updated) {
-        res.status(404).json({ success: false, message: "tier not found" });
+        res.status(404).json({
+          success: false,
+          message: "الشريحة غير موجودة",
+          messageEn: "tier not found",
+        });
         return;
       }
 
@@ -440,9 +449,11 @@ router.post(
 
       const body = req.body as Record<string, unknown>;
       if (!body.fullNameAr) {
-        res
-          .status(400)
-          .json({ success: false, message: "fullNameAr is required" });
+        res.status(400).json({
+          success: false,
+          message: "الاسم بالعربية مطلوب",
+          messageEn: "fullNameAr is required",
+        });
         return;
       }
 
@@ -556,7 +567,11 @@ router.get(
       });
 
       if (!data) {
-        res.status(404).json({ success: false, message: "member not found" });
+        res.status(404).json({
+          success: false,
+          message: "العضو غير موجود",
+          messageEn: "member not found",
+        });
         return;
       }
 
@@ -611,7 +626,11 @@ router.patch(
       });
 
       if (!updated) {
-        res.status(404).json({ success: false, message: "member not found" });
+        res.status(404).json({
+          success: false,
+          message: "العضو غير موجود",
+          messageEn: "member not found",
+        });
         return;
       }
 
@@ -647,9 +666,11 @@ router.post(
       const memberId = Number(req.params.id);
       const body = req.body as Record<string, unknown>;
       if (!body.fullNameAr) {
-        res
-          .status(400)
-          .json({ success: false, message: "fullNameAr is required" });
+        res.status(400).json({
+          success: false,
+          message: "الاسم بالعربية مطلوب",
+          messageEn: "fullNameAr is required",
+        });
         return;
       }
 
@@ -786,7 +807,11 @@ router.post(
       });
 
       if (!created) {
-        res.status(404).json({ success: false, message: "tier not found" });
+        res.status(404).json({
+          success: false,
+          message: "الشريحة غير موجودة",
+          messageEn: "tier not found",
+        });
         return;
       }
 
@@ -1060,7 +1085,11 @@ router.post(
       });
 
       if (!created) {
-        res.status(404).json({ success: false, message: "member not found" });
+        res.status(404).json({
+          success: false,
+          message: "العضو غير موجود",
+          messageEn: "member not found",
+        });
         return;
       }
 

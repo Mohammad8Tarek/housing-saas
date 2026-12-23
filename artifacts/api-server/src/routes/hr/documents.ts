@@ -52,7 +52,11 @@ const ALLOWED_MIME = new Set([
 function requireProperty(req: Request, res: Response): number | null {
   const propertyId = getTenantId(req);
   if (!propertyId) {
-    res.status(400).json({ success: false, message: "propertyId required" });
+    res.status(400).json({
+      success: false,
+      message: "معرّف العقار مطلوب",
+      messageEn: "propertyId required",
+    });
     return null;
   }
   return propertyId;
@@ -120,7 +124,11 @@ router.get(
       });
 
       if (!row) {
-        res.status(404).json({ success: false, message: "document not found" });
+        res.status(404).json({
+          success: false,
+          message: "المستند غير موجود",
+          messageEn: "document not found",
+        });
         return;
       }
       res.json({ success: true, data: row });
@@ -205,7 +213,11 @@ router.post(
       });
 
       if (!created) {
-        res.status(404).json({ success: false, message: "member not found" });
+        res.status(404).json({
+          success: false,
+          message: "العضو غير موجود",
+          messageEn: "member not found",
+        });
         return;
       }
 
@@ -250,7 +262,11 @@ router.delete(
       });
 
       if (!deleted) {
-        res.status(404).json({ success: false, message: "document not found" });
+        res.status(404).json({
+          success: false,
+          message: "المستند غير موجود",
+          messageEn: "document not found",
+        });
         return;
       }
 

@@ -115,7 +115,9 @@ router.get(
   async (req, res): Promise<void> => {
     const propertyId = getTenantId(req);
     if (!propertyId) {
-      res.status(400).json({ error: "propertyId required" });
+      res
+        .status(400)
+        .json({ error: "معرّف العقار مطلوب", errorEn: "propertyId required" });
       return;
     }
 
@@ -207,7 +209,9 @@ router.put(
   async (req, res): Promise<void> => {
     const propertyId = getTenantId(req);
     if (!propertyId) {
-      res.status(400).json({ error: "propertyId required" });
+      res
+        .status(400)
+        .json({ error: "معرّف العقار مطلوب", errorEn: "propertyId required" });
       return;
     }
 
@@ -415,7 +419,9 @@ router.post(
       propertyId = keyed;
     }
     if (!propertyId) {
-      res.status(400).json({ error: "propertyId required" });
+      res
+        .status(400)
+        .json({ error: "معرّف العقار مطلوب", errorEn: "propertyId required" });
       return;
     }
 
@@ -473,7 +479,9 @@ router.post(
   async (req, res): Promise<void> => {
     const propertyId = getTenantId(req);
     if (!propertyId) {
-      res.status(400).json({ error: "propertyId required" });
+      res
+        .status(400)
+        .json({ error: "معرّف العقار مطلوب", errorEn: "propertyId required" });
       return;
     }
 
@@ -822,7 +830,9 @@ router.post(
     );
     if (propertyId === null) return;
     if (!propertyId) {
-      res.status(400).json({ error: "propertyId required" });
+      res
+        .status(400)
+        .json({ error: "معرّف العقار مطلوب", errorEn: "propertyId required" });
       return;
     }
 
@@ -837,7 +847,10 @@ router.post(
 
     const targetId = profileId || employeeId;
     if (!targetId) {
-      res.status(400).json({ error: "profileId or employeeId required" });
+      res.status(400).json({
+        error: "معرّف الملف أو معرّف الموظف مطلوب",
+        errorEn: "profileId or employeeId required",
+      });
       return;
     }
 
@@ -957,7 +970,10 @@ router.post(
       );
       if (propertyId === null) return;
       if (!propertyId) {
-        res.status(400).json({ error: "propertyId required" });
+        res.status(400).json({
+          error: "معرّف العقار مطلوب",
+          errorEn: "propertyId required",
+        });
         return;
       }
 
@@ -970,7 +986,10 @@ router.post(
 
       const targetId = profileId || employeeId;
       if (!targetId) {
-        res.status(400).json({ error: "profileId or employeeId required" });
+        res.status(400).json({
+          error: "معرّف الملف أو معرّف الموظف مطلوب",
+          errorEn: "profileId or employeeId required",
+        });
         return;
       }
 
@@ -1069,7 +1088,9 @@ router.get(
   async (req, res): Promise<void> => {
     const propertyId = getTenantId(req);
     if (!propertyId) {
-      res.status(400).json({ error: "propertyId required" });
+      res
+        .status(400)
+        .json({ error: "معرّف العقار مطلوب", errorEn: "propertyId required" });
       return;
     }
 
@@ -1114,7 +1135,9 @@ router.get(
       propertyId = keyed;
     }
     if (!propertyId) {
-      res.status(400).json({ error: "propertyId required" });
+      res
+        .status(400)
+        .json({ error: "معرّف العقار مطلوب", errorEn: "propertyId required" });
       return;
     }
 
@@ -1327,7 +1350,11 @@ router.post(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId) {
-        res.status(400).json({ success: false, error: "propertyId required" });
+        res.status(400).json({
+          success: false,
+          error: "معرّف العقار مطلوب",
+          errorEn: "propertyId required",
+        });
         return;
       }
 
@@ -1486,7 +1513,11 @@ router.post(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId) {
-        res.status(400).json({ success: false, error: "propertyId required" });
+        res.status(400).json({
+          success: false,
+          error: "معرّف العقار مطلوب",
+          errorEn: "propertyId required",
+        });
         return;
       }
 

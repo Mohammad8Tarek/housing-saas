@@ -74,7 +74,10 @@ router.get(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId) {
-        res.status(400).json({ error: "propertyId required" });
+        res.status(400).json({
+          error: "معرّف العقار مطلوب",
+          errorEn: "propertyId required",
+        });
         return;
       }
 
@@ -247,7 +250,10 @@ router.post(
       const propertyId = getTenantId(req);
       const id = Number(req.params.id);
       if (!propertyId) {
-        res.status(400).json({ error: "propertyId required" });
+        res.status(400).json({
+          error: "معرّف العقار مطلوب",
+          errorEn: "propertyId required",
+        });
         return;
       }
 
@@ -304,7 +310,9 @@ router.delete(
     const id = Number(req.params.id);
     const propertyId = Number(req.body?.propertyId ?? req.query.propertyId);
     if (!propertyId) {
-      res.status(400).json({ error: "propertyId required" });
+      res
+        .status(400)
+        .json({ error: "معرّف العقار مطلوب", errorEn: "propertyId required" });
       return;
     }
 

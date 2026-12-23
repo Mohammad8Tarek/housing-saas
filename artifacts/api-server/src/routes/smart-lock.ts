@@ -362,7 +362,10 @@ router.get(
         req.query.propertyId || (req.session as any)?.propertyId,
       );
       if (!propertyId) {
-        res.status(400).json({ error: "propertyId required" });
+        res.status(400).json({
+          error: "معرّف العقار مطلوب",
+          errorEn: "propertyId required",
+        });
         return;
       }
 
@@ -404,7 +407,10 @@ router.post(
         req.body.propertyId || (req.session as any)?.propertyId,
       );
       if (!propertyId) {
-        res.status(400).json({ error: "propertyId required" });
+        res.status(400).json({
+          error: "معرّف العقار مطلوب",
+          errorEn: "propertyId required",
+        });
         return;
       }
 
@@ -433,7 +439,10 @@ router.patch(
         req.body.propertyId || (req.session as any)?.propertyId,
       );
       if (!propertyId) {
-        res.status(400).json({ error: "propertyId required" });
+        res.status(400).json({
+          error: "معرّف العقار مطلوب",
+          errorEn: "propertyId required",
+        });
         return;
       }
 
@@ -503,7 +512,10 @@ router.get(
         req.query.propertyId || (req.session as any)?.propertyId,
       );
       if (!propertyId) {
-        res.status(400).json({ error: "propertyId required" });
+        res.status(400).json({
+          error: "معرّف العقار مطلوب",
+          errorEn: "propertyId required",
+        });
         return;
       }
 
@@ -550,7 +562,10 @@ router.post(
         req.body.propertyId || (req.session as any)?.propertyId,
       );
       if (!propertyId) {
-        res.status(400).json({ error: "propertyId required" });
+        res.status(400).json({
+          error: "معرّف العقار مطلوب",
+          errorEn: "propertyId required",
+        });
         return;
       }
 
@@ -793,7 +808,10 @@ router.post(
         req.body.propertyId || (req.session as any)?.propertyId,
       );
       if (!propertyId) {
-        res.status(400).json({ error: "propertyId required" });
+        res.status(400).json({
+          error: "معرّف العقار مطلوب",
+          errorEn: "propertyId required",
+        });
         return;
       }
 
@@ -898,7 +916,10 @@ router.post(
         req.body.propertyId || (req.session as any)?.propertyId,
       );
       if (!propertyId) {
-        res.status(400).json({ error: "propertyId required" });
+        res.status(400).json({
+          error: "معرّف العقار مطلوب",
+          errorEn: "propertyId required",
+        });
         return;
       }
 
@@ -953,7 +974,10 @@ router.get(
         req.query.propertyId || (req.session as any)?.propertyId,
       );
       if (!propertyId) {
-        res.status(400).json({ error: "propertyId required" });
+        res.status(400).json({
+          error: "معرّف العقار مطلوب",
+          errorEn: "propertyId required",
+        });
         return;
       }
 

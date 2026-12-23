@@ -295,9 +295,11 @@ router.get(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId)
-        return res
-          .status(400)
-          .json({ success: false, message: "propertyId required" });
+        return res.status(400).json({
+          success: false,
+          message: "معرّف العقار مطلوب",
+          messageEn: "propertyId required",
+        });
       const items = await withTenant(propertyId, async (tenantDb) => {
         return await tenantDb
           .select()
@@ -409,9 +411,11 @@ router.get(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId)
-        return res
-          .status(400)
-          .json({ success: false, message: "propertyId required" });
+        return res.status(400).json({
+          success: false,
+          message: "معرّف العقار مطلوب",
+          messageEn: "propertyId required",
+        });
       const schedules = await withTenant(propertyId, async (tenantDb) => {
         return await tenantDb
           .select()
@@ -523,9 +527,11 @@ router.get(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId)
-        return res
-          .status(400)
-          .json({ success: false, message: "propertyId required" });
+        return res.status(400).json({
+          success: false,
+          message: "معرّف العقار مطلوب",
+          messageEn: "propertyId required",
+        });
       const stats = await withTenant(propertyId, async (tenantDb) => {
         const [menuCount] = await tenantDb
           .select({ count: sql`COUNT(*)` })

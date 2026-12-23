@@ -34,7 +34,7 @@ function safeEqual(a: string, b: string): boolean {
 
 export type HrAuthResult =
   | { ok: true; propertyId: number }
-  | { ok: false; status: number; error: string };
+  | { ok: false; status: number; error: string; errorEn?: string };
 
 /**
  * Decides which property an x-api-key request may act on. The property comes
@@ -59,7 +59,12 @@ export function resolveHrWebhookProperty(opts: {
       };
     }
     if (!requested) {
-      return { ok: false, status: 400, error: "propertyId required" };
+      return {
+        ok: false,
+        status: 400,
+        error: "معرّف العقار مطلوب",
+        errorEn: "propertyId required",
+      };
     }
     return { ok: true, propertyId: requested };
   }

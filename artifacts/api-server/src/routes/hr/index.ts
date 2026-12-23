@@ -91,7 +91,11 @@ router.use(documentsRouter);
 function requireProperty(req: Request, res: Response): number | null {
   const propertyId = getTenantId(req);
   if (!propertyId) {
-    res.status(400).json({ success: false, message: "propertyId required" });
+    res.status(400).json({
+      success: false,
+      message: "معرّف العقار مطلوب",
+      messageEn: "propertyId required",
+    });
     return null;
   }
   return propertyId;
@@ -357,7 +361,11 @@ router.patch(
       if (body.isActive !== undefined) patch.isActive = Boolean(body.isActive);
 
       if (Object.keys(patch).length === 0) {
-        res.status(400).json({ success: false, message: "nothing to update" });
+        res.status(400).json({
+          success: false,
+          message: "لا يوجد ما يُحدَّث",
+          messageEn: "nothing to update",
+        });
         return;
       }
 
@@ -371,9 +379,11 @@ router.patch(
       });
 
       if (!updated) {
-        res
-          .status(404)
-          .json({ success: false, message: "department not found" });
+        res.status(404).json({
+          success: false,
+          message: "القسم غير موجود",
+          messageEn: "department not found",
+        });
         return;
       }
 
@@ -428,9 +438,11 @@ router.delete(
         return;
       }
       if (!result.row) {
-        res
-          .status(404)
-          .json({ success: false, message: "department not found" });
+        res.status(404).json({
+          success: false,
+          message: "القسم غير موجود",
+          messageEn: "department not found",
+        });
         return;
       }
 
@@ -749,7 +761,11 @@ router.get(
       });
 
       if (!data) {
-        res.status(404).json({ success: false, message: "member not found" });
+        res.status(404).json({
+          success: false,
+          message: "العضو غير موجود",
+          messageEn: "member not found",
+        });
         return;
       }
 
@@ -841,7 +857,11 @@ router.patch(
           : null;
 
       if (Object.keys(patch).length === 0) {
-        res.status(400).json({ success: false, message: "nothing to update" });
+        res.status(400).json({
+          success: false,
+          message: "لا يوجد ما يُحدَّث",
+          messageEn: "nothing to update",
+        });
         return;
       }
 
@@ -855,7 +875,11 @@ router.patch(
       });
 
       if (!updated) {
-        res.status(404).json({ success: false, message: "member not found" });
+        res.status(404).json({
+          success: false,
+          message: "العضو غير موجود",
+          messageEn: "member not found",
+        });
         return;
       }
 
@@ -929,7 +953,11 @@ router.delete(
         return;
       }
       if (!result.row) {
-        res.status(404).json({ success: false, message: "member not found" });
+        res.status(404).json({
+          success: false,
+          message: "العضو غير موجود",
+          messageEn: "member not found",
+        });
         return;
       }
 
@@ -1047,7 +1075,11 @@ router.post(
       });
 
       if (!created) {
-        res.status(404).json({ success: false, message: "member not found" });
+        res.status(404).json({
+          success: false,
+          message: "العضو غير موجود",
+          messageEn: "member not found",
+        });
         return;
       }
 
@@ -1095,7 +1127,11 @@ router.patch(
       if (body.notes !== undefined) patch.notes = String(body.notes);
 
       if (Object.keys(patch).length === 0) {
-        res.status(400).json({ success: false, message: "nothing to update" });
+        res.status(400).json({
+          success: false,
+          message: "لا يوجد ما يُحدَّث",
+          messageEn: "nothing to update",
+        });
         return;
       }
 
@@ -1109,7 +1145,11 @@ router.patch(
       });
 
       if (!updated) {
-        res.status(404).json({ success: false, message: "contract not found" });
+        res.status(404).json({
+          success: false,
+          message: "العقد غير موجود",
+          messageEn: "contract not found",
+        });
         return;
       }
 
@@ -1150,7 +1190,11 @@ router.delete(
       });
 
       if (!row) {
-        res.status(404).json({ success: false, message: "contract not found" });
+        res.status(404).json({
+          success: false,
+          message: "العقد غير موجود",
+          messageEn: "contract not found",
+        });
         return;
       }
 
@@ -1279,7 +1323,11 @@ router.post(
       });
 
       if (!created) {
-        res.status(404).json({ success: false, message: "member not found" });
+        res.status(404).json({
+          success: false,
+          message: "العضو غير موجود",
+          messageEn: "member not found",
+        });
         return;
       }
 
@@ -1700,9 +1748,11 @@ router.get(
       });
 
       if (!data) {
-        res
-          .status(404)
-          .json({ success: false, message: "payroll run not found" });
+        res.status(404).json({
+          success: false,
+          message: "مسير الرواتب غير موجود",
+          messageEn: "payroll run not found",
+        });
         return;
       }
 
@@ -1780,9 +1830,11 @@ router.patch(
       });
 
       if ("missing" in result) {
-        res
-          .status(404)
-          .json({ success: false, message: "payroll run not found" });
+        res.status(404).json({
+          success: false,
+          message: "مسير الرواتب غير موجود",
+          messageEn: "payroll run not found",
+        });
         return;
       }
       if ("locked" in result) {
@@ -1883,9 +1935,11 @@ router.post(
       });
 
       if ("missing" in result) {
-        res
-          .status(404)
-          .json({ success: false, message: "payroll run not found" });
+        res.status(404).json({
+          success: false,
+          message: "مسير الرواتب غير موجود",
+          messageEn: "payroll run not found",
+        });
         return;
       }
       if ("settled" in result) {
@@ -1951,9 +2005,11 @@ router.post(
       });
 
       if ("missing" in result) {
-        res
-          .status(404)
-          .json({ success: false, message: "payroll run not found" });
+        res.status(404).json({
+          success: false,
+          message: "مسير الرواتب غير موجود",
+          messageEn: "payroll run not found",
+        });
         return;
       }
       if ("notApproved" in result) {

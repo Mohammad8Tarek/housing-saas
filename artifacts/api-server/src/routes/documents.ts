@@ -61,9 +61,11 @@ router.get(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId)
-        return res
-          .status(400)
-          .json({ success: false, message: "propertyId required" });
+        return res.status(400).json({
+          success: false,
+          message: "معرّف العقار مطلوب",
+          messageEn: "propertyId required",
+        });
 
       const rows = await withTenant(propertyId, async (tenantDb) => {
         return await tenantDb
@@ -87,9 +89,11 @@ router.post(
     try {
       const propertyId = Number(req.body?.propertyId);
       if (!propertyId)
-        return res
-          .status(400)
-          .json({ success: false, message: "propertyId required" });
+        return res.status(400).json({
+          success: false,
+          message: "معرّف العقار مطلوب",
+          messageEn: "propertyId required",
+        });
 
       const { titleAr, titleEn, fileName, fileType, fileData, category } =
         req.body;
@@ -164,13 +168,19 @@ router.delete(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId)
-        return res
-          .status(400)
-          .json({ success: false, message: "propertyId required" });
+        return res.status(400).json({
+          success: false,
+          message: "معرّف العقار مطلوب",
+          messageEn: "propertyId required",
+        });
 
       const id = Number(req.params.id);
       if (!id)
-        return res.status(400).json({ success: false, message: "id required" });
+        return res.status(400).json({
+          success: false,
+          message: "المعرّف مطلوب",
+          messageEn: "id required",
+        });
 
       const [record] = await withTenant(propertyId, async (tenantDb) => {
         const [r] = await tenantDb

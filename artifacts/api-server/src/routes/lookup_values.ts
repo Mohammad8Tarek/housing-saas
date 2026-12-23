@@ -33,7 +33,9 @@ router.get(
     const propertyId = getTenantId(req);
     const category = req.query.category as string | undefined;
     if (!propertyId) {
-      res.status(400).json({ error: "propertyId required" });
+      res
+        .status(400)
+        .json({ error: "معرّف العقار مطلوب", errorEn: "propertyId required" });
       return;
     }
 
@@ -278,7 +280,9 @@ router.patch(
   async (req, res): Promise<void> => {
     const propertyId = getTenantId(req);
     if (!propertyId) {
-      res.status(400).json({ error: "propertyId required" });
+      res
+        .status(400)
+        .json({ error: "معرّف العقار مطلوب", errorEn: "propertyId required" });
       return;
     }
 
@@ -350,7 +354,9 @@ router.delete(
   async (req, res): Promise<void> => {
     const propertyId = getTenantId(req);
     if (!propertyId) {
-      res.status(400).json({ error: "propertyId required" });
+      res
+        .status(400)
+        .json({ error: "معرّف العقار مطلوب", errorEn: "propertyId required" });
       return;
     }
 

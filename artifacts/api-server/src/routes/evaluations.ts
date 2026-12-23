@@ -59,9 +59,11 @@ router.get(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId)
-        return res
-          .status(400)
-          .json({ success: false, message: "propertyId required" });
+        return res.status(400).json({
+          success: false,
+          message: "معرّف العقار مطلوب",
+          messageEn: "propertyId required",
+        });
 
       const rows = await withTableFallback(
         async () =>
@@ -138,9 +140,11 @@ router.post(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId)
-        return res
-          .status(400)
-          .json({ success: false, message: "propertyId required" });
+        return res.status(400).json({
+          success: false,
+          message: "معرّف العقار مطلوب",
+          messageEn: "propertyId required",
+        });
 
       const parsed = CreateEvaluationSchema.safeParse(req.body);
       if (!parsed.success)
@@ -267,9 +271,11 @@ router.put(
       const propertyId = getTenantId(req);
       const templateId = Number(req.params.id);
       if (!propertyId || !templateId)
-        return res
-          .status(400)
-          .json({ success: false, message: "propertyId and id required" });
+        return res.status(400).json({
+          success: false,
+          message: "معرّف العقار والمعرّف مطلوبان",
+          messageEn: "propertyId and id required",
+        });
 
       const parsed = UpdateItemsSchema.safeParse(req.body);
       if (!parsed.success)
@@ -353,9 +359,11 @@ router.get(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId)
-        return res
-          .status(400)
-          .json({ success: false, message: "propertyId required" });
+        return res.status(400).json({
+          success: false,
+          message: "معرّف العقار مطلوب",
+          messageEn: "propertyId required",
+        });
 
       const stats = await withTableFallback(
         async () =>
@@ -506,9 +514,11 @@ router.get(
       const propertyId = getTenantId(req);
       const templateId = Number(req.params.id);
       if (!propertyId || !templateId)
-        return res
-          .status(400)
-          .json({ success: false, message: "propertyId and id required" });
+        return res.status(400).json({
+          success: false,
+          message: "معرّف العقار والمعرّف مطلوبان",
+          messageEn: "propertyId and id required",
+        });
 
       const result = await withTenant(propertyId, async (tenantDb) => {
         // Get template info
@@ -650,9 +660,11 @@ router.delete(
       const propertyId = getTenantId(req);
       const id = Number(req.params.id);
       if (!propertyId || !id)
-        return res
-          .status(400)
-          .json({ success: false, message: "propertyId and id required" });
+        return res.status(400).json({
+          success: false,
+          message: "معرّف العقار والمعرّف مطلوبان",
+          messageEn: "propertyId and id required",
+        });
 
       const deleted = await withTableFallback(
         async () =>
@@ -707,9 +719,11 @@ router.get(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId) {
-        return res
-          .status(400)
-          .json({ success: false, message: "propertyId required" });
+        return res.status(400).json({
+          success: false,
+          message: "معرّف العقار مطلوب",
+          messageEn: "propertyId required",
+        });
       }
 
       let [config] = await db
@@ -755,9 +769,11 @@ router.put(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId) {
-        return res
-          .status(400)
-          .json({ success: false, message: "propertyId required" });
+        return res.status(400).json({
+          success: false,
+          message: "معرّف العقار مطلوب",
+          messageEn: "propertyId required",
+        });
       }
 
       const {
@@ -876,9 +892,11 @@ router.post(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId) {
-        return res
-          .status(400)
-          .json({ success: false, message: "propertyId required" });
+        return res.status(400).json({
+          success: false,
+          message: "معرّف العقار مطلوب",
+          messageEn: "propertyId required",
+        });
       }
 
       const now = new Date();
@@ -1002,9 +1020,11 @@ router.post(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId)
-        return res
-          .status(400)
-          .json({ success: false, message: "propertyId required" });
+        return res.status(400).json({
+          success: false,
+          message: "معرّف العقار مطلوب",
+          messageEn: "propertyId required",
+        });
       const templateId = Number(req.params.id);
 
       const updated = await withTenant(propertyId, async (tenantDb) => {
@@ -1086,9 +1106,11 @@ router.post(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId)
-        return res
-          .status(400)
-          .json({ success: false, message: "propertyId required" });
+        return res.status(400).json({
+          success: false,
+          message: "معرّف العقار مطلوب",
+          messageEn: "propertyId required",
+        });
       const templateId = Number(req.params.id);
       await withTenant(propertyId, async (tenantDb) => {
         await tenantDb

@@ -38,7 +38,11 @@ router.get(
   async (req, res): Promise<void> => {
     const propertyId = getTenantId(req);
     if (!propertyId) {
-      res.status(400).json({ success: false, message: "propertyId required" });
+      res.status(400).json({
+        success: false,
+        message: "معرّف العقار مطلوب",
+        messageEn: "propertyId required",
+      });
       return;
     }
 
@@ -60,7 +64,11 @@ router.post(
   async (req, res): Promise<void> => {
     const propertyId = getTenantId(req);
     if (!propertyId) {
-      res.status(400).json({ success: false, message: "propertyId required" });
+      res.status(400).json({
+        success: false,
+        message: "معرّف العقار مطلوب",
+        messageEn: "propertyId required",
+      });
       return;
     }
 
@@ -111,13 +119,21 @@ router.put(
   async (req, res): Promise<void> => {
     const propertyId = getTenantId(req);
     if (!propertyId) {
-      res.status(400).json({ success: false, message: "propertyId required" });
+      res.status(400).json({
+        success: false,
+        message: "معرّف العقار مطلوب",
+        messageEn: "propertyId required",
+      });
       return;
     }
 
     const id = Number(req.params.id);
     if (!id) {
-      res.status(400).json({ success: false, message: "id required" });
+      res.status(400).json({
+        success: false,
+        message: "المعرّف مطلوب",
+        messageEn: "id required",
+      });
       return;
     }
 
@@ -168,13 +184,21 @@ router.delete(
   async (req, res): Promise<void> => {
     const propertyId = getTenantId(req);
     if (!propertyId) {
-      res.status(400).json({ success: false, message: "propertyId required" });
+      res.status(400).json({
+        success: false,
+        message: "معرّف العقار مطلوب",
+        messageEn: "propertyId required",
+      });
       return;
     }
 
     const id = Number(req.params.id);
     if (!id) {
-      res.status(400).json({ success: false, message: "id required" });
+      res.status(400).json({
+        success: false,
+        message: "المعرّف مطلوب",
+        messageEn: "id required",
+      });
       return;
     }
 

@@ -816,7 +816,10 @@ router.get(
       // ب) في حال تحديد عقار معين:
       const targetPropId = parseInt(queryProp, 10) || getTenantId(req);
       if (!targetPropId) {
-        res.status(400).json({ error: "propertyId is required" });
+        res.status(400).json({
+          error: "معرّف العقار مطلوب",
+          errorEn: "propertyId is required",
+        });
         return;
       }
 
@@ -984,9 +987,11 @@ router.get(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId) {
-        res
-          .status(400)
-          .json({ success: false, message: "propertyId required" });
+        res.status(400).json({
+          success: false,
+          message: "معرّف العقار مطلوب",
+          messageEn: "propertyId required",
+        });
         return;
       }
       const rows = await withTenant(propertyId, (tenantDb) =>
@@ -1008,9 +1013,11 @@ router.post(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId) {
-        res
-          .status(400)
-          .json({ success: false, message: "propertyId required" });
+        res.status(400).json({
+          success: false,
+          message: "معرّف العقار مطلوب",
+          messageEn: "propertyId required",
+        });
         return;
       }
       const { category, labelAr, labelEn, targetMinutes } = req.body;
@@ -1054,9 +1061,11 @@ router.patch(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId) {
-        res
-          .status(400)
-          .json({ success: false, message: "propertyId required" });
+        res.status(400).json({
+          success: false,
+          message: "معرّف العقار مطلوب",
+          messageEn: "propertyId required",
+        });
         return;
       }
       const { propertyId: _p, ...changes } = req.body;
@@ -1106,9 +1115,11 @@ router.get(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId) {
-        res
-          .status(400)
-          .json({ success: false, message: "propertyId required" });
+        res.status(400).json({
+          success: false,
+          message: "معرّف العقار مطلوب",
+          messageEn: "propertyId required",
+        });
         return;
       }
       const date = (req.query.date as string) || cairoToday();
@@ -1145,9 +1156,11 @@ router.get(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId) {
-        res
-          .status(400)
-          .json({ success: false, message: "propertyId required" });
+        res.status(400).json({
+          success: false,
+          message: "معرّف العقار مطلوب",
+          messageEn: "propertyId required",
+        });
         return;
       }
       res.json({ success: true, ...(await buildSlaWatch(propertyId)) });
@@ -1166,9 +1179,11 @@ router.post(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId) {
-        res
-          .status(400)
-          .json({ success: false, message: "propertyId required" });
+        res.status(400).json({
+          success: false,
+          message: "معرّف العقار مطلوب",
+          messageEn: "propertyId required",
+        });
         return;
       }
       const date = req.body.date || cairoToday();
@@ -1215,7 +1230,10 @@ router.get(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId) {
-        res.status(400).json({ error: "propertyId is required" });
+        res.status(400).json({
+          error: "معرّف العقار مطلوب",
+          errorEn: "propertyId is required",
+        });
         return;
       }
       const id = Number(req.params.id);
@@ -1518,7 +1536,10 @@ router.post(
         getTenantId(req);
 
       if (!propertyId) {
-        res.status(400).json({ error: "propertyId is required" });
+        res.status(400).json({
+          error: "معرّف العقار مطلوب",
+          errorEn: "propertyId is required",
+        });
         return;
       }
 
@@ -2381,9 +2402,11 @@ async function loadTicketForHistory(req: any, res: any, mode: "view" | "edit") {
   const propertyId = getTenantId(req);
   const ticketId = Number(req.params.id);
   if (!propertyId || !ticketId) {
-    res
-      .status(400)
-      .json({ success: false, message: "propertyId and id required" });
+    res.status(400).json({
+      success: false,
+      message: "معرّف العقار والمعرّف مطلوبان",
+      messageEn: "propertyId and id required",
+    });
     return null;
   }
   const [ticket] = await withTenant(propertyId, (tenantDb) =>

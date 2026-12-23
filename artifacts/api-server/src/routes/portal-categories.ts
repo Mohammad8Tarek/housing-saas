@@ -57,9 +57,11 @@ router.get(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId)
-        return res
-          .status(400)
-          .json({ success: false, message: "propertyId required" });
+        return res.status(400).json({
+          success: false,
+          message: "معرّف العقار مطلوب",
+          messageEn: "propertyId required",
+        });
 
       const type = req.query.type as string | undefined;
       const categories = getPortalCategories(propertyId, type);
@@ -75,9 +77,11 @@ router.get("/statuses", requireAuth, async (req, res, next): Promise<any> => {
   try {
     const propertyId = getTenantId(req);
     if (!propertyId)
-      return res
-        .status(400)
-        .json({ success: false, message: "propertyId required" });
+      return res.status(400).json({
+        success: false,
+        message: "معرّف العقار مطلوب",
+        messageEn: "propertyId required",
+      });
     res.json(getActivityStatuses());
   } catch (err) {
     next(err);
@@ -92,9 +96,11 @@ router.post(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId)
-        return res
-          .status(400)
-          .json({ success: false, message: "propertyId required" });
+        return res.status(400).json({
+          success: false,
+          message: "معرّف العقار مطلوب",
+          messageEn: "propertyId required",
+        });
 
       const validated = CategorySchema.parse(req.body);
       const category = addPortalCategory(propertyId, validated);
@@ -127,9 +133,11 @@ router.get("/tags", requireAuth, async (req, res, next): Promise<any> => {
   try {
     const propertyId = getTenantId(req);
     if (!propertyId)
-      return res
-        .status(400)
-        .json({ success: false, message: "propertyId required" });
+      return res.status(400).json({
+        success: false,
+        message: "معرّف العقار مطلوب",
+        messageEn: "propertyId required",
+      });
     res.json(DEFAULT_TAGS);
   } catch (err) {
     next(err);
@@ -144,9 +152,11 @@ router.post(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId)
-        return res
-          .status(400)
-          .json({ success: false, message: "propertyId required" });
+        return res.status(400).json({
+          success: false,
+          message: "معرّف العقار مطلوب",
+          messageEn: "propertyId required",
+        });
 
       const validated = TagSchema.parse(req.body);
       const tag = {
