@@ -1903,7 +1903,7 @@ router.post(
   "/reservations/:id/no-show",
   requirePermission("reservations", "edit"),
   validate({ params: IdParams }),
-  async (req: Request, res: Response): Promise<void> => {
+  async (req: any, res: any): Promise<void> => {
     const propertyId = getTenantId(req);
     if (!propertyId) {
       res.status(400).json({
