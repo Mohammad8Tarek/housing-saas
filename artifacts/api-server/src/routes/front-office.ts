@@ -52,6 +52,8 @@ type FolioLineRow = {
   description: string | null;
   code: string | null;
   currency: string | null;
+  costCenter?: string | null;
+  department?: string | null;
 };
 
 type LedgerOutcome = {
@@ -76,6 +78,8 @@ function folioLine(folio: Row, row: Row): FolioLineRow {
     description: text(row.description),
     code: text(row.code),
     currency: text(folio.currency),
+    costCenter: text(row.cost_center),
+    department: text(row.department),
   };
 }
 
@@ -149,6 +153,7 @@ import {
   collectCloseExceptions,
   dayTotals,
   nextBusinessDate,
+  previousBusinessDate,
   todayIn,
 } from "../lib/business-date.js";
 
@@ -334,20 +339,49 @@ async function loadRatePlan(
   };
 }
 
+type PlannedNight = {
+  date: string;
+  seasonName: string | null;
+  amount: number;
+  tax: number;
+  roomPosted: boolean;
+  taxPosted: boolean;
+};
+
+/** The room's cost centre and department, so the charge reaches the books. */
+async function roomDimensions(
+  tenantDb: any,
+  roomId: number | null,
+): Promise<{ costCenter: string; department: string }> {
+  if (!roomId) return { costCenter: "", department: "" };
+  const res = await tenantDb.execute(
+    sql`SELECT cost_center, department FROM rooms WHERE id = ${roomId}`,
+  );
+  const row = (res.rows ?? [])[0] as Row | undefined;
+  return {
+    costCenter: String(row?.cost_center ?? ""),
+    department: String(row?.department ?? ""),
+  };
+}
+
 /**
- * Post the nightly rate (and its tax) for every night up to and including the
- * business date that is not already posted. Idempotent: a night is identified by
- * (folio, business date, code), so calling it twice posts nothing new.
+ * What the night audit would post for this folio, up to and including the
+ * business date, without writing anything. `rateMissing` says the folio cannot
+ * be priced at all - no rate plan, or a plan that prices nothing for this room
+ * type - so the caller refuses the whole run instead of posting a silent zero.
  */
-async function postNightsUpTo(
+async function planNightsUpTo(
   tenantDb: any,
   folio: Row,
   businessDate: string,
-  actor: string,
-): Promise<number> {
-  if (!folio.rate_plan_id) return 0;
+): Promise<{
+  nights: PlannedNight[];
+  rateMissing: boolean;
+  currency?: string | null;
+}> {
+  if (!folio.rate_plan_id) return { nights: [], rateMissing: true };
   const loaded = await loadRatePlan(tenantDb, Number(folio.rate_plan_id));
-  if (!loaded) return 0;
+  if (!loaded) return { nights: [], rateMissing: true };
 
   const rate = computeStayRate({
     plan: loaded.plan,
@@ -357,6 +391,7 @@ async function postNightsUpTo(
     checkOut: folio.check_out_date,
     roomType: folio.room_type,
   });
+  if (!rate.lines.length) return { nights: [], rateMissing: true };
 
   const existing = await folioPostings(tenantDb, Number(folio.id));
   const posted = new Set(
@@ -367,40 +402,80 @@ async function postNightsUpTo(
       .map((p) => `${p.business_date}|${p.code}`),
   );
 
-  // A bill opened before folios kept their plan's currency says EGP whatever
-  // the plan is priced in, and the books must not take dollars for pounds.
-  const billed = {
-    ...folio,
-    currency: loaded.currency || folio.currency,
-  };
-  let postedNow = 0;
+  const nights: PlannedNight[] = [];
   for (const line of rate.lines) {
     if (line.date > businessDate) continue;
-    if (posted.has(`${line.date}|ROOM`)) continue;
-    const roomRow = await tenantDb.execute(
-      sql`INSERT INTO folio_postings
-            (folio_id, business_date, kind, code, description, quantity,
-             unit_amount, amount, source, created_by)
-          VALUES (${folio.id}, ${line.date}, 'charge', 'ROOM',
-                  ${`Nightly rate ${line.date}${line.seasonName ? ` (${line.seasonName})` : ""}`},
-                  1, ${line.amount}, ${line.amount}, 'rate', ${actor})
-          RETURNING id, business_date, kind, code, source, amount, method, description`,
-    );
-    await postInsertedLine(tenantDb, billed, roomRow);
-    postedNow += 1;
+    const amount = toAmount(line.amount);
+    nights.push({
+      date: line.date,
+      seasonName: line.seasonName ?? null,
+      amount,
+      tax: round2((amount * toAmount(loaded.plan.taxPercent)) / 100),
+      roomPosted: posted.has(`${line.date}|ROOM`),
+      taxPosted: posted.has(`${line.date}|TAX`),
+    });
+  }
+  // A bill opened before folios kept their plan's currency says EGP whatever
+  // the plan is priced in, and the books must not take dollars for pounds.
+  return {
+    nights,
+    rateMissing: false,
+    currency: loaded.currency || text(folio.currency),
+  };
+}
 
-    const tax = round2((line.amount * toAmount(loaded.plan.taxPercent)) / 100);
-    if (tax > 0 && !posted.has(`${line.date}|TAX`)) {
+/**
+ * Post the nightly rate (and its tax) for every night up to and including the
+ * business date that is not already posted. Idempotent twice over: a night is
+ * identified by (folio, business date, code) here, and the database holds the
+ * same rule as a unique index, so a second press posts nothing new.
+ */
+async function postNightsUpTo(
+  tenantDb: any,
+  folio: Row,
+  businessDate: string,
+  actor: string,
+): Promise<number> {
+  const plan = await planNightsUpTo(tenantDb, folio, businessDate);
+  if (!plan.nights.length) return 0;
+  const billed = { ...folio, currency: plan.currency };
+  const dims = await roomDimensions(
+    tenantDb,
+    folio.room_id ? Number(folio.room_id) : null,
+  );
+
+  let postedNow = 0;
+  for (const night of plan.nights) {
+    if (!night.roomPosted) {
+      const roomRow = await tenantDb.execute(
+        sql`INSERT INTO folio_postings
+              (folio_id, business_date, kind, code, description, quantity,
+               unit_amount, amount, source, cost_center, department, created_by)
+            VALUES (${folio.id}, ${night.date}, 'charge', 'ROOM',
+                    ${`Nightly rate ${night.date}${night.seasonName ? ` (${night.seasonName})` : ""}`},
+                    1, ${night.amount}, ${night.amount}, 'rate',
+                    ${dims.costCenter}, ${dims.department}, ${actor})
+            ON CONFLICT DO NOTHING
+            RETURNING id, business_date, kind, source, amount, method, description,
+                      cost_center, department`,
+      );
+      await postInsertedLine(tenantDb, billed, roomRow);
+      if ((roomRow.rows ?? []).length) postedNow += 1;
+    }
+    if (night.tax > 0 && !night.taxPosted) {
       const taxRow = await tenantDb.execute(
         sql`INSERT INTO folio_postings
               (folio_id, business_date, kind, code, description, quantity,
-               unit_amount, amount, source, created_by)
-            VALUES (${folio.id}, ${line.date}, 'charge', 'TAX',
-                    ${`Tax ${line.date}`}, 1, ${tax}, ${tax}, 'tax', ${actor})
-            RETURNING id, business_date, kind, code, source, amount, method, description`,
+               unit_amount, amount, source, cost_center, department, created_by)
+            VALUES (${folio.id}, ${night.date}, 'charge', 'TAX',
+                    ${`Tax ${night.date}`}, 1, ${night.tax}, ${night.tax}, 'tax',
+                    ${dims.costCenter}, ${dims.department}, ${actor})
+            ON CONFLICT DO NOTHING
+            RETURNING id, business_date, kind, source, amount, method, description,
+                      cost_center, department`,
       );
       await postInsertedLine(tenantDb, billed, taxRow);
-      postedNow += 1;
+      if ((taxRow.rows ?? []).length) postedNow += 1;
     }
   }
   return postedNow;
@@ -612,6 +687,17 @@ const RatePlanBody = z.object({
     .optional(),
 });
 
+const RatePlanPricesBody = z.object({
+  prices: z
+    .array(
+      z.object({
+        roomType: z.string().trim().min(1),
+        amount: z.coerce.number().min(0),
+      }),
+    )
+    .min(1),
+});
+
 router.get(
   "/front-office/rate-plans",
   requireAnyPermission(["front_office", "view"]),
@@ -696,6 +782,148 @@ router.post(
         "rate-plans/create",
         "تعذر إنشاء خطة السعر",
         "Failed to create the rate plan",
+      );
+    }
+  },
+);
+
+/**
+ * A rate plan's prices are per room type, and a hotel changes them all the
+ * time - a season, a negotiated rate, a typo. Until now they could only be set
+ * once, when the plan was created, so changing a rate meant inventing a plan.
+ *
+ * This merges: a room type sent is added or updated, a room type left out keeps
+ * its price. Removing one is the DELETE below, so a screen that sends a single
+ * row cannot silently wipe the rest of the price list.
+ */
+router.put(
+  "/front-office/rate-plans/:id/prices",
+  requireAnyPermission(["front_office", "edit"]),
+  async (req, res): Promise<void> => {
+    const propertyId = resolveProperty(req, res);
+    if (!propertyId) return;
+    const planId = Number(req.params.id);
+    if (!Number.isInteger(planId) || planId <= 0) {
+      res.status(400).json({
+        error: "معرّف خطة السعر غير صالح",
+        errorEn: "Invalid rate plan id",
+      });
+      return;
+    }
+    const parsed = RatePlanPricesBody.safeParse(req.body ?? {});
+    if (!parsed.success) {
+      res.status(400).json({
+        error: "قائمة الأسعار غير صالحة",
+        errorEn: "Invalid price list",
+        details: parsed.error.issues,
+      });
+      return;
+    }
+    try {
+      const out = await withTenant(propertyId, async (tenantDb) => {
+        const plan = await tenantDb.execute(
+          sql`SELECT id FROM rate_plans WHERE id = ${planId}`,
+        );
+        if (!(plan.rows ?? []).length) {
+          return {
+            error: 404 as const,
+            message: "خطة السعر غير موجودة",
+            messageEn: "Rate plan not found",
+          };
+        }
+        for (const price of parsed.data.prices) {
+          await tenantDb.execute(
+            sql`INSERT INTO rate_plan_prices (rate_plan_id, room_type, amount)
+                VALUES (${planId}, ${price.roomType}, ${price.amount})
+                ON CONFLICT (rate_plan_id, room_type)
+                DO UPDATE SET amount = EXCLUDED.amount`,
+          );
+        }
+        const rows = await tenantDb.execute(
+          sql`SELECT room_type, amount FROM rate_plan_prices
+               WHERE rate_plan_id = ${planId} ORDER BY room_type`,
+        );
+        return {
+          ok: true as const,
+          ratePlanId: planId,
+          prices: (rows.rows ?? []).map((r: Row) => ({
+            roomType: String(r.room_type),
+            amount: toAmount(r.amount),
+          })),
+        };
+      });
+      if ("error" in out) {
+        res.status(Number(out.error)).json({
+          error: out.message,
+          errorEn: (out as any).messageEn,
+        });
+        return;
+      }
+      const actor = su(req);
+      await logActivity({
+        req,
+        propertyId,
+        username: actor.username,
+        userId: actor.userId,
+        userRole: actor.userRole,
+        action: "تعديل أسعار خطة السعر",
+        actionType: "UPDATE",
+        module: "front_office",
+        entityType: "rate_plan",
+        entityId: planId,
+      });
+      res.json(out);
+    } catch (err) {
+      fail(
+        res,
+        err,
+        "rate-plans/prices",
+        "تعذر تعديل أسعار خطة السعر",
+        "Failed to update the rate plan prices",
+      );
+    }
+  },
+);
+
+router.delete(
+  "/front-office/rate-plans/:id/prices/:roomType",
+  requireAnyPermission(["front_office", "edit"]),
+  async (req, res): Promise<void> => {
+    const propertyId = resolveProperty(req, res);
+    if (!propertyId) return;
+    const planId = Number(req.params.id);
+    const roomType = String(req.params.roomType ?? "").trim();
+    if (!Number.isInteger(planId) || planId <= 0 || !roomType) {
+      res.status(400).json({
+        error: "معرّف خطة السعر أو نوع الغرفة غير صالح",
+        errorEn: "Invalid rate plan id or room type",
+      });
+      return;
+    }
+    try {
+      const removed = await withTenant(propertyId, async (tenantDb) => {
+        const res2 = await tenantDb.execute(
+          sql`DELETE FROM rate_plan_prices
+               WHERE rate_plan_id = ${planId} AND room_type = ${roomType}
+               RETURNING id`,
+        );
+        return (res2.rows ?? []).length;
+      });
+      if (!removed) {
+        res.status(404).json({
+          error: "لا يوجد سعر لهذا النوع من الغرف في خطة السعر",
+          errorEn: "That room type has no price on this rate plan",
+        });
+        return;
+      }
+      res.json({ ok: true, ratePlanId: planId, roomType });
+    } catch (err) {
+      fail(
+        res,
+        err,
+        "rate-plans/prices/delete",
+        "تعذر حذف سعر نوع الغرفة",
+        "Failed to remove the room type price",
       );
     }
   },
@@ -1031,6 +1259,116 @@ router.post(
         "folios/create",
         "تعذر فتح الحساب",
         "Failed to open the folio",
+      );
+    }
+  },
+);
+
+const FolioRatePlanBody = z.object({
+  // null clears the plan, which leaves the folio unpriced on purpose.
+  ratePlanId: z.coerce.number().int().positive().nullable(),
+  roomType: z.string().trim().min(1).optional(),
+});
+
+/**
+ * A folio's rate plan can be wrong: the desk checks a guest in on the walk-in
+ * plan when the company rate applies, or opens the folio before the price for
+ * that room type exists. Until now the plan could only be set at check-in, so
+ * the only repair was a new folio.
+ *
+ * This changes the plan and nothing else. The nights are posted by the night
+ * audit, not here, so a corrected folio is priced by the same run that would
+ * have priced it the first time.
+ */
+router.put(
+  "/front-office/folios/:id/rate-plan",
+  requireAnyPermission(["front_office", "edit"]),
+  async (req, res): Promise<void> => {
+    const propertyId = resolveProperty(req, res);
+    if (!propertyId) return;
+    const folioId = Number(req.params.id);
+    if (!Number.isInteger(folioId) || folioId <= 0) {
+      res
+        .status(400)
+        .json({ error: "معرّف الحساب غير صالح", errorEn: "Invalid folio id" });
+      return;
+    }
+    const parsed = FolioRatePlanBody.safeParse(req.body ?? {});
+    if (!parsed.success) {
+      res.status(400).json({
+        error: "خطة السعر غير صالحة",
+        errorEn: "Invalid rate plan",
+        details: parsed.error.issues,
+      });
+      return;
+    }
+    try {
+      const out = await withTenant(propertyId, async (tenantDb) => {
+        const folio = await readFolio(tenantDb, folioId);
+        if (!folio) {
+          return {
+            error: 404 as const,
+            message: "الحساب غير موجود",
+            messageEn: "Folio not found",
+          };
+        }
+        if (folio.status !== "open") {
+          return {
+            error: 409 as const,
+            message: "لا يمكن تغيير خطة سعر حساب مغلق",
+            messageEn: "A closed folio cannot change its rate plan",
+          };
+        }
+        if (parsed.data.ratePlanId !== null) {
+          const plan = await tenantDb.execute(
+            sql`SELECT id FROM rate_plans WHERE id = ${parsed.data.ratePlanId}`,
+          );
+          if (!(plan.rows ?? []).length) {
+            return {
+              error: 404 as const,
+              message: "خطة السعر غير موجودة",
+              messageEn: "Rate plan not found",
+            };
+          }
+        }
+        await tenantDb.execute(
+          sql`UPDATE folios
+                 SET rate_plan_id = ${parsed.data.ratePlanId},
+                     room_type = COALESCE(${parsed.data.roomType ?? null}, room_type)
+               WHERE id = ${folioId}`,
+        );
+        const updated = await readFolio(tenantDb, folioId);
+        const postings = await folioPostings(tenantDb, folioId);
+        return { folio: shapeFolio(updated as Row, postings) };
+      });
+      if ("error" in out) {
+        res.status(Number(out.error)).json({
+          error: out.message,
+          errorEn: (out as any).messageEn,
+        });
+        return;
+      }
+      const actor = su(req);
+      await logActivity({
+        req,
+        propertyId,
+        username: actor.username,
+        userId: actor.userId,
+        userRole: actor.userRole,
+        action: "تغيير خطة سعر حساب نزيل",
+        actionType: "UPDATE",
+        module: "front_office",
+        entityType: "folio",
+        entityId: folioId,
+      });
+      res.json(out);
+    } catch (err) {
+      fail(
+        res,
+        err,
+        "folios/rate-plan",
+        "تعذر تغيير خطة سعر الحساب",
+        "Failed to change the folio's rate plan",
       );
     }
   },
@@ -1420,7 +1758,7 @@ router.post(
         const folio = await readFolio(tenantDb, folioId);
         const row = await tenantDb.execute(
           sql`SELECT id, business_date, kind, code, source, amount, method,
-                     description, voided_at
+                     description, voided_at, cost_center, department
                 FROM folio_postings
                WHERE id = ${postingId} AND folio_id = ${folioId}`,
         );
@@ -1630,6 +1968,484 @@ router.get(
   },
 );
 
+/**
+ * The night audit's view of the house: every in-house folio, what the room
+ * charge for the business date would be, and whether it is already posted.
+ * Reads only - the posting run is a separate call, so the same numbers can be
+ * shown before anything is charged.
+ */
+async function auditGuests(tenantDb: any, businessDate: string) {
+  const res = await tenantDb.execute(
+    sql`SELECT f.id, f.guest_name, f.room_id, f.room_type, f.rate_plan_id,
+               f.check_in_date, f.check_out_date, f.currency, r.room_number
+          FROM folios f
+          LEFT JOIN rooms r ON r.id = f.room_id
+         WHERE f.status = 'open' AND f.stay_type = 'in_house'
+         ORDER BY r.room_number NULLS LAST, f.id`,
+  );
+
+  type AuditGuest = {
+    folioId: number;
+    guestName: string;
+    roomId: number | null;
+    roomNumber: string | null;
+    roomType: string;
+    ratePlanId: number | null;
+    currency: string;
+    costCenter: string;
+    department: string;
+    nights: { date: string; amount: number; tax: number; posted: boolean }[];
+    amountDue: number;
+    taxDue: number;
+    alreadyPosted: boolean;
+    blocker: { code: string; messageAr: string; messageEn: string } | null;
+  };
+
+  const guests: AuditGuest[] = [];
+  for (const row of (res.rows ?? []) as Row[]) {
+    const folio = {
+      id: row.id,
+      rate_plan_id: row.rate_plan_id,
+      check_in_date: row.check_in_date,
+      check_out_date: row.check_out_date,
+      room_type: row.room_type,
+      room_id: row.room_id,
+    } as Row;
+    const plan = await planNightsUpTo(tenantDb, folio, businessDate);
+    const dims = await roomDimensions(
+      tenantDb,
+      row.room_id ? Number(row.room_id) : null,
+    );
+    const pending = plan.nights.filter((n) => !n.roomPosted);
+    guests.push({
+      folioId: Number(row.id),
+      guestName: String(row.guest_name ?? ""),
+      roomId: row.room_id ? Number(row.room_id) : null,
+      roomNumber: row.room_number ? String(row.room_number) : null,
+      roomType: String(row.room_type ?? ""),
+      ratePlanId: row.rate_plan_id ? Number(row.rate_plan_id) : null,
+      currency: String(plan.currency ?? row.currency ?? "EGP"),
+      costCenter: dims.costCenter,
+      department: dims.department,
+      nights: plan.nights.map((n) => ({
+        date: n.date,
+        amount: n.amount,
+        tax: n.tax,
+        posted: n.roomPosted,
+      })),
+      amountDue: round2(pending.reduce((sum, n) => sum + n.amount, 0)),
+      taxDue: round2(
+        pending.filter((n) => !n.taxPosted).reduce((sum, n) => sum + n.tax, 0),
+      ),
+      alreadyPosted: plan.nights.length > 0 && pending.length === 0,
+      blocker: plan.rateMissing
+        ? {
+            code: "no_rate_plan",
+            messageAr:
+              "لا توجد خطة أسعار لهذا الحساب أو لا سعر لها لنوع الغرفة، فلا يمكن تسعير الليلة",
+            messageEn:
+              "This folio has no rate plan, or its plan prices nothing for this room type, so the night cannot be priced",
+          }
+        : null,
+    });
+  }
+
+  const blockers = guests
+    .filter((g) => g.blocker)
+    .map((g) => ({
+      folioId: g.folioId,
+      guestName: g.guestName,
+      roomNumber: g.roomNumber,
+      ...(g.blocker as NonNullable<typeof g.blocker>),
+    }));
+
+  return {
+    guests,
+    blockers,
+    totals: {
+      guests: guests.length,
+      amount: round2(guests.reduce((sum, g) => sum + g.amountDue, 0)),
+      tax: round2(guests.reduce((sum, g) => sum + g.taxDue, 0)),
+      pendingGuests: guests.filter((g) => g.amountDue > 0 || g.taxDue > 0)
+        .length,
+    },
+  };
+}
+
+/**
+ * What is free, and at what price, for a range of nights.
+ *
+ * A hotel cannot sell a future night without this: everything else in the
+ * module describes today. The price is computed by the same function the night
+ * audit uses - the plan, its room-type price and its season multiplier - so a
+ * quote given at the desk and the folio the audit posts a month later cannot
+ * disagree.
+ *
+ * Occupancy comes from both sides of the house: reservations that are not
+ * cancelled or gone, and folios that are still open. A night is taken when a
+ * stay covers it, so a guest checking out on the 20th frees the 20th.
+ */
+router.get(
+  "/front-office/availability",
+  requireAnyPermission(["front_office", "view"], ["reservations", "view"]),
+  async (req, res): Promise<void> => {
+    const propertyId = resolveProperty(req, res);
+    if (!propertyId) return;
+    const from = String(req.query.from ?? "").slice(0, 10);
+    const to = String(req.query.to ?? "").slice(0, 10);
+    if (!isValidDate(from) || !isValidDate(to)) {
+      res.status(400).json({
+        error: "تاريخ البداية والنهاية مطلوبان بصيغة صحيحة",
+        errorEn: "A valid from and to date are required",
+      });
+      return;
+    }
+    const nights = nightsBetween(from, to);
+    if (!nights.length) {
+      res.status(400).json({
+        error: "تاريخ النهاية يجب أن يكون بعد تاريخ البداية",
+        errorEn: "The end date must be after the start date",
+      });
+      return;
+    }
+    if (nights.length > 366) {
+      res.status(400).json({
+        error: "المدة أطول من سنة واحدة، اختر مدى أقصر",
+        errorEn: "The range is longer than a year; choose a shorter one",
+      });
+      return;
+    }
+    try {
+      const out = await withTenant(propertyId, async (tenantDb) => {
+        const roomRows = await tenantDb.execute(
+          sql`SELECT id, room_number, room_type FROM rooms
+               WHERE is_active = true ORDER BY room_number`,
+        );
+        const stayRows = await tenantDb.execute(
+          sql`SELECT room_id, check_in_date, check_out_date,
+                     first_name || ' ' || last_name AS guest, 'reservation' AS kind
+                FROM reservations
+               WHERE room_id IS NOT NULL
+                 AND status NOT IN ('CANCELLED','CANCELED','NO_SHOW','CHECKED_OUT')
+              UNION ALL
+              SELECT room_id, check_in_date, check_out_date, guest_name, 'folio'
+                FROM folios
+               WHERE status = 'open' AND room_id IS NOT NULL`,
+        );
+        const stays = (stayRows.rows ?? []).map((row: Row) => ({
+          roomId: Number(row.room_id),
+          checkIn: String(row.check_in_date ?? "").slice(0, 10),
+          checkOut: String(row.check_out_date ?? "").slice(0, 10),
+          guest: String(row.guest ?? ""),
+          kind: String(row.kind ?? ""),
+        }));
+
+        const rooms = (roomRows.rows ?? []).map((row: Row) => {
+          const taken: Array<{
+            from: string;
+            to: string;
+            guest: string;
+            kind: string;
+          }> = [];
+          for (const stay of stays) {
+            if (stay.roomId !== Number(row.id)) continue;
+            // A stay with no end date still holds the room from its first night.
+            const stayTo = stay.checkOut || "9999-12-31";
+            if (stay.checkIn < to && stayTo > from) {
+              taken.push({
+                from: stay.checkIn,
+                to: stayTo,
+                guest: stay.guest,
+                kind: stay.kind,
+              });
+            }
+          }
+          const freeNights = nights.filter(
+            (night) => !taken.some((t) => t.from <= night && t.to > night),
+          );
+          return {
+            roomId: Number(row.id),
+            roomNumber: String(row.room_number ?? ""),
+            roomType: String(row.room_type ?? ""),
+            free: freeNights.length === nights.length,
+            freeNights: freeNights.length,
+            taken,
+          };
+        });
+
+        const planRows = await tenantDb.execute(
+          sql`SELECT id, code, name_en, name_ar, currency, pricing_mode, base_amount,
+                     tax_percent, included_adults, extra_adult_amount, is_active
+                FROM rate_plans WHERE is_active = true ORDER BY id`,
+        );
+        const plans = (planRows.rows ?? []) as Row[];
+
+        const roomTypes: string[] = Array.from(
+          new Set(rooms.map((r: any) => String(r.roomType))),
+        ).sort() as string[];
+        const priced = [];
+        for (const roomType of roomTypes) {
+          const ofType = rooms.filter((r) => r.roomType === roomType);
+          const free = ofType.filter((r) => r.free).length;
+          // The plan that prices this room type wins; otherwise the first
+          // active plan, so a room type with no price still shows the house
+          // rate rather than nothing at all.
+          let planId: number | null = null;
+          for (const candidate of plans) {
+            const loaded = await loadRatePlan(tenantDb, Number(candidate.id));
+            if (!loaded) continue;
+            const hasType = loaded.prices.some(
+              (p) =>
+                String(p.roomType).trim().toLowerCase() ===
+                roomType.toLowerCase(),
+            );
+            if (hasType) {
+              planId = Number(candidate.id);
+              break;
+            }
+          }
+          if (planId === null && plans.length) planId = Number(plans[0].id);
+          const plan =
+            planId === null ? null : await loadRatePlan(tenantDb, planId);
+
+          const rate = plan
+            ? computeStayRate({
+                plan: plan.plan,
+                prices: plan.prices,
+                seasons: plan.seasons,
+                checkIn: from,
+                checkOut: to,
+                roomType,
+              })
+            : null;
+          const perNight = rate
+            ? rate.lines.map((line) => ({
+                date: line.date,
+                seasonName: line.seasonName ?? null,
+                amount: toAmount(line.amount),
+                tax: round2(
+                  (toAmount(line.amount) * toAmount(plan!.plan.taxPercent)) /
+                    100,
+                ),
+              }))
+            : [];
+          priced.push({
+            roomType,
+            rooms: ofType.length,
+            freeRooms: free,
+            takenRooms: ofType.length - free,
+            available: free > 0,
+            ratePlanId: plan ? planId : null,
+            ratePlanCode: plan ? String(plan.plan.code ?? "") : "",
+            currency: String((plan?.plan as any)?.currency ?? "EGP"),
+            perNight,
+            totalRoom: round2(perNight.reduce((sum, n) => sum + n.amount, 0)),
+            totalTax: round2(perNight.reduce((sum, n) => sum + n.tax, 0)),
+          });
+        }
+
+        return { from, to, nights, rooms, roomTypes: priced };
+      });
+      res.json(out);
+    } catch (err) {
+      fail(
+        res,
+        err,
+        "front-office/availability",
+        "تعذر حساب المتاح والأسعار",
+        "Failed to load availability and rates",
+      );
+    }
+  },
+);
+
+router.get(
+  "/front-office/night-audit/preview",
+  requireAnyPermission(["front_office", "close_day"]),
+  async (req, res): Promise<void> => {
+    const propertyId = resolveProperty(req, res);
+    if (!propertyId) return;
+    try {
+      const out = await withTenant(propertyId, async (tenantDb) => {
+        const businessDate = String(
+          (await ensureBusinessDate(tenantDb)).business_date,
+        );
+        const audit = await auditGuests(tenantDb, businessDate);
+        const run = await tenantDb.execute(
+          sql`SELECT id, posted_at, posted_by, folios, room_charges, taxes, exceptions
+                FROM night_audit_runs WHERE business_date = ${businessDate}`,
+        );
+        const runRow = (run.rows ?? [])[0] as Row | undefined;
+        const priceable = audit.guests.filter((g) => !g.blocker);
+        return {
+          businessDate,
+          posted: Boolean(runRow),
+          postedAt: runRow?.posted_at ?? null,
+          postedBy: runRow?.posted_by ?? null,
+          totals: audit.totals,
+          guests: audit.guests,
+          // What would post, and what cannot be priced. The run posts the first
+          // and records the second, so one badly opened folio cannot stop the
+          // whole house's room revenue.
+          priceableGuests: priceable.length,
+          exceptions: audit.blockers,
+          exceptionCount: audit.blockers.length,
+          canPost: priceable.length > 0 || audit.guests.length === 0,
+        };
+      });
+      res.json(out);
+    } catch (err) {
+      fail(
+        res,
+        err,
+        "night-audit/preview",
+        "تعذر تجهيز معاينة ترحيل إيراد الغرف",
+        "Failed to prepare the room charge preview",
+      );
+    }
+  },
+);
+
+router.post(
+  "/front-office/night-audit/post",
+  requireAnyPermission(["front_office", "close_day"]),
+  async (req, res): Promise<void> => {
+    const propertyId = resolveProperty(req, res);
+    if (!propertyId) return;
+    try {
+      const actor = su(req);
+      const out = await withTenant(propertyId, async (tenantDb) => {
+        const businessDate = String(
+          (await ensureBusinessDate(tenantDb)).business_date,
+        );
+        // One run at a time per night: a second press waits, then finds the run.
+        await tenantDb.execute(
+          sql`SELECT pg_advisory_xact_lock(hashtext(${`night_audit:${businessDate}`}))`,
+        );
+
+        const audit = await auditGuests(tenantDb, businessDate);
+        const priceable = audit.guests.filter((g) => !g.blocker);
+        // An empty house has nothing to charge, but its day still has to close:
+        // the run is recorded with nothing in it.
+        if (audit.guests.length && !priceable.length) {
+          return {
+            error: 409 as const,
+            message: `لم يتم ترحيل أي شيء: كل الحسابات المقيمة (${audit.guests.length}) بلا خطة أسعار أو بلا سعر لنوع الغرفة`,
+            messageEn: `Nothing was posted: every in-house folio (${audit.guests.length}) has no rate plan or no price for its room type`,
+            exceptions: audit.blockers,
+          };
+        }
+
+        let linesPosted = 0;
+        let foliosCharged = 0;
+        let roomTotal = 0;
+        let taxTotal = 0;
+        for (const guest of priceable) {
+          const folio = await readFolio(tenantDb, guest.folioId);
+          if (!folio || folio.status !== "open") continue;
+          const posted = await postNightsUpTo(
+            tenantDb,
+            folio,
+            businessDate,
+            actor.username,
+          );
+          if (posted > 0) {
+            foliosCharged += 1;
+            linesPosted += posted;
+            roomTotal = round2(roomTotal + guest.amountDue);
+            taxTotal = round2(taxTotal + guest.taxDue);
+          }
+        }
+
+        // The folios that could not be priced are the run's exceptions, and the
+        // close stays refused until they are cleared - the date never advances
+        // with a guest uncharged, but the rest of the house is posted.
+        const exceptions = audit.blockers;
+        const existing = await tenantDb.execute(
+          sql`SELECT id FROM night_audit_runs WHERE business_date = ${businessDate}`,
+        );
+        const existingRow = (existing.rows ?? [])[0] as Row | undefined;
+
+        let runId: number;
+        if (existingRow) {
+          runId = Number(existingRow.id);
+          await tenantDb.execute(
+            sql`UPDATE night_audit_runs
+                   SET folios = folios + ${foliosCharged},
+                       room_charges = room_charges + ${roomTotal},
+                       taxes = taxes + ${taxTotal},
+                       exceptions = ${JSON.stringify(exceptions)}::jsonb,
+                       posted_by = ${actor.username},
+                       updated_at = NOW()
+                 WHERE id = ${runId}`,
+          );
+        } else {
+          const run = await tenantDb.execute(
+            sql`INSERT INTO night_audit_runs
+                  (business_date, posted_by, folios, room_charges, taxes, exceptions)
+                VALUES (${businessDate}, ${actor.username}, ${foliosCharged},
+                        ${roomTotal}, ${taxTotal},
+                        ${JSON.stringify(exceptions)}::jsonb)
+                ON CONFLICT (business_date) DO NOTHING
+                RETURNING id`,
+          );
+          if (!(run.rows ?? []).length) {
+            return {
+              error: 409 as const,
+              message: `تم ترحيل إيراد الغرف ليوم ${businessDate} بالفعل`,
+              messageEn: `Room charges for ${businessDate} are already posted`,
+            };
+          }
+          runId = Number((run.rows[0] as Row).id);
+        }
+
+        return {
+          ok: true as const,
+          runId,
+          businessDate,
+          foliosCharged,
+          linesPosted,
+          roomCharges: roomTotal,
+          taxes: taxTotal,
+          exceptions,
+          exceptionCount: exceptions.length,
+          canClose: exceptions.length === 0,
+          rerun: Boolean(existingRow),
+        };
+      });
+      if ("error" in out) {
+        const errBody: Record<string, unknown> = { error: out.message };
+        if ((out as any).messageEn) errBody.errorEn = (out as any).messageEn;
+        if ((out as any).exceptions)
+          errBody.exceptions = (out as any).exceptions;
+        res.status(Number(out.error) || 500).json(errBody);
+        return;
+      }
+      await logActivity({
+        req,
+        propertyId,
+        username: actor.username,
+        userId: actor.userId,
+        userRole: actor.userRole,
+        action: "ترحيل إيراد الغرف",
+        actionType: "CREATE",
+        module: "front_office",
+        entityType: "night_audit_run",
+        entityId: out.runId,
+      });
+      res.json(out);
+    } catch (err) {
+      fail(
+        res,
+        err,
+        "night-audit/post",
+        "تعذر ترحيل إيراد الغرف",
+        "Failed to post the room charges",
+      );
+    }
+  },
+);
+
 router.post(
   "/front-office/end-of-day/close",
   requireAnyPermission(["front_office", "close_day"]),
@@ -1645,21 +2461,84 @@ router.post(
           sql`SELECT id FROM business_dates WHERE id = ${current.id} FOR UPDATE`,
         );
         const businessDate = String(current.business_date);
+        // A day does not close on an empty revenue line: the night audit posts
+        // the room charges first. The close refuses until that run exists, and
+        // until every folio the run could not price has been fixed.
+        const auditDone = await tenantDb.execute(
+          sql`SELECT id, exceptions FROM night_audit_runs WHERE business_date = ${businessDate}`,
+        );
+        const auditRun = (auditDone.rows ?? [])[0] as Row | undefined;
+        if (!auditRun) {
+          return {
+            error: 409 as const,
+            message: `لا يمكن إغلاق ${businessDate} قبل ترحيل إيراد الغرف لهذا اليوم`,
+            messageEn: `Cannot close ${businessDate} before the day's room charges are posted`,
+          };
+        }
+        const runExceptions = Array.isArray(auditRun.exceptions)
+          ? (auditRun.exceptions as Record<string, unknown>[])
+          : [];
+        if (runExceptions.length) {
+          const names = runExceptions
+            .map((e) => String(e.guestName ?? ""))
+            .filter(Boolean)
+            .join("، ");
+          return {
+            error: 409 as const,
+            message: `لا يمكن إغلاق ${businessDate}: ${runExceptions.length} حساب لم يتم تسعيره (${names})، افتح الحساب من الاستقبال وأسند له خطة أسعار ثم أعد الترحيل`,
+            messageEn: `Cannot close ${businessDate}: ${runExceptions.length} folio(s) could not be priced (${runExceptions
+              .map((e) => String(e.guestName ?? ""))
+              .filter(Boolean)
+              .join(
+                ", ",
+              )}). Open the folio at the front desk, assign a rate plan, and run the audit again`,
+            exceptions: runExceptions,
+          };
+        }
         const state = await gatherCloseState(tenantDb, businessDate);
 
-        const run = await tenantDb.execute(
-          sql`INSERT INTO end_of_day_runs
-                (business_date, closed_by, revenue, tax, payments, adjustments,
-                 totals, exceptions, status)
-              VALUES (${businessDate}, ${actor.username}, ${state.totals.revenue},
-                      ${state.totals.tax}, ${state.totals.payments},
-                      ${state.totals.adjustments},
-                      ${JSON.stringify(state.totals)}::jsonb,
-                      ${JSON.stringify(state.exceptions)}::jsonb,
-                      ${state.exceptions.length ? "closed_with_exceptions" : "closed"})
-              ON CONFLICT (business_date) DO NOTHING
-              RETURNING id`,
+        // A day that was reopened can be closed again: the row is the record of
+        // the date, not a lock on it. Only a day that is closed and was not
+        // reopened since is "already closed".
+        const existingRun = await tenantDb.execute(
+          sql`SELECT id, reopened_at FROM end_of_day_runs WHERE business_date = ${businessDate}`,
         );
+        const existingRunRow = (existingRun.rows ?? [])[0] as Row | undefined;
+        if (existingRunRow && !existingRunRow.reopened_at) {
+          return {
+            error: 409 as const,
+            message: `${businessDate} is already closed`,
+          };
+        }
+
+        const run = existingRunRow
+          ? await tenantDb.execute(
+              sql`UPDATE end_of_day_runs
+                     SET closed_at = NOW(), closed_by = ${actor.username},
+                         revenue = ${state.totals.revenue},
+                         tax = ${state.totals.tax},
+                         payments = ${state.totals.payments},
+                         adjustments = ${state.totals.adjustments},
+                         totals = ${JSON.stringify(state.totals)}::jsonb,
+                         exceptions = ${JSON.stringify(state.exceptions)}::jsonb,
+                         status = ${state.exceptions.length ? "closed_with_exceptions" : "closed"},
+                         reopened_at = NULL, reopened_by = NULL, reopen_reason = ''
+                   WHERE id = ${existingRunRow.id}
+                   RETURNING id`,
+            )
+          : await tenantDb.execute(
+              sql`INSERT INTO end_of_day_runs
+                    (business_date, closed_by, revenue, tax, payments, adjustments,
+                     totals, exceptions, status)
+                  VALUES (${businessDate}, ${actor.username}, ${state.totals.revenue},
+                          ${state.totals.tax}, ${state.totals.payments},
+                          ${state.totals.adjustments},
+                          ${JSON.stringify(state.totals)}::jsonb,
+                          ${JSON.stringify(state.exceptions)}::jsonb,
+                          ${state.exceptions.length ? "closed_with_exceptions" : "closed"})
+                  ON CONFLICT (business_date) DO NOTHING
+                  RETURNING id`,
+            );
         if (!(run.rows ?? []).length) {
           return {
             error: 409 as const,
@@ -1695,18 +2574,10 @@ router.post(
                WHERE id = ${current.id}`,
         );
 
-        // Night audit: post the new night for every in-house folio.
-        let nightsPosted = 0;
-        for (const f of state.openFolios) {
-          const folio = await readFolio(tenantDb, f.id);
-          if (!folio || folio.status !== "open") continue;
-          nightsPosted += await postNightsUpTo(
-            tenantDb,
-            folio,
-            next,
-            actor.username,
-          );
-        }
+        // The new night's room charges are posted by the night audit for the
+        // new business date, not silently here: a close that also charged the
+        // guests could half-post and leave the date moved.
+        const nightsPosted = 0;
 
         return {
           ok: true as const,
@@ -1742,6 +2613,167 @@ router.post(
         "end-of-day/close",
         "تعذر إغلاق يوم العمل",
         "Failed to close the business day",
+      );
+    }
+  },
+);
+
+const ReopenDayBody = z.object({
+  // A reopen is a judgement call, so it carries the reason it was made.
+  reason: z.string().trim().min(5).max(500),
+});
+
+/**
+ * Undo tonight's close.
+ *
+ * A hotel closes the day at 23:00 while the bar is still posting, and until now
+ * the only way back was a database edit. This marks the close reopened (the row
+ * stays, with who and why), moves the business date back one day, and refuses
+ * outright if anything has already been posted on the later date - reopening
+ * across real postings is how books get corrupted.
+ */
+router.post(
+  "/front-office/end-of-day/reopen",
+  requireAnyPermission(["front_office", "close_day"]),
+  async (req, res): Promise<void> => {
+    const propertyId = resolveProperty(req, res);
+    if (!propertyId) return;
+    const parsed = ReopenDayBody.safeParse(req.body ?? {});
+    if (!parsed.success) {
+      res.status(400).json({
+        error: "سبب إعادة فتح اليوم مطلوب",
+        errorEn: "A reason is required to reopen the day",
+        details: parsed.error.issues,
+      });
+      return;
+    }
+    try {
+      const actor = su(req);
+      const out = await withTenant(propertyId, async (tenantDb) => {
+        const current = await ensureBusinessDate(tenantDb);
+        await tenantDb.execute(
+          sql`SELECT id FROM business_dates WHERE id = ${current.id} FOR UPDATE`,
+        );
+        const currentDate = String(current.business_date);
+        const target = previousBusinessDate(currentDate);
+
+        const runRes = await tenantDb.execute(
+          sql`SELECT id, reopened_at FROM end_of_day_runs WHERE business_date = ${target}`,
+        );
+        const run = (runRes.rows ?? [])[0] as Row | undefined;
+        if (!run) {
+          return {
+            error: 409 as const,
+            message: `لا يوجد إغلاق ليوم ${target} لإعادة فتحه`,
+            messageEn: `There is no close for ${target} to reopen`,
+          };
+        }
+        if (run.reopened_at) {
+          return {
+            error: 409 as const,
+            message: `تم إعادة فتح ${target} بالفعل`,
+            messageEn: `${target} has already been reopened`,
+          };
+        }
+
+        // Anything already posted on the later date makes the reopen unsafe.
+        const checks: Array<{ labelAr: string; labelEn: string; q: any }> = [
+          {
+            labelAr: "قيود حسابات النزلاء",
+            labelEn: "guest folio postings",
+            q: sql`SELECT count(*)::int AS n FROM folio_postings
+                    WHERE business_date = ${currentDate} AND voided_at IS NULL`,
+          },
+          {
+            labelAr: "قيود اليومية",
+            labelEn: "ledger entries",
+            q: sql`SELECT count(*)::int AS n FROM gl_entries
+                    WHERE entry_date = ${currentDate}`,
+          },
+          {
+            labelAr: "ترحيل إيراد الغرف",
+            labelEn: "night audit runs",
+            q: sql`SELECT count(*)::int AS n FROM night_audit_runs
+                    WHERE business_date = ${currentDate}`,
+          },
+        ];
+        const blocking: Array<{
+          labelAr: string;
+          labelEn: string;
+          count: number;
+        }> = [];
+        for (const check of checks) {
+          const found = await tenantDb.execute(check.q);
+          const count = Number(((found.rows ?? [])[0] as Row)?.n ?? 0);
+          if (count > 0) {
+            blocking.push({
+              labelAr: check.labelAr,
+              labelEn: check.labelEn,
+              count,
+            });
+          }
+        }
+        if (blocking.length) {
+          return {
+            error: 409 as const,
+            message: `لا يمكن إعادة فتح ${target}: تم الترحيل على ${currentDate} بالفعل (${blocking
+              .map((b) => `${b.labelAr}: ${b.count}`)
+              .join("، ")})`,
+            messageEn: `Cannot reopen ${target}: things are already posted on ${currentDate} (${blocking
+              .map((b) => `${b.labelEn}: ${b.count}`)
+              .join(", ")})`,
+            blocking,
+          };
+        }
+
+        await tenantDb.execute(
+          sql`UPDATE end_of_day_runs
+                 SET reopened_at = NOW(), reopened_by = ${actor.username},
+                     reopen_reason = ${parsed.data.reason}
+               WHERE id = ${run.id}`,
+        );
+        await tenantDb.execute(
+          sql`UPDATE business_dates
+                 SET business_date = ${target}, updated_at = NOW()
+               WHERE id = ${current.id}`,
+        );
+
+        return {
+          ok: true as const,
+          businessDate: target,
+          reopenedDate: target,
+          closedDate: currentDate,
+          runId: Number(run.id),
+          reason: parsed.data.reason,
+        };
+      });
+      if ("error" in out) {
+        const errBody: Record<string, unknown> = { error: out.message };
+        if ((out as any).messageEn) errBody.errorEn = (out as any).messageEn;
+        if ((out as any).blocking) errBody.blocking = (out as any).blocking;
+        res.status(Number(out.error) || 500).json(errBody);
+        return;
+      }
+      await logActivity({
+        req,
+        propertyId,
+        username: actor.username,
+        userId: actor.userId,
+        userRole: actor.userRole,
+        action: "إعادة فتح يوم العمل",
+        actionType: "UPDATE",
+        module: "front_office",
+        entityType: "end_of_day_run",
+        entityId: out.runId,
+      });
+      res.json(out);
+    } catch (err) {
+      fail(
+        res,
+        err,
+        "end-of-day/reopen",
+        "تعذر إعادة فتح يوم العمل",
+        "Failed to reopen the business day",
       );
     }
   },

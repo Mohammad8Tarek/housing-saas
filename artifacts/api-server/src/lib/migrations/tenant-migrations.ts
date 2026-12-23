@@ -1593,6 +1593,48 @@ We wish you a safe trip and a pleasant stay! ✨';`,
         WHERE source IN ('rate','tax') AND voided_at IS NULL;`,
   },
   {
+    name: "tenant.room_dimensions_and_night_audit",
+    q: `ALTER TABLE rooms ADD COLUMN IF NOT EXISTS cost_center TEXT NOT NULL DEFAULT '';
+      ALTER TABLE rooms ADD COLUMN IF NOT EXISTS department TEXT NOT NULL DEFAULT '';
+      ALTER TABLE folio_postings ADD COLUMN IF NOT EXISTS cost_center TEXT NOT NULL DEFAULT '';
+      ALTER TABLE folio_postings ADD COLUMN IF NOT EXISTS department TEXT NOT NULL DEFAULT '';
+      CREATE TABLE IF NOT EXISTS night_audit_runs (
+        id SERIAL PRIMARY KEY,
+        business_date TEXT NOT NULL,
+        posted_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        posted_by TEXT,
+        folios INTEGER NOT NULL DEFAULT 0,
+        room_charges NUMERIC(12,2) NOT NULL DEFAULT 0,
+        taxes NUMERIC(12,2) NOT NULL DEFAULT 0,
+        currency TEXT NOT NULL DEFAULT 'EGP'
+      );
+      CREATE UNIQUE INDEX IF NOT EXISTS uq_night_audit_runs_date
+        ON night_audit_runs (business_date);`,
+  },
+  {
+    name: "tenant.purchase_request_item_store_item",
+    q: `ALTER TABLE purchase_request_items
+          ADD COLUMN IF NOT EXISTS store_item_id INTEGER;
+      CREATE INDEX IF NOT EXISTS idx_purchase_request_items_store_item
+        ON purchase_request_items (store_item_id);`,
+  },
+  {
+    name: "tenant.end_of_day_reopen",
+    q: `ALTER TABLE end_of_day_runs
+          ADD COLUMN IF NOT EXISTS reopened_at TIMESTAMPTZ;
+      ALTER TABLE end_of_day_runs
+          ADD COLUMN IF NOT EXISTS reopened_by TEXT;
+      ALTER TABLE end_of_day_runs
+          ADD COLUMN IF NOT EXISTS reopen_reason TEXT NOT NULL DEFAULT '';`,
+  },
+  {
+    name: "tenant.night_audit_exceptions",
+    q: `ALTER TABLE night_audit_runs
+          ADD COLUMN IF NOT EXISTS exceptions JSONB NOT NULL DEFAULT '[]'::jsonb;
+      ALTER TABLE night_audit_runs
+          ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW();`,
+  },
+  {
     name: "tenant.business_dates",
     q: `CREATE TABLE IF NOT EXISTS business_dates (
         id SERIAL PRIMARY KEY,
@@ -1877,6 +1919,57 @@ We wish you a safe trip and a pleasant stay! ✨';`,
     // predates them keeps an empty department and a null cost centre.
     // The approval trail for a purchase request: one row per step taken, so
     // who approved what and when survives the request's own status field.
+    // The store requisition: a department asks, someone approves, and only an
+    // approved requisition may issue the stock.
+    name: "tenant.erp.store_requisitions",
+    q: `CREATE TABLE IF NOT EXISTS store_requisitions (
+        id SERIAL PRIMARY KEY,
+        requisition_number TEXT,
+        department TEXT NOT NULL DEFAULT '',
+        cost_center_id INTEGER,
+        status TEXT NOT NULL DEFAULT 'draft',
+        notes TEXT NOT NULL DEFAULT '',
+        requested_by_user_id INTEGER,
+        requested_by_name TEXT NOT NULL DEFAULT '',
+        submitted_at TIMESTAMPTZ,
+        approved_at TIMESTAMPTZ,
+        approved_by_user_id INTEGER,
+        approved_by_name TEXT NOT NULL DEFAULT '',
+        rejected_at TIMESTAMPTZ,
+        rejected_by_name TEXT NOT NULL DEFAULT '',
+        rejection_reason TEXT NOT NULL DEFAULT '',
+        issued_at TIMESTAMPTZ,
+        issued_by_name TEXT NOT NULL DEFAULT '',
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE INDEX IF NOT EXISTS idx_store_requisitions_status ON store_requisitions (status);
+      CREATE INDEX IF NOT EXISTS idx_store_requisitions_department ON store_requisitions (department);
+
+      CREATE TABLE IF NOT EXISTS store_requisition_items (
+        id SERIAL PRIMARY KEY,
+        requisition_id INTEGER NOT NULL REFERENCES store_requisitions(id) ON DELETE CASCADE,
+        item_id INTEGER NOT NULL REFERENCES store_items(id) ON DELETE RESTRICT,
+        location_id INTEGER NOT NULL REFERENCES store_locations(id) ON DELETE RESTRICT,
+        quantity NUMERIC(12,2) NOT NULL DEFAULT 0,
+        issued_quantity NUMERIC(12,2) NOT NULL DEFAULT 0,
+        notes TEXT NOT NULL DEFAULT '',
+        sort_order INTEGER NOT NULL DEFAULT 0
+      );
+      CREATE INDEX IF NOT EXISTS idx_store_requisition_items_request ON store_requisition_items (requisition_id);
+
+      CREATE TABLE IF NOT EXISTS store_requisition_approvals (
+        id SERIAL PRIMARY KEY,
+        requisition_id INTEGER NOT NULL REFERENCES store_requisitions(id) ON DELETE CASCADE,
+        action TEXT NOT NULL,
+        actor_user_id INTEGER,
+        actor_name TEXT NOT NULL DEFAULT '',
+        note TEXT NOT NULL DEFAULT '',
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE INDEX IF NOT EXISTS idx_store_requisition_approvals_request ON store_requisition_approvals (requisition_id);`,
+  },
+  {
     // An expense account on the order line, so one order can mix food and
     // maintenance and still land each line where it belongs.
     name: "tenant.erp.purchase_order_items.expense_account",

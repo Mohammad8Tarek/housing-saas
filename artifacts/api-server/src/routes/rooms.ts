@@ -677,9 +677,18 @@ router.post(
         features,
         featuresList,
         notes,
+        costCenter,
+        department,
       } = req.body;
 
       const extraData: any = {};
+      // Which part of the hotel this room's revenue belongs to. The night audit
+      // carries both onto the room charge and the ledger entry, so a room that
+      // cannot hold them posts revenue with no cost centre.
+      if (costCenter !== undefined)
+        extraData.costCenter = String(costCenter ?? "").trim();
+      if (department !== undefined)
+        extraData.department = String(department ?? "").trim();
       if (view !== undefined) extraData.view = view;
       if (bedType !== undefined) extraData.bedType = bedType;
       if (classification !== undefined)
@@ -900,6 +909,8 @@ router.patch(
         notes,
         buildingId,
         floorId,
+        costCenter,
+        department,
       } = req.body;
 
       const [currentRoom] = await withTenant(propertyId, async (tenantDb) => {
@@ -1046,6 +1057,10 @@ router.patch(
       }
 
       const extraData: any = {};
+      if (costCenter !== undefined)
+        extraData.costCenter = String(costCenter ?? "").trim();
+      if (department !== undefined)
+        extraData.department = String(department ?? "").trim();
       if (buildingId !== undefined && Number(buildingId) > 0)
         extraData.buildingId = Number(buildingId);
       if (floorId !== undefined && Number(floorId) > 0)

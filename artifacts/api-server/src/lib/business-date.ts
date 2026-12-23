@@ -36,6 +36,16 @@ export function nextBusinessDate(current: string): string {
   return addDays(current, 1);
 }
 
+/**
+ * The date a reopen goes back to. Only ever one day: a reopen is "undo
+ * tonight's close", not a way to walk the books backwards.
+ */
+export function previousBusinessDate(current: string): string {
+  if (!isValidDate(current))
+    throw new Error(`Invalid business date: ${current}`);
+  return addDays(current, -1);
+}
+
 export type ExceptionSeverity = "error" | "warning";
 
 export interface CloseException {

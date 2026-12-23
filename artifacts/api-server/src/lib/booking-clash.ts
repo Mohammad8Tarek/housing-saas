@@ -5,9 +5,10 @@
  * the front desk giving a reservation its room. Two stays clash when their
  * nights overlap, whichever day each one arrives on.
  */
-import { and, eq, ne, sql } from "drizzle-orm";
+import { and, eq, inArray, ne, sql } from "drizzle-orm";
 import {
   assignmentsTable,
+  foliosTable,
   profilesTable,
   reservationsTable,
   roomsTable,
@@ -60,7 +61,7 @@ export function nightsOverlap(
 export interface Taken {
   bed: Bed;
   name: string;
-  source: "reservation" | "stay";
+  source: "reservation" | "stay" | "folio";
 }
 
 /** The booking that stands in the way, or null. `taken` already overlaps. */
@@ -84,6 +85,7 @@ export interface BookingClash {
   status: number;
   code: string;
   error: string;
+  errorEn: string;
   messageAr: string;
 }
 
@@ -114,7 +116,8 @@ export async function findBookingClash(
     return {
       status: 404,
       code: "ROOM_NOT_FOUND",
-      error: "This room does not exist in the hotel.",
+      error: "الغرفة دي مش موجودة في الفندق.",
+      errorEn: "This room does not exist in the hotel.",
       messageAr: "الغرفة دي مش موجودة في الفندق.",
     };
   }
@@ -122,7 +125,8 @@ export async function findBookingClash(
     return {
       status: 400,
       code: "INVALID_BED",
-      error: `Bed ${want.bed} does not exist in room ${room.roomNumber} (${room.capacity} beds).`,
+      error: `السرير ${want.bed} مش موجود في الغرفة ${room.roomNumber} (${room.capacity} سرير).`,
+      errorEn: `Bed ${want.bed} does not exist in room ${room.roomNumber} (${room.capacity} beds).`,
       messageAr: `السرير ${want.bed} مش موجود في الغرفة ${room.roomNumber} (${room.capacity} سرير).`,
     };
   }
@@ -140,7 +144,7 @@ export async function findBookingClash(
     .where(
       and(
         eq(reservationsTable.roomId, want.roomId),
-        eq(reservationsTable.status, "UPCOMING"),
+        inArray(reservationsTable.status, ["UPCOMING", "CONFIRMED", "PENDING"]),
         want.exceptReservationId
           ? ne(reservationsTable.id, want.exceptReservationId)
           : sql`true`,
@@ -164,6 +168,30 @@ export async function findBookingClash(
       ),
     );
 
+  // A guest billed straight at the desk has no reservation and no bed, only an
+  // open bill on the room: that room is sold whole for those nights. A bill
+  // whose guest already lives in the room is that same stay, counted above.
+  const folios = await tenantDb
+    .select({
+      from: foliosTable.checkInDate,
+      to: foliosTable.checkOutDate,
+      guestName: foliosTable.guestName,
+    })
+    .from(foliosTable)
+    .where(
+      and(
+        eq(foliosTable.roomId, want.roomId),
+        eq(foliosTable.status, "open"),
+        sql`${foliosTable.reservationId} IS NULL`,
+        sql`NOT EXISTS (
+          SELECT 1 FROM ${assignmentsTable} a
+           WHERE a.room_id = ${want.roomId}
+             AND a.status = 'ACTIVE'
+             AND a.profile_id = ${foliosTable.profileId}
+        )`,
+      ),
+    );
+
   const name = (r: { firstName: string | null; lastName: string | null }) =>
     `${r.firstName ?? ""} ${r.lastName ?? ""}`.trim();
   // A reservation nobody turned up for does not hold the bed for ever: its own
@@ -183,12 +211,22 @@ export async function findBookingClash(
         name: name(r),
         source: "reservation" as const,
       })),
+    ...folios
+      .filter((f) => nightsOverlap(want, f))
+      .map((f) => ({
+        bed: "ALL" as const,
+        name: f.guestName,
+        source: "folio" as const,
+      })),
   ];
   const clash = clashAmong(want.bed, room.capacity, taken);
   if (!clash) return null;
 
   const bed = clash.kind === "bed";
-  const stay = clash.by.source === "stay";
+  const stay = clash.by.source !== "reservation";
+  const messageAr = bed
+    ? `السرير ${want.bed} في الغرفة ${room.roomNumber} ${stay ? "مشغول في التواريخ دي، ساكن فيه" : "محجوز في التواريخ دي باسم"} ${clash.by.name}.`
+    : `الغرفة ${room.roomNumber} ${stay ? "مشغولة في التواريخ دي، ساكن فيها" : "محجوزة في التواريخ دي باسم"} ${clash.by.name}.`;
   return {
     status: 409,
     code: stay
@@ -198,9 +236,8 @@ export async function findBookingClash(
       : bed
         ? "BED_ALREADY_RESERVED"
         : "ROOM_ALREADY_RESERVED",
-    error: `${bed ? `Bed ${want.bed} in room` : "Room"} ${room.roomNumber} is not free on these dates: ${stay ? "occupied by" : "booked for"} ${clash.by.name}.`,
-    messageAr: bed
-      ? `السرير ${want.bed} في الغرفة ${room.roomNumber} ${stay ? "مشغول في التواريخ دي، ساكن فيه" : "محجوز في التواريخ دي باسم"} ${clash.by.name}.`
-      : `الغرفة ${room.roomNumber} ${stay ? "مشغولة في التواريخ دي، ساكن فيها" : "محجوزة في التواريخ دي باسم"} ${clash.by.name}.`,
+    error: messageAr,
+    errorEn: `${bed ? `Bed ${want.bed} in room` : "Room"} ${room.roomNumber} is not free on these dates: ${stay ? "occupied by" : "booked for"} ${clash.by.name}.`,
+    messageAr,
   };
 }

@@ -250,6 +250,42 @@ it("cannot check in, or approve a visit, by editing the record", async () => {
   assert.equal(approve.status, 400);
 });
 
+it("closes the day of an empty house, once its audit has run", async () => {
+  const early = await post("/front-office/end-of-day/close", {});
+  assert.equal(early.status, 409);
+  const audit = await post("/front-office/night-audit/post", {});
+  assert.equal(audit.status, 200, JSON.stringify(audit.json));
+  const close = await post("/front-office/end-of-day/close", {});
+  assert.equal(close.status, 200, JSON.stringify(close.json));
+});
+
+it("sells two beds of a room but not a room billed at the desk", async () => {
+  const nights = {
+    roomId: rooms.double.id,
+    checkInDate: inDays(40),
+    checkOutDate: inDays(42),
+  };
+  assert.equal((await book("B1", { ...nights, bedNumber: "1" })).status, 201);
+  assert.equal((await book("B2", { ...nights, bedNumber: "2" })).status, 201);
+
+  const bill = await post("/front-office/folios", {
+    guestName: "Walk in",
+    roomId: rooms.double.id,
+    checkInDate: inDays(50),
+    checkOutDate: inDays(52),
+  });
+  assert.equal(bill.status, 201, JSON.stringify(bill.json));
+  const late = await book("B3", {
+    roomId: rooms.double.id,
+    bedNumber: "2",
+    checkInDate: inDays(51),
+    checkOutDate: inDays(53),
+  });
+  assert.equal(late.status, 409);
+  assert.match(late.json.error, /Walk in/);
+  assert.match(late.json.errorEn, /is not free/);
+});
+
 it("never issues more than the store holds", async () => {
   const stores = await api("GET", "/inventory/locations");
   const store = (stores.json.data ?? [])[0];
@@ -270,6 +306,47 @@ it("never issues more than the store holds", async () => {
   const issues = await Promise.all([1, 2, 3].map(() => stock("issue", 3)));
   assert.deepEqual(statuses(issues), [201, 409, 409]);
   assert.equal((await stock("adjustment", -50)).status, 409);
+});
+
+it("issues a whole requisition or none of it, and only once", async () => {
+  const stores = await api("GET", "/inventory/locations");
+  const store = (stores.json.data ?? [])[0];
+  const stocked = async (code, quantity) => {
+    const item = await post("/inventory/items", {
+      code: `${code}${T}`,
+      name: `Requisition ${code}`,
+      unitCost: 10,
+    });
+    const id = item.json.data.id;
+    await post("/inventory/moves", {
+      itemId: id,
+      locationId: store.id,
+      kind: "receipt",
+      quantity,
+    });
+    return { itemId: id, locationId: store.id };
+  };
+  const plenty = await stocked("P", 10);
+  const scarce = await stocked("S", 1);
+  const approved = async (lines) => {
+    const made = await post("/inventory/requisitions", {
+      department: "Kitchen",
+      lines,
+    });
+    assert.equal(made.status, 201, JSON.stringify(made.json));
+    const path = `/inventory/requisitions/${made.json.data.id}`;
+    assert.equal((await post(`${path}/submit`, {})).status, 200);
+    assert.equal((await post(`${path}/approve`, {})).status, 200);
+    return () => post(`${path}/issue`, {});
+  };
+  const short = await approved([
+    { ...plenty, quantity: 4 },
+    { ...scarce, quantity: 5 },
+  ]);
+  assert.equal((await short()).status, 409);
+  // All ten are still there: the first line went back with the second.
+  const full = await approved([{ ...plenty, quantity: 10 }]);
+  assert.deepEqual(statuses(await Promise.all([full(), full()])), [200, 409]);
 });
 
 it("does not sell one membership twice", async () => {

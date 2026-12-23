@@ -491,6 +491,7 @@ router.post(
       if ("error" in result && result.error) {
         res.status(result.status || 400).json({
           error: result.error,
+          errorEn: result.errorEn,
           messageAr: result.messageAr,
           code: result.code,
         });

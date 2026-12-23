@@ -436,6 +436,18 @@ it("a waived night takes its tax with it and does not come back", async () => {
   );
   assert.equal(result.folio.summary.balance, 0);
   assert.equal(delta[1030], -114);
+  // Guests opened without a price hold the day until each one has a plan.
+  const audit = () =>
+    ok(api("POST", "/front-office/night-audit/post", {}), 200);
+  for (const { folioId } of (await audit()).exceptions) {
+    await ok(
+      api("PUT", `/front-office/folios/${folioId}/rate-plan`, {
+        ratePlanId: plan.id,
+      }),
+      200,
+    );
+  }
+  await audit();
   await ok(api("POST", "/front-office/end-of-day/close", {}), 200);
   const after = await ok(api("GET", `/front-office/folios/${folio.id}`), 200);
   assert.equal(

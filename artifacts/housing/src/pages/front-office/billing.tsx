@@ -502,6 +502,32 @@ export default function Billing() {
     }
   };
 
+  // A guest checked in without a price stops the day from closing, so the desk
+  // can price the open folio here.
+  const changeRatePlan = async (ratePlanId: number) => {
+    if (!folio) return;
+    setBusy(true);
+    try {
+      const res = await api(`/api/front-office/folios/${folio.id}/rate-plan`, {
+        method: "PUT",
+        body: JSON.stringify({ ratePlanId }),
+      });
+      const data = await res.json();
+      if (!res.ok)
+        throw new Error(
+          (ar ? data?.error : data?.errorEn) ||
+            "Failed to change the rate plan",
+        );
+      setFolio(data.folio);
+      toast.success(ar ? "تم تحديد خطة السعر" : "Rate plan set");
+      await loadFolios();
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to change the rate plan");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const closeFolio = async () => {
     if (!folio) return;
     setBusy(true);
@@ -798,6 +824,30 @@ export default function Billing() {
           </div>
           {folio && (
             <div className="flex flex-wrap gap-2">
+              {can("front_office", "edit") && folio.status === "open" && (
+                <select
+                  aria-label={ar ? "خطة السعر" : "Rate plan"}
+                  value={folio.ratePlanId ?? ""}
+                  onChange={(e) => void changeRatePlan(Number(e.target.value))}
+                  disabled={busy}
+                  className="h-8 rounded-md border bg-background px-2 text-xs"
+                >
+                  <option value="" disabled>
+                    {ar ? "حدد خطة السعر" : "Set a rate plan"}
+                  </option>
+                  {folio.ratePlanId &&
+                    !plans.some((p) => p.id === folio.ratePlanId) && (
+                      <option value={folio.ratePlanId}>
+                        #{folio.ratePlanId}
+                      </option>
+                    )}
+                  {plans.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.code} · {money(p.baseAmount, p.currency)}
+                    </option>
+                  ))}
+                </select>
+              )}
               {can("front_office", "post_charge") && (
                 <Button
                   size="sm"

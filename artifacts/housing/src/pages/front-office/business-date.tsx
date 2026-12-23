@@ -116,20 +116,33 @@ export default function BusinessDateScreen() {
     void loadRuns();
   }, [loadRuns]);
 
+  const refusalText = (body: any, fallback: string) =>
+    (ar ? body?.error : (body?.errorEn ?? body?.error)) || fallback;
+
   const closeDay = async () => {
     setClosing(true);
     try {
+      // The server closes a day only after its room charges are posted. Posting
+      // is safe to repeat: a night already charged is left alone.
+      const audit = await api("/api/front-office/night-audit/post", {
+        method: "POST",
+        body: "{}",
+      });
+      const posted = await audit.json();
+      if (!audit.ok)
+        throw new Error(refusalText(posted, "Failed to post the room charges"));
       const res = await api("/api/front-office/end-of-day/close", {
         method: "POST",
         body: "{}",
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data?.error || "Failed to close the day");
+      if (!res.ok)
+        throw new Error(refusalText(data, "Failed to close the day"));
       setLastClose({
         closedDate: data.closedDate,
         businessDate: data.businessDate,
         exceptions: data.exceptions ?? [],
-        nightsPosted: data.nightsPosted ?? 0,
+        nightsPosted: posted.linesPosted ?? 0,
       });
       toast.success(
         ar

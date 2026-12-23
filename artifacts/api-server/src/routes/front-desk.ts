@@ -331,7 +331,7 @@ router.patch(
           return {
             code: clash.status,
             message: clash.messageAr,
-            messageEn: clash.error,
+            messageEn: clash.errorEn,
           } as const;
         }
         await tenantDb.execute(

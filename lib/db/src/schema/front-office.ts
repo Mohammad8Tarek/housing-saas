@@ -154,6 +154,9 @@ export const folioPostingsTable = pgTable(
     reference: text("reference"),
     // rate | manual | payment | adjustment | tax
     source: text("source").notNull().default("manual"),
+    // The room's cost centre and department, carried onto the ledger entry.
+    costCenter: text("cost_center").notNull().default(""),
+    department: text("department").notNull().default(""),
     voidedAt: timestamp("voided_at", { withTimezone: true }),
     voidedBy: text("voided_by"),
     createdBy: text("created_by"),
@@ -208,6 +211,40 @@ export const endOfDayRunsTable = pgTable(
     exceptions: jsonb("exceptions").notNull().default([]),
     // closed | closed_with_exceptions
     status: text("status").notNull().default("closed"),
+    // A close can be undone once. The row stays: who closed the day, who
+    // reopened it, when, and why are all on the same record.
+    reopenedAt: timestamp("reopened_at", { withTimezone: true }),
+    reopenedBy: text("reopened_by"),
+    reopenReason: text("reopen_reason").notNull().default(""),
   },
   (t) => [uniqueIndex("uq_end_of_day_runs_date").on(t.businessDate)],
+);
+
+/**
+ * One row per night the room charges were posted for. The unique business date
+ * is what makes the night audit idempotent: the second run for the same night
+ * finds the row and refuses instead of charging the guests twice.
+ */
+export const nightAuditRunsTable = pgTable(
+  "night_audit_runs",
+  {
+    id: serial("id").primaryKey(),
+    businessDate: text("business_date").notNull(),
+    postedAt: timestamp("posted_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    postedBy: text("posted_by"),
+    folios: integer("folios").notNull().default(0),
+    roomCharges: numeric("room_charges", { precision: 12, scale: 2 })
+      .notNull()
+      .default("0"),
+    taxes: numeric("taxes", { precision: 12, scale: 2 }).notNull().default("0"),
+    currency: text("currency").notNull().default("EGP"),
+    // Folios the run could not price. They are why the day cannot close yet.
+    exceptions: jsonb("exceptions").$type<unknown[]>().notNull().default([]),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [uniqueIndex("uq_night_audit_runs_date").on(t.businessDate)],
 );
