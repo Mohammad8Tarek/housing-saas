@@ -653,6 +653,17 @@ const RatePlanBody = z.object({
     .optional(),
 });
 
+const RatePlanPricesBody = z.object({
+  prices: z
+    .array(
+      z.object({
+        roomType: z.string().trim().min(1),
+        amount: z.coerce.number().min(0),
+      }),
+    )
+    .min(1),
+});
+
 router.get(
   "/front-office/rate-plans",
   requireAnyPermission(["front_office", "view"]),
@@ -741,6 +752,148 @@ router.post(
         "rate-plans/create",
         "تعذر إنشاء خطة السعر",
         "Failed to create the rate plan",
+      );
+    }
+  },
+);
+
+/**
+ * A rate plan's prices are per room type, and a hotel changes them all the
+ * time - a season, a negotiated rate, a typo. Until now they could only be set
+ * once, when the plan was created, so changing a rate meant inventing a plan.
+ *
+ * This merges: a room type sent is added or updated, a room type left out keeps
+ * its price. Removing one is the DELETE below, so a screen that sends a single
+ * row cannot silently wipe the rest of the price list.
+ */
+router.put(
+  "/front-office/rate-plans/:id/prices",
+  requireAnyPermission(["front_office", "edit"]),
+  async (req, res): Promise<void> => {
+    const propertyId = resolveProperty(req, res);
+    if (!propertyId) return;
+    const planId = Number(req.params.id);
+    if (!Number.isInteger(planId) || planId <= 0) {
+      res.status(400).json({
+        error: "معرّف خطة السعر غير صالح",
+        errorEn: "Invalid rate plan id",
+      });
+      return;
+    }
+    const parsed = RatePlanPricesBody.safeParse(req.body ?? {});
+    if (!parsed.success) {
+      res.status(400).json({
+        error: "قائمة الأسعار غير صالحة",
+        errorEn: "Invalid price list",
+        details: parsed.error.issues,
+      });
+      return;
+    }
+    try {
+      const out = await withTenant(propertyId, async (tenantDb) => {
+        const plan = await tenantDb.execute(
+          sql`SELECT id FROM rate_plans WHERE id = ${planId}`,
+        );
+        if (!(plan.rows ?? []).length) {
+          return {
+            error: 404 as const,
+            message: "خطة السعر غير موجودة",
+            messageEn: "Rate plan not found",
+          };
+        }
+        for (const price of parsed.data.prices) {
+          await tenantDb.execute(
+            sql`INSERT INTO rate_plan_prices (rate_plan_id, room_type, amount)
+                VALUES (${planId}, ${price.roomType}, ${price.amount})
+                ON CONFLICT (rate_plan_id, room_type)
+                DO UPDATE SET amount = EXCLUDED.amount`,
+          );
+        }
+        const rows = await tenantDb.execute(
+          sql`SELECT room_type, amount FROM rate_plan_prices
+               WHERE rate_plan_id = ${planId} ORDER BY room_type`,
+        );
+        return {
+          ok: true as const,
+          ratePlanId: planId,
+          prices: (rows.rows ?? []).map((r: Row) => ({
+            roomType: String(r.room_type),
+            amount: toAmount(r.amount),
+          })),
+        };
+      });
+      if ("error" in out) {
+        res.status(Number(out.error)).json({
+          error: out.message,
+          errorEn: (out as any).messageEn,
+        });
+        return;
+      }
+      const actor = su(req);
+      await logActivity({
+        req,
+        propertyId,
+        username: actor.username,
+        userId: actor.userId,
+        userRole: actor.userRole,
+        action: "تعديل أسعار خطة السعر",
+        actionType: "UPDATE",
+        module: "front_office",
+        entityType: "rate_plan",
+        entityId: planId,
+      });
+      res.json(out);
+    } catch (err) {
+      fail(
+        res,
+        err,
+        "rate-plans/prices",
+        "تعذر تعديل أسعار خطة السعر",
+        "Failed to update the rate plan prices",
+      );
+    }
+  },
+);
+
+router.delete(
+  "/front-office/rate-plans/:id/prices/:roomType",
+  requireAnyPermission(["front_office", "edit"]),
+  async (req, res): Promise<void> => {
+    const propertyId = resolveProperty(req, res);
+    if (!propertyId) return;
+    const planId = Number(req.params.id);
+    const roomType = String(req.params.roomType ?? "").trim();
+    if (!Number.isInteger(planId) || planId <= 0 || !roomType) {
+      res.status(400).json({
+        error: "معرّف خطة السعر أو نوع الغرفة غير صالح",
+        errorEn: "Invalid rate plan id or room type",
+      });
+      return;
+    }
+    try {
+      const removed = await withTenant(propertyId, async (tenantDb) => {
+        const res2 = await tenantDb.execute(
+          sql`DELETE FROM rate_plan_prices
+               WHERE rate_plan_id = ${planId} AND room_type = ${roomType}
+               RETURNING id`,
+        );
+        return (res2.rows ?? []).length;
+      });
+      if (!removed) {
+        res.status(404).json({
+          error: "لا يوجد سعر لهذا النوع من الغرف في خطة السعر",
+          errorEn: "That room type has no price on this rate plan",
+        });
+        return;
+      }
+      res.json({ ok: true, ratePlanId: planId, roomType });
+    } catch (err) {
+      fail(
+        res,
+        err,
+        "rate-plans/prices/delete",
+        "تعذر حذف سعر نوع الغرفة",
+        "Failed to remove the room type price",
       );
     }
   },
