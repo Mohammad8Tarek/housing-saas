@@ -480,6 +480,55 @@ router.post(
           }
         }
 
+        // ── A room cannot be sold twice for the same night ──────────────────
+        // The availability read already says which rooms are free; this is the
+        // same rule enforced at the moment of booking, so a screen and the API
+        // cannot disagree about whether a room is taken. A night is taken when
+        // a stay covers it: a guest leaving on the 20th frees the 20th.
+        if (rId && checkIn) {
+          const wantedFrom = checkIn;
+          const wantedTo = body.checkOutDate
+            ? String(body.checkOutDate).slice(0, 10)
+            : checkIn;
+          if (wantedTo > wantedFrom) {
+            const clash = (await tenantDb.execute(sql`
+              SELECT 'reservation' AS kind,
+                     first_name || ' ' || last_name AS guest,
+                     check_in_date AS from_date, check_out_date AS to_date
+                FROM reservations
+               WHERE room_id = ${rId}
+                 AND status NOT IN ('CANCELLED','CANCELED','NO_SHOW','CHECKED_OUT')
+                 AND check_in_date < ${wantedTo}
+                 AND COALESCE(NULLIF(check_out_date, ''), check_in_date) > ${wantedFrom}
+              UNION ALL
+              SELECT 'folio' AS kind, guest_name AS guest,
+                     check_in_date AS from_date, check_out_date AS to_date
+                FROM folios
+               WHERE room_id = ${rId} AND status = 'open'
+                 AND check_in_date < ${wantedTo}
+                 AND COALESCE(NULLIF(check_out_date, ''), check_in_date) > ${wantedFrom}
+              LIMIT 1`)) as any;
+            const clashRows: any[] = Array.isArray(clash)
+              ? clash
+              : (clash?.rows ?? []);
+            const held = clashRows[0];
+            if (held) {
+              const [roomRow] = await tenantDb
+                .select({ roomNumber: roomsTable.roomNumber })
+                .from(roomsTable)
+                .where(eq(roomsTable.id, rId))
+                .limit(1);
+              const roomLabel = roomRow?.roomNumber ?? String(rId);
+              return {
+                error: `الغرفة ${roomLabel} محجوزة بالفعل من ${String(held.from_date).slice(0, 10)} إلى ${String(held.to_date).slice(0, 10)} للنزيل ${held.guest}. اختر غرفة أخرى أو مدى آخر.`,
+                errorEn: `Room ${roomLabel} is already held from ${String(held.from_date).slice(0, 10)} to ${String(held.to_date).slice(0, 10)} by ${held.guest}. Choose another room or another range.`,
+                code: "ROOM_DOUBLE_BOOKED",
+                status: 409,
+              };
+            }
+          }
+        }
+
         let finalNotes = notes;
         if (bedNum === "ALL") {
           finalNotes = `[حجز الغرفة بالكامل] ${finalNotes}`.trim();
