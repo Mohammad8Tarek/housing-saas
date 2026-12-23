@@ -2057,7 +2057,7 @@ router.get(
                      first_name || ' ' || last_name AS guest, 'reservation' AS kind
                 FROM reservations
                WHERE room_id IS NOT NULL
-                 AND status NOT IN ('CANCELLED','CANCELED','NO_SHOW','CHECKED_OUT')
+                 AND status NOT IN ('CANCELLED','CANCELED','CHECKED_OUT')
               UNION ALL
               SELECT room_id, check_in_date, check_out_date, guest_name, 'folio'
                 FROM folios

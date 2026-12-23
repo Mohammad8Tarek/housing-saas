@@ -33,6 +33,10 @@ import {
   userCanAccessProperty,
 } from "../lib/request-utils.js";
 import { roomStatusAfterCheckIn } from "../lib/room-status.js";
+import { addDays, computeStayRate } from "../lib/rates.js";
+import { folioPostingEntry } from "../lib/ledger-postings.js";
+import { postToLedger } from "../lib/ledger.js";
+import { todayIn } from "../lib/business-date.js";
 import {
   requirePermission,
   requireAnyPermission,
@@ -497,7 +501,7 @@ router.post(
                      check_in_date AS from_date, check_out_date AS to_date
                 FROM reservations
                WHERE room_id = ${rId}
-                 AND status NOT IN ('CANCELLED','CANCELED','NO_SHOW','CHECKED_OUT')
+                 AND status NOT IN ('CANCELLED','CANCELED','CHECKED_OUT')
                  AND check_in_date < ${wantedTo}
                  AND COALESCE(NULLIF(check_out_date, ''), check_in_date) > ${wantedFrom}
               UNION ALL
@@ -1544,6 +1548,184 @@ router.patch(
   },
 );
 
+/**
+ * What cancelling this reservation costs, from the plan it was sold on.
+ *
+ * The default is free: a plan with no policy (free days 0, penalty nights 0)
+ * charges nothing, so a property that sets nothing behaves exactly as it does
+ * today. A plan opts in by saying how many days before arrival the booking can
+ * still be dropped for nothing, and how many nights are charged inside that
+ * window.
+ */
+async function cancellationCharge(
+  tenantDb: any,
+  reservation: {
+    ratePlanId: number | null;
+    checkInDate: string | null;
+    roomType: string | null;
+    currency?: string;
+  },
+  today: string,
+): Promise<{
+  penaltyNights: number;
+  freeDays: number;
+  daysUntilArrival: number;
+  amount: number;
+  tax: number;
+  currency: string;
+  planCode: string;
+}> {
+  const empty = {
+    penaltyNights: 0,
+    freeDays: 0,
+    daysUntilArrival: 0,
+    amount: 0,
+    tax: 0,
+    currency: reservation.currency ?? "EGP",
+    planCode: "",
+  };
+  if (!reservation.ratePlanId || !reservation.checkInDate) return empty;
+
+  const planRows = (await tenantDb.execute(sql`
+    SELECT id, code, name_en, currency, pricing_mode, base_amount, tax_percent,
+           included_adults, extra_adult_amount, cancel_free_days, cancel_penalty_nights
+      FROM rate_plans WHERE id = ${reservation.ratePlanId}`)) as any;
+  const plan = (Array.isArray(planRows) ? planRows : (planRows?.rows ?? []))[0];
+  if (!plan) return empty;
+
+  const priceRows = (await tenantDb.execute(sql`
+    SELECT room_type, amount FROM rate_plan_prices
+     WHERE rate_plan_id = ${reservation.ratePlanId}`)) as any;
+  const seasonRows = (await tenantDb.execute(sql`
+    SELECT name, start_date, end_date, multiplier FROM rate_seasons
+     WHERE rate_plan_id = ${reservation.ratePlanId} ORDER BY start_date`)) as any;
+  const prices = (
+    Array.isArray(priceRows) ? priceRows : (priceRows?.rows ?? [])
+  ).map((r: any) => ({
+    roomType: String(r.room_type),
+    amount: Number(r.amount),
+  }));
+  const seasons = (
+    Array.isArray(seasonRows) ? seasonRows : (seasonRows?.rows ?? [])
+  ).map((r: any) => ({
+    name: String(r.name),
+    startDate: String(r.start_date),
+    endDate: String(r.end_date),
+    multiplier: Number(r.multiplier),
+  }));
+
+  const freeDays = Number(plan.cancel_free_days ?? 0);
+  const penaltyNights = Number(plan.cancel_penalty_nights ?? 0);
+  const arrival = String(reservation.checkInDate).slice(0, 10);
+  const daysUntilArrival = Math.round(
+    (Date.parse(`${arrival}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) /
+      86400000,
+  );
+  const base = {
+    penaltyNights,
+    freeDays,
+    daysUntilArrival,
+    amount: 0,
+    tax: 0,
+    currency: String(plan.currency ?? "EGP"),
+    planCode: String(plan.code ?? ""),
+  };
+  if (penaltyNights <= 0) return base;
+  if (daysUntilArrival >= freeDays) return base;
+
+  // Charge the first nights of the stay, priced the way the audit prices them.
+  const nights = Math.min(penaltyNights, Math.max(daysUntilArrival, 1));
+  const lastNight = addDays(arrival, nights);
+  const rate = computeStayRate({
+    plan: {
+      code: String(plan.code ?? ""),
+      nameEn: String(plan.name_en ?? ""),
+      pricingMode: String(plan.pricing_mode ?? "nightly"),
+      baseAmount: Number(plan.base_amount ?? 0),
+      taxPercent: Number(plan.tax_percent ?? 0),
+    },
+    prices,
+    seasons,
+    checkIn: arrival,
+    checkOut: lastNight,
+    roomType: reservation.roomType ?? undefined,
+  });
+  const amount = rate.lines.reduce((sum, line) => sum + Number(line.amount), 0);
+  const tax = (amount * Number(plan.tax_percent ?? 0)) / 100;
+  return {
+    ...base,
+    amount: Math.round(amount * 100) / 100,
+    tax: Math.round(tax * 100) / 100,
+  };
+}
+
+/**
+ * Post a cancellation or no-show charge to a folio of its own.
+ *
+ * It is a real charge on a real folio, not a note on the reservation: the desk
+ * has to collect it, the books have to show it, and a mistake has to be
+ * voidable rather than deletable. The folio is opened with stay type
+ * `cancellation` so the night audit never treats it as an in-house guest.
+ */
+async function postPenaltyToFolio(
+  tenantDb: any,
+  args: {
+    guestName: string;
+    currency: string;
+    checkIn: string;
+    businessDate: string;
+    amount: number;
+    code: "CANCEL" | "NO_SHOW";
+    descriptionAr: string;
+    descriptionEn: string;
+    actor: string;
+    roomId: number | null;
+    roomType: string | null;
+    reservationId: number;
+  },
+): Promise<number | null> {
+  if (args.amount <= 0) return null;
+  const folioRes = (await tenantDb.execute(sql`
+    INSERT INTO folios
+      (stay_type, profile_id, reservation_id, room_id, room_type, guest_name,
+       rate_plan_id, check_in_date, check_out_date, status, currency, opened_by, notes)
+    VALUES ('cancellation', NULL, ${args.reservationId}, ${args.roomId},
+            ${args.roomType ?? ""}, ${args.guestName}, NULL, ${args.checkIn},
+            ${args.checkIn}, 'open', ${args.currency}, ${args.actor},
+            ${args.descriptionAr})
+    RETURNING id`)) as any;
+  const folioId = Number(
+    (Array.isArray(folioRes) ? folioRes : (folioRes?.rows ?? []))[0]?.id,
+  );
+  if (!folioId) return null;
+
+  const postingRes = (await tenantDb.execute(sql`
+    INSERT INTO folio_postings
+      (folio_id, business_date, kind, code, description, quantity,
+       unit_amount, amount, source, created_by)
+    VALUES (${folioId}, ${args.businessDate}, 'charge', ${args.code},
+            ${args.descriptionEn}, 1, ${args.amount}, ${args.amount}, 'rate',
+            ${args.actor})
+    RETURNING id, business_date, kind, source, amount, method, description`)) as any;
+  const posting = (
+    Array.isArray(postingRes) ? postingRes : (postingRes?.rows ?? [])
+  )[0];
+  if (!posting) return null;
+
+  const entry = folioPostingEntry({
+    id: Number(posting.id),
+    folioId,
+    businessDate: String(posting.business_date),
+    kind: String(posting.kind),
+    source: "rate",
+    amount: String(posting.amount),
+    method: null,
+    description: String(posting.description ?? args.descriptionEn),
+  });
+  if (entry) await postToLedger(tenantDb, entry);
+  return Number(posting.id);
+}
+
 const handleCancelReservation = async (req: any, res: any): Promise<void> => {
   let propertyId = getTenantId(req);
   try {
@@ -1606,6 +1788,68 @@ const handleCancelReservation = async (req: any, res: any): Promise<void> => {
       /* audit columns not migrated yet */
     }
 
+    // What the cancellation costs, and the reason it happened. A plan with no
+    // policy charges nothing, so this changes nothing until a property opts in.
+    const cancelReason = String((req.body as any)?.reason ?? "").slice(0, 500);
+    let penalty: {
+      amount: number;
+      tax: number;
+      nights: number;
+      postingId: number | null;
+      planCode: string;
+    } = { amount: 0, tax: 0, nights: 0, postingId: null, planCode: "" };
+    try {
+      penalty = await withTenant(propertyId, async (tenantDb) => {
+        const businessDate = todayIn();
+        const charge = await cancellationCharge(
+          tenantDb,
+          {
+            ratePlanId: (updated as any).ratePlanId ?? null,
+            checkInDate: (updated as any).checkInDate ?? null,
+            roomType: (updated as any).roomType ?? null,
+            currency: (updated as any).currency ?? "EGP",
+          },
+          businessDate,
+        );
+        const total = Math.round((charge.amount + charge.tax) * 100) / 100;
+        const guestName =
+          `${(updated as any).firstName ?? ""} ${(updated as any).lastName ?? ""}`.trim();
+        const postingId = await postPenaltyToFolio(tenantDb, {
+          guestName,
+          currency: charge.currency,
+          checkIn: String((updated as any).checkInDate ?? businessDate).slice(
+            0,
+            10,
+          ),
+          businessDate,
+          amount: total,
+          code: "CANCEL",
+          descriptionAr: `غرامة إلغاء حجز ${id}`,
+          descriptionEn: `Cancellation fee for reservation ${id}`,
+          actor: su(req).username ?? "system",
+          roomId: (updated as any).roomId ?? null,
+          roomType: (updated as any).roomType ?? null,
+          reservationId: id,
+        });
+        await tenantDb.execute(
+          sql`UPDATE reservations
+                 SET cancelled_reason = ${cancelReason},
+                     penalty_amount = ${total},
+                     penalty_folio_posting_id = ${postingId}
+               WHERE id = ${id}`,
+        );
+        return {
+          amount: charge.amount,
+          tax: charge.tax,
+          nights: charge.penaltyNights,
+          postingId,
+          planCode: charge.planCode,
+        };
+      });
+    } catch (err) {
+      logger.warn({ err }, "[CANCEL reservation] penalty did not post");
+    }
+
     const s = su(req);
     await logActivity({
       req,
@@ -1628,7 +1872,18 @@ const handleCancelReservation = async (req: any, res: any): Promise<void> => {
     });
     broadcastToProperty(propertyId, { module: "dashboard", action: "sync" });
 
-    res.json({ ...fmtReservation(updated), propertyId });
+    res.json({
+      ...fmtReservation(updated),
+      propertyId,
+      cancellation: {
+        reason: cancelReason,
+        penaltyNights: penalty.nights,
+        penaltyAmount: penalty.amount,
+        penaltyTax: penalty.tax,
+        penaltyFolioPostingId: penalty.postingId,
+        ratePlanCode: penalty.planCode,
+      },
+    });
   } catch (err: any) {
     logger.error({ err }, "[CANCEL reservation] error");
     res.status(500).json({
@@ -1637,6 +1892,235 @@ const handleCancelReservation = async (req: any, res: any): Promise<void> => {
     });
   }
 };
+
+// ── No-show: the guest never came ─────────────────────────────────────────
+// A no-show is not a cancellation. The guest did not call, the room was held
+// and could not be sold, so the first night is charged and the rest of the
+// stay is released back to the house. Marking it is its own action, with its
+// own permission, because it takes money from someone who is not there to
+// argue about it.
+router.post(
+  "/reservations/:id/no-show",
+  requirePermission("reservations", "edit"),
+  validate({ params: IdParams }),
+  async (req: Request, res: Response): Promise<void> => {
+    const propertyId = getTenantId(req);
+    if (!propertyId) {
+      res.status(400).json({
+        error: "معرّف العقار مطلوب",
+        errorEn: "propertyId is required",
+      });
+      return;
+    }
+    const id = parseInt(String(req.params.id), 10);
+    if (isNaN(id)) {
+      res.status(400).json({ error: "معرّف غير صالح", errorEn: "Invalid id" });
+      return;
+    }
+    try {
+      const out = await withTenant(propertyId, async (tenantDb) => {
+        const [reservation] = (await tenantDb.execute(sql`
+          SELECT * FROM reservations WHERE id = ${id} LIMIT 1`)) as any;
+        const row = (
+          Array.isArray(reservation) ? reservation : (reservation?.rows ?? [])
+        )[0];
+        if (!row) {
+          return {
+            refused: true as const,
+            status: 404,
+            message: "الحجز غير موجود",
+            messageEn: "Reservation not found",
+          };
+        }
+        const state = String(row.status ?? "").toUpperCase();
+        if (state === "NO_SHOW") {
+          return {
+            refused: true as const,
+            status: 409,
+            message: "هذا الحجز مسجل كعدم حضور بالفعل",
+            messageEn: "This reservation is already marked as a no-show",
+          };
+        }
+        if (state === "CANCELLED" || state === "CANCELED") {
+          return {
+            refused: true as const,
+            status: 409,
+            message: "هذا الحجز ملغي، فلا يمكن تسجيله كعدم حضور",
+            messageEn:
+              "This reservation is cancelled, so it cannot be a no-show",
+          };
+        }
+        if (state === "CHECKED_OUT" || state === "CHECKED_IN") {
+          return {
+            refused: true as const,
+            status: 409,
+            message: "هذا الحجز وصل بالفعل، فلا يمكن تسجيله كعدم حضور",
+            messageEn: "The guest has arrived, so this cannot be a no-show",
+          };
+        }
+
+        const businessDate = todayIn();
+        const arrival = String(row.check_in_date ?? "").slice(0, 10);
+        if (!arrival) {
+          return {
+            refused: true as const,
+            status: 409,
+            message: "الحجز بلا تاريخ وصول، فلا يمكن تسجيل عدم حضور",
+            messageEn:
+              "The reservation has no arrival date, so it cannot be a no-show",
+          };
+        }
+        if (arrival > businessDate) {
+          return {
+            refused: true as const,
+            status: 409,
+            message: `لم يحن تاريخ الوصول بعد (${arrival})، فلا يمكن تسجيل عدم حضور قبل يوم الوصول`,
+            messageEn: `The arrival date (${arrival}) has not passed, so a no-show cannot be recorded before it`,
+          };
+        }
+
+        // The first night, priced the way the audit prices it.
+        const charge = await cancellationCharge(
+          tenantDb,
+          {
+            ratePlanId: row.rate_plan_id ?? null,
+            checkInDate: arrival,
+            roomType: row.room_type ?? null,
+            currency: row.currency ?? "EGP",
+          },
+          arrival,
+        );
+        let amount = 0;
+        let tax = 0;
+        if (row.rate_plan_id) {
+          const planRows = (await tenantDb.execute(sql`
+            SELECT code, name_en, pricing_mode, base_amount, tax_percent, currency
+              FROM rate_plans WHERE id = ${row.rate_plan_id}`)) as any;
+          const plan = (
+            Array.isArray(planRows) ? planRows : (planRows?.rows ?? [])
+          )[0];
+          if (plan) {
+            const priceRows = (await tenantDb.execute(sql`
+              SELECT room_type, amount FROM rate_plan_prices
+               WHERE rate_plan_id = ${row.rate_plan_id}`)) as any;
+            const seasonRows = (await tenantDb.execute(sql`
+              SELECT name, start_date, end_date, multiplier FROM rate_seasons
+               WHERE rate_plan_id = ${row.rate_plan_id}`)) as any;
+            const rate = computeStayRate({
+              plan: {
+                code: String(plan.code ?? ""),
+                nameEn: String(plan.name_en ?? ""),
+                pricingMode: String(plan.pricing_mode ?? "nightly"),
+                baseAmount: Number(plan.base_amount ?? 0),
+                taxPercent: Number(plan.tax_percent ?? 0),
+              },
+              prices: (Array.isArray(priceRows)
+                ? priceRows
+                : (priceRows?.rows ?? [])
+              ).map((r: any) => ({
+                roomType: String(r.room_type),
+                amount: Number(r.amount),
+              })),
+              seasons: (Array.isArray(seasonRows)
+                ? seasonRows
+                : (seasonRows?.rows ?? [])
+              ).map((r: any) => ({
+                name: String(r.name),
+                startDate: String(r.start_date),
+                endDate: String(r.end_date),
+                multiplier: Number(r.multiplier),
+              })),
+              checkIn: arrival,
+              checkOut: addDays(arrival, 1),
+              roomType: row.room_type ?? undefined,
+            });
+            amount = rate.lines.reduce(
+              (sum, line) => sum + Number(line.amount),
+              0,
+            );
+            tax = (amount * Number(plan.tax_percent ?? 0)) / 100;
+          }
+        }
+        const total = Math.round((amount + tax) * 100) / 100;
+        const actor = su(req).username ?? "system";
+        const guestName =
+          `${row.first_name ?? ""} ${row.last_name ?? ""}`.trim();
+
+        const postingId = await postPenaltyToFolio(tenantDb, {
+          guestName,
+          currency: String(row.currency ?? charge.currency ?? "EGP"),
+          checkIn: arrival,
+          businessDate,
+          amount: total,
+          code: "NO_SHOW",
+          descriptionAr: `عدم حضور حجز ${id} - ليلة ${arrival}`,
+          descriptionEn: `No-show for reservation ${id} - night of ${arrival}`,
+          actor,
+          roomId: row.room_id ?? null,
+          roomType: row.room_type ?? null,
+          reservationId: id,
+        });
+
+        // The first night stays taken, the rest of the stay goes back to the
+        // house: the room is sellable again from the second night on.
+        await tenantDb.execute(sql`
+          UPDATE reservations
+             SET status = 'NO_SHOW', no_show_at = NOW(), no_show_by = ${actor},
+                 check_out_date = ${addDays(arrival, 1)},
+                 penalty_amount = ${total},
+                 penalty_folio_posting_id = ${postingId}
+           WHERE id = ${id}`);
+
+        return {
+          refused: false as const,
+          reservationId: id,
+          arrival,
+          releasedFrom: addDays(arrival, 1),
+          roomCharge: Math.round(amount * 100) / 100,
+          tax: Math.round(tax * 100) / 100,
+          penaltyAmount: total,
+          penaltyFolioPostingId: postingId,
+        };
+      });
+
+      if (out.refused) {
+        res.status(out.status).json({
+          error: out.message,
+          errorEn: out.messageEn,
+        });
+        return;
+      }
+
+      const actor = su(req);
+      await logActivity({
+        req,
+        propertyId,
+        username: actor.username,
+        userId: actor.userId,
+        userRole: actor.userRole,
+        action: `تسجيل عدم حضور الحجز ${id}`,
+        actionType: "UPDATE",
+        module: "reservations",
+        entityType: "reservation",
+        entityId: id,
+        severity: "warning",
+      });
+      broadcastToProperty(propertyId, {
+        module: "reservations",
+        action: "updated",
+        entityId: id,
+      });
+      broadcastToProperty(propertyId, { module: "dashboard", action: "sync" });
+      res.json(out);
+    } catch (err) {
+      logger.error({ err }, "[NO_SHOW reservation] error");
+      res.status(500).json({
+        error: "تعذر تسجيل عدم الحضور",
+        errorEn: "Failed to record the no-show",
+      });
+    }
+  },
+);
 
 router.patch(
   "/reservations/:id/cancel",

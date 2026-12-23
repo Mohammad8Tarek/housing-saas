@@ -1612,6 +1612,25 @@ We wish you a safe trip and a pleasant stay! ✨';`,
         ON night_audit_runs (business_date);`,
   },
   {
+    name: "tenant.reservation_cancellation_and_no_show",
+    q: `ALTER TABLE reservations
+          ADD COLUMN IF NOT EXISTS cancelled_reason TEXT NOT NULL DEFAULT '';
+      ALTER TABLE reservations
+          ADD COLUMN IF NOT EXISTS penalty_amount NUMERIC(12,2) NOT NULL DEFAULT 0;
+      ALTER TABLE reservations
+          ADD COLUMN IF NOT EXISTS penalty_folio_posting_id INTEGER;
+      ALTER TABLE reservations
+          ADD COLUMN IF NOT EXISTS no_show_at TIMESTAMPTZ;
+      ALTER TABLE reservations
+          ADD COLUMN IF NOT EXISTS no_show_by TEXT;
+      ALTER TABLE rate_plans
+          ADD COLUMN IF NOT EXISTS cancel_free_days INTEGER NOT NULL DEFAULT 0;
+      ALTER TABLE rate_plans
+          ADD COLUMN IF NOT EXISTS cancel_penalty_nights INTEGER NOT NULL DEFAULT 0;
+      ALTER TABLE reservations
+          ADD COLUMN IF NOT EXISTS rate_plan_id INTEGER;`,
+  },
+  {
     name: "tenant.purchase_request_item_store_item",
     q: `ALTER TABLE purchase_request_items
           ADD COLUMN IF NOT EXISTS store_item_id INTEGER;

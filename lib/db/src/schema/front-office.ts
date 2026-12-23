@@ -43,6 +43,11 @@ export const ratePlansTable = pgTable(
     validFrom: text("valid_from").notNull().default(""),
     validTo: text("valid_to").notNull().default(""),
     isActive: boolean("is_active").notNull().default(true),
+    // Cancellation policy. Zero free days and zero penalty nights is the
+    // default and means what every plan does today: cancel freely, charge
+    // nothing. A property opts in by setting either.
+    cancelFreeDays: integer("cancel_free_days").notNull().default(0),
+    cancelPenaltyNights: integer("cancel_penalty_nights").notNull().default(0),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
