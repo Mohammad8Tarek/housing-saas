@@ -187,6 +187,8 @@ export const purchaseOrderItemsTable = pgTable(
     lineTotal: numeric("line_total", { precision: 12, scale: 2 })
       .notNull()
       .default("0"),
+    // the account this line's cost lands in; empty means the invoice decides
+    expenseAccountCode: text("expense_account_code").notNull().default(""),
     receivedQuantity: numeric("received_quantity", { precision: 12, scale: 2 })
       .notNull()
       .default("0"),
@@ -212,8 +214,6 @@ export const goodsReceiptsTable = pgTable(
       .notNull()
       .references(() => purchaseOrdersTable.id, { onDelete: "cascade" }),
     receivedDate: text("received_date").notNull().default(""),
-    // the account this line's cost lands in; empty means the invoice decides
-    expenseAccountCode: text("expense_account_code").notNull().default(""),
     notes: text("notes").notNull().default(""),
     // posted | void
     status: text("status").notNull().default("posted"),
