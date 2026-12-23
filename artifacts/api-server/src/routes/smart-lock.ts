@@ -89,7 +89,10 @@ router.get(
         type: "smart",
       });
     } catch (err: any) {
-      res.status(500).json({ error: "Failed to get encoder status" });
+      res.status(500).json({
+        error: "تعذّرت قراءة حالة جهاز الترميز",
+        errorEn: "Failed to get encoder status",
+      });
     }
   },
 );
@@ -103,9 +106,11 @@ router.post(
       const propertyId = getTenantId(req);
       const status = getHotekStatus(propertyId);
       if (!status.connected) {
-        res
-          .status(503)
-          .json({ error: "Hotek server not connected.", type: "smart" });
+        res.status(503).json({
+          error: "خادم الأقفال غير متصل",
+          errorEn: "Hotek server not connected.",
+          type: "smart",
+        });
         return;
       }
       res.json({
@@ -114,9 +119,11 @@ router.post(
         type: "smart",
       });
     } catch (err: any) {
-      res
-        .status(500)
-        .json({ error: "Failed to connect to encoder", details: err.message });
+      res.status(500).json({
+        error: "تعذّر الاتصال بجهاز الترميز",
+        errorEn: "Failed to connect to encoder",
+        details: err.message,
+      });
     }
   },
 );
@@ -136,9 +143,11 @@ router.post(
         note: "Disconnected Hotek server connection",
       });
     } catch (err: any) {
-      res
-        .status(500)
-        .json({ error: "Failed to disconnect", details: err.message });
+      res.status(500).json({
+        error: "تعذّر قطع الاتصال",
+        errorEn: "Failed to disconnect",
+        details: err.message,
+      });
     }
   },
 );
@@ -150,6 +159,8 @@ router.post(
   async (req: Request, res: Response) => {
     res.status(400).json({
       error:
+        "قراءة البطاقة غير مدعومة عبر البروتوكول الذكي، استخدم جهاز ترميز عبر الشبكة أو الكابل لعمليات القراءة",
+      errorEn:
         "Read card not supported via Smart protocol. Use IP/USB encoder for read operations.",
     });
   },
@@ -162,6 +173,8 @@ router.post(
   async (req: Request, res: Response) => {
     res.status(400).json({
       error:
+        "إخراج البطاقة غير مدعوم عبر البروتوكول الذكي، استخدم جهاز ترميز عبر الشبكة أو الكابل لعمليات الإخراج",
+      errorEn:
         "Eject not supported via Smart protocol. Use IP/USB encoder for eject operations.",
     });
   },
@@ -189,9 +202,11 @@ router.post(
       const propertyId = getTenantId(req);
       const parsed = DirectEncodeBody.safeParse(req.body);
       if (!parsed.success) {
-        res
-          .status(400)
-          .json({ error: "Invalid body", details: parsed.error.issues });
+        res.status(400).json({
+          error: "البيانات المرسلة غير صحيحة",
+          errorEn: "Invalid body",
+          details: parsed.error.issues,
+        });
         return;
       }
 
@@ -218,7 +233,10 @@ router.post(
         return;
       }
     } catch (err: any) {
-      res.status(500).json({ error: "Failed to process encode request" });
+      res.status(500).json({
+        error: "تعذّرت معالجة طلب الترميز",
+        errorEn: "Failed to process encode request",
+      });
     }
   },
 );
@@ -250,9 +268,11 @@ router.post(
     try {
       const parsed = SmartIssueBody.safeParse(req.body);
       if (!parsed.success) {
-        res
-          .status(400)
-          .json({ error: "Invalid body", details: parsed.error.issues });
+        res.status(400).json({
+          error: "البيانات المرسلة غير صحيحة",
+          errorEn: "Invalid body",
+          details: parsed.error.issues,
+        });
         return;
       }
 
@@ -324,13 +344,15 @@ router.post(
         err.message?.includes("card on the reader")
       ) {
         res.status(408).json({
-          error: "Encoder Timeout: Please place the card on the reader.",
+          error: "انتهت مهلة جهاز الترميز، ضع البطاقة على القارئ",
+          errorEn: "Encoder Timeout: Please place the card on the reader.",
         });
         return;
       }
       if (err.message?.includes("Unreachable")) {
         res.status(503).json({
-          error: "Door Lock Server Unreachable. Check IT Network Status.",
+          error: "خادم أقفال الأبواب غير متاح، تحقق من حالة الشبكة",
+          errorEn: "Door Lock Server Unreachable. Check IT Network Status.",
         });
         return;
       }
@@ -385,7 +407,10 @@ router.get(
 
       res.json(locks);
     } catch (err: any) {
-      res.status(500).json({ error: "Failed to fetch locks" });
+      res.status(500).json({
+        error: "تعذّر تحميل الأقفال",
+        errorEn: "Failed to fetch locks",
+      });
     }
   },
 );
@@ -397,9 +422,11 @@ router.post(
     try {
       const parsed = CreateLockBody.safeParse(req.body);
       if (!parsed.success) {
-        res
-          .status(400)
-          .json({ error: "Invalid body", details: parsed.error.issues });
+        res.status(400).json({
+          error: "البيانات المرسلة غير صحيحة",
+          errorEn: "Invalid body",
+          details: parsed.error.issues,
+        });
         return;
       }
 
@@ -423,7 +450,9 @@ router.post(
 
       res.status(201).json(lock);
     } catch (err: any) {
-      res.status(500).json({ error: "Failed to create lock" });
+      res
+        .status(500)
+        .json({ error: "تعذّر إنشاء القفل", errorEn: "Failed to create lock" });
     }
   },
 );
@@ -453,7 +482,10 @@ router.patch(
         if (req.body[key] !== undefined) updates[key] = req.body[key];
       }
       if (Object.keys(updates).length === 0) {
-        res.status(400).json({ error: "No valid fields to update" });
+        res.status(400).json({
+          error: "لا توجد حقول صالحة للتحديث",
+          errorEn: "No valid fields to update",
+        });
         return;
       }
 
@@ -466,12 +498,16 @@ router.patch(
       });
 
       if (!updated) {
-        res.status(404).json({ error: "Lock not found" });
+        res
+          .status(404)
+          .json({ error: "القفل غير موجود", errorEn: "Lock not found" });
         return;
       }
       res.json(updated);
     } catch (err: any) {
-      res.status(500).json({ error: "Failed to update lock" });
+      res
+        .status(500)
+        .json({ error: "تعذّر تحديث القفل", errorEn: "Failed to update lock" });
     }
   },
 );
@@ -540,7 +576,10 @@ router.get(
 
       res.json(keys);
     } catch (err: any) {
-      res.status(500).json({ error: "Failed to fetch keys" });
+      res.status(500).json({
+        error: "تعذّر تحميل المفاتيح",
+        errorEn: "Failed to fetch keys",
+      });
     }
   },
 );
@@ -552,9 +591,11 @@ router.post(
     try {
       const parsed = IssueKeyBody.safeParse(req.body);
       if (!parsed.success) {
-        res
-          .status(400)
-          .json({ error: "Invalid body", details: parsed.error.issues });
+        res.status(400).json({
+          error: "البيانات المرسلة غير صحيحة",
+          errorEn: "Invalid body",
+          details: parsed.error.issues,
+        });
         return;
       }
 
@@ -682,7 +723,8 @@ router.post(
             );
             if (!result.success || !result.cardNumber) {
               res.status(500).json({
-                error: "Smart server failed to issue key",
+                error: "تعذّر على الخادم إصدار المفتاح",
+                errorEn: "Smart server failed to issue key",
                 details: result.error,
               });
               return;
@@ -690,7 +732,8 @@ router.post(
             cardNumber = result.cardNumber;
           } catch (encodeErr: any) {
             res.status(500).json({
-              error: "Smart card encoding failed",
+              error: "فشل ترميز البطاقة الذكية",
+              errorEn: "Smart card encoding failed",
               details: encodeErr.message,
             });
             return;
@@ -725,7 +768,8 @@ router.post(
             const encodeResult = await encoder.issueCard(cardData);
             if (!encodeResult.success) {
               res.status(500).json({
-                error: "Failed to encode card",
+                error: "تعذّر ترميز البطاقة",
+                errorEn: "Failed to encode card",
                 details: encodeResult.errorMessage,
                 errorCode: encodeResult.errorCode,
               });
@@ -790,7 +834,8 @@ router.post(
     } catch (err: any) {
       logger.error({ err }, "[Keys] Issue error");
       res.status(500).json({
-        error: "Failed to issue key",
+        error: "تعذّر إصدار المفتاح",
+        errorEn: "Failed to issue key",
         details: err instanceof Error ? err.message : String(err),
       });
     }
@@ -827,11 +872,16 @@ router.post(
       });
 
       if (!key) {
-        res.status(404).json({ error: "Key not found" });
+        res
+          .status(404)
+          .json({ error: "المفتاح غير موجود", errorEn: "Key not found" });
         return;
       }
       if (key.status === "revoked") {
-        res.status(400).json({ error: "Key already revoked" });
+        res.status(400).json({
+          error: "المفتاح ملغى مسبقاً",
+          errorEn: "Key already revoked",
+        });
         return;
       }
 
@@ -900,7 +950,10 @@ router.post(
       res.json(updated);
     } catch (err: any) {
       logger.error({ err }, "[Keys] Revoke error");
-      res.status(500).json({ error: "Failed to revoke key" });
+      res.status(500).json({
+        error: "تعذّر إلغاء المفتاح",
+        errorEn: "Failed to revoke key",
+      });
     }
   },
 );
@@ -942,7 +995,9 @@ router.post(
       });
 
       if (!updated) {
-        res.status(404).json({ error: "Key not found" });
+        res
+          .status(404)
+          .json({ error: "المفتاح غير موجود", errorEn: "Key not found" });
         return;
       }
 
@@ -961,7 +1016,10 @@ router.post(
 
       res.json(updated);
     } catch (err: any) {
-      res.status(500).json({ error: "Failed to extend key" });
+      res.status(500).json({
+        error: "تعذّر تمديد المفتاح",
+        errorEn: "Failed to extend key",
+      });
     }
   },
 );
@@ -995,7 +1053,10 @@ router.get(
 
       res.json(logs);
     } catch (err: any) {
-      res.status(500).json({ error: "Failed to fetch audit log" });
+      res.status(500).json({
+        error: "تعذّر تحميل سجل التدقيق",
+        errorEn: "Failed to fetch audit log",
+      });
     }
   },
 );
