@@ -2168,7 +2168,7 @@ router.get(
             available: free > 0,
             ratePlanId: plan ? planId : null,
             ratePlanCode: plan ? String(plan.plan.code ?? "") : "",
-            currency: String(plan?.plan.currency ?? "EGP"),
+            currency: String((plan?.plan as any)?.currency ?? "EGP"),
             perNight,
             totalRoom: round2(perNight.reduce((sum, n) => sum + n.amount, 0)),
             totalTax: round2(perNight.reduce((sum, n) => sum + n.tax, 0)),
