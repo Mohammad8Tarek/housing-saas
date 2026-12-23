@@ -235,6 +235,11 @@ export const nightAuditRunsTable = pgTable(
       .default("0"),
     taxes: numeric("taxes", { precision: 12, scale: 2 }).notNull().default("0"),
     currency: text("currency").notNull().default("EGP"),
+    // Folios the run could not price. They are why the day cannot close yet.
+    exceptions: jsonb("exceptions").$type<unknown[]>().notNull().default([]),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
   },
   (t) => [uniqueIndex("uq_night_audit_runs_date").on(t.businessDate)],
 );

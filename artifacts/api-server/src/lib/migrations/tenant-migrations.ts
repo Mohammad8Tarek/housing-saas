@@ -1612,6 +1612,13 @@ We wish you a safe trip and a pleasant stay! ✨';`,
         ON night_audit_runs (business_date);`,
   },
   {
+    name: "tenant.night_audit_exceptions",
+    q: `ALTER TABLE night_audit_runs
+          ADD COLUMN IF NOT EXISTS exceptions JSONB NOT NULL DEFAULT '[]'::jsonb;
+      ALTER TABLE night_audit_runs
+          ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW();`,
+  },
+  {
     name: "tenant.business_dates",
     q: `CREATE TABLE IF NOT EXISTS business_dates (
         id SERIAL PRIMARY KEY,
