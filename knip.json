@@ -35,7 +35,6 @@
     "lib/db/src/seed*.ts",
     "lib/db/src/migrations/*.ts",
     "artifacts/api-server/src/check.ts",
-    "artifacts/api-server/src/update-password.ts",
     "artifacts/api-server/src/scripts/**",
     "artifacts/employee-portal/src/types/**"
   ],
