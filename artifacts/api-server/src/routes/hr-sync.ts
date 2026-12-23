@@ -380,7 +380,11 @@ router.put(
       entityId: propertyId,
     });
 
-    res.json({ success: true, message: "HR sync config updated" });
+    res.json({
+      success: true,
+      message: "تم تحديث إعدادات المزامنة",
+      messageEn: "HR sync config updated",
+    });
   },
 );
 
@@ -404,7 +408,9 @@ router.post(
       ) {
         res.status(403).json({
           success: false,
-          error: "Permission denied. Requires hr_sync.edit or profiles.create",
+          error: "لا تملك الصلاحية اللازمة لهذا الإجراء",
+          errorEn:
+            "Permission denied. Requires hr_sync.edit or profiles.create",
         });
         return;
       }
@@ -495,7 +501,8 @@ router.post(
     const config = configResult?.rows?.[0];
     if (!config) {
       res.status(400).json({
-        error: "HR sync not configured for this property",
+        error: "المزامنة غير مهيّأة لهذا العقار",
+        errorEn: "HR sync not configured for this property",
       });
       return;
     }
@@ -794,7 +801,7 @@ router.get(
     // so keep it out of production entirely rather than exposing an
     // unauthenticated endpoint there.
     if (process.env.NODE_ENV === "production") {
-      res.status(404).json({ error: "Not found" });
+      res.status(404).json({ error: "غير موجود", errorEn: "Not found" });
       return;
     }
     const hotel = String(req.query.hotel || "all").toLowerCase();
@@ -868,7 +875,11 @@ router.post(
         .where(eq(profilesTable.profileId, String(targetId)));
 
       if (!profile) {
-        res.status(404).json({ success: false, error: "Profile not found" });
+        res.status(404).json({
+          success: false,
+          error: "الملف غير موجود",
+          errorEn: "Profile not found",
+        });
         return;
       }
 
@@ -1004,7 +1015,11 @@ router.post(
           .where(eq(profilesTable.profileId, String(targetId)));
 
         if (!profile) {
-          res.status(404).json({ success: false, error: "Profile not found" });
+          res.status(404).json({
+            success: false,
+            error: "الملف غير موجود",
+            errorEn: "Profile not found",
+          });
           return;
         }
 
@@ -1061,6 +1076,11 @@ router.post(
       res.json({
         success: true,
         message:
+          "تم تسجيل الملف كمغادر" +
+          (checkoutResult
+            ? ` وتم إخلاء الغرفة ${checkoutResult.roomNumber} تلقائياً`
+            : ""),
+        messageEn:
           "Profile marked as departed" +
           (checkoutResult
             ? ` and automatically checked out from Room ${checkoutResult.roomNumber}`
@@ -1123,7 +1143,8 @@ router.get(
       ) {
         res.status(403).json({
           success: false,
-          error: "Permission denied. Requires hr_sync.view or profiles.view",
+          error: "لا تملك الصلاحية اللازمة لهذا الإجراء",
+          errorEn: "Permission denied. Requires hr_sync.view or profiles.view",
         });
         return;
       }
@@ -1157,7 +1178,11 @@ router.get(
         .where(eq(profilesTable.profileId, String(profileId)));
 
       if (!profile) {
-        res.status(404).json({ success: false, error: "Profile not found" });
+        res.status(404).json({
+          success: false,
+          error: "الملف غير موجود",
+          errorEn: "Profile not found",
+        });
         return;
       }
 
