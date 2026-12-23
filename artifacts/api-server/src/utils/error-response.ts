@@ -1,8 +1,10 @@
 import { ZodError } from "zod";
 
-const FIELD_LABELS: Record<string, { en: string; ar: string }> = {
+type FieldLabel = { en: string; ar: string; g?: "m" | "f" };
+
+const FIELD_LABELS: Record<string, FieldLabel> = {
   username: { en: "Username", ar: "اسم المستخدم" },
-  password: { en: "Password", ar: "كلمة المرور" },
+  password: { en: "Password", ar: "كلمة المرور", g: "f" },
   email: { en: "Email", ar: "البريد الإلكتروني" },
   phone: { en: "Phone", ar: "الهاتف" },
   nationalId: { en: "National ID", ar: "الرقم القومي" },
@@ -10,12 +12,12 @@ const FIELD_LABELS: Record<string, { en: string; ar: string }> = {
   lastName: { en: "Last name", ar: "اسم العائلة" },
   name: { en: "Name", ar: "الاسم" },
   role: { en: "Role", ar: "الدور" },
-  roomId: { en: "Room", ar: "الغرفة" },
+  roomId: { en: "Room", ar: "الغرفة", g: "f" },
   buildingId: { en: "Building", ar: "المبنى" },
   floorId: { en: "Floor", ar: "الدور" },
   propertyId: { en: "Property", ar: "الفرع" },
   profileId: { en: "Profile", ar: "الموظف" },
-  status: { en: "Status", ar: "الحالة" },
+  status: { en: "Status", ar: "الحالة", g: "f" },
   date: { en: "Date", ar: "التاريخ" },
   startDate: { en: "Start date", ar: "تاريخ البداية" },
   endDate: { en: "End date", ar: "تاريخ النهاية" },
@@ -34,37 +36,37 @@ const FIELD_LABELS: Record<string, { en: string; ar: string }> = {
   bedNumber: { en: "Bed number", ar: "رقم السرير" },
   guestName: { en: "Guest name", ar: "اسم النزيل" },
   profileName: { en: "Profile name", ar: "اسم الملف" },
-  capacity: { en: "Capacity", ar: "السعة" },
+  capacity: { en: "Capacity", ar: "السعة", g: "f" },
   amount: { en: "Amount", ar: "المبلغ" },
-  quantity: { en: "Quantity", ar: "الكمية" },
+  quantity: { en: "Quantity", ar: "الكمية", g: "f" },
   unitPrice: { en: "Unit price", ar: "سعر الوحدة" },
   kind: { en: "Kind", ar: "النوع" },
   code: { en: "Code", ar: "الكود" },
   type: { en: "Type", ar: "النوع" },
   number: { en: "Number", ar: "الرقم" },
-  notes: { en: "Notes", ar: "الملاحظات" },
+  notes: { en: "Notes", ar: "الملاحظات", g: "f" },
   reason: { en: "Reason", ar: "السبب" },
   comment: { en: "Comment", ar: "التعليق" },
   currentPassword: { en: "Current password", ar: "كلمة المرور الحالية" },
   newPassword: { en: "New password", ar: "كلمة المرور الجديدة" },
   confirmPassword: { en: "Password confirmation", ar: "تأكيد كلمة المرور" },
-  page: { en: "Page", ar: "الصفحة" },
+  page: { en: "Page", ar: "الصفحة", g: "f" },
   limit: { en: "Page size", ar: "عدد السجلات" },
   titleAr: { en: "Title (Arabic)", ar: "العنوان بالعربية" },
   titleEn: { en: "Title (English)", ar: "العنوان بالإنجليزية" },
   nameAr: { en: "Name (Arabic)", ar: "الاسم بالعربية" },
   nameEn: { en: "Name (English)", ar: "الاسم بالإنجليزية" },
   fullNameAr: { en: "Full name (Arabic)", ar: "الاسم الكامل بالعربية" },
-  respondentKey: { en: "Respondent", ar: "بيانات المستجيب" },
+  respondentKey: { en: "Respondent", ar: "بيانات المستجيب", g: "f" },
   activityId: { en: "Activity", ar: "النشاط" },
   memberId: { en: "Member", ar: "العضو" },
   outletId: { en: "Outlet", ar: "المنفذ" },
-  tierId: { en: "Tier", ar: "الشريحة" },
+  tierId: { en: "Tier", ar: "الشريحة", g: "f" },
   employeeId: { en: "Employee", ar: "رقم الموظف" },
   clockNumber: { en: "Clock number", ar: "رقم البصمة" },
   fileName: { en: "File name", ar: "اسم الملف" },
   fileType: { en: "File type", ar: "نوع الملف" },
-  fileData: { en: "File data", ar: "بيانات الملف" },
+  fileData: { en: "File data", ar: "بيانات الملف", g: "f" },
   hireDate: { en: "Hire date", ar: "تاريخ التعيين" },
   contractNo: { en: "Contract number", ar: "رقم العقد" },
   expiresAt: { en: "Expiry date", ar: "تاريخ الانتهاء" },
@@ -72,44 +74,84 @@ const FIELD_LABELS: Record<string, { en: string; ar: string }> = {
 };
 
 export function fieldLabel(field: string, ar: boolean): string {
-  return FIELD_LABELS[field]?.[ar ? "ar" : "en"] ?? field;
+  const entry = FIELD_LABELS[field];
+  if (!entry) return field;
+  return ar ? entry.ar : entry.en;
+}
+
+/** Arabic adjectives agree with the noun's gender; the table says which. */
+function agree(g: "m" | "f" | undefined, masculine: string, feminine: string) {
+  return g === "f" ? feminine : masculine;
 }
 
 export function formatZodError(error: ZodError, ar: boolean): string {
   const first = error.issues[0];
   if (!first) return ar ? "بيانات غير صالحة" : "Invalid input";
 
-  const label = fieldLabel(first.path.join("."), ar);
+  const key = first.path.join(".");
+  const entry = FIELD_LABELS[key];
+  const label = entry ? (ar ? entry.ar : entry.en) : key;
+  const g = entry?.g;
 
-  // Zod 4 issue shape: invalid_type carries `input`, too_small carries
-  // `origin`, string-format failures are `invalid_format` with `format`,
-  // and enum failures are `invalid_value` with `values`.
+  if (!ar) {
+    switch (first.code) {
+      case "invalid_type":
+        if ((first as any).input === undefined) return `${label} is required`;
+        return `Invalid ${label}`;
+      case "too_small":
+        if ((first as any).origin === "string")
+          return `${label} must be at least ${(first as any).minimum} characters`;
+        return `${label} value is too small`;
+      case "too_big":
+        return `${label} must be at most ${(first as any).maximum} characters`;
+      case "invalid_format":
+        if ((first as any).format === "email") return "Invalid email address";
+        return `Invalid ${label}`;
+      case "invalid_value":
+        return `Invalid ${label} value`;
+      default:
+        return first.message || `Error in ${label}`;
+    }
+  }
+
+  // A field the table does not know keeps a neutral sentence: a raw English
+  // name dropped into Arabic reads worse than no name at all, and the issue
+  // list in `details` still carries the path.
+  if (!entry) {
+    switch (first.code) {
+      case "invalid_type":
+        if ((first as any).input === undefined) return "حقل مطلوب لم يُرسل";
+        return "قيمة غير صالحة في أحد الحقول";
+      case "too_small":
+        return "قيمة أقصر من المسموح";
+      case "too_big":
+        return "قيمة أطول من المسموح";
+      case "invalid_value":
+        return "قيمة غير مسموح بها";
+      default:
+        return "قيمة غير صالحة في أحد الحقول";
+    }
+  }
+
   switch (first.code) {
     case "invalid_type":
-      if ((first as any).input === undefined) {
-        return ar ? `${label} مطلوب` : `${label} is required`;
-      }
-      return ar ? `${label} غير صالح` : `Invalid ${label}`;
+      if ((first as any).input === undefined)
+        return `${label} ${agree(g, "مطلوب", "مطلوبة")}`;
+      return `${label} ${agree(g, "غير صالح", "غير صالحة")}`;
     case "too_small":
-      if ((first as any).origin === "string") {
-        return ar
-          ? `${label} يجب أن يكون ${(first as any).minimum} أحرف على الأقل`
-          : `${label} must be at least ${(first as any).minimum} characters`;
-      }
-      return ar ? `قيمة ${label} صغيرة جداً` : `${label} value is too small`;
+      if ((first as any).origin === "string")
+        return `${label} (${(first as any).minimum} أحرف على الأقل)`;
+      return `${label} (${(first as any).minimum} كحد أدنى)`;
     case "too_big":
-      return ar
-        ? `${label} يجب أن يكون ${(first as any).maximum} أحرف كحد أقصى`
-        : `${label} must be at most ${(first as any).maximum} characters`;
+      return `${label} (${(first as any).maximum} كأقصى حد)`;
     case "invalid_format":
-      if ((first as any).format === "email") {
-        return ar ? "البريد الإلكتروني غير صالح" : "Invalid email address";
-      }
-      return ar ? `${label} غير صالح` : `Invalid ${label}`;
+      if ((first as any).format === "email")
+        return "البريد الإلكتروني غير صالح";
+      return `${label} ${agree(g, "غير صالح", "غير صالحة")}`;
     case "invalid_value":
-      return ar ? `${label} غير مسموح به` : `Invalid ${label} value`;
+      return `${label} ${agree(g, "غير مسموح به", "غير مسموح بها")}`;
     default:
-      return first.message || (ar ? `خطأ في ${label}` : `Error in ${label}`);
+      return "قيمة غير صالحة في أحد الحقول";
   }
 }
 
@@ -133,7 +175,12 @@ export function requestLanguage(req: {
   if (explicit.startsWith("ar")) return "ar";
   if (explicit.startsWith("en")) return "en";
 
-  const header = String(req.headers?.["accept-language"] ?? "").toLowerCase();
+  // Arabic-first: a request that states no language is an Arabic screen, and
+  // English is the fallback for a client that actually asks for it.
+  const header = String(req.headers?.["accept-language"] ?? "")
+    .toLowerCase()
+    .trim();
+  if (!header) return "ar";
   return header.startsWith("ar") ? "ar" : "en";
 }
 

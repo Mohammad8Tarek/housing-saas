@@ -29,9 +29,15 @@ export function errorHandler(
   const ar = getLang(req);
 
   if (err instanceof ZodError) {
-    const message = formatZodError(err, ar);
     logger.warn({ url: req.url, errors: err.issues }, "Zod validation error");
-    res.status(400).json({ success: false, message });
+    // Arabic leads and the English rides beside it, the same shape the route
+    // validation middleware sends, so a screen never gets one language only.
+    res.status(400).json({
+      success: false,
+      message: formatZodError(err, true),
+      messageEn: formatZodError(err, false),
+      details: err.issues,
+    });
     return;
   }
 

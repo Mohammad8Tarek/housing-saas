@@ -16,14 +16,21 @@ describe("requestLanguage", () => {
     ).toBe("en");
   });
 
-  it("falls back to the browser's header when the app says nothing", () => {
+  it("follows the browser's header when the app says nothing", () => {
     expect(
       requestLanguage({ headers: { "accept-language": "ar-EG,ar" } }),
     ).toBe("ar");
     expect(requestLanguage({ headers: { "accept-language": "en-GB" } })).toBe(
       "en",
     );
-    expect(requestLanguage({})).toBe("en");
+  });
+
+  it("answers Arabic when nothing states a language", () => {
+    // Arabic-first product: a client that says nothing is an Arabic screen,
+    // and English is the fallback for one that asks for it.
+    expect(requestLanguage({})).toBe("ar");
+    expect(requestLanguage({ headers: {} })).toBe("ar");
+    expect(wantsArabic({})).toBe(true);
   });
 
   it("ignores a language it does not know", () => {
