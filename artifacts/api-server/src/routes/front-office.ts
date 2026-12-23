@@ -2466,6 +2466,7 @@ router.post(
           businessDate: target,
           reopenedDate: target,
           closedDate: currentDate,
+          runId: Number(run.id),
           reason: parsed.data.reason,
         };
       });
@@ -2486,7 +2487,7 @@ router.post(
         actionType: "UPDATE",
         module: "front_office",
         entityType: "end_of_day_run",
-        entityId: out.reopenedDate,
+        entityId: out.runId,
       });
       res.json(out);
     } catch (err) {
