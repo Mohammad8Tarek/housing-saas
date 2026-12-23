@@ -134,7 +134,7 @@ describe("postToLedger - a balanced entry", () => {
     });
   });
 
-  it("writes one line per request line, with the account's id, name and cost centre", async () => {
+  it("writes one line per request line, with the account's id, name, cost centre and department", async () => {
     const { db, calls } = fakeLedgerDb();
     await postToLedger(
       db,
@@ -152,6 +152,7 @@ describe("postToLedger - a balanced entry", () => {
         accountCode: "5020",
         accountNameAr: "أجور",
         costCenter: "ADM",
+        department: "",
         description: "wages",
         debit: "100.00",
         credit: "0.00",
@@ -162,6 +163,7 @@ describe("postToLedger - a balanced entry", () => {
         accountCode: "2030",
         accountNameAr: "رواتب",
         costCenter: "KITCHEN",
+        department: "",
         description: "",
         debit: "0.00",
         credit: "60.00",
@@ -172,6 +174,7 @@ describe("postToLedger - a balanced entry", () => {
         accountCode: "1010",
         accountNameAr: "نقدية",
         costCenter: "",
+        department: "",
         description: "",
         debit: "0.00",
         credit: "40.00",
