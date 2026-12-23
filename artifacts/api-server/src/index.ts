@@ -94,6 +94,7 @@ import { assertBridgeEnvSafe } from "./lib/bridge-credentials.js";
 import {
   runSchemaMigrations,
   runPostMigrationTasks,
+  bootstrapSchemaIfEmpty,
 } from "./lib/migrations/index.js";
 import { runAutoSeeder } from "./lib/seeder.js";
 import {
@@ -298,29 +299,53 @@ async function start(): Promise<void> {
   logger.info("Checking database connection health...");
 
   // فحص حالة الداتابيز قبل البدء (Increased timeout to 30s to allow remote DBs to wake up)
-  let dbCheck: { ok: boolean; latencyMs: number; error?: string };
-  try {
-    dbCheck = await Promise.race([
-      healthCheck() as Promise<{
-        ok: boolean;
-        latencyMs: number;
-        error?: string;
-      }>,
-      new Promise<{ ok: boolean; latencyMs: number; error?: string }>(
-        (resolve) =>
-          setTimeout(
-            () =>
-              resolve({
-                ok: false,
-                latencyMs: 30000,
-                error: "Database connection timeout after 30s",
-              }),
-            30000,
-          ),
-      ),
-    ]);
-  } catch (err: any) {
-    dbCheck = { ok: false, latencyMs: 0, error: err.message };
+  // One attempt was not enough. A cold container can lose the first database
+  // connection while Railway's private DNS and the Postgres service settle,
+  // and a failed check used to skip the schema bootstrap, the migrations, the
+  // seeder and the licence backfill in silence: the app served traffic, and a
+  // fresh install stayed empty and read-only. Retry with backoff, and if the
+  // database really is down say exactly what was skipped and why.
+  let dbCheck: { ok: boolean; latencyMs: number; error?: string } = {
+    ok: false,
+    latencyMs: 0,
+    error: "not attempted",
+  };
+  let dbAttempts = 0;
+  const DB_ATTEMPTS = 6;
+  for (let attempt = 1; attempt <= DB_ATTEMPTS; attempt++) {
+    dbAttempts = attempt;
+    try {
+      dbCheck = await Promise.race([
+        healthCheck() as Promise<{
+          ok: boolean;
+          latencyMs: number;
+          error?: string;
+        }>,
+        new Promise<{ ok: boolean; latencyMs: number; error?: string }>(
+          (resolve) =>
+            setTimeout(
+              () =>
+                resolve({
+                  ok: false,
+                  latencyMs: 30000,
+                  error: "Database connection timeout after 30s",
+                }),
+              30000,
+            ),
+        ),
+      ]);
+    } catch (err: any) {
+      dbCheck = { ok: false, latencyMs: 0, error: err.message };
+    }
+    if (dbCheck.ok) break;
+    if (attempt < DB_ATTEMPTS) {
+      const waitMs = Math.min(2000 * 2 ** (attempt - 1), 15000);
+      logger.warn(
+        { attempt, attempts: DB_ATTEMPTS, waitMs, error: dbCheck.error },
+        "Database not reachable yet; retrying before startup work",
+      );
+      await new Promise((resolve) => setTimeout(resolve, waitMs));
+    }
   }
 
   if (!dbCheck.ok) {
@@ -341,11 +366,32 @@ async function start(): Promise<void> {
   // Ping route moved to app.ts
 
   try {
+    if (!dbCheck.ok) {
+      logger.error(
+        {
+          attempts: dbAttempts,
+          error: dbCheck.error,
+        },
+        "SKIPPED the schema bootstrap, startup migrations, the auto-seeder and the licence backfill: the database was still unreachable after retries. A fresh database will stay empty and the app read-only until this runs.",
+      );
+    }
     if (dbCheck.ok) {
       // Schema migrations MUST finish before serving traffic so every route
       // finds its columns/constraints. They are idempotent and safe on
       // existing data; the generous ceiling lets a busy DB with many
       // properties complete rather than being cut off mid-way.
+      // A virgin database has no base tables, and every migration below
+      // assumes they exist. Create the complete schema first when the database
+      // is empty; on a live install this is one cheap catalog lookup.
+      await Promise.race([
+        bootstrapSchemaIfEmpty(),
+        new Promise((_, reject) =>
+          setTimeout(
+            () => reject(new Error("Schema bootstrap timeout")),
+            300000,
+          ),
+        ),
+      ]);
       await Promise.race([
         runSchemaMigrations(),
         new Promise((_, reject) =>
