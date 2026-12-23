@@ -23,6 +23,8 @@ import {
   supplierInvoicePaymentsTable,
   purchaseOrdersTable,
   purchaseOrderItemsTable,
+  purchaseRequestsTable,
+  costCentersTable,
   suppliersTable,
 } from "@workspace/db";
 import { and, count, desc, eq, ilike, or, type SQL } from "drizzle-orm";
@@ -463,6 +465,9 @@ export async function recordSupplierInvoice(
     total: number;
     notes: string;
     expenseAccountCode: string;
+    costCenterId?: number | null;
+    costCenterName?: string;
+    department?: string;
     actor: { userId: number | null; name: string };
   },
 ): Promise<{ invoice: any; ledger: any }> {
@@ -473,6 +478,8 @@ export async function recordSupplierInvoice(
       expenseAccountCode: input.expenseAccountCode,
       supplierId: input.supplierId,
       orderId: input.orderId,
+      costCenterId: input.costCenterId ?? null,
+      department: input.department ?? "",
       invoiceDate: input.invoiceDate || today(),
       dueDate: input.dueDate ?? "",
       currency: input.currency ?? input.orderCurrency ?? input.supplierCurrency,
@@ -497,6 +504,8 @@ export async function recordSupplierInvoice(
       subtotal: input.subtotal,
       taxAmount: input.taxAmount,
       total: input.total,
+      costCenter: input.costCenterName ?? "",
+      department: input.department ?? "",
     }),
   );
 
@@ -588,6 +597,31 @@ router.post(
         // where the bill was meant to go, or it can never be posted at all.
         const expenseAccountCode = String(body.expenseAccountCode ?? "5010");
 
+        // The cost centre and department the purchase was made for: taken from
+        // the caller when given, otherwise inherited from the order, and from
+        // the request the order came from.
+        const costCenterId =
+          Number(body.costCenterId ?? order?.costCenterId ?? 0) || null;
+        let department = String(body.department ?? "");
+        if (!department && order?.requestId) {
+          const [request] = await tenantDb
+            .select({ department: purchaseRequestsTable.department })
+            .from(purchaseRequestsTable)
+            .where(eq(purchaseRequestsTable.id, order.requestId));
+          department = request?.department ?? "";
+        }
+        let costCenterName = "";
+        if (costCenterId) {
+          const [cc] = await tenantDb
+            .select({
+              nameAr: costCentersTable.nameAr,
+              name: costCentersTable.name,
+            })
+            .from(costCentersTable)
+            .where(eq(costCentersTable.id, costCenterId));
+          costCenterName = cc?.nameAr || cc?.name || "";
+        }
+
         const written = await recordSupplierInvoice(tenantDb, {
           invoiceNumber: String(body.invoiceNumber).trim(),
           supplierId,
@@ -602,6 +636,9 @@ router.post(
           total,
           notes: body.notes ?? "",
           expenseAccountCode,
+          costCenterId,
+          costCenterName,
+          department,
           actor,
         });
         const { invoice, ledger } = written;
@@ -715,6 +752,18 @@ router.post(
 
         // Paying the supplier settles the payable: cash if it was paid from the
         // drawer, the bank otherwise.
+        let paymentCostCenter = "";
+        if (invoice.costCenterId) {
+          const [cc] = await tenantDb
+            .select({
+              nameAr: costCentersTable.nameAr,
+              name: costCentersTable.name,
+            })
+            .from(costCentersTable)
+            .where(eq(costCentersTable.id, invoice.costCenterId));
+          paymentCostCenter = cc?.nameAr || cc?.name || "";
+        }
+
         const ledger = await postToLedger(
           tenantDb,
           supplierPaymentPosting({
@@ -723,6 +772,8 @@ router.post(
             entryDate: today(),
             method: String(body.method ?? "bank_transfer"),
             amount,
+            costCenter: paymentCostCenter,
+            department: invoice.department ?? "",
           }),
         );
 
