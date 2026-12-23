@@ -1116,12 +1116,21 @@ router.get(
     }
 
     const limit = Math.min(Number(req.query?.limit) || 20, 100);
-    const result = await pool.query(
-      `SELECT * FROM public.hr_sync_log WHERE property_id = $1 ORDER BY started_at DESC LIMIT $2`,
-      [propertyId],
-    );
+    try {
+      const result = await pool.query(
+        `SELECT * FROM public.hr_sync_log WHERE property_id = $1 ORDER BY started_at DESC LIMIT $2`,
+        [propertyId, limit],
+      );
 
-    res.json({ success: true, logs: result?.rows || [] });
+      res.json({ success: true, logs: result?.rows || [] });
+    } catch (err: any) {
+      logger.error({ err }, "[hr-sync/logs] Failed to read the sync log");
+      res.status(500).json({
+        success: false,
+        error: "تعذّر تحميل سجل المزامنة",
+        errorEn: "Failed to load the HR sync log",
+      });
+    }
   },
 );
 
