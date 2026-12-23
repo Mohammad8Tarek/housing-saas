@@ -747,7 +747,11 @@ router.post(
       const body = req.body as Record<string, unknown>;
       const tierId = Number(body.tierId);
       if (!tierId) {
-        res.status(400).json({ success: false, message: "tierId is required" });
+        res.status(400).json({
+          success: false,
+          message: "الشريحة مطلوبة",
+          messageEn: "tierId is required",
+        });
         return;
       }
 
@@ -1005,9 +1009,11 @@ router.patch(
       });
 
       if (!updated) {
-        res
-          .status(404)
-          .json({ success: false, message: "subscription not found" });
+        res.status(404).json({
+          success: false,
+          message: "الاشتراك غير موجود",
+          messageEn: "subscription not found",
+        });
         return;
       }
 
@@ -1139,7 +1145,11 @@ router.patch(
       });
 
       if (!updated) {
-        res.status(404).json({ success: false, message: "card not found" });
+        res.status(404).json({
+          success: false,
+          message: "البطاقة غير موجودة",
+          messageEn: "card not found",
+        });
         return;
       }
 

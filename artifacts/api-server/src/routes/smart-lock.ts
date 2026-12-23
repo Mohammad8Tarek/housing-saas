@@ -926,7 +926,10 @@ router.post(
       const { id } = req.params;
       const { expiresAt } = req.body;
       if (!expiresAt) {
-        res.status(400).json({ error: "expiresAt required" });
+        res.status(400).json({
+          error: "تاريخ الانتهاء مطلوب",
+          errorEn: "expiresAt required",
+        });
         return;
       }
 

@@ -101,7 +101,8 @@ router.post(
       if (!titleAr || !fileName || !fileType || !fileData) {
         return res.status(400).json({
           success: false,
-          message: "titleAr, fileName, fileType, fileData are required",
+          message: "العنوان واسم الملف ونوعه وبياناته مطلوبة",
+          messageEn: "titleAr, fileName, fileType, fileData are required",
         });
       }
 

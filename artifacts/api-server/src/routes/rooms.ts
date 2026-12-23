@@ -206,7 +206,10 @@ router.get(
 
       const { number } = req.query;
       if (!number || typeof number !== "string") {
-        res.status(400).json({ error: "number query parameter is required" });
+        res.status(400).json({
+          error: "رقم الغرفة مطلوب في الطلب",
+          errorEn: "number query parameter is required",
+        });
         return;
       }
 
@@ -1423,9 +1426,10 @@ router.post(
       let propertyId = getTenantId(req);
       const { ids } = req.body || {};
       if (!Array.isArray(ids) || ids.length === 0) {
-        res
-          .status(400)
-          .json({ error: "ids must be a non-empty array of room IDs" });
+        res.status(400).json({
+          error: "يجب تحديد غرفة واحدة على الأقل",
+          errorEn: "ids must be a non-empty array of room IDs",
+        });
         return;
       }
 

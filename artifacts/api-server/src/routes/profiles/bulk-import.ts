@@ -32,9 +32,10 @@ export async function runBulkProfiles(
 
   const { profiles: rawProfiles } = req.body;
   if (!Array.isArray(rawProfiles) || rawProfiles.length === 0) {
-    res
-      .status(400)
-      .json({ error: "profiles array is required and must not be empty" });
+    res.status(400).json({
+      error: "قائمة الملفات مطلوبة ولا يمكن أن تكون فارغة",
+      errorEn: "profiles array is required and must not be empty",
+    });
     return;
   }
 

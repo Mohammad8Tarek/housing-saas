@@ -777,7 +777,8 @@ router.post(
       if (!roomId || !itemName?.trim()) {
         res.status(400).json({
           success: false,
-          message: "roomId and itemName are required",
+          message: "الغرفة واسم المعدة مطلوبان",
+          messageEn: "roomId and itemName are required",
         });
         return;
       }

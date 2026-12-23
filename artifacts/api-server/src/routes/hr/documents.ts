@@ -154,21 +154,27 @@ router.post(
       const dataUrl = String(body.dataUrl ?? "");
 
       if (!KINDS.has(kind)) {
-        res
-          .status(400)
-          .json({ success: false, message: "unknown document kind" });
+        res.status(400).json({
+          success: false,
+          message: "نوع المستند غير معروف",
+          messageEn: "unknown document kind",
+        });
         return;
       }
       if (!ALLOWED_MIME.has(mimeType)) {
-        res
-          .status(400)
-          .json({ success: false, message: "unsupported document type" });
+        res.status(400).json({
+          success: false,
+          message: "نوع المستند غير مدعوم",
+          messageEn: "unsupported document type",
+        });
         return;
       }
       if (dataUrl.length > MAX_DATA_LENGTH) {
-        res
-          .status(400)
-          .json({ success: false, message: "document is too large" });
+        res.status(400).json({
+          success: false,
+          message: "حجم المستند كبير جداً",
+          messageEn: "document is too large",
+        });
         return;
       }
       const prefix = `data:${mimeType};base64,`;
@@ -176,9 +182,11 @@ router.post(
         !dataUrl.startsWith(prefix) ||
         !/^[A-Za-z0-9+/=]+$/.test(dataUrl.slice(prefix.length))
       ) {
-        res
-          .status(400)
-          .json({ success: false, message: "invalid document data" });
+        res.status(400).json({
+          success: false,
+          message: "بيانات المستند غير صالحة",
+          messageEn: "invalid document data",
+        });
         return;
       }
 

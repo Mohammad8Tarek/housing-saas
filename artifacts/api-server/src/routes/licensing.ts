@@ -282,7 +282,10 @@ router.post(
       // An extension adds time to the current end date, not to today, so a
       // property never loses the days it already paid for.
       if (body.endsAt && Number.isNaN(new Date(body.endsAt).getTime())) {
-        res.status(400).json({ error: "endsAt is not a valid date" });
+        res.status(400).json({
+          error: "تاريخ الانتهاء غير صالح",
+          errorEn: "endsAt is not a valid date",
+        });
         return;
       }
       const endsAt = resolveLicenseEnd({

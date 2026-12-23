@@ -34,7 +34,8 @@ router.post("/login", portalLoginRateLimit, async (req, res): Promise<void> => {
     if (!parsed.success) {
       res.status(400).json({
         success: false,
-        message: "profileId or employeeId and password are required",
+        message: "معرّف الملف أو رقم الموظف وكلمة المرور مطلوبة",
+        messageEn: "profileId or employeeId and password are required",
       });
       return;
     }

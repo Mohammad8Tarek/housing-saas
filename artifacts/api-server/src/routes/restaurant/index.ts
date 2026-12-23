@@ -313,7 +313,11 @@ router.patch(
         return row;
       });
       if (!updated) {
-        res.status(404).json({ success: false, message: "outlet not found" });
+        res.status(404).json({
+          success: false,
+          message: "المنفذ غير موجود",
+          messageEn: "outlet not found",
+        });
         return;
       }
       res.json({ success: true, data: updated });
@@ -372,7 +376,8 @@ router.post(
       if (!body.outletId || !body.nameAr || !body.nameEn) {
         res.status(400).json({
           success: false,
-          message: "outletId, nameAr and nameEn are required",
+          message: "المنفذ والاسم بالعربية والاسم بالإنجليزية مطلوبة",
+          messageEn: "outletId, nameAr and nameEn are required",
         });
         return;
       }
@@ -407,7 +412,8 @@ router.post(
       if (!body.outletId || !body.code || !body.nameAr || !body.nameEn) {
         res.status(400).json({
           success: false,
-          message: "outletId, code, nameAr and nameEn are required",
+          message: "المنفذ والكود والاسم بالعربية والاسم بالإنجليزية مطلوبة",
+          messageEn: "outletId, code, nameAr and nameEn are required",
         });
         return;
       }
@@ -485,7 +491,11 @@ router.patch(
         return row;
       });
       if (!updated) {
-        res.status(404).json({ success: false, message: "item not found" });
+        res.status(404).json({
+          success: false,
+          message: "الصنف غير موجود",
+          messageEn: "item not found",
+        });
         return;
       }
       res.json({ success: true, data: updated });
@@ -532,9 +542,11 @@ router.post(
       if (!propertyId) return;
       const body = req.body as Record<string, unknown>;
       if (!body.outletId || !body.code) {
-        res
-          .status(400)
-          .json({ success: false, message: "outletId and code are required" });
+        res.status(400).json({
+          success: false,
+          message: "المنفذ والكود مطلوبان",
+          messageEn: "outletId and code are required",
+        });
         return;
       }
       const created = await withTenant(propertyId, async (tenantDb) => {
@@ -669,9 +681,11 @@ router.post(
       if (!propertyId) return;
       const body = req.body as Record<string, unknown>;
       if (!body.outletId) {
-        res
-          .status(400)
-          .json({ success: false, message: "outletId is required" });
+        res.status(400).json({
+          success: false,
+          message: "المنفذ مطلوب",
+          messageEn: "outletId is required",
+        });
         return;
       }
 
@@ -786,9 +800,11 @@ router.post(
       const checkId = Number(req.params.id);
       const body = req.body as Record<string, unknown>;
       if (!body.menuItemId) {
-        res
-          .status(400)
-          .json({ success: false, message: "menuItemId is required" });
+        res.status(400).json({
+          success: false,
+          message: "الصنف مطلوب",
+          messageEn: "menuItemId is required",
+        });
         return;
       }
 
@@ -803,13 +819,20 @@ router.post(
             errorEn: "check not found" as const,
           };
         if (check.status !== "open")
-          return { error: "check is closed" as const };
+          return {
+            error: "الفاتورة مغلقة",
+            errorEn: "check is closed" as const,
+          };
 
         const [item] = await tenantDb
           .select()
           .from(menuItemsTable)
           .where(eq(menuItemsTable.id, Number(body.menuItemId)));
-        if (!item) return { error: "menu item not found" as const };
+        if (!item)
+          return {
+            error: "صنف القائمة غير موجود",
+            errorEn: "menu item not found" as const,
+          };
 
         const quantity = Number(body.quantity ?? 1);
         const lineTotal = Number(item.price) * quantity;
@@ -944,13 +967,18 @@ router.post(
       });
 
       if (!settled) {
-        res.status(400).json({ success: false, message: "check is not open" });
+        res.status(400).json({
+          success: false,
+          message: "الفاتورة غير مفتوحة",
+          messageEn: "check is not open",
+        });
         return;
       }
       if ("empty" in settled) {
         res.status(400).json({
           success: false,
-          message:
+          message: "هذه الفاتورة بلا أصناف، أضف ما تم استهلاكه قبل تسويتها",
+          messageEn:
             "this check has no items; add what was consumed before settling it",
         });
         return;
@@ -1059,7 +1087,11 @@ router.patch(
       });
 
       if (!updated) {
-        res.status(404).json({ success: false, message: "table not found" });
+        res.status(404).json({
+          success: false,
+          message: "الطاولة غير موجودة",
+          messageEn: "table not found",
+        });
         return;
       }
       res.json({ success: true, data: updated });

@@ -135,9 +135,11 @@ router.post(
       badgeNumber?: string;
     };
     if (!activityId || !status) {
-      res
-        .status(400)
-        .json({ success: false, message: "activityId and status required" });
+      res.status(400).json({
+        success: false,
+        message: "النشاط والحالة مطلوبان",
+        messageEn: "activityId and status required",
+      });
       return;
     }
 
@@ -215,7 +217,11 @@ router.delete(
 
     const { activityId } = req.body as { activityId: number };
     if (!activityId) {
-      res.status(400).json({ success: false, message: "activityId required" });
+      res.status(400).json({
+        success: false,
+        message: "النشاط مطلوب",
+        messageEn: "activityId required",
+      });
       return;
     }
 
