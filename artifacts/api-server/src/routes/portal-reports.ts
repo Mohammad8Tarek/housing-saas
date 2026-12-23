@@ -42,9 +42,11 @@ router.get("/", requireAuth, async (req, res, next): Promise<any> => {
   try {
     const propertyId = getTenantId(req);
     if (!propertyId)
-      return res
-        .status(400)
-        .json({ success: false, message: "propertyId required" });
+      return res.status(400).json({
+        success: false,
+        message: "معرّف الفندق مطلوب",
+        messageEn: "propertyId required",
+      });
 
     const result = await withTableFallback(
       async () =>
@@ -238,9 +240,11 @@ router.get(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId)
-        return res
-          .status(400)
-          .json({ success: false, message: "propertyId required" });
+        return res.status(400).json({
+          success: false,
+          message: "معرّف الفندق مطلوب",
+          messageEn: "propertyId required",
+        });
 
       const fromDate = req.query.from
         ? new Date(req.query.from as string)
@@ -289,9 +293,11 @@ router.get(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId)
-        return res
-          .status(400)
-          .json({ success: false, message: "propertyId required" });
+        return res.status(400).json({
+          success: false,
+          message: "معرّف الفندق مطلوب",
+          messageEn: "propertyId required",
+        });
 
       const fromDate = req.query.from
         ? new Date(req.query.from as string)
@@ -337,9 +343,11 @@ router.get(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId)
-        return res
-          .status(400)
-          .json({ success: false, message: "propertyId required" });
+        return res.status(400).json({
+          success: false,
+          message: "معرّف الفندق مطلوب",
+          messageEn: "propertyId required",
+        });
 
       const fromDate = req.query.from
         ? new Date(req.query.from as string)
@@ -391,9 +399,11 @@ router.get(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId)
-        return res
-          .status(400)
-          .json({ success: false, message: "propertyId required" });
+        return res.status(400).json({
+          success: false,
+          message: "معرّف الفندق مطلوب",
+          messageEn: "propertyId required",
+        });
 
       const fromDate = req.query.from
         ? new Date(req.query.from as string)
@@ -491,9 +501,11 @@ router.get(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId)
-        return res
-          .status(400)
-          .json({ success: false, message: "propertyId required" });
+        return res.status(400).json({
+          success: false,
+          message: "معرّف الفندق مطلوب",
+          messageEn: "propertyId required",
+        });
 
       const departments = await withTenant(propertyId, async (tenantDb) => {
         const profiles = await tenantDb

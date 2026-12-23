@@ -21,6 +21,8 @@ import {
   supplierInvoicePaymentsTable,
   purchaseOrdersTable,
   purchaseOrderItemsTable,
+  purchaseRequestsTable,
+  costCentersTable,
   suppliersTable,
   glAccountsTable,
 } from "@workspace/db";
@@ -74,7 +76,11 @@ const router: Router = Router();
 function requireProperty(req: Request, res: Response): number | null {
   const propertyId = getTenantId(req);
   if (!propertyId) {
-    res.status(400).json({ success: false, message: "propertyId required" });
+    res.status(400).json({
+      success: false,
+      message: "معرّف الفندق مطلوب",
+      messageEn: "propertyId required",
+    });
     return null;
   }
   return propertyId;
@@ -139,6 +145,9 @@ router.get(
             totalAmount: supplierInvoicesTable.totalAmount,
             paidAmount: supplierInvoicesTable.paidAmount,
             status: supplierInvoicesTable.status,
+            costCenterId: supplierInvoicesTable.costCenterId,
+            costCenterName: costCentersTable.nameAr,
+            department: supplierInvoicesTable.department,
             createdAt: supplierInvoicesTable.createdAt,
           })
           .from(supplierInvoicesTable)
@@ -149,6 +158,10 @@ router.get(
           .leftJoin(
             purchaseOrdersTable,
             eq(supplierInvoicesTable.orderId, purchaseOrdersTable.id),
+          )
+          .leftJoin(
+            costCentersTable,
+            eq(supplierInvoicesTable.costCenterId, costCentersTable.id),
           )
           .where(whereClause)
           .orderBy(desc(supplierInvoicesTable.id))
@@ -188,6 +201,8 @@ type InvoiceExportRow = {
   totalAmount: string;
   paidAmount: string;
   balance: string;
+  costCenter: string;
+  department: string;
   status: string;
 };
 
@@ -266,6 +281,18 @@ const INVOICE_COLUMNS: CsvColumn<InvoiceExportRow>[] = [
     value: (r) => r.balance,
   },
   {
+    key: "costCenter",
+    headerAr: "مركز التكلفة",
+    headerEn: "Cost centre",
+    value: (r) => r.costCenter,
+  },
+  {
+    key: "department",
+    headerAr: "القسم",
+    headerEn: "Department",
+    value: (r) => r.department,
+  },
+  {
     key: "status",
     headerAr: "الحالة",
     headerEn: "Status",
@@ -302,6 +329,8 @@ router.get(
             taxAmount: supplierInvoicesTable.taxAmount,
             totalAmount: supplierInvoicesTable.totalAmount,
             paidAmount: supplierInvoicesTable.paidAmount,
+            costCenterName: costCentersTable.nameAr,
+            department: supplierInvoicesTable.department,
             status: supplierInvoicesTable.status,
           })
           .from(supplierInvoicesTable)
@@ -312,6 +341,10 @@ router.get(
           .leftJoin(
             purchaseOrdersTable,
             eq(supplierInvoicesTable.orderId, purchaseOrdersTable.id),
+          )
+          .leftJoin(
+            costCentersTable,
+            eq(supplierInvoicesTable.costCenterId, costCentersTable.id),
           )
           .where(
             status === "all"
@@ -334,6 +367,8 @@ router.get(
           totalAmount: r.totalAmount,
           paidAmount: r.paidAmount,
           balance: (Number(r.totalAmount) - Number(r.paidAmount)).toFixed(2),
+          costCenter: r.costCenterName ?? "",
+          department: r.department ?? "",
           status: INVOICE_STATUS_TO_AR[r.status] ?? r.status,
         })),
         INVOICE_COLUMNS,
@@ -392,6 +427,9 @@ router.get(
             paidAmount: supplierInvoicesTable.paidAmount,
             status: supplierInvoicesTable.status,
             expenseAccountCode: supplierInvoicesTable.expenseAccountCode,
+            costCenterId: supplierInvoicesTable.costCenterId,
+            costCenterName: costCentersTable.nameAr,
+            department: supplierInvoicesTable.department,
             notes: supplierInvoicesTable.notes,
             createdByName: supplierInvoicesTable.createdByName,
             createdAt: supplierInvoicesTable.createdAt,
@@ -404,6 +442,10 @@ router.get(
           .leftJoin(
             purchaseOrdersTable,
             eq(supplierInvoicesTable.orderId, purchaseOrdersTable.id),
+          )
+          .leftJoin(
+            costCentersTable,
+            eq(supplierInvoicesTable.costCenterId, costCentersTable.id),
           )
           .where(eq(supplierInvoicesTable.id, id));
 
@@ -474,6 +516,9 @@ export async function recordSupplierInvoice(
     total: number;
     notes: string;
     expenseAccountCode: string;
+    costCenterId?: number | null;
+    costCenterName?: string;
+    department?: string;
     actor: { userId: number | null; name: string };
   },
 ): Promise<{ invoice: any; ledger: any }> {
@@ -484,6 +529,8 @@ export async function recordSupplierInvoice(
       expenseAccountCode: input.expenseAccountCode,
       supplierId: input.supplierId,
       orderId: input.orderId,
+      costCenterId: input.costCenterId ?? null,
+      department: input.department ?? "",
       invoiceDate: input.invoiceDate || today(),
       dueDate: input.dueDate ?? "",
       currency: input.currency ?? input.orderCurrency ?? input.supplierCurrency,
@@ -509,6 +556,8 @@ export async function recordSupplierInvoice(
       taxAmount: input.taxAmount,
       total: input.total,
       currency: invoice.currency,
+      costCenter: input.costCenterName ?? "",
+      department: input.department ?? "",
     }),
   );
 
@@ -662,6 +711,31 @@ router.post(
         if (badAccount)
           return { error: "bad_account" as const, refusal: badAccount };
 
+        // The cost centre and department the purchase was made for: taken from
+        // the caller when given, otherwise inherited from the order, and from
+        // the request the order came from.
+        const costCenterId =
+          Number(body.costCenterId ?? order?.costCenterId ?? 0) || null;
+        let department = String(body.department ?? "");
+        if (!department && order?.requestId) {
+          const [request] = await tenantDb
+            .select({ department: purchaseRequestsTable.department })
+            .from(purchaseRequestsTable)
+            .where(eq(purchaseRequestsTable.id, order.requestId));
+          department = request?.department ?? "";
+        }
+        let costCenterName = "";
+        if (costCenterId) {
+          const [cc] = await tenantDb
+            .select({
+              nameAr: costCentersTable.nameAr,
+              name: costCentersTable.name,
+            })
+            .from(costCentersTable)
+            .where(eq(costCentersTable.id, costCenterId));
+          costCenterName = cc?.nameAr || cc?.name || "";
+        }
+
         const written = await recordSupplierInvoice(tenantDb, {
           invoiceNumber,
           supplierId,
@@ -676,6 +750,9 @@ router.post(
           total,
           notes: body.notes ?? "",
           expenseAccountCode,
+          costCenterId,
+          costCenterName,
+          department,
           actor,
         });
         const { invoice, ledger } = written;
@@ -792,6 +869,18 @@ router.post(
 
         // Paying the supplier settles the payable: cash if it was paid from the
         // drawer, the bank otherwise.
+        let paymentCostCenter = "";
+        if (invoice.costCenterId) {
+          const [cc] = await tenantDb
+            .select({
+              nameAr: costCentersTable.nameAr,
+              name: costCentersTable.name,
+            })
+            .from(costCentersTable)
+            .where(eq(costCentersTable.id, invoice.costCenterId));
+          paymentCostCenter = cc?.nameAr || cc?.name || "";
+        }
+
         const ledger = await postToLedger(
           tenantDb,
           supplierPaymentPosting({
@@ -801,6 +890,8 @@ router.post(
             method: String(body.method ?? "bank_transfer"),
             amount,
             currency: updated.currency,
+            costCenter: paymentCostCenter,
+            department: invoice.department ?? "",
           }),
         );
 

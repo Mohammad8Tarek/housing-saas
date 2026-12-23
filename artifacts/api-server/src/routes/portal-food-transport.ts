@@ -126,7 +126,8 @@ router.post(
       if (!menuItemId || !orderDate) {
         return res.status(400).json({
           success: false,
-          message: "menuItemId and orderDate required",
+          message: "الصنف وتاريخ الطلب مطلوبان",
+          messageEn: "menuItemId and orderDate required",
         });
       }
 
@@ -236,7 +237,8 @@ router.post(
       if (!scheduleId || !bookingDate) {
         return res.status(400).json({
           success: false,
-          message: "scheduleId and bookingDate required",
+          message: "الجدول وتاريخ الحجز مطلوبان",
+          messageEn: "scheduleId and bookingDate required",
         });
       }
 
@@ -295,9 +297,11 @@ router.get(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId)
-        return res
-          .status(400)
-          .json({ success: false, message: "propertyId required" });
+        return res.status(400).json({
+          success: false,
+          message: "معرّف الفندق مطلوب",
+          messageEn: "propertyId required",
+        });
       const items = await withTenant(propertyId, async (tenantDb) => {
         return await tenantDb
           .select()
@@ -409,9 +413,11 @@ router.get(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId)
-        return res
-          .status(400)
-          .json({ success: false, message: "propertyId required" });
+        return res.status(400).json({
+          success: false,
+          message: "معرّف الفندق مطلوب",
+          messageEn: "propertyId required",
+        });
       const schedules = await withTenant(propertyId, async (tenantDb) => {
         return await tenantDb
           .select()
@@ -523,9 +529,11 @@ router.get(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId)
-        return res
-          .status(400)
-          .json({ success: false, message: "propertyId required" });
+        return res.status(400).json({
+          success: false,
+          message: "معرّف الفندق مطلوب",
+          messageEn: "propertyId required",
+        });
       const stats = await withTenant(propertyId, async (tenantDb) => {
         const [menuCount] = await tenantDb
           .select({ count: sql`COUNT(*)` })

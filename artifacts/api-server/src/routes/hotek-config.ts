@@ -75,7 +75,10 @@ router.get(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId) {
-        res.status(400).json({ error: "propertyId required" });
+        res.status(400).json({
+          error: "معرّف الفندق مطلوب",
+          errorEn: "propertyId required",
+        });
         return;
       }
 
@@ -83,7 +86,10 @@ router.get(
       res.json({ success: true, propertyId, servers });
     } catch (err: any) {
       logger.error({ err }, "[hotek/config] Error");
-      res.status(500).json({ error: "Failed to load Hotek configuration" });
+      res.status(500).json({
+        error: "تعذّر تحميل إعدادات الخادم",
+        errorEn: "Failed to load Hotek configuration",
+      });
     }
   },
 );
@@ -150,7 +156,10 @@ router.post(
     } catch (err: any) {
       await client.query("ROLLBACK");
       logger.error({ err }, "[hotek/servers/post] Error");
-      res.status(500).json({ error: "Failed to create Hotek server" });
+      res.status(500).json({
+        error: "تعذّر إنشاء الخادم",
+        errorEn: "Failed to create Hotek server",
+      });
     } finally {
       client.release();
     }
@@ -182,7 +191,10 @@ router.patch(
     if (data.isDefault !== undefined) fields.is_default = data.isDefault;
 
     if (Object.keys(fields).length === 0) {
-      res.status(400).json({ error: "No valid fields to update" });
+      res.status(400).json({
+        error: "لا توجد حقول صالحة للتحديث",
+        errorEn: "No valid fields to update",
+      });
       return;
     }
 
@@ -210,7 +222,10 @@ router.patch(
       await client.query("COMMIT");
 
       if (!result.rows[0]) {
-        res.status(404).json({ error: "Hotek server not found" });
+        res.status(404).json({
+          error: "الخادم غير موجود",
+          errorEn: "Hotek server not found",
+        });
         return;
       }
       // Restart TCP Server if port or active status changed
@@ -228,7 +243,10 @@ router.patch(
     } catch (err: any) {
       await client.query("ROLLBACK");
       logger.error({ err }, "[hotek/servers/patch] Error");
-      res.status(500).json({ error: "Failed to update Hotek server" });
+      res.status(500).json({
+        error: "تعذّر تحديث الخادم",
+        errorEn: "Failed to update Hotek server",
+      });
     } finally {
       client.release();
     }
@@ -244,7 +262,10 @@ router.post(
       const propertyId = getTenantId(req);
       const id = Number(req.params.id);
       if (!propertyId) {
-        res.status(400).json({ error: "propertyId required" });
+        res.status(400).json({
+          error: "معرّف الفندق مطلوب",
+          errorEn: "propertyId required",
+        });
         return;
       }
 
@@ -254,7 +275,10 @@ router.post(
       );
       const row = result.rows[0];
       if (!row) {
-        res.status(404).json({ error: "Hotek server not found" });
+        res.status(404).json({
+          error: "الخادم غير موجود",
+          errorEn: "Hotek server not found",
+        });
         return;
       }
 
@@ -283,7 +307,10 @@ router.post(
       });
     } catch (err: any) {
       logger.error({ err }, "[hotek/servers/test] Error");
-      res.status(500).json({ error: "Failed to test Hotek server" });
+      res.status(500).json({
+        error: "تعذّر اختبار الخادم",
+        errorEn: "Failed to test Hotek server",
+      });
     }
   },
 );
@@ -301,7 +328,9 @@ router.delete(
     const id = Number(req.params.id);
     const propertyId = Number(req.body?.propertyId ?? req.query.propertyId);
     if (!propertyId) {
-      res.status(400).json({ error: "propertyId required" });
+      res
+        .status(400)
+        .json({ error: "معرّف الفندق مطلوب", errorEn: "propertyId required" });
       return;
     }
 
@@ -318,14 +347,19 @@ router.delete(
       );
       await client.query("COMMIT");
       if (!result.rows[0]) {
-        res.status(404).json({ error: "Server not found" });
+        res
+          .status(404)
+          .json({ error: "الخادم غير موجود", errorEn: "Server not found" });
         return;
       }
       res.json({ success: true, deleted: id });
     } catch (err: any) {
       await client.query("ROLLBACK");
       logger.error({ err }, "[hotek/servers/delete] Error");
-      res.status(500).json({ error: "Failed to delete server" });
+      res.status(500).json({
+        error: "تعذّر حذف الخادم",
+        errorEn: "Failed to delete server",
+      });
     } finally {
       client.release();
     }

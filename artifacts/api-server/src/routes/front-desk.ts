@@ -39,16 +39,28 @@ type Row = Record<string, any>;
 function resolveProperty(req: any, res: any): number | null {
   const propertyId = getTenantId(req);
   if (!propertyId) {
-    res.status(400).json({ error: "propertyId required" });
+    res
+      .status(400)
+      .json({ error: "معرّف الفندق مطلوب", errorEn: "propertyId required" });
     return null;
   }
   if (!assertPropertyAccess(req, res, propertyId)) return null;
   return propertyId;
 }
 
-function fail(res: any, err: any, tag: string, message: string) {
+function fail(
+  res: any,
+  err: any,
+  tag: string,
+  message: string,
+  messageEn?: string,
+) {
   logger.error({ err }, `[front-desk/${tag}] Error`);
-  res.status(500).json({ error: message });
+  res
+    .status(500)
+    .json(
+      messageEn ? { error: message, errorEn: messageEn } : { error: message },
+    );
 }
 
 /** The property's business date; falls back to today until a row exists. */
@@ -244,7 +256,7 @@ router.get(
       });
       res.json(out);
     } catch (err) {
-      fail(res, err, "list", "Failed to load the list");
+      fail(res, err, "list", "تعذّر تحميل القائمة", "Failed to load the list");
     }
   },
 );
@@ -262,7 +274,10 @@ router.patch(
     const id = Number(req.params.id);
     const parsed = AssignBody.safeParse(req.body ?? {});
     if (!Number.isInteger(id) || id <= 0 || !parsed.success) {
-      res.status(400).json({ error: "Invalid request" });
+      res.status(400).json({
+        error: "البيانات المرسلة غير صحيحة",
+        errorEn: "Invalid request",
+      });
       return;
     }
     try {
@@ -273,23 +288,33 @@ router.patch(
         );
         const rsv = found.rows?.[0] as Row | undefined;
         if (!rsv)
-          return { code: 404, message: "Reservation not found" } as const;
+          return {
+            code: 404,
+            message: "الحجز غير موجود",
+            messageEn: "Reservation not found",
+          } as const;
         if (String(rsv.status).toUpperCase() !== "UPCOMING")
           return {
             code: 409,
-            message:
+            message: "لا يمكن تعيين غرفة إلا لحجز لم يصل بعد",
+            messageEn:
               "Only a reservation that has not arrived can be assigned a room",
           } as const;
         const room = await tenantDb.execute(
           sql`SELECT id, room_number, status FROM rooms WHERE room_number = ${parsed.data.roomNumber} LIMIT 1`,
         );
         const rm = room.rows?.[0] as Row | undefined;
-        if (!rm) return { code: 404, message: "Room not found" } as const;
+        if (!rm)
+          return {
+            code: 404,
+            message: "الغرفة غير موجودة",
+            messageEn: "Room not found",
+          } as const;
         if (["out_of_order", "out_of_service"].includes(String(rm.status))) {
           return {
             code: 409,
-            message: `Room ${rm.room_number} is out of order.`,
-            messageAr: `الغرفة ${rm.room_number} خارج الخدمة.`,
+            message: `الغرفة ${rm.room_number} خارج الخدمة.`,
+            messageEn: `Room ${rm.room_number} is out of order.`,
           } as const;
         }
         const clash = await findBookingClash(tenantDb, {
@@ -305,8 +330,8 @@ router.patch(
         if (clash) {
           return {
             code: clash.status,
-            message: clash.error,
-            messageAr: clash.messageAr,
+            message: clash.messageAr,
+            messageEn: clash.error,
           } as const;
         }
         await tenantDb.execute(
@@ -319,10 +344,9 @@ router.patch(
         };
       });
       if ("code" in out) {
-        res.status(Number(out.code)).json({
-          error: out.message,
-          messageAr: "messageAr" in out ? out.messageAr : undefined,
-        });
+        res
+          .status(Number(out.code))
+          .json({ error: out.message, errorEn: out.messageEn });
         return;
       }
       const actor = su(req);
@@ -340,7 +364,13 @@ router.patch(
       });
       res.json(out);
     } catch (err) {
-      fail(res, err, "assign-room", "Failed to assign the room");
+      fail(
+        res,
+        err,
+        "assign-room",
+        "تعذّر تعيين الغرفة",
+        "Failed to assign the room",
+      );
     }
   },
 );
@@ -386,7 +416,13 @@ router.get(
       });
       res.json(out);
     } catch (err) {
-      fail(res, err, "eod-overview", "Failed to load the end-of-day overview");
+      fail(
+        res,
+        err,
+        "eod-overview",
+        "تعذّر تحميل ملخص إقفال اليوم",
+        "Failed to load the end-of-day overview",
+      );
     }
   },
 );
@@ -420,7 +456,9 @@ router.get(
     if (!propertyId) return;
     const parsed = ReportsQuery.safeParse(req.query);
     if (!parsed.success) {
-      res.status(400).json({ error: "Invalid search" });
+      res
+        .status(400)
+        .json({ error: "بيانات البحث غير صحيحة", errorEn: "Invalid search" });
       return;
     }
     try {
@@ -455,7 +493,13 @@ router.get(
       });
       res.json(out);
     } catch (err) {
-      fail(res, err, "eod-reports", "Failed to load the end-of-day reports");
+      fail(
+        res,
+        err,
+        "eod-reports",
+        "تعذّر تحميل تقارير إقفال اليوم",
+        "Failed to load the end-of-day reports",
+      );
     }
   },
 );
@@ -468,7 +512,9 @@ router.get(
     if (!propertyId) return;
     const id = Number(req.params.id);
     if (!Number.isInteger(id) || id <= 0) {
-      res.status(400).json({ error: "Invalid report" });
+      res
+        .status(400)
+        .json({ error: "بيانات التقرير غير صحيحة", errorEn: "Invalid report" });
       return;
     }
     try {
@@ -479,12 +525,20 @@ router.get(
         return (r.rows?.[0] as Row) ?? null;
       });
       if (!row) {
-        res.status(404).json({ error: "Report not found" });
+        res
+          .status(404)
+          .json({ error: "التقرير غير موجود", errorEn: "Report not found" });
         return;
       }
       res.json({ ...reportRow(row), data: row.data ?? {} });
     } catch (err) {
-      fail(res, err, "eod-report", "Failed to load the report");
+      fail(
+        res,
+        err,
+        "eod-report",
+        "تعذّر تحميل التقرير",
+        "Failed to load the report",
+      );
     }
   },
 );
@@ -497,7 +551,9 @@ router.post(
     if (!propertyId) return;
     const id = Number(req.params.id);
     if (!Number.isInteger(id) || id <= 0) {
-      res.status(400).json({ error: "Invalid report" });
+      res
+        .status(400)
+        .json({ error: "بيانات التقرير غير صحيحة", errorEn: "Invalid report" });
       return;
     }
     try {
@@ -513,12 +569,21 @@ router.post(
         return (r.rows?.[0] as Row) ?? null;
       });
       if (!row) {
-        res.status(409).json({ error: "Report not found or already filed" });
+        res.status(409).json({
+          error: "التقرير غير موجود أو سبق حفظه",
+          errorEn: "Report not found or already filed",
+        });
         return;
       }
       res.json(reportRow(row));
     } catch (err) {
-      fail(res, err, "eod-file", "Failed to file the report");
+      fail(
+        res,
+        err,
+        "eod-file",
+        "تعذّر حفظ التقرير",
+        "Failed to file the report",
+      );
     }
   },
 );

@@ -78,7 +78,11 @@ router.use(dataRouter);
 function requireProperty(req: Request, res: Response): number | null {
   const propertyId = getTenantId(req);
   if (!propertyId) {
-    res.status(400).json({ success: false, message: "propertyId required" });
+    res.status(400).json({
+      success: false,
+      message: "معرّف الفندق مطلوب",
+      messageEn: "propertyId required",
+    });
     return null;
   }
   return propertyId;
@@ -261,7 +265,8 @@ router.post(
       if (!body.code || !body.nameAr || !body.nameEn) {
         res.status(400).json({
           success: false,
-          message: "code, nameAr and nameEn are required",
+          message: "الكود والاسم بالعربية والاسم بالإنجليزية مطلوبة",
+          messageEn: "code, nameAr and nameEn are required",
         });
         return;
       }
@@ -355,7 +360,11 @@ router.patch(
       });
 
       if (!updated) {
-        res.status(404).json({ success: false, message: "activity not found" });
+        res.status(404).json({
+          success: false,
+          message: "النشاط غير موجود",
+          messageEn: "activity not found",
+        });
         return;
       }
 
@@ -429,7 +438,11 @@ router.get(
       });
 
       if (!data) {
-        res.status(404).json({ success: false, message: "activity not found" });
+        res.status(404).json({
+          success: false,
+          message: "النشاط غير موجود",
+          messageEn: "activity not found",
+        });
         return;
       }
 
@@ -456,7 +469,8 @@ router.post(
       if (!body.startTime || !body.endTime) {
         res.status(400).json({
           success: false,
-          message: "startTime and endTime are required",
+          message: "وقت البداية والنهاية مطلوبان",
+          messageEn: "startTime and endTime are required",
         });
         return;
       }
@@ -557,14 +571,16 @@ router.post(
       if (participantKind === "member" && !memberId) {
         res.status(400).json({
           success: false,
-          message: "memberId is required for a member",
+          message: "العضو مطلوب عند اختيار عضو",
+          messageEn: "memberId is required for a member",
         });
         return;
       }
       if (participantKind === "guest" && !body.guestName) {
         res.status(400).json({
           success: false,
-          message: "guestName is required for a guest",
+          message: "اسم الضيف مطلوب عند اختيار ضيف",
+          messageEn: "guestName is required for a guest",
         });
         return;
       }
@@ -582,7 +598,11 @@ router.post(
           .where(eq(sportActivitiesTable.id, activityId))
           // the last place cannot be sold twice at the same moment
           .for("update");
-        if (!activity) return { error: "activity not found" as const };
+        if (!activity)
+          return {
+            error: "النشاط غير موجود",
+            errorEn: "activity not found" as const,
+          };
 
         const [live] = await tenantDb
           .select({ enrolled: count() })
@@ -598,7 +618,10 @@ router.post(
           activity.capacity > 0 &&
           Number(live?.enrolled ?? 0) >= activity.capacity
         ) {
-          return { error: "activity is full" as const };
+          return {
+            error: "النشاط مكتمل العدد",
+            errorEn: "activity is full" as const,
+          };
         }
 
         const price = Number(
@@ -812,9 +835,11 @@ router.patch(
       });
 
       if (!saved) {
-        res
-          .status(404)
-          .json({ success: false, message: "enrolment not found" });
+        res.status(404).json({
+          success: false,
+          message: "التسجيل غير موجود",
+          messageEn: "enrolment not found",
+        });
         return;
       }
       if ("overpaid" in saved) {
@@ -905,7 +930,11 @@ router.get(
       });
 
       if (!data) {
-        res.status(404).json({ success: false, message: "session not found" });
+        res.status(404).json({
+          success: false,
+          message: "الجلسة غير موجودة",
+          messageEn: "session not found",
+        });
         return;
       }
 
@@ -934,7 +963,11 @@ router.post(
       const rows = Array.isArray(body.rows) ? body.rows : [];
 
       if (rows.length === 0) {
-        res.status(400).json({ success: false, message: "rows are required" });
+        res.status(400).json({
+          success: false,
+          message: "السطور مطلوبة",
+          messageEn: "rows are required",
+        });
         return;
       }
 

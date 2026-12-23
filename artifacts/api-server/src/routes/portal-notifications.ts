@@ -193,9 +193,11 @@ router.get(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId)
-        return res
-          .status(400)
-          .json({ success: false, message: "propertyId required" });
+        return res.status(400).json({
+          success: false,
+          message: "معرّف الفندق مطلوب",
+          messageEn: "propertyId required",
+        });
 
       const notifications = await withTenant(propertyId, async (tenantDb) => {
         return await tenantDb
@@ -352,9 +354,11 @@ router.get(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId)
-        return res
-          .status(400)
-          .json({ success: false, message: "propertyId required" });
+        return res.status(400).json({
+          success: false,
+          message: "معرّف الفندق مطلوب",
+          messageEn: "propertyId required",
+        });
 
       const stats = await withTenant(propertyId, async (tenantDb) => {
         const all = await tenantDb

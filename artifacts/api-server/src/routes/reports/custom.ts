@@ -208,9 +208,11 @@ router.post(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId) {
-        return res
-          .status(400)
-          .json({ success: false, message: "propertyId required" });
+        return res.status(400).json({
+          success: false,
+          message: "معرّف الفندق مطلوب",
+          messageEn: "propertyId required",
+        });
       }
 
       const {

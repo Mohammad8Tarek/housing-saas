@@ -1,6 +1,8 @@
 import { ZodError } from "zod";
 
-const FIELD_LABELS: Record<string, { en: string; ar: string }> = {
+type FieldLabel = { en: string; ar: string };
+
+const FIELD_LABELS: Record<string, FieldLabel> = {
   username: { en: "Username", ar: "اسم المستخدم" },
   password: { en: "Password", ar: "كلمة المرور" },
   email: { en: "Email", ar: "البريد الإلكتروني" },
@@ -85,10 +87,37 @@ const FIELD_LABELS: Record<string, { en: string; ar: string }> = {
   code: { en: "Code", ar: "الكود" },
   nameAr: { en: "Arabic name", ar: "الاسم بالعربي" },
   nameEn: { en: "English name", ar: "الاسم بالإنجليزي" },
+  actualCheckIn: { en: "Actual check-in", ar: "تاريخ الدخول الفعلي" },
+  actualCheckOut: { en: "Actual check-out", ar: "تاريخ الخروج الفعلي" },
+  checkIn: { en: "Check-in", ar: "الدخول" },
+  checkOut: { en: "Check-out", ar: "الخروج" },
+  fromDate: { en: "From date", ar: "من تاريخ" },
+  toDate: { en: "To date", ar: "إلى تاريخ" },
+  bedNumber: { en: "Bed number", ar: "رقم السرير" },
+  guestName: { en: "Guest name", ar: "اسم النزيل" },
+  profileName: { en: "Profile name", ar: "اسم الملف" },
+  type: { en: "Type", ar: "النوع" },
+  number: { en: "Number", ar: "الرقم" },
+  notes: { en: "Notes", ar: "الملاحظات" },
+  comment: { en: "Comment", ar: "التعليق" },
+  currentPassword: { en: "Current password", ar: "كلمة المرور الحالية" },
+  newPassword: { en: "New password", ar: "كلمة المرور الجديدة" },
+  confirmPassword: { en: "Password confirmation", ar: "تأكيد كلمة المرور" },
+  page: { en: "Page", ar: "الصفحة" },
+  limit: { en: "Page size", ar: "عدد السجلات" },
+  respondentKey: { en: "Respondent", ar: "بيانات المستجيب" },
+  activityId: { en: "Activity", ar: "النشاط" },
+  clockNumber: { en: "Clock number", ar: "رقم البصمة" },
+  fileName: { en: "File name", ar: "اسم الملف" },
+  fileType: { en: "File type", ar: "نوع الملف" },
+  fileData: { en: "File data", ar: "بيانات الملف" },
+  expiresAt: { en: "Expiry date", ar: "تاريخ الانتهاء" },
 };
 
 export function fieldLabel(field: string, ar: boolean): string {
-  return FIELD_LABELS[field]?.[ar ? "ar" : "en"] ?? field;
+  const entry = FIELD_LABELS[field];
+  if (!entry) return field;
+  return ar ? entry.ar : entry.en;
 }
 
 export function formatZodError(error: ZodError, ar: boolean): string {
@@ -101,11 +130,18 @@ export function formatZodError(error: ZodError, ar: boolean): string {
 
   // companions.0.name is still a name: the last word of the path labels it.
   const field = [...first.path].reverse().find((k) => typeof k === "string");
-  const label = fieldLabel(String(field ?? ""), ar);
+  const name = String(field ?? "");
+  const label = fieldLabel(name, ar);
 
-  // Zod 4 issue shape: invalid_type carries `input`, too_small carries
-  // `origin`, string-format failures are `invalid_format` with `format`,
-  // and enum failures are `invalid_value` with `values`.
+  // A field the table does not know keeps a neutral sentence: a raw English
+  // name dropped into Arabic reads worse than no name at all, and `details`
+  // still carries the path.
+  if (ar && !FIELD_LABELS[name]) {
+    return /received (undefined|null|NaN)/.test(first.message)
+      ? "فيه خانة مطلوبة فاضية"
+      : "فيه قيمة مش مظبوطة في واحدة من الخانات";
+  }
+
   switch (first.code) {
     case "invalid_type":
       // Zod 4 leaves the value out of the issue; only its message names it.
@@ -150,15 +186,28 @@ export function formatZodError(error: ZodError, ar: boolean): string {
         ? `القيمة دي مش من اختيارات «${label}»`
         : `Invalid ${label} value`;
     default:
-      return first.message || (ar ? `خطأ في ${label}` : `Error in ${label}`);
+      return ar
+        ? `خانة «${label}» مش مظبوطة`
+        : first.message || `Error in ${label}`;
   }
 }
 
-/** The JSON body of every "what you typed is not valid" answer. */
+/**
+ * The JSON body of every "what you typed is not valid" answer. Arabic leads and
+ * the English rides beside it, under each name a screen looks for.
+ */
 export function badInput(error: ZodError) {
   const messageEn = formatZodError(error, false);
   const messageAr = formatZodError(error, true);
-  return { success: false, error: messageEn, messageEn, messageAr };
+  return {
+    success: false,
+    error: messageAr,
+    errorEn: messageEn,
+    message: messageAr,
+    messageEn,
+    messageAr,
+    details: error.issues,
+  };
 }
 
 /**
@@ -181,7 +230,12 @@ export function requestLanguage(req: {
   if (explicit.startsWith("ar")) return "ar";
   if (explicit.startsWith("en")) return "en";
 
-  const header = String(req.headers?.["accept-language"] ?? "").toLowerCase();
+  // Arabic-first: a request that states no language is an Arabic screen, and
+  // English is the fallback for a client that actually asks for it.
+  const header = String(req.headers?.["accept-language"] ?? "")
+    .toLowerCase()
+    .trim();
+  if (!header) return "ar";
   return header.startsWith("ar") ? "ar" : "en";
 }
 
@@ -190,4 +244,23 @@ export function wantsArabic(req: {
   headers?: Record<string, unknown>;
 }): boolean {
   return requestLanguage(req) === "ar";
+}
+
+/**
+ * A validation failure as the two things a screen needs: one plain sentence in
+ * the app's language, and the same in English. The raw issue list rides along
+ * in `details` for anything that wants it, instead of being dumped into the
+ * message as a wall of braces.
+ */
+export function zodErrorFields(
+  err: unknown,
+  _req: { query?: Record<string, unknown>; headers?: Record<string, unknown> },
+  key: "error" | "message" = "error",
+): Record<string, unknown> {
+  const zodErr = err as ZodError;
+  return {
+    [key]: formatZodError(zodErr, true),
+    [`${key}En`]: formatZodError(zodErr, false),
+    details: (err as { issues?: unknown[] })?.issues ?? [],
+  };
 }

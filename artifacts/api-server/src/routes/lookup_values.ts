@@ -33,7 +33,9 @@ router.get(
     const propertyId = getTenantId(req);
     const category = req.query.category as string | undefined;
     if (!propertyId) {
-      res.status(400).json({ error: "propertyId required" });
+      res
+        .status(400)
+        .json({ error: "معرّف الفندق مطلوب", errorEn: "propertyId required" });
       return;
     }
 
@@ -123,9 +125,10 @@ router.post(
     const propertyId = getTenantId(req);
     const { items } = req.body;
     if (!propertyId || !Array.isArray(items) || items.length === 0) {
-      res
-        .status(400)
-        .json({ error: "propertyId and non-empty items array required" });
+      res.status(400).json({
+        error: "معرّف الفندق وقائمة أصناف غير فارغة مطلوبان",
+        errorEn: "propertyId and non-empty items array required",
+      });
       return;
     }
 
@@ -278,7 +281,9 @@ router.patch(
   async (req, res): Promise<void> => {
     const propertyId = getTenantId(req);
     if (!propertyId) {
-      res.status(400).json({ error: "propertyId required" });
+      res
+        .status(400)
+        .json({ error: "معرّف الفندق مطلوب", errorEn: "propertyId required" });
       return;
     }
 
@@ -350,7 +355,9 @@ router.delete(
   async (req, res): Promise<void> => {
     const propertyId = getTenantId(req);
     if (!propertyId) {
-      res.status(400).json({ error: "propertyId required" });
+      res
+        .status(400)
+        .json({ error: "معرّف الفندق مطلوب", errorEn: "propertyId required" });
       return;
     }
 

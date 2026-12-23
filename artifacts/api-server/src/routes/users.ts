@@ -45,6 +45,7 @@ import {
   LastPropertyBody,
 } from "../validation/schemas.js";
 import { logger } from "../lib/logger.js";
+import { zodErrorFields } from "../utils/error-response.js";
 
 const router: Router = Router();
 
@@ -1431,7 +1432,7 @@ router.patch(
     const { propertyId } = req.body as { propertyId?: number };
     if (propertyId == null || typeof propertyId !== "number") {
       res.status(400).json({
-        error: "معرّف العقار مطلوب",
+        error: "معرّف الفندق مطلوب",
         errorEn: "propertyId (number) is required",
       });
       return;

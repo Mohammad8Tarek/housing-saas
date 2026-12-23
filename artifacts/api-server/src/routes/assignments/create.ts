@@ -47,6 +47,7 @@ import {
 } from "../../lib/placement-policy.js";
 import { validate } from "../../middlewares/validate.js";
 import { IdParams, SendWhatsAppBody } from "../../validation/schemas.js";
+import { zodErrorFields } from "../../utils/error-response.js";
 
 const router: Router = Router();
 
@@ -58,7 +59,10 @@ router.post(
   async (req, res): Promise<void> => {
     const propertyId = getTenantId(req);
     if (!propertyId) {
-      res.status(400).json({ error: "propertyId is required" });
+      res.status(400).json({
+        error: "معرّف الفندق مطلوب",
+        errorEn: "propertyId is required",
+      });
       return;
     }
 
@@ -735,7 +739,10 @@ router.post(
   async (req, res): Promise<void> => {
     const propertyId = getTenantId(req);
     if (!propertyId) {
-      res.status(400).json({ error: "propertyId is required" });
+      res.status(400).json({
+        error: "معرّف الفندق مطلوب",
+        errorEn: "propertyId is required",
+      });
       return;
     }
     const id = parseInt(String(req.params.id));

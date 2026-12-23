@@ -36,7 +36,9 @@ function dayFields(body: any) {
 function property(req: Request, res: Response): number | null {
   const id = getTenantId(req);
   if (!id) {
-    res.status(400).json({ error: "propertyId is required" });
+    res
+      .status(400)
+      .json({ error: "معرّف الفندق مطلوب", errorEn: "propertyId is required" });
     return null;
   }
   return id;

@@ -43,7 +43,11 @@ const router: Router = Router();
 function requireProperty(req: Request, res: Response): number | null {
   const propertyId = getTenantId(req);
   if (!propertyId) {
-    res.status(400).json({ success: false, message: "propertyId required" });
+    res.status(400).json({
+      success: false,
+      message: "معرّف الفندق مطلوب",
+      messageEn: "propertyId required",
+    });
     return null;
   }
   return propertyId;
@@ -199,7 +203,8 @@ router.post(
       if (!reason.trim()) {
         res.status(400).json({
           success: false,
-          message: "say why the month is being reopened",
+          message: "اذكر سبب إعادة فتح الشهر",
+          messageEn: "say why the month is being reopened",
         });
         return;
       }
@@ -225,9 +230,11 @@ router.post(
       });
 
       if (!updated) {
-        res
-          .status(404)
-          .json({ success: false, message: "that period was never closed" });
+        res.status(404).json({
+          success: false,
+          message: "هذه الفترة لم تُغلق من قبل",
+          messageEn: "that period was never closed",
+        });
         return;
       }
 

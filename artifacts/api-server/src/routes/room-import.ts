@@ -54,7 +54,10 @@ router.post(
     try {
       const propertyId = getTenantId(req) || req.body.propertyId;
       if (!propertyId) {
-        res.status(400).json({ error: "propertyId is required" });
+        res.status(400).json({
+          error: "معرّف الفندق مطلوب",
+          errorEn: "propertyId is required",
+        });
         return;
       }
 
@@ -530,7 +533,10 @@ router.get(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId) {
-        res.status(400).json({ error: "propertyId is required" });
+        res.status(400).json({
+          error: "معرّف الفندق مطلوب",
+          errorEn: "propertyId is required",
+        });
         return;
       }
 
@@ -592,7 +598,10 @@ router.post(
       const { name, description = "", columnMapping } = req.body;
 
       if (!name || !columnMapping) {
-        res.status(400).json({ error: "name and columnMapping are required" });
+        res.status(400).json({
+          error: "الاسم وربط الأعمدة مطلوبان",
+          errorEn: "name and columnMapping are required",
+        });
         return;
       }
 

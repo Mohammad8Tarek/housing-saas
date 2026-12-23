@@ -80,6 +80,7 @@ import {
   SubTicketBody,
 } from "../validation/schemas.js";
 import { logger } from "../lib/logger.js";
+import { zodErrorFields } from "../utils/error-response.js";
 
 const router: Router = Router();
 const assignedProfile = aliasedTable(profilesTable, "assigned_profile");
@@ -817,7 +818,10 @@ router.get(
       // ب) في حال تحديد عقار معين:
       const targetPropId = parseInt(queryProp, 10) || getTenantId(req);
       if (!targetPropId) {
-        res.status(400).json({ error: "propertyId is required" });
+        res.status(400).json({
+          error: "معرّف الفندق مطلوب",
+          errorEn: "propertyId is required",
+        });
         return;
       }
 
@@ -825,7 +829,7 @@ router.get(
       const propObj = accessibleProps.find((p) => p.id === targetPropId);
       if (!isSysAdmin && !propObj) {
         res.status(403).json({
-          error: "لا تملك صلاحية الوصول إلى هذا العقار",
+          error: "لا تملك صلاحية الوصول إلى هذا الفندق",
           errorEn: "Access denied to this property",
         });
         return;
@@ -985,9 +989,11 @@ router.get(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId) {
-        res
-          .status(400)
-          .json({ success: false, message: "propertyId required" });
+        res.status(400).json({
+          success: false,
+          message: "معرّف الفندق مطلوب",
+          messageEn: "propertyId required",
+        });
         return;
       }
       const rows = await withTenant(propertyId, (tenantDb) =>
@@ -1009,9 +1015,11 @@ router.post(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId) {
-        res
-          .status(400)
-          .json({ success: false, message: "propertyId required" });
+        res.status(400).json({
+          success: false,
+          message: "معرّف الفندق مطلوب",
+          messageEn: "propertyId required",
+        });
         return;
       }
       const { category, labelAr, labelEn, targetMinutes } = req.body;
@@ -1055,9 +1063,11 @@ router.patch(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId) {
-        res
-          .status(400)
-          .json({ success: false, message: "propertyId required" });
+        res.status(400).json({
+          success: false,
+          message: "معرّف الفندق مطلوب",
+          messageEn: "propertyId required",
+        });
         return;
       }
       const { propertyId: _p, ...changes } = req.body;
@@ -1107,9 +1117,11 @@ router.get(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId) {
-        res
-          .status(400)
-          .json({ success: false, message: "propertyId required" });
+        res.status(400).json({
+          success: false,
+          message: "معرّف الفندق مطلوب",
+          messageEn: "propertyId required",
+        });
         return;
       }
       const date = (req.query.date as string) || cairoToday();
@@ -1146,9 +1158,11 @@ router.get(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId) {
-        res
-          .status(400)
-          .json({ success: false, message: "propertyId required" });
+        res.status(400).json({
+          success: false,
+          message: "معرّف الفندق مطلوب",
+          messageEn: "propertyId required",
+        });
         return;
       }
       res.json({ success: true, ...(await buildSlaWatch(propertyId)) });
@@ -1167,9 +1181,11 @@ router.post(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId) {
-        res
-          .status(400)
-          .json({ success: false, message: "propertyId required" });
+        res.status(400).json({
+          success: false,
+          message: "معرّف الفندق مطلوب",
+          messageEn: "propertyId required",
+        });
         return;
       }
       const date = req.body.date || cairoToday();
@@ -1216,7 +1232,10 @@ router.get(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId) {
-        res.status(400).json({ error: "propertyId is required" });
+        res.status(400).json({
+          error: "معرّف الفندق مطلوب",
+          errorEn: "propertyId is required",
+        });
         return;
       }
       const id = Number(req.params.id);
@@ -1517,7 +1536,10 @@ router.post(
         getTenantId(req);
 
       if (!propertyId) {
-        res.status(400).json({ error: "propertyId is required" });
+        res.status(400).json({
+          error: "معرّف الفندق مطلوب",
+          errorEn: "propertyId is required",
+        });
         return;
       }
 
@@ -1525,7 +1547,7 @@ router.post(
       const accessibleProps = await getAccessibleProperties(user);
       if (!isSysAdmin && !accessibleProps.some((p) => p.id === propertyId)) {
         res.status(403).json({
-          error: "لا تملك صلاحية الوصول إلى العقار المطلوب",
+          error: "لا تملك صلاحية الوصول إلى الفندق المطلوب",
           errorEn: "Access denied to target property",
         });
         return;
@@ -2376,9 +2398,11 @@ async function loadTicketForHistory(req: any, res: any, mode: "view" | "edit") {
   const propertyId = getTenantId(req);
   const ticketId = Number(req.params.id);
   if (!propertyId || !ticketId) {
-    res
-      .status(400)
-      .json({ success: false, message: "propertyId and id required" });
+    res.status(400).json({
+      success: false,
+      message: "معرّف الفندق والمعرّف مطلوبان",
+      messageEn: "propertyId and id required",
+    });
     return null;
   }
   const [ticket] = await withTenant(propertyId, (tenantDb) =>

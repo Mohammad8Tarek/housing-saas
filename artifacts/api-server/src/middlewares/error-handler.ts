@@ -1,26 +1,18 @@
 import type { Request, Response, NextFunction } from "express";
 import { ZodError } from "zod";
 import { logger } from "../lib/logger.js";
-import {
-  badInput,
-  formatZodError,
-  wantsArabic,
-} from "../utils/error-response.js";
+import { badInput } from "../utils/error-response.js";
 
 export interface HttpError extends Error {
   status?: number;
   statusCode?: number;
 }
 
-function getLang(req: Request): boolean {
-  return wantsArabic(req);
-}
-
-export function notFoundHandler(req: Request, res: Response): void {
-  const ar = getLang(req);
+export function notFoundHandler(_req: Request, res: Response): void {
   res.status(404).json({
     success: false,
-    message: ar ? "المسار غير موجود" : "Route not found",
+    message: "المسار غير موجود",
+    messageEn: "Route not found",
   });
 }
 
@@ -46,7 +38,8 @@ export function hideDatabaseErrors(
         "The server could not complete this. Nothing was saved.";
       return json({
         success: false,
-        error: messageEn,
+        error: "السيرفر ماقدرش يكمل العملية، ومفيش حاجة اتحفظت.",
+        errorEn: messageEn,
         messageEn,
         messageAr: "السيرفر ماقدرش يكمل العملية، ومفيش حاجة اتحفظت.",
       });
@@ -62,12 +55,9 @@ export function errorHandler(
   res: Response,
   _next: NextFunction,
 ): void {
-  const ar = getLang(req);
-
   if (err instanceof ZodError) {
-    const message = formatZodError(err, ar);
     logger.warn({ url: req.url, errors: err.issues }, "Zod validation error");
-    res.status(400).json({ ...badInput(err), message });
+    res.status(400).json(badInput(err));
     return;
   }
 
@@ -83,7 +73,7 @@ export function errorHandler(
     const messageEn = "That value is already in use (duplicate code or number)";
     res.status(409).json({
       success: false,
-      message: ar ? messageAr : messageEn,
+      message: messageAr,
       messageEn,
       messageAr,
     });
@@ -106,13 +96,15 @@ export function errorHandler(
   if (status >= 500) {
     res.status(status).json({
       success: false,
-      message: ar ? "حدث خطأ في السيرفر" : "Internal server error",
+      message: "حدث خطأ في السيرفر",
+      messageEn: "Internal server error",
     });
     return;
   }
 
   res.status(status).json({
     success: false,
-    message: error.message || (ar ? "حدث خطأ" : "Request error"),
+    message: "حدث خطأ في الطلب",
+    messageEn: error.message || "Request error",
   });
 }

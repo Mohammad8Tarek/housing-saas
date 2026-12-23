@@ -40,7 +40,11 @@ router.get("/my-evaluations", async (req, res): Promise<void> => {
   try {
     const sess = portalSession(req)!;
     if (!sess) {
-      res.status(401).json({ success: false, message: "Not authenticated" });
+      res.status(401).json({
+        success: false,
+        message: "لم يتم تسجيل الدخول",
+        messageEn: "Not authenticated",
+      });
       return;
     }
 
@@ -159,9 +163,11 @@ router.get("/my-evaluations", async (req, res): Promise<void> => {
     );
   } catch (err) {
     logger.error({ err }, "GET /my-evaluations error");
-    res
-      .status(500)
-      .json({ success: false, message: "Failed to fetch evaluations" });
+    res.status(500).json({
+      success: false,
+      message: "تعذر تحميل التقييمات",
+      messageEn: "Failed to fetch evaluations",
+    });
   }
 });
 
@@ -174,7 +180,11 @@ router.post(
     try {
       const sess = portalSession(req)!;
       if (!sess) {
-        res.status(401).json({ success: false, message: "Not authenticated" });
+        res.status(401).json({
+          success: false,
+          message: "لم يتم تسجيل الدخول",
+          messageEn: "Not authenticated",
+        });
         return;
       }
       const evaluationId = Number(req.params.id);
@@ -194,9 +204,11 @@ router.post(
         }>) || [];
 
       if (!evaluationId) {
-        res
-          .status(400)
-          .json({ success: false, message: "Evaluation ID required" });
+        res.status(400).json({
+          success: false,
+          message: "معرّف التقييم مطلوب",
+          messageEn: "Evaluation ID required",
+        });
         return;
       }
 
@@ -213,9 +225,11 @@ router.post(
       });
 
       if (!template) {
-        res
-          .status(404)
-          .json({ success: false, message: "Evaluation not found" });
+        res.status(404).json({
+          success: false,
+          message: "التقييم غير موجود",
+          messageEn: "Evaluation not found",
+        });
         return;
       }
 
@@ -344,7 +358,8 @@ router.post(
       logger.error({ err }, "POST /my-evaluations/:id/respond error");
       res.status(500).json({
         success: false,
-        message: "Failed to submit evaluation response",
+        message: "تعذر إرسال إجابات التقييم",
+        messageEn: "Failed to submit evaluation response",
       });
     }
   },
@@ -354,7 +369,11 @@ router.post(
 router.get("/housing-rating-status", async (req, res): Promise<void> => {
   const sess = portalSession(req);
   if (!sess) {
-    res.status(401).json({ success: false, message: "Not authenticated" });
+    res.status(401).json({
+      success: false,
+      message: "لم يتم تسجيل الدخول",
+      messageEn: "Not authenticated",
+    });
     return;
   }
 
@@ -484,7 +503,11 @@ router.get("/housing-rating-status", async (req, res): Promise<void> => {
     }
   } catch (err: any) {
     logger.error({ err }, "Failed to check housing rating status");
-    res.status(500).json({ success: false, message: "Failed to check status" });
+    res.status(500).json({
+      success: false,
+      message: "تعذر التحقق من الحالة",
+      messageEn: "Failed to check status",
+    });
   }
 });
 
@@ -495,7 +518,11 @@ router.post(
   async (req, res): Promise<void> => {
     const sess = portalSession(req);
     if (!sess) {
-      res.status(401).json({ success: false, message: "Not authenticated" });
+      res.status(401).json({
+        success: false,
+        message: "لم يتم تسجيل الدخول",
+        messageEn: "Not authenticated",
+      });
       return;
     }
 

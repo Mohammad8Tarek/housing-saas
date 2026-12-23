@@ -18,6 +18,7 @@ import {
 } from "@workspace/db";
 import { eq, and, isNull, sql } from "drizzle-orm";
 import { z } from "zod";
+import { zodErrorFields } from "../utils/error-response.js";
 
 const router: Router = Router();
 
@@ -64,12 +65,20 @@ function windowState(tpl: any, now = new Date()): WindowState {
 router.get("/surveys/:token", async (req, res): Promise<void> => {
   const token = String(req.params.token || "").trim();
   if (!token) {
-    res.status(400).json({ success: false, message: "Invalid link" });
+    res.status(400).json({
+      success: false,
+      message: "الرابط غير صالح",
+      messageEn: "Invalid link",
+    });
     return;
   }
   const resolved = await resolveSurveyByToken(token);
   if (!resolved) {
-    res.status(404).json({ success: false, message: "Survey not found" });
+    res.status(404).json({
+      success: false,
+      message: "الاستبيان غير موجود",
+      messageEn: "Survey not found",
+    });
     return;
   }
   const { propertyId, template } = resolved;
@@ -146,21 +155,27 @@ router.post("/surveys/:token/respond", async (req, res): Promise<void> => {
   const token = String(req.params.token || "").trim();
   const parsed = RespondBody.safeParse(req.body);
   if (!parsed.success) {
-    res
-      .status(400)
-      .json({ success: false, message: parsed.error.issues[0]?.message });
+    res.status(400).json({
+      success: false,
+      ...zodErrorFields(parsed.error, req, "message"),
+    });
     return;
   }
   const resolved = await resolveSurveyByToken(token);
   if (!resolved) {
-    res.status(404).json({ success: false, message: "Survey not found" });
+    res.status(404).json({
+      success: false,
+      message: "الاستبيان غير موجود",
+      messageEn: "Survey not found",
+    });
     return;
   }
   const { propertyId, template } = resolved;
   if (windowState(template) !== "open") {
     res.status(410).json({
       success: false,
-      message: "This survey is closed",
+      message: "هذا الاستبيان مغلق",
+      messageEn: "This survey is closed",
       code: "SURVEY_CLOSED",
     });
     return;
@@ -212,13 +227,18 @@ router.post("/surveys/:token/respond", async (req, res): Promise<void> => {
   if ("duplicate" in result) {
     res.status(409).json({
       success: false,
-      message: "You have already submitted this survey",
+      message: "سبق أن أرسلت إجابات هذا الاستبيان",
+      messageEn: "You have already submitted this survey",
       code: "ALREADY_SUBMITTED",
     });
     return;
   }
   if ("empty" in result) {
-    res.status(400).json({ success: false, message: "No answers provided" });
+    res.status(400).json({
+      success: false,
+      message: "لم يتم إرسال أي إجابات",
+      messageEn: "No answers provided",
+    });
     return;
   }
   res.json({ success: true, saved: result.inserted });

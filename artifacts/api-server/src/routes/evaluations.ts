@@ -22,6 +22,7 @@ import { IdParams, HousingPulseConfigBody } from "../validation/schemas.js";
 import { generateSurveyToken } from "./public-surveys.js";
 import QRCode from "qrcode";
 import { logger } from "../lib/logger.js";
+import { zodErrorFields } from "../utils/error-response.js";
 
 const router: Router = Router();
 
@@ -58,9 +59,11 @@ router.get(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId)
-        return res
-          .status(400)
-          .json({ success: false, message: "propertyId required" });
+        return res.status(400).json({
+          success: false,
+          message: "معرّف الفندق مطلوب",
+          messageEn: "propertyId required",
+        });
 
       const rows = await withTableFallback(
         async () =>
@@ -137,15 +140,17 @@ router.post(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId)
-        return res
-          .status(400)
-          .json({ success: false, message: "propertyId required" });
+        return res.status(400).json({
+          success: false,
+          message: "معرّف الفندق مطلوب",
+          messageEn: "propertyId required",
+        });
 
       const parsed = CreateEvaluationSchema.safeParse(req.body);
       if (!parsed.success)
         return res.status(400).json({
           success: false,
-          message: parsed.error.issues[0]?.message ?? "Invalid input",
+          ...zodErrorFields(parsed.error, req, "message"),
         });
 
       const { items, ...templateData } = parsed.data;
@@ -266,15 +271,17 @@ router.put(
       const propertyId = getTenantId(req);
       const templateId = Number(req.params.id);
       if (!propertyId || !templateId)
-        return res
-          .status(400)
-          .json({ success: false, message: "propertyId and id required" });
+        return res.status(400).json({
+          success: false,
+          message: "معرّف الفندق والمعرّف مطلوبان",
+          messageEn: "propertyId and id required",
+        });
 
       const parsed = UpdateItemsSchema.safeParse(req.body);
       if (!parsed.success)
         return res.status(400).json({
           success: false,
-          message: parsed.error.issues[0]?.message ?? "Invalid input",
+          ...zodErrorFields(parsed.error, req, "message"),
         });
 
       const outcome = await withTenant(propertyId, async (tenantDb) => {
@@ -352,9 +359,11 @@ router.get(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId)
-        return res
-          .status(400)
-          .json({ success: false, message: "propertyId required" });
+        return res.status(400).json({
+          success: false,
+          message: "معرّف الفندق مطلوب",
+          messageEn: "propertyId required",
+        });
 
       const stats = await withTableFallback(
         async () =>
@@ -505,9 +514,11 @@ router.get(
       const propertyId = getTenantId(req);
       const templateId = Number(req.params.id);
       if (!propertyId || !templateId)
-        return res
-          .status(400)
-          .json({ success: false, message: "propertyId and id required" });
+        return res.status(400).json({
+          success: false,
+          message: "معرّف الفندق والمعرّف مطلوبان",
+          messageEn: "propertyId and id required",
+        });
 
       const result = await withTenant(propertyId, async (tenantDb) => {
         // Get template info
@@ -649,9 +660,11 @@ router.delete(
       const propertyId = getTenantId(req);
       const id = Number(req.params.id);
       if (!propertyId || !id)
-        return res
-          .status(400)
-          .json({ success: false, message: "propertyId and id required" });
+        return res.status(400).json({
+          success: false,
+          message: "معرّف الفندق والمعرّف مطلوبان",
+          messageEn: "propertyId and id required",
+        });
 
       const deleted = await withTableFallback(
         async () =>
@@ -706,9 +719,11 @@ router.get(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId) {
-        return res
-          .status(400)
-          .json({ success: false, message: "propertyId required" });
+        return res.status(400).json({
+          success: false,
+          message: "معرّف الفندق مطلوب",
+          messageEn: "propertyId required",
+        });
       }
 
       let [config] = await db
@@ -754,9 +769,11 @@ router.put(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId) {
-        return res
-          .status(400)
-          .json({ success: false, message: "propertyId required" });
+        return res.status(400).json({
+          success: false,
+          message: "معرّف الفندق مطلوب",
+          messageEn: "propertyId required",
+        });
       }
 
       const {
@@ -875,9 +892,11 @@ router.post(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId) {
-        return res
-          .status(400)
-          .json({ success: false, message: "propertyId required" });
+        return res.status(400).json({
+          success: false,
+          message: "معرّف الفندق مطلوب",
+          messageEn: "propertyId required",
+        });
       }
 
       const now = new Date();
@@ -1001,9 +1020,11 @@ router.post(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId)
-        return res
-          .status(400)
-          .json({ success: false, message: "propertyId required" });
+        return res.status(400).json({
+          success: false,
+          message: "معرّف الفندق مطلوب",
+          messageEn: "propertyId required",
+        });
       const templateId = Number(req.params.id);
 
       const updated = await withTenant(propertyId, async (tenantDb) => {
@@ -1085,9 +1106,11 @@ router.post(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId)
-        return res
-          .status(400)
-          .json({ success: false, message: "propertyId required" });
+        return res.status(400).json({
+          success: false,
+          message: "معرّف الفندق مطلوب",
+          messageEn: "propertyId required",
+        });
       const templateId = Number(req.params.id);
       await withTenant(propertyId, async (tenantDb) => {
         await tenantDb

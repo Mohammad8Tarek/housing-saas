@@ -20,6 +20,7 @@ import {
 } from "../middlewares/permissions.js";
 import { validate } from "../middlewares/validate.js";
 import { CommonListQuery, IdParams } from "../validation/schemas.js";
+import { zodErrorFields } from "../utils/error-response.js";
 
 const router: Router = Router();
 
@@ -37,7 +38,10 @@ router.get(
   async (req, res): Promise<void> => {
     const propertyId = getTenantId(req);
     if (!propertyId) {
-      res.status(400).json({ error: "propertyId is required" });
+      res.status(400).json({
+        error: "معرّف الفندق مطلوب",
+        errorEn: "propertyId is required",
+      });
       return;
     }
 
@@ -65,7 +69,10 @@ router.post(
   async (req, res): Promise<void> => {
     const propertyId = getTenantId(req);
     if (!propertyId) {
-      res.status(400).json({ error: "propertyId is required" });
+      res.status(400).json({
+        error: "معرّف الفندق مطلوب",
+        errorEn: "propertyId is required",
+      });
       return;
     }
 
@@ -83,8 +90,8 @@ router.post(
     );
     if (!building) {
       res.status(400).json({
-        error: "This building does not exist in the hotel.",
-        messageAr: "المبنى ده مش موجود في الفندق.",
+        error: "المبنى ده مش موجود في الفندق.",
+        errorEn: "This building does not exist in the hotel.",
         code: "BUILDING_NOT_FOUND",
       });
       return;
@@ -140,7 +147,10 @@ router.patch(
   async (req, res): Promise<void> => {
     const propertyId = getTenantId(req);
     if (!propertyId) {
-      res.status(400).json({ error: "propertyId is required" });
+      res.status(400).json({
+        error: "معرّف الفندق مطلوب",
+        errorEn: "propertyId is required",
+      });
       return;
     }
 
@@ -227,7 +237,10 @@ router.delete(
   async (req, res): Promise<void> => {
     const propertyId = getTenantId(req);
     if (!propertyId) {
-      res.status(400).json({ error: "propertyId is required" });
+      res.status(400).json({
+        error: "معرّف الفندق مطلوب",
+        errorEn: "propertyId is required",
+      });
       return;
     }
 

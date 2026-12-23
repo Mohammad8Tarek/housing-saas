@@ -51,6 +51,7 @@ import {
   RoomStatusBody,
   BulkIdsBody,
 } from "../validation/schemas.js";
+import { zodErrorFields } from "../utils/error-response.js";
 
 const router: Router = Router();
 
@@ -198,13 +199,19 @@ router.get(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId) {
-        res.status(400).json({ error: "propertyId is required" });
+        res.status(400).json({
+          error: "معرّف الفندق مطلوب",
+          errorEn: "propertyId is required",
+        });
         return;
       }
 
       const { number } = req.query;
       if (!number || typeof number !== "string") {
-        res.status(400).json({ error: "number query parameter is required" });
+        res.status(400).json({
+          error: "رقم الغرفة مطلوب في الطلب",
+          errorEn: "number query parameter is required",
+        });
         return;
       }
 
@@ -310,7 +317,10 @@ router.get(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId) {
-        res.status(400).json({ error: "propertyId is required" });
+        res.status(400).json({
+          error: "معرّف الفندق مطلوب",
+          errorEn: "propertyId is required",
+        });
         return;
       }
 
@@ -454,7 +464,10 @@ router.get(
         propertyId = (await findPropertyByRoomId(id)) || 0;
       }
       if (!propertyId) {
-        res.status(400).json({ error: "propertyId is required" });
+        res.status(400).json({
+          error: "معرّف الفندق مطلوب",
+          errorEn: "propertyId is required",
+        });
         return;
       }
       if (!assertPropertyAccess(req, res, propertyId)) return;
@@ -591,7 +604,10 @@ router.post(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId) {
-        res.status(400).json({ error: "propertyId is required" });
+        res.status(400).json({
+          error: "معرّف الفندق مطلوب",
+          errorEn: "propertyId is required",
+        });
         return;
       }
 
@@ -609,8 +625,8 @@ router.post(
       );
       if (!floor || floor.buildingId !== parsed.data.buildingId) {
         res.status(400).json({
-          error: "This floor is not in the chosen building.",
-          messageAr: "الطابق ده مش تبع المبنى المختار.",
+          error: "الطابق ده مش تبع المبنى المختار.",
+          errorEn: "This floor is not in the chosen building.",
           code: "FLOOR_NOT_IN_BUILDING",
         });
         return;
@@ -1426,9 +1442,10 @@ router.post(
       let propertyId = getTenantId(req);
       const { ids } = req.body || {};
       if (!Array.isArray(ids) || ids.length === 0) {
-        res
-          .status(400)
-          .json({ error: "ids must be a non-empty array of room IDs" });
+        res.status(400).json({
+          error: "يجب تحديد غرفة واحدة على الأقل",
+          errorEn: "ids must be a non-empty array of room IDs",
+        });
         return;
       }
 
@@ -1448,7 +1465,10 @@ router.post(
       }
 
       if (!propertyId) {
-        res.status(400).json({ error: "propertyId is required" });
+        res.status(400).json({
+          error: "معرّف الفندق مطلوب",
+          errorEn: "propertyId is required",
+        });
         return;
       }
       if (!assertPropertyAccess(req, res, propertyId)) return;
@@ -1592,7 +1612,10 @@ router.delete(
       }
 
       if (!propertyId) {
-        res.status(400).json({ error: "propertyId is required" });
+        res.status(400).json({
+          error: "معرّف الفندق مطلوب",
+          errorEn: "propertyId is required",
+        });
         return;
       }
       if (!assertPropertyAccess(req, res, propertyId)) return;

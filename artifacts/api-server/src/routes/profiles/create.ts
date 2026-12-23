@@ -15,6 +15,7 @@ import { ensureProfilePortalAccount } from "../../lib/portal-accounts.js";
 import { getTenantId, su } from "../../lib/request-utils.js";
 import { broadcastToProperty } from "../../lib/websocket.js";
 import { enrichProfileBilingual } from "../../lib/bilingual-translator.js";
+import { zodErrorFields } from "../../utils/error-response.js";
 
 const router: Router = Router();
 
@@ -25,7 +26,10 @@ router.post(
   async (req, res): Promise<void> => {
     const propertyId = getTenantId(req);
     if (!propertyId) {
-      res.status(400).json({ error: "propertyId is required" });
+      res.status(400).json({
+        error: "معرّف الفندق مطلوب",
+        errorEn: "propertyId is required",
+      });
       return;
     }
 

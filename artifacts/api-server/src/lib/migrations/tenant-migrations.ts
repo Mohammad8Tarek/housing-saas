@@ -1873,6 +1873,33 @@ We wish you a safe trip and a pleasant stay! ✨';`,
       CREATE INDEX IF NOT EXISTS idx_supplier_invoices_status ON supplier_invoices (status);`,
   },
   {
+    // The dimensions the invoice's cost belongs to. Additive: an invoice that
+    // predates them keeps an empty department and a null cost centre.
+    // The approval trail for a purchase request: one row per step taken, so
+    // who approved what and when survives the request's own status field.
+    name: "tenant.erp.purchase_request_approvals",
+    q: `CREATE TABLE IF NOT EXISTS purchase_request_approvals (
+        id SERIAL PRIMARY KEY,
+        request_id INTEGER NOT NULL REFERENCES purchase_requests(id) ON DELETE CASCADE,
+        action TEXT NOT NULL,
+        actor_user_id INTEGER,
+        actor_name TEXT NOT NULL DEFAULT '',
+        note TEXT NOT NULL DEFAULT '',
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE INDEX IF NOT EXISTS idx_purchase_request_approvals_request
+        ON purchase_request_approvals (request_id);`,
+  },
+  {
+    name: "tenant.erp.supplier_invoices.dimensions",
+    q: `ALTER TABLE supplier_invoices
+        ADD COLUMN IF NOT EXISTS cost_center_id INTEGER,
+        ADD COLUMN IF NOT EXISTS department TEXT NOT NULL DEFAULT '';
+      ALTER TABLE gl_lines
+        ADD COLUMN IF NOT EXISTS department TEXT NOT NULL DEFAULT '';
+      CREATE INDEX IF NOT EXISTS idx_gl_lines_department ON gl_lines (department);`,
+  },
+  {
     name: "tenant.erp.supplier_invoice_payments",
     q: `CREATE TABLE IF NOT EXISTS supplier_invoice_payments (
         id SERIAL PRIMARY KEY,

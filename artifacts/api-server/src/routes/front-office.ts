@@ -161,7 +161,9 @@ type Row = Record<string, any>;
 function resolveProperty(req: any, res: any): number | null {
   const propertyId = getTenantId(req);
   if (!propertyId) {
-    res.status(400).json({ error: "propertyId required" });
+    res
+      .status(400)
+      .json({ error: "معرّف الفندق مطلوب", errorEn: "propertyId required" });
     return null;
   }
   if (!assertPropertyAccess(req, res, propertyId)) return null;
@@ -709,9 +711,10 @@ router.get(
     const checkOut = String(req.query.checkOut ?? "");
     const roomType = String(req.query.roomType ?? "");
     if (!isValidDate(checkIn) || !isValidDate(checkOut)) {
-      res
-        .status(400)
-        .json({ error: "checkIn and checkOut must be YYYY-MM-DD" });
+      res.status(400).json({
+        error: "تاريخا الدخول والخروج يجب أن يكونا بصيغة YYYY-MM-DD",
+        errorEn: "checkIn and checkOut must be YYYY-MM-DD",
+      });
       return;
     }
     try {
@@ -966,7 +969,10 @@ router.post(
     }
     const body = parsed.data;
     if (body.checkOutDate <= body.checkInDate) {
-      res.status(400).json({ error: "checkOutDate must be after checkInDate" });
+      res.status(400).json({
+        error: "تاريخ الخروج يجب أن يكون بعد تاريخ الدخول",
+        errorEn: "checkOutDate must be after checkInDate",
+      });
       return;
     }
     try {

@@ -16,7 +16,11 @@ const router: Router = Router();
 router.get("/my-activities", async (req, res): Promise<void> => {
   const sess = portalSession(req);
   if (!sess) {
-    res.status(401).json({ success: false, message: "Unauthorized" });
+    res.status(401).json({
+      success: false,
+      message: "غير مصرح لك بالدخول",
+      messageEn: "Unauthorized",
+    });
     return;
   }
 
@@ -117,7 +121,11 @@ router.post(
   async (req, res): Promise<void> => {
     const sess = portalSession(req)!;
     if (!sess) {
-      res.status(401).json({ success: false, message: "Not authenticated" });
+      res.status(401).json({
+        success: false,
+        message: "لم يتم تسجيل الدخول",
+        messageEn: "Not authenticated",
+      });
       return;
     }
 
@@ -127,9 +135,11 @@ router.post(
       badgeNumber?: string;
     };
     if (!activityId || !status) {
-      res
-        .status(400)
-        .json({ success: false, message: "activityId and status required" });
+      res.status(400).json({
+        success: false,
+        message: "النشاط والحالة مطلوبان",
+        messageEn: "activityId and status required",
+      });
       return;
     }
 
@@ -171,7 +181,8 @@ router.post(
         // not a server fault - and it used to surface as a bare 500.
         res.status(404).json({
           success: false,
-          message: "This activity is not available",
+          message: "هذا النشاط غير متاح",
+          messageEn: "This activity is not available",
           messageAr: "هذا النشاط غير متاح",
         });
         return;
@@ -179,7 +190,11 @@ router.post(
 
       res.json({ success: true });
     } catch (err: any) {
-      res.status(500).json({ success: false, message: "Registration failed" });
+      res.status(500).json({
+        success: false,
+        message: "تعذر إتمام التسجيل",
+        messageEn: "Registration failed",
+      });
     }
   },
 );
@@ -192,13 +207,21 @@ router.delete(
   async (req, res): Promise<void> => {
     const sess = portalSession(req)!;
     if (!sess) {
-      res.status(401).json({ success: false, message: "Not authenticated" });
+      res.status(401).json({
+        success: false,
+        message: "لم يتم تسجيل الدخول",
+        messageEn: "Not authenticated",
+      });
       return;
     }
 
     const { activityId } = req.body as { activityId: number };
     if (!activityId) {
-      res.status(400).json({ success: false, message: "activityId required" });
+      res.status(400).json({
+        success: false,
+        message: "النشاط مطلوب",
+        messageEn: "activityId required",
+      });
       return;
     }
 
@@ -213,9 +236,11 @@ router.delete(
 
       res.json({ success: true });
     } catch (err: any) {
-      res
-        .status(500)
-        .json({ success: false, message: "Failed to cancel registration" });
+      res.status(500).json({
+        success: false,
+        message: "تعذر إلغاء التسجيل",
+        messageEn: "Failed to cancel registration",
+      });
     }
   },
 );

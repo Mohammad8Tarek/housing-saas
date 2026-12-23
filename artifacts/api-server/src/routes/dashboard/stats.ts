@@ -467,9 +467,11 @@ router.get(
   async (req, res): Promise<void> => {
     const propertyId = getTenantId(req);
     if (!propertyId) {
-      res
-        .status(400)
-        .json({ success: false, message: "propertyId is required" });
+      res.status(400).json({
+        success: false,
+        message: "معرّف الفندق مطلوب",
+        messageEn: "propertyId is required",
+      });
       return;
     }
 
@@ -661,9 +663,11 @@ router.get(
   async (req, res): Promise<void> => {
     const propertyId = getTenantId(req);
     if (!propertyId) {
-      res
-        .status(400)
-        .json({ success: false, message: "propertyId is required" });
+      res.status(400).json({
+        success: false,
+        message: "معرّف الفندق مطلوب",
+        messageEn: "propertyId is required",
+      });
       return;
     }
 
@@ -1014,9 +1018,11 @@ router.get(
   async (req, res): Promise<void> => {
     const propertyId = getTenantId(req);
     if (!propertyId) {
-      res
-        .status(400)
-        .json({ success: false, message: "propertyId is required" });
+      res.status(400).json({
+        success: false,
+        message: "معرّف الفندق مطلوب",
+        messageEn: "propertyId is required",
+      });
       return;
     }
 

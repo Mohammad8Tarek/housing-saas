@@ -98,9 +98,13 @@ export function validatePostingInput(input: {
   method?: string | null;
 }):
   | { ok: true; amount: number; quantity: number; unitAmount: number }
-  | { ok: false; error: string } {
+  | { ok: false; error: string; errorEn?: string } {
   if (!["charge", "payment", "adjustment"].includes(String(input.kind))) {
-    return { ok: false, error: "kind must be charge, payment or adjustment" };
+    return {
+      ok: false,
+      error: "نوع القيد يجب أن يكون تحميلاً أو دفعة أو تسوية",
+      errorEn: "kind must be charge, payment or adjustment",
+    };
   }
   const quantity =
     input.quantity === undefined ||
@@ -109,7 +113,11 @@ export function validatePostingInput(input: {
       ? 1
       : toAmount(input.quantity);
   if (quantity <= 0)
-    return { ok: false, error: "quantity must be greater than 0" };
+    return {
+      ok: false,
+      error: "الكمية يجب أن تكون أكبر من صفر",
+      errorEn: "quantity must be greater than 0",
+    };
 
   const unitAmount =
     input.unitAmount === undefined ||
@@ -125,16 +133,25 @@ export function validatePostingInput(input: {
 
   const amount = round2(explicit === null ? quantity * unitAmount : explicit);
   if (!Number.isFinite(amount) || amount === 0) {
-    return { ok: false, error: "amount must not be 0" };
+    return {
+      ok: false,
+      error: "المبلغ لازم يكون غير صفر",
+      errorEn: "amount must not be 0",
+    };
   }
   if (amount < 0 && input.kind === "charge") {
     return {
       ok: false,
-      error: "a charge cannot be below 0; use an adjustment for a discount",
+      error: "البند مايبقاش أقل من صفر؛ استخدم تسوية للخصم",
+      errorEn: "a charge cannot be below 0; use an adjustment for a discount",
     };
   }
   if (input.kind === "payment" && !input.method) {
-    return { ok: false, error: "a payment needs a method" };
+    return {
+      ok: false,
+      error: "الدفعة تحتاج طريقة دفع",
+      errorEn: "a payment needs a method",
+    };
   }
   return { ok: true, amount, quantity, unitAmount: round2(unitAmount) };
 }

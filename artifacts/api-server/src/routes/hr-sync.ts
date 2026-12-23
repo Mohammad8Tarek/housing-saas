@@ -104,6 +104,7 @@ import {
   EsignRangeSyncBody,
   EsignRefreshBody,
 } from "../validation/schemas.js";
+import { zodErrorFields } from "../utils/error-response.js";
 
 // ============================================================================
 // GET /api/hr-sync/config — Get HR sync config for current property
@@ -114,7 +115,9 @@ router.get(
   async (req, res): Promise<void> => {
     const propertyId = getTenantId(req);
     if (!propertyId) {
-      res.status(400).json({ error: "propertyId required" });
+      res
+        .status(400)
+        .json({ error: "معرّف الفندق مطلوب", errorEn: "propertyId required" });
       return;
     }
 
@@ -206,15 +209,15 @@ router.put(
   async (req, res): Promise<void> => {
     const propertyId = getTenantId(req);
     if (!propertyId) {
-      res.status(400).json({ error: "propertyId required" });
+      res
+        .status(400)
+        .json({ error: "معرّف الفندق مطلوب", errorEn: "propertyId required" });
       return;
     }
 
     const parsed = HrSyncConfigSchema.safeParse(req.body);
     if (!parsed.success) {
-      res
-        .status(400)
-        .json({ error: parsed.error.issues[0]?.message ?? "Invalid input" });
+      res.status(400).json({ ...zodErrorFields(parsed.error, req) });
       return;
     }
 
@@ -377,7 +380,11 @@ router.put(
       entityId: propertyId,
     });
 
-    res.json({ success: true, message: "HR sync config updated" });
+    res.json({
+      success: true,
+      message: "تم تحديث إعدادات المزامنة",
+      messageEn: "HR sync config updated",
+    });
   },
 );
 
@@ -401,7 +408,9 @@ router.post(
       ) {
         res.status(403).json({
           success: false,
-          error: "Permission denied. Requires hr_sync.edit or profiles.create",
+          error: "لا تملك الصلاحية اللازمة لهذا الإجراء",
+          errorEn:
+            "Permission denied. Requires hr_sync.edit or profiles.create",
         });
         return;
       }
@@ -416,16 +425,19 @@ router.post(
       propertyId = keyed;
     }
     if (!propertyId) {
-      res.status(400).json({ error: "propertyId required" });
+      res
+        .status(400)
+        .json({ error: "معرّف الفندق مطلوب", errorEn: "propertyId required" });
       return;
     }
 
     const profiles =
       req.body?.profiles || req.body?.employees || req.body?.data || req.body;
     if (!Array.isArray(profiles) || profiles.length === 0) {
-      res
-        .status(400)
-        .json({ error: "profiles array required (e.g. { profiles: [...] })" });
+      res.status(400).json({
+        error: "قائمة الملفات مطلوبة",
+        errorEn: "profiles array required (e.g. { profiles: [...] })",
+      });
       return;
     }
 
@@ -474,7 +486,9 @@ router.post(
   async (req, res): Promise<void> => {
     const propertyId = getTenantId(req);
     if (!propertyId) {
-      res.status(400).json({ error: "propertyId required" });
+      res
+        .status(400)
+        .json({ error: "معرّف الفندق مطلوب", errorEn: "propertyId required" });
       return;
     }
 
@@ -487,7 +501,8 @@ router.post(
     const config = configResult?.rows?.[0];
     if (!config) {
       res.status(400).json({
-        error: "HR sync not configured for this property",
+        error: "المزامنة غير مهيّأة لهذا الفندق",
+        errorEn: "HR sync not configured for this property",
       });
       return;
     }
@@ -786,7 +801,7 @@ router.get(
     // so keep it out of production entirely rather than exposing an
     // unauthenticated endpoint there.
     if (process.env.NODE_ENV === "production") {
-      res.status(404).json({ error: "Not found" });
+      res.status(404).json({ error: "غير موجود", errorEn: "Not found" });
       return;
     }
     const hotel = String(req.query.hotel || "all").toLowerCase();
@@ -823,7 +838,9 @@ router.post(
     );
     if (propertyId === null) return;
     if (!propertyId) {
-      res.status(400).json({ error: "propertyId required" });
+      res
+        .status(400)
+        .json({ error: "معرّف الفندق مطلوب", errorEn: "propertyId required" });
       return;
     }
 
@@ -838,7 +855,10 @@ router.post(
 
     const targetId = profileId || employeeId;
     if (!targetId) {
-      res.status(400).json({ error: "profileId or employeeId required" });
+      res.status(400).json({
+        error: "معرّف الملف أو معرّف الساكن مطلوب",
+        errorEn: "profileId or employeeId required",
+      });
       return;
     }
 
@@ -855,7 +875,11 @@ router.post(
         .where(eq(profilesTable.profileId, String(targetId)));
 
       if (!profile) {
-        res.status(404).json({ success: false, error: "Profile not found" });
+        res.status(404).json({
+          success: false,
+          error: "الملف غير موجود",
+          errorEn: "Profile not found",
+        });
         return;
       }
 
@@ -958,7 +982,10 @@ router.post(
       );
       if (propertyId === null) return;
       if (!propertyId) {
-        res.status(400).json({ error: "propertyId required" });
+        res.status(400).json({
+          error: "معرّف الفندق مطلوب",
+          errorEn: "propertyId required",
+        });
         return;
       }
 
@@ -971,7 +998,10 @@ router.post(
 
       const targetId = profileId || employeeId;
       if (!targetId) {
-        res.status(400).json({ error: "profileId or employeeId required" });
+        res.status(400).json({
+          error: "معرّف الملف أو معرّف الساكن مطلوب",
+          errorEn: "profileId or employeeId required",
+        });
         return;
       }
 
@@ -985,7 +1015,11 @@ router.post(
           .where(eq(profilesTable.profileId, String(targetId)));
 
         if (!profile) {
-          res.status(404).json({ success: false, error: "Profile not found" });
+          res.status(404).json({
+            success: false,
+            error: "الملف غير موجود",
+            errorEn: "Profile not found",
+          });
           return;
         }
 
@@ -1042,6 +1076,11 @@ router.post(
       res.json({
         success: true,
         message:
+          "تم تسجيل الملف كمغادر" +
+          (checkoutResult
+            ? ` وتم إخلاء الغرفة ${checkoutResult.roomNumber} تلقائياً`
+            : ""),
+        messageEn:
           "Profile marked as departed" +
           (checkoutResult
             ? ` and automatically checked out from Room ${checkoutResult.roomNumber}`
@@ -1070,17 +1109,28 @@ router.get(
   async (req, res): Promise<void> => {
     const propertyId = getTenantId(req);
     if (!propertyId) {
-      res.status(400).json({ error: "propertyId required" });
+      res
+        .status(400)
+        .json({ error: "معرّف الفندق مطلوب", errorEn: "propertyId required" });
       return;
     }
 
     const limit = Math.min(Number(req.query?.limit) || 20, 100);
-    const result = await pool.query(
-      `SELECT * FROM public.hr_sync_log WHERE property_id = $1 ORDER BY started_at DESC LIMIT $2`,
-      [propertyId],
-    );
+    try {
+      const result = await pool.query(
+        `SELECT * FROM public.hr_sync_log WHERE property_id = $1 ORDER BY started_at DESC LIMIT $2`,
+        [propertyId, limit],
+      );
 
-    res.json({ success: true, logs: result?.rows || [] });
+      res.json({ success: true, logs: result?.rows || [] });
+    } catch (err: any) {
+      logger.error({ err }, "[hr-sync/logs] Failed to read the sync log");
+      res.status(500).json({
+        success: false,
+        error: "تعذّر تحميل سجل المزامنة",
+        errorEn: "Failed to load the HR sync log",
+      });
+    }
   },
 );
 
@@ -1102,7 +1152,8 @@ router.get(
       ) {
         res.status(403).json({
           success: false,
-          error: "Permission denied. Requires hr_sync.view or profiles.view",
+          error: "لا تملك الصلاحية اللازمة لهذا الإجراء",
+          errorEn: "Permission denied. Requires hr_sync.view or profiles.view",
         });
         return;
       }
@@ -1115,13 +1166,17 @@ router.get(
       propertyId = keyed;
     }
     if (!propertyId) {
-      res.status(400).json({ error: "propertyId required" });
+      res
+        .status(400)
+        .json({ error: "معرّف الفندق مطلوب", errorEn: "propertyId required" });
       return;
     }
 
     const { profileId } = req.params;
     if (!profileId) {
-      res.status(400).json({ error: "profileId required" });
+      res
+        .status(400)
+        .json({ error: "معرّف الملف مطلوب", errorEn: "profileId required" });
       return;
     }
 
@@ -1132,7 +1187,11 @@ router.get(
         .where(eq(profilesTable.profileId, String(profileId)));
 
       if (!profile) {
-        res.status(404).json({ success: false, error: "Profile not found" });
+        res.status(404).json({
+          success: false,
+          error: "الملف غير موجود",
+          errorEn: "Profile not found",
+        });
         return;
       }
 
@@ -1328,7 +1387,11 @@ router.post(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId) {
-        res.status(400).json({ success: false, error: "propertyId required" });
+        res.status(400).json({
+          success: false,
+          error: "معرّف الفندق مطلوب",
+          errorEn: "propertyId required",
+        });
         return;
       }
 
@@ -1487,7 +1550,11 @@ router.post(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId) {
-        res.status(400).json({ success: false, error: "propertyId required" });
+        res.status(400).json({
+          success: false,
+          error: "معرّف الفندق مطلوب",
+          errorEn: "propertyId required",
+        });
         return;
       }
 

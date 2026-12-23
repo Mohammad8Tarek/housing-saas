@@ -18,6 +18,7 @@ import {
 import {
   withTenant,
   purchaseRequestsTable,
+  purchaseRequestApprovalsTable,
   purchaseRequestItemsTable,
   purchaseOrdersTable,
   purchaseOrderItemsTable,
@@ -216,7 +217,11 @@ router.get(
 function requireProperty(req: Request, res: Response): number | null {
   const propertyId = getTenantId(req);
   if (!propertyId) {
-    res.status(400).json({ success: false, message: "propertyId required" });
+    res.status(400).json({
+      success: false,
+      message: "معرّف الفندق مطلوب",
+      messageEn: "propertyId required",
+    });
     return null;
   }
   return propertyId;
@@ -369,7 +374,22 @@ router.get(
           )
           .where(eq(purchaseOrdersTable.requestId, id));
 
-        return { ...header, items, order: order ?? null };
+        // The trail: who asked, who approved, who refused and why, oldest
+        // first, so the screen can show it as it happened.
+        const approvals = await tenantDb
+          .select({
+            id: purchaseRequestApprovalsTable.id,
+            action: purchaseRequestApprovalsTable.action,
+            actorUserId: purchaseRequestApprovalsTable.actorUserId,
+            actorName: purchaseRequestApprovalsTable.actorName,
+            note: purchaseRequestApprovalsTable.note,
+            createdAt: purchaseRequestApprovalsTable.createdAt,
+          })
+          .from(purchaseRequestApprovalsTable)
+          .where(eq(purchaseRequestApprovalsTable.requestId, id))
+          .orderBy(purchaseRequestApprovalsTable.id);
+
+        return { ...header, items, order: order ?? null, approvals };
       });
 
       if (!payload) {
@@ -573,6 +593,13 @@ router.post(
           })
           .where(eq(purchaseRequestsTable.id, id))
           .returning();
+        await tenantDb.insert(purchaseRequestApprovalsTable).values({
+          requestId: id,
+          action: "submitted",
+          actorUserId: actor.userId,
+          actorName: actor.name,
+          note: "",
+        });
         return { request: updated };
       });
 
@@ -651,6 +678,13 @@ router.post(
           })
           .where(eq(purchaseRequestsTable.id, id))
           .returning();
+        await tenantDb.insert(purchaseRequestApprovalsTable).values({
+          requestId: id,
+          action: "approved",
+          actorUserId: actor.userId,
+          actorName: actor.name,
+          note: String((req.body as any)?.note ?? "").trim(),
+        });
         return { request: updated };
       });
 
@@ -719,6 +753,13 @@ router.post(
           })
           .where(eq(purchaseRequestsTable.id, id))
           .returning();
+        await tenantDb.insert(purchaseRequestApprovalsTable).values({
+          requestId: id,
+          action: "rejected",
+          actorUserId: actor.userId,
+          actorName: actor.name,
+          note: reason,
+        });
         return { request: updated };
       });
 

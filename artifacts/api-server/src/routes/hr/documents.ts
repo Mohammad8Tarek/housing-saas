@@ -52,7 +52,11 @@ const ALLOWED_MIME = new Set([
 function requireProperty(req: Request, res: Response): number | null {
   const propertyId = getTenantId(req);
   if (!propertyId) {
-    res.status(400).json({ success: false, message: "propertyId required" });
+    res.status(400).json({
+      success: false,
+      message: "معرّف الفندق مطلوب",
+      messageEn: "propertyId required",
+    });
     return null;
   }
   return propertyId;
@@ -120,7 +124,11 @@ router.get(
       });
 
       if (!row) {
-        res.status(404).json({ success: false, message: "document not found" });
+        res.status(404).json({
+          success: false,
+          message: "المستند غير موجود",
+          messageEn: "document not found",
+        });
         return;
       }
       res.json({ success: true, data: row });
@@ -146,21 +154,27 @@ router.post(
       const dataUrl = String(body.dataUrl ?? "");
 
       if (!KINDS.has(kind)) {
-        res
-          .status(400)
-          .json({ success: false, message: "unknown document kind" });
+        res.status(400).json({
+          success: false,
+          message: "نوع المستند غير معروف",
+          messageEn: "unknown document kind",
+        });
         return;
       }
       if (!ALLOWED_MIME.has(mimeType)) {
-        res
-          .status(400)
-          .json({ success: false, message: "unsupported document type" });
+        res.status(400).json({
+          success: false,
+          message: "نوع المستند غير مدعوم",
+          messageEn: "unsupported document type",
+        });
         return;
       }
       if (dataUrl.length > MAX_DATA_LENGTH) {
-        res
-          .status(400)
-          .json({ success: false, message: "document is too large" });
+        res.status(400).json({
+          success: false,
+          message: "حجم المستند كبير جداً",
+          messageEn: "document is too large",
+        });
         return;
       }
       const prefix = `data:${mimeType};base64,`;
@@ -168,9 +182,11 @@ router.post(
         !dataUrl.startsWith(prefix) ||
         !/^[A-Za-z0-9+/=]+$/.test(dataUrl.slice(prefix.length))
       ) {
-        res
-          .status(400)
-          .json({ success: false, message: "invalid document data" });
+        res.status(400).json({
+          success: false,
+          message: "بيانات المستند غير صالحة",
+          messageEn: "invalid document data",
+        });
         return;
       }
 
@@ -205,7 +221,11 @@ router.post(
       });
 
       if (!created) {
-        res.status(404).json({ success: false, message: "member not found" });
+        res.status(404).json({
+          success: false,
+          message: "العضو غير موجود",
+          messageEn: "member not found",
+        });
         return;
       }
 
@@ -250,7 +270,11 @@ router.delete(
       });
 
       if (!deleted) {
-        res.status(404).json({ success: false, message: "document not found" });
+        res.status(404).json({
+          success: false,
+          message: "المستند غير موجود",
+          messageEn: "document not found",
+        });
         return;
       }
 

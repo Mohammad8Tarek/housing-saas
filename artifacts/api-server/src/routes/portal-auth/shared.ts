@@ -57,7 +57,11 @@ export async function requirePortalAuth(req: any, res: any, next: any) {
         { debugInfo },
         "[portal-auth] 401 — no portal session, no X-Session-Id",
       );
-      res.status(401).json({ success: false, message: "Not authenticated" });
+      res.status(401).json({
+        success: false,
+        message: "لم يتم تسجيل الدخول",
+        messageEn: "Not authenticated",
+      });
       return;
     }
 
@@ -67,7 +71,11 @@ export async function requirePortalAuth(req: any, res: any, next: any) {
       debugInfo.storeHasPortal = !!storedSess?.portal;
       logger.warn({ debugInfo }, "[portal-auth] 401 — X-Session-Id fallback");
       if (err || !storedSess) {
-        res.status(401).json({ success: false, message: "Not authenticated" });
+        res.status(401).json({
+          success: false,
+          message: "لم يتم تسجيل الدخول",
+          messageEn: "Not authenticated",
+        });
         return;
       }
       if (storedSess.portal) {
@@ -75,7 +83,11 @@ export async function requirePortalAuth(req: any, res: any, next: any) {
         req.sessionID = xSid;
         checkProfileIsActive(req, res, next);
       } else {
-        res.status(401).json({ success: false, message: "Not authenticated" });
+        res.status(401).json({
+          success: false,
+          message: "لم يتم تسجيل الدخول",
+          messageEn: "Not authenticated",
+        });
       }
     });
     return;
@@ -87,7 +99,11 @@ export async function requirePortalAuth(req: any, res: any, next: any) {
 export async function checkProfileIsActive(req: any, res: any, next: any) {
   const sess = portalSession(req);
   if (!sess) {
-    res.status(401).json({ success: false, message: "Not authenticated" });
+    res.status(401).json({
+      success: false,
+      message: "لم يتم تسجيل الدخول",
+      messageEn: "Not authenticated",
+    });
     return;
   }
 
@@ -123,7 +139,7 @@ export const LoginSchema = z
     password: z.string().min(1),
   })
   .refine((d) => Boolean(d.profileId || d.employeeId), {
-    message: "profileId or employeeId is required",
+    message: "معرّف الملف أو رقم الساكن مطلوب",
   });
 
 export const ChangePasswordSchema = z
@@ -133,7 +149,7 @@ export const ChangePasswordSchema = z
     confirmPassword: z.string().min(1),
   })
   .refine((d) => d.newPassword === d.confirmPassword, {
-    message: "Passwords do not match",
+    message: "كلمتا المرور غير متطابقتين",
     path: ["confirmPassword"],
   });
 
@@ -173,7 +189,7 @@ export const ForgotPasswordVerifySchema = z
     dateOfBirth: z.string().min(1, "Date of birth is required"),
   })
   .refine((data) => Boolean((data.profileId || data.employeeId || "").trim()), {
-    message: "Missing required fields",
+    message: "بيانات مطلوبة ناقصة",
   });
 
 export const ForgotPasswordResetSchema = z.object({

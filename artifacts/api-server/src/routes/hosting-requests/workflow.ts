@@ -78,7 +78,7 @@ router.post(
           await client.query("ROLLBACK");
           res.status(403).json({
             success: false,
-            message: "هذا الطلب تابع لعقار آخر، لا تملك صلاحية الوصول إليه",
+            message: "هذا الطلب تابع لفندق آخر، لا تملك صلاحية الوصول إليه",
             messageEn: "Cross-tenant access denied",
           });
           return;
@@ -529,7 +529,7 @@ router.post(
           await client.query("ROLLBACK");
           res.status(403).json({
             success: false,
-            message: "هذا الطلب تابع لعقار آخر، لا تملك صلاحية الوصول إليه",
+            message: "هذا الطلب تابع لفندق آخر، لا تملك صلاحية الوصول إليه",
             messageEn: "Cross-tenant access denied",
           });
           return;
@@ -695,7 +695,7 @@ router.post(
           await client.query("ROLLBACK");
           res.status(403).json({
             success: false,
-            message: "هذا الطلب تابع لعقار آخر، لا تملك صلاحية الوصول إليه",
+            message: "هذا الطلب تابع لفندق آخر، لا تملك صلاحية الوصول إليه",
             messageEn: "Cross-tenant access denied",
           });
           return;

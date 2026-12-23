@@ -94,7 +94,11 @@ router.use(periodsRouter);
 function requireProperty(req: Request, res: Response): number | null {
   const propertyId = getTenantId(req);
   if (!propertyId) {
-    res.status(400).json({ success: false, message: "propertyId required" });
+    res.status(400).json({
+      success: false,
+      message: "معرّف الفندق مطلوب",
+      messageEn: "propertyId required",
+    });
     return null;
   }
   return propertyId;
@@ -760,7 +764,8 @@ router.post(
       if (!body.code || !body.nameAr || !body.accountType) {
         res.status(400).json({
           success: false,
-          message: "code, nameAr and accountType are required",
+          message: "الكود والاسم بالعربية ونوع الحساب مطلوبة",
+          messageEn: "code, nameAr and accountType are required",
         });
         return;
       }
@@ -839,7 +844,11 @@ router.patch(
         patch.parentId = body.parentId ? Number(body.parentId) : null;
 
       if (Object.keys(patch).length === 0) {
-        res.status(400).json({ success: false, message: "nothing to update" });
+        res.status(400).json({
+          success: false,
+          message: "لا يوجد ما يُحدَّث",
+          messageEn: "nothing to update",
+        });
         return;
       }
 
@@ -899,7 +908,11 @@ router.patch(
         return;
       }
       if (!updated) {
-        res.status(404).json({ success: false, message: "account not found" });
+        res.status(404).json({
+          success: false,
+          message: "الحساب غير موجود",
+          messageEn: "account not found",
+        });
         return;
       }
 
@@ -948,13 +961,18 @@ router.delete(
       if (result.blocked) {
         res.status(409).json({
           success: false,
-          message:
+          message: "هذا الحساب عليه قيود، أوقفه بدل حذفه",
+          messageEn:
             "this account has ledger lines; deactivate it instead of deleting it",
         });
         return;
       }
       if (!result.row) {
-        res.status(404).json({ success: false, message: "account not found" });
+        res.status(404).json({
+          success: false,
+          message: "الحساب غير موجود",
+          messageEn: "account not found",
+        });
         return;
       }
 
@@ -1081,7 +1099,11 @@ router.get(
       });
 
       if (!data) {
-        res.status(404).json({ success: false, message: "entry not found" });
+        res.status(404).json({
+          success: false,
+          message: "القيد غير موجود",
+          messageEn: "entry not found",
+        });
         return;
       }
 
@@ -1107,15 +1129,18 @@ router.post(
         ? (body.lines as LineInput[])
         : [];
       if (!/^\d{4}-\d{2}-\d{2}$/.test(entryDate)) {
-        res
-          .status(400)
-          .json({ success: false, message: "entryDate must be YYYY-MM-DD" });
+        res.status(400).json({
+          success: false,
+          message: "تاريخ القيد يجب أن يكون بصيغة YYYY-MM-DD",
+          messageEn: "entryDate must be YYYY-MM-DD",
+        });
         return;
       }
       if (rawLines.length < 2) {
         res.status(400).json({
           success: false,
-          message: "an entry needs at least two lines",
+          message: "القيد يحتاج سطرين على الأقل",
+          messageEn: "an entry needs at least two lines",
         });
         return;
       }
@@ -1345,26 +1370,34 @@ router.post(
       });
 
       if ("missing" in result) {
-        res.status(404).json({ success: false, message: "entry not found" });
+        res.status(404).json({
+          success: false,
+          message: "القيد غير موجود",
+          messageEn: "entry not found",
+        });
         return;
       }
       if ("settled" in result) {
-        res
-          .status(409)
-          .json({ success: false, message: "this entry is not a draft" });
+        res.status(409).json({
+          success: false,
+          message: "هذا القيد ليس مسودة",
+          messageEn: "this entry is not a draft",
+        });
         return;
       }
       if ("closed" in result) {
         res.status(409).json({
           success: false,
-          message: "the period of this entry is closed; reopen it first",
+          message: "فترة هذا القيد مغلقة، أعد فتحها أولاً",
+          messageEn: "the period of this entry is closed; reopen it first",
         });
         return;
       }
       if ("unbalanced" in result) {
         res.status(409).json({
           success: false,
-          message: "the entry does not balance; nothing was posted",
+          message: "القيد غير متوازن، لم يتم ترحيل شيء",
+          messageEn: "the entry does not balance; nothing was posted",
           data: result.sums,
         });
         return;
@@ -1419,7 +1452,11 @@ router.post(
       });
 
       if ("missing" in result) {
-        res.status(404).json({ success: false, message: "entry not found" });
+        res.status(404).json({
+          success: false,
+          message: "القيد غير موجود",
+          messageEn: "entry not found",
+        });
         return;
       }
       if ("closed" in result) {
@@ -1432,7 +1469,8 @@ router.post(
       if ("notPosted" in result) {
         res.status(409).json({
           success: false,
-          message: "only a posted entry can be reversed",
+          message: "العكس يكون لقيد مرحّل فقط",
+          messageEn: "only a posted entry can be reversed",
         });
         return;
       }
@@ -1480,13 +1518,18 @@ router.delete(
       });
 
       if ("missing" in result) {
-        res.status(404).json({ success: false, message: "entry not found" });
+        res.status(404).json({
+          success: false,
+          message: "القيد غير موجود",
+          messageEn: "entry not found",
+        });
         return;
       }
       if ("posted" in result) {
         res.status(409).json({
           success: false,
-          message: "a posted entry is not deleted; reverse it instead",
+          message: "القيد المرحّل لا يُحذف، اعكسه بدل حذفه",
+          messageEn: "a posted entry is not deleted; reverse it instead",
         });
         return;
       }
@@ -1510,6 +1553,90 @@ router.delete(
 );
 
 // ─── Reports ──────────────────────────────────────────────────────────────
+
+/**
+ * Cost by dimension: what was spent, grouped by cost centre and by department.
+ *
+ * The dimensions ride on the ledger line, so this reads the posted lines
+ * directly - a purchase that carried a cost centre all the way from the
+ * request shows up here, and one that did not lands in the empty row rather
+ * than disappearing.
+ */
+router.get(
+  "/by-dimension",
+  requirePermission("accounting", "view"),
+  validate({ query: AccountingPeriodQuery }),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+
+      const period = String(req.query.period ?? "").trim();
+
+      const data = await withTenant(propertyId, async (tenantDb) => {
+        const rows = await tenantDb
+          .select({
+            costCenter: glLinesTable.costCenter,
+            department: glLinesTable.department,
+            debit: sql<number>`coalesce(sum(${glLinesTable.debit}), 0)`.mapWith(
+              Number,
+            ),
+            credit:
+              sql<number>`coalesce(sum(${glLinesTable.credit}), 0)`.mapWith(
+                Number,
+              ),
+            lines: count(),
+          })
+          .from(glLinesTable)
+          .innerJoin(
+            glEntriesTable,
+            eq(glLinesTable.entryId, glEntriesTable.id),
+          )
+          .where(
+            and(
+              eq(glEntriesTable.status, "posted"),
+              period ? eq(glEntriesTable.period, period) : undefined,
+            ),
+          )
+          .groupBy(glLinesTable.costCenter, glLinesTable.department);
+
+        const byCostCenter = new Map<
+          string,
+          { debit: number; lines: number }
+        >();
+        const byDepartment = new Map<
+          string,
+          { debit: number; lines: number }
+        >();
+        for (const r of rows) {
+          const cc = r.costCenter || "";
+          const dep = r.department || "";
+          const c = byCostCenter.get(cc) ?? { debit: 0, lines: 0 };
+          c.debit += r.debit;
+          c.lines += Number(r.lines ?? 0);
+          byCostCenter.set(cc, c);
+          const d = byDepartment.get(dep) ?? { debit: 0, lines: 0 };
+          d.debit += r.debit;
+          d.lines += Number(r.lines ?? 0);
+          byDepartment.set(dep, d);
+        }
+        const toRows = (m: Map<string, { debit: number; lines: number }>) =>
+          [...m.entries()]
+            .map(([key, v]) => ({ key, debit: v.debit, lines: v.lines }))
+            .sort((a, b) => b.debit - a.debit);
+        return {
+          period: period || "all",
+          costCenters: toRows(byCostCenter),
+          departments: toRows(byDepartment),
+        };
+      });
+
+      res.json({ success: true, ...data });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
 
 router.get(
   "/trial-balance",

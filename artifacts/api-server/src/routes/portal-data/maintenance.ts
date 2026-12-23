@@ -14,6 +14,7 @@ import { logActivity } from "../../lib/activity-logger.js";
 import { CreateMaintenanceSchema, RateMaintenanceSchema } from "./shared.js";
 import { validate } from "../../middlewares/validate.js";
 import { CommonListQuery } from "../../validation/schemas.js";
+import { zodErrorFields } from "../../utils/error-response.js";
 
 const router: Router = Router();
 
@@ -151,7 +152,7 @@ router.post("/my-maintenance", async (req, res): Promise<void> => {
   if (!parsed.success) {
     res.status(400).json({
       success: false,
-      message: parsed.error.issues[0]?.message ?? "Invalid input",
+      ...zodErrorFields(parsed.error, req, "message"),
     });
     return;
   }
@@ -169,7 +170,10 @@ router.post("/my-maintenance", async (req, res): Promise<void> => {
       .limit(1);
 
     if (!assignment)
-      return { error: "You must be assigned to a room to submit a request" };
+      return {
+        error: "لازم تكون مسكّن في غرفة لتقديم طلب",
+        errorEn: "You must be assigned to a room to submit a request",
+      };
 
     const [request] = await tenantDb
       .insert(maintenanceTable)
@@ -257,7 +261,7 @@ router.post("/rate-maintenance", async (req, res): Promise<void> => {
   if (!parsed.success) {
     res.status(400).json({
       success: false,
-      message: parsed.error.issues[0]?.message ?? "Invalid rating input",
+      ...zodErrorFields(parsed.error, req, "message"),
     });
     return;
   }
@@ -273,14 +277,19 @@ router.post("/rate-maintenance", async (req, res): Promise<void> => {
       .limit(1);
 
     if (!ticket) {
-      return { error: "Ticket not found", status: 404 };
+      return {
+        error: "التذكرة غير موجودة",
+        errorEn: "Ticket not found",
+        status: 404,
+      };
     }
 
     // Verify ticket status is resolved, closed, completed, or done
     const allowedStatuses = ["resolved", "closed", "completed", "done"];
     if (!allowedStatuses.includes((ticket.status || "").toLowerCase())) {
       return {
-        error: "Cannot rate a ticket that is not yet completed or closed",
+        error: "لا يمكن تقييم تذكرة لم تُغلق بعد",
+        errorEn: "Cannot rate a ticket that is not yet completed or closed",
         status: 400,
       };
     }
@@ -322,7 +331,8 @@ router.post("/rate-maintenance", async (req, res): Promise<void> => {
 
     if (!isAuthorized) {
       return {
-        error: "You are not authorized to rate this request",
+        error: "لا تملك صلاحية تقييم هذا الطلب",
+        errorEn: "You are not authorized to rate this request",
         status: 403,
       };
     }

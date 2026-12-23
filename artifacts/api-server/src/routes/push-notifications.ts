@@ -110,12 +110,17 @@ router.post(
   async (req, res): Promise<void> => {
     const propertyId = getTenantId(req);
     if (!propertyId) {
-      res.status(400).json({ error: "propertyId is required" });
+      res.status(400).json({
+        error: "معرّف الفندق مطلوب",
+        errorEn: "propertyId is required",
+      });
       return;
     }
     const profileId = Number(req.body.profileId);
     if (!profileId) {
-      res.status(400).json({ error: "profileId is required" });
+      res
+        .status(400)
+        .json({ error: "معرّف الملف مطلوب", errorEn: "profileId is required" });
       return;
     }
     await sendPushToProfiles(propertyId, [profileId], {

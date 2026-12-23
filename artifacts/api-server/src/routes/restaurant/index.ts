@@ -83,7 +83,11 @@ router.use(dataRouter);
 function requireProperty(req: Request, res: Response): number | null {
   const propertyId = getTenantId(req);
   if (!propertyId) {
-    res.status(400).json({ success: false, message: "propertyId required" });
+    res.status(400).json({
+      success: false,
+      message: "معرّف الفندق مطلوب",
+      messageEn: "propertyId required",
+    });
     return null;
   }
   return propertyId;
@@ -284,7 +288,8 @@ router.post(
       if (!body.code || !body.nameAr || !body.nameEn) {
         res.status(400).json({
           success: false,
-          message: "code, nameAr and nameEn are required",
+          message: "الكود والاسم بالعربية والاسم بالإنجليزية مطلوبة",
+          messageEn: "code, nameAr and nameEn are required",
         });
         return;
       }
@@ -360,7 +365,11 @@ router.patch(
         return row;
       });
       if (!updated) {
-        res.status(404).json({ success: false, message: "outlet not found" });
+        res.status(404).json({
+          success: false,
+          message: "المنفذ غير موجود",
+          messageEn: "outlet not found",
+        });
         return;
       }
       res.json({ success: true, data: updated });
@@ -419,7 +428,8 @@ router.post(
       if (!body.outletId || !body.nameAr || !body.nameEn) {
         res.status(400).json({
           success: false,
-          message: "outletId, nameAr and nameEn are required",
+          message: "المنفذ والاسم بالعربية والاسم بالإنجليزية مطلوبة",
+          messageEn: "outletId, nameAr and nameEn are required",
         });
         return;
       }
@@ -454,7 +464,8 @@ router.post(
       if (!body.outletId || !body.code || !body.nameAr || !body.nameEn) {
         res.status(400).json({
           success: false,
-          message: "outletId, code, nameAr and nameEn are required",
+          message: "المنفذ والكود والاسم بالعربية والاسم بالإنجليزية مطلوبة",
+          messageEn: "outletId, code, nameAr and nameEn are required",
         });
         return;
       }
@@ -532,7 +543,11 @@ router.patch(
         return row;
       });
       if (!updated) {
-        res.status(404).json({ success: false, message: "item not found" });
+        res.status(404).json({
+          success: false,
+          message: "الصنف غير موجود",
+          messageEn: "item not found",
+        });
         return;
       }
       res.json({ success: true, data: updated });
@@ -579,9 +594,11 @@ router.post(
       if (!propertyId) return;
       const body = req.body as Record<string, unknown>;
       if (!body.outletId || !body.code) {
-        res
-          .status(400)
-          .json({ success: false, message: "outletId and code are required" });
+        res.status(400).json({
+          success: false,
+          message: "المنفذ والكود مطلوبان",
+          messageEn: "outletId and code are required",
+        });
         return;
       }
       const created = await withTenant(propertyId, async (tenantDb) => {
@@ -716,9 +733,11 @@ router.post(
       if (!propertyId) return;
       const body = req.body as Record<string, unknown>;
       if (!body.outletId) {
-        res
-          .status(400)
-          .json({ success: false, message: "outletId is required" });
+        res.status(400).json({
+          success: false,
+          message: "المنفذ مطلوب",
+          messageEn: "outletId is required",
+        });
         return;
       }
 
@@ -851,7 +870,11 @@ router.get(
       });
 
       if (!data) {
-        res.status(404).json({ success: false, message: "check not found" });
+        res.status(404).json({
+          success: false,
+          message: "الشيك غير موجود",
+          messageEn: "check not found",
+        });
         return;
       }
       res.json({ success: true, data });
@@ -873,9 +896,11 @@ router.post(
       const checkId = Number(req.params.id);
       const body = req.body as Record<string, unknown>;
       if (!body.menuItemId) {
-        res
-          .status(400)
-          .json({ success: false, message: "menuItemId is required" });
+        res.status(400).json({
+          success: false,
+          message: "الصنف مطلوب",
+          messageEn: "menuItemId is required",
+        });
         return;
       }
 
@@ -1193,7 +1218,11 @@ router.patch(
       });
 
       if (!updated) {
-        res.status(404).json({ success: false, message: "table not found" });
+        res.status(404).json({
+          success: false,
+          message: "الطاولة غير موجودة",
+          messageEn: "table not found",
+        });
         return;
       }
       res.json({ success: true, data: updated });

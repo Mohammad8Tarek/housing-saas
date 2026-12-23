@@ -417,9 +417,11 @@ router.get(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId) {
-        res
-          .status(400)
-          .json({ success: false, message: "propertyId required" });
+        res.status(400).json({
+          success: false,
+          message: "معرّف الفندق مطلوب",
+          messageEn: "propertyId required",
+        });
         return;
       }
 
@@ -553,9 +555,11 @@ router.get(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId) {
-        res
-          .status(400)
-          .json({ success: false, message: "propertyId required" });
+        res.status(400).json({
+          success: false,
+          message: "معرّف الفندق مطلوب",
+          messageEn: "propertyId required",
+        });
         return;
       }
 
@@ -715,7 +719,8 @@ router.get(
       if (!propertyId || isNaN(roomId)) {
         res.status(400).json({
           success: false,
-          message: "Valid propertyId and roomId required",
+          message: "معرّف الفندق ومعرّف الغرفة مطلوبان وبصيغة صحيحة",
+          messageEn: "Valid propertyId and roomId required",
         });
         return;
       }
@@ -748,9 +753,11 @@ router.post(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId) {
-        res
-          .status(400)
-          .json({ success: false, message: "propertyId required" });
+        res.status(400).json({
+          success: false,
+          message: "معرّف الفندق مطلوب",
+          messageEn: "propertyId required",
+        });
         return;
       }
 
@@ -771,7 +778,8 @@ router.post(
       if (!roomId || !itemName?.trim()) {
         res.status(400).json({
           success: false,
-          message: "roomId and itemName are required",
+          message: "الغرفة واسم المعدة مطلوبان",
+          messageEn: "roomId and itemName are required",
         });
         return;
       }
@@ -835,7 +843,8 @@ router.put(
       if (!propertyId || isNaN(itemId)) {
         res.status(400).json({
           success: false,
-          message: "Valid propertyId and itemId required",
+          message: "معرّف الفندق ومعرّف الصنف مطلوبان وبصيغة صحيحة",
+          messageEn: "Valid propertyId and itemId required",
         });
         return;
       }
@@ -887,9 +896,11 @@ router.put(
       });
 
       if (!updatedItem) {
-        res
-          .status(404)
-          .json({ success: false, message: "Inventory item not found" });
+        res.status(404).json({
+          success: false,
+          message: "الصنف غير موجود في المخزون",
+          messageEn: "Inventory item not found",
+        });
         return;
       }
 
@@ -931,7 +942,8 @@ router.delete(
       if (!propertyId || isNaN(itemId)) {
         res.status(400).json({
           success: false,
-          message: "Valid propertyId and itemId required",
+          message: "معرّف الفندق ومعرّف الصنف مطلوبان وبصيغة صحيحة",
+          messageEn: "Valid propertyId and itemId required",
         });
         return;
       }
@@ -945,9 +957,11 @@ router.delete(
       });
 
       if (!deleted) {
-        res
-          .status(404)
-          .json({ success: false, message: "Inventory item not found" });
+        res.status(404).json({
+          success: false,
+          message: "الصنف غير موجود في المخزون",
+          messageEn: "Inventory item not found",
+        });
         return;
       }
 
@@ -971,7 +985,8 @@ router.delete(
 
       res.json({
         success: true,
-        message: "Inventory item deleted successfully",
+        message: "تم حذف الصنف من المخزون",
+        messageEn: "Inventory item deleted successfully",
       });
     } catch (err) {
       next(err);
@@ -989,9 +1004,11 @@ router.post(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId) {
-        res
-          .status(400)
-          .json({ success: false, message: "propertyId required" });
+        res.status(400).json({
+          success: false,
+          message: "معرّف الفندق مطلوب",
+          messageEn: "propertyId required",
+        });
         return;
       }
 
@@ -1073,7 +1090,8 @@ router.post(
       if (!propertyId || isNaN(itemId)) {
         res.status(400).json({
           success: false,
-          message: "Valid propertyId and itemId required",
+          message: "معرّف الفندق ومعرّف الصنف مطلوبان وبصيغة صحيحة",
+          messageEn: "Valid propertyId and itemId required",
         });
         return;
       }
@@ -1135,9 +1153,11 @@ router.post(
       });
 
       if (!result) {
-        res
-          .status(404)
-          .json({ success: false, message: "Inventory item not found" });
+        res.status(404).json({
+          success: false,
+          message: "الصنف غير موجود في المخزون",
+          messageEn: "Inventory item not found",
+        });
         return;
       }
 
@@ -1167,7 +1187,8 @@ router.post(
 
       res.json({
         success: true,
-        message: "Maintenance ticket created successfully",
+        message: "تم إنشاء طلب الصيانة",
+        messageEn: "Maintenance ticket created successfully",
         data: result,
       });
     } catch (err) {

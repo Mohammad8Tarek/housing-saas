@@ -61,6 +61,7 @@ import {
   ReservationCheckoutBody,
   SendWhatsAppBody,
 } from "../validation/schemas.js";
+import { zodErrorFields } from "../utils/error-response.js";
 
 const router: Router = Router();
 
@@ -90,7 +91,7 @@ function assertResvPropertyAccess(
   const authUser = req.authUser;
   if (!userCanAccessProperty(authUser, propertyId)) {
     res.status(403).json({
-      error: "لا تملك صلاحية الوصول إلى حجز هذا العقار",
+      error: "لا تملك صلاحية الوصول إلى حجز هذا الفندق",
       errorEn: "Access denied to this reservation's hotel",
     });
     return false;
@@ -135,7 +136,10 @@ router.get(
   async (req, res) => {
     const propertyId = getTenantId(req);
     if (!propertyId) {
-      res.status(400).json({ error: "propertyId is required" });
+      res.status(400).json({
+        error: "معرّف الفندق مطلوب",
+        errorEn: "propertyId is required",
+      });
       return;
     }
 
@@ -256,7 +260,10 @@ router.post(
   async (req, res): Promise<void> => {
     const propertyId = getTenantId(req);
     if (!propertyId) {
-      res.status(400).json({ error: "propertyId is required" });
+      res.status(400).json({
+        error: "معرّف الفندق مطلوب",
+        errorEn: "propertyId is required",
+      });
       return;
     }
 
@@ -460,7 +467,9 @@ router.post(
       });
 
       if (!result) {
-        res.status(500).json({ error: "Insert failed" });
+        res
+          .status(500)
+          .json({ error: "تعذر حفظ الحجز", errorEn: "Insert failed" });
         return;
       }
 
@@ -526,7 +535,10 @@ router.post(
       res.status(201).json({ ...result, propertyId });
     } catch (err: any) {
       logger.error({ err }, "[POST /reservations] error");
-      res.status(500).json({ error: "Failed to create reservation" });
+      res.status(500).json({
+        error: "تعذر إنشاء الحجز",
+        errorEn: "Failed to create reservation",
+      });
     }
   },
 );
@@ -578,7 +590,10 @@ router.get(
       });
     } catch (err: any) {
       logger.error({ err }, "[GET /reservations/:id] error");
-      res.status(500).json({ error: "Failed to fetch reservation" });
+      res.status(500).json({
+        error: "تعذر تحميل الحجز",
+        errorEn: "Failed to fetch reservation",
+      });
     }
   },
 );
@@ -757,7 +772,10 @@ router.patch(
       });
     } catch (err: any) {
       logger.error({ err }, "[PATCH /reservations/:id] error");
-      res.status(500).json({ error: "Failed to update reservation" });
+      res.status(500).json({
+        error: "تعذر تحديث الحجز",
+        errorEn: "Failed to update reservation",
+      });
     }
   },
 );
@@ -837,7 +855,10 @@ router.delete(
       res.sendStatus(204);
     } catch (err: any) {
       logger.error({ err }, "[DELETE /reservations/:id] error");
-      res.status(500).json({ error: "Failed to delete reservation" });
+      res.status(500).json({
+        error: "تعذر حذف الحجز",
+        errorEn: "Failed to delete reservation",
+      });
     }
   },
 );
@@ -1330,7 +1351,9 @@ router.post(
       });
     } catch (err: any) {
       logger.error({ err }, "[POST /reservations/:id/checkin] error");
-      res.status(500).json({ error: "Check-in failed" });
+      res
+        .status(500)
+        .json({ error: "تعذر تسجيل الدخول", errorEn: "Check-in failed" });
     }
   },
 );
@@ -1572,7 +1595,10 @@ const handleCancelReservation = async (req: any, res: any): Promise<void> => {
     res.json({ ...fmtReservation(updated), propertyId });
   } catch (err: any) {
     logger.error({ err }, "[CANCEL reservation] error");
-    res.status(500).json({ error: "Failed to cancel reservation" });
+    res.status(500).json({
+      error: "تعذر إلغاء الحجز",
+      errorEn: "Failed to cancel reservation",
+    });
   }
 };
 
@@ -1600,7 +1626,10 @@ router.post(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId) {
-        res.status(400).json({ error: "propertyId is required" });
+        res.status(400).json({
+          error: "معرّف الفندق مطلوب",
+          errorEn: "propertyId is required",
+        });
         return;
       }
 
@@ -1631,9 +1660,10 @@ router.post(
       res.json(result);
     } catch (err: any) {
       logger.error({ err }, "[POST /reservations/:id/send-whatsapp] error");
-      res
-        .status(500)
-        .json({ error: "Failed to dispatch WhatsApp confirmation" });
+      res.status(500).json({
+        error: "تعذر إرسال تأكيد واتساب",
+        errorEn: "Failed to dispatch WhatsApp confirmation",
+      });
     }
   },
 );

@@ -6,6 +6,7 @@ import { requirePermission } from "../middlewares/permissions.js";
 import { sanitizeFields } from "../lib/sanitize.js";
 import { validate } from "../middlewares/validate.js";
 import { IdParams } from "../validation/schemas.js";
+import { zodErrorFields } from "../utils/error-response.js";
 
 const router = Router();
 
@@ -37,7 +38,11 @@ router.get(
   async (req, res): Promise<void> => {
     const propertyId = getTenantId(req);
     if (!propertyId) {
-      res.status(400).json({ success: false, message: "propertyId required" });
+      res.status(400).json({
+        success: false,
+        message: "معرّف الفندق مطلوب",
+        messageEn: "propertyId required",
+      });
       return;
     }
 
@@ -59,7 +64,11 @@ router.post(
   async (req, res): Promise<void> => {
     const propertyId = getTenantId(req);
     if (!propertyId) {
-      res.status(400).json({ success: false, message: "propertyId required" });
+      res.status(400).json({
+        success: false,
+        message: "معرّف الفندق مطلوب",
+        messageEn: "propertyId required",
+      });
       return;
     }
 
@@ -67,7 +76,7 @@ router.post(
     if (!parsed.success) {
       res.status(400).json({
         success: false,
-        message: parsed.error.issues[0]?.message ?? "Invalid input",
+        ...zodErrorFields(parsed.error, req, "message"),
       });
       return;
     }
@@ -110,13 +119,21 @@ router.put(
   async (req, res): Promise<void> => {
     const propertyId = getTenantId(req);
     if (!propertyId) {
-      res.status(400).json({ success: false, message: "propertyId required" });
+      res.status(400).json({
+        success: false,
+        message: "معرّف الفندق مطلوب",
+        messageEn: "propertyId required",
+      });
       return;
     }
 
     const id = Number(req.params.id);
     if (!id) {
-      res.status(400).json({ success: false, message: "id required" });
+      res.status(400).json({
+        success: false,
+        message: "المعرّف مطلوب",
+        messageEn: "id required",
+      });
       return;
     }
 
@@ -124,7 +141,7 @@ router.put(
     if (!parsed.success) {
       res.status(400).json({
         success: false,
-        message: parsed.error.issues[0]?.message ?? "Invalid input",
+        ...zodErrorFields(parsed.error, req, "message"),
       });
       return;
     }
@@ -167,13 +184,21 @@ router.delete(
   async (req, res): Promise<void> => {
     const propertyId = getTenantId(req);
     if (!propertyId) {
-      res.status(400).json({ success: false, message: "propertyId required" });
+      res.status(400).json({
+        success: false,
+        message: "معرّف الفندق مطلوب",
+        messageEn: "propertyId required",
+      });
       return;
     }
 
     const id = Number(req.params.id);
     if (!id) {
-      res.status(400).json({ success: false, message: "id required" });
+      res.status(400).json({
+        success: false,
+        message: "المعرّف مطلوب",
+        messageEn: "id required",
+      });
       return;
     }
 

@@ -261,6 +261,13 @@ export const supplierInvoicesTable = pgTable(
     orderId: integer("order_id").references(() => purchaseOrdersTable.id, {
       onDelete: "set null",
     }),
+    // the dimensions the cost belongs to, carried so the ledger posting can
+    // say which cost centre and department the money was spent for
+    costCenterId: integer("cost_center_id").references(
+      () => costCentersTable.id,
+      { onDelete: "set null" },
+    ),
+    department: text("department").notNull().default(""),
     invoiceDate: text("invoice_date").notNull().default(""),
     dueDate: text("due_date").notNull().default(""),
     currency: text("currency").notNull().default("EGP"),
@@ -324,5 +331,34 @@ export type PurchaseOrderItem = typeof purchaseOrderItemsTable.$inferSelect;
 export type GoodsReceipt = typeof goodsReceiptsTable.$inferSelect;
 export type GoodsReceiptItem = typeof goodsReceiptItemsTable.$inferSelect;
 export type SupplierInvoice = typeof supplierInvoicesTable.$inferSelect;
+
+/**
+ * Every step a purchase request takes through approval, in the order it
+ * happened. The request row keeps only the current status, so this is what
+ * makes the trail auditable - who asked, who approved, who refused and why.
+ */
+export const purchaseRequestApprovalsTable = pgTable(
+  "purchase_request_approvals",
+  {
+    id: serial("id").primaryKey(),
+    requestId: integer("request_id")
+      .notNull()
+      .references(() => purchaseRequestsTable.id, { onDelete: "cascade" }),
+    // submitted | approved | rejected
+    action: text("action").notNull(),
+    actorUserId: integer("actor_user_id"),
+    actorName: text("actor_name").notNull().default(""),
+    note: text("note").notNull().default(""),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index("idx_purchase_request_approvals_request").on(table.requestId),
+  ],
+);
+
+export type PurchaseRequestApproval =
+  typeof purchaseRequestApprovalsTable.$inferSelect;
 export type SupplierInvoicePayment =
   typeof supplierInvoicePaymentsTable.$inferSelect;

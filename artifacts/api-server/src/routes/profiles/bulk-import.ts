@@ -24,15 +24,18 @@ export async function runBulkProfiles(
 ): Promise<void> {
   const propertyId = getTenantId(req);
   if (!propertyId) {
-    res.status(400).json({ error: "propertyId is required" });
+    res
+      .status(400)
+      .json({ error: "معرّف الفندق مطلوب", errorEn: "propertyId is required" });
     return;
   }
 
   const { profiles: rawProfiles } = req.body;
   if (!Array.isArray(rawProfiles) || rawProfiles.length === 0) {
-    res
-      .status(400)
-      .json({ error: "profiles array is required and must not be empty" });
+    res.status(400).json({
+      error: "قائمة الملفات مطلوبة ولا يمكن أن تكون فارغة",
+      errorEn: "profiles array is required and must not be empty",
+    });
     return;
   }
 

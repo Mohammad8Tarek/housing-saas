@@ -42,7 +42,9 @@ const router = Router();
 function requireTenantId(req: any, res: any): number | null {
   const propertyId = getTenantId(req);
   if (!propertyId) {
-    res.status(400).json({ error: "propertyId required" });
+    res
+      .status(400)
+      .json({ error: "معرّف الفندق مطلوب", errorEn: "propertyId required" });
     return null;
   }
   return propertyId;
@@ -903,9 +905,11 @@ router.get(
     try {
       const propertyId = getTenantId(req);
       if (!propertyId) {
-        res
-          .status(400)
-          .json({ success: false, message: "propertyId is required" });
+        res.status(400).json({
+          success: false,
+          message: "معرّف الفندق مطلوب",
+          messageEn: "propertyId is required",
+        });
         return;
       }
       const propRes = await pool.query(

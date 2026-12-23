@@ -175,16 +175,23 @@ export function supplierInvoicePosting(invoice: {
   taxAmount: number;
   total: number;
   currency?: string | null;
+  /** the cost centre name and department the purchase belongs to */
+  costCenter?: string;
+  department?: string;
 }): LedgerRequest {
   const lines: LedgerLine[] = [
     {
       accountCode: invoice.expenseAccountCode,
       debit: money(invoice.subtotal),
+      costCenter: invoice.costCenter,
+      department: invoice.department,
       description: `Invoice ${invoice.invoiceNumber}`,
     },
     {
       accountCode: "2010",
       credit: money(invoice.total),
+      costCenter: invoice.costCenter,
+      department: invoice.department,
       description: `Invoice ${invoice.invoiceNumber} payable`,
     },
   ];
@@ -192,6 +199,8 @@ export function supplierInvoicePosting(invoice: {
     lines.push({
       accountCode: "1070",
       debit: money(invoice.taxAmount),
+      costCenter: invoice.costCenter,
+      department: invoice.department,
       description: `Invoice ${invoice.invoiceNumber} input VAT`,
     });
   }
@@ -217,6 +226,8 @@ export function supplierPaymentPosting(payment: {
   method: string;
   amount: number;
   currency?: string | null;
+  costCenter?: string;
+  department?: string;
 }): LedgerRequest {
   const creditCode = moneyAccount(payment.method);
   return {
@@ -230,11 +241,15 @@ export function supplierPaymentPosting(payment: {
       {
         accountCode: "2010",
         debit: money(payment.amount),
+        costCenter: payment.costCenter,
+        department: payment.department,
         description: `Payment on ${payment.invoiceNumber}`,
       },
       {
         accountCode: creditCode,
         credit: money(payment.amount),
+        costCenter: payment.costCenter,
+        department: payment.department,
         description: `Payment on ${payment.invoiceNumber}`,
       },
     ],

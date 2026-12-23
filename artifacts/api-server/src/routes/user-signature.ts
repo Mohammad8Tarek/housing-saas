@@ -8,13 +8,18 @@ import { loadAuthUser, hasPermission } from "../middlewares/permissions.js";
 import { validate } from "../middlewares/validate.js";
 import { IdParams } from "../validation/schemas.js";
 import { logger } from "../lib/logger.js";
+import { zodErrorFields } from "../utils/error-response.js";
 
 const router: Router = Router();
 
 // All signature routes require an authenticated session.
 router.use("/users", (req, res, next) => {
   if (!Number((req.session as any)?.userId)) {
-    res.status(401).json({ success: false, message: "Not authenticated" });
+    res.status(401).json({
+      success: false,
+      message: "لم يتم تسجيل الدخول",
+      messageEn: "Not authenticated",
+    });
     return;
   }
   next();
@@ -87,7 +92,7 @@ router.post("/users/me/signature", async (req, res): Promise<void> => {
     if (!parsed.success) {
       res.status(400).json({
         success: false,
-        message: parsed.error.issues.map((e: any) => e.message).join(", "),
+        ...zodErrorFields(parsed.error, req, "message"),
       });
       return;
     }
@@ -97,7 +102,8 @@ router.post("/users/me/signature", async (req, res): Promise<void> => {
     if (!SIGNATURE_DATA_RE.test(signatureImage)) {
       res.status(400).json({
         success: false,
-        message: "Must be a PNG or JPEG image encoded as a data URL",
+        message: "صيغة الصورة يجب أن تكون PNG أو JPEG",
+        messageEn: "Must be a PNG or JPEG image encoded as a data URL",
       });
       return;
     }
@@ -105,7 +111,8 @@ router.post("/users/me/signature", async (req, res): Promise<void> => {
     if (signatureImage.length > MAX_SIGNATURE_LENGTH) {
       res.status(400).json({
         success: false,
-        message: "Signature image must be under 5MB",
+        message: "حجم صورة التوقيع يجب أن يكون أقل من 5 ميجابايت",
+        messageEn: "Signature image must be under 5MB",
       });
       return;
     }
@@ -159,7 +166,11 @@ router.get(
     const admin = su(req);
     const targetUserId = parseInt(String(req.params.id));
     if (!Number.isFinite(targetUserId)) {
-      res.status(400).json({ success: false, message: "Invalid id" });
+      res.status(400).json({
+        success: false,
+        message: "معرّف غير صالح",
+        messageEn: "Invalid id",
+      });
       return;
     }
     const authUser = await loadAuthUser(req, res);
@@ -208,7 +219,11 @@ router.post(
     const admin = su(req);
     const targetUserId = parseInt(String(req.params.id));
     if (!Number.isFinite(targetUserId)) {
-      res.status(400).json({ success: false, message: "Invalid id" });
+      res.status(400).json({
+        success: false,
+        message: "معرّف غير صالح",
+        messageEn: "Invalid id",
+      });
       return;
     }
     const isSelf = targetUserId === admin.userId;
@@ -236,7 +251,7 @@ router.post(
       if (!parsed.success) {
         res.status(400).json({
           success: false,
-          message: parsed.error.issues.map((e: any) => e.message).join(", "),
+          ...zodErrorFields(parsed.error, req, "message"),
         });
         return;
       }
@@ -246,7 +261,8 @@ router.post(
       if (!SIGNATURE_DATA_RE.test(signatureImage)) {
         res.status(400).json({
           success: false,
-          message: "Must be a PNG or JPEG image encoded as a data URL",
+          message: "صيغة الصورة يجب أن تكون PNG أو JPEG",
+          messageEn: "Must be a PNG or JPEG image encoded as a data URL",
         });
         return;
       }
@@ -254,7 +270,8 @@ router.post(
       if (signatureImage.length > MAX_SIGNATURE_LENGTH) {
         res.status(400).json({
           success: false,
-          message: "Signature image must be under 5MB",
+          message: "حجم صورة التوقيع يجب أن يكون أقل من 5 ميجابايت",
+          messageEn: "Signature image must be under 5MB",
         });
         return;
       }
@@ -323,7 +340,11 @@ router.delete(
     const admin = su(req);
     const targetUserId = parseInt(String(req.params.id));
     if (!Number.isFinite(targetUserId)) {
-      res.status(400).json({ success: false, message: "Invalid id" });
+      res.status(400).json({
+        success: false,
+        message: "معرّف غير صالح",
+        messageEn: "Invalid id",
+      });
       return;
     }
     const isSelf = targetUserId === admin.userId;

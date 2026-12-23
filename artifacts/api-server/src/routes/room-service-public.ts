@@ -29,6 +29,7 @@ import {
 } from "../middlewares/rate-limit.js";
 import { requireAnyPermission } from "../middlewares/permissions.js";
 import { assertPropertyAccess } from "../lib/request-utils.js";
+import { zodErrorFields } from "../utils/error-response.js";
 
 // One answer for "bad link", "unknown property" and "unknown room", so the
 // public endpoints cannot be used to find which ids exist.
@@ -59,7 +60,8 @@ router.get(
       if (!propertyId || isNaN(propertyId) || !roomId || isNaN(roomId)) {
         res.status(400).json({
           success: false,
-          message: "propertyId and roomId are required",
+          message: "معرّف الفندق والغرفة مطلوبان",
+          messageEn: "propertyId and roomId are required",
         });
         return;
       }
@@ -182,7 +184,7 @@ router.post(
       if (!parsed.success) {
         res.status(400).json({
           success: false,
-          message: parsed.error.issues[0]?.message || "Invalid input data",
+          ...zodErrorFields(parsed.error, req, "message"),
         });
         return;
       }
@@ -340,7 +342,10 @@ router.get(
       const format = String(req.query.format || "dataurl"); // 'dataurl' or 'png' or 'svg'
 
       if (!propertyId || !roomId) {
-        res.status(400).json({ error: "propertyId and roomId are required" });
+        res.status(400).json({
+          error: "معرّف الفندق والغرفة مطلوبان",
+          errorEn: "propertyId and roomId are required",
+        });
         return;
       }
       if (!assertPropertyAccess(req, res, propertyId)) return;
@@ -417,7 +422,10 @@ router.post(
   async (req, res): Promise<void> => {
     const parsed = RoomTokensBody.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({ error: "propertyId and roomIds are required" });
+      res.status(400).json({
+        error: "معرّف الفندق وقائمة الغرف مطلوبة",
+        errorEn: "propertyId and roomIds are required",
+      });
       return;
     }
     const { propertyId, roomIds } = parsed.data;

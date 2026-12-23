@@ -26,9 +26,11 @@ router.get(
     const horizon = String(req.query.horizon || "7d").toLowerCase();
 
     if (!propertyId) {
-      res
-        .status(400)
-        .json({ success: false, message: "propertyId is required" });
+      res.status(400).json({
+        success: false,
+        message: "معرّف الفندق مطلوب",
+        messageEn: "propertyId is required",
+      });
       return;
     }
 

@@ -73,9 +73,11 @@ router.post(
   async (req, res): Promise<void> => {
     const adminUserId = (req.session as any)?.userId;
     if (!adminUserId) {
-      res
-        .status(401)
-        .json({ success: false, message: "Admin authentication required" });
+      res.status(401).json({
+        success: false,
+        message: "مطلوب تسجيل دخول المسؤول",
+        messageEn: "Admin authentication required",
+      });
       return;
     }
 
@@ -86,7 +88,11 @@ router.post(
       })
       .safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({ success: false, message: "Invalid input" });
+      res.status(400).json({
+        success: false,
+        message: "بيانات غير صالحة",
+        messageEn: "Invalid input",
+      });
       return;
     }
     const { profileId, propertyId } = parsed.data;
@@ -156,9 +162,11 @@ router.post(
   async (req, res): Promise<void> => {
     const adminUserId = (req.session as any)?.userId;
     if (!adminUserId) {
-      res
-        .status(401)
-        .json({ success: false, message: "Admin authentication required" });
+      res.status(401).json({
+        success: false,
+        message: "مطلوب تسجيل دخول المسؤول",
+        messageEn: "Admin authentication required",
+      });
       return;
     }
 
@@ -170,7 +178,11 @@ router.post(
       })
       .safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({ success: false, message: "Invalid input" });
+      res.status(400).json({
+        success: false,
+        message: "بيانات غير صالحة",
+        messageEn: "Invalid input",
+      });
       return;
     }
     const { profileId, propertyId, newPassword } = parsed.data;
@@ -241,16 +253,22 @@ router.get(
   async (req, res): Promise<void> => {
     const adminUserId = (req.session as any)?.userId;
     if (!adminUserId) {
-      res
-        .status(401)
-        .json({ success: false, message: "Admin authentication required" });
+      res.status(401).json({
+        success: false,
+        message: "مطلوب تسجيل دخول المسؤول",
+        messageEn: "Admin authentication required",
+      });
       return;
     }
 
     const propertyId =
       Number(req.query?.propertyId) || Number((req.session as any)?.propertyId);
     if (!propertyId) {
-      res.status(400).json({ success: false, message: "propertyId required" });
+      res.status(400).json({
+        success: false,
+        message: "معرّف الفندق مطلوب",
+        messageEn: "propertyId required",
+      });
       return;
     }
 
@@ -413,9 +431,11 @@ router.post(
   async (req, res): Promise<void> => {
     const adminUserId = (req.session as any)?.userId;
     if (!adminUserId) {
-      res
-        .status(401)
-        .json({ success: false, message: "Admin authentication required" });
+      res.status(401).json({
+        success: false,
+        message: "مطلوب تسجيل دخول المسؤول",
+        messageEn: "Admin authentication required",
+      });
       return;
     }
 
@@ -427,7 +447,11 @@ router.post(
       })
       .safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({ success: false, message: "Invalid input" });
+      res.status(400).json({
+        success: false,
+        message: "بيانات غير صالحة",
+        messageEn: "Invalid input",
+      });
       return;
     }
     const { profileId, isActive, propertyId: bodyPropertyId } = parsed.data;
@@ -448,9 +472,11 @@ router.post(
     });
 
     if (!account) {
-      res
-        .status(404)
-        .json({ success: false, message: "Portal account not found" });
+      res.status(404).json({
+        success: false,
+        message: "حساب البوابة غير موجود",
+        messageEn: "Portal account not found",
+      });
       return;
     }
 
