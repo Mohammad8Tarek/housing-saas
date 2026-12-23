@@ -335,6 +335,9 @@ export function folioPostingEntry(posting: {
   amount: Money;
   method?: string | null;
   description?: string | null;
+  /** the room's cost centre and department, when the posting carries them */
+  costCenter?: string | null;
+  department?: string | null;
 }): LedgerRequest | null {
   const amount = Number(posting.amount);
   if (!Number.isFinite(amount) || amount === 0) return null;
@@ -370,8 +373,20 @@ export function folioPostingEntry(posting: {
     sourceType: "front_office",
     sourceId: posting.id,
     lines: [
-      { accountCode: debitCode, debit: value, description: label },
-      { accountCode: creditCode, credit: value, description: label },
+      {
+        accountCode: debitCode,
+        debit: value,
+        description: label,
+        costCenter: posting.costCenter ?? undefined,
+        department: posting.department ?? undefined,
+      },
+      {
+        accountCode: creditCode,
+        credit: value,
+        description: label,
+        costCenter: posting.costCenter ?? undefined,
+        department: posting.department ?? undefined,
+      },
     ],
   };
 }

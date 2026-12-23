@@ -25,6 +25,11 @@ export const roomsTable = pgTable(
       .references(() => floorsTable.id, { onDelete: "cascade" }),
     roomNumber: text("room_number").notNull(),
     roomType: text("room_type").notNull().default("single"),
+    // Which part of the hotel this room's revenue belongs to. The night audit
+    // carries both onto every room charge, so room revenue can be reported by
+    // cost centre and department the way invoices already are.
+    costCenter: text("cost_center").notNull().default(""),
+    department: text("department").notNull().default(""),
     capacity: integer("capacity").notNull().default(1),
     currentOccupancy: integer("current_occupancy").notNull().default(0),
     status: text("status").notNull().default("available"),

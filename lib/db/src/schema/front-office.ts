@@ -154,6 +154,9 @@ export const folioPostingsTable = pgTable(
     reference: text("reference"),
     // rate | manual | payment | adjustment | tax
     source: text("source").notNull().default("manual"),
+    // The room's cost centre and department, carried onto the ledger entry.
+    costCenter: text("cost_center").notNull().default(""),
+    department: text("department").notNull().default(""),
     voidedAt: timestamp("voided_at", { withTimezone: true }),
     voidedBy: text("voided_by"),
     createdBy: text("created_by"),
@@ -210,4 +213,28 @@ export const endOfDayRunsTable = pgTable(
     status: text("status").notNull().default("closed"),
   },
   (t) => [uniqueIndex("uq_end_of_day_runs_date").on(t.businessDate)],
+);
+
+/**
+ * One row per night the room charges were posted for. The unique business date
+ * is what makes the night audit idempotent: the second run for the same night
+ * finds the row and refuses instead of charging the guests twice.
+ */
+export const nightAuditRunsTable = pgTable(
+  "night_audit_runs",
+  {
+    id: serial("id").primaryKey(),
+    businessDate: text("business_date").notNull(),
+    postedAt: timestamp("posted_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    postedBy: text("posted_by"),
+    folios: integer("folios").notNull().default(0),
+    roomCharges: numeric("room_charges", { precision: 12, scale: 2 })
+      .notNull()
+      .default("0"),
+    taxes: numeric("taxes", { precision: 12, scale: 2 }).notNull().default("0"),
+    currency: text("currency").notNull().default("EGP"),
+  },
+  (t) => [uniqueIndex("uq_night_audit_runs_date").on(t.businessDate)],
 );
