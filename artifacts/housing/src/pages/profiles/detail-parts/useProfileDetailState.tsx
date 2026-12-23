@@ -682,14 +682,26 @@ export function buildProfileDetailView(
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.message || "Request failed");
-      toast.success(
-        ar
-          ? "تمت إعادة تعيين كلمة المرور بنجاح"
-          : "Password Reset Successfully",
-        {
-          description: `${ar ? "كلمة المرور الجديدة" : "New password"}: ${data.temporaryPassword || "1234"}`,
-        },
-      );
+      if (data.temporaryPassword) {
+        toast.success(
+          ar
+            ? "تمت إعادة تعيين كلمة المرور بنجاح"
+            : "Password Reset Successfully",
+          {
+            description: `${ar ? "كلمة المرور الجديدة" : "New password"}: ${data.temporaryPassword}`,
+            duration: 20000,
+          },
+        );
+      } else {
+        toast.error(
+          ar ? "لم تُصدر كلمة مرور جديدة" : "No new password was issued",
+          {
+            description: ar
+              ? "لم يُرجع الخادم كلمة مرور. أعد المحاولة."
+              : "The server returned no password. Try again.",
+          },
+        );
+      }
       refetchPortalAccount();
       setResetOpen(false);
     } catch (e: any) {

@@ -9,10 +9,6 @@ export const MAX_FAILED = 5;
 
 export const LOCK_MINUTES = 15;
 
-export function generateTemporaryPassword(): string {
-  return "1234";
-}
-
 export const BLOCKED_PROFILE_STATUSES = new Set([
   "LEFT",
   "DEPARTED",
