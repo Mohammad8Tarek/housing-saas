@@ -118,7 +118,9 @@ router.post(
     }
     const profileId = Number(req.body.profileId);
     if (!profileId) {
-      res.status(400).json({ error: "profileId is required" });
+      res
+        .status(400)
+        .json({ error: "معرّف الملف مطلوب", errorEn: "profileId is required" });
       return;
     }
     await sendPushToProfiles(propertyId, [profileId], {

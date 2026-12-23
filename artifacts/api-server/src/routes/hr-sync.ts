@@ -428,9 +428,10 @@ router.post(
     const profiles =
       req.body?.profiles || req.body?.employees || req.body?.data || req.body;
     if (!Array.isArray(profiles) || profiles.length === 0) {
-      res
-        .status(400)
-        .json({ error: "profiles array required (e.g. { profiles: [...] })" });
+      res.status(400).json({
+        error: "قائمة الملفات مطلوبة",
+        errorEn: "profiles array required (e.g. { profiles: [...] })",
+      });
       return;
     }
 
@@ -1143,7 +1144,9 @@ router.get(
 
     const { profileId } = req.params;
     if (!profileId) {
-      res.status(400).json({ error: "profileId required" });
+      res
+        .status(400)
+        .json({ error: "معرّف الملف مطلوب", errorEn: "profileId required" });
       return;
     }
 

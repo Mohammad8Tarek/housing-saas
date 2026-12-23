@@ -125,9 +125,10 @@ router.post(
     const propertyId = getTenantId(req);
     const { items } = req.body;
     if (!propertyId || !Array.isArray(items) || items.length === 0) {
-      res
-        .status(400)
-        .json({ error: "propertyId and non-empty items array required" });
+      res.status(400).json({
+        error: "معرّف العقار وقائمة أصناف غير فارغة مطلوبان",
+        errorEn: "propertyId and non-empty items array required",
+      });
       return;
     }
 

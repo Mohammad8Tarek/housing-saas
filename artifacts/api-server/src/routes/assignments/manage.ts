@@ -208,9 +208,10 @@ router.post(
     let propertyId = getTenantId(req);
     const { ids } = req.body || {};
     if (!Array.isArray(ids) || ids.length === 0) {
-      res
-        .status(400)
-        .json({ error: "ids must be a non-empty array of assignment IDs" });
+      res.status(400).json({
+        error: "يجب تحديد تكليف واحد على الأقل",
+        errorEn: "ids must be a non-empty array of assignment IDs",
+      });
       return;
     }
 

@@ -96,7 +96,11 @@ export function validatePostingInput(input: {
   | { ok: true; amount: number; quantity: number; unitAmount: number }
   | { ok: false; error: string } {
   if (!["charge", "payment", "adjustment"].includes(String(input.kind))) {
-    return { ok: false, error: "kind must be charge, payment or adjustment" };
+    return {
+      ok: false,
+      error: "نوع القيد يجب أن يكون تحميلاً أو دفعة أو تسوية",
+      errorEn: "kind must be charge, payment or adjustment",
+    };
   }
   const quantity =
     input.quantity === undefined ||
@@ -105,7 +109,11 @@ export function validatePostingInput(input: {
       ? 1
       : toAmount(input.quantity);
   if (quantity <= 0)
-    return { ok: false, error: "quantity must be greater than 0" };
+    return {
+      ok: false,
+      error: "الكمية يجب أن تكون أكبر من صفر",
+      errorEn: "quantity must be greater than 0",
+    };
 
   const unitAmount =
     input.unitAmount === undefined ||
@@ -123,10 +131,18 @@ export function validatePostingInput(input: {
     explicit === null ? quantity * unitAmount : Math.abs(explicit),
   );
   if (!Number.isFinite(amount) || amount <= 0) {
-    return { ok: false, error: "amount must be greater than 0" };
+    return {
+      ok: false,
+      error: "المبلغ يجب أن يكون أكبر من صفر",
+      errorEn: "amount must be greater than 0",
+    };
   }
   if (input.kind === "payment" && !input.method) {
-    return { ok: false, error: "a payment needs a method" };
+    return {
+      ok: false,
+      error: "الدفعة تحتاج طريقة دفع",
+      errorEn: "a payment needs a method",
+    };
   }
   return { ok: true, amount, quantity, unitAmount: round2(unitAmount) };
 }

@@ -208,9 +208,11 @@ router.post(
         !Array.isArray(participantIds) ||
         participantIds.length === 0
       ) {
-        return res
-          .status(400)
-          .json({ success: false, message: "participantIds required" });
+        return res.status(400).json({
+          success: false,
+          message: "قائمة المشاركين مطلوبة",
+          messageEn: "participantIds required",
+        });
       }
 
       const allParticipantIds = [

@@ -216,9 +216,11 @@ router.post(
         dryRun?: boolean;
       };
       if (!body.csv || !body.outletId) {
-        res
-          .status(400)
-          .json({ success: false, message: "csv and outletId are required" });
+        res.status(400).json({
+          success: false,
+          message: "ملف CSV والمنفذ مطلوبان",
+          messageEn: "csv and outletId are required",
+        });
         return;
       }
       const dryRun = body.dryRun !== false;

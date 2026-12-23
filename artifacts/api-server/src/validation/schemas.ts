@@ -1051,7 +1051,10 @@ const scheduleEmails = z
         list.every((e) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e))
       );
     },
-    { message: "1-20 valid email addresses" },
+    {
+      message: "من 1 إلى 20 بريداً إلكترونياً صالحاً",
+      messageEn: "1-20 valid email addresses",
+    },
   );
 const ReportScheduleFields = {
   reportKey: z.enum(SERVER_REPORTS),
@@ -1117,7 +1120,8 @@ export const GateDeviceEventBody = z
     data: z.string().max(100000).optional(),
   })
   .refine((b) => Boolean(b.userRef) || Boolean(b.data), {
-    message: "userRef or ATTLOG data is required",
+    message: "بيانات جهاز البصمة مطلوبة",
+    messageEn: "userRef or ATTLOG data is required",
   });
 
 // ─── licensing.ts ───────────────────────────────────────────────────────────

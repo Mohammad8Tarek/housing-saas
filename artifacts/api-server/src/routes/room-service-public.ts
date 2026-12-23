@@ -422,7 +422,10 @@ router.post(
   async (req, res): Promise<void> => {
     const parsed = RoomTokensBody.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({ error: "propertyId and roomIds are required" });
+      res.status(400).json({
+        error: "معرّف العقار وقائمة الغرف مطلوبة",
+        errorEn: "propertyId and roomIds are required",
+      });
       return;
     }
     const { propertyId, roomIds } = parsed.data;

@@ -625,7 +625,8 @@ router.post(
       if (!body.code || !body.nameAr || !body.accountType) {
         res.status(400).json({
           success: false,
-          message: "code, nameAr and accountType are required",
+          message: "الكود والاسم بالعربية ونوع الحساب مطلوبة",
+          messageEn: "code, nameAr and accountType are required",
         });
         return;
       }
@@ -775,7 +776,8 @@ router.delete(
       if (result.blocked) {
         res.status(409).json({
           success: false,
-          message:
+          message: "هذا الحساب عليه قيود، أوقفه بدل حذفه",
+          messageEn:
             "this account has ledger lines; deactivate it instead of deleting it",
         });
         return;
@@ -942,15 +944,18 @@ router.post(
         ? (body.lines as LineInput[])
         : [];
       if (!/^\d{4}-\d{2}-\d{2}$/.test(entryDate)) {
-        res
-          .status(400)
-          .json({ success: false, message: "entryDate must be YYYY-MM-DD" });
+        res.status(400).json({
+          success: false,
+          message: "تاريخ القيد يجب أن يكون بصيغة YYYY-MM-DD",
+          messageEn: "entryDate must be YYYY-MM-DD",
+        });
         return;
       }
       if (rawLines.length < 2) {
         res.status(400).json({
           success: false,
-          message: "an entry needs at least two lines",
+          message: "القيد يحتاج سطرين على الأقل",
+          messageEn: "an entry needs at least two lines",
         });
         return;
       }
@@ -1179,22 +1184,26 @@ router.post(
         return;
       }
       if ("settled" in result) {
-        res
-          .status(409)
-          .json({ success: false, message: "this entry is not a draft" });
+        res.status(409).json({
+          success: false,
+          message: "هذا القيد ليس مسودة",
+          messageEn: "this entry is not a draft",
+        });
         return;
       }
       if ("closed" in result) {
         res.status(409).json({
           success: false,
-          message: "the period of this entry is closed; reopen it first",
+          message: "فترة هذا القيد مغلقة، أعد فتحها أولاً",
+          messageEn: "the period of this entry is closed; reopen it first",
         });
         return;
       }
       if ("unbalanced" in result) {
         res.status(409).json({
           success: false,
-          message: "the entry does not balance; nothing was posted",
+          message: "القيد غير متوازن، لم يتم ترحيل شيء",
+          messageEn: "the entry does not balance; nothing was posted",
           data: result.sums,
         });
         return;
@@ -1302,7 +1311,8 @@ router.post(
       if ("notPosted" in result) {
         res.status(409).json({
           success: false,
-          message: "only a posted entry can be reversed",
+          message: "العكس يكون لقيد مرحّل فقط",
+          messageEn: "only a posted entry can be reversed",
         });
         return;
       }
@@ -1359,7 +1369,8 @@ router.delete(
       if ("posted" in result) {
         res.status(409).json({
           success: false,
-          message: "a posted entry is not deleted; reverse it instead",
+          message: "القيد المرحّل لا يُحذف، اعكسه بدل حذفه",
+          messageEn: "a posted entry is not deleted; reverse it instead",
         });
         return;
       }

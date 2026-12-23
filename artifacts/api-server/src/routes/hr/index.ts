@@ -290,9 +290,11 @@ router.post(
 
       const body = req.body as Record<string, unknown>;
       if (!body.code || !body.nameAr) {
-        res
-          .status(400)
-          .json({ success: false, message: "code and nameAr are required" });
+        res.status(400).json({
+          success: false,
+          message: "الكود والاسم بالعربية مطلوبان",
+          messageEn: "code and nameAr are required",
+        });
         return;
       }
 
@@ -432,7 +434,8 @@ router.delete(
       if (result.blocked) {
         res.status(409).json({
           success: false,
-          message:
+          message: "هذا القسم عليه موظفون، انقلهم قبل حذفه",
+          messageEn:
             "this department still has members; move them before deleting it",
         });
         return;
@@ -571,7 +574,8 @@ router.post(
       if (!body.code || !body.fullNameAr || !body.hireDate) {
         res.status(400).json({
           success: false,
-          message: "code, fullNameAr and hireDate are required",
+          message: "الكود والاسم بالعربية وتاريخ التعيين مطلوبة",
+          messageEn: "code, fullNameAr and hireDate are required",
         });
         return;
       }
@@ -1044,7 +1048,8 @@ router.post(
       if (!employeeId || !body.contractNo || !body.startDate) {
         res.status(400).json({
           success: false,
-          message: "employeeId, contractNo and startDate are required",
+          message: "رقم الموظف ورقم العقد وتاريخ البداية مطلوبة",
+          messageEn: "employeeId, contractNo and startDate are required",
         });
         return;
       }
@@ -1284,7 +1289,8 @@ router.post(
       if (!employeeId || !body.startDate || !body.endDate) {
         res.status(400).json({
           success: false,
-          message: "employeeId, startDate and endDate are required",
+          message: "رقم الموظف وتاريخا البداية والنهاية مطلوبة",
+          messageEn: "employeeId, startDate and endDate are required",
         });
         return;
       }
@@ -1293,9 +1299,11 @@ router.post(
       const end = String(body.endDate);
       const days = dayCount(start, end);
       if (days <= 0) {
-        res
-          .status(400)
-          .json({ success: false, message: "endDate is before startDate" });
+        res.status(400).json({
+          success: false,
+          message: "تاريخ النهاية قبل تاريخ البداية",
+          messageEn: "endDate is before startDate",
+        });
         return;
       }
 
@@ -1364,7 +1372,8 @@ router.post(
       if (decision !== "approved" && decision !== "rejected") {
         res.status(400).json({
           success: false,
-          message: "decision must be approved or rejected",
+          message: "القرار يجب أن يكون موافقة أو رفضاً",
+          messageEn: "decision must be approved or rejected",
         });
         return;
       }
@@ -1415,13 +1424,18 @@ router.post(
       });
 
       if ("missing" in result) {
-        res.status(404).json({ success: false, message: "request not found" });
+        res.status(404).json({
+          success: false,
+          message: "الطلب غير موجود",
+          messageEn: "request not found",
+        });
         return;
       }
       if ("settled" in result) {
         res.status(409).json({
           success: false,
-          message: "this request has already been decided",
+          message: "هذا الطلب تم البت فيه بالفعل",
+          messageEn: "this request has already been decided",
         });
         return;
       }
@@ -1516,7 +1530,8 @@ router.post(
       if (!workDate || rows.length === 0) {
         res.status(400).json({
           success: false,
-          message: "workDate and at least one row are required",
+          message: "تاريخ العمل وسطر واحد على الأقل مطلوبان",
+          messageEn: "workDate and at least one row are required",
         });
         return;
       }
@@ -1614,9 +1629,11 @@ router.post(
       const period = String((req.body as Record<string, unknown>).period ?? "");
       const range = monthRange(period);
       if (!range) {
-        res
-          .status(400)
-          .json({ success: false, message: "period must look like 2026-12" });
+        res.status(400).json({
+          success: false,
+          message: "الفترة يجب أن تكون بصيغة سنة-شهر",
+          messageEn: "period must look like 2026-12",
+        });
         return;
       }
 
@@ -1695,7 +1712,8 @@ router.post(
       if ("empty" in result) {
         res.status(400).json({
           success: false,
-          message: "no active members to run payroll for",
+          message: "لا يوجد أعضاء نشطون لإعداد مسير رواتب لهم",
+          messageEn: "no active members to run payroll for",
         });
         return;
       }
@@ -1840,18 +1858,24 @@ router.patch(
       if ("locked" in result) {
         res.status(409).json({
           success: false,
-          message: "this run is no longer a draft; its lines are fixed",
+          message: "هذا المسير لم يعد مسودة، سطوره مثبتة",
+          messageEn: "this run is no longer a draft; its lines are fixed",
         });
         return;
       }
       if ("noLine" in result) {
-        res.status(404).json({ success: false, message: "line not found" });
+        res.status(404).json({
+          success: false,
+          message: "السطر غير موجود",
+          messageEn: "line not found",
+        });
         return;
       }
       if ("tooMuch" in result) {
         res.status(400).json({
           success: false,
-          message: "the deduction is larger than the line's pay",
+          message: "الخصم أكبر من مستحقات السطر",
+          messageEn: "the deduction is larger than the line's pay",
         });
         return;
       }
@@ -1943,15 +1967,18 @@ router.post(
         return;
       }
       if ("settled" in result) {
-        res
-          .status(409)
-          .json({ success: false, message: "this run is not a draft" });
+        res.status(409).json({
+          success: false,
+          message: "هذا المسير ليس مسودة",
+          messageEn: "this run is not a draft",
+        });
         return;
       }
       if ("unbalanced" in result) {
         res.status(409).json({
           success: false,
-          message:
+          message: "سطور المسير لا تطابق إجمالياته، لم تتم الموافقة على شيء",
+          messageEn:
             "the payroll lines do not add up to the run totals; nothing was approved",
           data: result.sums,
         });
@@ -2015,7 +2042,8 @@ router.post(
       if ("notApproved" in result) {
         res.status(409).json({
           success: false,
-          message: "approve the run before paying it",
+          message: "اعتمد المسير قبل صرفه",
+          messageEn: "approve the run before paying it",
         });
         return;
       }

@@ -199,9 +199,11 @@ router.get(
       const propertyId = getTenantId(req);
       const { q } = req.query;
       if (!propertyId || !q)
-        return res
-          .status(400)
-          .json({ success: false, message: "propertyId and query required" });
+        return res.status(400).json({
+          success: false,
+          message: "معرّف العقار ونص البحث مطلوبان",
+          messageEn: "propertyId and query required",
+        });
       res.json({ activities: [], evaluations: [], documents: [] });
     } catch (err) {
       next(err);
