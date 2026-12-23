@@ -2,6 +2,7 @@
  * lib/db/src/migrations/portal_migration.ts — ESM-safe version
  * Run: DATABASE_URL="..." npx tsx src/migrations/portal_migration.ts
  */
+import { randomInt } from "node:crypto";
 import { readFileSync, existsSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -47,8 +48,22 @@ if (!DB) {
   process.exit(1);
 }
 const pool = new Pool({ connectionString: DB });
+// A generated temporary password per account, never a shared default. The
+// administrator hands it over once and the resident changes it on first login.
 function temporaryPassword() {
-  return process.env["DEFAULT_PROFILE_PORTAL_PASSWORD"] || "1234";
+  const upper = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+  const lower = "abcdefghijkmnopqrstuvwxyz";
+  const digits = "23456789";
+  const symbols = "!@#%*-_";
+  const all = upper + lower + digits + symbols;
+  const pick = (set: string) => set[randomInt(set.length)];
+  const chars = [pick(upper), pick(lower), pick(digits), pick(symbols)];
+  while (chars.length < 20) chars.push(pick(all));
+  for (let i = chars.length - 1; i > 0; i--) {
+    const j = randomInt(i + 1);
+    [chars[i], chars[j]] = [chars[j], chars[i]];
+  }
+  return chars.join("");
 }
 async function run() {
   const client = await pool.connect();
