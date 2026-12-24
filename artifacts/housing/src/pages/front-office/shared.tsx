@@ -249,8 +249,3 @@ const WORDS: Record<string, { en: string; ar: string }> = {
 export function deskWord(value: string, ar: boolean): string {
   return WORDS[value]?.[ar ? "ar" : "en"] ?? value;
 }
-
-/** The server's refusal in the language of the screen. */
-export function refusalText(body: any, ar: boolean, fallback: string): string {
-  return (ar ? body?.error : (body?.errorEn ?? body?.error)) || fallback;
-}
