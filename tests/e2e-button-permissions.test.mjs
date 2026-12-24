@@ -117,6 +117,14 @@ const BUTTONS = [
   ["accounting.manage_accounts", "DELETE", "/accounting/accounts/999999"],
   ["accounting.close_period", "POST", "/accounting/periods/2001-01/close", {}],
   [
+    "accounting.close_period",
+    "POST",
+    "/accounting/years/close",
+    { yearEnd: "1900-13" },
+  ],
+  ["accounting.reopen_period", "POST", "/accounting/years/1900-12/reopen", {}],
+  ["accounting.post", "POST", "/accounting/opening-balances", {}],
+  [
     "accounting.reopen_period",
     "POST",
     "/accounting/periods/2001-01/reopen",

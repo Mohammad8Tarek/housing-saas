@@ -14,7 +14,7 @@ import {
   glLinesTable,
   glPeriodsTable,
 } from "@workspace/db";
-import { and, desc, eq, inArray, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, isNull, ne, or, sql } from "drizzle-orm";
 import { hotelToday } from "./business-date.js";
 import { isValidDate } from "./rates.js";
 
@@ -54,8 +54,12 @@ export type LedgerRequest = {
     | "membership"
     | "sports"
     | "front_office"
-    | "inventory";
+    | "inventory"
+    | "opening"
+    | "year_close";
   sourceId?: number | null;
+  /** the entry that closes a year goes into a month already closed */
+  intoClosedPeriod?: boolean;
   lines: LedgerLine[];
 };
 
@@ -73,6 +77,14 @@ export const inTheBooks = inArray(glEntriesTable.status, [
   "posted",
   "reversed",
 ]);
+
+/**
+ * The entry that closes a year empties revenue and expense into retained
+ * earnings. It belongs in the balances, and in no report of what the hotel
+ * earned: a profit and loss that counted it would read zero for every year
+ * already closed.
+ */
+export const notAYearClose = ne(glEntriesTable.sourceType, "year_close");
 
 /**
  * One writer at a time per property's ledger, held to the end of the
@@ -106,7 +118,11 @@ export async function nextEntryNo(
   return `${prefix}${String((row?.last ?? 0) + 1).padStart(4, "0")}`;
 }
 
-/** A closed month refuses new entries and refuses to post a draft. */
+/**
+ * A closed month refuses new entries and refuses to post a draft. Closing a
+ * year closes its last month and every month before it, whether or not anyone
+ * closed those one by one.
+ */
 export async function periodIsClosed(
   tenantDb: TenantDb,
   period: string,
@@ -114,10 +130,24 @@ export async function periodIsClosed(
   const [row] = await tenantDb
     .select({ status: glPeriodsTable.status })
     .from(glPeriodsTable)
-    .where(eq(glPeriodsTable.period, period))
+    .where(
+      or(
+        and(
+          eq(glPeriodsTable.period, period),
+          eq(glPeriodsTable.status, "closed"),
+        ),
+        and(
+          gte(glPeriodsTable.period, period),
+          eq(glPeriodsTable.status, YEAR_CLOSED),
+        ),
+      ),
+    )
     .limit(1);
-  return row?.status === "closed";
+  return row?.status === "closed" || row?.status === YEAR_CLOSED;
 }
+
+/** The status of the month a financial year was closed at. */
+export const YEAR_CLOSED = "year_closed";
 
 const cents = (value: string | number | undefined): number =>
   Math.round(Number(value ?? 0) * 100);
@@ -233,7 +263,7 @@ export async function postToLedger(
   // and the caller shows this reason so someone can reopen the month or
   // post the entry by hand.
   await lockLedger(tenantDb);
-  if (await periodIsClosed(tenantDb, period)) {
+  if (!request.intoClosedPeriod && (await periodIsClosed(tenantDb, period))) {
     return {
       posted: false,
       reason: `the period ${period} is closed; reopen it before posting into it`,
@@ -281,6 +311,8 @@ export type ReversalOptions = {
   descriptionEn: string;
   /** a module's own reversal keeps its source, so the record shows both halves */
   source?: { type: LedgerRequest["sourceType"]; id: number };
+  /** undoing a year's close happens inside the year it closed */
+  intoClosedPeriod?: boolean;
 };
 
 /**
@@ -297,7 +329,8 @@ export async function reverseEntry(
   const date = options.date ?? hotelToday();
   const reversalDate = entry.entryDate > date ? entry.entryDate : date;
   const period = reversalDate.slice(0, 7);
-  if (await periodIsClosed(tenantDb, period)) return { closed: period };
+  if (!options.intoClosedPeriod && (await periodIsClosed(tenantDb, period)))
+    return { closed: period };
 
   const lines = await tenantDb
     .select()

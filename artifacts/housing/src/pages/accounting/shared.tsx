@@ -64,6 +64,8 @@ export const SOURCE_TYPES: Record<string, { ar: string; en: string }> = {
   membership_dues: { ar: "اشتراكات النادي", en: "Club dues" },
   sports: { ar: "الأنشطة", en: "Sports" },
   inventory: { ar: "المخزن", en: "Inventory" },
+  opening: { ar: "رصيد افتتاحي", en: "Opening balance" },
+  year_close: { ar: "إقفال السنة", en: "Year close" },
   accounting: { ar: "المحاسبة", en: "Accounting" },
   front_office: { ar: "الاستقبال", en: "Front office" },
 };
@@ -99,3 +101,10 @@ export type Entry = {
   postedAt: string | null;
   lineCount: number;
 };
+
+export function accountName(
+  account: { nameAr: string; nameEn?: string },
+  ar: boolean,
+): string {
+  return (ar ? account.nameAr : account.nameEn) || account.nameAr;
+}

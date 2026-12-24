@@ -1540,6 +1540,27 @@ export const ReopenPeriodBody = optionalBody(
   z.object({ reason: optText(500) }).passthrough(),
 );
 
+export const AccountStatementQuery = z
+  .object({
+    from: erpDate.optional(),
+    to: erpDate.optional(),
+    format: z.enum(["csv"]).optional(),
+  })
+  .passthrough();
+export const AsOfDateQuery = z
+  .object({ date: erpDate.optional() })
+  .passthrough();
+export const AgingQuery = z
+  .object({
+    side: z.enum(["payable", "receivable"]),
+    date: erpDate.optional(),
+  })
+  .passthrough();
+export const OpeningBalancesBody = z
+  .object({ entryDate: erpDate, lines: z.array(GlLineBody).min(1).max(500) })
+  .passthrough();
+export const CloseYearBody = z.object({ yearEnd: erpPeriod }).passthrough();
+
 export const AccountsImportBody = erpCsvImportBody;
 
 // ─── hr ────────────────────────────────────────────────────────────────────

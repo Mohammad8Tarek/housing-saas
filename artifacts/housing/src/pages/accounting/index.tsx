@@ -819,7 +819,20 @@ export default function AccountingEntriesPage() {
             <tbody>
               {(trialQuery.data?.data.rows ?? []).map((row) => (
                 <tr key={row.accountId} className="border-t border-border">
-                  <td className="p-3 font-mono text-[12px]">{row.code}</td>
+                  <td className="p-3 font-mono text-[12px]">
+                    <button
+                      type="button"
+                      className="text-primary hover:underline"
+                      title={ar ? "كشف الحساب" : "Account statement"}
+                      onClick={() =>
+                        navigate(
+                          `/accounting/statements?account=${row.accountId}${period ? `&period=${period}` : ""}`,
+                        )
+                      }
+                    >
+                      {row.code}
+                    </button>
+                  </td>
                   <td className="p-3">{row.nameAr}</td>
                   <td className="p-3 text-sm">
                     {ar
@@ -1083,28 +1096,31 @@ export default function AccountingEntriesPage() {
                     <td className="p-3 tabular-nums">{row.drafts}</td>
                     <td className="p-3">
                       <StatusChip
-                        status={
-                          row.status === "closed" ? "approved" : "pending"
-                        }
+                        status={row.status === "open" ? "pending" : "approved"}
                         label={
-                          row.status === "closed"
+                          row.status === "year_closed"
                             ? ar
-                              ? "مغلقة"
-                              : "Closed"
-                            : ar
-                              ? "مفتوحة"
-                              : "Open"
+                              ? "سنة مقفولة"
+                              : "Year closed"
+                            : row.status === "closed"
+                              ? ar
+                                ? "مغلقة"
+                                : "Closed"
+                              : ar
+                                ? "مفتوحة"
+                                : "Open"
                         }
                       />
                     </td>
                     <td className="p-3 text-sm">{row.closedBy || "—"}</td>
                     <td className="p-3 text-end">
-                      {can(
-                        "accounting",
-                        row.status === "closed"
-                          ? "reopen_period"
-                          : "close_period",
-                      ) &&
+                      {row.status !== "year_closed" &&
+                        can(
+                          "accounting",
+                          row.status === "closed"
+                            ? "reopen_period"
+                            : "close_period",
+                        ) &&
                         (row.status === "closed" ? (
                           <Button
                             size="sm"
