@@ -196,7 +196,7 @@ export function installApiFetchInterceptor(): void {
     // Request input is re-wrapped, not re-initialised.
     const send = async (token: string | null) => {
       if (!isRequestInput) return originalFetch(requestUrl, buildInit(token));
-      const base = new Request(requestUrl as string, input as Request);
+      const base = new Request(input as Request);
       const headers = new Headers(base.headers);
       if (isApi) {
         for (const [k, v] of Object.entries(
