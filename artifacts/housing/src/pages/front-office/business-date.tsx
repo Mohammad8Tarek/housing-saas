@@ -590,7 +590,7 @@ export default function BusinessDateScreen() {
           </DialogHeader>
           <div>
             <Label htmlFor="reopen-reason">
-              {ar ? "السبب (٥ أحرف على الأقل)" : "Reason (at least 5 letters)"}
+              {ar ? "السبب (5 أحرف على الأقل)" : "Reason (at least 5 letters)"}
             </Label>
             <Input
               id="reopen-reason"
