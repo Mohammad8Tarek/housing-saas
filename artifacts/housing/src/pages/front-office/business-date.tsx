@@ -366,7 +366,7 @@ export default function BusinessDateScreen() {
                 <div className="flex flex-wrap gap-2 mt-3 text-xs text-muted-foreground">
                   {Object.entries(day.totals.byMethod ?? {}).map(([m, v]) => (
                     <Badge key={m} variant="secondary" className="text-xs">
-                      {m}: {money(Number(v))}
+                      {deskWord(m.toLowerCase(), ar)}: {money(Number(v))}
                     </Badge>
                   ))}
                 </div>
@@ -429,12 +429,7 @@ export default function BusinessDateScreen() {
                       }`}
                     >
                       <AlertTriangle className="w-3.5 h-3.5 mt-0.5 shrink-0" />
-                      <span>
-                        <span className="font-mono text-xs opacity-70 me-1.5">
-                          {e.code}
-                        </span>
-                        {e.message}
-                      </span>
+                      <span>{ar ? (e.messageAr ?? e.message) : e.message}</span>
                     </div>
                   ))
                 )}

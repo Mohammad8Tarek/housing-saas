@@ -654,6 +654,7 @@ router.get(
             id: storeLocationsTable.id,
             code: storeLocationsTable.code,
             name: storeLocationsTable.name,
+            nameAr: storeLocationsTable.nameAr,
           })
           .from(storeLocationsTable);
 
@@ -676,6 +677,7 @@ router.get(
               status: item?.status ?? "",
               locationId: b.locationId,
               locationName: location?.name ?? "",
+              locationNameAr: location?.nameAr ?? "",
               onHand,
               minLevel,
               belowMin: minLevel > 0 && onHand < minLevel,

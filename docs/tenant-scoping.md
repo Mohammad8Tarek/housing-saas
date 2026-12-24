@@ -43,6 +43,10 @@ The interceptor does not touch these paths, so the body is the live path there:
 `/api/auth/switch-property` is in that list on purpose: the body's `propertyId`
 is the value being set, not a tenant to resolve.
 
+A caller that passes a `Request` object instead of a URL string gets neither
+treatment: the interceptor keeps the request's own body and method and does not
+rewrite its URL, so name the property on that URL yourself.
+
 ## When adding a route
 
 - Resolve the property with `getTenantId(req)` and nothing else.
