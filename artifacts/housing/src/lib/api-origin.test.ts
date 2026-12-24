@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 type Captured = { url: string; request?: Request; init?: RequestInit };
 
@@ -47,17 +47,23 @@ async function install(): Promise<void> {
 }
 
 describe("api fetch interceptor", () => {
-  beforeEach(() => {
+  // The interceptor installs once per page, so the fake browser is set up
+  // before it wraps window.fetch and only the captured calls reset per test.
+  beforeAll(async () => {
     installFakeBrowser();
+    await install();
   });
 
-  afterEach(() => {
+  beforeEach(() => {
+    captured = [];
+  });
+
+  afterAll(() => {
     (globalThis as any).window = originalGlobals.window;
     (globalThis as any).fetch = originalGlobals.fetch;
   });
 
   it("keeps the body of a Request input and does not rewrite its URL", async () => {
-    await install();
     const body = JSON.stringify({ propertyId: 7, firstName: "TEST" });
     const request = new Request("http://localhost/api/profiles", {
       method: "POST",
@@ -78,7 +84,6 @@ describe("api fetch interceptor", () => {
   });
 
   it("names the selected property on a string write and keeps its body", async () => {
-    await install();
     const body = JSON.stringify({ firstName: "TEST" });
 
     await (globalThis as any).window.fetch("/api/profiles", {
