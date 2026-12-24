@@ -87,7 +87,8 @@ router.post(
   validate({ body: CreateDocumentBody }),
   async (req, res, next) => {
     try {
-      const propertyId = Number(req.body?.propertyId);
+      // One precedence everywhere: query, then body, then session.
+      const propertyId = getTenantId(req);
       if (!propertyId)
         return res.status(400).json({
           success: false,
