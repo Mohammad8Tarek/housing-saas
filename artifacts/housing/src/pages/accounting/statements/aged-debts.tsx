@@ -3,6 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { Label } from "@/components/ui/label";
 import { EmptyState, TableShell } from "@/components/ui/data-table";
+import { useProperty } from "@/context/PropertyContext";
 import { formatDate } from "@/lib/date-utils";
 import { apiGet, money } from "../shared";
 import {
@@ -47,6 +48,7 @@ type Aging = {
 
 export function AgedDebts({ ar, propertyId }: TabProps) {
   const [, navigate] = useLocation();
+  const { propertySlug } = useProperty();
   const [side, setSide] = useState<"payable" | "receivable">("payable");
   const [date, setDate] = useState(cairoToday);
   const [open, setOpen] = useState<string | null>(null);
@@ -63,8 +65,8 @@ export function AgedDebts({ ar, propertyId }: TabProps) {
   const data = aging.data?.data;
   const documentHref = (id: number) =>
     side === "payable"
-      ? `/procurement/invoices/${id}`
-      : `/front-office/billing?folio=${id}`;
+      ? `/${propertySlug || "all"}/procurement/invoices/${id}`
+      : `/${propertySlug || "all"}/front-office/billing?folio=${id}`;
 
   return (
     <div className="space-y-4">

@@ -43,6 +43,7 @@ import { DataPagination } from "@/components/DataPagination";
 import { PageHeader } from "@/components/ui/page-header";
 import { KpiCard } from "@/components/ui/kpi-card";
 import { StatusChip } from "@/components/ui/status-chip";
+import { useProperty } from "@/context/PropertyContext";
 import { useLanguage } from "@/context/LanguageContext";
 import { usePermission } from "@/hooks/use-permission";
 import { useDebounce } from "@/hooks/use-debounce";
@@ -170,6 +171,8 @@ export default function AccountingEntriesPage() {
   const ar = language === "ar";
   const propertyId = useActivePropertyId();
   const [, navigate] = useLocation();
+  // A path without the hotel in it is redirected, and loses its query there.
+  const { propertySlug } = useProperty();
   const queryClient = useQueryClient();
   const { can } = usePermission();
 
@@ -826,7 +829,7 @@ export default function AccountingEntriesPage() {
                       title={ar ? "كشف الحساب" : "Account statement"}
                       onClick={() =>
                         navigate(
-                          `/accounting/statements?account=${row.accountId}${period ? `&period=${period}` : ""}`,
+                          `/${propertySlug || "all"}/accounting/statements?account=${row.accountId}${period ? `&period=${period}` : ""}`,
                         )
                       }
                     >
