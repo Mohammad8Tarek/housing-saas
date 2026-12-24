@@ -40,6 +40,7 @@ import {
   count,
   desc,
   eq,
+  getTableColumns,
   gte,
   ilike,
   inArray,
@@ -1939,8 +1940,15 @@ router.get(
           .limit(1);
         if (!run) return null;
         const lines = await tenantDb
-          .select()
+          .select({
+            ...getTableColumns(hrPayrollLinesTable),
+            employeeNameEn: hrEmployeesTable.fullNameEn,
+          })
           .from(hrPayrollLinesTable)
+          .leftJoin(
+            hrEmployeesTable,
+            eq(hrPayrollLinesTable.employeeId, hrEmployeesTable.id),
+          )
           .where(eq(hrPayrollLinesTable.runId, id))
           .orderBy(asc(hrPayrollLinesTable.employeeName));
         // An approved run posts its cost to the books; the run page shows what

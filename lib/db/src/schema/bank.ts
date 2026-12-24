@@ -79,6 +79,8 @@ export const bankMatchLinesTable = pgTable(
 export type OpenItem = {
   date: string;
   text: string;
+  /** The Arabic wording of an entry; a bank's own text has only one. */
+  textAr?: string;
   reference: string;
   amount: number;
 };

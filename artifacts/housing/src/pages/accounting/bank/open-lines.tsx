@@ -69,7 +69,7 @@ export function OpenLines({
             {title} ({rows.length})
           </h2>
           <Input
-            aria-label={`${ar ? "بحث في" : "Search"} ${title}`}
+            aria-label={`${ar ? "بحث:" : "Search:"} ${title}`}
             placeholder={
               ar ? "البيان أو المبلغ أو التاريخ" : "Text, amount or date"
             }

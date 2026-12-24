@@ -23,6 +23,7 @@ import { usePrintDocument } from "@/lib/use-print-document";
 import { PAYROLL_STATUS, apiGet, money, useActivePropertyId } from "./shared";
 import {
   deductionParts,
+  payslipName,
   payrollSheet,
   payslip,
   type PayslipLine,
@@ -93,6 +94,7 @@ export default function PayrollRunPage() {
 
   const { run, lines } = data;
   const ledger = data.ledger ?? [];
+  const draft = run.status === "draft";
   const statusLabel = ar
     ? (PAYROLL_STATUS[run.status]?.ar ?? run.status)
     : (PAYROLL_STATUS[run.status]?.en ?? run.status);
@@ -247,7 +249,7 @@ export default function PayrollRunPage() {
                 )}
                 {lines.map((line) => (
                   <tr key={line.id} className="border-t border-border/70">
-                    <td className="p-3">{line.employeeName}</td>
+                    <td className="p-3">{payslipName(line, ar)}</td>
                     <td className="p-3 text-end tabular-nums">
                       {money(line.basicSalary)}
                     </td>
@@ -297,8 +299,16 @@ export default function PayrollRunPage() {
       <JournalEntriesCard
         entries={ledger}
         ar={ar}
-        emptyAr="لم يصل لهذا الكشف قيد في الدفتر. إن كان الشهر مغلقاً أو الحساب غير موجود فقد رُفض الترحيل عند الاعتماد، والكشف محفوظ كما هو."
-        emptyEn="This run has no entry in the books. If the month was closed or an account was missing the posting was refused at approval; the run itself is still recorded."
+        emptyAr={
+          draft
+            ? "هذا الكشف ما زال مسودة. قيده يُرحَّل إلى الدفتر عند الاعتماد."
+            : "لم يصل لهذا الكشف قيد في الدفتر. إن كان الشهر مغلقاً أو الحساب غير موجود فقد رُفض الترحيل عند الاعتماد، والكشف محفوظ كما هو."
+        }
+        emptyEn={
+          draft
+            ? "This run is still a draft. Its entry reaches the books when it is approved."
+            : "This run has no entry in the books. If the month was closed or an account was missing the posting was refused at approval; the run itself is still recorded."
+        }
       />
     </div>
   );

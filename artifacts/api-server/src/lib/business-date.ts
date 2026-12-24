@@ -51,6 +51,7 @@ export type ExceptionSeverity = "error" | "warning";
 export interface CloseException {
   code: string;
   message: string;
+  messageAr: string;
   severity: ExceptionSeverity;
   folioId?: number;
 }
@@ -82,6 +83,10 @@ export function collectCloseExceptions(input: CloseInput): CloseException[] {
           balance > 0
             ? `Folio ${f.id} (${f.guestName}) still owes ${balance.toFixed(2)}`
             : `Folio ${f.id} (${f.guestName}) has a credit of ${Math.abs(balance).toFixed(2)}`,
+        messageAr:
+          balance > 0
+            ? `حساب ${f.id} (${f.guestName}) عله رصيد دائن مستحق ${balance.toFixed(2)}`
+            : `حساب ${f.id} (${f.guestName}) له رصيد دائن ${Math.abs(balance).toFixed(2)}`,
         severity: balance > 0 ? "warning" : "error",
         folioId: f.id,
       });
@@ -92,6 +97,7 @@ export function collectCloseExceptions(input: CloseInput): CloseException[] {
     out.push({
       code: "NO_RATE_PLAN",
       message: `Folio ${s.id} (${s.guestName}) is in house with no rate plan`,
+      messageAr: `حساب ${s.id} (${s.guestName}) نزيل حالي من غير خطة سعر`,
       severity: "error",
       folioId: s.id,
     });
@@ -101,6 +107,7 @@ export function collectCloseExceptions(input: CloseInput): CloseException[] {
     out.push({
       code: "UNPOSTED_NIGHTS",
       message: `Folio ${n.id} (${n.guestName}) has ${n.nights} night(s) not yet posted`,
+      messageAr: `حساب ${n.id} (${n.guestName}) فيه ليالي لم ترحّل: ${n.nights}`,
       severity: "warning",
       folioId: n.id,
     });
@@ -110,6 +117,7 @@ export function collectCloseExceptions(input: CloseInput): CloseException[] {
     out.push({
       code: "ZERO_POSTING",
       message: `Folio ${z.folioId} has a zero-amount posting (${z.id})`,
+      messageAr: `حساب ${z.folioId} فيه حركة بمبلغ صفر (${z.id})`,
       severity: "warning",
       folioId: z.folioId,
     });
