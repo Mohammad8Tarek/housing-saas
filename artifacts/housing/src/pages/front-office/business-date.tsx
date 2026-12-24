@@ -581,8 +581,8 @@ export default function BusinessDateScreen() {
             </DialogTitle>
             <DialogDescription>
               {ar
-                ? `يرجع يوم العمل من ${day?.businessDate ?? ""} إلى ${reopenable?.businessDate ?? ""}. يُرفض لو تم الترحيل على اليوم الجديد، ويُحفظ السبب مع اسمك.`
-                : `The business date goes back from ${day?.businessDate ?? ""} to ${reopenable?.businessDate ?? ""}. It is refused once anything is posted on the new day, and the reason is kept with your name.`}
+                ? `يرجع يوم العمل من ${formatDate(day?.businessDate)} إلى ${formatDate(reopenable?.businessDate)}. يُرفض لو تم الترحيل على اليوم الجديد، ويُحفظ السبب مع اسمك.`
+                : `The business date goes back from ${formatDate(day?.businessDate)} to ${formatDate(reopenable?.businessDate)}. It is refused once anything is posted on the new day, and the reason is kept with your name.`}
             </DialogDescription>
           </DialogHeader>
           <div>
@@ -623,8 +623,8 @@ export default function BusinessDateScreen() {
             </DialogTitle>
             <DialogDescription>
               {ar
-                ? `سيتم إغلاق ${day?.businessDate ?? ""} وترحيل ليلة جديدة لكل حساب مفتوح.`
-                : `${day?.businessDate ?? ""} will be closed and the next night posted to every open folio.`}
+                ? `سيتم إغلاق ${formatDate(day?.businessDate)} وترحيل ليلة جديدة لكل حساب مفتوح.`
+                : `${formatDate(day?.businessDate)} will be closed and the next night posted to every open folio.`}
             </DialogDescription>
           </DialogHeader>
           <div className="mt-2 space-y-1.5 rounded-lg border p-3 text-xs">
