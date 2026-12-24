@@ -36,6 +36,7 @@ import {
   count,
   desc,
   eq,
+  getTableColumns,
   ilike,
   inArray,
   isNull,
@@ -1123,8 +1124,15 @@ router.get(
           .limit(1);
         if (!entry) return null;
         const lines = await tenantDb
-          .select()
+          .select({
+            ...getTableColumns(glLinesTable),
+            accountNameEn: glAccountsTable.nameEn,
+          })
           .from(glLinesTable)
+          .leftJoin(
+            glAccountsTable,
+            eq(glLinesTable.accountId, glAccountsTable.id),
+          )
           .where(eq(glLinesTable.entryId, id))
           .orderBy(asc(glLinesTable.id));
         return { entry, lines };

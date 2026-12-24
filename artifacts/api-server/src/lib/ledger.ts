@@ -463,6 +463,7 @@ export type SourceEntry = {
     entryId: number;
     accountCode: string;
     accountNameAr: string;
+    accountNameEn: string | null;
     costCenter: string;
     description: string;
     debit: string;
@@ -503,12 +504,14 @@ export async function entriesForSource(
       entryId: glLinesTable.entryId,
       accountCode: glLinesTable.accountCode,
       accountNameAr: glLinesTable.accountNameAr,
+      accountNameEn: glAccountsTable.nameEn,
       costCenter: glLinesTable.costCenter,
       description: glLinesTable.description,
       debit: glLinesTable.debit,
       credit: glLinesTable.credit,
     })
     .from(glLinesTable)
+    .leftJoin(glAccountsTable, eq(glLinesTable.accountId, glAccountsTable.id))
     .where(
       inArray(
         glLinesTable.entryId,

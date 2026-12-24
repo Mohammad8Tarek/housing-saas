@@ -39,7 +39,7 @@ export function AnalyticsPrintModal({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        srTitle={ar ? "معاينة تقرير التحليلات" : "Analytics report preview"}
+        srTitle={ar ? "معاينة قبل الطباعة" : "Print preview"}
         className="max-w-5xl w-[95vw]"
         dir={ar ? "rtl" : "ltr"}
       >
