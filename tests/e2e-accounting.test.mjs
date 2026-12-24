@@ -538,6 +538,113 @@ it("a company's opening balance is owed without posting twice", async () => {
   await ok(api("POST", `/client-accounts/lines/${data.lines[0].id}/void`), 200);
 });
 
+it("a bank account is agreed with its statement, line by line", async () => {
+  const bankCode = code("B");
+  const bank = (
+    await ok(
+      api("POST", "/accounting/accounts", {
+        code: bankCode,
+        nameAr: "بنك تاني",
+        nameEn: "Second bank",
+        accountType: "asset",
+      }),
+    )
+  ).data.id;
+  const base = `/accounting/bank/${bank}`;
+  const book = async (date, amount) => {
+    const lines = [
+      { accountId: bank, [amount > 0 ? "debit" : "credit"]: Math.abs(amount) },
+      {
+        accountId: accountId("4050"),
+        [amount > 0 ? "credit" : "debit"]: Math.abs(amount),
+      },
+    ];
+    const { data } = await ok(
+      api("POST", "/accounting/entries", {
+        entryDate: date,
+        descriptionAr: "حركة بنك",
+        lines,
+      }),
+    );
+    await ok(api("POST", `/accounting/entries/${data.id}/post`, {}), 200);
+    return data.id;
+  };
+  const day = (n) => `2010-01-${String(n).padStart(2, "0")}`;
+  const view = async () => (await ok(api("GET", base), 200)).data;
+  const match = (bankLineIds, bookLineIds, difference) =>
+    api("POST", `${base}/matches`, { bankLineIds, bookLineIds, difference });
+
+  await book(day(2), 1000);
+  await book(day(5), 200);
+  await book(day(6), 300);
+  await book(day(20), -50); // a cheque nobody has cashed yet
+  const mistake = await book(day(7), 77);
+  const back = await api("POST", `/accounting/entries/${mistake}/reverse`, {});
+  assert.ok(back.status < 300, JSON.stringify(back.json));
+
+  const csv = [
+    "التاريخ,البيان,المرجع,وارد,منصرف",
+    `${day(3)},إيداع,D1,"1,000.00",`,
+    `08/01/2010,تسوية كروت,C1,490,`,
+    `${day(31)},مصاريف,,,15`,
+  ].join("\n");
+  const send = (dryRun) =>
+    ok(api("POST", `${base}/import`, { csv, dryRun }), 200);
+  assert.equal((await send(true)).data.toCreate, 3);
+  assert.equal((await view()).bank.length, 0);
+  assert.equal((await send(false)).data.written, true);
+  assert.equal((await send(true)).data.toCreate, 0, "the same file again");
+
+  // the deposit has one partner; the reversed entry cancels itself out
+  const auto = await ok(api("POST", `${base}/auto-match`, {}), 200);
+  assert.equal(auto.data.matched, 2);
+  let now = await view();
+  assert.deepEqual(
+    now.books.map((row) => row.amount),
+    [200, 300, -50],
+  );
+  const [cards, fee] = now.bank;
+  const sales = now.books.slice(0, 2).map((row) => row.id);
+
+  // 490 for cards that sold 500: the bank kept ten
+  assert.equal((await match([cards.id], sales)).status, 400);
+  const kept = await moved(["5070"], () =>
+    ok(match([cards.id], sales, { accountId: accountId("5070") })),
+  );
+  assert.equal(kept.delta["5070"], 10);
+  assert.equal((await match([cards.id], sales)).status, 409, "matched once");
+
+  const finish = (statementBalance) =>
+    api("POST", `${base}/reconciliations`, {
+      statementDate: day(31),
+      statementBalance,
+    });
+  assert.equal((await finish(1475)).status, 409, "the fee is still open");
+  await ok(match([fee.id], [], { accountId: accountId("5070") }));
+  assert.equal((await finish(1470)).status, 409, "not what the lines come to");
+  const { data: report } = await ok(finish(1475));
+  // the mistake was put right later, so on that day the books still held it
+  assert.equal(Number(report.bookBalance), 1502);
+  assert.deepEqual(
+    report.openItems.books.map((row) => row.amount),
+    [77, -50],
+  );
+
+  // nothing up to that day moves until it is undone
+  now = await view();
+  const early = { date: day(30), amount: 5, description: "x" };
+  assert.equal((await api("POST", `${base}/lines`, early)).status, 409);
+  const settled = now.matches.find((row) => row.settledOn === day(8));
+  const undo = () => api("DELETE", `/accounting/bank/matches/${settled.id}`);
+  assert.equal((await undo()).status, 409);
+  await ok(api("DELETE", `/accounting/bank/reconciliations/${report.id}`), 200);
+  await ok(undo(), 200);
+  assert.equal(
+    (await api("DELETE", `/accounting/accounts/${bank}`)).status,
+    409,
+  );
+});
+
 it("a waived night takes its tax with it and does not come back", async () => {
   const plan = await ok(
     api("POST", "/front-office/rate-plans", {

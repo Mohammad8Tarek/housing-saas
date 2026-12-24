@@ -19,6 +19,7 @@ import {
 } from "express";
 import {
   withTenant,
+  bankLinesTable,
   glAccountsTable,
   cashShiftsTable,
   clientAccountsTable,
@@ -84,6 +85,7 @@ import seedRouter from "./seed.js";
 import periodsRouter from "./periods.js";
 import statementsRouter from "./statements.js";
 import yearRouter from "./year.js";
+import bankRouter from "./bank.js";
 import { validate } from "../../middlewares/validate.js";
 import { IdParams } from "../../validation/common.js";
 import {
@@ -106,6 +108,7 @@ router.use(seedRouter);
 router.use(periodsRouter);
 router.use(statementsRouter);
 router.use(yearRouter);
+router.use(bankRouter);
 
 function requireProperty(req: Request, res: Response): number | null {
   const propertyId = getTenantId(req);
@@ -1029,7 +1032,12 @@ router.delete(
           .select({ total: count() })
           .from(glLinesTable)
           .where(eq(glLinesTable.accountId, id));
-        if ((used?.total ?? 0) > 0) return { blocked: true as const };
+        const [atBank] = await tenantDb
+          .select({ total: count() })
+          .from(bankLinesTable)
+          .where(eq(bankLinesTable.accountId, id));
+        if ((used?.total ?? 0) + (atBank?.total ?? 0) > 0)
+          return { blocked: true as const };
         const [row] = await tenantDb
           .delete(glAccountsTable)
           .where(eq(glAccountsTable.id, id))

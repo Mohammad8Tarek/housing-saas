@@ -3097,4 +3097,51 @@ We wish you a safe trip and a pleasant stay! ✨';`,
         END IF;
       END $$;`,
   },
+  {
+    // The bank's own statement beside the books. New tables only.
+    name: "tenant.erp.bank_reconciliation",
+    q: `
+      DO $$
+      BEGIN
+        IF to_regclass(current_schema() || '.gl_lines') IS NOT NULL THEN
+          CREATE TABLE IF NOT EXISTS bank_matches (
+            id SERIAL PRIMARY KEY,
+            account_id INTEGER NOT NULL REFERENCES gl_accounts(id) ON DELETE RESTRICT,
+            settled_on DATE NOT NULL,
+            created_by TEXT NOT NULL DEFAULT '',
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+          );
+          CREATE INDEX IF NOT EXISTS idx_bank_matches_account ON bank_matches (account_id);
+          CREATE TABLE IF NOT EXISTS bank_lines (
+            id SERIAL PRIMARY KEY,
+            account_id INTEGER NOT NULL REFERENCES gl_accounts(id) ON DELETE RESTRICT,
+            line_date DATE NOT NULL,
+            description TEXT NOT NULL DEFAULT '',
+            reference TEXT NOT NULL DEFAULT '',
+            amount NUMERIC(14,2) NOT NULL,
+            match_id INTEGER REFERENCES bank_matches(id) ON DELETE SET NULL,
+            created_by TEXT NOT NULL DEFAULT '',
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+          );
+          CREATE INDEX IF NOT EXISTS idx_bank_lines_account ON bank_lines (account_id, line_date);
+          CREATE INDEX IF NOT EXISTS idx_bank_lines_match ON bank_lines (match_id);
+          CREATE TABLE IF NOT EXISTS bank_match_lines (
+            gl_line_id INTEGER PRIMARY KEY REFERENCES gl_lines(id) ON DELETE RESTRICT,
+            match_id INTEGER NOT NULL REFERENCES bank_matches(id) ON DELETE CASCADE
+          );
+          CREATE INDEX IF NOT EXISTS idx_bank_match_lines_match ON bank_match_lines (match_id);
+          CREATE TABLE IF NOT EXISTS bank_reconciliations (
+            id SERIAL PRIMARY KEY,
+            account_id INTEGER NOT NULL REFERENCES gl_accounts(id) ON DELETE RESTRICT,
+            statement_date DATE NOT NULL,
+            statement_balance NUMERIC(14,2) NOT NULL,
+            book_balance NUMERIC(14,2) NOT NULL,
+            open_items JSONB NOT NULL DEFAULT '{"books":[],"bank":[]}'::jsonb,
+            created_by TEXT NOT NULL DEFAULT '',
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+          );
+          CREATE UNIQUE INDEX IF NOT EXISTS uq_bank_reconciliations ON bank_reconciliations (account_id, statement_date);
+        END IF;
+      END $$;`,
+  },
 ];

@@ -118,6 +118,42 @@ export const ClientOpeningBody = z.object({
   note: zText(500).default(""),
 });
 
+/** Money in is positive, money out negative, as the hotel reads its bank. */
+export const BankLineBody = z.object({
+  date: z.string().trim().refine(isValidDate),
+  amount: z.coerce
+    .number()
+    .min(-1_000_000_000_000)
+    .max(1_000_000_000_000)
+    .refine((v) => Math.abs(v) >= 0.01),
+  description: zText(500).default(""),
+  reference: zText(200).default(""),
+});
+
+const zLineIds = z.array(z.coerce.number().int().positive()).max(2_000);
+
+/** Lines that are the same money, and where any difference between them goes. */
+export const BankMatchBody = z
+  .object({
+    bankLineIds: zLineIds.default([]),
+    bookLineIds: zLineIds.default([]),
+    difference: z
+      .object({
+        accountId: z.coerce.number().int().positive(),
+        description: zText(500).default(""),
+      })
+      .optional(),
+  })
+  .refine((body) => body.bankLineIds.length + body.bookLineIds.length > 0);
+
+export const BankReconcileBody = z.object({
+  statementDate: z.string().trim().refine(isValidDate),
+  statementBalance: z.coerce
+    .number()
+    .min(-1_000_000_000_000)
+    .max(1_000_000_000_000),
+});
+
 const payPercent = z.coerce.number().min(0).max(100);
 
 /**
@@ -1742,6 +1778,8 @@ export const OpeningBalancesBody = z
 export const CloseYearBody = z.object({ yearEnd: erpPeriod }).passthrough();
 
 export const AccountsImportBody = erpCsvImportBody;
+
+export const BankImportBody = erpCsvImportBody;
 
 // ─── hr ────────────────────────────────────────────────────────────────────
 export const DocIdParams = z.object({ docId: zId });
