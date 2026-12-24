@@ -66,6 +66,7 @@ export const SOURCE_TYPES: Record<string, { ar: string; en: string }> = {
   inventory: { ar: "المخزن", en: "Inventory" },
   cash_shift: { ar: "وردية الخزينة", en: "Cash shift" },
   client_account: { ar: "حسابات الشركات", en: "Company account" },
+  bank: { ar: "مطابقة البنك", en: "Bank reconciliation" },
   opening: { ar: "رصيد افتتاحي", en: "Opening balance" },
   year_close: { ar: "إقفال السنة", en: "Year close" },
   accounting: { ar: "المحاسبة", en: "Accounting" },

@@ -43,6 +43,7 @@ const AccountingEntriesPage = lazy(() => import("@/pages/accounting/index"));
 const CompanyAccountsPage = lazy(
   () => import("@/pages/accounting/company-accounts"),
 );
+const BankReconciliationPage = lazy(() => import("@/pages/accounting/bank"));
 const CashShiftsPage = lazy(() => import("@/pages/cash-shifts"));
 const FinancialStatementsPage = lazy(
   () => import("@/pages/accounting/statements"),
@@ -476,6 +477,12 @@ const APP_ROUTES: AppRouteDef[] = [
       "accounting",
     ],
     component: CashShiftsPage,
+  },
+  {
+    path: "/accounting/bank",
+    module: "accounting",
+    action: "view",
+    component: BankReconciliationPage,
   },
   {
     path: "/accounting/companies",
