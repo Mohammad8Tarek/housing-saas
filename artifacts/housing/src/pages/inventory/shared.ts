@@ -52,6 +52,7 @@ export type StockRow = {
   unit: string;
   locationId: number;
   locationName: string;
+  locationNameAr: string;
   onHand: number;
   minLevel: number;
   belowMin: boolean;
@@ -160,6 +161,10 @@ export const categoryLabel = (key: string, ar: boolean): string =>
 
 export const unitLabel = (key: string, ar: boolean): string =>
   UNIT_LABELS[key] ? (ar ? UNIT_LABELS[key].ar : UNIT_LABELS[key].en) : key;
+
+/** The unit beside a figure: "20 pcs" in English, "20 قطعة" in Arabic. */
+export const shortUnit = (key: string, ar: boolean): string =>
+  ar ? unitLabel(key, true) : key;
 
 export const LOCATION_KINDS = [
   "main",
