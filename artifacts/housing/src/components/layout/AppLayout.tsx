@@ -672,6 +672,10 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           label: pageName("companyAccounts", ar),
         },
         {
+          href: "/accounting/currencies",
+          label: pageName("currencies", ar),
+        },
+        {
           href: "/accounting/accounts",
           label: pageName("chartOfAccounts", ar),
         },

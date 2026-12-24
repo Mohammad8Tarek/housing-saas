@@ -53,6 +53,7 @@ export * from "./inventory";
 export * from "./cash";
 export * from "./clients";
 export * from "./bank";
+export * from "./currency";
 
 export * from "./app-config";
 export * from "./licenses";

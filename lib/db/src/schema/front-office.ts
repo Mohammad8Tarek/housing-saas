@@ -152,6 +152,9 @@ export const folioPostingsTable = pgTable(
     // cash | card | transfer | ota (payments only)
     method: text("method"),
     reference: text("reference"),
+    // what was handed over, when it was not in the bill's currency
+    tenderedCurrency: text("tendered_currency"),
+    tenderedAmount: numeric("tendered_amount", { precision: 14, scale: 2 }),
     // rate | manual | payment | adjustment | tax
     source: text("source").notNull().default("manual"),
     // The room's cost centre and department, carried onto the ledger entry.

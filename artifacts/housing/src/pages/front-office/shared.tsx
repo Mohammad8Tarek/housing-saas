@@ -82,6 +82,8 @@ export type FolioPosting = {
   description: string;
   amount: number;
   method: string | null;
+  tenderedCurrency?: string | null;
+  tenderedAmount?: number | null;
   source: string;
   voided: boolean;
   runningBalance: number;

@@ -7,6 +7,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { CurrencyField } from "@/components/currency-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -86,6 +87,7 @@ export default function Rates() {
     nameEn: "",
     nameAr: "",
     baseAmount: "150",
+    currency: "",
     taxPercent: "14",
     pricingMode: "nightly",
     roomType: "",
@@ -138,6 +140,7 @@ export default function Rates() {
         nameEn: planForm.nameEn.trim(),
         nameAr: planForm.nameAr.trim(),
         baseAmount: Number(planForm.baseAmount) || 0,
+        currency: planForm.currency || undefined,
         taxPercent: Number(planForm.taxPercent) || 0,
         pricingMode: planForm.pricingMode,
       };
@@ -815,6 +818,15 @@ export default function Rates() {
                 className="h-8 text-xs mt-1"
               />
             </div>
+            <CurrencyField
+              id="plan-currency"
+              label={ar ? "العملة" : "Currency"}
+              labelClass="text-xs"
+              className="h-8 mt-1 w-full rounded-md border bg-background px-2 text-xs"
+              propertyId={propertyId}
+              value={planForm.currency}
+              onChange={(currency) => setPlanForm((f) => ({ ...f, currency }))}
+            />
             <div>
               <Label className="text-xs">{ar ? "الضريبة %" : "Tax %"}</Label>
               <Input

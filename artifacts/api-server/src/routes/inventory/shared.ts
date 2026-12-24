@@ -238,19 +238,22 @@ export async function postMoveToLedger(
       .where(eq(costCentersTable.id, move.costCenterId));
     costCenter = found?.nameAr || found?.name || "";
   }
-  // Goods bought in another currency are valued at the order's figures, and the
-  // books must not take those for their own.
+  // A receipt that kept its rate is already valued in the books' currency. One
+  // from before rates were kept holds the order's own figures.
   let currency: string | null = null;
   if (move.referenceType === "goods_receipt" && move.referenceId) {
     const [order] = await tenantDb
-      .select({ currency: purchaseOrdersTable.currency })
+      .select({
+        currency: purchaseOrdersTable.currency,
+        exchangeRate: goodsReceiptsTable.exchangeRate,
+      })
       .from(goodsReceiptsTable)
       .innerJoin(
         purchaseOrdersTable,
         eq(purchaseOrdersTable.id, goodsReceiptsTable.orderId),
       )
       .where(eq(goodsReceiptsTable.id, move.referenceId));
-    currency = order?.currency ?? null;
+    currency = order?.exchangeRate ? null : (order?.currency ?? null);
   }
   const request = stockMovePosting({
     id: move.id,

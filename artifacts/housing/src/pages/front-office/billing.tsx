@@ -45,7 +45,12 @@ import {
   Search,
   XCircle,
 } from "lucide-react";
-import { folioDocument } from "./folio-document";
+import { folioDocument, tenderedText } from "./folio-document";
+import {
+  CurrencyField,
+  rateOf,
+  useCurrencies,
+} from "@/components/currency-field";
 import {
   deskWord,
   NoPropertyCard,
@@ -158,6 +163,7 @@ function PostingTable({
               <TableCell>
                 {p.description || p.code}
                 {p.method ? ` · ${deskWord(p.method, ar)}` : ""}
+                {p.tenderedCurrency ? ` · ${tenderedText(p)}` : ""}
               </TableCell>
               <TableCell className="text-end tabular-nums">
                 {money(p.amount, currency)}
@@ -233,7 +239,9 @@ export default function Billing() {
     reference: "",
     discountOn: "room",
     clientAccountId: "",
+    currency: "",
   });
+  const known = useCurrencies(propertyId);
   const [clients, setClients] = useState<
     {
       id: number;
@@ -405,6 +413,7 @@ export default function Billing() {
       reference: "",
       discountOn: "room",
       clientAccountId: "",
+      currency: "",
     });
     setPostOpen(true);
     // The room left on each account moves with every bill, so it is read now.
@@ -461,6 +470,8 @@ export default function Billing() {
       };
       if (kind === "payment") {
         body.method = posting.method;
+        if (posting.method !== "company")
+          body.currency = posting.currency || undefined;
         body.reference = posting.reference.trim() || undefined;
         if (posting.method === "company")
           body.clientAccountId = Number(posting.clientAccountId) || undefined;
@@ -576,6 +587,18 @@ export default function Billing() {
     POSTING_KINDS[posting.kind]?.button ?? "post_charge",
   );
   const isMoney = posting.kind === "payment" || posting.kind === "refund";
+  const handedRate = rateOf(known, posting.currency);
+  const billRate = rateOf(known, folio?.currency ?? "");
+  // What another currency comes to on this bill, before it is posted.
+  const onBill =
+    posting.currency &&
+    posting.currency !== folio?.currency &&
+    handedRate &&
+    billRate
+      ? Math.round(
+          ((Number(posting.amount) || 0) * handedRate * 100) / billRate,
+        ) / 100
+      : null;
 
   const visible = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -1260,6 +1283,28 @@ export default function Billing() {
                   }
                   className="h-8 text-xs mt-1"
                 />
+              </div>
+            )}
+            {isMoney && posting.method !== "company" && folio && (
+              <div className="col-span-2 space-y-1">
+                <CurrencyField
+                  id="posting-currency"
+                  label={ar ? "عملة المبلغ" : "Currency of the amount"}
+                  labelClass="text-xs"
+                  className="h-8 mt-1 w-full rounded-md border bg-background px-2 text-xs"
+                  propertyId={propertyId}
+                  value={posting.currency || folio.currency}
+                  onChange={(currency) =>
+                    setPosting((p) => ({ ...p, currency }))
+                  }
+                />
+                {onBill !== null && (
+                  <p className="text-xs text-muted-foreground">
+                    {ar
+                      ? `يتخصم من الحساب ${money(onBill, folio.currency)} بسعر اليوم.`
+                      : `Comes off the bill as ${money(onBill, folio.currency)} at today's rate.`}
+                  </p>
+                )}
               </div>
             )}
             {posting.kind === "payment" && posting.method === "company" && (

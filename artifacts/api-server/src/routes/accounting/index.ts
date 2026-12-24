@@ -87,6 +87,7 @@ import periodsRouter from "./periods.js";
 import statementsRouter from "./statements.js";
 import yearRouter from "./year.js";
 import bankRouter from "./bank.js";
+import currenciesRouter from "./currencies.js";
 import { validate } from "../../middlewares/validate.js";
 import { IdParams } from "../../validation/common.js";
 import {
@@ -110,6 +111,7 @@ router.use(periodsRouter);
 router.use(statementsRouter);
 router.use(yearRouter);
 router.use(bankRouter);
+router.use(currenciesRouter);
 
 function requireProperty(req: Request, res: Response): number | null {
   const propertyId = getTenantId(req);
@@ -222,8 +224,9 @@ router.post(
             .select({
               entryNo: glEntriesTable.entryNo,
               accountCode: glLinesTable.accountCode,
-              debit: glLinesTable.debit,
-              credit: glLinesTable.credit,
+              // in the record's own currency, which is what it is compared to
+              debit: sql<string>`coalesce(${glLinesTable.sourceDebit}, ${glLinesTable.debit})`,
+              credit: sql<string>`coalesce(${glLinesTable.sourceCredit}, ${glLinesTable.credit})`,
             })
             .from(glEntriesTable)
             .innerJoin(
@@ -1125,6 +1128,8 @@ router.get(
             period: glEntriesTable.period,
             descriptionAr: glEntriesTable.descriptionAr,
             descriptionEn: glEntriesTable.descriptionEn,
+            currency: glEntriesTable.currency,
+            exchangeRate: glEntriesTable.exchangeRate,
             sourceType: glEntriesTable.sourceType,
             sourceId: glEntriesTable.sourceId,
             status: glEntriesTable.status,

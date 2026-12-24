@@ -9,6 +9,8 @@
  * The chain: request -> approval -> purchase order -> goods receipt -> invoice
  * -> payment. /summary is the one place that reads across the chain.
  */
+import { hotelToday } from "../../lib/business-date.js";
+import { inBooksCurrency } from "../../lib/exchange.js";
 import {
   Router,
   type Request,
@@ -22,7 +24,7 @@ import {
   supplierInvoicesTable,
   suppliersTable,
 } from "@workspace/db";
-import { count, sql } from "drizzle-orm";
+import { count, sql, type AnyColumn, type SQL } from "drizzle-orm";
 import { getTenantId } from "../../lib/request-utils.js";
 import { requirePermission } from "../../middlewares/permissions.js";
 import requestsRouter from "./requests.js";
@@ -32,6 +34,10 @@ import invoicesImportRouter from "./invoices-import.js";
 import ordersRouter from "./orders.js";
 import invoicesRouter from "./invoices.js";
 import matchRouter from "./match.js";
+
+/** Orders and bills in different currencies add up at today's rates. */
+const inOurs = (amount: SQL, currency: AnyColumn) =>
+  inBooksCurrency(amount, currency, hotelToday());
 
 const router: Router = Router();
 
@@ -75,11 +81,11 @@ router.get(
               ),
             totalOrders: count(),
             committedValue:
-              sql<number>`coalesce(sum(${purchaseOrdersTable.totalAmount}) filter (where ${purchaseOrdersTable.status} <> 'cancelled'), 0)`.mapWith(
+              sql<number>`coalesce(sum(${inOurs(sql`${purchaseOrdersTable.totalAmount}`, purchaseOrdersTable.currency)}) filter (where ${purchaseOrdersTable.status} <> 'cancelled'), 0)`.mapWith(
                 Number,
               ),
             receivedValue:
-              sql<number>`coalesce(sum(${purchaseOrdersTable.receivedAmount}), 0)`.mapWith(
+              sql<number>`coalesce(sum(${inOurs(sql`${purchaseOrdersTable.receivedAmount}`, purchaseOrdersTable.currency)}), 0)`.mapWith(
                 Number,
               ),
           })
@@ -92,11 +98,11 @@ router.get(
                 Number,
               ),
             unpaidValue:
-              sql<number>`coalesce(sum(${supplierInvoicesTable.totalAmount} - ${supplierInvoicesTable.paidAmount}) filter (where ${supplierInvoicesTable.status} in ('recorded','partially_paid')), 0)`.mapWith(
+              sql<number>`coalesce(sum(${inOurs(sql`(${supplierInvoicesTable.totalAmount} - ${supplierInvoicesTable.paidAmount})`, supplierInvoicesTable.currency)}) filter (where ${supplierInvoicesTable.status} in ('recorded','partially_paid')), 0)`.mapWith(
                 Number,
               ),
             paidValue:
-              sql<number>`coalesce(sum(${supplierInvoicesTable.paidAmount}), 0)`.mapWith(
+              sql<number>`coalesce(sum(${inOurs(sql`${supplierInvoicesTable.paidAmount}`, supplierInvoicesTable.currency)}), 0)`.mapWith(
                 Number,
               ),
           })

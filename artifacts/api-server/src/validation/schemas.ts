@@ -4,6 +4,7 @@
  */
 import { z } from "zod";
 import { isValidDate } from "../lib/rates.js";
+import { BOOKS_CURRENCY } from "../lib/books-currency.js";
 import {
   zId,
   zOptionalId,
@@ -116,6 +117,21 @@ export const ClientOpeningBody = z.object({
     .refine((v) => v !== 0),
   date: z.string().trim().refine(isValidDate),
   note: zText(500).default(""),
+});
+
+/** One unit of a currency in the currency of the books, from that day on. */
+export const ExchangeRateBody = z.object({
+  currency: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[A-Z]{3}$/)
+    .refine((code) => code !== BOOKS_CURRENCY, {
+      message: "This is the currency the books are kept in",
+      params: { ar: "دي عملة الدفاتر نفسها" },
+    }),
+  date: z.string().trim().refine(isValidDate),
+  rate: z.coerce.number().min(0.000001).max(1_000_000),
 });
 
 /** Money in is positive, money out negative, as the hotel reads its bank. */

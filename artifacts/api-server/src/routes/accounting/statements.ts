@@ -477,8 +477,20 @@ router.get(
 
       const data = await withTenant(propertyId, async (tenantDb) => {
         const aged = ageDebts(await read(tenantDb, date), date);
-        const [books] = await tenantDb
-          .select({ debit: debitSum, credit: creditSum })
+        // Set beside the list currency by currency: a bill in dollars is on the
+        // list in dollars, and in the books at what those were worth.
+        const books = await tenantDb
+          .select({
+            currency: glEntriesTable.currency,
+            worth:
+              sql<number>`sum(${glLinesTable.debit} - ${glLinesTable.credit})`.mapWith(
+                Number,
+              ),
+            amount:
+              sql<number>`sum(coalesce(${glLinesTable.sourceDebit}, ${glLinesTable.debit}) - coalesce(${glLinesTable.sourceCredit}, ${glLinesTable.credit}))`.mapWith(
+                Number,
+              ),
+          })
           .from(glLinesTable)
           .innerJoin(
             glEntriesTable,
@@ -494,19 +506,34 @@ router.get(
               eq(glAccountsTable.code, account),
               lte(glEntriesTable.entryDate, date),
             ),
-          );
-        const inLedger = round(sign * (books.debit - books.credit));
-        const listed =
-          aged.totals.find((row) => row.currency === BOOKS_CURRENCY)?.total ??
-          0;
+          )
+          .groupBy(glEntriesTable.currency);
+        const differences = [
+          ...new Set([
+            BOOKS_CURRENCY,
+            ...books.map((row) => row.currency),
+            ...aged.totals.map((row) => row.currency),
+          ]),
+        ].map((currency) => ({
+          currency,
+          difference: round(
+            sign *
+              (books.find((row) => row.currency === currency)?.amount ?? 0) -
+              (aged.totals.find((row) => row.currency === currency)?.total ??
+                0),
+          ),
+        }));
         return {
           side: req.query.side,
           date,
           ...aged,
           ledger: {
             account,
-            balance: inLedger,
-            difference: round(inLedger - listed),
+            balance: round(
+              sign * books.reduce((sum, row) => sum + row.worth, 0),
+            ),
+            difference: differences[0].difference,
+            foreign: differences.slice(1).filter((row) => row.difference !== 0),
           },
         };
       });

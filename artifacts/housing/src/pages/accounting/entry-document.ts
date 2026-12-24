@@ -13,6 +13,15 @@ export type EntryLine = {
   credit: string;
 };
 
+/** "USD at 50.25": what a foreign record was in, and its rate that day. */
+export const foreignNote = (
+  entry: { currency: string; exchangeRate: string | null },
+  ar: boolean,
+) =>
+  entry.exchangeRate
+    ? `${entry.currency} ${ar ? "بسعر" : "at"} ${Number(entry.exchangeRate)}`
+    : "";
+
 /** The voucher an accountant files behind the papers it came from. */
 export function entryDocument(
   entry: Entry,
@@ -39,6 +48,7 @@ export function entryDocument(
         ar ? "البيان" : "Description",
         ar ? entry.descriptionAr : entry.descriptionEn || entry.descriptionAr,
       ],
+      [ar ? "العملة" : "Currency", foreignNote(entry, ar)],
       [
         ar ? "رحّله" : "Posted by",
         // Entries a module posts by itself carry its internal name.

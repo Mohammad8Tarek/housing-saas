@@ -260,13 +260,14 @@ export function supplierInvoicePosting(invoice: {
    * How the net splits across expense accounts, when the order's lines named
    * their own. Empty means the whole net goes to expenseAccountCode.
    */
-  allocations?: Array<{ accountCode: string; amount: number }>;
+  allocations?: Array<{ accountCode: string; amount: number; worth?: number }>;
 }): LedgerRequest {
   const debitLines: LedgerLine[] =
     invoice.allocations && invoice.allocations.length > 0
       ? invoice.allocations.map((allocation) => ({
           accountCode: allocation.accountCode,
           debit: money(allocation.amount),
+          worth: allocation.worth,
           costCenter: invoice.costCenter,
           department: invoice.department,
           description: `Invoice ${invoice.invoiceNumber}`,
@@ -332,6 +333,11 @@ export function supplierPaymentPosting(payment: {
     descriptionEn: `Payment on invoice ${payment.invoiceNumber}`,
     sourceType: "procurement",
     sourceId: payment.invoiceId,
+    settles: {
+      accountCode: "2010",
+      sourceIds: [payment.invoiceId],
+      byMoney: true,
+    },
     lines: [
       {
         accountCode: "2010",
@@ -533,6 +539,11 @@ export function folioPostingEntry(posting: {
   description?: string | null;
   code?: string | null;
   currency?: string | null;
+  /** what was handed over is worth this in the books, when it was not in the
+   * bill's currency */
+  tenderedWorth?: number | null;
+  /** every line of the same bill, which this one may clear */
+  billLineIds?: number[];
   /** the room's cost centre and department, when the posting carries them */
   costCenter?: string | null;
   department?: string | null;
@@ -568,6 +579,10 @@ export function folioPostingEntry(posting: {
     creditCode = guestOwes ? revenueCode : "1030";
   }
 
+  const worth =
+    posting.kind === "payment" && posting.tenderedWorth
+      ? Math.abs(posting.tenderedWorth)
+      : undefined;
   return {
     entryDate: posting.businessDate,
     currency: posting.currency,
@@ -578,10 +593,16 @@ export function folioPostingEntry(posting: {
     descriptionEn: `Guest folio ${posting.folioId} #${posting.id}: ${label}`,
     sourceType: "front_office",
     sourceId: posting.id,
+    settles: posting.billLineIds && {
+      accountCode: "1030",
+      sourceIds: posting.billLineIds,
+      byMoney: posting.kind === "payment",
+    },
     lines: [
       {
         accountCode: debitCode,
         debit: value,
+        worth: debitCode === "1030" ? undefined : worth,
         description: label,
         costCenter: posting.costCenter ?? undefined,
         department: posting.department ?? undefined,
@@ -589,6 +610,7 @@ export function folioPostingEntry(posting: {
       {
         accountCode: creditCode,
         credit: value,
+        worth: creditCode === "1030" ? undefined : worth,
         description: label,
         costCenter: posting.costCenter ?? undefined,
         department: posting.department ?? undefined,

@@ -49,7 +49,7 @@ import { useLanguage } from "@/context/LanguageContext";
 import { usePermission } from "@/hooks/use-permission";
 import { useDebounce } from "@/hooks/use-debounce";
 import { usePager } from "@/hooks/use-pager";
-import { entryDocument, type EntryLine } from "./entry-document";
+import { entryDocument, foreignNote, type EntryLine } from "./entry-document";
 import {
   ACCOUNT_TYPES,
   ENTRY_STATUS,
@@ -719,6 +719,11 @@ export default function AccountingEntriesPage() {
                     {ar
                       ? entry.descriptionAr
                       : entry.descriptionEn || entry.descriptionAr}
+                    {entry.exchangeRate && (
+                      <span className="block text-xs text-muted-foreground">
+                        {foreignNote(entry, ar)}
+                      </span>
+                    )}
                   </td>
                   <td className="p-3 text-sm">
                     {sourceHref(entry) ? (

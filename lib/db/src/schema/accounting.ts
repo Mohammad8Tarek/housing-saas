@@ -84,6 +84,10 @@ export const glEntriesTable = pgTable(
     totalCredit: numeric("total_credit", { precision: 14, scale: 2 })
       .notNull()
       .default("0"),
+    // the currency the record was in, and what one unit was worth that day; the
+    // totals and the lines are always in the books' own
+    currency: text("currency").notNull().default("EGP"),
+    exchangeRate: numeric("exchange_rate", { precision: 16, scale: 6 }),
     // who typed it; null on what a module posted, and on older entries
     createdByUserId: integer("created_by_user_id"),
     createdByName: text("created_by_name").notNull().default(""),
@@ -130,6 +134,9 @@ export const glLinesTable = pgTable(
     credit: numeric("credit", { precision: 14, scale: 2 })
       .notNull()
       .default("0"),
+    // the same line in the entry's currency; null when that is the books' own
+    sourceDebit: numeric("source_debit", { precision: 14, scale: 2 }),
+    sourceCredit: numeric("source_credit", { precision: 14, scale: 2 }),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),

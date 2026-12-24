@@ -395,22 +395,98 @@ it("a discount and a refund move the guest's bill and the books together", async
   );
 });
 
-it("dollars are not written down as pounds", async () => {
-  const plan = await ok(
-    api("POST", "/front-office/rate-plans", {
-      code: code("U"),
-      nameEn: "USD",
-      currency: "USD",
-      baseAmount: 100,
-      taxPercent: 14,
-    }),
-  );
-  const { delta } = await moved(["1030", "4010"], async () => {
-    const folio = await openFolio({ ratePlanId: plan.id });
-    assert.equal(folio.currency, "USD");
-    assert.equal(folio.summary.balance, 114);
+const setRate = (currency, date, rate) =>
+  api("POST", "/accounting/currencies/rates", { currency, date, rate });
+const dollarPlan = () =>
+  api("POST", "/front-office/rate-plans", {
+    code: code("U"),
+    nameEn: "USD",
+    currency: "USD",
+    baseAmount: 100,
+    taxPercent: 14,
   });
-  assert.deepEqual(delta, { 1030: 0, 4010: 0 });
+
+it("a bill in dollars is worth its day's rate, and closes at zero", async () => {
+  assert.equal((await dollarPlan()).status, 409, "no rate, no dollars");
+  assert.equal((await setRate("EGP", TODAY, 1)).status, 400);
+  await ok(setRate("USD", "2010-01-01", 50));
+  const plan = await ok(dollarPlan());
+  const books = ["1010", "1030", "2020", "4010", "4050", "5120"];
+  const nothing = Object.fromEntries(books.map((account) => [account, 0]));
+
+  const { delta: billed, result: folio } = await moved(books, () =>
+    openFolio({ ratePlanId: plan.id }),
+  );
+  assert.equal(folio.currency, "USD");
+  assert.equal(folio.summary.balance, 114);
+  assert.deepEqual(billed, {
+    ...nothing,
+    1030: 5700,
+    4010: -5000,
+    2020: -700,
+  });
+
+  // The dollar goes up. A discount undoes the charge at the rate it was made
+  // at; money comes in at today's, and the hotel gains the difference.
+  await ok(setRate("USD", TODAY, 52));
+  const less = await moved(books, () =>
+    ok(folioLine(folio.id, { kind: "adjustment", amount: -14 })),
+  );
+  assert.deepEqual(less.delta, { ...nothing, 1030: -700, 4050: 700 });
+  const pay = (id, body) =>
+    ok(folioLine(id, { kind: "payment", method: "cash", ...body }));
+  const half = await moved(books, () => pay(folio.id, { amount: 60 }));
+  assert.deepEqual(half.delta, {
+    ...nothing,
+    1010: 3120,
+    1030: -3000,
+    5120: -120,
+  });
+  // and the rest in pounds
+  const rest = await moved(books, () =>
+    pay(folio.id, { amount: 2080, currency: "EGP" }),
+  );
+  assert.equal(rest.result.folio.summary.balance, 0);
+  assert.deepEqual(rest.delta, {
+    ...nothing,
+    1010: 2080,
+    1030: -2000,
+    5120: -80,
+  });
+
+  // dollars on a bill in pounds, and taken back
+  const local = await openFolio();
+  await ok(folioLine(local.id, { kind: "charge", amount: 520 }));
+  assert.equal(
+    (
+      await folioLine(local.id, {
+        kind: "charge",
+        amount: 1,
+        currency: "USD",
+      })
+    ).status,
+    400,
+  );
+  const abroad = await moved(books, () =>
+    pay(local.id, { amount: 10, currency: "USD" }),
+  );
+  assert.equal(abroad.delta["1010"], 520);
+  const line = abroad.result.folio.postings.at(-1);
+  assert.deepEqual([line.amount, line.tenderedAmount], [-520, 10]);
+  const back = await moved(books, () =>
+    ok(
+      api(
+        "POST",
+        `/front-office/folios/${local.id}/postings/${line.id}/void`,
+        {},
+      ),
+      200,
+    ),
+  );
+  assert.equal(back.delta["1010"], -520);
+
+  const aging = await ok(api("GET", "/accounting/aging?side=receivable"), 200);
+  assert.deepEqual(aging.data.ledger.foreign, []);
 });
 
 it("a bill sent to a company is owed by it, within its limit, until it pays", async () => {
@@ -1028,12 +1104,16 @@ const move = (item, kind, quantity, extra = {}) =>
   });
 
 /** An issued order, made the way the screens make it: request, approval, order. */
-async function issuedOrder(items) {
+async function issuedOrder(items, currency) {
   const supplier = await ok(
     api("POST", "/suppliers/suppliers", { code: code("V"), name: code("Sup") }),
   );
   const request = await ok(
-    api("POST", "/procurement/requests", { title: code("Req"), items }),
+    api("POST", "/procurement/requests", {
+      title: code("Req"),
+      items,
+      currency,
+    }),
   );
   const path = `/procurement/requests/${request.data.id}`;
   await ok(api("POST", `${path}/submit`, {}), 200);
@@ -1162,6 +1242,69 @@ it("goods bought for the store are an asset, and their bill clears what is owed"
   assert.deepEqual(undo.delta, { 1040: 0, 2050: -150, 5010: -50, 5090: 0 });
   const again = await moved(STOCK, () => bill(200));
   assert.deepEqual(again.delta, { 1040: 0, 2050: 150, 5010: 50, 5090: 0 });
+});
+
+it("goods bought in euros sit in the store in pounds, and nothing is left owing", async () => {
+  await ok(setRate("EUR", "2010-01-01", 50));
+  await ok(setRate("EUR", TODAY, 60));
+  const item = await storeItem();
+  const order = await issuedOrder(
+    [{ description: "Tea", quantity: 10, unitPrice: 2, storeItemId: item.id }],
+    "EUR",
+  );
+  const books = ["1020", "1040", "2010", "2050", "5120"];
+  const nothing = Object.fromEntries(books.map((account) => [account, 0]));
+  const arrive = (receivedDate) =>
+    moved(books, () =>
+      ok(
+        api("POST", `/procurement/orders/${order.id}/receipts`, {
+          receivedDate,
+          items: [{ orderItemId: order.items[0].id, quantityReceived: 5 }],
+        }),
+      ),
+    );
+  assert.deepEqual((await arrive("2010-02-01")).delta, {
+    ...nothing,
+    1040: 500,
+    2050: -500,
+  });
+  assert.deepEqual((await arrive(TODAY)).delta, {
+    ...nothing,
+    1040: 600,
+    2050: -600,
+  });
+
+  // Each bill is owed at today's rate and clears the goods at what they came
+  // in for.
+  let bill;
+  for (let half = 0; half < 2; half++) {
+    const { delta, result } = await moved(books, () =>
+      ok(
+        api("POST", "/procurement/invoices", {
+          invoiceNumber: code("INV"),
+          orderId: order.id,
+          subtotal: 10,
+          taxAmount: 0,
+        }),
+      ),
+    );
+    assert.deepEqual(delta, { ...nothing, 2010: -600, 2050: 550, 5120: 50 });
+    bill = result.data;
+  }
+  assert.equal(bill.currency, "EUR");
+  await ok(setRate("EUR", TODAY, 62));
+  const pay = () =>
+    moved(books, () =>
+      ok(
+        api("POST", `/procurement/invoices/${bill.id}/payments`, {
+          amount: 5,
+          method: "bank_transfer",
+        }),
+      ),
+    );
+  const paid = { ...nothing, 1020: -310, 2010: 300, 5120: 10 };
+  assert.deepEqual((await pay()).delta, paid);
+  assert.deepEqual((await pay()).delta, paid);
 });
 
 it("goods arriving in a closed month still arrive, and post once it opens", async () => {
