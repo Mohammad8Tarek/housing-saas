@@ -174,6 +174,9 @@ const unmatched = {
 };
 
 /** Both balances on a day, and the lines that were open on it. */
+/** Lines the system words are English only; their entry has the Arabic. */
+const inArabic = (text: string) => (/[\u0600-\u06FF]/.test(text) ? text : "");
+
 async function standingOn(tenantDb: any, accountId: number, date: string) {
   const openThen = or(noMatch, gt(bankMatchesTable.settledOn, date));
   const [books] = await tenantDb
@@ -722,7 +725,8 @@ router.post(
         );
       const books: OpenItem[] = openBooks.map((row: any) => ({
         date: row.date,
-        text: row.lineDescription || row.descriptionAr,
+        text: row.lineDescription || row.descriptionEn || row.descriptionAr,
+        textAr: inArabic(row.lineDescription) || row.descriptionAr,
         reference: row.entryNo,
         amount: row.amount,
       }));
