@@ -608,7 +608,10 @@ export default function PurchaseOrdersPage() {
             </Button>
             <Button
               onClick={() => receiveMutation.mutate()}
-              disabled={receiveMutation.isPending}
+              disabled={
+                receiveMutation.isPending ||
+                !Object.values(receiveQty).some((qty) => Number(qty) > 0)
+              }
             >
               {ar ? "تسجيل الاستلام" : "Post receipt"}
             </Button>

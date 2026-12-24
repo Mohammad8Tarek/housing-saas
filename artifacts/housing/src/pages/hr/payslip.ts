@@ -21,6 +21,7 @@ export type PayslipRun = {
 
 export type PayslipLine = {
   employeeName: string;
+  employeeNameEn?: string | null;
   basicSalary: string;
   allowances: string;
   overtime: string;
@@ -32,6 +33,10 @@ export type PayslipLine = {
   unpaidDays: string;
   net: string;
 };
+
+/** Who the line is for, in the language of the screen or the paper. */
+export const payslipName = (line: PayslipLine, ar: boolean) =>
+  (!ar && line.employeeNameEn) || line.employeeName;
 
 /** The part of a line's deductions somebody typed, beside the worked out ones. */
 export const typedDeductions = (line: PayslipLine) =>
@@ -74,7 +79,7 @@ export function payslip(
     title: ar ? "قسيمة راتب" : "Payslip",
     number: run.period,
     facts: [
-      [ar ? "الاسم" : "Name", line.employeeName],
+      [ar ? "الاسم" : "Name", payslipName(line, ar)],
       [ar ? "الحالة" : "Status", statusOf(run.status, ar)],
     ],
     columns: [
@@ -122,7 +127,7 @@ export function payrollSheet(
     ],
     rows: lines.map((line, index) => [
       index + 1,
-      line.employeeName,
+      payslipName(line, ar),
       money(line.basicSalary),
       money(line.allowances),
       money(line.overtime),

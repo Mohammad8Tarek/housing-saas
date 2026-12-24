@@ -91,10 +91,15 @@ router.get(
             accountId: glLinesTable.accountId,
             accountCode: glLinesTable.accountCode,
             accountNameAr: glLinesTable.accountNameAr,
+            accountNameEn: glAccountsTable.nameEn,
             debit: sql<number>`${glLinesTable.debit}`.mapWith(Number),
             credit: sql<number>`${glLinesTable.credit}`.mapWith(Number),
           })
           .from(glLinesTable)
+          .leftJoin(
+            glAccountsTable,
+            eq(glLinesTable.accountId, glAccountsTable.id),
+          )
           .where(eq(glLinesTable.entryId, entry.id))
           .orderBy(asc(glLinesTable.accountCode));
         return {

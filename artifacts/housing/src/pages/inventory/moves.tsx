@@ -35,6 +35,7 @@ import {
   apiSend,
   money,
   MOVE_KIND_LABELS,
+  shortUnit,
   useActivePropertyId,
   type StockMove,
   type StoreItem,
@@ -398,7 +399,7 @@ export default function StockLedgerPage() {
                     }`}
                   >
                     {qty > 0 ? "+" : ""}
-                    {qty} {row.unit}
+                    {qty} {shortUnit(row.unit, ar)}
                   </td>
                   <td className="px-4 py-2 text-end font-mono">
                     {Number(row.balanceAfter)}
@@ -486,7 +487,7 @@ export default function StockLedgerPage() {
             <div>
               <Label>
                 {ar ? "الكمية" : "Quantity"}
-                {selectedItem ? ` (${selectedItem.unit})` : ""}
+                {selectedItem ? ` (${shortUnit(selectedItem.unit, ar)})` : ""}
               </Label>
               <Input
                 value={quantity}

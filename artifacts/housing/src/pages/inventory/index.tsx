@@ -24,7 +24,9 @@ import { formatDate } from "@/lib/date-utils";
 import {
   apiGet,
   apiSend,
+  categoryLabel,
   money,
+  shortUnit,
   useActivePropertyId,
   type StockRow,
   type StoreSummary,
@@ -272,14 +274,14 @@ export default function InventoryOverviewPage() {
                     {ar && row.itemNameAr ? row.itemNameAr : row.itemName}
                   </div>
                   <div className="text-xs text-muted-foreground">
-                    {row.itemCode} · {row.category}
+                    {row.itemCode} · {categoryLabel(row.category, ar)}
                   </div>
                 </td>
                 <td className="px-4 py-2 text-muted-foreground">
-                  {row.locationName}
+                  {(ar && row.locationNameAr) || row.locationName}
                 </td>
                 <td className="px-4 py-2 text-end font-medium tabular-nums">
-                  {row.onHand} {row.unit}
+                  {row.onHand} {shortUnit(row.unit, ar)}
                   {row.belowMin && (
                     <StatusChip
                       status="low"

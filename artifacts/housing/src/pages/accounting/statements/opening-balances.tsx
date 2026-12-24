@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { TableShell } from "@/components/ui/data-table";
 import { usePermission } from "@/hooks/use-permission";
 import { formatDate } from "@/lib/date-utils";
+import { lineAccountName } from "@/components/journal-entries";
 import { ACCOUNT_TYPES, accountName, apiGet, apiSend, money } from "../shared";
 import {
   DateField,
@@ -25,6 +26,7 @@ type Opening = {
     accountId: number;
     accountCode: string;
     accountNameAr: string;
+    accountNameEn: string | null;
     debit: number;
     credit: number;
   }>;
@@ -114,7 +116,7 @@ export function OpeningBalances({ ar, propertyId }: TabProps) {
                   <td className="p-3 font-mono text-[12px]">
                     {line.accountCode}
                   </td>
-                  <td className="p-3">{line.accountNameAr}</td>
+                  <td className="p-3">{lineAccountName(line, ar)}</td>
                   <td className="p-3 text-end">
                     {line.debit ? money(line.debit) : ""}
                   </td>
