@@ -21,6 +21,8 @@ import {
   withTenant,
   glAccountsTable,
   cashShiftsTable,
+  clientAccountsTable,
+  clientLinesTable,
   glEntriesTable,
   glLinesTable,
   activityLogsTable,
@@ -74,6 +76,7 @@ import {
   sportsEnrolmentPosting,
   supplierInvoicePosting,
   cashDifferencePosting,
+  clientPaymentPosting,
   supplierPaymentPosting,
 } from "../../lib/ledger-postings.js";
 import dataRouter from "./data.js";
@@ -350,6 +353,25 @@ router.post(
             shift.status === "closed"
               ? cashDifferencePosting({ ...shift, date: today() })
               : null;
+          if (!request) return { error: "nothing_to_post" as const };
+          return { ledger: await postToLedger(tenantDb, request) };
+        }
+
+        if (row.entityType === "client_line") {
+          const [found] = await tenantDb
+            .select({ line: clientLinesTable, client: clientAccountsTable })
+            .from(clientLinesTable)
+            .innerJoin(
+              clientAccountsTable,
+              eq(clientAccountsTable.id, clientLinesTable.clientId),
+            )
+            .where(eq(clientLinesTable.id, entityId));
+          if (!found) return { error: "record_gone" as const };
+          const entries = await booked("client_account");
+          if (entries.last) return { already: entries.last };
+          const request = found.line.voidedAt
+            ? null
+            : clientPaymentPosting(found.line, found.client);
           if (!request) return { error: "nothing_to_post" as const };
           return { ledger: await postToLedger(tenantDb, request) };
         }

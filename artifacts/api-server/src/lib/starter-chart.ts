@@ -74,6 +74,13 @@ export const STARTER_CHART: SeedAccount[] = [
     isPostable: true,
   },
   {
+    code: "1080",
+    nameAr: "مدينون - شركات ووكلاء",
+    nameEn: "Company receivables",
+    accountType: "asset",
+    isPostable: true,
+  },
+  {
     code: "1100",
     nameAr: "أصول ثابتة",
     nameEn: "Fixed assets",

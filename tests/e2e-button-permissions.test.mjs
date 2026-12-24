@@ -124,6 +124,11 @@ const BUTTONS = [
   ],
   ["accounting.reopen_period", "POST", "/accounting/years/1900-12/reopen", {}],
   ["accounting.post", "POST", "/accounting/opening-balances", {}],
+  ["accounting.manage_accounts", "POST", "/client-accounts", {}],
+  ["accounting.manage_accounts", "PUT", "/client-accounts/999999", {}],
+  ["accounting.post", "POST", "/client-accounts/999999/payments", {}],
+  ["accounting.post", "POST", "/client-accounts/999999/opening", {}],
+  ["accounting.reverse", "POST", "/client-accounts/lines/999999/void", {}],
   [
     "accounting.reopen_period",
     "POST",

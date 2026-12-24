@@ -49,6 +49,7 @@ const SOURCES: Names = {
   restaurant: { ar: "المطعم", en: "Restaurant" },
   membership: { ar: "عضوية النادي", en: "Club membership" },
   sports: { ar: "نشاط رياضي", en: "Sports" },
+  client_account: { ar: "تحصيل من شركة", en: "Company payment" },
   drop: { ar: "توريد للخزنة الرئيسية", en: "Moved to the safe" },
   top_up: { ar: "زيادة العهدة", en: "Added to the float" },
 };
