@@ -19,9 +19,9 @@ import {
 import { useLanguage } from "@/context/LanguageContext";
 import { usePermission } from "@/hooks/use-permission";
 import { useProperty } from "@/context/PropertyContext";
-import { showPrintPreview } from "@/lib/print-preview";
+import { usePrintDocument } from "@/lib/use-print-document";
 import { PAYROLL_STATUS, apiGet, money, useActivePropertyId } from "./shared";
-import { payslipHtml, payslipsHtml } from "./payslip";
+import { payrollSheet, payslip } from "./payslip";
 
 type Run = {
   id: number;
@@ -54,6 +54,7 @@ export default function PayrollRunPage() {
   const propertyId = useActivePropertyId();
   const { propertySlug } = useProperty() as { propertySlug?: string };
   const { can } = usePermission();
+  const print = usePrintDocument();
 
   const query = useQuery({
     queryKey: ["hr", "payroll", "run", propertyId, runId],
@@ -127,7 +128,7 @@ export default function PayrollRunPage() {
             {can("hr", "export") && (
               <Button
                 size="sm"
-                onClick={() => showPrintPreview(payslipsHtml(run, lines))}
+                onClick={() => void print((ar) => payrollSheet(run, lines, ar))}
               >
                 <Printer className="h-4 w-4 me-2" />
                 {ar ? "طباعة الكشوف" : "Print payslips"}
@@ -243,7 +244,7 @@ export default function PayrollRunPage() {
                           className="h-7 w-7"
                           title={ar ? "طباعة القسيمة" : "Print payslip"}
                           onClick={() =>
-                            showPrintPreview(payslipHtml(run, line))
+                            void print((ar) => payslip(run, line, ar))
                           }
                         >
                           <Printer className="h-3.5 w-3.5" />

@@ -31,7 +31,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { StatusChip } from "@/components/ui/status-chip";
 import { useLanguage } from "@/context/LanguageContext";
 import { usePermission } from "@/hooks/use-permission";
-import { showPrintPreview } from "@/lib/print-preview";
+import { usePrintDocument } from "@/lib/use-print-document";
 import { useLocation } from "wouter";
 import {
   PAYROLL_STATUS,
@@ -40,7 +40,7 @@ import {
   money,
   useActivePropertyId,
 } from "./shared";
-import { payslipHtml, payslipsHtml } from "./payslip";
+import { payrollSheet, payslip } from "./payslip";
 
 type Run = {
   id: number;
@@ -89,6 +89,7 @@ export default function HrPayrollPage() {
     URL.revokeObjectURL(url);
   };
   const { can } = usePermission();
+  const print = usePrintDocument();
 
   const [period, setPeriod] = useState(new Date().toISOString().slice(0, 7));
   const [openRunId, setOpenRunId] = useState<number | null>(null);
@@ -201,12 +202,12 @@ export default function HrPayrollPage() {
   // ./payslip so a run's own page prints exactly the same paper.
   const printPayslip = (line: Line) => {
     if (!detail) return;
-    showPrintPreview(payslipHtml(detail.run, line));
+    void print((ar) => payslip(detail.run, line, ar));
   };
 
   const printPayslips = () => {
     if (!detail) return;
-    showPrintPreview(payslipsHtml(detail.run, detail.lines));
+    void print((ar) => payrollSheet(detail.run, detail.lines, ar));
   };
 
   return (

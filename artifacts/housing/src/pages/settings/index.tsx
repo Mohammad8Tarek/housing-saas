@@ -38,6 +38,7 @@ import {
   useSettingsForm,
   DEFAULT_JOB_LEVEL_POLICIES,
 } from "./hooks/useSettingsForm";
+import { CompanyDetailsCard } from "./components/CompanyDetailsCard";
 import { GeneralSettings } from "./components/GeneralSettings";
 import { SettingsLoadError } from "./components/SettingsLoadError";
 import { SecuritySettings } from "./components/SecuritySettings";
@@ -451,6 +452,12 @@ export default function Settings() {
                   </PermissionGate>
                 </div>
               </form>
+              <div className="mt-4">
+                <CompanyDetailsCard
+                  ar={ar}
+                  propertyId={selectedPropertyId ?? undefined}
+                />
+              </div>
             </TabsContent>
           )}
 

@@ -19,7 +19,13 @@
  */
 import { useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "wouter";
-import { ArrowLeft, FileText, PackageCheck, ReceiptText } from "lucide-react";
+import {
+  ArrowLeft,
+  FileText,
+  PackageCheck,
+  Printer,
+  ReceiptText,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
 import { StatusChip } from "@/components/ui/status-chip";
@@ -27,6 +33,8 @@ import { EmptyState } from "@/components/ui/data-table";
 import { useLanguage } from "@/context/LanguageContext";
 import { useProperty } from "@/context/PropertyContext";
 import { formatDate } from "@/lib/date-utils";
+import { usePrintDocument } from "@/lib/use-print-document";
+import { orderDocument } from "./order-document";
 import { apiGet, money, useActivePropertyId } from "./shared";
 
 type OrderLine = {
@@ -124,6 +132,7 @@ export default function PurchaseOrderDetailPage() {
   const { language } = useLanguage();
   const ar = language === "ar";
   const propertyId = useActivePropertyId();
+  const print = usePrintDocument();
   const { propertySlug } = useProperty() as { propertySlug?: string };
 
   const query = useQuery({
@@ -254,6 +263,13 @@ export default function PurchaseOrderDetailPage() {
                 {ar ? "أوامر الشراء" : "Purchase orders"}
               </Button>
             </Link>
+            <Button
+              size="sm"
+              onClick={() => void print((ar) => orderDocument(order, ar))}
+            >
+              <Printer className="h-4 w-4 me-2" />
+              {ar ? "طباعة" : "Print"}
+            </Button>
             <Button
               variant="outline"
               size="sm"

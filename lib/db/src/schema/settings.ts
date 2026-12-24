@@ -200,6 +200,12 @@ export const settingsTable = pgTable("settings", {
   housingManager2Phone: text("housing_manager_2_phone").default(""),
   housingManager2Email: text("housing_manager_2_email").default(""),
 
+  // The company as its papers name it: see CompanyBody in the API's validation.
+  companyProfile: jsonb("company_profile")
+    .$type<Record<string, string | number>>()
+    .notNull()
+    .default({}),
+
   updatedAt: timestamp("updated_at", { withTimezone: true })
     .notNull()
     .defaultNow()

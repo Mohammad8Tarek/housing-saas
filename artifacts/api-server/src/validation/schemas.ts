@@ -28,6 +28,30 @@ const optJson = z
   .union([z.record(z.string(), z.any()), z.array(z.any())])
   .optional();
 
+/** What every printed document says about the company that issued it. */
+export const CompanyBody = z.object({
+  legalNameAr: zText(200).default(""),
+  legalNameEn: zText(200).default(""),
+  taxId: z
+    .string()
+    .trim()
+    .max(30)
+    .refine((v) => /^[\d\s-]*$/.test(v), {
+      message: "The tax number holds digits only",
+      params: { ar: "الرقم الضريبي أرقام فقط" },
+    })
+    .default(""),
+  commercialRegister: zText(60).default(""),
+  addressAr: zText(300).default(""),
+  addressEn: zText(300).default(""),
+  phone: zText(60).default(""),
+  email: zText(200).default(""),
+  footerAr: zText(500).default(""),
+  footerEn: zText(500).default(""),
+  /** the last month of the financial year */
+  yearEndMonth: z.coerce.number().int().min(1).max(12).default(12),
+});
+
 export const UpdateSettingsBody = z
   .object({
     systemName: optText(200),

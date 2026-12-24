@@ -508,3 +508,24 @@ it("an item below its minimum is bought once and received onto its shelf", async
   assert.equal(receipt.status, 201, JSON.stringify(receipt.json));
   assert.equal(await suggested(), undefined);
 });
+
+it("keeps the company details that head every printed document", async () => {
+  const path = "/settings/company";
+  const { hotelName, logo, ...before } = (await api("GET", path)).json;
+  assert.ok(hotelName);
+  assert.equal(typeof logo, "string");
+  const bad = await api("PUT", path, { ...before, taxId: "12a" });
+  assert.equal(bad.status, 400);
+  assert.match(JSON.stringify(bad.json), /أرقام فقط/);
+  const details = { ...before, legalNameAr: "شركة", taxId: "123-456-789" };
+  assert.equal((await api("PUT", path, details)).status, 200);
+  const { json } = await api("GET", path);
+  assert.deepEqual(
+    [json.legalNameAr, json.taxId, json.yearEndMonth],
+    ["شركة", "123-456-789", before.yearEndMonth],
+  );
+  // Saving the rest of the settings leaves the company alone.
+  await api("PATCH", "/settings", { systemName: "Test" });
+  assert.equal((await api("GET", path)).json.taxId, "123-456-789");
+  await api("PUT", path, before);
+});
