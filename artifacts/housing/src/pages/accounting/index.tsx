@@ -52,6 +52,7 @@ import {
   ACCOUNT_TYPES,
   ENTRY_STATUS,
   SOURCE_TYPES,
+  accountName,
   apiGet,
   apiSend,
   money,
@@ -252,6 +253,7 @@ export default function AccountingEntriesPage() {
             accountId: number;
             code: string;
             nameAr: string;
+            nameEn: string;
             accountType: string;
             debit: number;
             credit: number;
@@ -272,6 +274,7 @@ export default function AccountingEntriesPage() {
             accountId: number;
             code: string;
             nameAr: string;
+            nameEn: string;
             accountType: string;
             debit: number;
             credit: number;
@@ -583,7 +586,7 @@ export default function AccountingEntriesPage() {
           icon={BadgeCheck}
         />
         <KpiCard
-          label={ar ? "صافي الربح" : "Net"}
+          label={ar ? "ربح لم يُقفل بعد" : "Profit not closed yet"}
           value={money(
             (summary?.byType.revenue ?? 0) - (summary?.byType.expense ?? 0),
           )}
@@ -836,7 +839,7 @@ export default function AccountingEntriesPage() {
                       {row.code}
                     </button>
                   </td>
-                  <td className="p-3">{row.nameAr}</td>
+                  <td className="p-3">{accountName(row, ar)}</td>
                   <td className="p-3 text-sm">
                     {ar
                       ? (ACCOUNT_TYPES[row.accountType]?.ar ?? row.accountType)
@@ -887,7 +890,7 @@ export default function AccountingEntriesPage() {
                 return (
                   <tr key={row.accountId} className="border-t border-border">
                     <td className="p-3 font-mono text-[12px]">{row.code}</td>
-                    <td className="p-3">{row.nameAr}</td>
+                    <td className="p-3">{accountName(row, ar)}</td>
                     <td className="p-3 text-sm">
                       {ar
                         ? (ACCOUNT_TYPES[row.accountType]?.ar ??
@@ -901,7 +904,7 @@ export default function AccountingEntriesPage() {
               })}
               <tr className="border-t border-border bg-muted/40 font-medium">
                 <td className="p-3" colSpan={3}>
-                  {ar ? "صافي الربح" : "Net"}
+                  {ar ? "صافي الربح" : "Net profit"}
                 </td>
                 <td className="p-3 tabular-nums">
                   {money(pnlQuery.data?.data.totals.net ?? 0)}
