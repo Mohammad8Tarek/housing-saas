@@ -19,10 +19,10 @@ import {
 
 const BANDS = [
   { key: "notDue", ar: "لم يحن", en: "Not due" },
-  { key: "d30", ar: "١ إلى ٣٠ يوم", en: "1 to 30 days" },
-  { key: "d60", ar: "٣١ إلى ٦٠", en: "31 to 60" },
-  { key: "d90", ar: "٦١ إلى ٩٠", en: "61 to 90" },
-  { key: "older", ar: "أكثر من ٩٠", en: "Over 90" },
+  { key: "d30", ar: "1 إلى 30 يوم", en: "1 to 30 days" },
+  { key: "d60", ar: "31 إلى 60", en: "31 to 60" },
+  { key: "d90", ar: "61 إلى 90", en: "61 to 90" },
+  { key: "older", ar: "أكثر من 90", en: "Over 90" },
 ] as const;
 
 type Bands = Record<(typeof BANDS)[number]["key"] | "total", number> & {
