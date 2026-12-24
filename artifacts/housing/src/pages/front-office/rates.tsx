@@ -44,6 +44,7 @@ import {
 } from "lucide-react";
 import { LOOKUP_CATEGORIES, useLookupValues } from "@/hooks/use-lookup-values";
 import {
+  deskWord,
   NoPropertyCard,
   ScreenHeader,
   isoInDays,
@@ -413,7 +414,9 @@ export default function Rates() {
                           </Badge>
                         )}
                       </TableCell>
-                      <TableCell className="text-xs">{p.pricingMode}</TableCell>
+                      <TableCell className="text-xs">
+                        {deskWord(p.pricingMode, ar)}
+                      </TableCell>
                       <TableCell className="text-end tabular-nums">
                         {money(p.baseAmount, p.currency)}
                       </TableCell>
@@ -458,7 +461,7 @@ export default function Rates() {
           </CardTitle>
           <CardDescription className="text-xs">
             {selected
-              ? `${selected.pricingMode} · ${money(selected.baseAmount, selected.currency)} · ${ar ? "ضريبة" : "tax"} ${selected.taxPercent}%`
+              ? `${deskWord(selected.pricingMode, ar)} · ${money(selected.baseAmount, selected.currency)} · ${ar ? "ضريبة" : "tax"} ${selected.taxPercent}%`
               : ar
                 ? "اختر خطة من الشبكة أعلاه."
                 : "Pick a plan in the grid above."}
@@ -807,7 +810,9 @@ export default function Rates() {
               </select>
             </div>
             <div>
-              <Label className="text-xs">{ar ? "الاسم EN" : "Name (EN)"}</Label>
+              <Label className="text-xs">
+                {ar ? "الاسم بالإنجليزية" : "Name in English"}
+              </Label>
               <Input
                 value={planForm.nameEn}
                 onChange={(e) =>
@@ -818,7 +823,9 @@ export default function Rates() {
               />
             </div>
             <div>
-              <Label className="text-xs">{ar ? "الاسم AR" : "Name (AR)"}</Label>
+              <Label className="text-xs">
+                {ar ? "الاسم بالعربية" : "Name in Arabic"}
+              </Label>
               <Input
                 value={planForm.nameAr}
                 onChange={(e) =>
