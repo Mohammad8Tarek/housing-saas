@@ -98,7 +98,7 @@ import {
   getProfileDisplayDepartment,
 } from "@/lib/profile-display-utils";
 export function ProfilesPage() {
-  const { activePropertyId } = useProperty();
+  const { activePropertyId, activeProperty } = useProperty();
   const { language } = useLanguage();
   const queryClient = useQueryClient();
   const ar = language === "ar";
@@ -1716,6 +1716,7 @@ export function ProfilesPage() {
             ? activePropertyId
             : 1
         }
+        propertyName={activeProperty?.name}
         isOpen={importOpen}
         onClose={() => setImportOpen(false)}
         onImportSuccess={() => {
