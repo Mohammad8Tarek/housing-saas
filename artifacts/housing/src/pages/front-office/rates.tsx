@@ -32,12 +32,21 @@ import { PermissionGate } from "@/components/ui/permission-gate";
 import { TableSkeleton } from "@/components/ui/page-states";
 import { usePermission } from "@/hooks/use-permission";
 import { toast } from "sonner";
-import { Calculator, Coins, Plus, RefreshCw, Search } from "lucide-react";
+import {
+  Calculator,
+  Coins,
+  Plus,
+  RefreshCw,
+  Search,
+  Trash2,
+} from "lucide-react";
+import { LOOKUP_CATEGORIES, useLookupValues } from "@/hooks/use-lookup-values";
 import {
   NoPropertyCard,
   ScreenHeader,
   isoInDays,
   money,
+  refusalText,
   todayIso,
   useFrontOffice,
 } from "./shared";
@@ -86,6 +95,14 @@ export default function Rates() {
     seasonEnd: "",
     seasonMultiplier: "1.5",
   });
+
+  // The price being typed for one room type of the selected plan.
+  const [priceForm, setPriceForm] = useState({ roomType: "", amount: "" });
+  const [savingPrice, setSavingPrice] = useState(false);
+  const roomTypes = useLookupValues(
+    propertyId ?? undefined,
+    LOOKUP_CATEGORIES.ROOM_TYPE,
+  );
 
   const [preview, setPreview] = useState<Preview | null>(null);
   const [previewLoading, setPreviewLoading] = useState(false);
@@ -176,6 +193,47 @@ export default function Rates() {
       toast.error(err?.message || "Failed to create the rate plan");
     } finally {
       setSavingPlan(false);
+    }
+  };
+
+  /** Add or change one room type's price, or take it off the plan. */
+  const changePrice = async (roomType: string, amount: number | null) => {
+    if (!selected) return;
+    setSavingPrice(true);
+    try {
+      const path = `/api/front-office/rate-plans/${selected.id}/prices`;
+      const res =
+        amount === null
+          ? await api(`${path}/${encodeURIComponent(roomType)}`, {
+              method: "DELETE",
+            })
+          : await api(path, {
+              method: "PUT",
+              body: JSON.stringify({ prices: [{ roomType, amount }] }),
+            });
+      if (!res.ok)
+        throw new Error(
+          refusalText(
+            await res.json().catch(() => null),
+            ar,
+            ar ? "تعذر حفظ السعر" : "Could not save the price",
+          ),
+        );
+      toast.success(
+        amount === null
+          ? ar
+            ? "تم حذف السعر، ويُستخدم السعر الأساسي"
+            : "Price removed; the base rate applies"
+          : ar
+            ? "تم حفظ السعر"
+            : "Price saved",
+      );
+      setPriceForm({ roomType: "", amount: "" });
+      await loadPlans();
+    } catch (err: any) {
+      toast.error(err?.message);
+    } finally {
+      setSavingPrice(false);
     }
   };
 
@@ -431,13 +489,14 @@ export default function Rates() {
                       <TableHead className="text-end">
                         {ar ? "السعر" : "Rate"}
                       </TableHead>
+                      {canEdit && <TableHead className="w-40" />}
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {selected.prices.length === 0 ? (
                       <TableRow>
                         <TableCell
-                          colSpan={2}
+                          colSpan={canEdit ? 3 : 2}
                           className="py-6 text-center text-sm text-muted-foreground"
                         >
                           {ar
@@ -452,11 +511,110 @@ export default function Rates() {
                           <TableCell className="text-end tabular-nums">
                             {money(pr.amount, selected.currency)}
                           </TableCell>
+                          {canEdit && (
+                            <TableCell className="text-end">
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={() =>
+                                  setPriceForm({
+                                    roomType: pr.roomType,
+                                    amount: String(pr.amount),
+                                  })
+                                }
+                              >
+                                {ar ? "تعديل" : "Edit"}
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                aria-label={
+                                  ar
+                                    ? `حذف سعر ${pr.roomType}`
+                                    : `Remove the ${pr.roomType} price`
+                                }
+                                disabled={savingPrice}
+                                onClick={() =>
+                                  void changePrice(pr.roomType, null)
+                                }
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </Button>
+                            </TableCell>
+                          )}
                         </TableRow>
                       ))
                     )}
                   </TableBody>
                 </Table>
+                {canEdit && (
+                  <div className="mt-3 flex flex-wrap items-end gap-2">
+                    <div>
+                      <Label htmlFor="price-room-type" className="text-xs">
+                        {ar ? "نوع الغرفة" : "Room type"}
+                      </Label>
+                      <Input
+                        id="price-room-type"
+                        list="price-room-types"
+                        value={priceForm.roomType}
+                        onChange={(e) =>
+                          setPriceForm((f) => ({
+                            ...f,
+                            roomType: e.target.value,
+                          }))
+                        }
+                        className="h-8 text-xs mt-1"
+                      />
+                      <datalist id="price-room-types">
+                        {(roomTypes.data ?? []).map((type) => (
+                          <option key={type.id} value={type.value}>
+                            {type.valueAr ?? ""}
+                          </option>
+                        ))}
+                      </datalist>
+                    </div>
+                    <div>
+                      <Label htmlFor="price-amount" className="text-xs">
+                        {ar ? "السعر" : "Rate"} ({selected.currency})
+                      </Label>
+                      <Input
+                        id="price-amount"
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        value={priceForm.amount}
+                        onChange={(e) =>
+                          setPriceForm((f) => ({
+                            ...f,
+                            amount: e.target.value,
+                          }))
+                        }
+                        className="h-8 text-xs mt-1"
+                      />
+                    </div>
+                    <Button
+                      size="sm"
+                      disabled={
+                        savingPrice ||
+                        !priceForm.roomType.trim() ||
+                        !(Number(priceForm.amount) > 0)
+                      }
+                      onClick={() =>
+                        void changePrice(
+                          priceForm.roomType.trim(),
+                          Number(priceForm.amount),
+                        )
+                      }
+                    >
+                      {ar ? "حفظ السعر" : "Save price"}
+                    </Button>
+                    <p className="basis-full text-xs text-muted-foreground">
+                      {ar
+                        ? "السعر الجديد يطبق على الليالي التي لم تُرحّل بعد، حتى للنزلاء الحاليين على هذه الخطة."
+                        : "A new price applies to every night not posted yet, including guests already on this plan."}
+                    </p>
+                  </div>
+                )}
               </TabsContent>
 
               <TabsContent value="seasons">

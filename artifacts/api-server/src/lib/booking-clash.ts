@@ -89,6 +89,127 @@ export interface BookingClash {
   messageAr: string;
 }
 
+export interface Booking extends Taken {
+  roomId: number;
+  from: string;
+  /** null when nobody has said when the stay ends */
+  to: string | null;
+}
+
+/**
+ * Everything that holds a bed, in one room or in the whole house: residents
+ * living there, reservations still to come, and guests billed at the desk.
+ */
+export async function loadBookings(
+  tenantDb: TenantDb,
+  only: { roomId?: number; exceptReservationId?: number } = {},
+): Promise<Booking[]> {
+  const reservations = await tenantDb
+    .select({
+      roomId: reservationsTable.roomId,
+      from: reservationsTable.checkInDate,
+      to: reservationsTable.checkOutDate,
+      bedNumber: reservationsTable.bedNumber,
+      notes: reservationsTable.notes,
+      firstName: reservationsTable.firstName,
+      lastName: reservationsTable.lastName,
+    })
+    .from(reservationsTable)
+    .where(
+      and(
+        only.roomId ? eq(reservationsTable.roomId, only.roomId) : undefined,
+        inArray(reservationsTable.status, ["UPCOMING", "CONFIRMED", "PENDING"]),
+        only.exceptReservationId
+          ? ne(reservationsTable.id, only.exceptReservationId)
+          : undefined,
+      ),
+    );
+  const stays = await tenantDb
+    .select({
+      roomId: assignmentsTable.roomId,
+      from: assignmentsTable.checkInDate,
+      to: assignmentsTable.expectedCheckOutDate,
+      bedNumber: assignmentsTable.bedNumber,
+      isEntireRoom: assignmentsTable.isEntireRoom,
+      firstName: profilesTable.firstName,
+      lastName: profilesTable.lastName,
+    })
+    .from(assignmentsTable)
+    .leftJoin(profilesTable, eq(assignmentsTable.profileId, profilesTable.id))
+    .where(
+      and(
+        only.roomId ? eq(assignmentsTable.roomId, only.roomId) : undefined,
+        eq(assignmentsTable.status, "ACTIVE"),
+      ),
+    );
+
+  // A guest billed straight at the desk has no reservation and no bed, only an
+  // open bill on the room: that room is sold whole for those nights. A bill
+  // whose guest already lives in the room is that same stay, counted above.
+  const folios = await tenantDb
+    .select({
+      roomId: foliosTable.roomId,
+      from: foliosTable.checkInDate,
+      to: foliosTable.checkOutDate,
+      guestName: foliosTable.guestName,
+    })
+    .from(foliosTable)
+    .where(
+      and(
+        only.roomId ? eq(foliosTable.roomId, only.roomId) : undefined,
+        eq(foliosTable.status, "open"),
+        sql`${foliosTable.reservationId} IS NULL`,
+        sql`NOT EXISTS (
+          SELECT 1 FROM ${assignmentsTable} a
+           WHERE a.room_id = ${foliosTable.roomId}
+             AND a.status = 'ACTIVE'
+             AND a.profile_id = ${foliosTable.profileId}
+        )`,
+      ),
+    );
+
+  const name = (r: { firstName: string | null; lastName: string | null }) =>
+    `${r.firstName ?? ""} ${r.lastName ?? ""}`.trim();
+  const nights = (r: { from: unknown; to: unknown }) => ({
+    from: day(r.from),
+    to: day(r.to) || null,
+  });
+  // A reservation nobody turned up for does not hold the bed for ever: its own
+  // departure date ends it, like any other.
+  const all = [
+    ...stays.map((s) => ({
+      ...nights(s),
+      roomId: s.roomId,
+      bed: s.isEntireRoom ? ("ALL" as const) : (s.bedNumber ?? null),
+      name: name(s),
+      source: "stay" as const,
+    })),
+    ...reservations.map((r) => ({
+      ...nights(r),
+      roomId: r.roomId,
+      bed: bookedBed(r),
+      name: name(r),
+      source: "reservation" as const,
+    })),
+    ...folios.map((f) => ({
+      ...nights(f),
+      roomId: f.roomId,
+      bed: "ALL" as const,
+      name: f.guestName,
+      source: "folio" as const,
+    })),
+  ];
+  return all.flatMap((booking) =>
+    booking.roomId === null ? [] : [{ ...booking, roomId: booking.roomId }],
+  );
+}
+
+/** Beds nobody holds in a room, given the bookings that share one night. */
+export function freeBeds(capacity: number, taken: Taken[]): number {
+  if (taken.some((t) => t.bed === "ALL")) return 0;
+  return Math.max(0, Math.max(1, capacity) - taken.length);
+}
+
 /**
  * Checks inside the caller's transaction, with the room row locked, so two
  * desks cannot take the last bed at the same moment.
@@ -131,94 +252,9 @@ export async function findBookingClash(
     };
   }
 
-  const reservations = await tenantDb
-    .select({
-      from: reservationsTable.checkInDate,
-      to: reservationsTable.checkOutDate,
-      bedNumber: reservationsTable.bedNumber,
-      notes: reservationsTable.notes,
-      firstName: reservationsTable.firstName,
-      lastName: reservationsTable.lastName,
-    })
-    .from(reservationsTable)
-    .where(
-      and(
-        eq(reservationsTable.roomId, want.roomId),
-        inArray(reservationsTable.status, ["UPCOMING", "CONFIRMED", "PENDING"]),
-        want.exceptReservationId
-          ? ne(reservationsTable.id, want.exceptReservationId)
-          : sql`true`,
-      ),
-    );
-  const stays = await tenantDb
-    .select({
-      from: assignmentsTable.checkInDate,
-      to: assignmentsTable.expectedCheckOutDate,
-      bedNumber: assignmentsTable.bedNumber,
-      isEntireRoom: assignmentsTable.isEntireRoom,
-      firstName: profilesTable.firstName,
-      lastName: profilesTable.lastName,
-    })
-    .from(assignmentsTable)
-    .leftJoin(profilesTable, eq(assignmentsTable.profileId, profilesTable.id))
-    .where(
-      and(
-        eq(assignmentsTable.roomId, want.roomId),
-        eq(assignmentsTable.status, "ACTIVE"),
-      ),
-    );
-
-  // A guest billed straight at the desk has no reservation and no bed, only an
-  // open bill on the room: that room is sold whole for those nights. A bill
-  // whose guest already lives in the room is that same stay, counted above.
-  const folios = await tenantDb
-    .select({
-      from: foliosTable.checkInDate,
-      to: foliosTable.checkOutDate,
-      guestName: foliosTable.guestName,
-    })
-    .from(foliosTable)
-    .where(
-      and(
-        eq(foliosTable.roomId, want.roomId),
-        eq(foliosTable.status, "open"),
-        sql`${foliosTable.reservationId} IS NULL`,
-        sql`NOT EXISTS (
-          SELECT 1 FROM ${assignmentsTable} a
-           WHERE a.room_id = ${want.roomId}
-             AND a.status = 'ACTIVE'
-             AND a.profile_id = ${foliosTable.profileId}
-        )`,
-      ),
-    );
-
-  const name = (r: { firstName: string | null; lastName: string | null }) =>
-    `${r.firstName ?? ""} ${r.lastName ?? ""}`.trim();
-  // A reservation nobody turned up for does not hold the bed for ever: its own
-  // departure date ends it, like any other.
-  const taken: Taken[] = [
-    ...stays
-      .filter((s) => nightsOverlap(want, s))
-      .map((s) => ({
-        bed: s.isEntireRoom ? ("ALL" as const) : (s.bedNumber ?? null),
-        name: name(s),
-        source: "stay" as const,
-      })),
-    ...reservations
-      .filter((r) => nightsOverlap(want, r))
-      .map((r) => ({
-        bed: bookedBed(r),
-        name: name(r),
-        source: "reservation" as const,
-      })),
-    ...folios
-      .filter((f) => nightsOverlap(want, f))
-      .map((f) => ({
-        bed: "ALL" as const,
-        name: f.guestName,
-        source: "folio" as const,
-      })),
-  ];
+  const taken = (await loadBookings(tenantDb, want)).filter((booking) =>
+    nightsOverlap(want, booking),
+  );
   const clash = clashAmong(want.bed, room.capacity, taken);
   if (!clash) return null;
 

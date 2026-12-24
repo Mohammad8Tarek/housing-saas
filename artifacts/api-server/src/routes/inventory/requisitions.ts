@@ -337,7 +337,7 @@ router.post(
   },
 );
 
-// ─── Edit a draft ─────────────────────────────────────────────────────────
+// ─── Edit a draft, or correct a rejected one ─────────────────────────────────────────────────────────
 
 router.patch(
   "/:id",
@@ -356,7 +356,8 @@ router.patch(
           .from(storeRequisitionsTable)
           .where(eq(storeRequisitionsTable.id, id));
         if (!header) return { error: "not_found" as const };
-        if (header.status !== "draft") return { error: "bad_status" as const };
+        if (header.status !== "draft" && header.status !== "rejected")
+          return { error: "bad_status" as const };
 
         const [updated] = await tenantDb
           .update(storeRequisitionsTable)
@@ -400,8 +401,8 @@ router.patch(
           ],
           bad_status: [
             409,
-            "لا يمكن تعديل طلب إلا وهو مسودة",
-            "Only a draft requisition can be edited",
+            "التعديل متاح للمسودة أو للطلب المرفوض فقط",
+            "Only a draft or a rejected requisition can be edited",
           ],
         };
         const [status, message, messageEn] = map[result.error as string] ?? [

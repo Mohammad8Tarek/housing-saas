@@ -182,3 +182,13 @@ export function refusedByBooks(res: LedgerAnswer, ar: boolean): string {
     ? `لم يُسجَّل القيد: ${res.ledger.reasonAr ?? res.ledger.reason ?? ""}`
     : `Not posted to the ledger: ${res.ledger.reason ?? ""}`;
 }
+
+/** The server's refusal in the language of the screen. */
+export function errorText(err: any, ar: boolean, fallback: string): string {
+  const body = err?.data;
+  return (
+    (ar ? body?.message : (body?.messageEn ?? body?.message)) ||
+    err?.message ||
+    fallback
+  );
+}
