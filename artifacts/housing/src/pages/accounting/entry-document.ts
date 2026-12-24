@@ -1,10 +1,12 @@
 import { formatDate } from "@/lib/date-utils";
+import { lineAccountName, systemLineText } from "@/components/journal-entries";
 import type { PrintContent } from "@/lib/use-print-document";
 import { ENTRY_STATUS, SOURCE_TYPES, money, type Entry } from "./shared";
 
 export type EntryLine = {
   accountCode: string;
   accountNameAr: string;
+  accountNameEn: string | null;
   costCenter: string;
   description: string;
   debit: string;
@@ -18,6 +20,8 @@ export function entryDocument(
   ar: boolean,
 ): PrintContent {
   const language = ar ? "ar" : "en";
+  // A person words these lines; every other kind of entry is worded by us.
+  const typed = ["manual", "opening", "accounting"].includes(entry.sourceType);
   return {
     title: ar ? "قيد يومية" : "Journal entry",
     number: entry.entryNo,
@@ -55,8 +59,8 @@ export function entryDocument(
     ],
     rows: lines.map((line) => [
       line.accountCode,
-      line.accountNameAr,
-      line.description,
+      lineAccountName(line, ar),
+      typed ? line.description : systemLineText(line, entry, ar),
       line.costCenter,
       Number(line.debit) ? money(line.debit) : "",
       Number(line.credit) ? money(line.credit) : "",

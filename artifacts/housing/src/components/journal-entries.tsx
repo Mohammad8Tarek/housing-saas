@@ -7,10 +7,12 @@
  * still saved, because that is the difference between a bug and a closed month.
  */
 import { StatusChip } from "@/components/ui/status-chip";
+import { formatDate } from "@/lib/date-utils";
 
 export type JournalLine = {
   accountCode: string;
   accountNameAr: string;
+  accountNameEn?: string | null;
   costCenter: string;
   description: string;
   debit: string;
@@ -29,6 +31,26 @@ export type JournalEntry = {
   totalCredit: string;
   lines: JournalLine[];
 };
+
+/** The account of a line, in the language of the screen. */
+export const lineAccountName = (
+  line: Pick<JournalLine, "accountNameAr" | "accountNameEn">,
+  ar: boolean,
+): string =>
+  (ar ? line.accountNameAr : line.accountNameEn) || line.accountNameAr;
+
+/**
+ * What a line says. Lines the system writes are worded in English only, so an
+ * Arabic reader gets the entry's own Arabic wording instead.
+ */
+export const systemLineText = (
+  line: Pick<JournalLine, "description">,
+  entry: { descriptionAr: string },
+  ar: boolean,
+): string =>
+  ar && !/[\u0600-\u06FF]/.test(line.description)
+    ? entry.descriptionAr
+    : line.description;
 
 function money(value: unknown): string {
   const n = Number(value ?? 0);
@@ -85,7 +107,9 @@ export function JournalEntriesCard({
             <div key={entry.id} className="p-3">
               <div className="mb-2 flex flex-wrap items-center gap-2 text-[12.5px]">
                 <span className="font-mono">{entry.entryNo}</span>
-                <span className="text-muted-foreground">{entry.entryDate}</span>
+                <span className="text-muted-foreground">
+                  {formatDate(entry.entryDate)}
+                </span>
                 <StatusChip
                   status={entry.status}
                   label={statusLabel(entry.status, ar)}
@@ -117,7 +141,10 @@ export function JournalEntriesCard({
                         {line.accountCode}
                       </td>
                       <td className="p-2">
-                        {line.description || line.accountNameAr}
+                        {lineAccountName(line, ar)}
+                        <div className="text-xs text-muted-foreground">
+                          {systemLineText(line, entry, ar)}
+                        </div>
                       </td>
                       <td className="p-2 text-end tabular-nums">
                         {Number(line.debit) > 0 ? money(line.debit) : "—"}
