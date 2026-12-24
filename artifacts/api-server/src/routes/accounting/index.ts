@@ -56,6 +56,7 @@ import {
   inTheBooks,
   lockLedger,
   nextEntryNo,
+  notAYearClose,
   periodIsClosed,
   postToLedger,
   reverseEntry,
@@ -74,6 +75,8 @@ import {
 import dataRouter from "./data.js";
 import seedRouter from "./seed.js";
 import periodsRouter from "./periods.js";
+import statementsRouter from "./statements.js";
+import yearRouter from "./year.js";
 import { validate } from "../../middlewares/validate.js";
 import { IdParams } from "../../validation/common.js";
 import {
@@ -94,6 +97,8 @@ const router: Router = Router();
 router.use(dataRouter);
 router.use(seedRouter);
 router.use(periodsRouter);
+router.use(statementsRouter);
+router.use(yearRouter);
 
 function requireProperty(req: Request, res: Response): number | null {
   const propertyId = getTenantId(req);
@@ -1469,9 +1474,14 @@ router.post(
           .limit(1);
         if (!entry) return { missing: true as const };
         if (entry.status !== "posted") return { notPosted: true as const };
+        if (entry.sourceType === "year_close")
+          return { yearClose: true as const };
 
         return reverseEntry(tenantDb, entry, {
           by: actorOf(req).name,
+          // Opening balances are wrong from the day they were entered, so they
+          // come out on that day and can be entered again.
+          date: entry.sourceType === "opening" ? entry.entryDate : undefined,
           lineText: reason,
           descriptionAr: `قيد عكسي للقيد ${entry.entryNo}`,
           descriptionEn: `Reversal of ${entry.entryNo}`,
@@ -1490,6 +1500,15 @@ router.post(
         res.status(409).json({
           success: false,
           ...closedPeriodRefusal(result.closed),
+        });
+        return;
+      }
+      if ("yearClose" in result) {
+        res.status(409).json({
+          success: false,
+          message: "هذا قيد إقفال سنة، ويُلغى من إلغاء إقفال السنة",
+          messageEn:
+            "this entry closed a year; undo the year close to take it back",
         });
         return;
       }
@@ -1621,7 +1640,8 @@ router.get(
           )
           .where(
             and(
-              eq(glEntriesTable.status, "posted"),
+              inTheBooks,
+              notAYearClose,
               period ? eq(glEntriesTable.period, period) : undefined,
             ),
           )
@@ -1682,6 +1702,7 @@ router.get(
             accountId: glAccountsTable.id,
             code: glAccountsTable.code,
             nameAr: glAccountsTable.nameAr,
+            nameEn: glAccountsTable.nameEn,
             accountType: glAccountsTable.accountType,
             debit: sql<number>`coalesce(sum(${glLinesTable.debit}), 0)`.mapWith(
               Number,
@@ -1710,6 +1731,7 @@ router.get(
             glAccountsTable.id,
             glAccountsTable.code,
             glAccountsTable.nameAr,
+            glAccountsTable.nameEn,
             glAccountsTable.accountType,
           )
           .orderBy(asc(glAccountsTable.code));
@@ -1751,6 +1773,7 @@ router.get(
             accountId: glAccountsTable.id,
             code: glAccountsTable.code,
             nameAr: glAccountsTable.nameAr,
+            nameEn: glAccountsTable.nameEn,
             accountType: glAccountsTable.accountType,
             debit: sql<number>`coalesce(sum(${glLinesTable.debit}), 0)`.mapWith(
               Number,
@@ -1772,6 +1795,7 @@ router.get(
           .where(
             and(
               inTheBooks,
+              notAYearClose,
               sql`${glAccountsTable.accountType} in ('revenue', 'expense')`,
               period ? eq(glEntriesTable.period, period) : undefined,
             ),
@@ -1780,6 +1804,7 @@ router.get(
             glAccountsTable.id,
             glAccountsTable.code,
             glAccountsTable.nameAr,
+            glAccountsTable.nameEn,
             glAccountsTable.accountType,
           )
           .orderBy(asc(glAccountsTable.code));

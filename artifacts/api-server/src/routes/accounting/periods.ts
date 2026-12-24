@@ -23,12 +23,12 @@ import {
   glLinesTable,
   glAccountsTable,
 } from "@workspace/db";
-import { and, asc, count, eq, sql } from "drizzle-orm";
+import { and, asc, count, eq, gte, sql } from "drizzle-orm";
 import { getTenantId } from "../../lib/request-utils.js";
 import { requirePermission } from "../../middlewares/permissions.js";
 import { logActivity } from "../../lib/activity-logger.js";
 import { actorOf } from "../procurement/shared.js";
-import { inTheBooks, lockLedger } from "../../lib/ledger.js";
+import { inTheBooks, lockLedger, YEAR_CLOSED } from "../../lib/ledger.js";
 import { vatReturnFrom } from "../../lib/vat-return.js";
 import { validate } from "../../middlewares/validate.js";
 import {
@@ -39,6 +39,26 @@ import {
 } from "../../validation/schemas.js";
 
 const router: Router = Router();
+
+const YEAR_CLOSED_REFUSAL = {
+  message: "هذا الشهر داخل سنة مقفولة؛ ألغِ إقفال السنة أولاً",
+  messageEn:
+    "this month is inside a closed year; undo the year close before changing it",
+};
+
+async function yearIsClosed(tenantDb: any, period: string): Promise<boolean> {
+  const [row] = await tenantDb
+    .select({ id: glPeriodsTable.id })
+    .from(glPeriodsTable)
+    .where(
+      and(
+        gte(glPeriodsTable.period, period),
+        eq(glPeriodsTable.status, YEAR_CLOSED),
+      ),
+    )
+    .limit(1);
+  return Boolean(row);
+}
 
 function requireProperty(req: Request, res: Response): number | null {
   const propertyId = getTenantId(req);
@@ -84,14 +104,19 @@ router.get(
           .orderBy(asc(glEntriesTable.period));
 
         const byPeriod = new Map(periods.map((p) => [p.period, p]));
+        // The last closed year closes everything up to it.
+        const yearEnd = periods.filter((p) => p.status === YEAR_CLOSED).pop();
         return fromEntries.map((row) => {
           const period = byPeriod.get(row.period);
           return {
             period: row.period,
             entries: row.entries,
             drafts: row.drafts,
-            status: period?.status ?? "open",
-            closedBy: period?.closedBy ?? "",
+            status:
+              yearEnd && row.period <= yearEnd.period
+                ? YEAR_CLOSED
+                : (period?.status ?? "open"),
+            closedBy: period?.closedBy || yearEnd?.closedBy || "",
             closedAt: period?.closedAt ?? null,
           };
         });
@@ -130,6 +155,9 @@ router.post(
           return { drafts: drafts?.total ?? 0 };
         }
 
+        if (await yearIsClosed(tenantDb, period))
+          return { yearClosed: true as const };
+
         const [existing] = await tenantDb
           .select()
           .from(glPeriodsTable)
@@ -163,6 +191,10 @@ router.post(
         return { period: row };
       });
 
+      if ("yearClosed" in result) {
+        res.status(409).json({ success: false, ...YEAR_CLOSED_REFUSAL });
+        return;
+      }
       if ("drafts" in result) {
         res.status(409).json({
           success: false,
@@ -210,6 +242,8 @@ router.post(
       }
 
       const updated = await withTenant(propertyId, async (tenantDb) => {
+        await lockLedger(tenantDb);
+        if (await yearIsClosed(tenantDb, period)) return "year" as const;
         const [existing] = await tenantDb
           .select()
           .from(glPeriodsTable)
@@ -229,6 +263,10 @@ router.post(
         return row;
       });
 
+      if (updated === "year") {
+        res.status(409).json({ success: false, ...YEAR_CLOSED_REFUSAL });
+        return;
+      }
       if (!updated) {
         res.status(404).json({
           success: false,

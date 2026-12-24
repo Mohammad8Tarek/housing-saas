@@ -647,6 +647,10 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           label: pageName("accounting", ar),
         },
         {
+          href: "/accounting/statements",
+          label: pageName("financialStatements", ar),
+        },
+        {
           href: "/accounting/accounts",
           label: pageName("chartOfAccounts", ar),
         },

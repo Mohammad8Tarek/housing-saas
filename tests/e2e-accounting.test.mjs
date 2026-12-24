@@ -912,6 +912,180 @@ it("stock older than the books comes in once, as an opening balance", async () =
   );
 });
 
+// ─── statements and year end ────────────────────────────────────────────────
+
+it("an account's statement opens, runs and closes on its own balance", async () => {
+  const month = `${YEAR}-08`;
+  await posted(`${month}-03`, 40);
+  await posted(`${month}-10`, 60);
+  const read = async (code, from, to) =>
+    (
+      await ok(
+        api(
+          "GET",
+          `/accounting/accounts/${accountId(code)}/statement?from=${from}&to=${to}`,
+        ),
+        200,
+      )
+    ).data;
+  const late = await read("1010", `${month}-05`, `${month}-31`);
+  const early = await read("1010", `${month}-01`, `${month}-04`);
+  assert.equal(early.closing, late.opening);
+  assert.deepEqual(
+    late.lines.map((line) => [line.debit, line.balance]),
+    [[60, Math.round((late.opening + 60) * 100) / 100]],
+  );
+  // Income reads as a positive balance, and a heading covers what is under it.
+  const income = await read("4050", `${month}-01`, `${month}-31`);
+  assert.equal(Math.round((income.closing - income.opening) * 100) / 100, 100);
+  const heading = await read("4000", `${month}-01`, `${month}-31`);
+  assert.deepEqual(heading.totals, { debit: 0, credit: 100 });
+  const backwards = await api(
+    "GET",
+    `/accounting/accounts/${accountId("1010")}/statement?from=${month}-31&to=${month}-01`,
+  );
+  assert.equal(backwards.status, 400);
+});
+
+it("the balance sheet balances on any day", async () => {
+  for (const date of [TODAY, `${YEAR}-08-05`]) {
+    const { data } = await ok(
+      api("GET", `/accounting/balance-sheet?date=${date}`),
+      200,
+    );
+    assert.equal(data.totals.balanced, true, JSON.stringify(data.totals));
+  }
+});
+
+it("an unpaid bill ages from its due date and leaves once it is paid", async () => {
+  const supplier = await ok(
+    api("POST", "/suppliers/suppliers", {
+      code: code("V"),
+      name: code("Aged"),
+      paymentTermsDays: 10,
+    }),
+  );
+  const day = (days) =>
+    new Date(Date.parse(TODAY) + days * 86_400_000).toISOString().slice(0, 10);
+  const bill = await ok(
+    api("POST", "/procurement/invoices", {
+      invoiceNumber: code("INV"),
+      supplierId: supplier.data.id,
+      invoiceDate: day(-50),
+      subtotal: 100,
+    }),
+  );
+  const look = async (date) => {
+    const { data } = await ok(
+      api("GET", `/accounting/aging?side=payable&date=${date}`),
+      200,
+    );
+    const row = data.parties.find((p) => p.name === supplier.data.name);
+    return [row, data.ledger.difference];
+  };
+  const [today, difference] = await look(TODAY);
+  assert.equal(today.d60, 100);
+  assert.equal((await look(day(-45)))[0].notDue, 100);
+  await ok(
+    api("POST", `/procurement/invoices/${bill.data.id}/payments`, {
+      amount: 100,
+      method: "cash",
+    }),
+  );
+  const [paid, after] = await look(TODAY);
+  assert.equal(paid, undefined);
+  // Bill and books moved together, so what separates them did not change.
+  assert.equal(after, difference);
+  await ok(api("GET", "/accounting/aging?side=receivable"), 200);
+});
+
+it("opening balances post once, balance themselves, and can be redone", async () => {
+  const save = (lines) =>
+    api("POST", "/accounting/opening-balances", {
+      entryDate: `${YEAR}-09-01`,
+      lines,
+    });
+  const lines = [
+    { accountId: accountId("1020"), debit: "500" },
+    { accountId: accountId("2010"), credit: "120" },
+  ];
+  const { delta, result } = await moved(["1020", "2010", "3030"], () =>
+    ok(save(lines)),
+  );
+  assert.deepEqual(delta, { 1020: 500, 2010: -120, 3030: -380 });
+  assert.equal((await save(lines)).status, 409);
+  const twice = [lines[0], { ...lines[0], debit: "1" }];
+  const undone = await moved(["1020", "2010", "3030"], () =>
+    ok(api("POST", `/accounting/entries/${result.data.entryId}/reverse`, {})),
+  );
+  assert.deepEqual(undone.delta, { 1020: -500, 2010: 120, 3030: 380 });
+  assert.equal(undone.result.data.entryDate, `${YEAR}-09-01`);
+  assert.equal((await save(twice)).status, 400);
+  const nothing = await ok(api("GET", "/accounting/opening-balances"), 200);
+  assert.equal(nothing.data, null);
+});
+
+it("closing a year empties its profit, locks its months, and can be undone", async () => {
+  const yearEnd = "2001-12";
+  const months = ["2001-03", yearEnd];
+  await posted(`${months[0]}-05`, 70);
+  const id = (await ok(draft(`${yearEnd}-20`, 30))).data.id;
+  const close = (month) =>
+    api("POST", "/accounting/years/close", { yearEnd: month });
+  assert.equal((await close(yearEnd)).status, 409, "a draft is in the way");
+  await ok(api("POST", `/accounting/entries/${id}/post`, {}), 200);
+  assert.equal((await close(THIS_MONTH)).status, 409, "the month is not over");
+
+  const sheet = async () =>
+    (await ok(api("GET", `/accounting/balance-sheet?date=2001-12-31`), 200))
+      .data;
+  const profit = async () =>
+    (
+      await ok(
+        api("GET", `/accounting/income-statement?period=${months[0]}`),
+        200,
+      )
+    ).data.totals.net;
+  const [before, earned] = [await sheet(), await profit()];
+  assert.ok(before.earnings >= 100);
+
+  const closed = await ok(close(yearEnd), 200);
+  assert.equal(closed.data.net, before.earnings);
+  const after = await sheet();
+  assert.equal(after.earnings, 0);
+  assert.equal(after.totals.equity, before.totals.equity);
+  assert.equal(after.totals.balanced, true);
+  assert.equal(await profit(), earned);
+  assert.equal((await close(yearEnd)).status, 409);
+
+  // Every month up to the end is shut, even one nobody ever posted into.
+  for (const month of ["2001-07", yearEnd, "1999-01"])
+    assert.equal((await draft(`${month}-10`, 5)).status, 409, month);
+  assert.equal((await draft("2002-01-10", 5)).status, 201);
+  const reopen = (path) => api("POST", path, { reason: "late bill" });
+  assert.equal(
+    (await reopen(`/accounting/periods/${months[0]}/reopen`)).status,
+    409,
+  );
+  const { data: entries } = await ok(
+    api("GET", `/accounting/entries?period=${yearEnd}`),
+    200,
+  );
+  const closing = entries.find(
+    (e) => e.sourceType === "year_close" && e.status === "posted",
+  );
+  assert.equal(
+    (await reopen(`/accounting/entries/${closing.id}/reverse`)).status,
+    409,
+  );
+
+  await ok(reopen(`/accounting/years/${yearEnd}/reopen`), 200);
+  assert.equal((await sheet()).earnings, before.earnings);
+  assert.equal(await profit(), earned);
+  assert.equal((await draft("2001-07-10", 5)).status, 201);
+  await ok(reopen(`/accounting/periods/${yearEnd}/reopen`), 200);
+});
+
 it("what people do reaches the activity log", async () => {
   const name = code("Sup");
   await ok(api("POST", "/suppliers/suppliers", { code: code("V"), name }));

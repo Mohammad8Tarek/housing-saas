@@ -63,6 +63,10 @@ export const PAGE_NAMES = {
     ar: "القيود والتقارير المالية",
     en: "Entries & Financial Reports",
   },
+  financialStatements: {
+    ar: "كشوف الحسابات والإقفال",
+    en: "Statements & Year End",
+  },
   chartOfAccounts: { ar: "دليل الحسابات", en: "Chart of Accounts" },
 
   reports: { ar: "مركز التقارير", en: "Reports Centre" },
