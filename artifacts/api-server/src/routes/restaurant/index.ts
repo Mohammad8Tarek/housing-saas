@@ -30,7 +30,17 @@ import {
   memberSubscriptionsTable,
   membershipTiersTable,
 } from "@workspace/db";
-import { and, count, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
+import {
+  and,
+  count,
+  desc,
+  eq,
+  getTableColumns,
+  ilike,
+  or,
+  sql,
+  type SQL,
+} from "drizzle-orm";
 import { getTenantId } from "../../lib/request-utils.js";
 import {
   denyPermission,
@@ -57,7 +67,14 @@ import {
 } from "../../lib/room-charge.js";
 import { restaurantCheckPosting } from "../../lib/ledger-postings.js";
 import { checkTotals, isEmptyCheck } from "../../lib/restaurant-check.js";
+import {
+  consumeForCheck,
+  recipeCost,
+  returnForCheck,
+} from "../../lib/menu-stock.js";
+import { logRefusedMoves } from "../inventory/shared.js";
 import dataRouter from "./data.js";
+import recipesRouter from "./recipes.js";
 import { validate } from "../../middlewares/validate.js";
 import { IdParams } from "../../validation/common.js";
 import {
@@ -81,6 +98,7 @@ const router: Router = Router();
 
 // Import and export first: /menu/items/export.csv must not fall through to a :id route.
 router.use(dataRouter);
+router.use(recipesRouter);
 
 function requireProperty(req: Request, res: Response): number | null {
   const propertyId = getTenantId(req);
@@ -286,6 +304,7 @@ router.post(
             closingTime: String(body.closingTime ?? ""),
             serviceChargePercent: String(body.serviceChargePercent ?? "0"),
             taxPercent: String(body.taxPercent ?? "0"),
+            storeLocationId: Number(body.storeLocationId) || null,
             isActive:
               body.isActive === undefined ? true : Boolean(body.isActive),
           })
@@ -334,6 +353,8 @@ router.patch(
         if (body[key] !== undefined) patch[key] = String(body[key]);
       }
       if (body.isActive !== undefined) patch.isActive = Boolean(body.isActive);
+      if (body.storeLocationId !== undefined)
+        patch.storeLocationId = Number(body.storeLocationId) || null;
 
       const updated = await withTenant(propertyId, async (tenantDb) => {
         const [row] = await tenantDb
@@ -380,7 +401,11 @@ router.get(
           .orderBy(menuCategoriesTable.sortOrder, menuCategoriesTable.nameEn);
 
         const items = await tenantDb
-          .select()
+          .select({
+            ...getTableColumns(menuItemsTable),
+            // at today's store prices; null for an item with no recipe
+            recipeCost,
+          })
           .from(menuItemsTable)
           .where(outletId ? eq(menuItemsTable.outletId, outletId) : undefined)
           .orderBy(menuItemsTable.nameEn);
@@ -1077,8 +1102,9 @@ router.post(
         // touches are in restaurantCheckPosting.
         const posting = restaurantCheckPosting(row, method);
         const ledger = posting ? await postToLedger(tenantDb, posting) : null;
+        const stock = await consumeForCheck(tenantDb, row, actorOf(req));
 
-        return { row, ledger };
+        return { row, ledger, stock };
       });
 
       await logActivity({
@@ -1092,6 +1118,15 @@ router.post(
         entityId: settled.row.id,
         ...postingRefusalFields(settled.ledger),
       });
+      await logRefusedMoves(
+        {
+          req,
+          propertyId,
+          username: actorOf(req).name,
+          userId: actorOf(req).userId,
+        },
+        settled.stock,
+      );
 
       res.json({ success: true, data: settled.row, ledger: settled.ledger });
     } catch (err) {
@@ -1110,60 +1145,67 @@ router.post(
       if (!propertyId) return;
       const checkId = Number(req.params.id);
 
-      const voided = await withTenant(propertyId, async (tenantDb) => {
-        const check = await lockCheck(tenantDb, checkId, false);
-        if (check.status === "void")
-          throw new Refusal(
-            409,
-            "this check is already void",
-            "الفاتورة دي ملغية بالفعل",
-          );
+      const { row: voided, stock } = await withTenant(
+        propertyId,
+        async (tenantDb) => {
+          const check = await lockCheck(tenantDb, checkId, false);
+          if (check.status === "void")
+            throw new Refusal(
+              409,
+              "this check is already void",
+              "الفاتورة دي ملغية بالفعل",
+            );
 
-        // A settled check is in the books, and on the guest's bill when it was
-        // charged to a room. Voiding it takes it out of both or does nothing.
-        if (check.status === "settled") {
-          const stuck = await voidRoomCharge(
-            tenantDb,
-            checkId,
-            actorOf(req).name,
-          );
-          if (stuck) throw new Refusal(409, stuck.message, stuck.messageAr);
-          const reversal = await reverseSource(
-            tenantDb,
-            { type: "restaurant", id: checkId },
-            { by: actorOf(req).name },
-          );
-          if ("closed" in reversal) {
-            const refusal = closedPeriodRefusal(reversal.closed);
-            throw new Refusal(409, refusal.message, refusal.messageAr);
+          // A settled check is in the books, and on the guest's bill when it was
+          // charged to a room. Voiding it takes it out of both or does nothing.
+          if (check.status === "settled") {
+            const stuck = await voidRoomCharge(
+              tenantDb,
+              checkId,
+              actorOf(req).name,
+            );
+            if (stuck) throw new Refusal(409, stuck.message, stuck.messageAr);
+            const reversal = await reverseSource(
+              tenantDb,
+              { type: "restaurant", id: checkId },
+              { by: actorOf(req).name },
+            );
+            if ("closed" in reversal) {
+              const refusal = closedPeriodRefusal(reversal.closed);
+              throw new Refusal(409, refusal.message, refusal.messageAr);
+            }
           }
-        }
+          const stock =
+            check.status === "settled"
+              ? await returnForCheck(tenantDb, check, actorOf(req))
+              : [];
 
-        await recordMoney(tenantDb, actorOf(req), {
-          method: check.paymentMethod,
-          amount: check.status === "settled" ? -Number(check.paidAmount) : 0,
-          source: "restaurant",
-          sourceId: checkId,
-          note: check.checkNumber ?? "",
-        });
+          await recordMoney(tenantDb, actorOf(req), {
+            method: check.paymentMethod,
+            amount: check.status === "settled" ? -Number(check.paidAmount) : 0,
+            source: "restaurant",
+            sourceId: checkId,
+            note: check.checkNumber ?? "",
+          });
 
-        const [row] = await tenantDb
-          .update(restaurantChecksTable)
-          .set({ status: "void", total: "0", paidAmount: "0" })
-          .where(eq(restaurantChecksTable.id, checkId))
-          .returning();
+          const [row] = await tenantDb
+            .update(restaurantChecksTable)
+            .set({ status: "void", total: "0", paidAmount: "0" })
+            .where(eq(restaurantChecksTable.id, checkId))
+            .returning();
 
-        // The table was freed when the check was settled, and someone else may
-        // be sitting at it by now.
-        if (check.tableId && check.status === "open") {
-          await tenantDb
-            .update(restaurantTablesTable)
-            .set({ status: "free" })
-            .where(eq(restaurantTablesTable.id, check.tableId));
-        }
+          // The table was freed when the check was settled, and someone else may
+          // be sitting at it by now.
+          if (check.tableId && check.status === "open") {
+            await tenantDb
+              .update(restaurantTablesTable)
+              .set({ status: "free" })
+              .where(eq(restaurantTablesTable.id, check.tableId));
+          }
 
-        return row;
-      });
+          return { row, stock };
+        },
+      );
 
       await logActivity({
         req,
@@ -1175,6 +1217,15 @@ router.post(
         entityType: "restaurant_check",
         entityId: voided.id,
       });
+      await logRefusedMoves(
+        {
+          req,
+          propertyId,
+          username: actorOf(req).name,
+          userId: actorOf(req).userId,
+        },
+        stock,
+      );
 
       res.json({ success: true, data: voided });
     } catch (err) {

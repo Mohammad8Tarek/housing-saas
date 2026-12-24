@@ -165,6 +165,8 @@ const BUTTONS = [
   ],
   ["restaurant.manage_menu", "POST", "/restaurant/outlets", {}],
   ["restaurant.manage_menu", "POST", "/restaurant/menu/items", {}],
+  ["restaurant.manage_menu", "PUT", "/restaurant/menu/items/999999/recipe", {}],
+  ["inventory.issue", "POST", "/inventory/sold-not-taken/take", {}],
   ["restaurant.void_check", "POST", "/restaurant/checks/999999/void", {}],
   [
     "restaurant.void_item",

@@ -53,6 +53,8 @@ export const restaurantOutletsTable = pgTable(
     taxPercent: numeric("tax_percent", { precision: 5, scale: 2 })
       .notNull()
       .default("0"),
+    // the store its sales are taken from; null: sales leave the stock alone
+    storeLocationId: integer("store_location_id"),
     isActive: boolean("is_active").notNull().default(true),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
@@ -237,6 +239,46 @@ export const restaurantCheckItemsTable = pgTable(
   (table) => [
     index("idx_restaurant_check_items_check").on(table.checkId),
     index("idx_restaurant_check_items_item").on(table.menuItemId),
+  ],
+);
+
+/** What one portion of a menu item takes from the store. */
+export const menuRecipeLinesTable = pgTable(
+  "menu_recipe_lines",
+  {
+    id: serial("id").primaryKey(),
+    menuItemId: integer("menu_item_id")
+      .notNull()
+      .references(() => menuItemsTable.id, { onDelete: "cascade" }),
+    storeItemId: integer("store_item_id").notNull(),
+    // in the store item's own unit: 0.007 of a kilo is seven grams
+    quantity: numeric("quantity", { precision: 14, scale: 4 }).notNull(),
+  },
+  (table) => [
+    uniqueIndex("uq_menu_recipe_lines").on(table.menuItemId, table.storeItemId),
+  ],
+);
+
+/**
+ * What sales used, exactly, signed: a voided check writes its own back below
+ * zero. The stock ledger moves in hundredths and only what is on the shelf, so
+ * it follows the sum of these and catches up when it can.
+ */
+export const menuConsumptionTable = pgTable(
+  "menu_consumption",
+  {
+    id: serial("id").primaryKey(),
+    checkId: integer("check_id").notNull(),
+    storeItemId: integer("store_item_id").notNull(),
+    locationId: integer("location_id").notNull(),
+    quantity: numeric("quantity", { precision: 16, scale: 4 }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (table) => [
+    index("idx_menu_consumption_check").on(table.checkId),
+    index("idx_menu_consumption_stock").on(table.storeItemId, table.locationId),
   ],
 );
 

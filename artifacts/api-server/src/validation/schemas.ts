@@ -2089,9 +2089,31 @@ export const CreateOutletBody = z
     closingTime: optText(10),
     serviceChargePercent: erpPercent,
     taxPercent: erpPercent,
+    /** the store its sales are taken from; "" or null = none */
+    storeLocationId: erpRefId,
     isActive: erpBool,
   })
   .passthrough();
+
+/** The whole recipe of one portion; an empty list removes it. */
+export const MenuRecipeBody = z.object({
+  lines: z
+    .array(
+      z.object({
+        storeItemId: zId,
+        quantity: z.coerce.number().min(0.0001).max(1_000_000),
+      }),
+    )
+    .max(100)
+    .refine(
+      (lines) =>
+        new Set(lines.map((line) => line.storeItemId)).size === lines.length,
+      {
+        message: "Each store item appears once in a recipe",
+        params: { ar: "كل صنف مخزن بيتكتب مرة واحدة في الوصفة" },
+      },
+    ),
+});
 
 export const UpdateOutletBody = CreateOutletBody.partial().passthrough();
 

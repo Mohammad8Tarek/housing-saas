@@ -1116,6 +1116,100 @@ it("goods arriving in a closed month still arrive, and post once it opens", asyn
   );
 });
 
+it("a sold dish takes its recipe out of the store, as far as the shelf goes", async () => {
+  const beans = await storeItem();
+  const cream = await storeItem();
+  await ok(move(beans, "receipt", 2, { unitCost: 100 }));
+  const outlet = await ok(
+    api("POST", "/restaurant/outlets", {
+      code: code("R"),
+      nameAr: "كافيه",
+      nameEn: "Cafe",
+      storeLocationId: beans.from,
+    }),
+  );
+  const dish = await ok(
+    api("POST", "/restaurant/menu/items", {
+      outletId: outlet.data.id,
+      code: code("D"),
+      nameAr: "قهوة",
+      nameEn: "Coffee",
+      price: 50,
+    }),
+  );
+  const recipe = (lines) =>
+    api("PUT", `/restaurant/menu/items/${dish.data.id}/recipe`, { lines });
+  const twice = { storeItemId: beans.id, quantity: 1 };
+  assert.equal((await recipe([twice, twice])).status, 400);
+  assert.equal(
+    (await recipe([{ storeItemId: 99999999, quantity: 1 }])).status,
+    400,
+  );
+  const saved = await ok(
+    recipe([
+      { storeItemId: beans.id, quantity: 0.007 },
+      { storeItemId: cream.id, quantity: 0.5 },
+    ]),
+    200,
+  );
+  assert.equal(saved.data.lines.length, 2);
+
+  const sell = async (quantity) => {
+    const check = await ok(
+      api("POST", "/restaurant/checks", { outletId: outlet.data.id }),
+    );
+    await ok(
+      api("POST", `/restaurant/checks/${check.data.id}/items`, {
+        menuItemId: dish.data.id,
+        quantity,
+      }),
+    );
+    await ok(settle(check.data.id, { paymentMethod: "cash" }), 200);
+    return check.data.id;
+  };
+  const held = async (item) => {
+    const { data } = await ok(
+      api("GET", `/inventory/moves?itemId=${item.id}&limit=200`),
+      200,
+    );
+    const rows = Array.isArray(data) ? data : data.items;
+    return (
+      Math.round(
+        rows.reduce((sum, row) => sum + Number(row.quantity), 0) * 100,
+      ) / 100
+    );
+  };
+  const behind = async () =>
+    (await ok(api("GET", "/inventory/sold-not-taken"), 200)).data.filter(
+      (row) => row.itemId === cream.id,
+    );
+
+  // Seven grams is under what the store counts in; ten coffees are not. There
+  // is no cream on the shelf, and the coffee is sold all the same.
+  const first = await sell(1);
+  assert.equal(await held(beans), 2);
+  const cost = await moved(["5010", "1040"], () => sell(9));
+  assert.equal(await held(beans), 1.93);
+  assert.deepEqual(cost.delta, { 5010: 7, 1040: -7 });
+  assert.equal((await behind())[0].quantity, 5);
+
+  // the cream arrives, and what was sold is taken from it
+  await ok(move(cream, "receipt", 20, { unitCost: 10 }));
+  await ok(api("POST", "/inventory/sold-not-taken/take"), 200);
+  assert.equal(await held(cream), 15);
+  // seven grams at 100 a kilo and half a unit at 10
+  const menuNow = await ok(
+    api("GET", `/restaurant/menu?outletId=${outlet.data.id}`),
+    200,
+  );
+  assert.equal(Number(menuNow.data.items[0].recipeCost), 5.7);
+  assert.equal((await behind()).length, 0);
+
+  // a voided check gives its ingredients back
+  await ok(api("POST", `/restaurant/checks/${first}/void`, {}), 200);
+  assert.equal(await held(cream), 15.5);
+});
+
 it("stock older than the books comes in once, as an opening balance", async () => {
   const { openingValue } = (await ok(api("GET", "/inventory/books"), 200)).data;
   const { delta } = await moved(["1040", "1050", "3030"], async () => {
