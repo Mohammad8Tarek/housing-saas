@@ -135,6 +135,18 @@ export function isoInDays(days: number) {
   return d.toISOString().slice(0, 10);
 }
 
+/** The server's own reason in the language of the screen. */
+export function refusalText(data: any, ar: boolean, fallback: string): string {
+  return (
+    data?.details?.[0]?.message ||
+    (ar
+      ? data?.messageAr || data?.error
+      : data?.errorEn || data?.messageEn || data?.error || data?.message) ||
+    data?.message ||
+    fallback
+  );
+}
+
 export function useFrontOffice() {
   const { activePropertyId } = useProperty();
   const { language } = useLanguage();
