@@ -9,7 +9,7 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useParams } from "wouter";
-import { ArrowLeft, Plus, RefreshCw, Trash2 } from "lucide-react";
+import { ArrowLeft, Plus, Printer, RefreshCw, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,9 +24,11 @@ import {
 import { PageHeader } from "@/components/ui/page-header";
 import { StatusChip } from "@/components/ui/status-chip";
 import { warnIfNotPosted } from "@/lib/ledger-toast";
+import { usePrintDocument } from "@/lib/use-print-document";
 import { useLanguage } from "@/context/LanguageContext";
 import { usePermission } from "@/hooks/use-permission";
 import { useProperty } from "@/context/PropertyContext";
+import { checkDocument } from "./check-document";
 import {
   CHECK_STATUS_LABELS,
   PAYMENT_METHODS,
@@ -72,6 +74,7 @@ export default function RestaurantCheckPage() {
   const propertyId = useActivePropertyId();
   const { propertySlug } = useProperty() as { propertySlug?: string };
   const { can } = usePermission();
+  const print = usePrintDocument();
   const queryClient = useQueryClient();
 
   const [addOpen, setAddOpen] = useState(false);
@@ -241,6 +244,16 @@ export default function RestaurantCheckPage() {
             <Button variant="outline" size="sm" onClick={invalidate}>
               <RefreshCw className="h-4 w-4 me-2" />
               {ar ? "تحديث" : "Refresh"}
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() =>
+                void print((ar) => checkDocument(check, outlet, items, ar))
+              }
+            >
+              <Printer className="h-4 w-4 me-2" />
+              {ar ? "طباعة" : "Print"}
             </Button>
             {can("restaurant", "create") && check.status === "open" && (
               <Button size="sm" onClick={() => setAddOpen(true)}>

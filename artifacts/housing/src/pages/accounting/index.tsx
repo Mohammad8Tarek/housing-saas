@@ -21,6 +21,7 @@ import {
   BadgeCheck,
   BookOpen,
   Plus,
+  Printer,
   RotateCcw,
   Scale,
   Search,
@@ -48,6 +49,7 @@ import { useLanguage } from "@/context/LanguageContext";
 import { usePermission } from "@/hooks/use-permission";
 import { useDebounce } from "@/hooks/use-debounce";
 import { usePager } from "@/hooks/use-pager";
+import { entryDocument, type EntryLine } from "./entry-document";
 import {
   ACCOUNT_TYPES,
   ENTRY_STATUS,
@@ -61,6 +63,7 @@ import {
   type Entry,
 } from "./shared";
 import { formatDate } from "@/lib/date-utils";
+import { usePrintDocument } from "@/lib/use-print-document";
 
 type Refusal = {
   id: number;
@@ -176,6 +179,15 @@ export default function AccountingEntriesPage() {
   const { propertySlug } = useProperty();
   const queryClient = useQueryClient();
   const { can } = usePermission();
+  const print = usePrintDocument();
+  const printEntry = (entry: Entry) =>
+    print(async (ar) => {
+      const { data } = await apiGet<{ data: { lines: EntryLine[] } }>(
+        `/api/accounting/entries/${entry.id}`,
+        propertyId,
+      );
+      return entryDocument(entry, data.lines, ar);
+    });
 
   const [period, setPeriod] = useState(new Date().toISOString().slice(0, 7));
   const [tab, setTab] = useState<
@@ -754,6 +766,18 @@ export default function AccountingEntriesPage() {
                   </td>
                   <td className="p-3 text-end">
                     <div className="flex justify-end gap-1">
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        aria-label={
+                          ar
+                            ? `طباعة القيد ${entry.entryNo}`
+                            : `Print ${entry.entryNo}`
+                        }
+                        onClick={() => void printEntry(entry)}
+                      >
+                        <Printer className="h-4 w-4" />
+                      </Button>
                       {can("accounting", "delete") &&
                         entry.status === "draft" && (
                           <Button

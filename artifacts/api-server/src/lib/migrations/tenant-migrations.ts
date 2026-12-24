@@ -2901,4 +2901,9 @@ We wish you a safe trip and a pleasant stay! ✨';`,
         END IF;
       END $$;`,
   },
+  {
+    name: "tenant.settings.company_profile",
+    q: `ALTER TABLE IF EXISTS settings
+          ADD COLUMN IF NOT EXISTS company_profile JSONB NOT NULL DEFAULT '{}'::jsonb;`,
+  },
 ];

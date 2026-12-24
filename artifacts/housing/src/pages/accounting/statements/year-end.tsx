@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dialog";
 import { TableShell } from "@/components/ui/data-table";
 import { usePermission } from "@/hooks/use-permission";
+import { useCompany } from "@/lib/company";
 import { formatDate } from "@/lib/date-utils";
 import { apiGet, apiSend, money } from "../shared";
 import {
@@ -25,11 +26,17 @@ import {
 
 type ClosedYear = { yearEnd: string; closedBy: string; closedAt: string };
 
+/** The end of the last financial year that is over. */
+function lastYearEnd(month: number): string {
+  const [year, now] = cairoToday().split("-").map(Number);
+  return `${now > month ? year : year - 1}-${String(month).padStart(2, "0")}`;
+}
+
 export function YearEnd({ ar, propertyId }: TabProps) {
   const { can } = usePermission();
-  const [yearEnd, setYearEnd] = useState(
-    () => `${Number(cairoToday().slice(0, 4)) - 1}-12`,
-  );
+  const [chosen, setYearEnd] = useState("");
+  const company = useCompany().data;
+  const yearEnd = chosen || lastYearEnd(company?.yearEndMonth ?? 12);
   const [step, setStep] = useState<"close" | "undo" | null>(null);
   const [reason, setReason] = useState("");
 

@@ -1,13 +1,19 @@
 import { Router } from "express";
-import { withTenant, settingsTable } from "@workspace/db";
+import { db, propertiesTable, settingsTable, withTenant } from "@workspace/db";
+import { eq } from "drizzle-orm";
 import { logActivity } from "../lib/activity-logger.js";
 import { getTenantId, su, assertPropertyAccess } from "../lib/request-utils.js";
 import {
   requireAuth,
   requireAnyPermission,
+  requirePermission,
 } from "../middlewares/permissions.js";
 import { validate } from "../middlewares/validate.js";
-import { TestEmailBody, UpdateSettingsBody } from "../validation/schemas.js";
+import {
+  CompanyBody,
+  TestEmailBody,
+  UpdateSettingsBody,
+} from "../validation/schemas.js";
 import { sendTestEmail } from "../lib/email-service.js";
 import { saveSettingsRow } from "../lib/settings-save.js";
 import { logger } from "../lib/logger.js";
@@ -72,6 +78,85 @@ router.get("/settings", requireAuth, async (req, res): Promise<void> => {
     res.status(500).json({ error: "Failed to fetch settings" });
   }
 });
+
+/**
+ * The heading of a printed document. Anyone signed in can read it, because
+ * anyone who can open a bill can print it.
+ */
+router.get("/settings/company", requireAuth, async (req, res, next) => {
+  try {
+    const propertyId = getTenantId(req);
+    if (!propertyId) {
+      res
+        .status(400)
+        .json({ error: "معرّف الفندق مطلوب", errorEn: "propertyId required" });
+      return;
+    }
+    const [property] = await db
+      .select({
+        name: propertiesTable.name,
+        displayName: propertiesTable.displayName,
+        logo: propertiesTable.logo,
+      })
+      .from(propertiesTable)
+      .where(eq(propertiesTable.id, propertyId));
+    const [saved] = await withTenant(propertyId, (tenantDb) =>
+      tenantDb
+        .select({
+          company: settingsTable.companyProfile,
+          logo: settingsTable.systemLogo,
+        })
+        .from(settingsTable)
+        .limit(1),
+    );
+    res.json({
+      ...CompanyBody.parse(saved?.company ?? {}),
+      hotelName: property?.displayName || property?.name || "",
+      logo: saved?.logo || property?.logo || "",
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.put(
+  "/settings/company",
+  requirePermission("settings", "edit"),
+  validate({ body: CompanyBody }),
+  async (req, res, next): Promise<void> => {
+    try {
+      const propertyId = getTenantId(req);
+      if (!propertyId) {
+        res.status(400).json({
+          error: "معرّف الفندق مطلوب",
+          errorEn: "propertyId required",
+        });
+        return;
+      }
+      if (!assertPropertyAccess(req, res, propertyId)) return;
+      const company = CompanyBody.parse(req.body);
+      const saved = await withTenant(propertyId, (tenantDb) =>
+        saveSettingsRow(tenantDb, { companyProfile: company }),
+      );
+      const s = su(req);
+      await logActivity({
+        req,
+        propertyId,
+        username: s.username,
+        userId: s.userId,
+        userRole: s.userRole,
+        action: "تعديل بيانات الشركة على المستندات",
+        actionType: "UPDATE",
+        module: "settings",
+        entityType: "settings",
+        entityId: saved?.id,
+      });
+      res.json(company);
+    } catch (err) {
+      next(err);
+    }
+  },
+);
 
 router.patch(
   "/settings",

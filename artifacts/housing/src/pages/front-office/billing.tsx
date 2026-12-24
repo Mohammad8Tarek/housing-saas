@@ -34,15 +34,18 @@ import type { Action } from "@/lib/permissions";
 import { usePermission } from "@/hooks/use-permission";
 import { toast } from "sonner";
 import { useSearch } from "wouter";
+import { usePrintDocument } from "@/lib/use-print-document";
 import {
   CreditCard,
   Download,
   Plus,
+  Printer,
   Receipt,
   RefreshCw,
   Search,
   XCircle,
 } from "lucide-react";
+import { folioDocument } from "./folio-document";
 import {
   deskWord,
   NoPropertyCard,
@@ -184,6 +187,7 @@ function PostingTable({
 export default function Billing() {
   const { ar, propertyId, api } = useFrontOffice();
   const { can } = usePermission();
+  const print = usePrintDocument();
   const canEdit = can("front_office", "edit");
 
   const [folios, setFolios] = useState<FolioListItem[]>([]);
@@ -824,6 +828,15 @@ export default function Billing() {
           </div>
           {folio && (
             <div className="flex flex-wrap gap-2">
+              <Button
+                size="sm"
+                variant="outline"
+                className="gap-1.5"
+                onClick={() => void print((ar) => folioDocument(folio, ar))}
+              >
+                <Printer className="w-3.5 h-3.5" />
+                {ar ? "طباعة" : "Print"}
+              </Button>
               {can("front_office", "edit") && folio.status === "open" && (
                 <select
                   aria-label={ar ? "خطة السعر" : "Rate plan"}
