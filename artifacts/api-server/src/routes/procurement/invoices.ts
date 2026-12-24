@@ -9,6 +9,8 @@
  * Every invoice and payment posts to the ledger, and voiding an invoice takes it
  * out again. The link invoice -> order -> request -> cost centre is kept.
  */
+import { readControls } from "../../lib/controls.js";
+import { Refusal } from "../../lib/refusal.js";
 import {
   Router,
   type Request,
@@ -890,6 +892,16 @@ router.post(
         if (!invoice) return { error: "not_found" as const };
         if (invoice.status === "void") return { error: "bad_status" as const };
         if (amount <= 0) return { error: "bad_amount" as const };
+        if (
+          invoice.createdByUserId &&
+          invoice.createdByUserId === actor.userId &&
+          (await readControls(tenantDb)).separateInvoicePayment
+        )
+          throw new Refusal(
+            403,
+            "you recorded this invoice, so someone else has to pay it",
+            "الفاتورة دي متسجلة باسمك، فلازم شخص تاني يدفعها",
+          );
 
         const paid = num(invoice.paidAmount);
         const total = num(invoice.totalAmount);

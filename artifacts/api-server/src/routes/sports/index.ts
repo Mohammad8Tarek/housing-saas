@@ -55,6 +55,7 @@ import {
 } from "../../lib/collections.js";
 import { actorOf, money } from "../procurement/shared.js";
 import { entriesForSource, postToLedger } from "../../lib/ledger.js";
+import { recordMoney } from "../../lib/cash-drawer.js";
 import { sportsEnrolmentPosting } from "../../lib/ledger-postings.js";
 import dataRouter from "./data.js";
 import { validate } from "../../middlewares/validate.js";
@@ -658,6 +659,13 @@ router.post(
           paymentMethodOf(body),
         );
         if (enrolment) ledger = await postToLedger(tenantDb, enrolment);
+        await recordMoney(tenantDb, actorOf(req), {
+          method: paymentMethodOf(body),
+          amount: paidAmount,
+          source: "sports",
+          sourceId: row.id,
+          note: row.guestName,
+        });
 
         return { row, ledger };
       });
@@ -831,6 +839,13 @@ router.patch(
           paymentMethodOf(body),
         );
         const ledger = request ? await postToLedger(tenantDb, request) : null;
+        await recordMoney(tenantDb, actorOf(req), {
+          method: paymentMethodOf(body),
+          amount: collected,
+          source: "sports",
+          sourceId: id,
+          note: row.guestName,
+        });
         return { row, ledger, collected };
       });
 

@@ -266,6 +266,13 @@ export const STARTER_CHART: SeedAccount[] = [
     accountType: "expense",
     isPostable: true,
   },
+  {
+    code: "5100",
+    nameAr: "عجز وزيادة الخزينة",
+    nameEn: "Cash over and short",
+    accountType: "expense",
+    isPostable: true,
+  },
 ];
 
 /** The heading an account hangs under, or null for a heading itself. */

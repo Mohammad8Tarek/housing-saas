@@ -9,6 +9,8 @@
  * to fix a ledger. Trial balance and income statement read the posted lines, so
  * what the reports show is what was actually posted.
  */
+import { readControls } from "../../lib/controls.js";
+import { Refusal } from "../../lib/refusal.js";
 import {
   Router,
   type Request,
@@ -18,6 +20,7 @@ import {
 import {
   withTenant,
   glAccountsTable,
+  cashShiftsTable,
   glEntriesTable,
   glLinesTable,
   activityLogsTable,
@@ -70,6 +73,7 @@ import {
   restaurantCheckPosting,
   sportsEnrolmentPosting,
   supplierInvoicePosting,
+  cashDifferencePosting,
   supplierPaymentPosting,
 } from "../../lib/ledger-postings.js";
 import dataRouter from "./data.js";
@@ -332,6 +336,22 @@ router.post(
           return entries.last
             ? { already: entries.last }
             : { error: "nothing_to_post" as const };
+        }
+
+        if (row.entityType === "cash_shift") {
+          const [shift] = await tenantDb
+            .select()
+            .from(cashShiftsTable)
+            .where(eq(cashShiftsTable.id, entityId));
+          if (!shift) return { error: "record_gone" as const };
+          const entries = await booked("cash_shift");
+          if (entries.last) return { already: entries.last };
+          const request =
+            shift.status === "closed"
+              ? cashDifferencePosting({ ...shift, date: today() })
+              : null;
+          if (!request) return { error: "nothing_to_post" as const };
+          return { ledger: await postToLedger(tenantDb, request) };
         }
 
         if (row.module === "inventory") {
@@ -1260,6 +1280,8 @@ router.post(
             sourceType: "manual",
             sourceId: null,
             status: "draft",
+            createdByUserId: actorOf(req).userId,
+            createdByName: actorOf(req).name,
             totalDebit: (debitTotal / 100).toFixed(2),
             totalCredit: (creditTotal / 100).toFixed(2),
           })
@@ -1365,6 +1387,16 @@ router.post(
         if (await periodIsClosed(tenantDb, entry.period)) {
           return { closed: true as const };
         }
+        if (
+          entry.createdByUserId &&
+          entry.createdByUserId === actorOf(req).userId &&
+          (await readControls(tenantDb)).separateEntryPosting
+        )
+          throw new Refusal(
+            403,
+            "you typed this entry, so someone else has to post it",
+            "القيد ده متسجل باسمك، فلازم شخص تاني يرحّله",
+          );
 
         const [sums] = await tenantDb
           .select({

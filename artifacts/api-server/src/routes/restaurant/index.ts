@@ -48,6 +48,8 @@ import {
   postToLedger,
   reverseSource,
 } from "../../lib/ledger.js";
+import { recordMoney } from "../../lib/cash-drawer.js";
+import { Refusal } from "../../lib/refusal.js";
 import {
   chargeToRoom,
   openFolios,
@@ -93,28 +95,6 @@ function requireProperty(req: Request, res: Response): number | null {
   return propertyId;
 }
 
-/** Why a check could not be changed, in both languages, with its status. */
-class CheckRefusal extends Error {
-  constructor(
-    readonly status: number,
-    message: string,
-    readonly messageAr: string,
-  ) {
-    super(message);
-  }
-}
-
-/** Refusals raised inside the transaction roll it back, then answer plainly. */
-function answerRefusal(err: unknown, res: Response): boolean {
-  if (!(err instanceof CheckRefusal)) return false;
-  res.status(err.status).json({
-    success: false,
-    message: err.message,
-    messageAr: err.messageAr,
-  });
-  return true;
-}
-
 /** The check, held until the transaction ends so two presses take turns. */
 async function lockCheck(tenantDb: any, checkId: number, mustBeOpen = true) {
   const [check] = await tenantDb
@@ -122,10 +102,9 @@ async function lockCheck(tenantDb: any, checkId: number, mustBeOpen = true) {
     .from(restaurantChecksTable)
     .where(eq(restaurantChecksTable.id, checkId))
     .for("update");
-  if (!check)
-    throw new CheckRefusal(404, "check not found", "الفاتورة مش موجودة");
+  if (!check) throw new Refusal(404, "check not found", "الفاتورة مش موجودة");
   if (mustBeOpen && check.status !== "open")
-    throw new CheckRefusal(
+    throw new Refusal(
       409,
       "this check is closed; its lines and its bill are fixed",
       "الفاتورة دي اتقفلت، فمينفعش تتعدل",
@@ -747,7 +726,7 @@ router.post(
           .from(restaurantOutletsTable)
           .where(eq(restaurantOutletsTable.id, Number(body.outletId)));
         if (!outlet || outlet.isActive === false)
-          throw new CheckRefusal(
+          throw new Refusal(
             400,
             "choose an outlet that is open",
             "اختر منفذ شغال",
@@ -759,7 +738,7 @@ router.post(
             .where(eq(restaurantTablesTable.id, Number(body.tableId)))
             .for("update");
           if (!table || table.outletId !== outlet.id)
-            throw new CheckRefusal(
+            throw new Refusal(
               400,
               "that table is not in this outlet",
               "الترابيزة دي مش في المنفذ ده",
@@ -814,7 +793,6 @@ router.post(
 
       res.status(201).json({ success: true, data: created });
     } catch (err) {
-      if (answerRefusal(err, res)) return;
       next(err);
     }
   },
@@ -879,7 +857,6 @@ router.get(
       }
       res.json({ success: true, data });
     } catch (err) {
-      if (answerRefusal(err, res)) return;
       next(err);
     }
   },
@@ -912,13 +889,13 @@ router.post(
           .from(menuItemsTable)
           .where(eq(menuItemsTable.id, Number(body.menuItemId)));
         if (!item || item.outletId !== check.outletId)
-          throw new CheckRefusal(
+          throw new Refusal(
             400,
             "that item is not on this outlet's menu",
             "الصنف ده مش في منيو المنفذ ده",
           );
         if (item.isAvailable === false)
-          throw new CheckRefusal(
+          throw new Refusal(
             409,
             "that item is not available now",
             "الصنف ده مش متاح دلوقتي",
@@ -945,7 +922,6 @@ router.post(
 
       res.status(201).json({ success: true, data: result.check });
     } catch (err) {
-      if (answerRefusal(err, res)) return;
       next(err);
     }
   },
@@ -986,7 +962,7 @@ router.patch(
             ),
           );
         if (!line)
-          throw new CheckRefusal(
+          throw new Refusal(
             404,
             "that line is not on this check",
             "السطر ده مش في الفاتورة دي",
@@ -1013,7 +989,6 @@ router.patch(
 
       res.json({ success: true, data: updated });
     } catch (err) {
-      if (answerRefusal(err, res)) return;
       next(err);
     }
   },
@@ -1043,14 +1018,14 @@ router.post(
         // A check with nothing on it is not a sale: settling it would move a
         // table to cleaning and post nothing, which reads as a lost bill.
         if (!recalculated || isEmptyCheck(recalculated)) {
-          throw new CheckRefusal(
+          throw new Refusal(
             400,
             "this check has no items; add what was consumed before settling it",
             "الفاتورة فاضية؛ ضيف الأصناف الأول وبعدين احسبها",
           );
         }
         if (method === "member_account" && !check.memberId) {
-          throw new CheckRefusal(
+          throw new Refusal(
             400,
             "this check has no member to charge it to",
             "الفاتورة مفيهاش عضو تتحمل على حسابه",
@@ -1065,7 +1040,7 @@ router.post(
             actor: actorOf(req).name,
           });
           if (refused)
-            throw new CheckRefusal(400, refused.message, refused.messageAr);
+            throw new Refusal(400, refused.message, refused.messageAr);
         }
         // Money was taken now only when it was cash or a card. A charge to a
         // room or a member is still owed, and a complimentary check is a gift.
@@ -1081,6 +1056,15 @@ router.post(
           })
           .where(eq(restaurantChecksTable.id, checkId))
           .returning();
+
+        if (taken)
+          await recordMoney(tenantDb, actorOf(req), {
+            method,
+            amount: Number(recalculated.total),
+            source: "restaurant",
+            sourceId: checkId,
+            note: check.checkNumber ?? "",
+          });
 
         if (check.tableId) {
           await tenantDb
@@ -1111,7 +1095,6 @@ router.post(
 
       res.json({ success: true, data: settled.row, ledger: settled.ledger });
     } catch (err) {
-      if (answerRefusal(err, res)) return;
       next(err);
     }
   },
@@ -1130,7 +1113,7 @@ router.post(
       const voided = await withTenant(propertyId, async (tenantDb) => {
         const check = await lockCheck(tenantDb, checkId, false);
         if (check.status === "void")
-          throw new CheckRefusal(
+          throw new Refusal(
             409,
             "this check is already void",
             "الفاتورة دي ملغية بالفعل",
@@ -1144,8 +1127,7 @@ router.post(
             checkId,
             actorOf(req).name,
           );
-          if (stuck)
-            throw new CheckRefusal(409, stuck.message, stuck.messageAr);
+          if (stuck) throw new Refusal(409, stuck.message, stuck.messageAr);
           const reversal = await reverseSource(
             tenantDb,
             { type: "restaurant", id: checkId },
@@ -1153,9 +1135,17 @@ router.post(
           );
           if ("closed" in reversal) {
             const refusal = closedPeriodRefusal(reversal.closed);
-            throw new CheckRefusal(409, refusal.message, refusal.messageAr);
+            throw new Refusal(409, refusal.message, refusal.messageAr);
           }
         }
+
+        await recordMoney(tenantDb, actorOf(req), {
+          method: check.paymentMethod,
+          amount: check.status === "settled" ? -Number(check.paidAmount) : 0,
+          source: "restaurant",
+          sourceId: checkId,
+          note: check.checkNumber ?? "",
+        });
 
         const [row] = await tenantDb
           .update(restaurantChecksTable)
@@ -1188,7 +1178,6 @@ router.post(
 
       res.json({ success: true, data: voided });
     } catch (err) {
-      if (answerRefusal(err, res)) return;
       next(err);
     }
   },

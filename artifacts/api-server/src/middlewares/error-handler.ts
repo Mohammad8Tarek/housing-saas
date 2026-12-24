@@ -1,3 +1,4 @@
+import { Refusal, sendRefusal } from "../lib/refusal.js";
 import type { Request, Response, NextFunction } from "express";
 import { ZodError } from "zod";
 import { logger } from "../lib/logger.js";
@@ -77,6 +78,11 @@ export function errorHandler(
       messageEn,
       messageAr,
     });
+    return;
+  }
+
+  if (err instanceof Refusal) {
+    sendRefusal(res, err);
     return;
   }
 

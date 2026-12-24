@@ -52,6 +52,39 @@ export const CompanyBody = z.object({
   yearEndMonth: z.coerce.number().int().min(1).max(12).default(12),
 });
 
+/** The checks on money a hotel can turn on. All of them start off. */
+export const ControlsBody = z.object({
+  /** cash is only taken or returned by someone with an open shift */
+  requireCashShift: z.boolean().default(false),
+  /** whoever types a journal entry cannot also post it */
+  separateEntryPosting: z.boolean().default(false),
+  /** whoever records a supplier's invoice cannot also pay it */
+  separateInvoicePayment: z.boolean().default(false),
+  /** purchase requests above this need two people; null = one is enough */
+  secondApprovalAbove: z.coerce
+    .number()
+    .positive()
+    .max(1_000_000_000)
+    .nullable()
+    .default(null),
+});
+
+export const OpenCashShiftBody = z.object({
+  openingFloat: z.coerce.number().min(0).max(1_000_000_000),
+});
+
+export const CloseCashShiftBody = z.object({
+  countedCash: z.coerce.number().min(0).max(1_000_000_000),
+  note: zText(500).default(""),
+});
+
+/** Cash carried between the drawer and the safe during a shift. */
+export const MoveCashBody = z.object({
+  kind: z.enum(["drop", "top_up"]),
+  amount: z.coerce.number().positive().max(1_000_000_000),
+  note: zText(500).default(""),
+});
+
 export const UpdateSettingsBody = z
   .object({
     systemName: optText(200),

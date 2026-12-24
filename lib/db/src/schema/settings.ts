@@ -205,6 +205,11 @@ export const settingsTable = pgTable("settings", {
     .$type<Record<string, string | number>>()
     .notNull()
     .default({}),
+  // The checks on money a hotel turned on: see ControlsBody. Empty = all off.
+  controls: jsonb("controls")
+    .$type<Record<string, unknown>>()
+    .notNull()
+    .default({}),
 
   updatedAt: timestamp("updated_at", { withTimezone: true })
     .notNull()

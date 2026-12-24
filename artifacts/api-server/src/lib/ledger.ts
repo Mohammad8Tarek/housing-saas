@@ -55,6 +55,7 @@ export type LedgerRequest = {
     | "sports"
     | "front_office"
     | "inventory"
+    | "cash_shift"
     | "opening"
     | "year_close";
   sourceId?: number | null;
