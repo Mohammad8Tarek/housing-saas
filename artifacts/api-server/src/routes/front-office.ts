@@ -37,6 +37,7 @@ import {
   postToLedger,
   reverseSource,
 } from "../lib/ledger.js";
+import { chargeClient, lockClient, uncharge } from "../lib/client-accounts.js";
 import { recordMoney } from "../lib/cash-drawer.js";
 import { Refusal, sendRefusal } from "../lib/refusal.js";
 import { folioPostingEntry } from "../lib/ledger-postings.js";
@@ -1443,7 +1444,9 @@ const PostingBody = z.object({
   unitAmount: z.coerce.number().min(0).optional(),
   // below zero is a discount (adjustment) or money handed back (payment)
   amount: z.coerce.number().optional(),
-  method: z.enum(["cash", "card", "transfer", "ota"]).optional(),
+  method: z.enum(["cash", "card", "transfer", "ota", "company"]).optional(),
+  /** who pays later, when the method is "company" */
+  clientAccountId: z.coerce.number().int().positive().optional(),
   reference: z.string().trim().max(120).optional(),
 });
 
@@ -1459,6 +1462,13 @@ async function addPosting(req: any, res: any, forcedKind?: string) {
     ...parsed.data,
     kind: (forcedKind ?? parsed.data.kind) as any,
   };
+  if (body.method === "company" && body.kind !== "payment") {
+    res.status(400).json({
+      error: "حساب الشركة طريقة دفع فقط",
+      errorEn: "A company account is a way to pay, not a charge",
+    });
+    return;
+  }
   const valid = validatePostingInput(body);
   if (!valid.ok) {
     res.status(400).json({ error: valid.error });
@@ -1513,16 +1523,32 @@ async function addPosting(req: any, res: any, forcedKind?: string) {
           : body.kind === "adjustment"
             ? "ADJ"
             : "MISC");
+      const payer =
+        body.method === "company"
+          ? await lockClient(tenantDb, body.clientAccountId ?? 0)
+          : null;
       const inserted = await tenantDb.execute(
         sql`INSERT INTO folio_postings
               (folio_id, business_date, kind, code, description, quantity,
                unit_amount, amount, method, reference, source, created_by)
             VALUES (${folioId}, ${businessDate}, ${body.kind}, ${code},
-                    ${body.description ?? ""}, ${valid.quantity}, ${valid.unitAmount},
+                    ${body.description || payer?.nameAr || payer?.nameEn || ""}, ${valid.quantity}, ${valid.unitAmount},
                     ${amount}, ${body.method ?? null}, ${body.reference ?? null},
                     ${body.kind}, ${actor.username})
             RETURNING id, business_date, kind, code, source, amount, method, description`,
       );
+      if (payer)
+        await chargeClient(tenantDb, {
+          client: payer,
+          amount: -amount,
+          currency: String(folio.currency),
+          date: businessDate,
+          folioId,
+          folioPostingId: Number((inserted.rows ?? [])[0]?.id),
+          reference: body.reference ?? "",
+          guest: String(folio.guest_name ?? ""),
+          by: actor.username,
+        });
       if (body.kind === "payment")
         await recordMoney(
           tenantDb,
@@ -1678,6 +1704,8 @@ router.post(
                  WHERE id = ${id}`,
           );
         }
+        if (line.method === "company")
+          await uncharge(tenantDb, postingId, actor.username);
         if (line.kind === "payment")
           await recordMoney(
             tenantDb,

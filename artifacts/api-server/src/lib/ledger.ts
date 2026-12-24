@@ -56,6 +56,7 @@ export type LedgerRequest = {
     | "front_office"
     | "inventory"
     | "cash_shift"
+    | "client_account"
     | "opening"
     | "year_close";
   sourceId?: number | null;

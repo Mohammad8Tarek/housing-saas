@@ -63,6 +63,7 @@ export const PAGE_NAMES = {
     ar: "القيود والتقارير المالية",
     en: "Entries & Financial Reports",
   },
+  companyAccounts: { ar: "حسابات الشركات والوكلاء", en: "Company Accounts" },
   cashShifts: { ar: "وردية الخزينة", en: "Cash Shifts" },
   financialStatements: {
     ar: "كشوف الحسابات والإقفال",

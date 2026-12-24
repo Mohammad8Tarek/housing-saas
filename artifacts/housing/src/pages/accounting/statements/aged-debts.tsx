@@ -49,7 +49,9 @@ type Aging = {
 export function AgedDebts({ ar, propertyId }: TabProps) {
   const [, navigate] = useLocation();
   const { propertySlug } = useProperty();
-  const [side, setSide] = useState<"payable" | "receivable">("payable");
+  const [side, setSide] = useState<"payable" | "receivable" | "company">(
+    "payable",
+  );
   const [date, setDate] = useState(cairoToday);
   const [open, setOpen] = useState<string | null>(null);
   const aging = useQuery({
@@ -66,7 +68,9 @@ export function AgedDebts({ ar, propertyId }: TabProps) {
   const documentHref = (id: number) =>
     side === "payable"
       ? `/${propertySlug || "all"}/procurement/invoices/${id}`
-      : `/${propertySlug || "all"}/front-office/billing?folio=${id}`;
+      : side === "company"
+        ? `/${propertySlug || "all"}/accounting/companies?id=${id}`
+        : `/${propertySlug || "all"}/front-office/billing?folio=${id}`;
 
   return (
     <div className="space-y-4">
@@ -89,6 +93,9 @@ export function AgedDebts({ ar, propertyId }: TabProps) {
             </option>
             <option value="receivable">
               {ar ? "لنا عند النزلاء" : "Guests owe us"}
+            </option>
+            <option value="company">
+              {ar ? "لنا عند الشركات والوكلاء" : "Companies owe us"}
             </option>
           </select>
         </div>
@@ -135,9 +142,13 @@ export function AgedDebts({ ar, propertyId }: TabProps) {
                     ? ar
                       ? "المورد"
                       : "Supplier"
-                    : ar
-                      ? "النزيل"
-                      : "Guest"}
+                    : side === "company"
+                      ? ar
+                        ? "الشركة"
+                        : "Company"
+                      : ar
+                        ? "النزيل"
+                        : "Guest"}
                 </th>
                 {BANDS.map((band) => (
                   <th key={band.key} className="p-3 text-end">
@@ -173,15 +184,22 @@ export function AgedDebts({ ar, propertyId }: TabProps) {
                     </td>
                   </tr>
                   {open === party.key &&
-                    party.documents.map((document) => (
-                      <tr key={document.id} className="bg-muted/30 text-xs">
+                    party.documents.map((document, index) => (
+                      <tr key={index} className="bg-muted/30 text-xs">
                         <td className="p-2 ps-6" colSpan={BANDS.length + 1}>
                           <button
                             type="button"
                             className="font-mono text-primary hover:underline"
                             onClick={() => navigate(documentHref(document.id))}
                           >
-                            {document.document}
+                            {document.document ||
+                              (document.amount < 0
+                                ? ar
+                                  ? "دفعة مقدمة"
+                                  : "Paid ahead"
+                                : ar
+                                  ? "رصيد افتتاحي"
+                                  : "Opening balance")}
                           </button>{" "}
                           · {ar ? "يستحق" : "due"}{" "}
                           {formatDate(document.dueDate)}

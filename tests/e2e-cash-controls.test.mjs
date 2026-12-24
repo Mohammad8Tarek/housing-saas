@@ -112,12 +112,22 @@ const it = (name, fn) =>
     await fn(t);
   });
 
+// Priced, so a folio left open never stops a later suite from closing its day.
+let plan;
 async function openFolio(extra = {}) {
+  plan ??= await ok(
+    admin.post("/front-office/rate-plans", {
+      code: `E${TAG}`,
+      nameEn: "EGP",
+      baseAmount: 100,
+    }),
+  );
   const made = await ok(
     admin.post("/front-office/folios", {
       guestName: `نزيل ${TAG}`,
       checkInDate: TODAY,
       checkOutDate: "2099-12-30",
+      ratePlanId: plan.id,
       ...extra,
     }),
   );
@@ -145,7 +155,7 @@ const DESK = [
 it("a drawer holds its float, its sales and nothing else, and its shortage is booked", async () => {
   const cashier = await userWith(...DESK);
   const folio = await openFolio();
-  const plan = await ok(
+  const usd = await ok(
     admin.post("/front-office/rate-plans", {
       code: `U${TAG}`,
       nameEn: "USD",
@@ -153,7 +163,7 @@ it("a drawer holds its float, its sales and nothing else, and its shortage is bo
       baseAmount: 100,
     }),
   );
-  const dollars = await openFolio({ ratePlanId: plan.id });
+  const dollars = await openFolio({ ratePlanId: usd.id });
   const { data: shift } = await ok(
     cashier.post("/cash-shifts/open", { openingFloat: 200 }),
   );

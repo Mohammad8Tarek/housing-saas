@@ -232,7 +232,18 @@ export default function Billing() {
     method: "cash",
     reference: "",
     discountOn: "room",
+    clientAccountId: "",
   });
+  const [clients, setClients] = useState<
+    {
+      id: number;
+      code: string;
+      nameAr: string;
+      nameEn: string;
+      available: number | null;
+      status?: string;
+    }[]
+  >([]);
 
   const loadFolios = useCallback(async () => {
     if (!propertyId) return;
@@ -393,8 +404,21 @@ export default function Billing() {
       method: "cash",
       reference: "",
       discountOn: "room",
+      clientAccountId: "",
     });
     setPostOpen(true);
+    // The room left on each account moves with every bill, so it is read now.
+    if (kind === "payment")
+      void api("/api/client-accounts")
+        .then((res) => (res.ok ? res.json() : { data: [] }))
+        .then(({ data }) =>
+          setClients(
+            data.filter(
+              (c: { status?: string }) => (c.status ?? "active") === "active",
+            ),
+          ),
+        )
+        .catch(() => setClients([]));
   };
 
   const postToFolio = async () => {
@@ -438,6 +462,8 @@ export default function Billing() {
       if (kind === "payment") {
         body.method = posting.method;
         body.reference = posting.reference.trim() || undefined;
+        if (posting.method === "company")
+          body.clientAccountId = Number(posting.clientAccountId) || undefined;
       }
       const res = await api(path, {
         method: "POST",
@@ -1217,6 +1243,9 @@ export default function Billing() {
                   <option value="card">{ar ? "بطاقة" : "Card"}</option>
                   <option value="transfer">{ar ? "تحويل" : "Transfer"}</option>
                   <option value="ota">{deskWord("ota", ar)}</option>
+                  {posting.kind === "payment" && clients.length > 0 && (
+                    <option value="company">{deskWord("company", ar)}</option>
+                  )}
                 </select>
               </div>
             ) : (
@@ -1231,6 +1260,37 @@ export default function Billing() {
                   }
                   className="h-8 text-xs mt-1"
                 />
+              </div>
+            )}
+            {posting.kind === "payment" && posting.method === "company" && (
+              <div className="col-span-2">
+                <Label className="text-xs" htmlFor="posting-client">
+                  {ar ? "الشركة أو الوكيل" : "Company or agent"}
+                </Label>
+                <select
+                  id="posting-client"
+                  value={posting.clientAccountId}
+                  onChange={(e) =>
+                    setPosting((p) => ({
+                      ...p,
+                      clientAccountId: e.target.value,
+                    }))
+                  }
+                  className="h-8 mt-1 w-full rounded-md border bg-background px-2 text-xs"
+                >
+                  <option value="">
+                    {ar ? "اختر الحساب" : "Choose the account"}
+                  </option>
+                  {clients.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.code} ·{" "}
+                      {(ar ? c.nameAr || c.nameEn : c.nameEn || c.nameAr) +
+                        (c.available === null
+                          ? ""
+                          : ` · ${ar ? "المتاح" : "available"} ${money(c.available)}`)}
+                    </option>
+                  ))}
+                </select>
               </div>
             )}
             {isMoney && (
@@ -1259,7 +1319,11 @@ export default function Billing() {
                 size="sm"
                 className="gap-2"
                 onClick={() => void postToFolio()}
-                disabled={busy || !posting.amount}
+                disabled={
+                  busy ||
+                  !posting.amount ||
+                  (posting.method === "company" && !posting.clientAccountId)
+                }
               >
                 <Plus className="w-4 h-4" />
                 {ar ? "ترحيل" : "Post"}

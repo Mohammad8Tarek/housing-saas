@@ -27,7 +27,12 @@ export async function recordMoney(
     method?: string | null;
     amount: number;
     currency?: string | null;
-    source: "front_office" | "restaurant" | "membership" | "sports";
+    source:
+      | "front_office"
+      | "restaurant"
+      | "membership"
+      | "sports"
+      | "client_account";
     sourceId: number;
     note: string;
   },

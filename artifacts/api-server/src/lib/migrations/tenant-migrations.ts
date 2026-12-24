@@ -2961,4 +2961,61 @@ We wish you a safe trip and a pleasant stay! ✨';`,
         END IF;
       END $$;`,
   },
+  {
+    // Companies and agents that pay their guests' bills later. Their debt has
+    // an account of its own, added once with the tables to a hotel that has a
+    // chart; a code already in use is left as it is.
+    name: "tenant.erp.client_accounts",
+    q: `
+      DO $$
+      BEGIN
+        IF to_regclass(current_schema() || '.client_accounts') IS NULL THEN
+          IF to_regclass(current_schema() || '.gl_accounts') IS NOT NULL THEN
+            INSERT INTO gl_accounts
+              (code, name_ar, name_en, account_type, parent_id, is_postable, normal_balance)
+            SELECT '1080', 'مدينون - شركات ووكلاء', 'Company receivables', 'asset', p.id, true, 'debit'
+              FROM gl_accounts p WHERE p.code = '1000'
+            ON CONFLICT (code) DO NOTHING;
+          END IF;
+          CREATE TABLE IF NOT EXISTS client_accounts (
+            id SERIAL PRIMARY KEY,
+            code TEXT NOT NULL,
+            name_ar TEXT NOT NULL DEFAULT '',
+            name_en TEXT NOT NULL DEFAULT '',
+            kind TEXT NOT NULL DEFAULT 'company',
+            tax_id TEXT NOT NULL DEFAULT '',
+            contact_name TEXT NOT NULL DEFAULT '',
+            phone TEXT NOT NULL DEFAULT '',
+            email TEXT NOT NULL DEFAULT '',
+            address TEXT NOT NULL DEFAULT '',
+            credit_limit NUMERIC(14,2),
+            payment_days INTEGER NOT NULL DEFAULT 30,
+            status TEXT NOT NULL DEFAULT 'active',
+            notes TEXT NOT NULL DEFAULT '',
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+          );
+          CREATE UNIQUE INDEX IF NOT EXISTS uq_client_accounts_code ON client_accounts (code);
+          CREATE TABLE IF NOT EXISTS client_lines (
+            id SERIAL PRIMARY KEY,
+            client_id INTEGER NOT NULL REFERENCES client_accounts(id) ON DELETE RESTRICT,
+            kind TEXT NOT NULL,
+            line_date DATE NOT NULL,
+            due_date DATE NOT NULL,
+            amount NUMERIC(14,2) NOT NULL,
+            folio_id INTEGER,
+            folio_posting_id INTEGER,
+            method TEXT NOT NULL DEFAULT '',
+            reference TEXT NOT NULL DEFAULT '',
+            note TEXT NOT NULL DEFAULT '',
+            created_by TEXT NOT NULL DEFAULT '',
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            voided_at TIMESTAMPTZ,
+            voided_by TEXT NOT NULL DEFAULT ''
+          );
+          CREATE INDEX IF NOT EXISTS idx_client_lines_client ON client_lines (client_id, line_date);
+          CREATE UNIQUE INDEX IF NOT EXISTS uq_client_lines_folio_posting ON client_lines (folio_posting_id) WHERE folio_posting_id IS NOT NULL;
+        END IF;
+      END $$;`,
+  },
 ];

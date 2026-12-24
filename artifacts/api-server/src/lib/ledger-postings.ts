@@ -396,6 +396,42 @@ export function cashDifferencePosting(shift: {
   };
 }
 
+/** What companies and agents owe for their guests. */
+export const CLIENT_RECEIVABLES = "1080";
+
+/** A company paying what it owes, into the drawer or the bank. */
+export function clientPaymentPosting(
+  payment: {
+    id: number;
+    /** signed as the client's account is: a payment is below zero */
+    amount: string;
+    lineDate: string;
+    method: string;
+    reference: string;
+  },
+  client: { code: string; nameAr: string; nameEn: string },
+): LedgerRequest | null {
+  const value = -Number(payment.amount);
+  if (!(value > 0)) return null;
+  const textEn = `Received from ${client.nameEn || client.nameAr}`;
+  const description = [textEn, payment.reference].filter(Boolean).join(" · ");
+  return {
+    entryDate: payment.lineDate,
+    descriptionAr: `تحصيل من ${client.nameAr || client.nameEn}`,
+    descriptionEn: textEn,
+    sourceType: "client_account",
+    sourceId: payment.id,
+    lines: [
+      {
+        accountCode: moneyAccount(payment.method),
+        debit: value,
+        description,
+      },
+      { accountCode: CLIENT_RECEIVABLES, credit: value, description },
+    ],
+  };
+}
+
 /**
  * Money taken for a subscription. A subscription started on account posts
  * nothing until the money arrives; each later collection posts what arrived
@@ -495,8 +531,12 @@ export function folioPostingEntry(posting: {
   let creditCode: string;
 
   if (posting.kind === "payment") {
-    // money arriving: the drawer or the bank gains, the guest owes less
-    const cashCode = moneyAccount(posting.method);
+    // money arriving: the drawer or the bank gains, the guest owes less. A bill
+    // sent to a company brings no money, only somebody else who owes it.
+    const cashCode =
+      posting.method === "company"
+        ? CLIENT_RECEIVABLES
+        : moneyAccount(posting.method);
     const moneyIn = amount < 0;
     debitCode = moneyIn ? cashCode : "1030";
     creditCode = moneyIn ? "1030" : cashCode;

@@ -413,6 +413,131 @@ it("dollars are not written down as pounds", async () => {
   assert.deepEqual(delta, { 1030: 0, 4010: 0 });
 });
 
+it("a bill sent to a company is owed by it, within its limit, until it pays", async () => {
+  const books = ["1010", "1020", "1030", "1080"];
+  const { data: client } = await ok(
+    api("POST", "/client-accounts", {
+      code: code("CO"),
+      nameAr: "شركة النيل",
+      creditLimit: 1000,
+      paymentDays: 15,
+    }),
+  );
+  const standing = async () =>
+    (await ok(api("GET", `/client-accounts/${client.id}`), 200)).data;
+  const bill = (folio, amount) =>
+    folioLine(folio.id, {
+      kind: "payment",
+      amount,
+      method: "company",
+      clientAccountId: client.id,
+    });
+  const folio = await openFolio();
+  await ok(folioLine(folio.id, { kind: "charge", amount: 1500 }));
+
+  assert.equal((await bill(folio, 1000.01)).status, 409, "over the limit");
+  assert.equal((await bill(folio, -10)).status, 400);
+  assert.equal(
+    (
+      await folioLine(folio.id, {
+        kind: "payment",
+        amount: 5,
+        method: "company",
+      })
+    ).status,
+    404,
+  );
+  const sent = await moved(books, () => ok(bill(folio, 1000)));
+  assert.deepEqual(sent.delta, { 1010: 0, 1020: 0, 1030: -1000, 1080: 1000 });
+  const line = sent.result.folio.postings.find((p) => p.method === "company");
+  assert.equal(line.description, "شركة النيل");
+  assert.equal((await bill(folio, 1)).status, 409, "the limit is used up");
+
+  const voided = await moved(books, () =>
+    ok(
+      api("POST", `/front-office/folios/${folio.id}/postings/${line.id}/void`),
+      200,
+    ),
+  );
+  assert.deepEqual(voided.delta, { 1010: 0, 1020: 0, 1030: 1000, 1080: -1000 });
+  assert.equal((await standing()).balance, 0);
+
+  await ok(bill(folio, 600));
+  await ok(bill(folio, 300));
+  const receive = (body) =>
+    api("POST", `/client-accounts/${client.id}/payments`, body);
+  const paid = await moved(books, () =>
+    ok(receive({ amount: 700, method: "transfer", reference: "T1" })),
+  );
+  assert.deepEqual(paid.delta, { 1010: 0, 1020: 700, 1030: 0, 1080: -700 });
+  const now = await standing();
+  assert.equal(now.balance, 200);
+  assert.deepEqual(
+    now.open.map((row) => row.left),
+    [200],
+  );
+  assert.equal(
+    (await receive({ amount: 1, method: "cash", date: "2999-01-01" })).status,
+    400,
+  );
+
+  const aging = await ok(api("GET", "/accounting/aging?side=company"), 200);
+  const party = aging.data.parties.find((p) => p.nameAr === "شركة النيل");
+  assert.equal(party.total, 200);
+  assert.equal(party.notDue, 200);
+  assert.equal(aging.data.ledger.difference, 0);
+
+  const payment = now.lines.find((row) => row.kind === "payment");
+  const undone = await moved(books, () =>
+    ok(api("POST", `/client-accounts/lines/${payment.id}/void`), 200),
+  );
+  assert.deepEqual(undone.delta, { 1010: 0, 1020: -700, 1030: 0, 1080: 700 });
+  const charge = now.lines.find((row) => row.kind === "folio" && !row.voidedAt);
+  assert.equal(
+    (await api("POST", `/client-accounts/lines/${charge.id}/void`)).status,
+    409,
+    "a guest's line is voided on the guest's bill",
+  );
+
+  const { code: used, ...card } = client;
+  await ok(
+    api("PUT", `/client-accounts/${client.id}`, {
+      code: used,
+      nameAr: card.nameAr,
+      status: "inactive",
+    }),
+    200,
+  );
+  assert.equal((await bill(folio, 1)).status, 409, "inactive");
+  assert.equal(
+    (await api("POST", "/client-accounts", { code: used, nameAr: "x" })).status,
+    409,
+  );
+  await ok(
+    folioLine(folio.id, { kind: "payment", amount: 600, method: "card" }),
+  );
+  await ok(api("POST", `/front-office/folios/${folio.id}/close`, {}), 200);
+});
+
+it("a company's opening balance is owed without posting twice", async () => {
+  const { data: client } = await ok(
+    api("POST", "/client-accounts", { code: code("OP"), nameEn: "Opening Co" }),
+  );
+  const { delta } = await moved(["1080", "3030"], () =>
+    ok(
+      api("POST", `/client-accounts/${client.id}/opening`, {
+        amount: 250,
+        date: "2026-01-31",
+      }),
+    ),
+  );
+  assert.deepEqual(delta, { 1080: 0, 3030: 0 });
+  const { data } = await ok(api("GET", `/client-accounts/${client.id}`), 200);
+  assert.equal(data.balance, 250);
+  assert.equal(data.overdue, 250);
+  await ok(api("POST", `/client-accounts/lines/${data.lines[0].id}/void`), 200);
+});
+
 it("a waived night takes its tax with it and does not come back", async () => {
   const plan = await ok(
     api("POST", "/front-office/rate-plans", {

@@ -69,6 +69,55 @@ export const ControlsBody = z.object({
     .default(null),
 });
 
+const ClientAccountFields = {
+  nameAr: zText(200).default(""),
+  nameEn: zText(200).default(""),
+  kind: z.enum(["company", "agent", "other"]).default("company"),
+  taxId: zText(30).default(""),
+  contactName: zText(200).default(""),
+  phone: zText(60).default(""),
+  email: zText(200).default(""),
+  address: zText(300).default(""),
+  /** null = no limit */
+  creditLimit: z.coerce
+    .number()
+    .min(0)
+    .max(1_000_000_000)
+    .nullable()
+    .default(null),
+  paymentDays: z.coerce.number().int().min(0).max(365).default(30),
+  status: z.enum(["active", "inactive"]).default("active"),
+  notes: zText(1000).default(""),
+};
+
+/** The whole card, on create and on edit alike. */
+export const ClientAccountBody = z
+  .object({ code: zText(30).min(1), ...ClientAccountFields })
+  .refine((body) => body.nameAr || body.nameEn, {
+    message: "Write the name in Arabic or English",
+    params: { ar: "اكتب الاسم بالعربي أو بالإنجليزي" },
+  });
+
+export const ClientPaymentBody = z.object({
+  amount: z.coerce.number().positive().max(1_000_000_000),
+  method: z.enum(["cash", "card", "transfer", "cheque"]),
+  date: z.string().trim().refine(isValidDate).optional(),
+  reference: zText(200).default(""),
+  note: zText(500).default(""),
+});
+
+/** What a client already owed when its account was opened here. */
+export const ClientOpeningBody = z.object({
+  /** below zero: it had paid ahead */
+  amount: z.coerce
+    .number()
+    .min(-1_000_000_000)
+    .max(1_000_000_000)
+    .refine((v) => v !== 0),
+  date: z.string().trim().refine(isValidDate),
+  note: zText(500).default(""),
+});
+
 export const OpenCashShiftBody = z.object({
   openingFloat: z.coerce.number().min(0).max(1_000_000_000),
 });
@@ -1045,7 +1094,7 @@ export const ManagerFlashQuery = z
   .object({
     propertyId: z.string().regex(/^\d{1,10}$/),
     lang: z.enum(["ar", "en"]).optional(),
-    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    date: z.string().trim().refine(isValidDate),
   })
   .passthrough();
 
@@ -1609,7 +1658,7 @@ export const AsOfDateQuery = z
   .passthrough();
 export const AgingQuery = z
   .object({
-    side: z.enum(["payable", "receivable"]),
+    side: z.enum(["payable", "receivable", "company"]),
     date: erpDate.optional(),
   })
   .passthrough();

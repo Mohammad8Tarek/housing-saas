@@ -16,6 +16,8 @@ import {
   type Response,
 } from "express";
 import {
+  clientAccountsTable,
+  clientLinesTable,
   folioPostingsTable,
   foliosTable,
   glAccountsTable,
@@ -25,8 +27,21 @@ import {
   supplierInvoicesTable,
   suppliersTable,
   withTenant,
+  type ClientAccount,
+  type ClientLine,
 } from "@workspace/db";
-import { and, asc, eq, gte, inArray, lte, lt, ne, sql } from "drizzle-orm";
+import {
+  and,
+  asc,
+  eq,
+  gte,
+  inArray,
+  isNull,
+  lte,
+  lt,
+  ne,
+  sql,
+} from "drizzle-orm";
 import { requirePermission } from "../../middlewares/permissions.js";
 import { validate } from "../../middlewares/validate.js";
 import { IdParams } from "../../validation/common.js";
@@ -41,6 +56,7 @@ import {
   type AccountBalance,
   type Debt,
 } from "../../lib/financial-statements.js";
+import { openCharges } from "../../lib/client-accounts.js";
 import { hotelToday } from "../../lib/business-date.js";
 import { toCsv } from "../../lib/csv.js";
 import { BOOKS_CURRENCY, inTheBooks } from "../../lib/ledger.js";
@@ -400,7 +416,50 @@ async function unpaidFolios(tenantDb: any, date: string): Promise<Debt[]> {
   }));
 }
 
+/** What companies still owe on a day, each charge less what has cleared it. */
+async function unpaidClients(tenantDb: any, date: string): Promise<Debt[]> {
+  const rows: { line: ClientLine; client: ClientAccount }[] = await tenantDb
+    .select({ line: clientLinesTable, client: clientAccountsTable })
+    .from(clientLinesTable)
+    .innerJoin(
+      clientAccountsTable,
+      eq(clientLinesTable.clientId, clientAccountsTable.id),
+    )
+    .where(
+      and(
+        isNull(clientLinesTable.voidedAt),
+        lte(clientLinesTable.lineDate, date),
+      ),
+    );
+  const byClient = new Map<number, typeof rows>();
+  for (const row of rows)
+    byClient.set(row.client.id, [...(byClient.get(row.client.id) ?? []), row]);
+  return [...byClient.values()].flatMap((own) => {
+    const { client } = own[0];
+    const debt = {
+      // the account is the document to open
+      id: client.id,
+      partyKey: String(client.id),
+      name: client.nameEn || client.nameAr,
+      nameAr: client.nameAr,
+      currency: BOOKS_CURRENCY,
+    };
+    const { open, credit } = openCharges(own.map((row) => row.line));
+    return [
+      ...open.map((line) => ({
+        ...debt,
+        document: line.folioId ? `#${line.folioId} ${line.note}` : line.note,
+        date: line.lineDate,
+        dueDate: line.dueDate,
+        amount: line.left,
+      })),
+      { ...debt, document: "", date, dueDate: date, amount: -credit },
+    ];
+  });
+}
+
 const AGED = {
+  company: { account: "1080", sign: 1, read: unpaidClients },
   payable: { account: "2010", sign: -1, read: unpaidBills },
   receivable: { account: "1030", sign: 1, read: unpaidFolios },
 } as const;
