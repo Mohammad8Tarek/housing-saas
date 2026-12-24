@@ -33,6 +33,7 @@ import { FormSkeleton, TableSkeleton } from "@/components/ui/page-states";
 import { useProperty } from "@/context/PropertyContext";
 import { usePermission } from "@/hooks/use-permission";
 import { toast } from "sonner";
+import { formatDate, formatDateTime } from "@/lib/date-utils";
 import {
   AlertTriangle,
   CalendarClock,
@@ -153,8 +154,8 @@ export default function BusinessDateScreen() {
         );
       toast.success(
         ar
-          ? `أُعيد فتح ${data.businessDate} وأصبح يوم العمل`
-          : `${data.businessDate} is open again and is the business date`,
+          ? `أُعيد فتح ${formatDate(data.businessDate)} وأصبح يوم العمل`
+          : `${formatDate(data.businessDate)} is open again and is the business date`,
       );
       setReopenOpen(false);
       setReopenReason("");
@@ -196,8 +197,8 @@ export default function BusinessDateScreen() {
       });
       toast.success(
         ar
-          ? `تم إغلاق ${data.closedDate} — يوم العمل الآن ${data.businessDate}`
-          : `Closed ${data.closedDate} — business date is now ${data.businessDate}`,
+          ? `تم إغلاق ${formatDate(data.closedDate)} — يوم العمل الآن ${formatDate(data.businessDate)}`
+          : `Closed ${formatDate(data.closedDate)} — business date is now ${formatDate(data.businessDate)}`,
       );
       setConfirmOpen(false);
       await Promise.all([loadDay(), loadRuns()]);
@@ -256,8 +257,8 @@ export default function BusinessDateScreen() {
               >
                 <RotateCcw className="w-4 h-4" />
                 {ar
-                  ? `إعادة فتح ${reopenable.businessDate}`
-                  : `Reopen ${reopenable.businessDate}`}
+                  ? `إعادة فتح ${formatDate(reopenable.businessDate)}`
+                  : `Reopen ${formatDate(reopenable.businessDate)}`}
               </Button>
             )}
             <PermissionGate anyPermission={[["front_office", "close_day"]]}>
@@ -302,7 +303,7 @@ export default function BusinessDateScreen() {
                   {ar ? "يوم العمل الحالي" : "Current business date"}
                 </CardDescription>
                 <CardTitle className="text-3xl font-bold tabular-nums">
-                  {day.businessDate}
+                  {formatDate(day.businessDate)}
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-2 text-xs text-muted-foreground">
@@ -311,12 +312,7 @@ export default function BusinessDateScreen() {
                 </Badge>
                 <p>
                   {day.lastClosedAt
-                    ? `${ar ? "آخر إغلاق" : "Last closed"}: ${String(
-                        day.lastClosedAt,
-                      ).slice(
-                        0,
-                        10,
-                      )} ${day.lastClosedBy ? `· ${day.lastClosedBy}` : ""}`
+                    ? `${ar ? "آخر إغلاق" : "Last closed"}: ${formatDateTime(day.lastClosedAt)} ${day.lastClosedBy ? `· ${day.lastClosedBy}` : ""}`
                     : ar
                       ? "لم يتم إغلاق يوم بعد"
                       : "No day closed yet"}
@@ -379,8 +375,8 @@ export default function BusinessDateScreen() {
               <CardContent className="py-3 text-xs space-y-1">
                 <p className="font-semibold text-status-approved-text">
                   {ar
-                    ? `تم إغلاق ${lastClose.closedDate} — يوم العمل الآن ${lastClose.businessDate}`
-                    : `Closed ${lastClose.closedDate} — business date is now ${lastClose.businessDate}`}
+                    ? `تم إغلاق ${formatDate(lastClose.closedDate)} — يوم العمل الآن ${formatDate(lastClose.businessDate)}`
+                    : `Closed ${formatDate(lastClose.closedDate)} — business date is now ${formatDate(lastClose.businessDate)}`}
                 </p>
                 <p className="text-muted-foreground">
                   {ar
@@ -537,10 +533,10 @@ export default function BusinessDateScreen() {
                       runs.map((r) => (
                         <TableRow key={r.id}>
                           <TableCell className="tabular-nums">
-                            {r.businessDate}
+                            {formatDate(r.businessDate)}
                           </TableCell>
                           <TableCell className="tabular-nums whitespace-nowrap">
-                            {String(r.closedAt).slice(0, 16).replace("T", " ")}
+                            {formatDateTime(r.closedAt)}
                           </TableCell>
                           <TableCell>{r.closedBy || "—"}</TableCell>
                           <TableCell className="text-end tabular-nums">
@@ -580,7 +576,8 @@ export default function BusinessDateScreen() {
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle>
-              {ar ? "إعادة فتح يوم" : "Reopen a day"} {reopenable?.businessDate}
+              {ar ? "إعادة فتح يوم" : "Reopen a day"}{" "}
+              {formatDate(reopenable?.businessDate)}
             </DialogTitle>
             <DialogDescription>
               {ar
@@ -590,7 +587,7 @@ export default function BusinessDateScreen() {
           </DialogHeader>
           <div>
             <Label htmlFor="reopen-reason">
-              {ar ? "السبب (٥ أحرف على الأقل)" : "Reason (at least 5 letters)"}
+              {ar ? "السبب (5 أحرف على الأقل)" : "Reason (at least 5 letters)"}
             </Label>
             <Input
               id="reopen-reason"
