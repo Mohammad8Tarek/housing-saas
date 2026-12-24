@@ -234,7 +234,6 @@ const WORDS: Record<string, { en: string; ar: string }> = {
   transfer: { en: "Transfer", ar: "تحويل" },
   company: { en: "Company account", ar: "على حساب شركة" },
   ota: { en: "OTA", ar: "موقع حجوزات" },
-  company: { en: "Company account", ar: "على حساب شركة" },
   other: { en: "Other", ar: "أخرى" },
   open: { en: "Open", ar: "مفتوح" },
   closed: { en: "Closed", ar: "مقفول" },
