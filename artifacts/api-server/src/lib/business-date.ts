@@ -85,7 +85,7 @@ export function collectCloseExceptions(input: CloseInput): CloseException[] {
             : `Folio ${f.id} (${f.guestName}) has a credit of ${Math.abs(balance).toFixed(2)}`,
         messageAr:
           balance > 0
-            ? `حساب ${f.id} (${f.guestName}) عله رصيد دائن مستحق ${balance.toFixed(2)}`
+            ? `حساب ${f.id} (${f.guestName}) عليه مبلغ مستحق ${balance.toFixed(2)}`
             : `حساب ${f.id} (${f.guestName}) له رصيد دائن ${Math.abs(balance).toFixed(2)}`,
         severity: balance > 0 ? "warning" : "error",
         folioId: f.id,
