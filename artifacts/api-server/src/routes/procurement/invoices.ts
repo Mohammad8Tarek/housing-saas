@@ -9,6 +9,8 @@
  * Every invoice and payment posts to the ledger, and voiding an invoice takes it
  * out again. The link invoice -> order -> request -> cost centre is kept.
  */
+import { BOOKS_CURRENCY } from "../../lib/books-currency.js";
+import { currencyOf } from "../../lib/exchange.js";
 import { readControls } from "../../lib/controls.js";
 import { Refusal } from "../../lib/refusal.js";
 import {
@@ -501,6 +503,8 @@ router.get(
 
 // ─── Record an invoice ────────────────────────────────────────────────────
 
+type Allocation = { accountCode: string; amount: number; worth?: number };
+
 /**
  * The one place a supplier invoice is written: the row, and the ledger entries
  * that make it a cost the hotel owes. The route below and the CSV import both
@@ -522,7 +526,7 @@ export async function recordSupplierInvoice(
     total: number;
     notes: string;
     expenseAccountCode: string;
-    allocations?: Array<{ accountCode: string; amount: number }>;
+    allocations?: Allocation[];
     costCenterId?: number | null;
     costCenterName?: string;
     department?: string;
@@ -673,7 +677,7 @@ router.post(
 
         if (total <= 0) return { error: "bad_total" as const };
 
-        let allocations: Array<{ accountCode: string; amount: number }> = [];
+        let allocations: Allocation[] = [];
         if (order) {
           const items = await tenantDb
             .select()
@@ -717,7 +721,12 @@ router.post(
           // expensed then, and their bill still is.
           const [taken] = await tenantDb
             .select({
+              // in the order's currency, like the bill, and in the books'
               value:
+                sql<number>`coalesce(round(sum(${stockMovesTable.value} / coalesce(${goodsReceiptsTable.exchangeRate}, 1)), 2), 0)`.mapWith(
+                  Number,
+                ),
+              worth:
                 sql<number>`coalesce(sum(${stockMovesTable.value}), 0)`.mapWith(
                   Number,
                 ),
@@ -736,10 +745,13 @@ router.post(
                 eq(stockMovesTable.beforeLedger, false),
               ),
             );
-          const cleared = existing
+          const clearedParts = existing
             .flatMap((row) => row.allocations ?? [])
-            .filter((part) => part.accountCode === GOODS_RECEIVED_ACCOUNT)
-            .reduce((sum, part) => sum + num(part.amount), 0);
+            .filter((part) => part.accountCode === GOODS_RECEIVED_ACCOUNT);
+          const cleared = clearedParts.reduce(
+            (sum, part) => sum + num(part.amount),
+            0,
+          );
           const stockUninvoiced = Math.max(0, num(taken?.value) - cleared);
           allocations = splitInvoiceNet({
             subtotal,
@@ -753,6 +765,27 @@ router.post(
               })),
             chosenAccount: String(body.expenseAccountCode ?? "").trim(),
           });
+          // Goods bought abroad came in at the rate of the day they arrived,
+          // and the bill clears them at that, whatever the rate is today.
+          if (
+            currencyOf(order.currency) !== BOOKS_CURRENCY &&
+            stockUninvoiced > 0
+          ) {
+            const worth =
+              num(taken?.worth) -
+              clearedParts.reduce(
+                (sum, part) => sum + num(part.worth ?? part.amount),
+                0,
+              );
+            allocations = allocations.map((part) =>
+              part.accountCode === GOODS_RECEIVED_ACCOUNT
+                ? {
+                    ...part,
+                    worth: num(money((part.amount * worth) / stockUninvoiced)),
+                  }
+                : part,
+            );
+          }
         }
 
         // The account the purchase lands in is decided once, here, and kept on
@@ -803,7 +836,8 @@ router.post(
           orderCurrency: order?.currency ?? null,
           invoiceDate: String(body.invoiceDate || today()),
           dueDate: body.dueDate ?? "",
-          currency: body.currency,
+          // a bill on an order is in the order's currency
+          currency: order ? undefined : body.currency,
           subtotal,
           taxAmount,
           total,

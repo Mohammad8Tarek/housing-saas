@@ -3144,4 +3144,41 @@ We wish you a safe trip and a pleasant stay! ✨';`,
         END IF;
       END $$;`,
   },
+  {
+    // Exchange rates, and what a foreign record was in its own currency. The
+    // new columns are empty on every row that is already there.
+    name: "tenant.erp.exchange_rates",
+    q: `
+      DO $$
+      BEGIN
+        IF to_regclass(current_schema() || '.exchange_rates') IS NULL
+          AND to_regclass(current_schema() || '.gl_accounts') IS NOT NULL THEN
+          INSERT INTO gl_accounts
+            (code, name_ar, name_en, account_type, parent_id, is_postable, normal_balance)
+          SELECT '5120', 'فروق أسعار العملات', 'Exchange differences', 'expense', p.id, true, 'debit'
+            FROM gl_accounts p WHERE p.code = '5000'
+          ON CONFLICT (code) DO NOTHING;
+        END IF;
+      END $$;
+      CREATE TABLE IF NOT EXISTS exchange_rates (
+        id SERIAL PRIMARY KEY,
+        currency TEXT NOT NULL,
+        rate_date DATE NOT NULL,
+        rate NUMERIC(16,6) NOT NULL,
+        created_by TEXT NOT NULL DEFAULT '',
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      );
+      CREATE UNIQUE INDEX IF NOT EXISTS uq_exchange_rates_day ON exchange_rates (currency, rate_date);
+      ALTER TABLE IF EXISTS gl_entries
+        ADD COLUMN IF NOT EXISTS currency TEXT NOT NULL DEFAULT 'EGP',
+        ADD COLUMN IF NOT EXISTS exchange_rate NUMERIC(16,6);
+      ALTER TABLE IF EXISTS gl_lines
+        ADD COLUMN IF NOT EXISTS source_debit NUMERIC(14,2),
+        ADD COLUMN IF NOT EXISTS source_credit NUMERIC(14,2);
+      ALTER TABLE IF EXISTS goods_receipts
+        ADD COLUMN IF NOT EXISTS exchange_rate NUMERIC(16,6);
+      ALTER TABLE IF EXISTS folio_postings
+        ADD COLUMN IF NOT EXISTS tendered_currency TEXT,
+        ADD COLUMN IF NOT EXISTS tendered_amount NUMERIC(14,2);`,
+  },
 ];

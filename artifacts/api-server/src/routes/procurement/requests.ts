@@ -9,6 +9,8 @@
  *
  * Statuses: draft -> submitted -> approved | rejected, then approved -> converted.
  */
+import { currencyOf, rateOn, requireRate } from "../../lib/exchange.js";
+import { hotelToday } from "../../lib/business-date.js";
 import { readControls } from "../../lib/controls.js";
 import { Refusal } from "../../lib/refusal.js";
 import {
@@ -425,6 +427,7 @@ router.post(
       const actor = actorOf(req);
 
       const created = await withTenant(propertyId, async (tenantDb) => {
+        await requireRate(tenantDb, body.currency);
         const [header] = await tenantDb
           .insert(purchaseRequestsTable)
           .values({
@@ -433,7 +436,7 @@ router.post(
             costCenterId: body.costCenterId ?? null,
             priority: body.priority ?? "normal",
             neededByDate: body.neededByDate ?? "",
-            currency: body.currency ?? "EGP",
+            currency: currencyOf(body.currency),
             totalAmount: money(total),
             notes: body.notes ?? "",
             status: "draft",
@@ -507,6 +510,11 @@ router.patch(
           "notes",
         ]) {
           if (body[field] !== undefined) patch[field] = body[field];
+        }
+
+        if (body.currency !== undefined) {
+          await requireRate(tenantDb, body.currency);
+          patch.currency = currencyOf(body.currency);
         }
 
         if (Array.isArray(body.items)) {
@@ -677,7 +685,9 @@ router.post(
         const { secondApprovalAbove } = await readControls(tenantDb);
         if (
           secondApprovalAbove !== null &&
-          Number(header.totalAmount) > secondApprovalAbove
+          Number(header.totalAmount) *
+            ((await rateOn(tenantDb, header.currency, hotelToday())) ?? 1) >
+            secondApprovalAbove
         ) {
           const [last] = await tenantDb
             .select()

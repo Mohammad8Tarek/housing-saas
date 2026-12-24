@@ -222,6 +222,9 @@ export const goodsReceiptsTable = pgTable(
       .notNull()
       .references(() => purchaseOrdersTable.id, { onDelete: "cascade" }),
     receivedDate: text("received_date").notNull().default(""),
+    // what the order's currency was worth that day; the store holds the goods in
+    // the books' own. Null when the order was already in it
+    exchangeRate: numeric("exchange_rate", { precision: 16, scale: 6 }),
     notes: text("notes").notNull().default(""),
     // posted | void
     status: text("status").notNull().default("posted"),
@@ -298,9 +301,11 @@ export const supplierInvoicesTable = pgTable(
     // the account the bill posted to, kept so a refused posting can be redone
     // without guessing; '' means it was never recorded (an old invoice)
     expenseAccountCode: text("expense_account_code").notNull().default(""),
-    // how the net was split over accounts, when it was: [{accountCode, amount}]
+    // how the net was split over accounts, when it was: [{accountCode, amount}],
+    // with what a part is already worth in the books when it clears goods that
+    // came in at an earlier rate
     allocations: jsonb("allocations")
-      .$type<Array<{ accountCode: string; amount: number }>>()
+      .$type<Array<{ accountCode: string; amount: number; worth?: number }>>()
       .notNull()
       .default([]),
     notes: text("notes").notNull().default(""),

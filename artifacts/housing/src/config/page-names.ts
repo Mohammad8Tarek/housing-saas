@@ -65,6 +65,7 @@ export const PAGE_NAMES = {
   },
   companyAccounts: { ar: "حسابات الشركات والوكلاء", en: "Company Accounts" },
   bankReconciliation: { ar: "مطابقة البنك", en: "Bank Reconciliation" },
+  currencies: { ar: "العملات وأسعار الصرف", en: "Currencies" },
   cashShifts: { ar: "وردية الخزينة", en: "Cash Shifts" },
   financialStatements: {
     ar: "كشوف الحسابات والإقفال",

@@ -43,8 +43,20 @@ type Aging = {
     }
   >;
   totals: Bands[];
-  ledger: { account: string; balance: number; difference: number };
+  ledger: {
+    account: string;
+    balance: number;
+    difference: number;
+    foreign: Array<{ currency: string; difference: number }>;
+  };
 };
+
+/** How far the books are from the list, in each currency that differs. */
+const gaps = ({ difference, foreign }: Aging["ledger"]) =>
+  [
+    ...(difference ? [money(difference)] : []),
+    ...foreign.map((row) => `${money(row.difference)} ${row.currency}`),
+  ].join(" + ");
 
 export function AgedDebts({ ar, propertyId }: TabProps) {
   const [, navigate] = useLocation();
@@ -107,13 +119,13 @@ export function AgedDebts({ ar, propertyId }: TabProps) {
         />
         {data && (
           <p className="pb-2 text-sm text-muted-foreground">
-            {data.ledger.difference === 0
+            {data.ledger.difference === 0 && data.ledger.foreign.length === 0
               ? ar
                 ? `مطابق لرصيد حساب ${data.ledger.account} في الدفاتر.`
                 : `Agrees with account ${data.ledger.account} in the books.`
               : ar
-                ? `رصيد حساب ${data.ledger.account} في الدفاتر ${money(data.ledger.balance)}، بفرق ${money(data.ledger.difference)} عن القائمة. السبب قيد يدوي أو رصيد افتتاحي أو قيد مرفوض.`
-                : `Account ${data.ledger.account} stands at ${money(data.ledger.balance)}, ${money(data.ledger.difference)} away from this list. A manual entry, an opening balance or a refused posting explains it.`}
+                ? `رصيد حساب ${data.ledger.account} في الدفاتر ${money(data.ledger.balance)}، بفرق ${gaps(data.ledger)} عن القائمة. السبب قيد يدوي أو رصيد افتتاحي أو قيد مرفوض.`
+                : `Account ${data.ledger.account} stands at ${money(data.ledger.balance)}, ${gaps(data.ledger)} away from this list. A manual entry, an opening balance or a refused posting explains it.`}
           </p>
         )}
       </FilterBar>

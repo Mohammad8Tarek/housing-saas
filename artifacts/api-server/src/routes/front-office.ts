@@ -39,6 +39,12 @@ import {
 } from "../lib/ledger.js";
 import { chargeClient, lockClient, uncharge } from "../lib/client-accounts.js";
 import { recordMoney } from "../lib/cash-drawer.js";
+import {
+  currencyOf,
+  inBooksCurrency,
+  rateOn,
+  requireRate,
+} from "../lib/exchange.js";
 import { Refusal, sendRefusal } from "../lib/refusal.js";
 import { folioPostingEntry } from "../lib/ledger-postings.js";
 
@@ -63,6 +69,8 @@ type FolioLineRow = {
   currency: string | null;
   costCenter?: string | null;
   department?: string | null;
+  tenderedCurrency?: string | null;
+  tenderedAmount?: string | null;
 };
 
 type LedgerOutcome = {
@@ -89,6 +97,8 @@ function folioLine(folio: Row, row: Row): FolioLineRow {
     currency: text(folio.currency),
     costCenter: text(row.cost_center),
     department: text(row.department),
+    tenderedCurrency: text(row.tendered_currency),
+    tenderedAmount: text(row.tendered_amount),
   };
 }
 
@@ -102,13 +112,31 @@ async function postInsertedLine(
   return row ? postFolioLine(tenantDb, folioLine(folio, row)) : null;
 }
 
+/** What a bill in another currency, or paid in one, adds to its entry. */
+async function foreignSide(tenantDb: any, line: FolioLineRow) {
+  if (currencyOf(line.currency) === BOOKS_CURRENCY) return {};
+  const lines = await tenantDb.execute(
+    sql`SELECT id FROM folio_postings WHERE folio_id = ${line.folioId}`,
+  );
+  const rate = line.tenderedCurrency
+    ? await rateOn(tenantDb, line.tenderedCurrency, line.businessDate)
+    : null;
+  return {
+    billLineIds: (lines.rows ?? []).map((row: Row) => Number(row.id)),
+    tenderedWorth: rate && round2(Number(line.tenderedAmount) * rate),
+  };
+}
+
 async function postFolioLine(
   tenantDb: any,
   line: FolioLineRow,
 ): Promise<LedgerOutcome | null> {
-  const entry = folioPostingEntry(line);
-  if (!entry) return null;
+  if (!folioPostingEntry(line)) return null;
   try {
+    const entry = folioPostingEntry({
+      ...line,
+      ...(await foreignSide(tenantDb, line)),
+    })!;
     // Two presses at the same instant must not post twice. The lock is held for
     // the rest of the transaction and keyed to this folio line, so the second
     // press waits, then finds the entry the first one wrote.
@@ -234,7 +262,8 @@ async function ensureBusinessDate(tenantDb: any): Promise<Row> {
 async function folioPostings(tenantDb: any, folioId: number): Promise<Row[]> {
   const res = await tenantDb.execute(
     sql`SELECT id, folio_id, business_date, kind, code, description, quantity,
-               unit_amount, amount, method, reference, source, voided_at,
+               unit_amount, amount, method, reference, source,
+               tendered_currency, tendered_amount, voided_at,
                voided_by, created_by, created_at
           FROM folio_postings WHERE folio_id = ${folioId} ORDER BY id`,
   );
@@ -297,6 +326,9 @@ function shapeFolio(folio: Row, postings: Row[]) {
       amount: toAmount(p.amount),
       method: p.method,
       reference: p.reference,
+      tenderedCurrency: p.tendered_currency ?? null,
+      tenderedAmount:
+        p.tendered_amount == null ? null : toAmount(p.tendered_amount),
       source: p.source,
       voided: Boolean(p.voided_at),
       createdBy: p.created_by,
@@ -574,9 +606,11 @@ async function gatherCloseState(tenantDb: any, businessDate: string) {
   }));
 
   const totalsRes = await tenantDb.execute(
-    sql`SELECT kind, code, method, source, amount
-          FROM folio_postings
-         WHERE business_date = ${businessDate} AND voided_at IS NULL`,
+    sql`SELECT p.kind, p.code, p.method, p.source,
+               ${inBooksCurrency(sql`p.amount`, sql`f.currency`, businessDate)} AS amount
+          FROM folio_postings p
+          JOIN folios f ON f.id = p.folio_id
+         WHERE p.business_date = ${businessDate} AND p.voided_at IS NULL`,
   );
   const totals = dayTotals(
     (totalsRes.rows ?? []).map((r: Row) => ({
@@ -748,12 +782,13 @@ router.post(
     const body = parsed.data;
     try {
       const created = await withTenant(propertyId, async (tenantDb) => {
+        await requireRate(tenantDb, body.currency);
         const inserted = await tenantDb.execute(
           sql`INSERT INTO rate_plans
                 (code, name_en, name_ar, currency, pricing_mode, base_amount,
                  tax_percent, included_adults, extra_adult_amount, is_active)
               VALUES (${body.code}, ${body.nameEn}, ${body.nameAr ?? ""},
-                      ${body.currency ?? "EGP"}, ${body.pricingMode ?? "nightly"},
+                      ${currencyOf(body.currency)}, ${body.pricingMode ?? "nightly"},
                       ${body.baseAmount}, ${body.taxPercent ?? 0},
                       ${body.includedAdults ?? 1}, ${body.extraAdultAmount ?? 0},
                       ${body.isActive ?? true})
@@ -1448,6 +1483,14 @@ const PostingBody = z.object({
   /** who pays later, when the method is "company" */
   clientAccountId: z.coerce.number().int().positive().optional(),
   reference: z.string().trim().max(120).optional(),
+  /** a payment handed over in another currency than the bill's; the amount is
+   * then in this one, and comes off the bill at the day's rate */
+  currency: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[A-Z]{3}$/)
+    .optional(),
 });
 
 async function addPosting(req: any, res: any, forcedKind?: string) {
@@ -1515,7 +1558,32 @@ async function addPosting(req: any, res: any, forcedKind?: string) {
         };
       }
       const businessDate = String(businessDateRow.business_date);
-      const amount = signedAmount(body.kind, valid.amount);
+      // Money in another currency comes off the bill at what it is worth today.
+      const billed = currencyOf(String(folio.currency));
+      const tendered =
+        body.currency && body.currency !== billed ? body.currency : null;
+      if (tendered && (body.kind !== "payment" || body.method === "company")) {
+        return {
+          error: 400 as const,
+          message: "العملة التانية للدفع أو رد المبلغ بس",
+          messageEn:
+            "Only money taken or handed back can be in another currency",
+        };
+      }
+      const exchange = tendered
+        ? (await requireRate(tenantDb, tendered, businessDate)) /
+          (await requireRate(tenantDb, billed, businessDate))
+        : 1;
+      const onBill = round2(valid.amount * exchange);
+      if (onBill === 0) {
+        return {
+          error: 400 as const,
+          message: "المبلغ ده أقل من أصغر وحدة في عملة الحساب",
+          messageEn: "This is worth less than the smallest amount on the bill",
+        };
+      }
+      const amount = signedAmount(body.kind, onBill);
+      const handedOver = tendered ? valid.amount : null;
       const code =
         body.code?.trim() ||
         (body.kind === "payment"
@@ -1530,12 +1598,15 @@ async function addPosting(req: any, res: any, forcedKind?: string) {
       const inserted = await tenantDb.execute(
         sql`INSERT INTO folio_postings
               (folio_id, business_date, kind, code, description, quantity,
-               unit_amount, amount, method, reference, source, created_by)
+               unit_amount, amount, method, reference, tendered_currency,
+               tendered_amount, source, created_by)
             VALUES (${folioId}, ${businessDate}, ${body.kind}, ${code},
                     ${body.description || payer?.nameAr || payer?.nameEn || ""}, ${valid.quantity}, ${valid.unitAmount},
                     ${amount}, ${body.method ?? null}, ${body.reference ?? null},
+                    ${tendered}, ${handedOver},
                     ${body.kind}, ${actor.username})
-            RETURNING id, business_date, kind, code, source, amount, method, description`,
+            RETURNING id, business_date, kind, code, source, amount, method,
+                      description, tendered_currency, tendered_amount`,
       );
       if (payer)
         await chargeClient(tenantDb, {
@@ -1556,8 +1627,8 @@ async function addPosting(req: any, res: any, forcedKind?: string) {
           {
             method: body.method,
             // a payment lowers what the guest owes and fills the drawer
-            amount: -amount,
-            currency: folio.currency,
+            amount: handedOver ?? -amount,
+            currency: tendered ?? folio.currency,
             source: "front_office",
             sourceId: folioId,
             note: String(folio.guest_name ?? ""),
@@ -1646,7 +1717,8 @@ router.post(
           };
         }
         const found = await tenantDb.execute(
-          sql`SELECT id, business_date, kind, code, source, amount, method
+          sql`SELECT id, business_date, kind, code, source, amount, method,
+                     tendered_currency, tendered_amount
                 FROM folio_postings
                WHERE id = ${postingId} AND folio_id = ${folioId}
                  AND voided_at IS NULL
@@ -1712,8 +1784,10 @@ router.post(
             { userId: actor.userId ?? null, name: actor.username },
             {
               method: line.method,
-              amount: Number(line.amount),
-              currency: folio.currency,
+              amount: line.tendered_currency
+                ? -Number(line.tendered_amount)
+                : Number(line.amount),
+              currency: line.tendered_currency ?? folio.currency,
               source: "front_office",
               sourceId: folioId,
               note: String(folio.guest_name ?? ""),
@@ -1839,7 +1913,8 @@ router.post(
         const folio = await readFolio(tenantDb, folioId);
         const row = await tenantDb.execute(
           sql`SELECT id, business_date, kind, code, source, amount, method,
-                     description, voided_at, cost_center, department
+                     description, voided_at, cost_center, department,
+                     tendered_currency, tendered_amount
                 FROM folio_postings
                WHERE id = ${postingId} AND folio_id = ${folioId}`,
         );

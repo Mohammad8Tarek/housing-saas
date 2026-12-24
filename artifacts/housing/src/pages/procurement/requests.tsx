@@ -25,6 +25,7 @@ import {
   Search,
 } from "lucide-react";
 import { toast } from "sonner";
+import { CurrencyField } from "@/components/currency-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -162,6 +163,7 @@ export default function PurchaseRequestsPage() {
   const [priority, setPriority] = useState("normal");
   const [neededByDate, setNeededByDate] = useState("");
   const [notes, setNotes] = useState("");
+  const [currency, setCurrency] = useState("");
   const [lines, setLines] = useState<RequestLine[]>([{ ...emptyLine }]);
   const storeItems =
     useStoreItems(creating && can("inventory", "view")).data?.data ?? [];
@@ -246,6 +248,7 @@ export default function PurchaseRequestsPage() {
           priority,
           neededByDate: neededByDate || null,
           notes: notes || null,
+          currency: currency || undefined,
           items: lines
             .filter((l) => l.description.trim())
             .map((l) => ({
@@ -273,6 +276,7 @@ export default function PurchaseRequestsPage() {
       setTitle("");
       setLines([{ ...emptyLine }]);
       setNotes("");
+      setCurrency("");
       setNeededByDate("");
       setCostCenterId("");
       setDepartment("");
@@ -591,6 +595,7 @@ export default function PurchaseRequestsPage() {
                             setPriority(detail.priority ?? "normal");
                             setNeededByDate(detail.neededByDate ?? "");
                             setNotes(detail.notes ?? "");
+                            setCurrency(detail.currency ?? "");
                             setLines(
                               (detail.items ?? []).map((item) => ({
                                 id: item.id,
@@ -725,6 +730,13 @@ export default function PurchaseRequestsPage() {
                 onChange={(e) => setNeededByDate(e.target.value)}
               />
             </div>
+            <CurrencyField
+              id="request-currency"
+              label={ar ? "العملة" : "Currency"}
+              propertyId={propertyId}
+              value={currency}
+              onChange={setCurrency}
+            />
           </div>
 
           <div className="space-y-2 mt-3">
@@ -825,7 +837,8 @@ export default function PurchaseRequestsPage() {
               </div>
             ))}
             <p className="text-sm font-semibold text-end">
-              {ar ? "الإجمالي" : "Total"}: {money(lineTotal)}
+              {ar ? "الإجمالي" : "Total"}:{" "}
+              {money(lineTotal, currency || undefined)}
             </p>
           </div>
 

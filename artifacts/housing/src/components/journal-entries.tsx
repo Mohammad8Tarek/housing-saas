@@ -27,6 +27,8 @@ export type JournalEntry = {
   status: string;
   totalDebit: string;
   totalCredit: string;
+  currency?: string;
+  exchangeRate?: string | null;
   lines: JournalLine[];
 };
 
@@ -90,6 +92,12 @@ export function JournalEntriesCard({
                   status={entry.status}
                   label={statusLabel(entry.status, ar)}
                 />
+                {entry.exchangeRate && (
+                  <span className="text-muted-foreground">
+                    {entry.currency} {ar ? "بسعر" : "at"}{" "}
+                    {Number(entry.exchangeRate)}
+                  </span>
+                )}
                 <span className="ms-auto tabular-nums text-muted-foreground">
                   {ar ? "مدين" : "Dr"} {money(entry.totalDebit)}{" "}
                   {ar ? "دائن" : "Cr"} {money(entry.totalCredit)}

@@ -2,6 +2,12 @@ import { formatDate } from "@/lib/date-utils";
 import type { PrintContent } from "@/lib/use-print-document";
 import { deskWord, money, type Folio } from "./shared";
 
+/** What was handed over, when it was not in the bill's currency. */
+export const tenderedText = (line: Folio["postings"][number]) =>
+  line.tenderedCurrency
+    ? money(line.tenderedAmount ?? 0, line.tenderedCurrency)
+    : "";
+
 /** A guest's bill. Until the account is closed it says that it is not final. */
 export function folioDocument(folio: Folio, ar: boolean): PrintContent {
   const live = folio.postings.filter((line) => !line.voided);
@@ -45,6 +51,7 @@ export function folioDocument(folio: Folio, ar: boolean): PrintContent {
         [
           line.description || deskWord(line.kind, ar),
           payment && line.method ? deskWord(line.method, ar) : "",
+          tenderedText(line),
         ]
           .filter(Boolean)
           .join(" · "),

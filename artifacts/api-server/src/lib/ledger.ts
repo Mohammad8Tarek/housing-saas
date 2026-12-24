@@ -15,7 +15,15 @@ import {
   glPeriodsTable,
 } from "@workspace/db";
 import { and, desc, eq, gte, inArray, isNull, ne, or, sql } from "drizzle-orm";
+import { BOOKS_CURRENCY } from "./books-currency.js";
 import { hotelToday } from "./business-date.js";
+import {
+  currencyOf,
+  intoBooks,
+  rateOn,
+  type ForeignLine,
+  type Settling,
+} from "./exchange.js";
 import { isValidDate } from "./rates.js";
 
 type TenantDb = Parameters<
@@ -27,18 +35,15 @@ export type LedgerLine = {
   accountCode: string;
   debit?: string | number;
   credit?: string | number;
+  /** what a foreign line is worth in the books, when that is already known */
+  worth?: number;
   costCenter?: string;
   /** the department the cost belongs to, beside the cost centre */
   department?: string;
   description?: string;
 };
 
-/**
- * The one currency the books are kept in. There is no exchange rate anywhere in
- * the system yet, so an amount in another currency cannot be booked: writing
- * 100 dollars down as 100 pounds is worse than not writing it down.
- */
-export const BOOKS_CURRENCY = "EGP";
+export { BOOKS_CURRENCY };
 
 export type LedgerRequest = {
   entryDate?: string;
@@ -61,6 +66,11 @@ export type LedgerRequest = {
     | "opening"
     | "year_close";
   sourceId?: number | null;
+  /**
+   * The debt this may clear: the account it is on and the records it came
+   * from. Only read for a record in another currency.
+   */
+  settles?: { accountCode: string; sourceIds: number[]; byMoney: boolean };
   /** the entry that closes a year goes into a month already closed */
   intoClosedPeriod?: boolean;
   lines: LedgerLine[];
@@ -158,6 +168,130 @@ const cents = (value: string | number | undefined): number =>
 const fixed = (value: string | number | undefined): string =>
   (cents(value) / 100).toFixed(2);
 
+/** Where what an exchange rate gained or lost is kept. */
+const EXCHANGE = "5120";
+
+type Row = Pick<
+  typeof glLinesTable.$inferInsert,
+  | "accountId"
+  | "accountCode"
+  | "accountNameAr"
+  | "costCenter"
+  | "department"
+  | "description"
+  | "sourceDebit"
+  | "sourceCredit"
+> & { debit: string; credit: string };
+
+/** What some records still hold on an account, in both currencies. */
+export async function openOn(
+  tenantDb: TenantDb,
+  accountCode: string,
+  sourceType: LedgerRequest["sourceType"],
+  sourceIds: number[],
+): Promise<Settling["open"]> {
+  if (sourceIds.length === 0) return { amount: 0, worth: 0 };
+  const ofRecords = and(
+    eq(glEntriesTable.sourceType, sourceType),
+    inArray(glEntriesTable.sourceId, sourceIds),
+  );
+  const [row] = await tenantDb
+    .select({
+      amount:
+        sql<number>`coalesce(sum(coalesce(${glLinesTable.sourceDebit}, ${glLinesTable.debit}) - coalesce(${glLinesTable.sourceCredit}, ${glLinesTable.credit})), 0)`.mapWith(
+          Number,
+        ),
+      worth:
+        sql<number>`coalesce(sum(${glLinesTable.debit} - ${glLinesTable.credit}), 0)`.mapWith(
+          Number,
+        ),
+    })
+    .from(glLinesTable)
+    .innerJoin(glEntriesTable, eq(glLinesTable.entryId, glEntriesTable.id))
+    .where(
+      and(
+        eq(glLinesTable.accountCode, accountCode),
+        inTheBooks,
+        // an entry reversed by hand does not carry the record on its reversal
+        or(
+          ofRecords,
+          inArray(
+            glEntriesTable.reversesEntryId,
+            tenantDb
+              .select({ id: glEntriesTable.id })
+              .from(glEntriesTable)
+              .where(ofRecords),
+          ),
+        ),
+      ),
+    );
+  return row;
+}
+
+/** A foreign record's lines as the books keep them; null without 5120. */
+async function converted(
+  tenantDb: TenantDb,
+  request: LedgerRequest,
+  rows: Row[],
+  rate: number,
+  exchangeAccount:
+    | {
+        id: number;
+        code: string;
+        nameAr: string;
+        isPostable: boolean;
+        isActive: boolean;
+      }
+    | undefined,
+): Promise<Row[] | null> {
+  const { settles } = request;
+  const lines: ForeignLine[] = rows.map((row, index) => ({
+    accountCode: row.accountCode ?? "",
+    amount: (cents(row.debit) - cents(row.credit)) / 100,
+    worth: request.lines[index].worth,
+  }));
+  const { worths, exchange } = intoBooks(
+    lines,
+    rate,
+    settles && {
+      accountCode: settles.accountCode,
+      byMoney: settles.byMoney,
+      open: await openOn(
+        tenantDb,
+        settles.accountCode,
+        request.sourceType,
+        settles.sourceIds,
+      ),
+    },
+  );
+  const sides = (value: number) => ({
+    debit: fixed(Math.max(value, 0)),
+    credit: fixed(Math.max(-value, 0)),
+  });
+  const written: Row[] = rows.map((row, index) => ({
+    ...row,
+    ...sides(worths[index]),
+    sourceDebit: row.debit,
+    sourceCredit: row.credit,
+  }));
+  if (exchange === 0) return written;
+  if (!exchangeAccount?.isPostable || !exchangeAccount.isActive) return null;
+  return [
+    ...written,
+    {
+      accountId: exchangeAccount.id,
+      accountCode: exchangeAccount.code,
+      accountNameAr: exchangeAccount.nameAr,
+      costCenter: "",
+      department: "",
+      description: "فرق سعر العملة",
+      ...sides(exchange),
+      sourceDebit: "0",
+      sourceCredit: "0",
+    },
+  ];
+}
+
 export async function postToLedger(
   tenantDb: TenantDb,
   request: LedgerRequest,
@@ -170,12 +304,22 @@ export async function postToLedger(
       reasonAr: "القيد بدون سطور",
     };
 
-  const currency = (request.currency || BOOKS_CURRENCY).trim().toUpperCase();
-  if (currency !== BOOKS_CURRENCY) {
+  const entryDate = request.entryDate ?? hotelToday();
+  if (!isValidDate(entryDate)) {
     return {
       posted: false,
-      reason: `the amount is in ${currency} and the books are kept in ${BOOKS_CURRENCY}; record it by hand at the day's rate`,
-      reasonAr: `المبلغ بعملة ${currency} والدفاتر بعملة ${BOOKS_CURRENCY}؛ سجّله يدوياً بسعر صرف اليوم`,
+      reason: `"${entryDate}" is not a date the books can use (YYYY-MM-DD)`,
+      reasonAr: `"${entryDate}" ليس تاريخاً صالحاً للدفاتر`,
+    };
+  }
+  const currency = currencyOf(request.currency);
+  const foreign = currency !== BOOKS_CURRENCY;
+  const rate = await rateOn(tenantDb, currency, entryDate);
+  if (rate === null) {
+    return {
+      posted: false,
+      reason: `there is no exchange rate for ${currency} on ${entryDate}; add it, then post again`,
+      reasonAr: `مفيش سعر صرف لعملة ${currency} يوم ${entryDate}؛ سجّله ثم رحّل من جديد`,
     };
   }
 
@@ -251,14 +395,6 @@ export async function postToLedger(
     };
   }
 
-  const entryDate = request.entryDate ?? hotelToday();
-  if (!isValidDate(entryDate)) {
-    return {
-      posted: false,
-      reason: `"${entryDate}" is not a date the books can use (YYYY-MM-DD)`,
-      reasonAr: `"${entryDate}" ليس تاريخاً صالحاً للدفاتر`,
-    };
-  }
   const period = entryDate.slice(0, 7);
 
   // A closed month is closed to every module, not only to manual entries:
@@ -274,12 +410,27 @@ export async function postToLedger(
     };
   }
 
+  const written = foreign
+    ? await converted(tenantDb, request, rows, rate, byCode.get(EXCHANGE))
+    : rows;
+  if (!written)
+    return {
+      posted: false,
+      reason: `the chart of accounts has no active ${EXCHANGE} for exchange differences`,
+      reasonAr: `دليل الحسابات مفيهوش حساب ${EXCHANGE} لفروق العملة، أو موقوف`,
+    };
+  const bothSides = fixed(
+    written.reduce((sum, row) => sum + cents(row.debit), 0) / 100,
+  );
+
   const entryNo = await nextEntryNo(tenantDb, period);
 
   const [entry] = await tenantDb
     .insert(glEntriesTable)
     .values({
       entryNo,
+      currency,
+      exchangeRate: foreign ? String(rate) : null,
       entryDate,
       period,
       descriptionAr: request.descriptionAr,
@@ -287,8 +438,8 @@ export async function postToLedger(
       sourceType: request.sourceType,
       sourceId: request.sourceId ?? null,
       status: "posted",
-      totalDebit: fixed(debitTotal / 100),
-      totalCredit: fixed(creditTotal / 100),
+      totalDebit: bothSides,
+      totalCredit: bothSides,
       postedBy: `system:${request.sourceType}`,
       postedAt: new Date(),
     })
@@ -296,7 +447,7 @@ export async function postToLedger(
 
   await tenantDb
     .insert(glLinesTable)
-    .values(rows.map((row) => ({ ...row, entryId: entry.id })));
+    .values(written.map((row) => ({ ...row, entryId: entry.id })));
 
   return { posted: true, entryId: entry.id, entryNo };
 }
@@ -351,6 +502,8 @@ export async function reverseEntry(
       sourceType: options.source?.type ?? "manual",
       sourceId: options.source?.id ?? null,
       status: "posted",
+      currency: entry.currency,
+      exchangeRate: entry.exchangeRate,
       totalDebit: entry.totalCredit,
       totalCredit: entry.totalDebit,
       postedBy: options.by,
@@ -370,6 +523,8 @@ export async function reverseEntry(
       description: options.lineText || `Reversal of ${entry.entryNo}`,
       debit: line.credit,
       credit: line.debit,
+      sourceDebit: line.sourceCredit,
+      sourceCredit: line.sourceDebit,
     })),
   );
 
@@ -462,6 +617,8 @@ export type SourceEntry = {
   status: string;
   totalDebit: string;
   totalCredit: string;
+  currency: string;
+  exchangeRate: string | null;
   lines: {
     entryId: number;
     accountCode: string;
@@ -489,6 +646,8 @@ export async function entriesForSource(
       status: glEntriesTable.status,
       totalDebit: glEntriesTable.totalDebit,
       totalCredit: glEntriesTable.totalCredit,
+      currency: glEntriesTable.currency,
+      exchangeRate: glEntriesTable.exchangeRate,
     })
     .from(glEntriesTable)
     .where(

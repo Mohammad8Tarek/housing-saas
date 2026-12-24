@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { getApiBaseUrl } from "@/lib/api-origin";
+import { CurrencyField } from "@/components/currency-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -544,6 +545,13 @@ export default function SuppliersPage() {
                 onChange={(e) => setForm({ ...form, taxId: e.target.value })}
               />
             </div>
+            <CurrencyField
+              id="supplier-currency"
+              label={ar ? "عملة التعامل" : "Currency"}
+              propertyId={propertyId}
+              value={form.currency}
+              onChange={(currency) => setForm({ ...form, currency })}
+            />
             <div>
               <Label>{ar ? "مدة السداد (يوم)" : "Payment terms (days)"}</Label>
               <Input

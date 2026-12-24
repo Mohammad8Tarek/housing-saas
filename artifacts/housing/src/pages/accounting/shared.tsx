@@ -100,6 +100,9 @@ export type Entry = {
   status: string;
   totalDebit: string;
   totalCredit: string;
+  /** the record's own currency, and its rate that day when it was foreign */
+  currency: string;
+  exchangeRate: string | null;
   postedBy: string;
   postedAt: string | null;
   lineCount: number;

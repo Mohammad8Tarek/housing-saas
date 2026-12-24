@@ -7,6 +7,8 @@
  * (issued -> partially_received -> received). Invoices may only be recorded
  * against value that has actually been received.
  */
+import { BOOKS_CURRENCY } from "../../lib/books-currency.js";
+import { currencyOf, requireRate } from "../../lib/exchange.js";
 import {
   Router,
   type Request,
@@ -623,11 +625,21 @@ router.post(
             return { error: "over_receipt" as const };
         }
 
+        // The store holds its goods in the books' currency.
+        const rate = await requireRate(
+          tenantDb,
+          order.currency,
+          body.receivedDate || today(),
+        );
         const [receipt] = await tenantDb
           .insert(goodsReceiptsTable)
           .values({
             orderId: id,
             receivedDate: body.receivedDate || today(),
+            exchangeRate:
+              currencyOf(order.currency) === BOOKS_CURRENCY
+                ? null
+                : String(rate),
             notes: body.notes ?? "",
             status: "posted",
             receivedByUserId: actor.userId,
@@ -711,7 +723,7 @@ router.post(
             locationId,
             kind: "receipt",
             quantity: num(line.quantityReceived),
-            unitCost: num(orderLine.unitPrice),
+            unitCost: num(orderLine.unitPrice) * rate,
             referenceType: "goods_receipt",
             referenceId: receipt.id,
             referenceNumber: receiptNumber,
