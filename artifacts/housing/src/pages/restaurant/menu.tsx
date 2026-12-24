@@ -47,6 +47,8 @@ import {
   type Outlet,
 } from "./shared";
 
+import { RecipeDialog, storeName, useStoreOptions } from "./recipe-dialog";
+
 const emptyOutlet = {
   code: "",
   nameAr: "",
@@ -55,6 +57,7 @@ const emptyOutlet = {
   revenueCentre: "fnb",
   serviceChargePercent: "12",
   taxPercent: "14",
+  storeLocationId: "",
 };
 
 const emptyItem = {
@@ -78,6 +81,9 @@ export default function RestaurantMenuPage() {
   const [outletId, setOutletId] = useState("");
   const [outletOpen, setOutletOpen] = useState(false);
   const [outletForm, setOutletForm] = useState({ ...emptyOutlet });
+  // null = new outlet, an id = correcting that outlet.
+  const [editingOutletId, setEditingOutletId] = useState<number | null>(null);
+  const [recipeFor, setRecipeFor] = useState<MenuItem | null>(null);
   const [itemOpen, setItemOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
   const [importCsv, setImportCsv] = useState("");
@@ -99,6 +105,8 @@ export default function RestaurantMenuPage() {
     retry: false,
   });
 
+  const stores =
+    useStoreOptions(propertyId, outletOpen).data?.data.stores ?? [];
   const outletRows = outlets.data?.data ?? [];
   const activeOutlet = outletId || String(outletRows[0]?.id ?? "");
 
@@ -119,7 +127,14 @@ export default function RestaurantMenuPage() {
 
   const saveOutlet = useMutation({
     mutationFn: () =>
-      apiSend("/api/restaurant/outlets", "POST", outletForm, propertyId),
+      apiSend(
+        editingOutletId
+          ? `/api/restaurant/outlets/${editingOutletId}`
+          : "/api/restaurant/outlets",
+        editingOutletId ? "PATCH" : "POST",
+        outletForm,
+        propertyId,
+      ),
     onSuccess: () => {
       toast.success(ar ? "تم حفظ المنفذ" : "Outlet saved");
       setOutletOpen(false);
@@ -238,10 +253,42 @@ export default function RestaurantMenuPage() {
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => setOutletOpen(true)}
+                  onClick={() => {
+                    setEditingOutletId(null);
+                    setOutletForm({ ...emptyOutlet });
+                    setOutletOpen(true);
+                  }}
                 >
                   <Plus className="h-4 w-4 me-2" />
                   {ar ? "منفذ جديد" : "New outlet"}
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={!activeOutlet}
+                  onClick={() => {
+                    const outlet = outletRows.find(
+                      (row) => String(row.id) === activeOutlet,
+                    );
+                    if (!outlet) return;
+                    setEditingOutletId(outlet.id);
+                    setOutletForm({
+                      code: outlet.code,
+                      nameAr: outlet.nameAr,
+                      nameEn: outlet.nameEn,
+                      kind: outlet.kind,
+                      revenueCentre: outlet.revenueCentre,
+                      serviceChargePercent: outlet.serviceChargePercent,
+                      taxPercent: outlet.taxPercent,
+                      storeLocationId: outlet.storeLocationId
+                        ? String(outlet.storeLocationId)
+                        : "",
+                    });
+                    setOutletOpen(true);
+                  }}
+                >
+                  <Pencil className="h-4 w-4 me-2" />
+                  {ar ? "تعديل المنفذ" : "Edit outlet"}
                 </Button>
                 <Button
                   variant="outline"
@@ -337,7 +384,7 @@ export default function RestaurantMenuPage() {
                 {ar ? "متاح" : "Available"}
               </th>
               {can("restaurant", "manage_menu") && (
-                <th className="p-3 text-start w-20">
+                <th className="p-3 text-start w-36">
                   {ar ? "إجراءات" : "Actions"}
                 </th>
               )}
@@ -370,7 +417,16 @@ export default function RestaurantMenuPage() {
                 </td>
                 <td className="p-3 tabular-nums">{money(item.price)}</td>
                 <td className="p-3 tabular-nums text-muted-foreground">
-                  {money(item.cost)}
+                  {money(item.recipeCost ?? item.cost)}
+                  {item.recipeCost !== null && Number(item.price) > 0 && (
+                    <div className="text-[11px]">
+                      {(
+                        (Number(item.recipeCost) / Number(item.price)) *
+                        100
+                      ).toFixed(0)}
+                      % {ar ? "بالوصفة" : "by recipe"}
+                    </div>
+                  )}
                 </td>
                 <td className="p-3">
                   <StatusChip
@@ -388,6 +444,13 @@ export default function RestaurantMenuPage() {
                 </td>
                 {can("restaurant", "manage_menu") && (
                   <td className="p-3">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setRecipeFor(item)}
+                    >
+                      {ar ? "الوصفة" : "Recipe"}
+                    </Button>
                     <Button
                       variant="ghost"
                       size="sm"
@@ -421,7 +484,15 @@ export default function RestaurantMenuPage() {
       <Dialog open={outletOpen} onOpenChange={setOutletOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
-            <DialogTitle>{ar ? "منفذ جديد" : "New outlet"}</DialogTitle>
+            <DialogTitle>
+              {editingOutletId
+                ? ar
+                  ? "تعديل المنفذ"
+                  : "Edit outlet"
+                : ar
+                  ? "منفذ جديد"
+                  : "New outlet"}
+            </DialogTitle>
             <DialogDescription>
               {ar
                 ? "نسبة الخدمة والضريبة هنا تُطبق على كل فاتورة في هذا المنفذ."
@@ -432,6 +503,7 @@ export default function RestaurantMenuPage() {
             <div className="space-y-1">
               <Label>{ar ? "الكود" : "Code"}</Label>
               <Input
+                disabled={!!editingOutletId}
                 value={outletForm.code}
                 onChange={(e) =>
                   setOutletForm({ ...outletForm, code: e.target.value })
@@ -494,6 +566,38 @@ export default function RestaurantMenuPage() {
                   setOutletForm({ ...outletForm, taxPercent: e.target.value })
                 }
               />
+            </div>
+            <div className="col-span-2 space-y-1">
+              <Label htmlFor="outlet-store">
+                {ar ? "المبيعات تتخصم من مخزن" : "Sales are taken from"}
+              </Label>
+              <select
+                id="outlet-store"
+                value={outletForm.storeLocationId}
+                onChange={(e) =>
+                  setOutletForm({
+                    ...outletForm,
+                    storeLocationId: e.target.value,
+                  })
+                }
+                className="h-9 w-full rounded-md border bg-card px-3 text-[12.5px]"
+              >
+                <option value="">
+                  {ar
+                    ? "لا تتخصم من المخزون"
+                    : "No store; stock is not touched"}
+                </option>
+                {stores.map((store) => (
+                  <option key={store.id} value={store.id}>
+                    {store.code} · {storeName(store, ar)}
+                  </option>
+                ))}
+              </select>
+              <p className="text-xs text-muted-foreground">
+                {ar
+                  ? "كل فاتورة تتقفل بتخصم مكونات وصفاتها من المخزن ده."
+                  : "Settling a check takes its recipes' ingredients out of this store."}
+              </p>
             </div>
           </div>
           <div className="flex justify-end gap-2 pt-2">
@@ -608,6 +712,15 @@ export default function RestaurantMenuPage() {
           </div>
         </DialogContent>
       </Dialog>
+
+      {recipeFor && (
+        <RecipeDialog
+          ar={ar}
+          propertyId={propertyId}
+          item={recipeFor}
+          onClose={() => setRecipeFor(null)}
+        />
+      )}
 
       <Dialog open={importOpen} onOpenChange={setImportOpen}>
         <DialogContent className="max-w-2xl">

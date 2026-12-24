@@ -106,7 +106,7 @@ export type StockMoveResult =
 const round2 = (value: number): number => Math.round(value * 100) / 100;
 
 /** What one item holds, in units and in money, in one store or in all. */
-async function holding(
+export async function holding(
   tenantDb: any,
   itemId: number,
   locationId?: number,

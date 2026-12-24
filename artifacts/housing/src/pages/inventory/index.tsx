@@ -29,6 +29,7 @@ import {
   type StockRow,
   type StoreSummary,
 } from "./shared";
+import { SoldNotTaken } from "./sold-not-taken";
 
 export default function InventoryOverviewPage() {
   const { language } = useLanguage();
@@ -180,6 +181,7 @@ export default function InventoryOverviewPage() {
           )}
         </div>
       )}
+      <SoldNotTaken ar={ar} propertyId={propertyId} />
       {refusedMoves > 0 && (
         <p className="rounded-lg border border-border bg-card p-4 text-sm">
           {ar

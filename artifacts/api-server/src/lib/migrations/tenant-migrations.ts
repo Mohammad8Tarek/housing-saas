@@ -3067,4 +3067,34 @@ We wish you a safe trip and a pleasant stay! ✨';`,
         END IF;
       END $$;`,
   },
+  {
+    // Recipes: what a sold portion takes from the store. An outlet takes from
+    // no store until one is chosen, so nothing moves by itself.
+    name: "tenant.erp.menu_recipes",
+    q: `
+      ALTER TABLE IF EXISTS restaurant_outlets
+        ADD COLUMN IF NOT EXISTS store_location_id INTEGER;
+      DO $$
+      BEGIN
+        IF to_regclass(current_schema() || '.menu_items') IS NOT NULL THEN
+          CREATE TABLE IF NOT EXISTS menu_recipe_lines (
+            id SERIAL PRIMARY KEY,
+            menu_item_id INTEGER NOT NULL REFERENCES menu_items(id) ON DELETE CASCADE,
+            store_item_id INTEGER NOT NULL,
+            quantity NUMERIC(14,4) NOT NULL
+          );
+          CREATE UNIQUE INDEX IF NOT EXISTS uq_menu_recipe_lines ON menu_recipe_lines (menu_item_id, store_item_id);
+          CREATE TABLE IF NOT EXISTS menu_consumption (
+            id SERIAL PRIMARY KEY,
+            check_id INTEGER NOT NULL,
+            store_item_id INTEGER NOT NULL,
+            location_id INTEGER NOT NULL,
+            quantity NUMERIC(16,4) NOT NULL,
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+          );
+          CREATE INDEX IF NOT EXISTS idx_menu_consumption_check ON menu_consumption (check_id);
+          CREATE INDEX IF NOT EXISTS idx_menu_consumption_stock ON menu_consumption (store_item_id, location_id);
+        END IF;
+      END $$;`,
+  },
 ];

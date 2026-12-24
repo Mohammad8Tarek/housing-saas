@@ -50,6 +50,7 @@ export type Outlet = {
   revenueCentre: string;
   serviceChargePercent: string;
   taxPercent: string;
+  storeLocationId: number | null;
   isActive: boolean;
 };
 
@@ -62,6 +63,8 @@ export type MenuItem = {
   nameEn: string;
   price: string;
   cost: string;
+  /** what the recipe costs today; null without one */
+  recipeCost: string | null;
   itemKind: string;
   isAvailable: boolean;
   isActive: boolean;
