@@ -25,6 +25,7 @@ import { PermissionGate } from "@/components/ui/permission-gate";
 import { useProperty } from "@/context/PropertyContext";
 import { usePermission } from "@/hooks/use-permission";
 import { toast } from "sonner";
+import { formatDateTime } from "@/lib/date-utils";
 import {
   Breadcrumb,
   ChipsBar,
@@ -346,7 +347,7 @@ export default function EndOfDayReports() {
                         {formatDay(r.businessDate, ar)}
                       </TableCell>
                       <TableCell className="whitespace-nowrap text-xs tabular-nums">
-                        {String(r.generatedAt).slice(0, 16).replace("T", " ")}
+                        {formatDateTime(r.generatedAt)}
                         {r.generatedBy ? ` · ${r.generatedBy}` : ""}
                       </TableCell>
                       <TableCell>
