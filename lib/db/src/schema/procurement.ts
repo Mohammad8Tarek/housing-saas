@@ -3,6 +3,7 @@ import {
   text,
   serial,
   integer,
+  jsonb,
   numeric,
   timestamp,
   index,
@@ -297,6 +298,11 @@ export const supplierInvoicesTable = pgTable(
     // the account the bill posted to, kept so a refused posting can be redone
     // without guessing; '' means it was never recorded (an old invoice)
     expenseAccountCode: text("expense_account_code").notNull().default(""),
+    // how the net was split over accounts, when it was: [{accountCode, amount}]
+    allocations: jsonb("allocations")
+      .$type<Array<{ accountCode: string; amount: number }>>()
+      .notNull()
+      .default([]),
     notes: text("notes").notNull().default(""),
     createdByUserId: integer("created_by_user_id"),
     createdByName: text("created_by_name").notNull().default(""),

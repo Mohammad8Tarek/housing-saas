@@ -31,6 +31,7 @@ import itemsRouter from "./items.js";
 import movesRouter from "./moves.js";
 import reorderRouter from "./reorder.js";
 import requisitionsRouter from "./requisitions.js";
+import booksRouter from "./books.js";
 import { stockValueAggregate } from "./shared.js";
 
 const router: Router = Router();
@@ -103,6 +104,7 @@ router.get(
 router.use(dataRouter);
 router.use(itemsRouter);
 router.use(movesRouter);
+router.use(booksRouter);
 router.use("/requisitions", requisitionsRouter);
 
 export default router;

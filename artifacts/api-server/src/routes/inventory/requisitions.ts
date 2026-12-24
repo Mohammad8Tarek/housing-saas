@@ -33,7 +33,11 @@ import { validate } from "../../middlewares/validate.js";
 import { IdParams } from "../../validation/common.js";
 import { logActivity } from "../../lib/activity-logger.js";
 import { actorOf, isSystemAdmin, money, num } from "../procurement/shared.js";
-import { postStockMove } from "./shared.js";
+import {
+  logRefusedMoves,
+  postStockMove,
+  type StockMoveResult,
+} from "./shared.js";
 
 const router: Router = Router();
 
@@ -716,19 +720,15 @@ router.post(
         if (lines.length === 0) return { error: "no_lines" as const };
 
         const moves: Array<{ itemId: number; quantity: number }> = [];
+        const stock: Array<Extract<StockMoveResult, { ok: true }>> = [];
         for (const line of lines) {
           const quantity = num(line.quantity);
           if (quantity <= 0) continue;
-          const [item] = await tenantDb
-            .select()
-            .from(storeItemsTable)
-            .where(eq(storeItemsTable.id, line.itemId));
           const posted = await postStockMove(tenantDb, {
             itemId: line.itemId,
             locationId: line.locationId,
             kind: "issue",
             quantity: -Math.abs(quantity),
-            unitCost: item ? num(item.unitCost) : 0,
             referenceType: "requisition",
             referenceId: id,
             referenceNumber: header.requisitionNumber ?? "",
@@ -747,6 +747,7 @@ router.post(
             .set({ issuedQuantity: money(quantity) })
             .where(eq(storeRequisitionItemsTable.id, line.id));
           moves.push({ itemId: line.itemId, quantity });
+          stock.push(posted);
         }
 
         const [updated] = await tenantDb
@@ -768,7 +769,7 @@ router.post(
           note: "",
         });
 
-        return { request: updated, moves };
+        return { request: updated, moves, stock };
       }).catch((err: unknown) => {
         if (err instanceof IssueRefused) return { error: err.reason };
         throw err;
@@ -814,7 +815,18 @@ router.post(
         entityId: id,
       });
 
-      res.json({ success: true, data: result.request, moves: result.moves });
+      await logRefusedMoves(
+        { req, propertyId, username: actor.name, userId: actor.userId },
+        result.stock,
+      );
+
+      res.json({
+        success: true,
+        data: result.request,
+        moves: result.moves,
+        ledger: result.stock.find((one) => one.ledger?.posted === false)
+          ?.ledger,
+      });
     } catch (err) {
       next(err);
     }

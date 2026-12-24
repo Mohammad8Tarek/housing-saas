@@ -42,7 +42,12 @@ import { usePager } from "@/hooks/use-pager";
 import { KpiCard } from "@/components/ui/kpi-card";
 import { PageHeader } from "@/components/ui/page-header";
 import { StatusChip } from "@/components/ui/status-chip";
-import { REQUEST_STATUS_LABELS, procurementStatusLabel } from "./shared";
+import {
+  REQUEST_STATUS_LABELS,
+  procurementStatusLabel,
+  StoreItemSelect,
+  useStoreItems,
+} from "./shared";
 import { useLanguage } from "@/context/LanguageContext";
 import { usePermission } from "@/hooks/use-permission";
 import { getApiBaseUrl } from "@/lib/api-origin";
@@ -81,6 +86,7 @@ type RequestLine = {
   unit: string;
   quantity: string;
   unitPrice: string;
+  storeItemId: string;
 };
 
 type RequestDetail = RequestRow & {
@@ -93,6 +99,7 @@ type RequestDetail = RequestRow & {
     quantity: string;
     unitPrice: string;
     lineTotal: string;
+    storeItemId: number | null;
   }>;
   order: {
     id: number;
@@ -107,6 +114,7 @@ const emptyLine: RequestLine = {
   unit: "pcs",
   quantity: "1",
   unitPrice: "0",
+  storeItemId: "",
 };
 
 export default function PurchaseRequestsPage() {
@@ -138,6 +146,12 @@ export default function PurchaseRequestsPage() {
   const [neededByDate, setNeededByDate] = useState("");
   const [notes, setNotes] = useState("");
   const [lines, setLines] = useState<RequestLine[]>([{ ...emptyLine }]);
+  const storeItems =
+    useStoreItems(creating && can("inventory", "view")).data?.data ?? [];
+  const patchLine = (index: number, patch: Partial<RequestLine>) =>
+    setLines((prev) =>
+      prev.map((line, i) => (i === index ? { ...line, ...patch } : line)),
+    );
 
   const listKey = [
     "/api/procurement/requests",
@@ -222,6 +236,7 @@ export default function PurchaseRequestsPage() {
               unit: l.unit || "pcs",
               quantity: Number(l.quantity || 0),
               unitPrice: Number(l.unitPrice || 0),
+              storeItemId: Number(l.storeItemId) || null,
             })),
         },
         propertyId,
@@ -558,6 +573,7 @@ export default function PurchaseRequestsPage() {
                                 unit: item.unit,
                                 quantity: String(item.quantity),
                                 unitPrice: String(item.unitPrice),
+                                storeItemId: String(item.storeItemId ?? ""),
                               })),
                             );
                             setCreating(true);
@@ -700,8 +716,30 @@ export default function PurchaseRequestsPage() {
             </div>
             {lines.map((line, index) => (
               <div key={index} className="grid grid-cols-12 gap-2 items-center">
+                {storeItems.length > 0 && (
+                  <StoreItemSelect
+                    className="col-span-3"
+                    ar={ar}
+                    options={storeItems}
+                    value={line.storeItemId}
+                    onChange={(id) => {
+                      const item = storeItems.find((i) => String(i.id) === id);
+                      patchLine(index, {
+                        storeItemId: id,
+                        ...(item && {
+                          description:
+                            ar && item.nameAr ? item.nameAr : item.name,
+                          unit: item.unit,
+                          unitPrice: String(Number(item.unitCost)),
+                        }),
+                      });
+                    }}
+                  />
+                )}
                 <Input
-                  className="col-span-5"
+                  className={
+                    storeItems.length > 0 ? "col-span-3" : "col-span-5"
+                  }
                   placeholder={ar ? "الوصف" : "Description"}
                   value={line.description}
                   onChange={(e) =>
@@ -713,7 +751,9 @@ export default function PurchaseRequestsPage() {
                   }
                 />
                 <Input
-                  className="col-span-2"
+                  className={
+                    storeItems.length > 0 ? "col-span-1 px-1" : "col-span-2"
+                  }
                   placeholder={ar ? "الوحدة" : "Unit"}
                   value={line.unit}
                   onChange={(e) =>

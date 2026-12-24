@@ -22,6 +22,7 @@ import {
   storeItemsTable,
   storeLocationsTable,
   stockMovesTable,
+  glEntriesTable,
 } from "@workspace/db";
 import {
   and,
@@ -44,7 +45,10 @@ import {
   requirePermission,
 } from "../../middlewares/permissions.js";
 import { validate } from "../../middlewares/validate.js";
-import { logActivity } from "../../lib/activity-logger.js";
+import {
+  logActivity,
+  postingRefusalFields,
+} from "../../lib/activity-logger.js";
 import { toCsv, type CsvColumn } from "../../lib/csv.js";
 import { actorOf, num } from "../procurement/shared.js";
 import {
@@ -79,9 +83,9 @@ const CreateMoveBody = z
   .object({
     itemId: z.coerce.number().int().positive(),
     locationId: z.coerce.number().int().positive(),
-    // issue / adjustment / return / receipt / transfer_out are the manual ones;
-    // transfer_in is only ever written by the transfer endpoint.
-    kind: z.enum(["receipt", "issue", "transfer_out", "adjustment", "return"]),
+    // The manual ones. A transfer has its own endpoint, which writes both of its
+    // halves: goods sent out of one store and never into another are lost.
+    kind: z.enum(["receipt", "issue", "adjustment", "return"]),
     quantity: z.coerce.number().min(-1_000_000).max(1_000_000),
     unitCost: z.coerce.number().min(0).max(1_000_000_000).optional(),
     department: z.string().trim().max(120).optional(),
@@ -97,7 +101,6 @@ const CreateTransferBody = z
     fromLocationId: z.coerce.number().int().positive(),
     toLocationId: z.coerce.number().int().positive(),
     quantity: z.coerce.number().positive().max(1_000_000),
-    unitCost: z.coerce.number().min(0).max(1_000_000_000).optional(),
     notes: z.string().trim().max(1000).optional(),
   })
   .passthrough();
@@ -171,8 +174,13 @@ router.get(
             notes: stockMovesTable.notes,
             movedAt: stockMovesTable.movedAt,
             createdByName: stockMovesTable.createdByName,
+            entryNo: glEntriesTable.entryNo,
           })
           .from(stockMovesTable)
+          .leftJoin(
+            glEntriesTable,
+            eq(glEntriesTable.id, stockMovesTable.glEntryId),
+          )
           .innerJoin(
             storeItemsTable,
             eq(storeItemsTable.id, stockMovesTable.itemId),
@@ -420,7 +428,6 @@ router.post(
     ["inventory", "receive"],
     ["inventory", "issue"],
     ["inventory", "adjust"],
-    ["inventory", "transfer"],
   ),
   validate({ body: CreateMoveBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
@@ -435,9 +442,7 @@ router.post(
           ? "issue"
           : kind === "adjustment"
             ? "adjust"
-            : kind === "transfer_out"
-              ? "transfer"
-              : "receive";
+            : "receive";
       if (!mayHere(req, "inventory", button))
         return denyPermission(res, "inventory", button);
 
@@ -458,7 +463,7 @@ router.post(
         // ask "how many" and never think about minus signs.
         const magnitude = Math.abs(num(body.quantity));
         const signed =
-          kind === "issue" || kind === "transfer_out"
+          kind === "issue"
             ? -magnitude
             : kind === "adjustment"
               ? num(body.quantity)
@@ -469,7 +474,7 @@ router.post(
           locationId: body.locationId,
           kind,
           quantity: signed,
-          unitCost: body.unitCost ?? num(item.unitCost),
+          unitCost: body.unitCost,
           referenceType: "manual",
           department: body.department ?? "",
           costCenterId: body.costCenterId ?? item.costCenterId ?? null,
@@ -494,9 +499,12 @@ router.post(
         module: "inventory",
         entityType: "stock_move",
         entityId: result.move.id,
+        ...postingRefusalFields(result.ledger),
       });
 
-      res.status(201).json({ success: true, data: result.move });
+      res
+        .status(201)
+        .json({ success: true, data: result.move, ledger: result.ledger });
     } catch (err) {
       next(err);
     }
@@ -541,13 +549,11 @@ router.post(
           return { ok: false as const, error: "not_found" as const };
         }
 
-        const unitCost = body.unitCost ?? num(item.unitCost);
         const out = await postStockMove(tenantDb, {
           itemId: body.itemId,
           locationId: body.fromLocationId,
           kind: "transfer_out",
           quantity: -Math.abs(num(body.quantity)),
-          unitCost,
           referenceType: "manual",
           notes: body.notes ?? "",
           actor,
@@ -559,7 +565,7 @@ router.post(
           locationId: body.toLocationId,
           kind: "transfer_in",
           quantity: Math.abs(num(body.quantity)),
-          unitCost,
+          transferValue: num(out.move.value),
           referenceType: "manual",
           notes: body.notes ?? "",
           actor,

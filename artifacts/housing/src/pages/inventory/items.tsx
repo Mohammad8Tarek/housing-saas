@@ -479,7 +479,15 @@ export default function StoreItemsPage() {
                 value={unitCost}
                 onChange={(e) => setUnitCost(e.target.value)}
                 inputMode="decimal"
+                disabled={Number(editing?.onHand ?? 0) > 0}
               />
+              {Number(editing?.onHand ?? 0) > 0 && (
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {ar
+                    ? "متوسط تكلفة الرصيد الموجود، ويتغير مع كل استلام."
+                    : "The average cost of the stock on hand; each receipt updates it."}
+                </p>
+              )}
             </div>
             <div>
               <Label>{ar ? "المخزن الافتراضي" : "Default store"}</Label>

@@ -40,7 +40,11 @@ import { getTenantId } from "../../lib/request-utils.js";
 import { requirePermission } from "../../middlewares/permissions.js";
 import { validate } from "../../middlewares/validate.js";
 import { IdParams } from "../../validation/common.js";
-import { postStockMove } from "../inventory/shared.js";
+import {
+  logRefusedMoves,
+  postStockMove,
+  type StockMoveResult,
+} from "../inventory/shared.js";
 import { toCsv } from "../../lib/csv.js";
 import {
   CancelPurchaseOrderBody,
@@ -596,7 +600,9 @@ router.post(
         const [order] = await tenantDb
           .select()
           .from(purchaseOrdersTable)
-          .where(eq(purchaseOrdersTable.id, id));
+          .where(eq(purchaseOrdersTable.id, id))
+          // two receipts against one order are measured one after the other
+          .for("update");
         if (!order) return { error: "not_found" as const };
         if (order.status !== "issued" && order.status !== "partially_received")
           return { error: "bad_status" as const };
@@ -672,6 +678,8 @@ router.post(
           .orderBy(storeLocationsTable.id)
           .limit(1);
 
+        const receivedDate = body.receivedDate || today();
+        const stock: Array<Extract<StockMoveResult, { ok: true }>> = [];
         for (const line of body.items) {
           const orderLine = byId.get(Number(line.orderItemId))!;
           const chosenItemId = Number(
@@ -698,7 +706,7 @@ router.post(
               .where(eq(purchaseOrderItemsTable.id, orderLine.id));
           }
 
-          await postStockMove(tenantDb, {
+          const posted = await postStockMove(tenantDb, {
             itemId: storeItem.id,
             locationId,
             kind: "receipt",
@@ -707,9 +715,16 @@ router.post(
             referenceType: "goods_receipt",
             referenceId: receipt.id,
             referenceNumber: receiptNumber,
+            costCenterId: order.costCenterId ?? null,
             notes: `Received on ${order.orderNumber ?? "purchase order"}`,
+            // The day on the receipt is the day the books take it.
+            movedAt:
+              receivedDate === today()
+                ? new Date()
+                : new Date(`${receivedDate}T12:00:00Z`),
             actor,
           });
+          if (posted.ok) stock.push(posted);
         }
 
         const refreshed = await tenantDb
@@ -738,6 +753,7 @@ router.post(
         return {
           receipt: { ...receipt, receiptNumber },
           order: updatedOrder,
+          stock,
         };
       });
 
@@ -774,7 +790,17 @@ router.post(
         entityId: result.receipt.id,
       });
 
-      res.status(201).json({ success: true, data: result });
+      const { stock, ...data } = result;
+      await logRefusedMoves(
+        { req, propertyId, username: actor.name, userId: actor.userId },
+        stock,
+      );
+
+      res.status(201).json({
+        success: true,
+        data,
+        ledger: stock.find((one) => one.ledger?.posted === false)?.ledger,
+      });
     } catch (err) {
       next(err);
     }

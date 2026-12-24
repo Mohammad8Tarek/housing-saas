@@ -2865,4 +2865,40 @@ We wish you a safe trip and a pleasant stay! ✨';`,
       ALTER TABLE IF EXISTS hosting_companions DROP CONSTRAINT IF EXISTS hosting_companions_hosting_fk;
       ALTER TABLE IF EXISTS hosting_companions ADD CONSTRAINT hosting_companions_hosting_fk FOREIGN KEY (hosting_id) REFERENCES hostings(id) ON DELETE RESTRICT;`,
   },
+  {
+    // Stock reaches the books. Everything here happens once, on the boot that
+    // adds the column: the moves already written are marked as older than the
+    // ledger, and a property that has a chart gets the three accounts stock
+    // needs. A code the hotel already uses for something of its own is left as
+    // it is.
+    name: "tenant.erp.stock_ledger_accounts",
+    q: `
+      ALTER TABLE IF EXISTS supplier_invoices
+        ADD COLUMN IF NOT EXISTS allocations JSONB NOT NULL DEFAULT '[]'::jsonb;
+      DO $$
+      BEGIN
+        IF to_regclass(current_schema() || '.stock_moves') IS NOT NULL
+           AND NOT EXISTS (
+             SELECT 1 FROM information_schema.columns
+              WHERE table_schema = current_schema()
+                AND table_name = 'stock_moves'
+                AND column_name = 'before_ledger'
+           ) THEN
+          ALTER TABLE stock_moves ADD COLUMN IF NOT EXISTS gl_entry_id INTEGER;
+          ALTER TABLE stock_moves ADD COLUMN before_ledger BOOLEAN NOT NULL DEFAULT false;
+          UPDATE stock_moves SET before_ledger = true;
+          CREATE INDEX IF NOT EXISTS idx_stock_moves_gl_entry ON stock_moves (gl_entry_id);
+          INSERT INTO gl_accounts
+            (code, name_ar, name_en, account_type, parent_id, is_postable, normal_balance)
+          SELECT v.code, v.name_ar, v.name_en, v.account_type, p.id, true, v.normal_balance
+            FROM (VALUES
+              ('2050', 'بضاعة مستلمة لم تصل فاتورتها', 'Goods received, not invoiced', 'liability', 'credit', '2000'),
+              ('3030', 'أرصدة افتتاحية', 'Opening balances', 'equity', 'credit', '3000'),
+              ('5090', 'فروق جرد المخزون', 'Stock count differences', 'expense', 'debit', '5000')
+            ) AS v(code, name_ar, name_en, account_type, normal_balance, parent)
+            JOIN gl_accounts p ON p.code = v.parent
+          ON CONFLICT (code) DO NOTHING;
+        END IF;
+      END $$;`,
+  },
 ];

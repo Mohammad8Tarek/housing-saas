@@ -18,6 +18,8 @@ import {
 import {
   withTenant,
   supplierInvoicesTable,
+  goodsReceiptsTable,
+  stockMovesTable,
   supplierInvoicePaymentsTable,
   purchaseOrdersTable,
   purchaseOrderItemsTable,
@@ -65,6 +67,8 @@ import {
   reverseSource,
 } from "../../lib/ledger.js";
 import {
+  GOODS_RECEIVED_ACCOUNT,
+  splitInvoiceNet,
   supplierInvoicePosting,
   supplierPaymentPosting,
 } from "../../lib/ledger-postings.js";
@@ -528,6 +532,7 @@ export async function recordSupplierInvoice(
     .values({
       invoiceNumber: input.invoiceNumber.trim(),
       expenseAccountCode: input.expenseAccountCode,
+      allocations: input.allocations ?? [],
       supplierId: input.supplierId,
       orderId: input.orderId,
       costCenterId: input.costCenterId ?? null,
@@ -666,6 +671,7 @@ router.post(
 
         if (total <= 0) return { error: "bad_total" as const };
 
+        let allocations: Array<{ accountCode: string; amount: number }> = [];
         if (order) {
           const items = await tenantDb
             .select()
@@ -677,7 +683,10 @@ router.post(
             0,
           );
           const existing = await tenantDb
-            .select({ subtotal: supplierInvoicesTable.subtotal })
+            .select({
+              subtotal: supplierInvoicesTable.subtotal,
+              allocations: supplierInvoicesTable.allocations,
+            })
             .from(supplierInvoicesTable)
             .where(
               and(
@@ -700,47 +709,56 @@ router.post(
           if (cap.over) {
             return { error: "over_invoice" as const, allowed: cap.allowed };
           }
+
+          // What the store took in on this order, less what earlier bills on it
+          // already cleared. Goods received before stock reached the books were
+          // expensed then, and their bill still is.
+          const [taken] = await tenantDb
+            .select({
+              value:
+                sql<number>`coalesce(sum(${stockMovesTable.value}), 0)`.mapWith(
+                  Number,
+                ),
+            })
+            .from(stockMovesTable)
+            .innerJoin(
+              goodsReceiptsTable,
+              and(
+                eq(stockMovesTable.referenceType, "goods_receipt"),
+                eq(stockMovesTable.referenceId, goodsReceiptsTable.id),
+              ),
+            )
+            .where(
+              and(
+                eq(goodsReceiptsTable.orderId, order.id),
+                eq(stockMovesTable.beforeLedger, false),
+              ),
+            );
+          const cleared = existing
+            .flatMap((row) => row.allocations ?? [])
+            .filter((part) => part.accountCode === GOODS_RECEIVED_ACCOUNT)
+            .reduce((sum, part) => sum + num(part.amount), 0);
+          const stockUninvoiced = Math.max(0, num(taken?.value) - cleared);
+          allocations = splitInvoiceNet({
+            subtotal,
+            uninvoiced: cap.allowed,
+            stockUninvoiced,
+            lines: items
+              .filter((item) => !stockUninvoiced || !item.storeItemId)
+              .map((item) => ({
+                account: String(item.expenseAccountCode ?? "").trim(),
+                value: num(item.lineTotal),
+              })),
+            chosenAccount: String(body.expenseAccountCode ?? "").trim(),
+          });
         }
 
         // The account the purchase lands in is decided once, here, and kept on
         // the invoice: a posting refused by a closed month must still know
         // where the bill was meant to go, or it can never be posted at all.
-        // When the order's lines name their own accounts, the invoice splits
-        // its net across them in proportion to what each line is worth, so a
-        // mixed order books food and maintenance where they belong.
-        let expenseAccountCode = String(body.expenseAccountCode || "5010");
-        const allocations: Array<{ accountCode: string; amount: number }> = [];
-        if (order && !body.expenseAccountCode) {
-          const orderLines = await tenantDb
-            .select({
-              lineTotal: purchaseOrderItemsTable.lineTotal,
-              account: purchaseOrderItemsTable.expenseAccountCode,
-            })
-            .from(purchaseOrderItemsTable)
-            .where(eq(purchaseOrderItemsTable.orderId, order.id));
-          const byAccount = new Map<string, number>();
-          let accounted = 0;
-          for (const line of orderLines) {
-            const account = String(line.account ?? "").trim();
-            if (!account) continue;
-            const value = num(line.lineTotal);
-            accounted += value;
-            byAccount.set(account, (byAccount.get(account) ?? 0) + value);
-          }
-          if (accounted > 0) {
-            let left = subtotal;
-            const entries = [...byAccount.entries()];
-            entries.forEach(([account, value], index) => {
-              const amount =
-                index === entries.length - 1
-                  ? Math.round(left * 100) / 100
-                  : Math.round(((subtotal * value) / accounted) * 100) / 100;
-              left = Math.round((left - amount) * 100) / 100;
-              allocations.push({ accountCode: account, amount });
-            });
-            expenseAccountCode = entries[0][0];
-          }
-        }
+        const expenseAccountCode =
+          allocations[0]?.accountCode ||
+          String(body.expenseAccountCode || "5010");
         for (const code of new Set([
           expenseAccountCode,
           ...allocations.map((part) => part.accountCode),

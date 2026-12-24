@@ -40,6 +40,7 @@ export type StoreItem = {
   costCenterId: number | null;
   status: string;
   notes: string;
+  onHand?: number;
 };
 
 export type StockRow = {
@@ -78,6 +79,8 @@ export type StockMove = {
   notes: string;
   movedAt: string;
   createdByName: string;
+  /** the journal entry that carries it; null when it is not in the books */
+  entryNo?: string | null;
 };
 
 export type StoreSummary = {
@@ -166,3 +169,16 @@ export const LOCATION_KINDS = [
   "front_office",
   "other",
 ];
+
+/** What a stock posting answers about the books, on every route that moves stock. */
+export type LedgerAnswer = {
+  ledger?: { posted: boolean; reason?: string; reasonAr?: string } | null;
+};
+
+/** The stock moved but the books refused it: the reason, or "" when all is well. */
+export function refusedByBooks(res: LedgerAnswer, ar: boolean): string {
+  if (res?.ledger?.posted !== false) return "";
+  return ar
+    ? `لم يُسجَّل القيد: ${res.ledger.reasonAr ?? res.ledger.reason ?? ""}`
+    : `Not posted to the ledger: ${res.ledger.reason ?? ""}`;
+}

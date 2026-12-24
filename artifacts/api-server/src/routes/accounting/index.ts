@@ -25,6 +25,8 @@ import {
   restaurantChecksTable,
   memberSubscriptionsTable,
   supplierInvoicesTable,
+  stockMovesTable,
+  storeItemsTable,
   supplierInvoicePaymentsTable,
   hrPayrollRunsTable,
 } from "@workspace/db";
@@ -83,6 +85,8 @@ import {
   ReverseGlEntryBody,
   UpdateGlAccountBody,
 } from "../../validation/schemas.js";
+
+import { postMoveToLedger } from "../inventory/shared.js";
 
 const router: Router = Router();
 
@@ -325,6 +329,26 @@ router.post(
             : { error: "nothing_to_post" as const };
         }
 
+        if (row.module === "inventory") {
+          const [found] = await tenantDb
+            .select({ move: stockMovesTable, item: storeItemsTable })
+            .from(stockMovesTable)
+            .innerJoin(
+              storeItemsTable,
+              eq(storeItemsTable.id, stockMovesTable.itemId),
+            )
+            .where(eq(stockMovesTable.id, entityId));
+          if (!found) return { error: "record_gone" as const };
+          const entries = await booked("inventory");
+          if (entries.last) return { already: entries.last };
+          const ledger = await postMoveToLedger(
+            tenantDb,
+            found.move,
+            found.item,
+          );
+          return ledger ? { ledger } : { error: "nothing_to_post" as const };
+        }
+
         if (row.module === "procurement") {
           const [invoice] = await tenantDb
             .select()
@@ -357,6 +381,8 @@ router.post(
                   invoiceNumber: invoice.invoiceNumber,
                   entryDate: invoice.invoiceDate || today(),
                   expenseAccountCode: invoice.expenseAccountCode,
+                  allocations: invoice.allocations,
+                  department: invoice.department ?? "",
                   subtotal: Number(invoice.subtotal),
                   taxAmount: Number(invoice.taxAmount),
                   total: Number(invoice.totalAmount),
@@ -510,6 +536,7 @@ router.get(
         memberships: "membership",
         procurement: "procurement",
         front_office: "front_office",
+        inventory: "inventory",
         hr: "payroll",
       };
       const pairs = rows

@@ -651,6 +651,251 @@ it("money the books refused can be posted once they open again", async () => {
   assert.deepEqual(delta, { 2010: -70, 5010: 70 });
 });
 
+// ─── stock in the books ─────────────────────────────────────────────────────
+
+const STOCK = ["1040", "2050", "5010", "5090"];
+
+async function storeItem(category = "fnb") {
+  const stores = (await ok(api("GET", "/inventory/locations"), 200)).data;
+  const { data } = await ok(
+    api("POST", "/inventory/items", {
+      code: code("SI"),
+      name: code("Rice"),
+      category,
+      unit: "kg",
+      defaultLocationId: stores[0].id,
+    }),
+  );
+  return { id: data.id, from: stores[0].id, to: stores[1].id };
+}
+
+const move = (item, kind, quantity, extra = {}) =>
+  api("POST", "/inventory/moves", {
+    itemId: item.id,
+    locationId: item.from,
+    kind,
+    quantity,
+    ...extra,
+  });
+
+/** An issued order, made the way the screens make it: request, approval, order. */
+async function issuedOrder(items) {
+  const supplier = await ok(
+    api("POST", "/suppliers/suppliers", { code: code("V"), name: code("Sup") }),
+  );
+  const request = await ok(
+    api("POST", "/procurement/requests", { title: code("Req"), items }),
+  );
+  const path = `/procurement/requests/${request.data.id}`;
+  await ok(api("POST", `${path}/submit`, {}), 200);
+  await ok(api("POST", `${path}/approve`, {}), 200);
+  const order = await ok(
+    api("POST", `${path}/convert`, { supplierId: supplier.data.id }),
+  );
+  const orderId = order.data.id ?? order.data.order.id;
+  await ok(api("POST", `/procurement/orders/${orderId}/issue`, {}), 200);
+  return (await ok(api("GET", `/procurement/orders/${orderId}`), 200)).data;
+}
+
+it("stock moves the books at what the store paid on average", async () => {
+  const item = await storeItem();
+  const step = async (work) => (await moved(STOCK, () => ok(work()))).delta;
+
+  assert.deepEqual(
+    await step(() => move(item, "receipt", 10, { unitCost: 10 })),
+    { 1040: 100, 2050: -100, 5010: 0, 5090: 0 },
+  );
+  await step(() => move(item, "receipt", 5, { unitCost: 20 }));
+  // 200 over 15 units: three go out at 13.33 each
+  assert.deepEqual(await step(() => move(item, "issue", 3)), {
+    1040: -40,
+    2050: 0,
+    5010: 40,
+    5090: 0,
+  });
+  assert.deepEqual(await step(() => move(item, "return", 3)), {
+    1040: 40,
+    2050: 0,
+    5010: -40,
+    5090: 0,
+  });
+  assert.deepEqual(await step(() => move(item, "adjustment", -6)), {
+    1040: -80,
+    2050: 0,
+    5010: 0,
+    5090: 80,
+  });
+  // Two of nine go to the other store: nothing the hotel owns has changed.
+  assert.deepEqual(
+    await step(() =>
+      api("POST", "/inventory/transfers", {
+        itemId: item.id,
+        fromLocationId: item.from,
+        toLocationId: item.to,
+        quantity: 2,
+      }),
+    ),
+    { 1040: 0, 2050: 0, 5010: 0, 5090: 0 },
+  );
+  // The last units take all that is left, so nothing stays behind on the shelf.
+  const { delta } = await moved(STOCK, async () => {
+    await ok(move(item, "issue", 7));
+    await ok(move({ ...item, from: item.to }, "issue", 2));
+  });
+  assert.deepEqual(delta, { 1040: -120, 2050: 0, 5010: 120, 5090: 0 });
+  assert.equal((await move(item, "issue", 1)).status, 409);
+});
+
+it("the cost on an item's card is only typed while the shelf is empty", async () => {
+  const item = await storeItem();
+  const cost = async () =>
+    Number(
+      (await ok(api("GET", "/inventory/items"), 200)).data.find(
+        (row) => row.id === item.id,
+      ).unitCost,
+    );
+  await ok(api("PATCH", `/inventory/items/${item.id}`, { unitCost: 7 }), 200);
+  assert.equal(await cost(), 7);
+  await ok(move(item, "receipt", 4, { unitCost: 9 }));
+  await ok(api("PATCH", `/inventory/items/${item.id}`, { unitCost: 1 }), 200);
+  assert.equal(await cost(), 9);
+});
+
+it("goods bought for the store are an asset, and their bill clears what is owed", async () => {
+  const item = await storeItem();
+  const order = await issuedOrder([
+    { description: "Rice", quantity: 10, unitPrice: 30, storeItemId: item.id },
+    { description: "Delivery", quantity: 1, unitPrice: 100 },
+  ]);
+  const [rice, delivery] = order.items;
+  assert.equal(rice.storeItemId, item.id);
+
+  const receive = await moved(STOCK, () =>
+    ok(
+      api("POST", `/procurement/orders/${order.id}/receipts`, {
+        items: [
+          { orderItemId: rice.id, quantityReceived: 10 },
+          { orderItemId: delivery.id, quantityReceived: 1 },
+        ],
+      }),
+    ),
+  );
+  assert.deepEqual(receive.delta, { 1040: 300, 2050: -300, 5010: 0, 5090: 0 });
+
+  const bill = (subtotal) =>
+    ok(
+      api("POST", "/procurement/invoices", {
+        invoiceNumber: code("INV"),
+        orderId: order.id,
+        subtotal,
+        taxAmount: 0,
+      }),
+    );
+  const half = await moved(STOCK, () => bill(200));
+  assert.deepEqual(half.delta, { 1040: 0, 2050: 150, 5010: 50, 5090: 0 });
+  const rest = await moved([...STOCK, "2010"], () => bill(200));
+  assert.deepEqual(rest.delta, {
+    1040: 0,
+    2050: 150,
+    5010: 50,
+    5090: 0,
+    2010: -200,
+  });
+  // A bill taken back is owed for as received goods again, and can be redone.
+  const undo = await moved(STOCK, () =>
+    ok(
+      api("POST", `/procurement/invoices/${rest.result.data.id}/void`, {
+        reason: "wrong number",
+      }),
+      200,
+    ),
+  );
+  assert.deepEqual(undo.delta, { 1040: 0, 2050: -150, 5010: -50, 5090: 0 });
+  const again = await moved(STOCK, () => bill(200));
+  assert.deepEqual(again.delta, { 1040: 0, 2050: 150, 5010: 50, 5090: 0 });
+});
+
+it("goods arriving in a closed month still arrive, and post once it opens", async () => {
+  const item = await storeItem();
+  const order = await issuedOrder([
+    { description: "Rice", quantity: 2, unitPrice: 30 },
+  ]);
+  const month = `${YEAR}-06`;
+  await posted(`${month}-05`, 5);
+  await ok(api("POST", `/accounting/periods/${month}/close`, {}), 200);
+  // Nobody named the store item on the request, so the receiver does.
+  const { ledger } = await ok(
+    api("POST", `/procurement/orders/${order.id}/receipts`, {
+      receivedDate: `${month}-10`,
+      items: [
+        {
+          orderItemId: order.items[0].id,
+          quantityReceived: 2,
+          storeItemId: item.id,
+        },
+      ],
+    }),
+  );
+  assert.equal(ledger.posted, false);
+  const stock = (
+    await ok(api("GET", `/inventory/moves?itemId=${item.id}`), 200)
+  ).data;
+  assert.equal(stock.length, 1);
+  assert.equal(stock[0].entryNo, null);
+  const { refusedMoves } = (await ok(api("GET", "/inventory/books"), 200)).data;
+  assert.ok(refusedMoves >= 1);
+
+  const find = async () =>
+    (
+      await ok(api("GET", "/accounting/posting-refusals?limit=200"), 200)
+    ).data.find(
+      (row) => row.module === "inventory" && row.entityId === stock[0].id,
+    );
+  let row = await find();
+  for (let i = 0; !row && i < 20; i++) {
+    await new Promise((done) => setTimeout(done, 100));
+    row = await find();
+  }
+  assert.ok(row, "the refusal is on the list");
+  await ok(
+    api("POST", `/accounting/periods/${month}/reopen`, { reason: "test" }),
+    200,
+  );
+  const { delta } = await moved(STOCK, async () => {
+    const press = () =>
+      api("POST", `/accounting/posting-refusals/${row.id}/repost`, {});
+    assert.equal((await press()).json.ledger.posted, true);
+    assert.equal((await press()).json.alreadyPosted, true);
+  });
+  assert.deepEqual(delta, { 1040: 60, 2050: -60, 5010: 0, 5090: 0 });
+  assert.equal(
+    (await ok(api("GET", "/inventory/books"), 200)).data.refusedMoves,
+    refusedMoves - 1,
+  );
+});
+
+it("stock older than the books comes in once, as an opening balance", async () => {
+  const { openingValue } = (await ok(api("GET", "/inventory/books"), 200)).data;
+  const { delta } = await moved(["1040", "1050", "3030"], async () => {
+    const twice = await Promise.all(
+      [1, 2].map(() => api("POST", "/inventory/books/opening", {})),
+    );
+    assert.deepEqual(
+      twice.map((r) => r.status).sort(),
+      openingValue ? [201, 409] : [409, 409],
+    );
+  });
+  assert.equal(delta["3030"], openingValue ? -openingValue : 0);
+  assert.equal(
+    Math.round((delta["1040"] + delta["1050"]) * 100) / 100,
+    openingValue,
+  );
+  assert.equal(
+    (await ok(api("GET", "/inventory/books"), 200)).data.openingValue,
+    0,
+  );
+});
+
 it("what people do reaches the activity log", async () => {
   const name = code("Sup");
   await ok(api("POST", "/suppliers/suppliers", { code: code("V"), name }));

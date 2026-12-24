@@ -116,6 +116,13 @@ export const STARTER_CHART: SeedAccount[] = [
     accountType: "liability",
     isPostable: true,
   },
+  {
+    code: "2050",
+    nameAr: "بضاعة مستلمة لم تصل فاتورتها",
+    nameEn: "Goods received, not invoiced",
+    accountType: "liability",
+    isPostable: true,
+  },
 
   {
     code: "3000",
@@ -135,6 +142,13 @@ export const STARTER_CHART: SeedAccount[] = [
     code: "3020",
     nameAr: "الأرباح المحتجزة",
     nameEn: "Retained earnings",
+    accountType: "equity",
+    isPostable: true,
+  },
+  {
+    code: "3030",
+    nameAr: "أرصدة افتتاحية",
+    nameEn: "Opening balances",
     accountType: "equity",
     isPostable: true,
   },
@@ -242,6 +256,13 @@ export const STARTER_CHART: SeedAccount[] = [
     code: "5080",
     nameAr: "تسويق وبيع",
     nameEn: "Marketing and sales",
+    accountType: "expense",
+    isPostable: true,
+  },
+  {
+    code: "5090",
+    nameAr: "فروق جرد المخزون",
+    nameEn: "Stock count differences",
     accountType: "expense",
     isPostable: true,
   },
