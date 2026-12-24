@@ -118,6 +118,80 @@ export const ClientOpeningBody = z.object({
   note: zText(500).default(""),
 });
 
+const payPercent = z.coerce.number().min(0).max(100);
+
+/**
+ * How a hotel works out a month's pay. All of it starts off, and the figures
+ * are the hotel's to keep up to date: the law changes them, not this program.
+ */
+export const PayRulesBody = z.object({
+  /** unpaid absence, lateness and overtime come from attendance and leave */
+  fromAttendance: z.boolean().default(false),
+  /** a day's pay is the month's divided by this */
+  daysInMonth: z.coerce.number().min(20).max(31).default(30),
+  hoursPerDay: z.coerce.number().min(1).max(24).default(8),
+  /** an hour of overtime is worth this many ordinary hours */
+  overtimeRate: z.coerce.number().min(1).max(5).default(1.35),
+
+  deductInsurance: z.boolean().default(false),
+  insuranceRate: payPercent.default(0),
+  employerInsuranceRate: payPercent.default(0),
+  /** the wage limits, each from the month it starts to apply */
+  insuranceLimits: z
+    .array(
+      z
+        .object({
+          from: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/),
+          min: z.coerce.number().min(0).max(1_000_000_000),
+          max: z.coerce.number().positive().max(1_000_000_000),
+        })
+        .refine((row) => row.min <= row.max, {
+          message: "The lowest wage is above the highest",
+          params: { ar: "الحد الأدنى أكبر من الحد الأقصى" },
+        }),
+    )
+    .max(20)
+    .default([]),
+
+  deductTax: z.boolean().default(false),
+  /** a year's pay that is never taxed */
+  taxExemption: z.coerce.number().min(0).max(1_000_000_000).default(0),
+  /** yearly bands in order; the last has no end */
+  taxBands: z
+    .array(
+      z.object({
+        upTo: z.coerce.number().positive().max(1_000_000_000).nullable(),
+        rate: payPercent,
+        /** a yearly income above this does not get the band at all */
+        lostAbove: z.coerce
+          .number()
+          .positive()
+          .max(1_000_000_000)
+          .nullable()
+          .default(null),
+      }),
+    )
+    .max(20)
+    .refine(
+      (bands) =>
+        bands.every((band, i) =>
+          i === bands.length - 1
+            ? band.upTo === null
+            : band.upTo !== null && band.upTo > (bands[i - 1]?.upTo ?? 0),
+        ),
+      {
+        message:
+          "Each tax band ends above the one before it, and only the last has no end",
+        params: {
+          ar: "كل شريحة نهايتها أكبر من اللي قبلها، والأخيرة بس من غير نهاية",
+        },
+      },
+    )
+    .default([]),
+  /** the martyrs' fund, on what was earned */
+  fundRate: payPercent.default(0),
+});
+
 export const OpenCashShiftBody = z.object({
   openingFloat: z.coerce.number().min(0).max(1_000_000_000),
 });
@@ -1712,6 +1786,8 @@ const hrEmployeeFields = {
   baseSalary: erpMoney,
   housingAllowance: erpMoney,
   transportAllowance: erpMoney,
+  insured: optBool,
+  insurableWage: erpMoney,
   annualLeaveDays: optInt(0, 366),
   status: erpOneOf("active", "on_leave", "suspended", "terminated"),
   profileId: erpRefId,
@@ -1847,6 +1923,9 @@ export const PayPayrollRunBody = optionalBody(
 export const UpdatePayrollLineBody = z
   .object({
     overtime: erpMoney,
+    /** pay lost to absence, when the rules worked it out wrong */
+    absence: erpMoney,
+    /** typed by hand, beside what the rules take */
     deductions: erpMoney,
     notes: optText(2000),
   })

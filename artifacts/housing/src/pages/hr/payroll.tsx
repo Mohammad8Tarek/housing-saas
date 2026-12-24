@@ -40,7 +40,14 @@ import {
   money,
   useActivePropertyId,
 } from "./shared";
-import { payrollSheet, payslip } from "./payslip";
+import { PayRulesDialog } from "./pay-rules";
+import {
+  payrollSheet,
+  payslip,
+  payslipName,
+  typedDeductions,
+  type PayslipLine,
+} from "./payslip";
 
 type Run = {
   id: number;
@@ -53,15 +60,7 @@ type Run = {
   approvedBy: string;
 };
 
-type Line = {
-  id: number;
-  employeeName: string;
-  basicSalary: string;
-  allowances: string;
-  overtime: string;
-  deductions: string;
-  net: string;
-};
+type Line = PayslipLine & { id: number };
 
 export default function HrPayrollPage() {
   const { language } = useLanguage();
@@ -97,8 +96,10 @@ export default function HrPayrollPage() {
   const [editLine, setEditLine] = useState<{
     id: number;
     overtime: string;
+    absence: string;
     deductions: string;
   } | null>(null);
+  const [rulesOpen, setRulesOpen] = useState(false);
 
   const runsQuery = useQuery({
     queryKey: ["hr", "payroll", propertyId],
@@ -152,6 +153,7 @@ export default function HrPayrollPage() {
     mutationFn: (input: {
       lineId: number;
       overtime: string;
+      absence: string;
       deductions: string;
     }) =>
       apiSend(
@@ -159,6 +161,7 @@ export default function HrPayrollPage() {
         "PATCH",
         {
           overtime: input.overtime || "0",
+          absence: input.absence || "0",
           deductions: input.deductions || "0",
         },
         propertyId,
@@ -225,6 +228,15 @@ export default function HrPayrollPage() {
               <Button variant="outline" size="sm" onClick={downloadRegister}>
                 <Download className="me-2 h-4 w-4" />
                 {ar ? "تصدير السجل" : "Export register"}
+              </Button>
+            )}
+            {can("hr", "view_salary") && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setRulesOpen(true)}
+              >
+                {ar ? "قواعد المرتبات" : "Pay rules"}
               </Button>
             )}
             {can("hr", "run_payroll") && (
@@ -391,7 +403,7 @@ export default function HrPayrollPage() {
         open={Boolean(openRunId)}
         onOpenChange={(next) => !next && setOpenRunId(null)}
       >
-        <DialogContent className="max-w-3xl">
+        <DialogContent className="max-w-5xl">
           <DialogHeader>
             <DialogTitle>
               {ar ? "سطور كشف" : "Payroll lines"} {detail?.run.period ?? ""}
@@ -417,7 +429,14 @@ export default function HrPayrollPage() {
                     {ar ? "إضافي" : "Overtime"}
                   </th>
                   <th className="p-2 text-start">
-                    {ar ? "استقطاع" : "Deductions"}
+                    {ar ? "غياب" : "Unpaid time"}
+                  </th>
+                  <th className="p-2 text-start">
+                    {ar ? "تأمينات" : "Insurance"}
+                  </th>
+                  <th className="p-2 text-start">{ar ? "ضريبة" : "Tax"}</th>
+                  <th className="p-2 text-start">
+                    {ar ? "استقطاعات أخرى" : "Other deductions"}
                   </th>
                   <th className="p-2 text-start">{ar ? "الصافي" : "Net"}</th>
                   <th className="p-2 text-end w-24" />
@@ -426,7 +445,7 @@ export default function HrPayrollPage() {
               <tbody>
                 {(detail?.lines ?? []).map((line) => (
                   <tr key={line.id} className="border-t border-border">
-                    <td className="p-2">{line.employeeName}</td>
+                    <td className="p-2">{payslipName(line, ar)}</td>
                     <td className="p-2 tabular-nums">
                       {money(line.basicSalary)}
                     </td>
@@ -455,6 +474,28 @@ export default function HrPayrollPage() {
                         <Input
                           type="number"
                           className="h-8 w-24"
+                          aria-label={ar ? "غياب" : "Unpaid time"}
+                          value={editLine.absence}
+                          onChange={(e) =>
+                            setEditLine({
+                              ...editLine,
+                              absence: e.target.value,
+                            })
+                          }
+                        />
+                      ) : (
+                        money(line.absence)
+                      )}
+                    </td>
+                    <td className="p-2 tabular-nums">
+                      {money(line.insurance)}
+                    </td>
+                    <td className="p-2 tabular-nums">{money(line.tax)}</td>
+                    <td className="p-2 tabular-nums">
+                      {editable && editLine?.id === line.id ? (
+                        <Input
+                          type="number"
+                          className="h-8 w-24"
                           value={editLine.deductions}
                           onChange={(e) =>
                             setEditLine({
@@ -464,7 +505,7 @@ export default function HrPayrollPage() {
                           }
                         />
                       ) : (
-                        money(line.deductions)
+                        money(typedDeductions(line))
                       )}
                     </td>
                     <td className="p-2 tabular-nums font-medium">
@@ -486,6 +527,7 @@ export default function HrPayrollPage() {
                               lineMutation.mutate({
                                 lineId: line.id,
                                 overtime: editLine.overtime,
+                                absence: editLine.absence,
                                 deductions: editLine.deductions,
                               })
                             }
@@ -501,7 +543,8 @@ export default function HrPayrollPage() {
                               setEditLine({
                                 id: line.id,
                                 overtime: line.overtime,
-                                deductions: line.deductions,
+                                absence: line.absence,
+                                deductions: String(typedDeductions(line)),
                               })
                             }
                           >
@@ -516,6 +559,13 @@ export default function HrPayrollPage() {
           </div>
         </DialogContent>
       </Dialog>
+      {rulesOpen && (
+        <PayRulesDialog
+          ar={ar}
+          propertyId={propertyId}
+          onClose={() => setRulesOpen(false)}
+        />
+      )}
     </div>
   );
 }

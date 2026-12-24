@@ -23,6 +23,15 @@ const PAY_FIELDS = new Set([
   "totalGross",
   "totalDeductions",
   "totalNet",
+  "insurableWage",
+  "absence",
+  "insurance",
+  "tax",
+  "employerInsurance",
+  "totalAbsence",
+  "totalInsurance",
+  "totalTax",
+  "totalEmployerInsurance",
 ]);
 
 export function blankPay(value: unknown): unknown {

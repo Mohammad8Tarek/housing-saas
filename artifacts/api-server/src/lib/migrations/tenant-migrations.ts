@@ -3018,4 +3018,53 @@ We wish you a safe trip and a pleasant stay! ✨';`,
         END IF;
       END $$;`,
   },
+  {
+    // Absence, social insurance and tax in payroll. Every rule starts off, so a
+    // run built after this is what it was before until a hotel sets its rules.
+    // The three accounts are added once, with the columns, to a hotel that has
+    // a chart; a code already in use is left as it is.
+    name: "tenant.hr.pay_rules",
+    q: `
+      ALTER TABLE IF EXISTS settings
+        ADD COLUMN IF NOT EXISTS pay_rules JSONB NOT NULL DEFAULT '{}'::jsonb;
+      ALTER TABLE IF EXISTS hr_employees
+        ADD COLUMN IF NOT EXISTS insured BOOLEAN NOT NULL DEFAULT true,
+        ADD COLUMN IF NOT EXISTS insurable_wage NUMERIC(12,2);
+      ALTER TABLE IF EXISTS hr_payroll_lines
+        ADD COLUMN IF NOT EXISTS absence NUMERIC(12,2) NOT NULL DEFAULT 0,
+        ADD COLUMN IF NOT EXISTS insurance NUMERIC(12,2) NOT NULL DEFAULT 0,
+        ADD COLUMN IF NOT EXISTS tax NUMERIC(12,2) NOT NULL DEFAULT 0,
+        ADD COLUMN IF NOT EXISTS employer_insurance NUMERIC(12,2) NOT NULL DEFAULT 0,
+        ADD COLUMN IF NOT EXISTS insurable_wage NUMERIC(12,2) NOT NULL DEFAULT 0,
+        ADD COLUMN IF NOT EXISTS unpaid_days NUMERIC(5,2) NOT NULL DEFAULT 0;
+      DO $$
+      BEGIN
+        IF to_regclass(current_schema() || '.hr_payroll_runs') IS NOT NULL
+           AND NOT EXISTS (
+             SELECT 1 FROM information_schema.columns
+              WHERE table_schema = current_schema()
+                AND table_name = 'hr_payroll_runs'
+                AND column_name = 'rules'
+           ) THEN
+          IF to_regclass(current_schema() || '.gl_accounts') IS NOT NULL THEN
+            INSERT INTO gl_accounts
+              (code, name_ar, name_en, account_type, parent_id, is_postable, normal_balance)
+            SELECT v.code, v.name_ar, v.name_en, v.account_type, p.id, true, v.normal_balance
+              FROM (VALUES
+                ('2060', 'تأمينات اجتماعية مستحقة', 'Social insurance payable', 'liability', 'credit', '2000'),
+                ('2070', 'ضريبة كسب العمل المستحقة', 'Salary tax payable', 'liability', 'credit', '2000'),
+                ('5110', 'حصة الشركة في التأمينات', 'Employer social insurance', 'expense', 'debit', '5000')
+              ) AS v(code, name_ar, name_en, account_type, normal_balance, parent)
+              JOIN gl_accounts p ON p.code = v.parent
+            ON CONFLICT (code) DO NOTHING;
+          END IF;
+          ALTER TABLE hr_payroll_runs
+            ADD COLUMN IF NOT EXISTS total_absence NUMERIC(14,2) NOT NULL DEFAULT 0,
+            ADD COLUMN IF NOT EXISTS total_insurance NUMERIC(14,2) NOT NULL DEFAULT 0,
+            ADD COLUMN IF NOT EXISTS total_tax NUMERIC(14,2) NOT NULL DEFAULT 0,
+            ADD COLUMN IF NOT EXISTS total_employer_insurance NUMERIC(14,2) NOT NULL DEFAULT 0,
+            ADD COLUMN IF NOT EXISTS rules JSONB NOT NULL DEFAULT '{}'::jsonb;
+        END IF;
+      END $$;`,
+  },
 ];

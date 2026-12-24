@@ -40,7 +40,10 @@ export async function apiSend<T>(
 
 export function money(value: string | number | null | undefined): string {
   const n = Number(value ?? 0);
-  return n.toLocaleString("en-EG", { maximumFractionDigits: 2 });
+  return n.toLocaleString("en-EG", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
 }
 
 export const EMPLOYEE_STATUS: Record<string, { ar: string; en: string }> = {
@@ -113,6 +116,8 @@ export type Employee = {
   baseSalary: string;
   housingAllowance: string;
   transportAllowance: string;
+  insured?: boolean;
+  insurableWage?: string | null;
   annualLeaveDays: number;
   email?: string;
   address?: string;

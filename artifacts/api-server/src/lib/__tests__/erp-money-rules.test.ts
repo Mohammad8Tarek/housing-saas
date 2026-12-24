@@ -382,14 +382,14 @@ describe("payroll", () => {
       overtime: "0.00",
       deductions: "0.00",
     };
-    expect(adjustPayrollLine(line, { overtime: 300, deductions: 200 })).toEqual(
-      {
-        tooMuch: false,
-        overtime: "300.00",
-        deductions: "200.00",
-        net: "6600.00",
-      },
-    );
+    expect(
+      adjustPayrollLine(line, { overtime: 300, deductions: 200 }),
+    ).toMatchObject({
+      tooMuch: false,
+      overtime: "300.00",
+      deductions: "200.00",
+      net: "6600.00",
+    });
   });
 
   it("keeps the stored figure when a field is left out of the edit", () => {
@@ -432,7 +432,7 @@ describe("payroll", () => {
         net: "4250",
       },
     ]);
-    expect(totals).toEqual({
+    expect(totals).toMatchObject({
       employeeCount: 2,
       totalGross: "11050.00",
       totalDeductions: "200.00",

@@ -89,6 +89,8 @@ const emptyForm = {
   baseSalary: "",
   housingAllowance: "",
   transportAllowance: "",
+  insured: true,
+  insurableWage: "",
   annualLeaveDays: "21",
   status: "active",
   notes: "",
@@ -116,7 +118,7 @@ const emptyForm = {
 
 // The personnel file is long, so the fields are declared once and rendered in
 // groups instead of twenty hand-written blocks that drift apart.
-type FormKey = keyof typeof emptyForm;
+type FormKey = Exclude<keyof typeof emptyForm, "insured">;
 type FieldSpec = { key: FormKey; type?: "date"; ar: string; en: string };
 
 const PERSONAL_FIELDS: FieldSpec[] = [
@@ -342,6 +344,8 @@ export default function HrEmployeesPage() {
       baseSalary: employee.baseSalary,
       housingAllowance: employee.housingAllowance,
       transportAllowance: employee.transportAllowance,
+      insured: employee.insured !== false,
+      insurableWage: employee.insurableWage ?? "",
       annualLeaveDays: String(employee.annualLeaveDays ?? 21),
       nationalIdExpiry: employee.nationalIdExpiry ?? "",
       birthDate: employee.birthDate ?? "",
@@ -753,6 +757,34 @@ export default function HrEmployeesPage() {
                     setForm({ ...form, transportAllowance: e.target.value })
                   }
                 />
+              </div>
+            )}
+            {seesPay && (
+              <div>
+                <Label htmlFor="member-insurable">
+                  {ar ? "أجر الاشتراك التأميني" : "Insured wage"}
+                </Label>
+                <Input
+                  id="member-insurable"
+                  type="number"
+                  min="0"
+                  disabled={!form.insured}
+                  placeholder={ar ? "الراتب والبدلات" : "Same as the pay"}
+                  value={form.insurableWage}
+                  onChange={(e) =>
+                    setForm({ ...form, insurableWage: e.target.value })
+                  }
+                />
+                <label className="mt-1 flex items-center gap-2 text-xs">
+                  <input
+                    type="checkbox"
+                    checked={form.insured}
+                    onChange={(e) =>
+                      setForm({ ...form, insured: e.target.checked })
+                    }
+                  />
+                  {ar ? "مؤمَّن عليه" : "In social insurance"}
+                </label>
               </div>
             )}
             <div>

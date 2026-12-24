@@ -205,6 +205,11 @@ export const settingsTable = pgTable("settings", {
     .$type<Record<string, string | number>>()
     .notNull()
     .default({}),
+  // How payroll works out absence, insurance and tax: see PayRulesBody.
+  payRules: jsonb("pay_rules")
+    .$type<Record<string, unknown>>()
+    .notNull()
+    .default({}),
   // The checks on money a hotel turned on: see ControlsBody. Empty = all off.
   controls: jsonb("controls")
     .$type<Record<string, unknown>>()

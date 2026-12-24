@@ -5,6 +5,7 @@ import {
   integer,
   numeric,
   boolean,
+  jsonb,
   date,
   timestamp,
   index,
@@ -93,6 +94,10 @@ export const hrEmployeesTable = pgTable(
     })
       .notNull()
       .default("0"),
+    // social insurance: whether this person is in it, and the wage it is paid
+    // on. No wage means the pay itself, within the year's limits.
+    insured: boolean("insured").notNull().default(true),
+    insurableWage: numeric("insurable_wage", { precision: 12, scale: 2 }),
     // annual leave days the employee is entitled to per year
     annualLeaveDays: integer("annual_leave_days").notNull().default(21),
     // active | on_leave | suspended | terminated
@@ -264,6 +269,28 @@ export const hrPayrollRunsTable = pgTable(
     totalNet: numeric("total_net", { precision: 14, scale: 2 })
       .notNull()
       .default("0"),
+    // what the deductions are made of; the rest was typed in by hand
+    totalAbsence: numeric("total_absence", { precision: 14, scale: 2 })
+      .notNull()
+      .default("0"),
+    totalInsurance: numeric("total_insurance", { precision: 14, scale: 2 })
+      .notNull()
+      .default("0"),
+    totalTax: numeric("total_tax", { precision: 14, scale: 2 })
+      .notNull()
+      .default("0"),
+    // the hotel's own share, on top of the gross
+    totalEmployerInsurance: numeric("total_employer_insurance", {
+      precision: 14,
+      scale: 2,
+    })
+      .notNull()
+      .default("0"),
+    // the rules the run was built with, so a later change leaves it alone
+    rules: jsonb("rules")
+      .$type<Record<string, unknown>>()
+      .notNull()
+      .default({}),
     approvedBy: text("approved_by").notNull().default(""),
     approvedAt: timestamp("approved_at", { withTimezone: true }),
     paidAt: timestamp("paid_at", { withTimezone: true }),
@@ -302,6 +329,28 @@ export const hrPayrollLinesTable = pgTable(
       .notNull()
       .default("0"),
     deductions: numeric("deductions", { precision: 12, scale: 2 })
+      .notNull()
+      .default("0"),
+    // inside deductions: unpaid time, the person's insurance share, and tax
+    // with the martyrs' fund
+    absence: numeric("absence", { precision: 12, scale: 2 })
+      .notNull()
+      .default("0"),
+    insurance: numeric("insurance", { precision: 12, scale: 2 })
+      .notNull()
+      .default("0"),
+    tax: numeric("tax", { precision: 12, scale: 2 }).notNull().default("0"),
+    employerInsurance: numeric("employer_insurance", {
+      precision: 12,
+      scale: 2,
+    })
+      .notNull()
+      .default("0"),
+    // what the insurance was worked out on; 0 when not insured
+    insurableWage: numeric("insurable_wage", { precision: 12, scale: 2 })
+      .notNull()
+      .default("0"),
+    unpaidDays: numeric("unpaid_days", { precision: 5, scale: 2 })
       .notNull()
       .default("0"),
     net: numeric("net", { precision: 12, scale: 2 }).notNull().default("0"),

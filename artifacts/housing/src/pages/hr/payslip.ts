@@ -21,12 +21,51 @@ export type PayslipRun = {
 
 export type PayslipLine = {
   employeeName: string;
+  employeeNameEn?: string | null;
   basicSalary: string;
   allowances: string;
   overtime: string;
   deductions: string;
+  absence: string;
+  insurance: string;
+  tax: string;
+  employerInsurance: string;
+  unpaidDays: string;
   net: string;
 };
+
+/** Who the line is for, in the language of the screen or the paper. */
+export const payslipName = (line: PayslipLine, ar: boolean) =>
+  (!ar && line.employeeNameEn) || line.employeeName;
+
+/** The part of a line's deductions somebody typed, beside the worked out ones. */
+export const typedDeductions = (line: PayslipLine) =>
+  Math.round(
+    (Number(line.deductions) -
+      Number(line.absence) -
+      Number(line.insurance) -
+      Number(line.tax)) *
+      100,
+  ) / 100;
+
+/** What a line's deductions are made of, leaving out what is nothing. */
+export function deductionParts(
+  line: PayslipLine,
+  ar: boolean,
+): Array<[string, number]> {
+  const days = Number(line.unpaidDays);
+  const parts: Array<[string, number]> = [
+    [
+      (ar ? "غياب وتأخير" : "Unpaid time") +
+        (days ? ` (${days} ${ar ? "يوم" : days === 1 ? "day" : "days"})` : ""),
+      Number(line.absence),
+    ],
+    [ar ? "تأمينات اجتماعية" : "Social insurance", Number(line.insurance)],
+    [ar ? "ضريبة كسب العمل" : "Salary tax", Number(line.tax)],
+    [ar ? "استقطاعات أخرى" : "Other deductions", typedDeductions(line)],
+  ];
+  return parts.filter(([, amount]) => amount !== 0);
+}
 
 const statusOf = (status: string, ar: boolean) =>
   PAYROLL_STATUS[status]?.[ar ? "ar" : "en"] ?? status;
@@ -40,7 +79,7 @@ export function payslip(
     title: ar ? "قسيمة راتب" : "Payslip",
     number: run.period,
     facts: [
-      [ar ? "الاسم" : "Name", line.employeeName],
+      [ar ? "الاسم" : "Name", payslipName(line, ar)],
       [ar ? "الحالة" : "Status", statusOf(run.status, ar)],
     ],
     columns: [
@@ -51,7 +90,10 @@ export function payslip(
       [ar ? "الراتب الأساسي" : "Basic salary", money(line.basicSalary)],
       [ar ? "البدلات" : "Allowances", money(line.allowances)],
       [ar ? "أجر إضافي" : "Overtime", money(line.overtime)],
-      [ar ? "استقطاعات" : "Deductions", `-${money(line.deductions)}`],
+      ...deductionParts(line, ar).map(([label, amount]) => [
+        label,
+        `-${money(amount)}`,
+      ]),
     ],
     totals: [[ar ? "الصافي المستحق" : "Net pay", money(line.net)]],
     signatures: ar
@@ -85,7 +127,7 @@ export function payrollSheet(
     ],
     rows: lines.map((line, index) => [
       index + 1,
-      line.employeeName,
+      payslipName(line, ar),
       money(line.basicSalary),
       money(line.allowances),
       money(line.overtime),
