@@ -21,6 +21,12 @@ import {
   mayHere,
   requireAnyPermission,
 } from "../middlewares/permissions.js";
+import {
+  freeBeds,
+  loadBookings,
+  nightsOverlap,
+  type Booking,
+} from "../lib/booking-clash.js";
 import { assertPropertyAccess, getTenantId, su } from "../lib/request-utils.js";
 import { logActivity } from "../lib/activity-logger.js";
 import { toCsv, type CsvColumn } from "../lib/csv.js";
@@ -798,7 +804,7 @@ router.post(
  */
 router.put(
   "/front-office/rate-plans/:id/prices",
-  requireAnyPermission(["front_office", "edit"]),
+  requireAnyPermission(["front_office", "manage_rates"]),
   async (req, res): Promise<void> => {
     const propertyId = resolveProperty(req, res);
     if (!propertyId) return;
@@ -887,7 +893,7 @@ router.put(
 
 router.delete(
   "/front-office/rate-plans/:id/prices/:roomType",
-  requireAnyPermission(["front_office", "edit"]),
+  requireAnyPermission(["front_office", "manage_rates"]),
   async (req, res): Promise<void> => {
     const propertyId = resolveProperty(req, res);
     if (!propertyId) return;
@@ -916,6 +922,19 @@ router.delete(
         });
         return;
       }
+      const actor = su(req);
+      await logActivity({
+        req,
+        propertyId,
+        username: actor.username,
+        userId: actor.userId,
+        userRole: actor.userRole,
+        action: `حذف سعر ${roomType} من خطة السعر`,
+        actionType: "DELETE",
+        module: "front_office",
+        entityType: "rate_plan",
+        entityId: planId,
+      });
       res.json({ ok: true, ratePlanId: planId, roomType });
     } catch (err) {
       fail(
@@ -1937,7 +1956,8 @@ router.get(
       const rows = await withTenant(propertyId, async (tenantDb) => {
         const runs = await tenantDb.execute(
           sql`SELECT id, business_date, closed_at, closed_by, revenue, tax, payments,
-                     adjustments, exceptions, status
+                     adjustments, exceptions, status, reopened_at, reopened_by,
+                     reopen_reason
                 FROM end_of_day_runs ORDER BY closed_at DESC LIMIT 30`,
         );
         return runs.rows ?? [];
@@ -1953,7 +1973,10 @@ router.get(
           payments: toAmount(r.payments),
           adjustments: toAmount(r.adjustments),
           exceptionCount: Array.isArray(r.exceptions) ? r.exceptions.length : 0,
-          status: r.status,
+          status: r.reopened_at ? "reopened" : r.status,
+          reopenedAt: r.reopened_at ?? null,
+          reopenedBy: r.reopened_by ?? null,
+          reopenReason: r.reopen_reason ?? "",
         })),
       });
     } catch (err) {
@@ -2081,8 +2104,8 @@ async function auditGuests(tenantDb: any, businessDate: string) {
  * quote given at the desk and the folio the audit posts a month later cannot
  * disagree.
  *
- * Occupancy comes from both sides of the house: reservations that are not
- * cancelled or gone, and folios that are still open. A night is taken when a
+ * Occupancy is what a new booking would be measured against (loadBookings), so
+ * a room this calls free is a room the desk can sell. A night is taken when a
  * stay covers it, so a guest checking out on the 20th frees the 20th.
  */
 router.get(
@@ -2118,58 +2141,54 @@ router.get(
     try {
       const out = await withTenant(propertyId, async (tenantDb) => {
         const roomRows = await tenantDb.execute(
-          sql`SELECT id, room_number, room_type FROM rooms
+          sql`SELECT id, room_number, room_type, capacity, status FROM rooms
                WHERE is_active = true ORDER BY room_number`,
         );
-        const stayRows = await tenantDb.execute(
-          sql`SELECT room_id, check_in_date, check_out_date,
-                     first_name || ' ' || last_name AS guest, 'reservation' AS kind
-                FROM reservations
-               WHERE room_id IS NOT NULL
-                 AND status NOT IN ('CANCELLED','CANCELED','NO_SHOW','CHECKED_OUT')
-              UNION ALL
-              SELECT room_id, check_in_date, check_out_date, guest_name, 'folio'
-                FROM folios
-               WHERE status = 'open' AND room_id IS NOT NULL`,
-        );
-        const stays = (stayRows.rows ?? []).map((row: Row) => ({
-          roomId: Number(row.room_id),
-          checkIn: String(row.check_in_date ?? "").slice(0, 10),
-          checkOut: String(row.check_out_date ?? "").slice(0, 10),
-          guest: String(row.guest ?? ""),
-          kind: String(row.kind ?? ""),
-        }));
+        const byRoom = new Map<number, Booking[]>();
+        for (const booking of await loadBookings(tenantDb)) {
+          if (!nightsOverlap({ from, to }, booking)) continue;
+          const held = byRoom.get(booking.roomId);
+          if (held) held.push(booking);
+          else byRoom.set(booking.roomId, [booking]);
+        }
 
         const rooms = (roomRows.rows ?? []).map((row: Row) => {
-          const taken: Array<{
-            from: string;
-            to: string;
-            guest: string;
-            kind: string;
-          }> = [];
-          for (const stay of stays) {
-            if (stay.roomId !== Number(row.id)) continue;
-            // A stay with no end date still holds the room from its first night.
-            const stayTo = stay.checkOut || "9999-12-31";
-            if (stay.checkIn < to && stayTo > from) {
-              taken.push({
-                from: stay.checkIn,
-                to: stayTo,
-                guest: stay.guest,
-                kind: stay.kind,
-              });
-            }
-          }
-          const freeNights = nights.filter(
-            (night) => !taken.some((t) => t.from <= night && t.to > night),
+          const capacity = Number(row.capacity ?? 1);
+          const taken = byRoom.get(Number(row.id)) ?? [];
+          const perNight = nights.map((night) =>
+            taken.filter((booking) =>
+              nightsOverlap(
+                { from: night, to: nextBusinessDate(night) },
+                booking,
+              ),
+            ),
           );
+          const outOfOrder = [
+            "out_of_order",
+            "out_of_service",
+            "maintenance",
+          ].includes(String(row.status));
           return {
             roomId: Number(row.id),
             roomNumber: String(row.room_number ?? ""),
             roomType: String(row.room_type ?? ""),
-            free: freeNights.length === nights.length,
-            freeNights: freeNights.length,
-            taken,
+            capacity,
+            outOfOrder,
+            // The whole room, for every night asked about.
+            free: !outOfOrder && taken.length === 0,
+            // Beds one more guest could keep for the whole stay.
+            freeBeds: outOfOrder
+              ? 0
+              : Math.min(...perNight.map((held) => freeBeds(capacity, held))),
+            freeNights: outOfOrder
+              ? 0
+              : perNight.filter((held) => held.length === 0).length,
+            taken: taken.map((booking) => ({
+              from: booking.from,
+              to: booking.to,
+              guest: booking.name,
+              kind: booking.source,
+            })),
           };
         });
 
@@ -2178,7 +2197,17 @@ router.get(
                      tax_percent, included_adults, extra_adult_amount, is_active
                 FROM rate_plans WHERE is_active = true ORDER BY id`,
         );
-        const plans = (planRows.rows ?? []) as Row[];
+        const plans: Array<{
+          id: number;
+          loaded: NonNullable<Awaited<ReturnType<typeof loadRatePlan>>>;
+        }> = [];
+        for (const row of (planRows.rows ?? []) as Row[]) {
+          const loaded = await loadRatePlan(tenantDb, Number(row.id));
+          if (loaded) plans.push({ id: Number(row.id), loaded });
+        }
+        const asked = plans.find(
+          (candidate) => candidate.id === Number(req.query.ratePlanId),
+        );
 
         const roomTypes: string[] = Array.from(
           new Set(rooms.map((r: any) => String(r.roomType))),
@@ -2187,26 +2216,20 @@ router.get(
         for (const roomType of roomTypes) {
           const ofType = rooms.filter((r) => r.roomType === roomType);
           const free = ofType.filter((r) => r.free).length;
-          // The plan that prices this room type wins; otherwise the first
-          // active plan, so a room type with no price still shows the house
-          // rate rather than nothing at all.
-          let planId: number | null = null;
-          for (const candidate of plans) {
-            const loaded = await loadRatePlan(tenantDb, Number(candidate.id));
-            if (!loaded) continue;
-            const hasType = loaded.prices.some(
-              (p) =>
-                String(p.roomType).trim().toLowerCase() ===
-                roomType.toLowerCase(),
-            );
-            if (hasType) {
-              planId = Number(candidate.id);
-              break;
-            }
-          }
-          if (planId === null && plans.length) planId = Number(plans[0].id);
-          const plan =
-            planId === null ? null : await loadRatePlan(tenantDb, planId);
+          // The plan the desk picked, or the one that prices this room type;
+          // otherwise the first active plan, so a room type with no price still
+          // shows the house rate rather than nothing at all.
+          const chosen =
+            asked ??
+            plans.find((candidate) =>
+              candidate.loaded.prices.some(
+                (p) =>
+                  String(p.roomType).trim().toLowerCase() ===
+                  roomType.toLowerCase(),
+              ),
+            ) ??
+            plans[0];
+          const plan = chosen?.loaded ?? null;
 
           const rate = plan
             ? computeStayRate({
@@ -2234,10 +2257,11 @@ router.get(
             rooms: ofType.length,
             freeRooms: free,
             takenRooms: ofType.length - free,
+            freeBeds: ofType.reduce((sum, r) => sum + r.freeBeds, 0),
             available: free > 0,
-            ratePlanId: plan ? planId : null,
+            ratePlanId: chosen?.id ?? null,
             ratePlanCode: plan ? String(plan.plan.code ?? "") : "",
-            currency: String((plan?.plan as any)?.currency ?? "EGP"),
+            currency: plan?.currency || "EGP",
             perNight,
             totalRoom: round2(perNight.reduce((sum, n) => sum + n.amount, 0)),
             totalTax: round2(perNight.reduce((sum, n) => sum + n.tax, 0)),
@@ -2548,7 +2572,8 @@ router.post(
         const runId = Number((run.rows[0] as Row).id);
 
         // The close leaves two snapshot reports behind, as Opera's End of Day
-        // does. They are not regenerated: they describe the day as it closed.
+        // does. They describe the day as it closed, so only closing it again
+        // after a reopen writes them again.
         await tenantDb.execute(
           sql`INSERT INTO end_of_day_reports
                 (business_date, kind, name, data, generated_by)
@@ -2563,7 +2588,9 @@ router.post(
                      balance: f.balance,
                    })),
                  })}::jsonb, ${actor.username})
-              ON CONFLICT (business_date, kind) DO NOTHING`,
+              ON CONFLICT (business_date, kind) DO UPDATE
+                SET data = EXCLUDED.data, generated_at = NOW(),
+                    generated_by = EXCLUDED.generated_by`,
         );
 
         const next = nextBusinessDate(businessDate);

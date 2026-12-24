@@ -456,6 +456,22 @@ it("a waived night takes its tax with it and does not come back", async () => {
   );
 });
 
+it("a closed day reopens once, and closing it again rewrites its reports", async () => {
+  const closed = async () =>
+    (await ok(api("GET", "/front-office/end-of-day/runs"), 200)).runs[0];
+  const { businessDate: day } = await closed();
+  const reopen = (reason) =>
+    api("POST", "/front-office/end-of-day/reopen", { reason });
+  assert.equal((await reopen("no")).status, 400);
+  assert.equal((await ok(reopen("closed early"), 200)).businessDate, day);
+  const run = await closed();
+  assert.equal(run.status, "reopened");
+  assert.equal(run.reopenReason, "closed early");
+  assert.equal((await reopen("closed early")).status, 409);
+  await ok(api("POST", "/front-office/end-of-day/close", {}), 200);
+  assert.notEqual((await closed()).status, "reopened");
+});
+
 it("club and sports money is booked the day it is collected", async () => {
   const tier = await ok(
     api("POST", "/memberships/tiers", {

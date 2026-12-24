@@ -14,6 +14,7 @@ export const PAGE_NAMES = {
   roomAssignment: { ar: "تعيين الغرف", en: "Room Assignment" },
   manageReservations: { ar: "إدارة الحجوزات", en: "Manage Reservations" },
   guestBilling: { ar: "حسابات النزلاء", en: "Guest Billing" },
+  availability: { ar: "المتاح والأسعار", en: "Availability & Prices" },
   rates: { ar: "الأسعار والباقات", en: "Rates & Packages" },
   endOfDay: { ar: "إدارة نهاية اليوم", en: "End of Day" },
   businessDate: { ar: "يوم العمل والإغلاق", en: "Business Date" },
@@ -42,6 +43,8 @@ export const PAGE_NAMES = {
   inventory: { ar: "نظرة على المخزون", en: "Inventory Overview" },
   inventoryItems: { ar: "أصناف المخزون", en: "Inventory Items" },
   stores: { ar: "المخازن", en: "Stores" },
+  storeRequisitions: { ar: "طلبات الصرف", en: "Store Requisitions" },
+  reorder: { ar: "أصناف تحتاج شراء", en: "Items to Reorder" },
   stockLedger: { ar: "سجل حركة المخزون", en: "Stock Ledger" },
 
   members: { ar: "المشتركون", en: "Members" },
