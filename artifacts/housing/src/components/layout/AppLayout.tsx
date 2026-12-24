@@ -638,6 +638,19 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     },
     {
       section: "finance",
+      href: "/cash-shifts",
+      label: pageName("cashShifts", ar),
+      icon: Wallet,
+      permissionModules: [
+        "front_office",
+        "restaurant",
+        "memberships",
+        "sports",
+        "accounting",
+      ] as Module[],
+    },
+    {
+      section: "finance",
       label: ar ? "الحسابات" : "Accounting",
       icon: BookOpen,
       permissionModule: "accounting",

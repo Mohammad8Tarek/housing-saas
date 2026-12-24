@@ -101,12 +101,29 @@ type RequestDetail = RequestRow & {
     lineTotal: string;
     storeItemId: number | null;
   }>;
+  approvals: Array<{
+    id: number;
+    action: string;
+    actorName: string;
+    note: string;
+    createdAt: string;
+  }>;
   order: {
     id: number;
     orderNumber: string | null;
     status: string;
     supplierName: string | null;
   } | null;
+};
+
+const APPROVAL_STEPS: Record<string, { ar: string; en: string }> = {
+  submitted: { ar: "إرسال للاعتماد", en: "Sent for approval" },
+  first_approval: {
+    ar: "اعتماد أول، بانتظار اعتماد ثانٍ",
+    en: "First approval, waiting for a second",
+  },
+  approved: { ar: "اعتماد", en: "Approved" },
+  rejected: { ar: "رفض", en: "Rejected" },
 };
 
 const emptyLine: RequestLine = {
@@ -285,8 +302,16 @@ export default function PurchaseRequestsPage() {
 
   const approveMutation = useMutation({
     mutationFn: (id: number) => action(id, "approve"),
-    onSuccess: () => {
-      toast.success(ar ? "تم اعتماد الطلب" : "Request approved");
+    onSuccess: (out) => {
+      toast.success(
+        (out as { waitsForSecond?: boolean }).waitsForSecond
+          ? ar
+            ? "تم تسجيل اعتمادك، والطلب بانتظار اعتماد شخص ثانٍ"
+            : "Your approval is recorded; the request needs a second person"
+          : ar
+            ? "تم اعتماد الطلب"
+            : "Request approved",
+      );
       refresh();
     },
     onError: (err: any) =>
@@ -939,6 +964,18 @@ export default function PurchaseRequestsPage() {
                 ))}
               </tbody>
             </table>
+            {(detail.data?.data?.approvals ?? []).length > 0 && (
+              <ul className="space-y-1 text-xs text-muted-foreground">
+                {detail.data!.data.approvals.map((step) => (
+                  <li key={step.id}>
+                    {APPROVAL_STEPS[step.action]?.[ar ? "ar" : "en"] ??
+                      step.action}{" "}
+                    · {step.actorName} · {formatDate(step.createdAt)}
+                    {step.note ? ` · ${step.note}` : ""}
+                  </li>
+                ))}
+              </ul>
+            )}
             {detail.data?.data?.rejectionReason ? (
               <p className="text-sm text-status-rejected-text">
                 {ar ? "سبب الرفض" : "Rejection"}:{" "}

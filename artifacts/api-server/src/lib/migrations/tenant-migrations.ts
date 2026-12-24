@@ -2906,4 +2906,59 @@ We wish you a safe trip and a pleasant stay! ✨';`,
     q: `ALTER TABLE IF EXISTS settings
           ADD COLUMN IF NOT EXISTS company_profile JSONB NOT NULL DEFAULT '{}'::jsonb;`,
   },
+  {
+    // Cash drawers and the checks a hotel can turn on. Nothing is refused until
+    // someone turns a check on. The account for drawer differences is added
+    // once, on the boot that creates the tables, to a hotel that has a chart.
+    name: "tenant.erp.cash_controls",
+    q: `
+      ALTER TABLE IF EXISTS settings
+        ADD COLUMN IF NOT EXISTS controls JSONB NOT NULL DEFAULT '{}'::jsonb;
+      ALTER TABLE IF EXISTS gl_entries
+        ADD COLUMN IF NOT EXISTS created_by_user_id INTEGER,
+        ADD COLUMN IF NOT EXISTS created_by_name TEXT NOT NULL DEFAULT '';
+      DO $$
+      BEGIN
+        IF to_regclass(current_schema() || '.cash_shifts') IS NULL THEN
+          IF to_regclass(current_schema() || '.gl_accounts') IS NOT NULL THEN
+            INSERT INTO gl_accounts
+              (code, name_ar, name_en, account_type, parent_id, is_postable, normal_balance)
+            SELECT '5100', 'عجز وزيادة الخزينة', 'Cash over and short', 'expense', p.id, true, 'debit'
+              FROM gl_accounts p WHERE p.code = '5000'
+            ON CONFLICT (code) DO NOTHING;
+          END IF;
+          CREATE TABLE IF NOT EXISTS cash_shifts (
+            id SERIAL PRIMARY KEY,
+            shift_number TEXT NOT NULL DEFAULT '',
+            user_id INTEGER NOT NULL,
+            user_name TEXT NOT NULL DEFAULT '',
+            status TEXT NOT NULL DEFAULT 'open',
+            opened_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+            opening_float NUMERIC(14,2) NOT NULL DEFAULT 0,
+            closed_at TIMESTAMPTZ,
+            closed_by_name TEXT NOT NULL DEFAULT '',
+            expected_cash NUMERIC(14,2),
+            counted_cash NUMERIC(14,2),
+            note TEXT NOT NULL DEFAULT ''
+          );
+          CREATE UNIQUE INDEX IF NOT EXISTS uq_cash_shifts_one_open ON cash_shifts (user_id) WHERE status = 'open';
+          CREATE INDEX IF NOT EXISTS idx_cash_shifts_opened ON cash_shifts (opened_at);
+          CREATE TABLE IF NOT EXISTS cash_movements (
+            id SERIAL PRIMARY KEY,
+            shift_id INTEGER REFERENCES cash_shifts(id) ON DELETE RESTRICT,
+            user_id INTEGER,
+            user_name TEXT NOT NULL DEFAULT '',
+            method TEXT NOT NULL DEFAULT 'cash',
+            amount NUMERIC(14,2) NOT NULL,
+            currency TEXT NOT NULL DEFAULT 'EGP',
+            source_type TEXT NOT NULL,
+            source_id INTEGER,
+            note TEXT NOT NULL DEFAULT '',
+            created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+          );
+          CREATE INDEX IF NOT EXISTS idx_cash_movements_shift ON cash_movements (shift_id);
+          CREATE INDEX IF NOT EXISTS idx_cash_movements_created ON cash_movements (created_at);
+        END IF;
+      END $$;`,
+  },
 ];

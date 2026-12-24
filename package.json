@@ -15,6 +15,7 @@
     "test:buttons": "node --test tests/e2e-button-permissions.test.mjs",
     "test:entry": "node --test tests/e2e-data-entry.test.mjs",
     "test:accounting": "node --test tests/e2e-accounting.test.mjs",
+    "test:controls": "node --test tests/e2e-cash-controls.test.mjs",
     "deadcode": "npx -y knip@5.88.1",
     "test:portal": "node --test tests/e2e-portal-smoke.test.mjs",
     "demo:seed": "pnpm --filter @workspace/scripts run demo:seed",

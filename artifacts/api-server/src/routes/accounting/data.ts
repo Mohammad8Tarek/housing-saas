@@ -500,6 +500,7 @@ const SOURCE_TO_AR: Record<string, string> = {
   membership_dues: "اشتراكات النادي",
   sports: "الأنشطة",
   inventory: "المخزن",
+  cash_shift: "وردية الخزينة",
   opening: "رصيد افتتاحي",
   year_close: "إقفال السنة",
   accounting: "المحاسبة",

@@ -364,6 +364,39 @@ function collectionPosting(input: {
 }
 
 /**
+ * What a drawer was short or over when it was counted. The till account follows
+ * the count, because the count is what is really there.
+ */
+export function cashDifferencePosting(shift: {
+  id: number;
+  shiftNumber: string;
+  userName: string;
+  expectedCash: string | null;
+  countedCash: string | null;
+  date: string;
+}): LedgerRequest | null {
+  const difference =
+    Math.round((Number(shift.countedCash) - Number(shift.expectedCash)) * 100) /
+    100;
+  if (!difference) return null;
+  const value = Math.abs(difference);
+  const [debit, credit] = difference > 0 ? ["1010", "5100"] : ["5100", "1010"];
+  const label = `${shift.shiftNumber} ${shift.userName}`;
+  const textEn = `${difference > 0 ? "Cash over" : "Cash short"} ${label}`;
+  return {
+    entryDate: shift.date,
+    descriptionAr: `${difference > 0 ? "زيادة" : "عجز"} خزينة ${label}`,
+    descriptionEn: textEn,
+    sourceType: "cash_shift",
+    sourceId: shift.id,
+    lines: [
+      { accountCode: debit, debit: value, description: textEn },
+      { accountCode: credit, credit: value, description: textEn },
+    ],
+  };
+}
+
+/**
  * Money taken for a subscription. A subscription started on account posts
  * nothing until the money arrives; each later collection posts what arrived
  * that day, and lowering the amount collected posts the refund.

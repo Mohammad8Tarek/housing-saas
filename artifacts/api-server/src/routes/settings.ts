@@ -1,3 +1,4 @@
+import { readControls } from "../lib/controls.js";
 import { Router } from "express";
 import { db, propertiesTable, settingsTable, withTenant } from "@workspace/db";
 import { eq } from "drizzle-orm";
@@ -11,6 +12,7 @@ import {
 import { validate } from "../middlewares/validate.js";
 import {
   CompanyBody,
+  ControlsBody,
   TestEmailBody,
   UpdateSettingsBody,
 } from "../validation/schemas.js";
@@ -152,6 +154,63 @@ router.put(
         entityId: saved?.id,
       });
       res.json(company);
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+/** Which checks are on. Read by every desk that has to follow them. */
+router.get("/settings/controls", requireAuth, async (req, res, next) => {
+  try {
+    const propertyId = getTenantId(req);
+    if (!propertyId) {
+      res
+        .status(400)
+        .json({ error: "معرّف الفندق مطلوب", errorEn: "propertyId required" });
+      return;
+    }
+    res.json(await withTenant(propertyId, readControls));
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.put(
+  "/settings/controls",
+  requirePermission("settings", "manage_policies"),
+  validate({ body: ControlsBody }),
+  async (req, res, next): Promise<void> => {
+    try {
+      const propertyId = getTenantId(req);
+      if (!propertyId) {
+        res.status(400).json({
+          error: "معرّف الفندق مطلوب",
+          errorEn: "propertyId required",
+        });
+        return;
+      }
+      if (!assertPropertyAccess(req, res, propertyId)) return;
+      const controls = ControlsBody.parse(req.body);
+      const saved = await withTenant(propertyId, (tenantDb) =>
+        saveSettingsRow(tenantDb, { controls }),
+      );
+      const s = su(req);
+      await logActivity({
+        req,
+        propertyId,
+        username: s.username,
+        userId: s.userId,
+        userRole: s.userRole,
+        action: "تعديل ضوابط الرقابة المالية",
+        actionType: "UPDATE",
+        module: "settings",
+        entityType: "settings",
+        entityId: saved?.id,
+        severity: "warning",
+        details: JSON.stringify(controls),
+      });
+      res.json(controls);
     } catch (err) {
       next(err);
     }

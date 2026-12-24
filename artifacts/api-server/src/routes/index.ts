@@ -65,6 +65,7 @@ import housekeepingBoardRouter from "./housekeeping/board.js";
 import restaurantRouter from "./restaurant/index.js";
 import hrRouter from "./hr/index.js";
 import accountingRouter from "./accounting/index.js";
+import cashShiftsRouter from "./cash-shifts.js";
 import inventoryRouter from "./inventory/index.js";
 import bridgeCredentialsRouter from "./bridge-credentials.js";
 import frontOfficeRouter from "./front-office.js";
@@ -200,6 +201,7 @@ router.use("/restaurant", restaurantRouter);
 router.use("/hr", hrRouter);
 // The ledger: chart of accounts, journal entries, trial balance and P&L.
 router.use("/accounting", accountingRouter);
+router.use(cashShiftsRouter);
 // The hotel store: item master, stores and the stock ledger a receipt posts into.
 router.use("/inventory", inventoryRouter);
 router.use(bridgeCredentialsRouter);

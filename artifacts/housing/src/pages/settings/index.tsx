@@ -39,6 +39,7 @@ import {
   DEFAULT_JOB_LEVEL_POLICIES,
 } from "./hooks/useSettingsForm";
 import { CompanyDetailsCard } from "./components/CompanyDetailsCard";
+import { ControlsCard } from "./components/ControlsCard";
 import { GeneralSettings } from "./components/GeneralSettings";
 import { SettingsLoadError } from "./components/SettingsLoadError";
 import { SecuritySettings } from "./components/SecuritySettings";
@@ -463,6 +464,12 @@ export default function Settings() {
 
           {canPolicies && (
             <TabsContent value="policies">
+              <div className="mb-4">
+                <ControlsCard
+                  ar={ar}
+                  propertyId={selectedPropertyId ?? undefined}
+                />
+              </div>
               <form onSubmit={handleSubmit} className="space-y-4">
                 <PoliciesSection
                   propertyId={selectedPropertyId ?? undefined}

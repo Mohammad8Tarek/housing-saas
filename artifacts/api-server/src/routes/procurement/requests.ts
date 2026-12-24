@@ -9,6 +9,8 @@
  *
  * Statuses: draft -> submitted -> approved | rejected, then approved -> converted.
  */
+import { readControls } from "../../lib/controls.js";
+import { Refusal } from "../../lib/refusal.js";
 import {
   Router,
   type Request,
@@ -654,7 +656,8 @@ router.post(
         const [header] = await tenantDb
           .select()
           .from(purchaseRequestsTable)
-          .where(eq(purchaseRequestsTable.id, id));
+          .where(eq(purchaseRequestsTable.id, id))
+          .for("update");
         if (!header) return { error: "not_found" as const };
         if (header.status !== "submitted")
           return { error: "bad_status" as const };
@@ -667,6 +670,37 @@ router.post(
           header.requestedByUserId === actor.userId
         ) {
           return { error: "self_approval" as const };
+        }
+
+        // Above the hotel's limit two different people approve. The first one
+        // is written down and the request keeps waiting for the second.
+        const { secondApprovalAbove } = await readControls(tenantDb);
+        if (
+          secondApprovalAbove !== null &&
+          Number(header.totalAmount) > secondApprovalAbove
+        ) {
+          const [last] = await tenantDb
+            .select()
+            .from(purchaseRequestApprovalsTable)
+            .where(eq(purchaseRequestApprovalsTable.requestId, id))
+            .orderBy(desc(purchaseRequestApprovalsTable.id))
+            .limit(1);
+          if (last?.action !== "first_approval") {
+            await tenantDb.insert(purchaseRequestApprovalsTable).values({
+              requestId: id,
+              action: "first_approval",
+              actorUserId: actor.userId,
+              actorName: actor.name,
+              note: String((req.body as any)?.note ?? "").trim(),
+            });
+            return { request: header, waitsForSecond: true };
+          }
+          if (last.actorUserId === actor.userId)
+            throw new Refusal(
+              409,
+              "you already approved this request; it is above the limit and needs a second person",
+              "اعتمادك على الطلب ده متسجل، وقيمته فوق الحد فمحتاج اعتماد شخص تاني",
+            );
         }
 
         const [updated] = await tenantDb
@@ -709,13 +743,17 @@ router.post(
         propertyId,
         username: actor.name,
         userId: actor.userId,
-        action: `Approved purchase request ${result.request.requestNumber ?? id}`,
+        action: `${"waitsForSecond" in result ? "First approval of" : "Approved"} purchase request ${result.request.requestNumber ?? id}`,
         module: "procurement",
         entityType: "purchase_request",
         entityId: id,
       });
 
-      res.json({ success: true, data: result.request });
+      res.json({
+        success: true,
+        data: result.request,
+        waitsForSecond: "waitsForSecond" in result,
+      });
     } catch (err) {
       next(err);
     }

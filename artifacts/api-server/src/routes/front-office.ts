@@ -37,6 +37,8 @@ import {
   postToLedger,
   reverseSource,
 } from "../lib/ledger.js";
+import { recordMoney } from "../lib/cash-drawer.js";
+import { Refusal, sendRefusal } from "../lib/refusal.js";
 import { folioPostingEntry } from "../lib/ledger-postings.js";
 
 /**
@@ -188,6 +190,10 @@ function fail(
   message: string,
   messageEn: string,
 ): void {
+  if (err instanceof Refusal) {
+    sendRefusal(res, err);
+    return;
+  }
   logger.error({ err }, `[front-office/${tag}] Error`);
   res.status(500).json({ error: message, errorEn: messageEn });
 }
@@ -1517,6 +1523,20 @@ async function addPosting(req: any, res: any, forcedKind?: string) {
                     ${body.kind}, ${actor.username})
             RETURNING id, business_date, kind, code, source, amount, method, description`,
       );
+      if (body.kind === "payment")
+        await recordMoney(
+          tenantDb,
+          { userId: actor.userId ?? null, name: actor.username },
+          {
+            method: body.method,
+            // a payment lowers what the guest owes and fills the drawer
+            amount: -amount,
+            currency: folio.currency,
+            source: "front_office",
+            sourceId: folioId,
+            note: String(folio.guest_name ?? ""),
+          },
+        );
       const ledger = await postInsertedLine(tenantDb, folio, inserted);
       const postings = await folioPostings(tenantDb, folioId);
       return { folio: shapeFolio(folio, postings), businessDate, ledger };
@@ -1600,7 +1620,8 @@ router.post(
           };
         }
         const found = await tenantDb.execute(
-          sql`SELECT id, business_date, kind, code, source FROM folio_postings
+          sql`SELECT id, business_date, kind, code, source, amount, method
+                FROM folio_postings
                WHERE id = ${postingId} AND folio_id = ${folioId}
                  AND voided_at IS NULL
                FOR UPDATE`,
@@ -1657,6 +1678,19 @@ router.post(
                  WHERE id = ${id}`,
           );
         }
+        if (line.kind === "payment")
+          await recordMoney(
+            tenantDb,
+            { userId: actor.userId ?? null, name: actor.username },
+            {
+              method: line.method,
+              amount: Number(line.amount),
+              currency: folio.currency,
+              source: "front_office",
+              sourceId: folioId,
+              note: String(folio.guest_name ?? ""),
+            },
+          );
         const ledger: LedgerOutcome = entryNos.length
           ? { posted: true, entryNo: entryNos.join(", ") }
           : {

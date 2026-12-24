@@ -60,6 +60,7 @@ import {
 } from "../../lib/collections.js";
 import { actorOf, money } from "../procurement/shared.js";
 import { entriesForSource, postToLedger } from "../../lib/ledger.js";
+import { recordMoney } from "../../lib/cash-drawer.js";
 import { membershipDuesPosting } from "../../lib/ledger-postings.js";
 import dataRouter from "./data.js";
 import { validate } from "../../middlewares/validate.js";
@@ -861,6 +862,13 @@ router.post(
           paymentMethodOf(body),
         );
         if (dues) ledger = await postToLedger(tenantDb, dues);
+        await recordMoney(tenantDb, actorOf(req), {
+          method: paymentMethodOf(body),
+          amount: Number(paidAmount),
+          source: "membership",
+          sourceId: numbered.id,
+          note: number,
+        });
 
         return { subscription: numbered, ledger };
       });
@@ -1123,6 +1131,13 @@ router.patch(
           paymentMethodOf(body),
         );
         const ledger = dues ? await postToLedger(tenantDb, dues) : null;
+        await recordMoney(tenantDb, actorOf(req), {
+          method: paymentMethodOf(body),
+          amount: collected,
+          source: "membership",
+          sourceId: row.id,
+          note: row.subscriptionNumber ?? "",
+        });
 
         return { row, ledger, collected };
       });

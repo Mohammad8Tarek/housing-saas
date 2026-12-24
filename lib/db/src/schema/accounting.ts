@@ -84,6 +84,9 @@ export const glEntriesTable = pgTable(
     totalCredit: numeric("total_credit", { precision: 14, scale: 2 })
       .notNull()
       .default("0"),
+    // who typed it; null on what a module posted, and on older entries
+    createdByUserId: integer("created_by_user_id"),
+    createdByName: text("created_by_name").notNull().default(""),
     postedBy: text("posted_by").notNull().default(""),
     postedAt: timestamp("posted_at", { withTimezone: true }),
     // the entry that reverses this one, and the one this reverses

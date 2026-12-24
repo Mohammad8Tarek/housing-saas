@@ -64,6 +64,7 @@ export const SOURCE_TYPES: Record<string, { ar: string; en: string }> = {
   membership_dues: { ar: "اشتراكات النادي", en: "Club dues" },
   sports: { ar: "الأنشطة", en: "Sports" },
   inventory: { ar: "المخزن", en: "Inventory" },
+  cash_shift: { ar: "وردية الخزينة", en: "Cash shift" },
   opening: { ar: "رصيد افتتاحي", en: "Opening balance" },
   year_close: { ar: "إقفال السنة", en: "Year close" },
   accounting: { ar: "المحاسبة", en: "Accounting" },

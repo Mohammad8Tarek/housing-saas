@@ -136,6 +136,18 @@ export function isoInDays(days: number) {
   return d.toISOString().slice(0, 10);
 }
 
+/** The server's own reason in the language of the screen. */
+export function refusalText(data: any, ar: boolean, fallback: string): string {
+  return (
+    data?.details?.[0]?.message ||
+    (ar
+      ? data?.messageAr || data?.error
+      : data?.errorEn || data?.messageEn || data?.error || data?.message) ||
+    data?.message ||
+    fallback
+  );
+}
+
 export function useFrontOffice() {
   const { activePropertyId } = useProperty();
   const { language } = useLanguage();
@@ -239,9 +251,4 @@ const WORDS: Record<string, { en: string; ar: string }> = {
 /** A stored value (a posting kind, a payment method, a status) as a word. */
 export function deskWord(value: string, ar: boolean): string {
   return WORDS[value]?.[ar ? "ar" : "en"] ?? value;
-}
-
-/** The server's refusal in the language of the screen. */
-export function refusalText(body: any, ar: boolean, fallback: string): string {
-  return (ar ? body?.error : (body?.errorEn ?? body?.error)) || fallback;
 }

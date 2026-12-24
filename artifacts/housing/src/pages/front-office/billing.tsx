@@ -49,6 +49,7 @@ import { folioDocument } from "./folio-document";
 import {
   deskWord,
   NoPropertyCard,
+  refusalText,
   ScreenHeader,
   isoInDays,
   money,
@@ -444,11 +445,7 @@ export default function Billing() {
       });
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(
-          data?.details?.[0]?.message ||
-            data?.error ||
-            "Failed to post to the folio",
-        );
+        throw new Error(refusalText(data, ar, "Failed to post to the folio"));
       }
       setFolio(data.folio);
       setPostOpen(false);
@@ -482,11 +479,7 @@ export default function Billing() {
       );
       const data = await res.json();
       if (!res.ok)
-        throw new Error(
-          (ar && data?.messageAr) ||
-            data?.error ||
-            "Failed to void the posting",
-        );
+        throw new Error(refusalText(data, ar, "Failed to void the posting"));
       setFolio(data.folio);
       await loadFolios();
       await loadUnposted();
