@@ -25,6 +25,7 @@ import {
   Search,
 } from "lucide-react";
 import { toast } from "sonner";
+import { RejectRequest } from "./reject-request";
 import { CurrencyField } from "@/components/currency-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -153,6 +154,7 @@ export default function PurchaseRequestsPage() {
   // null = a new request, an id = correcting a draft or rejected one.
   const [editingId, setEditingId] = useState<number | null>(null);
   const [detailFor, setDetailFor] = useState<number | null>(null);
+  const [rejecting, setRejecting] = useState<RequestRow | null>(null);
   const [convertFor, setConvertFor] = useState<RequestRow | null>(null);
   const [convertSupplierId, setConvertSupplierId] = useState<string>("");
   const [convertTax, setConvertTax] = useState<string>("0");
@@ -323,8 +325,10 @@ export default function PurchaseRequestsPage() {
   });
 
   const rejectMutation = useMutation({
-    mutationFn: (id: number) => action(id, "reject", { reason: "" }),
+    mutationFn: ({ id, reason }: { id: number; reason: string }) =>
+      action(id, "reject", { reason }),
     onSuccess: () => {
+      setRejecting(null);
       toast.success(ar ? "تم رفض الطلب" : "Request rejected");
       refresh();
     },
@@ -632,7 +636,7 @@ export default function PurchaseRequestsPage() {
                         <Button
                           size="sm"
                           variant="outline"
-                          onClick={() => rejectMutation.mutate(row.id)}
+                          onClick={() => setRejecting(row)}
                         >
                           {ar ? "رفض" : "Reject"}
                         </Button>
@@ -656,6 +660,18 @@ export default function PurchaseRequestsPage() {
       </TableShell>
 
       {/* Create */}
+      {rejecting && (
+        <RejectRequest
+          ar={ar}
+          title={rejecting.title}
+          pending={rejectMutation.isPending}
+          onReject={(reason) =>
+            rejectMutation.mutate({ id: rejecting.id, reason })
+          }
+          onClose={() => setRejecting(null)}
+        />
+      )}
+
       <Dialog
         open={creating}
         onOpenChange={(v) => {
@@ -968,10 +984,10 @@ export default function PurchaseRequestsPage() {
                       {Number(item.quantity)} {item.unit}
                     </td>
                     <td className="p-2 text-end tabular-nums">
-                      {money(item.unitPrice)}
+                      {money(item.unitPrice, detail.data?.data?.currency)}
                     </td>
                     <td className="p-2 text-end tabular-nums">
-                      {money(item.lineTotal)}
+                      {money(item.lineTotal, detail.data?.data?.currency)}
                     </td>
                   </tr>
                 ))}

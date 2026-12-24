@@ -722,14 +722,19 @@ const RatePlanBody = z.object({
     .optional(),
   seasons: z
     .array(
-      z.object({
-        name: z.string().trim().min(1),
-        startDate: z
-          .string()
-          .refine(isValidDate, "startDate must be YYYY-MM-DD"),
-        endDate: z.string().refine(isValidDate, "endDate must be YYYY-MM-DD"),
-        multiplier: z.coerce.number().min(0),
-      }),
+      z
+        .object({
+          name: z.string().trim().min(1),
+          startDate: z
+            .string()
+            .refine(isValidDate, "startDate must be YYYY-MM-DD"),
+          endDate: z.string().refine(isValidDate, "endDate must be YYYY-MM-DD"),
+          multiplier: z.coerce.number().min(0),
+        })
+        .refine((season) => season.startDate <= season.endDate, {
+          message: "A season cannot end before it starts",
+          params: { ar: "نهاية الموسم قبل بدايته" },
+        }),
     )
     .optional(),
 });
@@ -830,6 +835,98 @@ router.post(
         "rate-plans/create",
         "تعذر إنشاء خطة السعر",
         "Failed to create the rate plan",
+      );
+    }
+  },
+);
+
+/** What can be corrected later. The currency and the way a plan charges stay,
+ * because bills are already open on them. */
+const RatePlanPatch = RatePlanBody.pick({
+  nameEn: true,
+  nameAr: true,
+  baseAmount: true,
+  taxPercent: true,
+  isActive: true,
+  seasons: true,
+}).partial();
+
+/**
+ * Correct a plan. Nights already on a bill keep the price they were posted at;
+ * every night after takes the new one. Seasons, when sent, replace the list.
+ */
+router.patch(
+  "/front-office/rate-plans/:id",
+  requireAnyPermission(["front_office", "manage_rates"]),
+  async (req, res): Promise<void> => {
+    const propertyId = resolveProperty(req, res);
+    if (!propertyId) return;
+    const parsed = RatePlanPatch.safeParse(req.body ?? {});
+    if (!parsed.success) {
+      res.status(400).json(badInput(parsed.error));
+      return;
+    }
+    const body = parsed.data;
+    const id = Number(req.params.id);
+    try {
+      const { before, after } = await withTenant(
+        propertyId,
+        async (tenantDb) => {
+          const plan = async () =>
+            (await listPlans(tenantDb)).find(
+              (row: { id: number }) => row.id === id,
+            );
+          const old = await plan();
+          if (!old)
+            throw new Refusal(
+              404,
+              "rate plan not found",
+              "خطة السعر غير موجودة",
+            );
+          await tenantDb.execute(
+            sql`UPDATE rate_plans
+                   SET name_en = ${body.nameEn ?? old.nameEn},
+                       name_ar = ${body.nameAr ?? old.nameAr},
+                       base_amount = ${body.baseAmount ?? old.baseAmount},
+                       tax_percent = ${body.taxPercent ?? old.taxPercent},
+                       is_active = ${body.isActive ?? old.isActive}
+                 WHERE id = ${id}`,
+          );
+          if (body.seasons) {
+            await tenantDb.execute(
+              sql`DELETE FROM rate_seasons WHERE rate_plan_id = ${id}`,
+            );
+            for (const s of body.seasons)
+              await tenantDb.execute(
+                sql`INSERT INTO rate_seasons (rate_plan_id, name, start_date, end_date, multiplier)
+                    VALUES (${id}, ${s.name}, ${s.startDate}, ${s.endDate}, ${s.multiplier})`,
+              );
+          }
+          return { before: old, after: (await plan())! };
+        },
+      );
+      const actor = su(req);
+      await logActivity({
+        req,
+        propertyId,
+        username: actor.username,
+        userId: actor.userId,
+        userRole: actor.userRole,
+        action: `تعديل خطة السعر ${after.code}`,
+        actionType: "UPDATE",
+        module: "front_office",
+        entityType: "rate_plan",
+        entityId: id,
+        details: { before, after },
+      });
+      res.json(after);
+    } catch (err) {
+      fail(
+        res,
+        err,
+        "rate-plans/update",
+        "تعذر تعديل خطة السعر",
+        "Failed to change the rate plan",
       );
     }
   },

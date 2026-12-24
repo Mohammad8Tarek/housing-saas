@@ -12,6 +12,8 @@
  * the name it was paid under, and refuses to be approved unless its lines add up
  * to the totals it is about to post.
  */
+import { entitlementUsed, usesEntitlement } from "../../lib/leave-balance.js";
+import { Refusal } from "../../lib/refusal.js";
 import {
   Router,
   type Request,
@@ -733,22 +735,11 @@ router.get(
           .orderBy(desc(hrAttendanceTable.workDate))
           .limit(30);
 
-        // Leave taken this year against the entitlement on the employee record,
-        // so the page answers "how many days do I have left" instead of making
-        // someone add up the requests by hand.
-        const [leaveTotals] = await tenantDb
-          .select({
-            approvedDays:
-              sql<number>`coalesce(sum(${hrLeaveRequestsTable.days}) filter (where ${hrLeaveRequestsTable.status} = 'approved' and ${hrLeaveRequestsTable.startDate} >= date_trunc('year', current_date)), 0)`.mapWith(
-                Number,
-              ),
-            pendingDays:
-              sql<number>`coalesce(sum(${hrLeaveRequestsTable.days}) filter (where ${hrLeaveRequestsTable.status} = 'pending'), 0)`.mapWith(
-                Number,
-              ),
-          })
-          .from(hrLeaveRequestsTable)
-          .where(eq(hrLeaveRequestsTable.employeeId, id));
+        // Leave taken this year against the entitlement on the record, so the
+        // page answers "how many days do I have left" instead of making someone
+        // add up the requests by hand.
+        const { approved: approvedDays, pending: pendingDays } =
+          await entitlementUsed(tenantDb, id, hotelToday().slice(0, 4));
 
         const payroll = await tenantDb
           .select({
@@ -769,9 +760,6 @@ router.get(
           .where(eq(hrPayrollLinesTable.employeeId, id))
           .orderBy(desc(hrPayrollRunsTable.period))
           .limit(12);
-
-        const approvedDays = leaveTotals?.approvedDays ?? 0;
-        const pendingDays = leaveTotals?.pendingDays ?? 0;
 
         return {
           employee,
@@ -1455,6 +1443,27 @@ router.post(
           .limit(1);
         if (!request) return { missing: true as const };
         if (request.status !== "pending") return { settled: true as const };
+
+        if (decision === "approved" && usesEntitlement(request.leaveType)) {
+          // Held, so two approvals cannot both spend the last days.
+          const [owner] = await tenantDb
+            .select({ entitlement: hrEmployeesTable.annualLeaveDays })
+            .from(hrEmployeesTable)
+            .where(eq(hrEmployeesTable.id, request.employeeId))
+            .for("update");
+          const { approved } = await entitlementUsed(
+            tenantDb,
+            request.employeeId,
+            request.startDate.slice(0, 4),
+          );
+          const left = Math.max(0, (owner?.entitlement ?? 0) - approved);
+          if (request.days > left)
+            throw new Refusal(
+              409,
+              `this leave is ${request.days} days and only ${left} are left this year; shorten it, or record the rest as unpaid leave`,
+              `الإجازة ${request.days} يوم والمتبقي من رصيد السنة ${left}؛ قصّرها، أو سجّل الباقي إجازة من غير أجر`,
+            );
+        }
 
         const [row] = await tenantDb
           .update(hrLeaveRequestsTable)

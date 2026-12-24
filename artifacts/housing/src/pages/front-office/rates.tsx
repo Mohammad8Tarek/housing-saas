@@ -7,6 +7,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { RatePlanEdit } from "./rate-plan-edit";
 import { CurrencyField } from "@/components/currency-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -81,6 +82,7 @@ export default function Rates() {
   const [selectedId, setSelectedId] = useState<number | null>(null);
 
   const [newOpen, setNewOpen] = useState(false);
+  const [editing, setEditing] = useState(false);
   const [savingPlan, setSavingPlan] = useState(false);
   const [planForm, setPlanForm] = useState({
     code: "",
@@ -461,6 +463,16 @@ export default function Rates() {
                 ? "اختر خطة من الشبكة أعلاه."
                 : "Pick a plan in the grid above."}
           </CardDescription>
+          {selected && canEdit && (
+            <Button
+              size="sm"
+              variant="outline"
+              className="w-fit"
+              onClick={() => setEditing(true)}
+            >
+              {ar ? "تعديل الخطة" : "Edit plan"}
+            </Button>
+          )}
         </CardHeader>
         <CardContent>
           {!selected ? (
@@ -745,6 +757,16 @@ export default function Rates() {
           )}
         </CardContent>
       </Card>
+
+      {editing && selected && (
+        <RatePlanEdit
+          ar={ar}
+          api={api}
+          plan={selected}
+          onClose={() => setEditing(false)}
+          onSaved={() => void loadPlans()}
+        />
+      )}
 
       <Dialog open={newOpen} onOpenChange={setNewOpen}>
         <DialogContent className="max-w-xl">
