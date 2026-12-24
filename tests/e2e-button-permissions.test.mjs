@@ -177,6 +177,12 @@ const BUTTONS = [
     "/procurement/invoices/999999/void",
     { reason: "test" },
   ],
+  [
+    "front_office.manage_rates",
+    "PATCH",
+    "/front-office/rate-plans/999999",
+    { taxPercent: 900 },
+  ],
   ["restaurant.manage_menu", "POST", "/restaurant/outlets", {}],
   ["restaurant.manage_menu", "POST", "/restaurant/menu/items", {}],
   ["restaurant.manage_menu", "PUT", "/restaurant/menu/items/999999/recipe", {}],

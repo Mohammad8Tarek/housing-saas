@@ -237,6 +237,9 @@ const WORDS: Record<string, { en: string; ar: string }> = {
   company: { en: "Company account", ar: "على حساب شركة" },
   ota: { en: "OTA", ar: "موقع حجوزات" },
   other: { en: "Other", ar: "أخرى" },
+  nightly: { en: "Nightly", ar: "ليلي" },
+  weekly: { en: "Weekly", ar: "أسبوعي" },
+  monthly: { en: "Monthly", ar: "شهري" },
   open: { en: "Open", ar: "مفتوح" },
   closed: { en: "Closed", ar: "مقفول" },
   closed_with_exceptions: {

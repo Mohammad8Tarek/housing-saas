@@ -7,6 +7,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { RatePlanEdit } from "./rate-plan-edit";
 import { CurrencyField } from "@/components/currency-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -43,6 +44,7 @@ import {
 } from "lucide-react";
 import { LOOKUP_CATEGORIES, useLookupValues } from "@/hooks/use-lookup-values";
 import {
+  deskWord,
   NoPropertyCard,
   ScreenHeader,
   isoInDays,
@@ -81,6 +83,7 @@ export default function Rates() {
   const [selectedId, setSelectedId] = useState<number | null>(null);
 
   const [newOpen, setNewOpen] = useState(false);
+  const [editing, setEditing] = useState(false);
   const [savingPlan, setSavingPlan] = useState(false);
   const [planForm, setPlanForm] = useState({
     code: "",
@@ -411,7 +414,9 @@ export default function Rates() {
                           </Badge>
                         )}
                       </TableCell>
-                      <TableCell className="text-xs">{p.pricingMode}</TableCell>
+                      <TableCell className="text-xs">
+                        {deskWord(p.pricingMode, ar)}
+                      </TableCell>
                       <TableCell className="text-end tabular-nums">
                         {money(p.baseAmount, p.currency)}
                       </TableCell>
@@ -456,11 +461,21 @@ export default function Rates() {
           </CardTitle>
           <CardDescription className="text-xs">
             {selected
-              ? `${selected.pricingMode} · ${money(selected.baseAmount, selected.currency)} · ${ar ? "ضريبة" : "tax"} ${selected.taxPercent}%`
+              ? `${deskWord(selected.pricingMode, ar)} · ${money(selected.baseAmount, selected.currency)} · ${ar ? "ضريبة" : "tax"} ${selected.taxPercent}%`
               : ar
                 ? "اختر خطة من الشبكة أعلاه."
                 : "Pick a plan in the grid above."}
           </CardDescription>
+          {selected && canEdit && (
+            <Button
+              size="sm"
+              variant="outline"
+              className="w-fit"
+              onClick={() => setEditing(true)}
+            >
+              {ar ? "تعديل الخطة" : "Edit plan"}
+            </Button>
+          )}
         </CardHeader>
         <CardContent>
           {!selected ? (
@@ -746,6 +761,16 @@ export default function Rates() {
         </CardContent>
       </Card>
 
+      {editing && selected && (
+        <RatePlanEdit
+          ar={ar}
+          api={api}
+          plan={selected}
+          onClose={() => setEditing(false)}
+          onSaved={() => void loadPlans()}
+        />
+      )}
+
       <Dialog open={newOpen} onOpenChange={setNewOpen}>
         <DialogContent className="max-w-xl">
           <DialogHeader>
@@ -785,7 +810,9 @@ export default function Rates() {
               </select>
             </div>
             <div>
-              <Label className="text-xs">{ar ? "الاسم EN" : "Name (EN)"}</Label>
+              <Label className="text-xs">
+                {ar ? "الاسم بالإنجليزية" : "Name in English"}
+              </Label>
               <Input
                 value={planForm.nameEn}
                 onChange={(e) =>
@@ -796,7 +823,9 @@ export default function Rates() {
               />
             </div>
             <div>
-              <Label className="text-xs">{ar ? "الاسم AR" : "Name (AR)"}</Label>
+              <Label className="text-xs">
+                {ar ? "الاسم بالعربية" : "Name in Arabic"}
+              </Label>
               <Input
                 value={planForm.nameAr}
                 onChange={(e) =>

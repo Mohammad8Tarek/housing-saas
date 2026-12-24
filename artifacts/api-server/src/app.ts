@@ -7,6 +7,7 @@
  * 3. Error Handling: Global handler for all async errors.
  */
 
+import { arabicMessages } from "./middlewares/arabic-messages.js";
 import { setSessionStore } from "./lib/session-store-ref.js";
 import "./env.js";
 import { readFileSync } from "node:fs";
@@ -477,6 +478,7 @@ app.use("/api", (req, _res, next) => {
   next();
 });
 
+app.use("/api", arabicMessages);
 app.use("/api", apiRateLimit);
 app.use("/api", auditLogMiddleware);
 

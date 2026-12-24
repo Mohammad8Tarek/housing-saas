@@ -509,6 +509,83 @@ it("an item below its minimum is bought once and received onto its shelf", async
   assert.equal(await suggested(), undefined);
 });
 
+it("a year's leave runs out, and only the kinds that use it count", async () => {
+  if (!ready) return;
+  const member = await post("/hr/employees", {
+    code: `LV${T}`,
+    fullNameAr: "عضو",
+    hireDate: "2025-01-01",
+    annualLeaveDays: 5,
+  });
+  assert.equal(member.status, 201, JSON.stringify(member.json));
+  const { id } = member.json.data;
+  const year = TODAY.slice(0, 4);
+  const decide = async (leaveType, from, to) => {
+    const asked = await post("/hr/leave", {
+      employeeId: id,
+      leaveType,
+      startDate: `${year}-02-${from}`,
+      endDate: `${year}-02-${to}`,
+    });
+    assert.equal(asked.status, 201, JSON.stringify(asked.json));
+    return post(`/hr/leave/${asked.json.data.id}/decide`, {
+      decision: "approved",
+    });
+  };
+  assert.equal((await decide("sick", "01", "08")).status, 200);
+  assert.equal((await decide("annual", "10", "12")).status, 200);
+  const over = await decide("annual", "15", "17");
+  assert.equal(over.status, 409);
+  assert.match(over.json.messageAr, /المتبقي من رصيد السنة 2/);
+  assert.equal((await decide("emergency", "20", "21")).status, 200);
+  const { leaveBalance } = (await api("GET", `/hr/employees/${id}`)).json.data;
+  assert.equal(leaveBalance.taken, 5);
+  assert.equal(leaveBalance.remaining, 0);
+});
+
+it("a rate plan is corrected without making a new one", async () => {
+  if (!ready) return;
+  const plan = await post("/front-office/rate-plans", {
+    code: `E${T}`,
+    nameEn: "Edit",
+    baseAmount: 100,
+    seasons: [
+      {
+        name: "Eid",
+        startDate: TODAY,
+        endDate: inDays(3),
+        multiplier: 2,
+      },
+    ],
+  });
+  assert.equal(plan.status, 201, JSON.stringify(plan.json));
+  const path = `/front-office/rate-plans/${plan.json.id}`;
+  const base = await api("PATCH", path, { baseAmount: 120 });
+  assert.equal(base.status, 200, JSON.stringify(base.json));
+  assert.equal(base.json.baseAmount, 120);
+  assert.equal(base.json.seasons.length, 1, "what was not sent stays");
+  const season = (startDate, endDate) => ({
+    seasons: [{ name: "Summer", startDate, endDate, multiplier: 1.5 }],
+  });
+  const backwards = season(inDays(5), inDays(2));
+  assert.equal((await api("PATCH", path, backwards)).status, 400);
+  const summer = await api("PATCH", path, season(inDays(2), inDays(5)));
+  assert.equal(summer.json.seasons[0].name, "Summer");
+  assert.equal(
+    (await api("PATCH", "/front-office/rate-plans/999999", {})).status,
+    404,
+  );
+});
+
+it("an older refusal is said in Arabic too", async () => {
+  if (!ready) return;
+  const gone = await post("/procurement/requests/999999/reject", {
+    reason: "x",
+  });
+  assert.equal(gone.status, 404);
+  assert.equal(gone.json.messageAr, "طلب الشراء غير موجود");
+});
+
 it("keeps the company details that head every printed document", async () => {
   const path = "/settings/company";
   const { hotelName, logo, ...before } = (await api("GET", path)).json;
