@@ -326,7 +326,8 @@ router.delete(
   validate({ body: PropertyScopedBody }),
   async (req, res): Promise<void> => {
     const id = Number(req.params.id);
-    const propertyId = Number(req.body?.propertyId ?? req.query.propertyId);
+    // One precedence everywhere: query, then body, then session.
+    const propertyId = getTenantId(req);
     if (!propertyId) {
       res
         .status(400)

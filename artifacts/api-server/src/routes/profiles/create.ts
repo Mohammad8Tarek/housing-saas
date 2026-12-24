@@ -12,7 +12,11 @@ import { CreateProfileBody, GetProfileResponse } from "@workspace/api-zod";
 import { logActivity } from "../../lib/activity-logger.js";
 import { requirePermission } from "../../middlewares/permissions.js";
 import { ensureProfilePortalAccount } from "../../lib/portal-accounts.js";
-import { getTenantId, su } from "../../lib/request-utils.js";
+import {
+  getTenantId,
+  su,
+  assertPropertyAccess,
+} from "../../lib/request-utils.js";
 import { broadcastToProperty } from "../../lib/websocket.js";
 import { enrichProfileBilingual } from "../../lib/bilingual-translator.js";
 import { zodErrorFields } from "../../utils/error-response.js";
@@ -24,7 +28,22 @@ router.post(
   requirePermission("profiles", "create"),
   validate({ body: ProfileEntry }),
   async (req, res): Promise<void> => {
-    const propertyId = getTenantId(req);
+    // An explicit propertyId in the request wins over the session's property.
+    // A caller working across properties (an import, an integration, an admin
+    // acting for another hotel) must not have its record written into whichever
+    // property the session happens to be sitting on, and it must not be able to
+    // write somewhere it has no access to. Refuse plainly instead of falling
+    // back silently.
+    const requestedPropertyId = Number(
+      req.query?.propertyId ?? req.body?.propertyId ?? 0,
+    );
+    if (
+      requestedPropertyId &&
+      !assertPropertyAccess(req, res, requestedPropertyId)
+    ) {
+      return;
+    }
+    const propertyId = requestedPropertyId || getTenantId(req);
     if (!propertyId) {
       res.status(400).json({
         error: "معرّف الفندق مطلوب",

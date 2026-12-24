@@ -60,6 +60,7 @@ import {
   Phone,
   CreditCard,
   QrCode,
+  ShieldCheck,
 } from "lucide-react";
 import { GatePassModal } from "@/pages/accommodation/GatePassModal";
 import { PermissionGate } from "@/components/ui/permission-gate";
@@ -127,6 +128,11 @@ export function ProfilesPage() {
   useEffect(() => {
     setCurrentPage(1);
   }, [search, filterStatus, filterDept]);
+  // Portal access per resident, so the row menu can offer the right action
+  // and the screen shows the current state without opening each profile.
+  const [portalAccounts, setPortalAccounts] = useState<
+    Record<string, { hasAccount: boolean; isActive: boolean }>
+  >({});
   const [resettingPasswordId, setResettingPasswordId] = useState<number | null>(
     null,
   );
@@ -341,13 +347,24 @@ export function ProfilesPage() {
         }),
       });
       const data = await res.json();
-      if (data.success) {
+      if (data.success && data.temporaryPassword) {
         toast.success(
           ar
             ? "تمت إعادة تعيين كلمة المرور بنجاح"
             : "Password Reset Successfully",
           {
-            description: `${ar ? "كلمة المرور الجديدة" : "New password"}: ${data.temporaryPassword || "1234"}`,
+            description: `${ar ? "كلمة المرور الجديدة" : "New password"}: ${data.temporaryPassword}`,
+            duration: 20000,
+          },
+        );
+      } else if (data.success) {
+        // No password came back: say so instead of inventing one.
+        toast.error(
+          ar ? "لم تُصدر كلمة مرور جديدة" : "No new password was issued",
+          {
+            description: ar
+              ? "لم يُرجع الخادم كلمة مرور. أعد المحاولة."
+              : "The server returned no password. Try again.",
           },
         );
       } else {
@@ -361,6 +378,80 @@ export function ProfilesPage() {
       });
     } finally {
       setResettingPasswordId(null);
+    }
+  };
+
+  // Portal access state for the whole page: one request per property, not one
+  // per row. A failure here only hides the toggle's current state; the toggle
+  // itself still asks the server.
+  useEffect(() => {
+    let cancelled = false;
+    const load = async () => {
+      if (!activePropertyId) return;
+      try {
+        const res = await fetch(
+          `/api/portal-auth/accounts?propertyId=${activePropertyId}&limit=100`,
+        );
+        if (!res.ok) return;
+        const data = await res.json();
+        if (cancelled) return;
+        const next: Record<string, { hasAccount: boolean; isActive: boolean }> =
+          {};
+        for (const acc of data.accounts ?? []) {
+          next[acc.profileId] = {
+            hasAccount: Boolean(acc.hasAccount),
+            isActive: Boolean(acc.isActive),
+          };
+        }
+        setPortalAccounts(next);
+      } catch {
+        /* the screen still works without the badge */
+      }
+    };
+    void load();
+    return () => {
+      cancelled = true;
+    };
+  }, [activePropertyId]);
+
+  const handleTogglePortalAccess = async (profile: any) => {
+    const current = portalAccounts[profile.profileId];
+    const nextActive = !(current?.hasAccount && current?.isActive);
+    try {
+      const res = await fetch("/api/portal-auth/toggle-access", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          profileId: profile.profileId,
+          isActive: nextActive,
+          propertyId: activePropertyId,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        toast.error(ar ? "خطأ" : "Error", {
+          description: data.message || data.messageEn,
+        });
+        return;
+      }
+      setPortalAccounts((prev) => ({
+        ...prev,
+        [profile.profileId]: { hasAccount: true, isActive: nextActive },
+      }));
+      if (!nextActive) {
+        toast.success(ar ? "تم تعطيل بوابة الساكن" : "Portal access disabled");
+        return;
+      }
+      if (data.temporaryPassword) {
+        toast.success(ar ? "تم تفعيل بوابة الساكن" : "Portal access enabled", {
+          description: `${ar ? "كلمة المرور المؤقتة" : "Temporary password"}: ${data.temporaryPassword}`,
+          duration: 20000,
+        });
+      } else {
+        toast.success(ar ? "تم تفعيل بوابة الساكن" : "Portal access enabled");
+      }
+    } catch (err: any) {
+      toast.error(ar ? "خطأ" : "Error", { description: err.message });
     }
   };
 
@@ -1546,6 +1637,22 @@ export function ProfilesPage() {
                               >
                                 <Pencil className="w-4 h-4 mr-2 rtl:ml-2 rtl:mr-0 text-status-low-text" />
                                 {ar ? "تعديل" : "Edit"}
+                              </DropdownMenuItem>
+                            </PermissionGate>
+                            <PermissionGate module="profiles" action="edit">
+                              <DropdownMenuItem
+                                onClick={() => handleTogglePortalAccess(emp)}
+                                className="cursor-pointer"
+                              >
+                                <ShieldCheck className="w-4 h-4 mr-2 rtl:ml-2 rtl:mr-0 text-emerald-600" />
+                                {portalAccounts[emp.profileId]?.hasAccount &&
+                                portalAccounts[emp.profileId]?.isActive
+                                  ? ar
+                                    ? "تعطيل بوابة الساكن"
+                                    : "Disable portal access"
+                                  : ar
+                                    ? "تفعيل بوابة الساكن"
+                                    : "Enable portal access"}
                               </DropdownMenuItem>
                             </PermissionGate>
                             <PermissionGate module="profiles" action="edit">

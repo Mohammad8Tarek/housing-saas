@@ -187,14 +187,38 @@ export function installApiFetchInterceptor(): void {
       }
     }
 
+    const isRequestInput =
+      typeof input === "object" && input instanceof Request;
+
+    // A Request carries its own method and body. Rebuilding it with a plain
+    // init would drop the body, and an empty POST still looks like a valid
+    // call: the server writes nothing and nobody notices for weeks. So a
+    // Request input is re-wrapped, not re-initialised.
+    const send = async (token: string | null) => {
+      if (!isRequestInput) return originalFetch(requestUrl, buildInit(token));
+      const base = new Request(input as Request);
+      const headers = new Headers(base.headers);
+      if (isApi) {
+        for (const [k, v] of Object.entries(
+          getSecurityHeaders(method, targetPath),
+        )) {
+          if (!headers.has(k)) headers.set(k, v);
+        }
+        if (mutating && token && !headers.has(CSRF_HEADER)) {
+          headers.set(CSRF_HEADER, token);
+        }
+      }
+      return originalFetch(new Request(base, { headers }));
+    };
+
     const token = mutating ? await ensureCsrfToken() : null;
-    let res = await originalFetch(requestUrl, buildInit(token));
+    let res = await send(token);
 
     // A session that was recreated (login, expiry, restart) hands out a new
     // token: refresh once and replay the request instead of failing the screen.
     if (mutating && res.status === 403 && (await isCsrfFailure(res))) {
       const fresh = await ensureCsrfToken(true);
-      if (fresh) res = await originalFetch(requestUrl, buildInit(fresh));
+      if (fresh) res = await send(fresh);
     }
 
     // Signing in replaces the session, so the token that was just used is dead.

@@ -1530,10 +1530,8 @@ router.post(
         }
       }
 
-      const propertyId =
-        Number(req.body.propertyId) ||
-        Number(req.query.propertyId) ||
-        getTenantId(req);
+      // One precedence everywhere: query, then body, then session.
+      const propertyId = getTenantId(req);
 
       if (!propertyId) {
         res.status(400).json({
@@ -1719,10 +1717,8 @@ router.patch(
       }
 
       const accessibleProps = await getAccessibleProperties(user);
-      const queryProp =
-        req.body?.propertyId || req.query?.propertyId
-          ? parseInt(String(req.body?.propertyId || req.query?.propertyId), 10)
-          : getTenantId(req) || 0;
+      // One precedence everywhere: query, then body, then session.
+      const queryProp = getTenantId(req) || 0;
 
       let targetPropList: typeof accessibleProps;
       if (queryProp && queryProp > 0) {

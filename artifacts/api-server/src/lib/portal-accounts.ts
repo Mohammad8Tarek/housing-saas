@@ -1,6 +1,7 @@
 import { profilePortalAccountsTable, withTenant } from "@workspace/db";
 import { eq } from "drizzle-orm";
 import bcrypt from "bcryptjs";
+import { randomInt } from "node:crypto";
 
 export type PortalAccountSyncResult = {
   profileId: string;
@@ -10,12 +11,31 @@ export type PortalAccountSyncResult = {
   temporaryPassword?: string;
 };
 
-export function defaultProfilePortalPassword(): string {
-  const env = process.env["DEFAULT_PROFILE_PORTAL_PASSWORD"];
-  if (!env) {
-    return "1234";
+/**
+ * A temporary password for a resident's first sign-in. It is shown to the
+ * administrator once, at the moment access is granted or reset, and the
+ * resident must change it on first login.
+ *
+ * There is deliberately no shared default and no environment fallback: a
+ * fixed value would give every resident on the property the same password.
+ * If a password cannot be generated this throws, and the caller creates no
+ * account at all.
+ */
+export function generateTemporaryPassword(): string {
+  const upper = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+  const lower = "abcdefghijkmnopqrstuvwxyz";
+  const digits = "23456789";
+  const symbols = "!@#%*-_";
+  const all = upper + lower + digits + symbols;
+  const pick = (set: string): string => set[randomInt(set.length)];
+
+  const chars = [pick(upper), pick(lower), pick(digits), pick(symbols)];
+  while (chars.length < 20) chars.push(pick(all));
+  for (let i = chars.length - 1; i > 0; i--) {
+    const j = randomInt(i + 1);
+    [chars[i], chars[j]] = [chars[j], chars[i]];
   }
-  return env;
+  return chars.join("");
 }
 
 function normalizeProfileId(profileId: string | null | undefined): string {
@@ -26,7 +46,7 @@ async function createAccount(
   tenantDb: any,
   profileId: string,
 ): Promise<PortalAccountSyncResult> {
-  const temporaryPassword = defaultProfilePortalPassword();
+  const temporaryPassword = generateTemporaryPassword();
   const passwordHash = await bcrypt.hash(temporaryPassword, 12);
 
   await tenantDb.insert(profilePortalAccountsTable).values({
@@ -52,7 +72,7 @@ export async function ensureProfilePortalAccount(
 
   return await withTenant(propertyId, async (tenantDb) => {
     // Use INSERT ... ON CONFLICT to avoid TOCTOU race between SELECT and INSERT
-    const temporaryPassword = defaultProfilePortalPassword();
+    const temporaryPassword = generateTemporaryPassword();
     const passwordHash = await bcrypt.hash(temporaryPassword, 12);
 
     try {

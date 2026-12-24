@@ -419,9 +419,7 @@ router.post(
         return;
       }
 
-      const propertyId = Number(
-        req.body.propertyId || (req.session as any)?.propertyId,
-      );
+      const propertyId = getTenantId(req);
       if (!propertyId) {
         res.status(400).json({
           error: "معرّف الفندق مطلوب",
@@ -453,9 +451,7 @@ router.patch(
   validate({ body: LockUpdateBody }),
   async (req: Request, res: Response) => {
     try {
-      const propertyId = Number(
-        req.body.propertyId || (req.session as any)?.propertyId,
-      );
+      const propertyId = getTenantId(req);
       if (!propertyId) {
         res.status(400).json({
           error: "معرّف الفندق مطلوب",
@@ -584,9 +580,7 @@ router.post(
         return;
       }
 
-      const propertyId = Number(
-        req.body.propertyId || (req.session as any)?.propertyId,
-      );
+      const propertyId = getTenantId(req);
       if (!propertyId) {
         res.status(400).json({
           error: "معرّف الفندق مطلوب",
@@ -834,9 +828,7 @@ router.post(
   validate({ body: KeyRevokeBody }),
   async (req: Request, res: Response) => {
     try {
-      const propertyId = Number(
-        req.body.propertyId || (req.session as any)?.propertyId,
-      );
+      const propertyId = getTenantId(req);
       if (!propertyId) {
         res.status(400).json({
           error: "معرّف الفندق مطلوب",
@@ -950,9 +942,7 @@ router.post(
   validate({ body: KeyExtendBody }),
   async (req: Request, res: Response) => {
     try {
-      const propertyId = Number(
-        req.body.propertyId || (req.session as any)?.propertyId,
-      );
+      const propertyId = getTenantId(req);
       if (!propertyId) {
         res.status(400).json({
           error: "معرّف الفندق مطلوب",

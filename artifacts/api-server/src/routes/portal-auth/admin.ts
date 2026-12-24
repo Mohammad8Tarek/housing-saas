@@ -5,7 +5,10 @@ import { eq, and, not, sql, or, ilike } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { logActivity } from "../../lib/activity-logger.js";
-import { ensureProfilePortalAccount } from "../../lib/portal-accounts.js";
+import {
+  ensureProfilePortalAccount,
+  generateTemporaryPassword,
+} from "../../lib/portal-accounts.js";
 import { requirePermission } from "../../middlewares/permissions.js";
 import { portalSession, requirePortalAuth } from "./shared.js";
 import { validate } from "../../middlewares/validate.js";
@@ -96,7 +99,9 @@ router.post(
       return;
     }
     const { profileId, propertyId } = parsed.data;
-    const temporaryPassword = "1234";
+    // A generated password, shown to the administrator once. No shared default:
+    // if generation fails this throws and nothing is reset.
+    const temporaryPassword = generateTemporaryPassword();
 
     const profile = await withTenant(propertyId, async (tenantDb) => {
       const [account] = await tenantDb
@@ -110,14 +115,14 @@ router.post(
         await tenantDb.insert(profilePortalAccountsTable).values({
           profileId,
           passwordHash: temporaryHash,
-          mustChangePassword: false,
+          mustChangePassword: true,
         } as any);
       } else {
         await tenantDb
           .update(profilePortalAccountsTable)
           .set({
             passwordHash: temporaryHash,
-            mustChangePassword: false,
+            mustChangePassword: true,
             failedAttempts: 0,
             lockedUntil: null,
             updatedAt: new Date(),
@@ -459,8 +464,10 @@ router.post(
     const propertyId =
       bodyPropertyId || Number((req.session as any)?.propertyId);
 
+    let temporaryPassword: string | undefined;
     if (isActive) {
-      await ensureProfilePortalAccount(propertyId, profileId);
+      const ensured = await ensureProfilePortalAccount(propertyId, profileId);
+      temporaryPassword = ensured.temporaryPassword;
     }
 
     const [account] = await withTenant(propertyId, async (tenantDb) => {
@@ -493,7 +500,14 @@ router.post(
       entityId: account.id,
     });
 
-    res.json({ success: true, isActive, profileId });
+    res.json({
+      success: true,
+      isActive,
+      profileId,
+      // Only present when access was just granted, and only this once: the
+      // administrator passes it to the resident, who must change it on login.
+      ...(temporaryPassword ? { temporaryPassword } : {}),
+    });
   },
 );
 

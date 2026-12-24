@@ -24,10 +24,24 @@ router.get("/settings", requireAuth, async (req, res): Promise<void> => {
       return;
     }
 
-    const settings = await withTenant(propertyId, async (tenantDb) => {
+    const existing = await withTenant(propertyId, async (tenantDb) => {
       const [s] = await tenantDb.select().from(settingsTable).limit(1);
       return s;
     });
+
+    // A fresh install has the property but no settings row yet, and this used
+    // to answer 404 - which the screen shows as "couldn't load the saved
+    // configuration". Every column has a default, so create the row and return
+    // it: a new property opens its settings instead of an error.
+    const settings =
+      existing ??
+      (await withTenant(propertyId, async (tenantDb) => {
+        const [created] = await tenantDb
+          .insert(settingsTable)
+          .values({})
+          .returning();
+        return created;
+      }));
 
     if (!settings) {
       res.status(404).json({ error: "Settings not found" });
