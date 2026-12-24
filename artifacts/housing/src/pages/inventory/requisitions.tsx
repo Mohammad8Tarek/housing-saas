@@ -34,6 +34,7 @@ import {
   apiSend,
   errorText,
   refusedByBooks,
+  shortUnit,
   useActivePropertyId,
   useCostCenters,
   type LedgerAnswer,
@@ -65,6 +66,7 @@ type RequisitionDetail = Requisition & {
     unit: string;
     locationId: number;
     locationName: string;
+    locationNameAr: string | null;
     quantity: string;
     issuedQuantity: string;
   }>;
@@ -724,9 +726,13 @@ export default function StoreRequisitionsPage() {
                           {item.itemCode}
                         </div>
                       </td>
-                      <td className="p-2">{item.locationName}</td>
+                      <td className="p-2">
+                        {ar && item.locationNameAr
+                          ? item.locationNameAr
+                          : item.locationName}
+                      </td>
                       <td className="p-2 text-end tabular-nums">
-                        {Number(item.quantity)} {item.unit}
+                        {Number(item.quantity)} {shortUnit(item.unit, ar)}
                       </td>
                       <td className="p-2 text-end tabular-nums">
                         {Number(item.issuedQuantity)}

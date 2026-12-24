@@ -80,7 +80,20 @@ export function formatDMYTime(
   value: DateInput,
   fallback: string = "—",
 ): string {
-  const d = toDate(value);
+  // toDate keeps only the calendar day of a string, which is right for a date
+  // and wrong for a moment: every stored time would read 00:00.
+  const moment =
+    typeof value === "string" &&
+    /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/.test(value.trim())
+      ? new Date(
+          value
+            .trim()
+            .replace(" ", "T")
+            // Postgres writes a whole-hour zone as "+00".
+            .replace(/([+-]\d{2})$/, "$1:00"),
+        )
+      : null;
+  const d = isRealDate(moment) ? moment : toDate(value);
   if (!d) return fallback;
   return `${formatDMY(d, fallback)} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }

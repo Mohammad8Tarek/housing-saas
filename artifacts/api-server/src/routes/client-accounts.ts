@@ -64,15 +64,20 @@ const inHotel =
     }
   };
 
-/** What an account owes, and how much of it is past its day. */
-function standing(lines: ClientLine[]) {
+/** What an account owes, how much of it is past its day, and the room left. */
+function standing(creditLimit: string | null, lines: ClientLine[]) {
   const today = hotelToday();
   const { open, credit } = openCharges(lines);
   const sum = (rows: Array<{ left: number }>) =>
     Number(money(rows.reduce((total, row) => total + row.left, 0)));
+  const balance = Number(money(sum(open) - credit));
   return {
-    balance: Number(money(sum(open) - credit)),
+    balance,
     overdue: sum(open.filter((row) => row.dueDate < today)),
+    available:
+      creditLimit === null
+        ? null
+        : Number(money(Number(creditLimit) - balance)),
   };
 }
 
@@ -115,16 +120,12 @@ router.get(
       return clients
         .map((client) => ({
           ...client,
-          ...standing(linesOf.get(client.id) ?? []),
+          ...standing(client.creditLimit, linesOf.get(client.id) ?? []),
         }))
         .filter((client) => reader || client.status === "active")
         .map((client) => {
-          const available =
-            client.creditLimit === null
-              ? null
-              : Number(money(Number(client.creditLimit) - client.balance));
-          if (reader) return { ...client, available };
-          const { id, code, nameAr, nameEn } = client;
+          if (reader) return client;
+          const { id, code, nameAr, nameEn, available } = client;
           return { id, code, nameAr, nameEn, available };
         });
     });
@@ -158,7 +159,7 @@ router.get(
       let running = 0;
       return {
         ...client,
-        ...standing(live),
+        ...standing(client.creditLimit, live),
         open: openCharges(live).open.map((line) => ({
           id: line.id,
           dueDate: line.dueDate,

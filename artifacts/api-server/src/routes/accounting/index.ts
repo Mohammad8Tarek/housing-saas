@@ -42,6 +42,7 @@ import {
   count,
   desc,
   eq,
+  getTableColumns,
   ilike,
   inArray,
   isNull,
@@ -1178,8 +1179,15 @@ router.get(
           .limit(1);
         if (!entry) return null;
         const lines = await tenantDb
-          .select()
+          .select({
+            ...getTableColumns(glLinesTable),
+            accountNameEn: glAccountsTable.nameEn,
+          })
           .from(glLinesTable)
+          .leftJoin(
+            glAccountsTable,
+            eq(glLinesTable.accountId, glAccountsTable.id),
+          )
           .where(eq(glLinesTable.entryId, id))
           .orderBy(asc(glLinesTable.id));
         return { entry, lines };
@@ -1769,6 +1777,7 @@ router.get(
             accountId: glAccountsTable.id,
             code: glAccountsTable.code,
             nameAr: glAccountsTable.nameAr,
+            nameEn: glAccountsTable.nameEn,
             accountType: glAccountsTable.accountType,
             debit: sql<number>`coalesce(sum(${glLinesTable.debit}), 0)`.mapWith(
               Number,
@@ -1797,6 +1806,7 @@ router.get(
             glAccountsTable.id,
             glAccountsTable.code,
             glAccountsTable.nameAr,
+            glAccountsTable.nameEn,
             glAccountsTable.accountType,
           )
           .orderBy(asc(glAccountsTable.code));
@@ -1838,6 +1848,7 @@ router.get(
             accountId: glAccountsTable.id,
             code: glAccountsTable.code,
             nameAr: glAccountsTable.nameAr,
+            nameEn: glAccountsTable.nameEn,
             accountType: glAccountsTable.accountType,
             debit: sql<number>`coalesce(sum(${glLinesTable.debit}), 0)`.mapWith(
               Number,
@@ -1868,6 +1879,7 @@ router.get(
             glAccountsTable.id,
             glAccountsTable.code,
             glAccountsTable.nameAr,
+            glAccountsTable.nameEn,
             glAccountsTable.accountType,
           )
           .orderBy(asc(glAccountsTable.code));

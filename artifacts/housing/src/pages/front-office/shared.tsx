@@ -25,6 +25,7 @@ export type Totals = {
 export type CloseException = {
   code: string;
   message: string;
+  messageAr?: string;
   severity: "error" | "warning";
   folioId?: number;
 };
@@ -233,6 +234,7 @@ const WORDS: Record<string, { en: string; ar: string }> = {
   transfer: { en: "Transfer", ar: "تحويل" },
   company: { en: "Company account", ar: "على حساب شركة" },
   ota: { en: "OTA", ar: "موقع حجوزات" },
+  other: { en: "Other", ar: "أخرى" },
   open: { en: "Open", ar: "مفتوح" },
   closed: { en: "Closed", ar: "مقفول" },
   closed_with_exceptions: {
