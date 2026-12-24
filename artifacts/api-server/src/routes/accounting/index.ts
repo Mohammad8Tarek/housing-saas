@@ -326,7 +326,12 @@ router.post(
             return { error: "nothing_to_post" as const };
           const entries = await booked("payroll");
           // The cost comes before the payment that clears it.
-          if (missing(Number(run.totalGross), entries.sum("5020", "debit")) > 0)
+          if (
+            missing(
+              Number(run.totalGross) - Number(run.totalAbsence),
+              entries.sum("5020", "debit"),
+            ) > 0
+          )
             return {
               ledger: await postToLedger(tenantDb, payrollPosting(run)),
             };

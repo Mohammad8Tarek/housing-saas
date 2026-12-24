@@ -37,38 +37,59 @@ export function moneyAccount(method?: string | null): "1010" | "1020" {
  * belongs to the month the payroll is for, not to the day someone pressed
  * approve - otherwise a January run approved on 16 December lands in
  * December's books.
+ *
+ * Time nobody was paid for is not a cost. What was withheld for insurance and
+ * tax is owed to those offices, with the hotel's own insurance share added as a
+ * cost of its own; everything else stays owed to the staff.
  */
 export function payrollPosting(run: {
   id: number;
   period: string;
   totalGross: Money;
   totalNet: Money;
+  totalAbsence?: Money;
+  totalInsurance?: Money;
+  totalTax?: Money;
+  totalEmployerInsurance?: Money;
 }): LedgerRequest {
+  const figure = (value: Money | undefined) =>
+    Math.round(Number(value ?? 0) * 100);
+  const text = `Payroll ${run.period}`;
+  const cost = figure(run.totalGross) - figure(run.totalAbsence);
+  const insurance = figure(run.totalInsurance);
+  const share = figure(run.totalEmployerInsurance);
+  const tax = figure(run.totalTax);
+  const line = (
+    accountCode: string,
+    side: "debit" | "credit",
+    amount: number,
+    description: string,
+  ) => (amount ? [{ accountCode, [side]: amount / 100, description }] : []);
   return {
     entryDate: `${run.period}-01`,
     descriptionAr: `رواتب ${run.period}`,
-    descriptionEn: `Payroll ${run.period}`,
+    descriptionEn: text,
     sourceType: "payroll",
     sourceId: run.id,
     lines: [
-      {
-        accountCode: "5020",
-        debit: run.totalGross,
-        description: `Payroll ${run.period}`,
-      },
-      {
-        accountCode: "2030",
-        credit: run.totalGross,
-        description: `Payroll ${run.period} accrued (net ${run.totalNet})`,
-      },
+      ...line("5020", "debit", cost, text),
+      ...line("5110", "debit", share, `${text} employer insurance`),
+      ...line("2060", "credit", insurance + share, `${text} social insurance`),
+      ...line("2070", "credit", tax, `${text} salary tax`),
+      ...line(
+        "2030",
+        "credit",
+        cost - insurance - tax,
+        `${text} accrued (net ${run.totalNet})`,
+      ),
     ],
   };
 }
 
 /**
  * Paying the run clears what the approval said the hotel owes. Only the net
- * leaves the hotel: whatever was withheld stays in 2030 as money still owed, to
- * the tax office, the insurance or whoever the deduction was made for.
+ * leaves the hotel: a deduction typed by hand stays in 2030 as money still owed
+ * to whoever it was made for.
  */
 export function payrollPaymentPosting(
   run: { id: number; period: string; totalNet: Money },

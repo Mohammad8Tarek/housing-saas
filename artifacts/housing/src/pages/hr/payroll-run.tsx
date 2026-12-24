@@ -21,7 +21,12 @@ import { usePermission } from "@/hooks/use-permission";
 import { useProperty } from "@/context/PropertyContext";
 import { usePrintDocument } from "@/lib/use-print-document";
 import { PAYROLL_STATUS, apiGet, money, useActivePropertyId } from "./shared";
-import { payrollSheet, payslip } from "./payslip";
+import {
+  deductionParts,
+  payrollSheet,
+  payslip,
+  type PayslipLine,
+} from "./payslip";
 
 type Run = {
   id: number;
@@ -31,18 +36,14 @@ type Run = {
   totalGross: string;
   totalDeductions: string;
   totalNet: string;
+  totalAbsence: string;
+  totalInsurance: string;
+  totalTax: string;
+  totalEmployerInsurance: string;
   approvedBy: string;
 };
 
-type Line = {
-  id: number;
-  employeeName: string;
-  basicSalary: string;
-  allowances: string;
-  overtime: string;
-  deductions: string;
-  net: string;
-};
+type Line = PayslipLine & { id: number };
 
 type RunDetail = { run: Run; lines: Line[]; ledger?: JournalEntry[] };
 
@@ -165,6 +166,32 @@ export default function PayrollRunPage() {
               </dt>
               <dd className="tabular-nums">{money(run.totalDeductions)}</dd>
             </div>
+            {(
+              [
+                [
+                  ar ? "منها غياب وتأخير" : "Unpaid time in it",
+                  run.totalAbsence,
+                ],
+                [
+                  ar ? "منها تأمينات المشتركين" : "Members' insurance in it",
+                  run.totalInsurance,
+                ],
+                [ar ? "منها ضريبة" : "Tax in it", run.totalTax],
+                [
+                  ar
+                    ? "حصة الشركة في التأمينات (فوق الإجمالي)"
+                    : "Employer insurance (on top)",
+                  run.totalEmployerInsurance,
+                ],
+              ] as const
+            )
+              .filter(([, amount]) => Number(amount))
+              .map(([label, amount]) => (
+                <div key={label} className="flex justify-between text-xs">
+                  <dt className="text-muted-foreground">{label}</dt>
+                  <dd className="tabular-nums">{money(amount)}</dd>
+                </div>
+              ))}
             <div className="mt-2 flex justify-between border-t border-border pt-2 text-[15px] font-semibold">
               <dt>{ar ? "الصافي" : "Net"}</dt>
               <dd className="tabular-nums">{money(run.totalNet)}</dd>
@@ -198,7 +225,7 @@ export default function PayrollRunPage() {
                   <th className="p-3 text-end w-24">
                     {ar ? "إضافي" : "Overtime"}
                   </th>
-                  <th className="p-3 text-end w-24">
+                  <th className="p-3 text-end w-44">
                     {ar ? "استقطاعات" : "Deductions"}
                   </th>
                   <th className="p-3 text-end w-28">{ar ? "الصافي" : "Net"}</th>
@@ -232,6 +259,14 @@ export default function PayrollRunPage() {
                     </td>
                     <td className="p-3 text-end tabular-nums">
                       {money(line.deductions)}
+                      {deductionParts(line, ar).map(([label, amount]) => (
+                        <div
+                          key={label}
+                          className="text-[11px] text-muted-foreground"
+                        >
+                          {label} {money(amount)}
+                        </div>
+                      ))}
                     </td>
                     <td className="p-3 text-end tabular-nums font-medium">
                       {money(line.net)}

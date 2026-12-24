@@ -1642,8 +1642,12 @@ type PayrollLineRow = {
   basicSalary: string;
   allowances: string;
   overtime: string;
+  absence: string;
+  insurance: string;
+  tax: string;
   deductions: string;
   net: string;
+  employerInsurance: string;
 };
 
 const PAYROLL_COLUMNS: CsvColumn<PayrollLineRow>[] = [
@@ -1690,6 +1694,24 @@ const PAYROLL_COLUMNS: CsvColumn<PayrollLineRow>[] = [
     value: (r) => r.overtime,
   },
   {
+    key: "absence",
+    headerAr: "خصم الغياب",
+    headerEn: "Absence",
+    value: (r) => r.absence,
+  },
+  {
+    key: "insurance",
+    headerAr: "تأمينات المشترك",
+    headerEn: "Member insurance",
+    value: (r) => r.insurance,
+  },
+  {
+    key: "tax",
+    headerAr: "الضريبة",
+    headerEn: "Tax",
+    value: (r) => r.tax,
+  },
+  {
     key: "deductions",
     headerAr: "استقطاعات",
     headerEn: "Deductions",
@@ -1700,6 +1722,12 @@ const PAYROLL_COLUMNS: CsvColumn<PayrollLineRow>[] = [
     headerAr: "الصافي",
     headerEn: "Net",
     value: (r) => r.net,
+  },
+  {
+    key: "employerInsurance",
+    headerAr: "حصة الشركة في التأمينات",
+    headerEn: "Employer insurance",
+    value: (r) => r.employerInsurance,
   },
 ];
 
@@ -1736,6 +1764,10 @@ router.get(
             basicSalary: hrPayrollLinesTable.basicSalary,
             allowances: hrPayrollLinesTable.allowances,
             overtime: hrPayrollLinesTable.overtime,
+            absence: hrPayrollLinesTable.absence,
+            insurance: hrPayrollLinesTable.insurance,
+            tax: hrPayrollLinesTable.tax,
+            employerInsurance: hrPayrollLinesTable.employerInsurance,
             deductions: hrPayrollLinesTable.deductions,
             net: hrPayrollLinesTable.net,
           })
@@ -1764,7 +1796,11 @@ router.get(
           basicSalary: String(Number(r.basicSalary)),
           allowances: String(Number(r.allowances)),
           overtime: String(Number(r.overtime)),
+          absence: String(Number(r.absence)),
+          insurance: String(Number(r.insurance)),
+          tax: String(Number(r.tax)),
           deductions: String(Number(r.deductions)),
+          employerInsurance: String(Number(r.employerInsurance)),
           net: String(Number(r.net)),
         })),
         PAYROLL_COLUMNS,

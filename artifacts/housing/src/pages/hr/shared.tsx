@@ -113,6 +113,8 @@ export type Employee = {
   baseSalary: string;
   housingAllowance: string;
   transportAllowance: string;
+  insured?: boolean;
+  insurableWage?: string | null;
   annualLeaveDays: number;
   email?: string;
   address?: string;

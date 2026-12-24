@@ -130,6 +130,20 @@ export const STARTER_CHART: SeedAccount[] = [
     accountType: "liability",
     isPostable: true,
   },
+  {
+    code: "2060",
+    nameAr: "تأمينات اجتماعية مستحقة",
+    nameEn: "Social insurance payable",
+    accountType: "liability",
+    isPostable: true,
+  },
+  {
+    code: "2070",
+    nameAr: "ضريبة كسب العمل المستحقة",
+    nameEn: "Salary tax payable",
+    accountType: "liability",
+    isPostable: true,
+  },
 
   {
     code: "3000",
@@ -277,6 +291,13 @@ export const STARTER_CHART: SeedAccount[] = [
     code: "5100",
     nameAr: "عجز وزيادة الخزينة",
     nameEn: "Cash over and short",
+    accountType: "expense",
+    isPostable: true,
+  },
+  {
+    code: "5110",
+    nameAr: "حصة الشركة في التأمينات",
+    nameEn: "Employer social insurance",
     accountType: "expense",
     isPostable: true,
   },

@@ -142,6 +142,7 @@ const BUTTONS = [
     {},
   ],
   ["hr.view_salary", "GET", "/hr/payroll"],
+  ["hr.approve_payroll", "PUT", "/hr/payroll/rules", { daysInMonth: 0 }],
   ["hr.run_payroll", "POST", "/hr/payroll", {}],
   ["hr.run_payroll", "DELETE", "/hr/payroll/999999"],
   ["hr.approve_payroll", "POST", "/hr/payroll/999999/approve", {}],

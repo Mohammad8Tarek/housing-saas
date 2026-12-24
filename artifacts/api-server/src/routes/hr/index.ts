@@ -28,6 +28,9 @@ import {
   hrPayrollRunsTable,
   hrPayrollLinesTable,
   hrMemberDocumentsTable,
+  settingsTable,
+  type HrAttendance,
+  type HrLeaveRequest,
 } from "@workspace/db";
 import {
   and,
@@ -62,9 +65,13 @@ import {
   contractsInForce,
   draftPayroll,
   money,
+  payRules,
   payrollRunBalances,
   payrollRunTotals,
+  type MonthWorked,
 } from "../../lib/payroll-math.js";
+import { monthWorked } from "../../lib/payroll-attendance.js";
+import { saveSettingsRow } from "../../lib/settings-save.js";
 import { salaryPrivacy } from "../../lib/salary-privacy.js";
 import dataRouter from "./data.js";
 import documentsRouter from "./documents.js";
@@ -77,6 +84,7 @@ import {
   CreateHrLeaveBody,
   CreatePayrollRunBody,
   PayPayrollRunBody,
+  PayRulesBody,
   DecideHrLeaveBody,
   HrAttendanceQuery,
   HrEmployeeFilterQuery,
@@ -540,6 +548,8 @@ router.get(
             baseSalary: hrEmployeesTable.baseSalary,
             housingAllowance: hrEmployeesTable.housingAllowance,
             transportAllowance: hrEmployeesTable.transportAllowance,
+            insured: hrEmployeesTable.insured,
+            insurableWage: hrEmployeesTable.insurableWage,
             annualLeaveDays: hrEmployeesTable.annualLeaveDays,
           })
           .from(hrEmployeesTable)
@@ -611,6 +621,10 @@ router.post(
             baseSalary: money(body.baseSalary),
             housingAllowance: money(body.housingAllowance),
             transportAllowance: money(body.transportAllowance),
+            insured: body.insured !== false,
+            insurableWage: Number(body.insurableWage)
+              ? money(body.insurableWage)
+              : null,
             annualLeaveDays: Number(body.annualLeaveDays ?? 21),
             status: String(body.status ?? "active"),
             profileId: body.profileId ? Number(body.profileId) : null,
@@ -847,6 +861,11 @@ router.patch(
         patch.housingAllowance = money(body.housingAllowance);
       if (body.transportAllowance !== undefined)
         patch.transportAllowance = money(body.transportAllowance);
+      if (body.insured !== undefined) patch.insured = body.insured !== false;
+      if (body.insurableWage !== undefined)
+        patch.insurableWage = Number(body.insurableWage)
+          ? money(body.insurableWage)
+          : null;
       if (body.annualLeaveDays !== undefined)
         patch.annualLeaveDays = Number(body.annualLeaveDays);
       if (Number(body.managerId) === Number(req.params.id)) {
@@ -1642,6 +1661,95 @@ router.post(
 
 // ─── Payroll ──────────────────────────────────────────────────────────────
 
+/** Every employee's month, read once for the whole run. */
+async function workedBy(
+  tenantDb: any,
+  employees: Array<{ id: number; hireDate: string; endDate: string | null }>,
+  month: { start: string; end: string },
+): Promise<Map<number, MonthWorked>> {
+  const attendance: HrAttendance[] = await tenantDb
+    .select()
+    .from(hrAttendanceTable)
+    .where(
+      and(
+        gte(hrAttendanceTable.workDate, month.start),
+        lte(hrAttendanceTable.workDate, month.end),
+      ),
+    );
+  const leave: HrLeaveRequest[] = await tenantDb
+    .select()
+    .from(hrLeaveRequestsTable)
+    .where(
+      and(
+        eq(hrLeaveRequestsTable.status, "approved"),
+        lte(hrLeaveRequestsTable.startDate, month.end),
+        gte(hrLeaveRequestsTable.endDate, month.start),
+      ),
+    );
+  return new Map(
+    employees.map((person) => [
+      person.id,
+      monthWorked(
+        person,
+        month,
+        attendance.filter((row) => row.employeeId === person.id),
+        leave.filter((row) => row.employeeId === person.id),
+      ),
+    ]),
+  );
+}
+
+/** The hotel's pay rules. A run keeps the ones it was built with. */
+router.get(
+  "/payroll/rules",
+  requirePermission("hr", "view_salary"),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+      const [saved] = await withTenant(propertyId, (tenantDb) =>
+        tenantDb
+          .select({ rules: settingsTable.payRules })
+          .from(settingsTable)
+          .limit(1),
+      );
+      res.json({ success: true, data: payRules(saved?.rules) });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+router.put(
+  "/payroll/rules",
+  requirePermission("hr", "approve_payroll"),
+  validate({ body: PayRulesBody }),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+      const rules = payRules(req.body);
+      await withTenant(propertyId, (tenantDb) =>
+        saveSettingsRow(tenantDb, { payRules: rules }),
+      );
+      await logActivity({
+        req,
+        propertyId,
+        username: actorOf(req).name,
+        userId: actorOf(req).userId,
+        action: "Changed the pay rules",
+        module: "hr",
+        entityType: "pay_rules",
+        severity: "warning",
+        details: JSON.stringify(rules).slice(0, 2000),
+      });
+      res.json({ success: true, data: rules });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
 router.get(
   "/payroll",
   requirePermission("hr", "view_salary"),
@@ -1693,12 +1801,23 @@ router.post(
           .limit(1);
         if (existing) return { existing };
 
+        const [saved] = await tenantDb
+          .select({ rules: settingsTable.payRules })
+          .from(settingsTable)
+          .limit(1);
+        const rules = payRules(saved?.rules);
+
         const employees = await tenantDb
           .select()
           .from(hrEmployeesTable)
           .where(
             and(
-              sql`${hrEmployeesTable.status} in ('active', 'on_leave')`,
+              // Whoever left during the month is still owed for the days
+              // before; without the attendance rule their line would be a full
+              // month, so they stay out of it as they always have.
+              rules.fromAttendance
+                ? sql`(${hrEmployeesTable.status} in ('active', 'on_leave') or (${hrEmployeesTable.status} = 'terminated' and ${hrEmployeesTable.endDate} is not null))`
+                : sql`${hrEmployeesTable.status} in ('active', 'on_leave')`,
               sql`${hrEmployeesTable.hireDate} <= ${range.end}`,
               // someone who left before the month began has nothing due in it,
               // even when nobody changed their status
@@ -1728,9 +1847,16 @@ router.post(
             ),
           );
 
-        const { lines, gross, net } = draftPayroll(
+        const { lines } = draftPayroll(
           employees,
           contractsInForce(contracts, range),
+          {
+            rules,
+            period,
+            worked: rules.fromAttendance
+              ? await workedBy(tenantDb, employees, range)
+              : undefined,
+          },
         );
 
         const [run] = await tenantDb
@@ -1738,10 +1864,8 @@ router.post(
           .values({
             period,
             status: "draft",
-            employeeCount: lines.length,
-            totalGross: gross.toFixed(2),
-            totalDeductions: "0.00",
-            totalNet: net.toFixed(2),
+            ...payrollRunTotals(lines),
+            rules,
           })
           .returning();
 
@@ -1867,16 +1991,17 @@ router.patch(
           .limit(1);
         if (!line) return { noLine: true as const };
 
-        const adjusted = adjustPayrollLine(line, body);
-        if (adjusted.tooMuch) return { tooMuch: true as const };
-        const { overtime, deductions, net } = adjusted;
+        const { tooMuch, ...amounts } = adjustPayrollLine(
+          line,
+          body,
+          payRules(run.rules),
+        );
+        if (tooMuch) return { tooMuch: true as const };
 
         const [updatedLine] = await tenantDb
           .update(hrPayrollLinesTable)
           .set({
-            overtime,
-            deductions,
-            net,
+            ...amounts,
             notes: body.notes === undefined ? line.notes : String(body.notes),
           })
           .where(eq(hrPayrollLinesTable.id, lineId))

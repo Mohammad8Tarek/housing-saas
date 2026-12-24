@@ -698,6 +698,107 @@ it("paying a payroll clears what its approval accrued", async () => {
   assert.equal((await api("DELETE", `/hr/payroll/${run.id}`)).status, 409);
 });
 
+it("absence, insurance and tax come off the pay and go to whom they are owed", async () => {
+  const period = `${YEAR}-05`;
+  const rules = (body) => ok(api("PUT", "/hr/payroll/rules", body), 200);
+  const staff = await ok(
+    api("POST", "/hr/employees", {
+      code: code("P"),
+      fullNameAr: "بالقواعد",
+      hireDate: "2025-01-01",
+      baseSalary: 9000,
+      insurableWage: 5000,
+    }),
+  );
+  const day = `${period}-04`;
+  const leave = await ok(
+    api("POST", "/hr/leave", {
+      employeeId: staff.data.id,
+      leaveType: "unpaid",
+      startDate: day,
+      endDate: day,
+    }),
+  );
+  await ok(
+    api("POST", `/hr/leave/${leave.data.id}/decide`, { decision: "approved" }),
+    200,
+  );
+  assert.equal(
+    (
+      await api("PUT", "/hr/payroll/rules", {
+        taxBands: [{ upTo: 5, rate: 1 }],
+      })
+    ).status,
+    400,
+  );
+  await rules({
+    fromAttendance: true,
+    deductInsurance: true,
+    insuranceRate: 11,
+    employerInsuranceRate: 18.75,
+    insuranceLimits: [{ from: "2026-01", min: 2700, max: 16700 }],
+    deductTax: true,
+    taxExemption: 20000,
+    taxBands: [
+      { upTo: 40000, rate: 0 },
+      { upTo: null, rate: 10 },
+    ],
+    fundRate: 0.05,
+  });
+  try {
+    const { data: run } = await ok(api("POST", "/hr/payroll", { period }));
+    // the rules can change; the draft keeps the ones it was built with
+    await rules({});
+    const lines = async () =>
+      (await ok(api("GET", `/hr/payroll/${run.id}`), 200)).data;
+    const line = (await lines()).lines.find(
+      (row) => row.employeeId === staff.data.id,
+    );
+    // a day of 9,000 is 300; 11% of 5,000 is 550;
+    // (8,150 × 12 − 20,000 − 40,000) × 10% / 12 = 315, and the fund 4.35
+    assert.equal(Number(line.absence), 300);
+    assert.equal(Number(line.insurance), 550);
+    assert.equal(Number(line.tax), 319.35);
+    assert.equal(Number(line.employerInsurance), 937.5);
+    assert.equal(Number(line.net), 9000 - 300 - 550 - 319.35);
+
+    await ok(
+      api("PATCH", `/hr/payroll/${run.id}/lines/${line.id}`, {
+        absence: 0,
+        deductions: 100,
+      }),
+      200,
+    );
+    const { run: now, lines: all } = await lines();
+    const edited = all.find((row) => row.id === line.id);
+    assert.equal(Number(edited.tax), 349.5);
+    assert.equal(Number(edited.net), 9000 - 550 - 349.5 - 100);
+
+    const cents = (value) => Math.round(Number(value) * 100) / 100;
+    const owed = ["2030", "2060", "2070", "5020", "5110"];
+    const { delta } = await moved(owed, async () => {
+      const done = await ok(
+        api("POST", `/hr/payroll/${run.id}/approve`, {}),
+        200,
+      );
+      assert.equal(done.ledger.posted, true, JSON.stringify(done.ledger));
+      await ok(api("POST", `/hr/payroll/${run.id}/pay`, {}), 200);
+    });
+    assert.deepEqual(delta, {
+      // only what was typed by hand is still owed from the pay itself
+      2030: -100,
+      2060: -cents(
+        Number(now.totalInsurance) + Number(now.totalEmployerInsurance),
+      ),
+      2070: -Number(now.totalTax),
+      5020: cents(Number(now.totalGross) - Number(now.totalAbsence)),
+      5110: Number(now.totalEmployerInsurance),
+    });
+  } finally {
+    await rules({});
+  }
+});
+
 it("a supplier bill is recorded once, dated right, and can be voided", async () => {
   const supplier = await ok(
     api("POST", "/suppliers/suppliers", { code: code("V"), name: code("Sup") }),
