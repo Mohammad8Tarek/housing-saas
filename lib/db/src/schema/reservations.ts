@@ -4,6 +4,7 @@ import {
   serial,
   integer,
   timestamp,
+  numeric,
   index,
 } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
@@ -18,6 +19,9 @@ export const reservationsTable = pgTable(
       onDelete: "restrict",
     }),
     roomType: text("room_type"),
+    // The plan the stay is sold on. It decides the cancellation policy, and a
+    // reservation with no plan keeps today's behaviour: cancel freely.
+    ratePlanId: integer("rate_plan_id"),
     firstName: text("first_name").notNull(),
     lastName: text("last_name").notNull(),
     checkInDate: text("check_in_date").notNull(),
@@ -35,6 +39,18 @@ export const reservationsTable = pgTable(
     status: text("status").notNull().default("UPCOMING"),
     employmentType: text("employment_type").notNull().default("INTERNAL"),
     companyName: text("company_name").default(""),
+    // A cancellation carries a reason and, when the rate plan has a policy,
+    // the penalty it posted. The pointer is what lets a mistake be voided
+    // instead of argued about.
+    cancelledReason: text("cancelled_reason").notNull().default(""),
+    penaltyAmount: numeric("penalty_amount", { precision: 12, scale: 2 })
+      .notNull()
+      .default("0"),
+    penaltyFolioPostingId: integer("penalty_folio_posting_id"),
+    // A no-show is its own act: the guest never came, the first night is
+    // charged, the rest of the stay is released.
+    noShowAt: timestamp("no_show_at", { withTimezone: true }),
+    noShowBy: text("no_show_by"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
