@@ -1702,6 +1702,7 @@ router.get(
             accountId: glAccountsTable.id,
             code: glAccountsTable.code,
             nameAr: glAccountsTable.nameAr,
+            nameEn: glAccountsTable.nameEn,
             accountType: glAccountsTable.accountType,
             debit: sql<number>`coalesce(sum(${glLinesTable.debit}), 0)`.mapWith(
               Number,
@@ -1730,6 +1731,7 @@ router.get(
             glAccountsTable.id,
             glAccountsTable.code,
             glAccountsTable.nameAr,
+            glAccountsTable.nameEn,
             glAccountsTable.accountType,
           )
           .orderBy(asc(glAccountsTable.code));
@@ -1771,6 +1773,7 @@ router.get(
             accountId: glAccountsTable.id,
             code: glAccountsTable.code,
             nameAr: glAccountsTable.nameAr,
+            nameEn: glAccountsTable.nameEn,
             accountType: glAccountsTable.accountType,
             debit: sql<number>`coalesce(sum(${glLinesTable.debit}), 0)`.mapWith(
               Number,
@@ -1801,6 +1804,7 @@ router.get(
             glAccountsTable.id,
             glAccountsTable.code,
             glAccountsTable.nameAr,
+            glAccountsTable.nameEn,
             glAccountsTable.accountType,
           )
           .orderBy(asc(glAccountsTable.code));
