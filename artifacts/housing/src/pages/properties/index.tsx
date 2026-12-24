@@ -22,6 +22,7 @@ import { renderAdminTab } from "./components/AdminTab";
 import { renderContactsTab } from "./components/ContactsTab";
 import { renderHousingConfigTab } from "./components/HousingConfigTab";
 import { renderPropertyDetailsDialog } from "./components/PropertyDetailsDialog";
+import { OrphanSchemasSection } from "./components/OrphanSchemasSection";
 
 export default function Properties() {
   const s = usePropertiesState();
@@ -227,6 +228,7 @@ export default function Properties() {
 
       {/* Property Details Modal */}
       {renderPropertyDetailsDialog(s)}
+      <OrphanSchemasSection />
     </div>
   );
 }
