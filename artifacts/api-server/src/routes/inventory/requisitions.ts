@@ -228,6 +228,7 @@ router.get(
             unit: storeItemsTable.unit,
             locationId: storeRequisitionItemsTable.locationId,
             locationName: storeLocationsTable.name,
+            locationNameAr: storeLocationsTable.nameAr,
             quantity: storeRequisitionItemsTable.quantity,
             issuedQuantity: storeRequisitionItemsTable.issuedQuantity,
             notes: storeRequisitionItemsTable.notes,

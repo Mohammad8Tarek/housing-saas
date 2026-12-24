@@ -1,4 +1,5 @@
 import { formatDate } from "@/lib/date-utils";
+import { systemLineText } from "@/components/journal-entries";
 import type { PrintContent } from "@/lib/use-print-document";
 import { accountName, money, type Account } from "../shared";
 
@@ -23,6 +24,7 @@ export type BookRow = {
 type OpenItem = {
   date: string;
   text: string;
+  textAr?: string;
   reference: string;
   amount: number;
 };
@@ -54,8 +56,9 @@ export type BankView = {
 };
 
 export const bookText = (row: BookRow, ar: boolean) =>
-  row.lineDescription ||
-  (ar ? row.descriptionAr : row.descriptionEn || row.descriptionAr);
+  systemLineText({ description: row.lineDescription }, row, ar) ||
+  row.descriptionEn ||
+  row.descriptionAr;
 
 export const totalOf = (rows: Array<{ amount: number }>) =>
   Math.round(rows.reduce((sum, row) => sum + row.amount * 100, 0)) / 100;
@@ -69,7 +72,7 @@ export function reconciliationReport(
   const { books, bank } = report.openItems;
   const row = (item: OpenItem, sign: 1 | -1) => [
     formatDate(item.date),
-    item.text,
+    (ar && item.textAr) || item.text,
     item.reference,
     sign > 0
       ? ar

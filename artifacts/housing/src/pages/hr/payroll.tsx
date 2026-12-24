@@ -44,6 +44,7 @@ import { PayRulesDialog } from "./pay-rules";
 import {
   payrollSheet,
   payslip,
+  payslipName,
   typedDeductions,
   type PayslipLine,
 } from "./payslip";
@@ -444,7 +445,7 @@ export default function HrPayrollPage() {
               <tbody>
                 {(detail?.lines ?? []).map((line) => (
                   <tr key={line.id} className="border-t border-border">
-                    <td className="p-2">{line.employeeName}</td>
+                    <td className="p-2">{payslipName(line, ar)}</td>
                     <td className="p-2 tabular-nums">
                       {money(line.basicSalary)}
                     </td>
