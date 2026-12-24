@@ -52,7 +52,7 @@ router.post(
   validate({ body: RoomImportExecuteBody }),
   async (req: Request, res: Response) => {
     try {
-      const propertyId = getTenantId(req) || req.body.propertyId;
+      const propertyId = getTenantId(req);
       if (!propertyId) {
         res.status(400).json({
           error: "معرّف العقار مطلوب",
@@ -594,7 +594,7 @@ router.post(
   validate({ body: SaveImportTemplateBody }),
   async (req: Request, res: Response) => {
     try {
-      const propertyId = getTenantId(req) || req.body.propertyId;
+      const propertyId = getTenantId(req);
       const { name, description = "", columnMapping } = req.body;
 
       if (!name || !columnMapping) {
