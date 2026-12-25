@@ -161,6 +161,114 @@ router.post(
   },
 );
 
+/**
+ * POST /portal-auth/bulk-reset-passwords
+ * One temporary password per resident, for handing out after an import. The
+ * passwords are generated here, hashed immediately and returned exactly once;
+ * nothing stores or can show them again. Every account must change the
+ * password at next sign-in. Access state is left as the administrator set it:
+ * this hands out passwords, it does not quietly re-enable anyone.
+ */
+router.post(
+  "/bulk-reset-passwords",
+  requirePermission("profiles", "reset_password"),
+  async (req, res): Promise<void> => {
+    const adminUserId = (req.session as any)?.userId;
+    if (!adminUserId) {
+      res.status(401).json({
+        success: false,
+        message: "مطلوب تسجيل دخول المسؤول",
+        messageEn: "Admin authentication required",
+      });
+      return;
+    }
+
+    const parsed = z
+      .object({
+        profileIds: z.array(z.string().min(1)).min(1).max(500),
+        propertyId: z.number().int().positive(),
+      })
+      .safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({
+        success: false,
+        message: "بيانات غير صالحة",
+        messageEn: "Invalid input",
+      });
+      return;
+    }
+
+    const { profileIds, propertyId } = parsed.data;
+    const results: {
+      profileId: string;
+      name: string;
+      temporaryPassword: string;
+    }[] = [];
+
+    for (const profileId of profileIds) {
+      const temporaryPassword = generateTemporaryPassword();
+      const temporaryHash = await bcrypt.hash(temporaryPassword, 12);
+
+      const emp = await withTenant(propertyId, async (tenantDb) => {
+        const [account] = await tenantDb
+          .select()
+          .from(profilePortalAccountsTable)
+          .where(eq(profilePortalAccountsTable.profileId, profileId))
+          .limit(1);
+
+        if (!account) {
+          await tenantDb.insert(profilePortalAccountsTable).values({
+            profileId,
+            passwordHash: temporaryHash,
+            mustChangePassword: true,
+          } as any);
+        } else {
+          await tenantDb
+            .update(profilePortalAccountsTable)
+            .set({
+              passwordHash: temporaryHash,
+              mustChangePassword: true,
+              failedAttempts: 0,
+              lockedUntil: null,
+              updatedAt: new Date(),
+            })
+            .where(eq(profilePortalAccountsTable.id, account.id));
+        }
+
+        const [profile] = await tenantDb
+          .select()
+          .from(profilesTable)
+          .where(eq(profilesTable.profileId, profileId))
+          .limit(1);
+        return profile;
+      });
+
+      if (emp) {
+        results.push({
+          profileId,
+          name: `${emp.firstName ?? ""} ${emp.lastName ?? ""}`.trim(),
+          temporaryPassword,
+        });
+      }
+    }
+
+    await logActivity({
+      req,
+      propertyId,
+      username: (req.session as any)?.username ?? "admin",
+      userId: adminUserId,
+      userRole: (req.session as any)?.userRole ?? "admin",
+      action: `إصدار كلمات مرور مؤقتة لعدد ${results.length} ساكن`,
+      actionType: "UPDATE",
+      module: "profiles",
+      entityType: "profile",
+      details: "Bulk temporary portal passwords generated and shown once",
+    });
+
+    res.json({ success: true, count: results.length, results });
+  },
+);
+
 router.post(
   "/set-password",
   requirePermission("profiles", "reset_password"),
