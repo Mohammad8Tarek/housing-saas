@@ -91,6 +91,10 @@ import { StatusBadge } from "./components/StatusBadge";
 import { ProfileDialog } from "./components/ProfileDialog";
 import { EditProfileDialog } from "./components/EditProfileDialog";
 import { ExcelImportDialog } from "./components/ExcelImportDialog";
+import {
+  PortalHandoutDialog,
+  type HandoutRow,
+} from "./components/PortalHandoutDialog";
 import { ProfileGrid } from "./components/ProfileGrid";
 import {
   getProfileDisplayName,
@@ -132,6 +136,8 @@ export function ProfilesPage() {
   const [portalAccounts, setPortalAccounts] = useState<
     Record<string, { hasAccount: boolean; isActive: boolean }>
   >({});
+  const [handoutRows, setHandoutRows] = useState<HandoutRow[]>([]);
+  const [handoutBusy, setHandoutBusy] = useState(false);
   const [resettingPasswordId, setResettingPasswordId] = useState<number | null>(
     null,
   );
@@ -451,6 +457,45 @@ export function ProfilesPage() {
       }
     } catch (err: any) {
       toast.error(ar ? "خطأ" : "Error", { description: err.message });
+    }
+  };
+
+  // One temporary password per selected resident, shown once. This is the
+  // handout path after an import: the passwords are generated server-side,
+  // hashed at once and never retrievable again.
+  const handleIssueTemporaryPasswords = async () => {
+    const selected = profiles.filter((p: any) => selectedRows.has(p.id));
+    if (selected.length === 0) return;
+    setHandoutBusy(true);
+    try {
+      const csrf = await fetch("/api/csrf", { credentials: "include" });
+      const token = (await csrf.json().catch(() => ({})))?.csrfToken as
+        | string
+        | undefined;
+      const res = await fetch("/api/portal-auth/bulk-reset-passwords", {
+        method: "POST",
+        credentials: "include",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { "x-csrf-token": token } : {}),
+        },
+        body: JSON.stringify({
+          profileIds: selected.map((p: any) => p.profileId),
+          propertyId: activePropertyId,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
+        toast.error(ar ? "لم تُصدر كلمات المرور" : "Passwords not issued", {
+          description: data.errorEn || data.error || data.message,
+        });
+        return;
+      }
+      setHandoutRows(data.results ?? []);
+    } catch (err: any) {
+      toast.error(ar ? "خطأ" : "Error", { description: err?.message });
+    } finally {
+      setHandoutBusy(false);
     }
   };
 
@@ -988,49 +1033,69 @@ export function ProfilesPage() {
         onExportExcel={() => handleExportProfilesExcel(true)}
         ar={ar}
         extraActions={
-          <PermissionGate module="profiles" action="delete">
-            <Button
-              variant="destructive"
-              size="sm"
-              onClick={() => {
-                const selectedList = profiles.filter((p: any) =>
-                  selectedRows.has(p.id),
-                );
-                const housedList = selectedList.filter(
-                  (p: any) => p.status === "ASSIGNED" || p.currentRoom,
-                );
-                if (housedList.length > 0) {
-                  toast.error(
-                    ar
-                      ? `لا يمكن حذف السجلات المحددة: يوجد ${housedList.length} ساكن مقيم حالياً في غرف سكنية (${housedList
-                          .map((p: any) => p.firstName)
-                          .slice(0, 3)
-                          .join(
-                            "، ",
-                          )}${housedList.length > 3 ? "..." : ""}). يجب إجراء تسجيل مغادرة (Check-out) لهم أولاً.`
-                      : `Cannot delete selected profiles: ${housedList.length} are currently residing in rooms. Please check them out first.`,
-                    { duration: 7000 },
+          <>
+            <PermissionGate module="profiles" action="reset_password">
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={handoutBusy}
+                onClick={handleIssueTemporaryPasswords}
+              >
+                <Key className="w-4 h-4 mr-2 rtl:ml-2 rtl:mr-0" />
+                {ar ? "إصدار كلمات مرور مؤقتة" : "Issue temporary passwords"}
+              </Button>
+            </PermissionGate>
+            <PermissionGate module="profiles" action="delete">
+              <Button
+                variant="destructive"
+                size="sm"
+                onClick={() => {
+                  const selectedList = profiles.filter((p: any) =>
+                    selectedRows.has(p.id),
                   );
-                  return;
-                }
-                if (
-                  window.confirm(
-                    ar
-                      ? `هل أنت متأكد من حذف ${selectedRows.size} ملف شخصي محدد؟`
-                      : `Are you sure you want to delete ${selectedRows.size} selected profiles?`,
-                  )
-                ) {
-                  selectedRows.forEach((id) => deleteMutation.mutate({ id }));
-                  setSelectedRows(new Set());
-                }
-              }}
-              className="gap-1.5 h-8 text-xs font-semibold"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-              {ar ? "حذف المحدد" : "Delete Selected"}
-            </Button>
-          </PermissionGate>
+                  const housedList = selectedList.filter(
+                    (p: any) => p.status === "ASSIGNED" || p.currentRoom,
+                  );
+                  if (housedList.length > 0) {
+                    toast.error(
+                      ar
+                        ? `لا يمكن حذف السجلات المحددة: يوجد ${housedList.length} ساكن مقيم حالياً في غرف سكنية (${housedList
+                            .map((p: any) => p.firstName)
+                            .slice(0, 3)
+                            .join(
+                              "، ",
+                            )}${housedList.length > 3 ? "..." : ""}). يجب إجراء تسجيل مغادرة (Check-out) لهم أولاً.`
+                        : `Cannot delete selected profiles: ${housedList.length} are currently residing in rooms. Please check them out first.`,
+                      { duration: 7000 },
+                    );
+                    return;
+                  }
+                  if (
+                    window.confirm(
+                      ar
+                        ? `هل أنت متأكد من حذف ${selectedRows.size} ملف شخصي محدد؟`
+                        : `Are you sure you want to delete ${selectedRows.size} selected profiles?`,
+                    )
+                  ) {
+                    selectedRows.forEach((id) => deleteMutation.mutate({ id }));
+                    setSelectedRows(new Set());
+                  }
+                }}
+                className="gap-1.5 h-8 text-xs font-semibold"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                {ar ? "حذف المحدد" : "Delete Selected"}
+              </Button>
+            </PermissionGate>
+          </>
         }
+      />
+
+      <PortalHandoutDialog
+        open={handoutRows.length > 0}
+        rows={handoutRows}
+        ar={ar}
+        onClose={() => setHandoutRows([])}
       />
 
       {/* Table */}
