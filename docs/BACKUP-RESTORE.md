@@ -25,8 +25,27 @@ The workflow needs one repository secret (Settings -> Secrets and variables -> A
 | --------------------- | ------------------------------------------------------------------------------ |
 | `BACKUP_DATABASE_URL` | Railway Postgres connection string (`postgresql://user:pass@host:port/dbname`) |
 
-Without it the dump step fails fast. Rotate this secret whenever the DB password
-changes (planned under security item #1).
+Without it the dump step fails fast, and `backup.sh` now says the `--url` it was
+given is empty rather than reporting a generic usage error.
+Rotate this secret whenever the DB password changes (planned under security item #1).
+
+The value must be a connection string a GitHub runner can actually reach. The
+Railway Postgres service currently has **private networking only**
+(`postgres.railway.internal`), which only resolves inside the Railway project, so
+a runner cannot use it. Either:
+
+- enable **Public access** on the Postgres service (Railway sets
+  `DATABASE_PUBLIC_URL`; SSL + the generated password still apply, and public
+  traffic is billed as egress), then store that URL as the secret; or
+- keep the database private and dump through a tunnel from a machine that has
+  Railway access: `railway connect Postgres --tunnel-only` prints a local
+  connection URL and holds the tunnel open, so
+  `scripts/db/backup.sh --url "<printed URL>" --out staff-housing.dump` works
+  without exposing the database. This needs a Railway project token, which
+  Railway only issues once the account is verified.
+
+A backup you have never restored is not a backup: after changing either path,
+run the workflow once by hand and confirm the restore step counted tables.
 
 ## Manual backup / النسخ اليدوي
 
