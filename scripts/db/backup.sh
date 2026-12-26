@@ -26,7 +26,13 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-[[ -n "$URL" && -n "$OUT" ]] || { echo "backup.sh: --url and --out are required" >&2; exit 2; }
+[[ -n "$OUT" ]] || { echo "backup.sh: --out is required" >&2; exit 2; }
+# An empty --url means the caller passed an unset variable (usually a missing
+# CI secret); say so instead of letting pg_dump fail with a usage message.
+[[ -n "$URL" ]] || {
+  echo "backup.sh: --url is empty: pass the database connection string (in CI, the BACKUP_DATABASE_URL secret)" >&2
+  exit 2
+}
 
 if [[ -n "$PROP" ]]; then
   [[ "$PROP" =~ ^[0-9]+$ ]] || { echo "backup.sh: --property must be a numeric property id" >&2; exit 2; }
