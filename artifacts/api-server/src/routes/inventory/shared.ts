@@ -13,7 +13,24 @@
  * than the system believed is exactly what an adjustment is for.
  */
 import { and, eq, sql } from "drizzle-orm";
-import { stockMovesTable, storeItemsTable } from "@workspace/db";
+import {
+  costCentersTable,
+  goodsReceiptsTable,
+  purchaseOrdersTable,
+  stockMovesTable,
+  storeItemsTable,
+} from "@workspace/db";
+import {
+  logActivity,
+  postingRefusalFields,
+} from "../../lib/activity-logger.js";
+import { hotelToday } from "../../lib/business-date.js";
+import { stockMovePosting } from "../../lib/ledger-postings.js";
+import {
+  lockLedger,
+  postToLedger,
+  type LedgerResult,
+} from "../../lib/ledger.js";
 import { money, num } from "../procurement/shared.js";
 
 /**
@@ -65,7 +82,10 @@ export type StockMoveInput = {
   kind: MoveKind;
   /** Signed quantity: positive in, negative out. */
   quantity: number;
+  /** What a receipt cost. Every other kind moves at the store's own average. */
   unitCost?: number;
+  /** The money leaving the other store, so a transfer arrives with it whole. */
+  transferValue?: number;
   referenceType?: string;
   referenceId?: number | null;
   referenceNumber?: string;
@@ -77,64 +97,96 @@ export type StockMoveInput = {
   actor?: { userId: number | null; name: string };
 };
 
+type StockMoveRow = typeof stockMovesTable.$inferSelect;
+
 export type StockMoveResult =
-  | { ok: true; move: typeof stockMovesTable.$inferSelect }
+  | { ok: true; move: StockMoveRow; ledger: LedgerResult | null }
   | { ok: false; error: "bad_quantity" | "insufficient_stock" | "not_found" };
 
-/** On-hand quantity for one item in one location, straight from the ledger. */
-export async function balanceOf(
+const round2 = (value: number): number => Math.round(value * 100) / 100;
+
+/** What one item holds, in units and in money, in one store or in all. */
+async function holding(
   tenantDb: any,
   itemId: number,
-  locationId: number,
-): Promise<number> {
+  locationId?: number,
+): Promise<{ quantity: number; value: number }> {
   const [row] = await tenantDb
     .select({
-      balance:
+      quantity:
         sql<number>`coalesce(sum(${stockMovesTable.quantity}), 0)`.mapWith(
           Number,
         ),
+      value: stockValueAggregate,
     })
     .from(stockMovesTable)
     .where(
-      and(
-        eq(stockMovesTable.itemId, itemId),
-        eq(stockMovesTable.locationId, locationId),
-      ),
+      locationId === undefined
+        ? eq(stockMovesTable.itemId, itemId)
+        : and(
+            eq(stockMovesTable.itemId, itemId),
+            eq(stockMovesTable.locationId, locationId),
+          ),
     );
-  return num(row?.balance);
+  return { quantity: num(row?.quantity), value: num(row?.value) };
 }
 
-/** Write one ledger row. The only function in the app that inserts a move. */
+/**
+ * Write one ledger row. The only function in the app that inserts a move.
+ *
+ * Stock is valued at a moving average per store: a receipt comes in at what it
+ * cost, and whatever leaves takes its share of the money the store holds, so
+ * the last unit out leaves the value at zero and not at a rounding remainder.
+ * The same value goes to the books in the same transaction. A posting the books
+ * refuse does not stop the goods: the move stands, and the caller logs why.
+ */
 export async function postStockMove(
   tenantDb: any,
   input: StockMoveInput,
 ): Promise<StockMoveResult> {
-  const quantity = Math.round(num(input.quantity) * 100) / 100;
+  const quantity = round2(num(input.quantity));
   if (quantity === 0) return { ok: false, error: "bad_quantity" };
 
+  // The books are locked before the item, and by every mover, so two documents
+  // that touch the same items in a different order wait instead of deadlocking.
+  await lockLedger(tenantDb);
   // Hold the item until the move is written: two issues at the same moment must
   // not both read the last unit.
-  await tenantDb
-    .select({ id: storeItemsTable.id })
+  const [item] = await tenantDb
+    .select()
     .from(storeItemsTable)
     .where(eq(storeItemsTable.id, input.itemId))
     .for("update");
-  const current = await balanceOf(tenantDb, input.itemId, input.locationId);
-  const after = Math.round((current + quantity) * 100) / 100;
+  if (!item) return { ok: false, error: "not_found" };
+
+  const held = await holding(tenantDb, input.itemId, input.locationId);
+  const after = round2(held.quantity + quantity);
   if (MUST_BE_BACKED.has(input.kind) && quantity < 0 && after < 0) {
     return { ok: false, error: "insufficient_stock" };
   }
 
-  const unitCost = num(input.unitCost);
-  const [move] = await tenantDb
+  const size = Math.abs(quantity);
+  const average =
+    held.quantity > 0 && held.value > 0
+      ? held.value / held.quantity
+      : num(item.unitCost);
+  const value =
+    input.transferValue ??
+    (input.kind === "receipt"
+      ? round2(size * num(input.unitCost ?? item.unitCost))
+      : after === 0 && held.value > 0
+        ? held.value
+        : round2(size * average));
+
+  const [inserted] = await tenantDb
     .insert(stockMovesTable)
     .values({
       itemId: input.itemId,
       locationId: input.locationId,
       kind: input.kind,
       quantity: money(quantity),
-      unitCost: money(unitCost),
-      value: money(Math.abs(quantity) * unitCost),
+      unitCost: money(value / size),
+      value: money(value),
       balanceAfter: money(after),
       referenceType: input.referenceType ?? "manual",
       referenceId: input.referenceId ?? null,
@@ -148,13 +200,101 @@ export async function postStockMove(
     })
     .returning();
 
-  const moveNumber = documentNumberOf(move.id);
+  const moveNumber = documentNumberOf(inserted.id);
   await tenantDb
     .update(stockMovesTable)
     .set({ moveNumber })
-    .where(eq(stockMovesTable.id, move.id));
+    .where(eq(stockMovesTable.id, inserted.id));
 
-  return { ok: true, move: { ...move, moveNumber } };
+  // The item card shows the average the hotel is holding it at.
+  const all = await holding(tenantDb, input.itemId);
+  if (all.quantity > 0 && all.value > 0) {
+    await tenantDb
+      .update(storeItemsTable)
+      .set({ unitCost: money(all.value / all.quantity) })
+      .where(eq(storeItemsTable.id, input.itemId));
+  }
+
+  const move = { ...inserted, moveNumber };
+  const ledger = await postMoveToLedger(tenantDb, move, item);
+  return {
+    ok: true,
+    move: ledger?.posted ? { ...move, glEntryId: ledger.entryId } : move,
+    ledger,
+  };
+}
+
+/** Put a saved move in the books; null when it has nothing to say there. */
+export async function postMoveToLedger(
+  tenantDb: any,
+  move: StockMoveRow,
+  item: { name: string; nameAr: string; category: string },
+): Promise<LedgerResult | null> {
+  let costCenter = "";
+  if (move.costCenterId) {
+    const [found] = await tenantDb
+      .select({ nameAr: costCentersTable.nameAr, name: costCentersTable.name })
+      .from(costCentersTable)
+      .where(eq(costCentersTable.id, move.costCenterId));
+    costCenter = found?.nameAr || found?.name || "";
+  }
+  // Goods bought in another currency are valued at the order's figures, and the
+  // books must not take those for their own.
+  let currency: string | null = null;
+  if (move.referenceType === "goods_receipt" && move.referenceId) {
+    const [order] = await tenantDb
+      .select({ currency: purchaseOrdersTable.currency })
+      .from(goodsReceiptsTable)
+      .innerJoin(
+        purchaseOrdersTable,
+        eq(purchaseOrdersTable.id, goodsReceiptsTable.orderId),
+      )
+      .where(eq(goodsReceiptsTable.id, move.referenceId));
+    currency = order?.currency ?? null;
+  }
+  const request = stockMovePosting({
+    id: move.id,
+    moveNumber: move.moveNumber,
+    kind: move.kind,
+    quantity: move.quantity,
+    value: move.value,
+    category: item.category,
+    itemName: item.nameAr || item.name,
+    entryDate: hotelToday(new Date(move.movedAt)),
+    currency,
+    costCenter,
+    department: move.department,
+  });
+  if (!request) return null;
+  const ledger = await postToLedger(tenantDb, request);
+  if (ledger.posted) {
+    await tenantDb
+      .update(stockMovesTable)
+      .set({ glEntryId: ledger.entryId })
+      .where(eq(stockMovesTable.id, move.id));
+  }
+  return ledger;
+}
+
+/** Every move the books refused gets its own line on the refusals list. */
+export async function logRefusedMoves(
+  context: Pick<
+    Parameters<typeof logActivity>[0],
+    "req" | "propertyId" | "username" | "userId"
+  >,
+  moves: Array<{ move: StockMoveRow; ledger: LedgerResult | null }>,
+): Promise<void> {
+  for (const { move, ledger } of moves) {
+    if (!ledger || ledger.posted) continue;
+    await logActivity({
+      ...context,
+      action: `Stock ${move.kind} ${move.moveNumber ?? ""}`.trim(),
+      module: "inventory",
+      entityType: "stock_move",
+      entityId: move.id,
+      ...postingRefusalFields(ledger),
+    });
+  }
 }
 
 /** SM-2026-0001 — the ledger's own reference, like PR/PO/GRN elsewhere. */

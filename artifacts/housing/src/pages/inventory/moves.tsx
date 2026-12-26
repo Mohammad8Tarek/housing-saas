@@ -35,10 +35,13 @@ import {
   apiSend,
   money,
   MOVE_KIND_LABELS,
+  shortUnit,
   useActivePropertyId,
   type StockMove,
   type StoreItem,
   type StoreLocation,
+  refusedByBooks,
+  type LedgerAnswer,
 } from "./shared";
 
 const MANUAL_KINDS = ["issue", "return", "adjustment", "receipt"] as const;
@@ -91,6 +94,7 @@ export default function StockLedgerPage() {
   const [locationId, setLocationId] = useState("");
   const [moveKind, setMoveKind] = useState<string>("issue");
   const [quantity, setQuantity] = useState("1");
+  const [unitCost, setUnitCost] = useState("");
   const [department, setDepartment] = useState("");
   const [notes, setNotes] = useState("");
 
@@ -153,11 +157,13 @@ export default function StockLedgerPage() {
     queryClient.invalidateQueries({ queryKey: ["/api/inventory/moves"] });
     queryClient.invalidateQueries({ queryKey: ["/api/inventory/stock"] });
     queryClient.invalidateQueries({ queryKey: ["/api/inventory/summary"] });
+    queryClient.invalidateQueries({ queryKey: ["/api/inventory/items"] });
+    queryClient.invalidateQueries({ queryKey: ["/api/inventory/books"] });
   }
 
   const post = useMutation({
     mutationFn: () =>
-      apiSend(
+      apiSend<LedgerAnswer>(
         "/api/inventory/moves",
         "POST",
         {
@@ -165,15 +171,20 @@ export default function StockLedgerPage() {
           locationId: Number(locationId),
           kind: moveKind,
           quantity: Number(quantity) || 0,
+          ...(moveKind === "receipt" &&
+            unitCost.trim() && { unitCost: Number(unitCost) }),
           department: department.trim(),
           notes: notes.trim(),
         },
         propertyId,
       ),
-    onSuccess: () => {
+    onSuccess: (res) => {
       toast.success(ar ? "تم تسجيل الحركة" : "Movement posted");
+      const refused = refusedByBooks(res, ar);
+      if (refused) toast.warning(refused);
       setOpen(false);
       setQuantity("1");
+      setUnitCost("");
       setNotes("");
       refresh();
     },
@@ -335,6 +346,9 @@ export default function StockLedgerPage() {
               <th className="text-start px-4 py-2">
                 {ar ? "المستند" : "Document"}
               </th>
+              <th className="text-start px-4 py-2">
+                {ar ? "القيد" : "Journal entry"}
+              </th>
               <th className="text-start px-4 py-2">{ar ? "بواسطة" : "By"}</th>
             </tr>
           </thead>
@@ -385,7 +399,7 @@ export default function StockLedgerPage() {
                     }`}
                   >
                     {qty > 0 ? "+" : ""}
-                    {qty} {row.unit}
+                    {qty} {shortUnit(row.unit, ar)}
                   </td>
                   <td className="px-4 py-2 text-end font-mono">
                     {Number(row.balanceAfter)}
@@ -395,6 +409,9 @@ export default function StockLedgerPage() {
                   </td>
                   <td className="px-4 py-2 text-xs">
                     {row.referenceNumber || "-"}
+                  </td>
+                  <td className="px-4 py-2 font-mono text-xs">
+                    {row.entryNo || "-"}
                   </td>
                   <td className="px-4 py-2 text-xs">{row.createdByName}</td>
                 </tr>
@@ -470,7 +487,7 @@ export default function StockLedgerPage() {
             <div>
               <Label>
                 {ar ? "الكمية" : "Quantity"}
-                {selectedItem ? ` (${selectedItem.unit})` : ""}
+                {selectedItem ? ` (${shortUnit(selectedItem.unit, ar)})` : ""}
               </Label>
               <Input
                 value={quantity}
@@ -478,6 +495,17 @@ export default function StockLedgerPage() {
                 inputMode="decimal"
               />
             </div>
+            {moveKind === "receipt" && (
+              <div>
+                <Label>{ar ? "تكلفة الوحدة" : "Unit cost"}</Label>
+                <Input
+                  value={unitCost}
+                  onChange={(e) => setUnitCost(e.target.value)}
+                  inputMode="decimal"
+                  placeholder={String(Number(selectedItem?.unitCost ?? 0))}
+                />
+              </div>
+            )}
             <div>
               <Label>{ar ? "الإدارة" : "Department"}</Label>
               <Input

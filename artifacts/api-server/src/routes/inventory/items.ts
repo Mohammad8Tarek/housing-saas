@@ -24,7 +24,7 @@ import {
   storeLocationsTable,
   stockMovesTable,
 } from "@workspace/db";
-import { and, count, desc, eq, ilike, or, type SQL } from "drizzle-orm";
+import { and, count, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
 import { z } from "zod";
 import { getTenantId } from "../../lib/request-utils.js";
 import { requirePermission } from "../../middlewares/permissions.js";
@@ -34,6 +34,8 @@ import { logActivity } from "../../lib/activity-logger.js";
 import { actorOf, money } from "../procurement/shared.js";
 
 const router: Router = Router();
+
+const onHandQuantity = sql<string>`coalesce(sum(${stockMovesTable.quantity}), 0)`;
 
 function requireProperty(req: Request, res: Response): number | null {
   const propertyId = getTenantId(req);
@@ -395,6 +397,10 @@ router.get(
             status: storeItemsTable.status,
             notes: storeItemsTable.notes,
             createdAt: storeItemsTable.createdAt,
+            onHand:
+              sql<number>`(select ${onHandQuantity} from ${stockMovesTable} where ${stockMovesTable.itemId} = ${storeItemsTable.id})`.mapWith(
+                Number,
+              ),
           })
           .from(storeItemsTable)
           .where(where)
@@ -509,6 +515,15 @@ router.patch(
       }
 
       const updated = await withTenant(propertyId, async (tenantDb) => {
+        // While the store holds the item its cost is the average of what was
+        // paid for it. A typed cost only matters before the first receipt.
+        if (patch.unitCost !== undefined) {
+          const [held] = await tenantDb
+            .select({ quantity: onHandQuantity })
+            .from(stockMovesTable)
+            .where(eq(stockMovesTable.itemId, id));
+          if (Number(held?.quantity ?? 0) > 0) delete patch.unitCost;
+        }
         const [row] = await tenantDb
           .update(storeItemsTable)
           .set(patch)

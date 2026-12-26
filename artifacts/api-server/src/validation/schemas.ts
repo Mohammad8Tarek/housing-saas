@@ -1223,6 +1223,7 @@ const PurchaseLineBody = z
     unit: zText(20).optional(),
     quantity: z.coerce.number().positive().max(1_000_000),
     unitPrice: moneyAmount.optional(),
+    storeItemId: zOptionalId,
     notes: optText(500),
   })
   .passthrough();
@@ -1288,6 +1289,7 @@ const ReceiptLineBody = z
   .object({
     orderItemId: zId,
     quantityReceived: z.coerce.number().positive().max(1_000_000),
+    storeItemId: zOptionalId,
     condition: z.enum(["good", "damaged", "short"]).optional(),
     notes: optText(500),
   })

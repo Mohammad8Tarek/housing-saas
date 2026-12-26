@@ -53,7 +53,8 @@ export type LedgerRequest = {
     | "payroll"
     | "membership"
     | "sports"
-    | "front_office";
+    | "front_office"
+    | "inventory";
   sourceId?: number | null;
   lines: LedgerLine[];
 };

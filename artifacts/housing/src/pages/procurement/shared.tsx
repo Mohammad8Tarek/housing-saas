@@ -163,3 +163,60 @@ export function procurementStatusLabel(
   if (!label) return status;
   return ar ? label.ar : label.en;
 }
+
+export type StoreItemOption = {
+  id: number;
+  code: string;
+  name: string;
+  nameAr: string;
+  unit: string;
+  unitCost: string;
+};
+
+/** The store's items, for the lines of a purchase that end up on its shelves. */
+export function useStoreItems(enabled: boolean) {
+  const propertyId = useActivePropertyId();
+  return useQuery({
+    queryKey: ["/api/inventory/items", "options", propertyId],
+    queryFn: () =>
+      apiGet<{ data: StoreItemOption[] }>(
+        "/api/inventory/items?status=active",
+        propertyId,
+      ),
+    enabled: enabled && !!propertyId,
+    staleTime: 60_000,
+    retry: false,
+  });
+}
+
+export function StoreItemSelect({
+  value,
+  onChange,
+  options,
+  ar,
+  className = "",
+}: {
+  value: string;
+  onChange: (id: string) => void;
+  options: StoreItemOption[];
+  ar: boolean;
+  className?: string;
+}) {
+  return (
+    <select
+      aria-label={ar ? "صنف المخزن" : "Store item"}
+      value={value}
+      onChange={(event) => onChange(event.target.value)}
+      className={`h-9 w-full rounded-md border border-input bg-background px-2 text-xs ${className}`}
+    >
+      <option value="">
+        {ar ? "لا يدخل المخزن" : "Does not go into the store"}
+      </option>
+      {options.map((item) => (
+        <option key={item.id} value={item.id}>
+          {item.code} · {ar && item.nameAr ? item.nameAr : item.name}
+        </option>
+      ))}
+    </select>
+  );
+}

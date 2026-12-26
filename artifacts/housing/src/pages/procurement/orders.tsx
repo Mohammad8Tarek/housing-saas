@@ -43,7 +43,9 @@ import {
   apiSend,
   money,
   StatusBadge,
+  StoreItemSelect,
   useActivePropertyId,
+  useStoreItems,
 } from "./shared";
 
 type OrderRow = {
@@ -69,6 +71,7 @@ type OrderItem = {
   unitPrice: string;
   lineTotal: string;
   receivedQuantity: string;
+  storeItemId: number | null;
 };
 
 type OrderDetail = OrderRow & {
@@ -107,14 +110,17 @@ export default function PurchaseOrdersPage() {
   const [detailFor, setDetailFor] = useState<number | null>(null);
   const [receiveFor, setReceiveFor] = useState<OrderDetail | null>(null);
   const [receiveQty, setReceiveQty] = useState<Record<number, string>>({});
+  const [receiveItem, setReceiveItem] = useState<Record<number, string>>({});
   const [receiveNotes, setReceiveNotes] = useState("");
+  const storeItems = useStoreItems(!!receiveFor && can("inventory", "view"));
   const [invoiceFor, setInvoiceFor] = useState<OrderDetail | null>(null);
   const [invoiceNumber, setInvoiceNumber] = useState("");
   const [invoiceSubtotal, setInvoiceSubtotal] = useState("");
   const [invoiceTax, setInvoiceTax] = useState("0");
-  // Which account the purchase lands in. 5010 (food and beverage cost) is the
-  // hotel's most common one, so it is the default rather than a silent choice.
-  const [invoiceExpense, setInvoiceExpense] = useState("5010");
+  // Which account the purchase lands in. Empty leaves it to the order: goods the
+  // store took in clear what was owed for them, and each other line goes to the
+  // account it names.
+  const [invoiceExpense, setInvoiceExpense] = useState("");
 
   const expenseAccounts = useQuery({
     queryKey: ["/api/accounting/accounts", propertyId],
@@ -212,6 +218,7 @@ export default function PurchaseOrdersPage() {
         .map(([orderItemId, qty]) => ({
           orderItemId: Number(orderItemId),
           quantityReceived: Number(qty || 0),
+          storeItemId: Number(receiveItem[Number(orderItemId)]) || null,
         }))
         .filter((line) => line.quantityReceived > 0);
       return apiSend(
@@ -221,10 +228,18 @@ export default function PurchaseOrdersPage() {
         propertyId,
       );
     },
-    onSuccess: () => {
+    onSuccess: (res: any) => {
       toast.success(ar ? "تم تسجيل الاستلام" : "Goods receipt posted");
+      if (res?.ledger?.posted === false) {
+        toast.warning(
+          ar
+            ? `لم يُسجَّل القيد: ${res.ledger.reasonAr}`
+            : `Not posted to the ledger: ${res.ledger.reason}`,
+        );
+      }
       setReceiveFor(null);
       setReceiveQty({});
+      setReceiveItem({});
       setReceiveNotes("");
       refresh();
     },
@@ -242,7 +257,7 @@ export default function PurchaseOrdersPage() {
           orderId: invoiceFor?.id,
           subtotal: Number(invoiceSubtotal || 0),
           taxAmount: Number(invoiceTax || 0),
-          expenseAccountCode: invoiceExpense || "5010",
+          expenseAccountCode: invoiceExpense || undefined,
         },
         propertyId,
       ),
@@ -251,7 +266,7 @@ export default function PurchaseOrdersPage() {
       if (res?.ledger && res.ledger.posted === false) {
         toast.warning(
           ar
-            ? `لم يُسجَّل القيد: ${res.ledger.reason}`
+            ? `لم يُسجَّل القيد: ${res.ledger.reasonAr}`
             : `Not posted to the ledger: ${res.ledger.reason}`,
         );
       }
@@ -467,6 +482,14 @@ export default function PurchaseOrdersPage() {
                               data: OrderDetail;
                             }>(`/api/procurement/orders/${row.id}`, propertyId);
                             setReceiveQty({});
+                            setReceiveItem(
+                              Object.fromEntries(
+                                res.data.items.map((item) => [
+                                  item.id,
+                                  String(item.storeItemId ?? ""),
+                                ]),
+                              ),
+                            );
                             setReceiveFor(res.data);
                           }}
                         >
@@ -524,8 +547,8 @@ export default function PurchaseOrdersPage() {
             </DialogTitle>
             <DialogDescription>
               {ar
-                ? "أدخل الكميات المستلمة لكل بند. لا يمكن استلام أكثر من المطلوب."
-                : "Enter what arrived per line. You cannot receive more than ordered."}
+                ? "أدخل الكميات المستلمة لكل بند، واختر صنف المخزن لما سيدخل المخزن. لا يمكن استلام أكثر من المطلوب."
+                : "Enter what arrived per line, and pick the store item for whatever goes into the store. You cannot receive more than ordered."}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-2">
@@ -537,12 +560,24 @@ export default function PurchaseOrdersPage() {
                   key={item.id}
                   className="grid grid-cols-12 gap-2 items-center"
                 >
-                  <div className="col-span-6 text-sm">{item.description}</div>
-                  <div className="col-span-3 text-xs text-muted-foreground text-end">
+                  <div className="col-span-4 text-sm">{item.description}</div>
+                  <div className="col-span-4">
+                    {(storeItems.data?.data ?? []).length > 0 && (
+                      <StoreItemSelect
+                        ar={ar}
+                        options={storeItems.data?.data ?? []}
+                        value={receiveItem[item.id] ?? ""}
+                        onChange={(id) =>
+                          setReceiveItem((prev) => ({ ...prev, [item.id]: id }))
+                        }
+                      />
+                    )}
+                  </div>
+                  <div className="col-span-2 text-xs text-muted-foreground text-end">
                     {ar ? "متبقي" : "remaining"} {remaining} {item.unit}
                   </div>
                   <Input
-                    className="col-span-3"
+                    className="col-span-2"
                     type="number"
                     min="0"
                     step="0.01"
@@ -573,7 +608,10 @@ export default function PurchaseOrdersPage() {
             </Button>
             <Button
               onClick={() => receiveMutation.mutate()}
-              disabled={receiveMutation.isPending}
+              disabled={
+                receiveMutation.isPending ||
+                !Object.values(receiveQty).some((qty) => Number(qty) > 0)
+              }
             >
               {ar ? "تسجيل الاستلام" : "Post receipt"}
             </Button>
@@ -642,7 +680,7 @@ export default function PurchaseOrdersPage() {
                     <Input
                       value={invoiceExpense}
                       onChange={(e) => setInvoiceExpense(e.target.value)}
-                      placeholder="5010"
+                      placeholder={ar ? "حسب بنود الأمر" : "As the order says"}
                     />
                   );
                 }
@@ -652,6 +690,9 @@ export default function PurchaseOrdersPage() {
                     onChange={(e) => setInvoiceExpense(e.target.value)}
                     className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
                   >
+                    <option value="">
+                      {ar ? "حسب بنود الأمر" : "As the order says"}
+                    </option>
                     {postable.map((account) => (
                       <option key={account.id} value={account.code}>
                         {account.code} ·{" "}

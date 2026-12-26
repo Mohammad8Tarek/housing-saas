@@ -85,6 +85,7 @@ const REPOSTABLE_MODULES = new Set([
   "memberships",
   "hr",
   "procurement",
+  "inventory",
 ]);
 
 const MODULE_LABELS: Record<string, [string, string]> = {

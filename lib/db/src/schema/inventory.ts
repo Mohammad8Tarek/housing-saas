@@ -3,6 +3,7 @@ import {
   text,
   serial,
   integer,
+  boolean,
   numeric,
   timestamp,
   index,
@@ -137,6 +138,11 @@ export const stockMovesTable = pgTable(
       () => costCentersTable.id,
       { onDelete: "set null" },
     ),
+    // The journal entry this move is part of; null while it is not in the books.
+    glEntryId: integer("gl_entry_id"),
+    // Written before stock posted to the ledger. These reach the books together,
+    // in one opening entry, because their purchases were expensed at the time.
+    beforeLedger: boolean("before_ledger").notNull().default(false),
     notes: text("notes").notNull().default(""),
     movedAt: timestamp("moved_at", { withTimezone: true })
       .notNull()
@@ -153,6 +159,7 @@ export const stockMovesTable = pgTable(
     index("idx_stock_moves_location").on(t.locationId),
     index("idx_stock_moves_kind").on(t.kind),
     index("idx_stock_moves_moved_at").on(t.movedAt),
+    index("idx_stock_moves_gl_entry").on(t.glEntryId),
     index("idx_stock_moves_reference").on(t.referenceType, t.referenceId),
   ],
 );

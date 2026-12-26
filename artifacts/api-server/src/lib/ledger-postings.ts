@@ -16,6 +16,10 @@
  *   folio charge          Dr 1030 guest due      Cr 4010 room revenue
  *   folio tax             Dr 1030 guest due      Cr 2020 VAT payable
  *   folio payment         Dr 1010/1020 cash      Cr 1030 guest due
+ *   goods into the store  Dr 1040/1050 stock     Cr 2050 received, not invoiced
+ *   that bill arriving    Dr 2050                Cr 2010 supplier payables
+ *   stock issued          Dr 5010/5030/5050/5070 Cr 1040/1050 stock
+ *   count difference      Dr 5090 / Cr 1040/1050 or the other way round
  *   anything voided       the same lines, swapped (reverseSource in ledger.ts)
  */
 import type { LedgerLine, LedgerRequest } from "./ledger.js";
@@ -159,6 +163,59 @@ export function restaurantCheckPosting(
     sourceId: row.id,
     lines,
   };
+}
+
+/**
+ * Where the net of an invoice against an order goes. Goods that went into the
+ * store are already an asset, owed for on 2050 since the day they arrived, so
+ * their share clears that account instead of becoming a cost a second time.
+ * The rest is a cost: on the account chosen for the bill, or over the accounts
+ * the order's own lines name, each in proportion to what it is worth.
+ */
+export function splitInvoiceNet(input: {
+  subtotal: number;
+  /** value received on the order and not invoiced yet, this bill included */
+  uninvoiced: number;
+  /** the part of that which is sitting on 2050 */
+  stockUninvoiced: number;
+  /** the order's lines that did not go into the store */
+  lines: Array<{ account: string; value: number }>;
+  chosenAccount?: string;
+}): Array<{ accountCode: string; amount: number }> {
+  const round = (value: number) => Math.round(value * 100) / 100;
+  const parts: Array<{ accountCode: string; amount: number }> = [];
+  const stockShare =
+    input.stockUninvoiced > 0 && input.uninvoiced > 0
+      ? round(
+          Math.min(
+            input.subtotal,
+            input.stockUninvoiced,
+            (input.subtotal * input.stockUninvoiced) / input.uninvoiced,
+          ),
+        )
+      : 0;
+  if (stockShare > 0)
+    parts.push({ accountCode: GOODS_RECEIVED_ACCOUNT, amount: stockShare });
+
+  const rest = round(input.subtotal - stockShare);
+  if (rest <= 0) return parts;
+
+  const byAccount = new Map<string, number>();
+  for (const line of input.lines) {
+    if (line.value <= 0) continue;
+    const account = input.chosenAccount || line.account || "5010";
+    byAccount.set(account, (byAccount.get(account) ?? 0) + line.value);
+  }
+  if (byAccount.size === 0) byAccount.set(input.chosenAccount || "5010", 1);
+  const weight = [...byAccount.values()].reduce((sum, value) => sum + value, 0);
+  let left = rest;
+  [...byAccount].forEach(([accountCode, value], index) => {
+    const amount =
+      index === byAccount.size - 1 ? left : round((rest * value) / weight);
+    left = round(left - amount);
+    if (amount > 0) parts.push({ accountCode, amount });
+  });
+  return parts;
 }
 
 /**
@@ -460,4 +517,88 @@ function folioRevenueCode(
   if (source === "rate") return "4010";
   if (source === "adjustment" && code === "ROOM") return "4010";
   return "4050";
+}
+
+/** Goods that arrived and whose supplier invoice has not been recorded yet. */
+export const GOODS_RECEIVED_ACCOUNT = "2050";
+export const OPENING_BALANCE_ACCOUNT = "3030";
+const COUNT_DIFFERENCE_ACCOUNT = "5090";
+
+/** Where a store category sits as an asset, and as a cost once it is used. */
+const STOCK_COST_ACCOUNT: Record<string, string> = {
+  fnb: "5010",
+  amenities: "5030",
+  cleaning: "5030",
+  linen: "5030",
+  engineering_spares: "5050",
+};
+
+export function stockAccounts(category: string): {
+  stock: "1040" | "1050";
+  cost: string;
+} {
+  return {
+    stock: category === "fnb" ? "1040" : "1050",
+    cost: STOCK_COST_ACCOUNT[category] ?? "5070",
+  };
+}
+
+/**
+ * A stock movement in money. Goods coming in are owed for until their invoice
+ * arrives; goods issued become the cost of the department that took them; what
+ * a count finds or misses is a difference of its own. A transfer between two
+ * stores changes nothing the hotel owns, so it has no entry.
+ */
+export function stockMovePosting(move: {
+  id: number;
+  moveNumber: string | null;
+  kind: string;
+  /** signed: positive into the store */
+  quantity: Money;
+  value: Money;
+  category: string;
+  itemName: string;
+  entryDate: string;
+  currency?: string | null;
+  costCenter?: string;
+  department?: string;
+}): LedgerRequest | null {
+  const value = Math.abs(Number(move.value));
+  if (!value) return null;
+  const { stock, cost } = stockAccounts(move.category);
+  const against: Record<string, string> = {
+    receipt: GOODS_RECEIVED_ACCOUNT,
+    issue: cost,
+    return: cost,
+    adjustment: COUNT_DIFFERENCE_ACCOUNT,
+  };
+  const other = against[move.kind];
+  if (!other) return null;
+
+  const [debit, credit] =
+    Number(move.quantity) > 0 ? [stock, other] : [other, stock];
+  const [textAr, textEn] = {
+    receipt: ["استلام مخزن", "Stock received"],
+    issue: ["صرف مخزن", "Stock issued"],
+    return: ["مرتجع للمخزن", "Stock returned"],
+    adjustment: ["تسوية جرد", "Stock count"],
+  }[move.kind] as [string, string];
+  const number = move.moveNumber ?? `#${move.id}`;
+  const line = {
+    costCenter: move.costCenter,
+    department: move.department,
+    description: `${number} ${move.itemName}`,
+  };
+  return {
+    entryDate: move.entryDate,
+    currency: move.currency,
+    descriptionAr: `${textAr} ${number}: ${move.itemName}`,
+    descriptionEn: `${textEn} ${number}: ${move.itemName}`,
+    sourceType: "inventory",
+    sourceId: move.id,
+    lines: [
+      { ...line, accountCode: debit, debit: money(value) },
+      { ...line, accountCode: credit, credit: money(value) },
+    ],
+  };
 }

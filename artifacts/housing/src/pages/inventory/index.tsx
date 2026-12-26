@@ -8,19 +8,25 @@
  */
 import { pageName } from "@/config/page-names";
 import { useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { AlertTriangle, ArrowRight, Boxes, PackageSearch } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { KpiCard } from "@/components/ui/kpi-card";
 import { PageHeader } from "@/components/ui/page-header";
 import { EmptyState, TableShell } from "@/components/ui/data-table";
 import { StatusChip } from "@/components/ui/status-chip";
 import { useLanguage } from "@/context/LanguageContext";
+import { usePermission } from "@/hooks/use-permission";
 import { formatDate } from "@/lib/date-utils";
 import {
   apiGet,
+  apiSend,
+  categoryLabel,
   money,
+  shortUnit,
   useActivePropertyId,
   type StockRow,
   type StoreSummary,
@@ -57,6 +63,45 @@ export default function InventoryOverviewPage() {
     enabled: !!propertyId,
     staleTime: 20_000,
     retry: false,
+  });
+
+  const { can } = usePermission();
+  const queryClient = useQueryClient();
+  const books = useQuery({
+    queryKey: ["/api/inventory/books", propertyId],
+    queryFn: () =>
+      apiGet<{ data: { openingValue: number; refusedMoves: number } }>(
+        "/api/inventory/books",
+        propertyId,
+      ),
+    enabled: !!propertyId,
+    staleTime: 20_000,
+    retry: false,
+  });
+  const openingValue = books.data?.data?.openingValue ?? 0;
+  const refusedMoves = books.data?.data?.refusedMoves ?? 0;
+  const postOpening = useMutation({
+    mutationFn: () =>
+      apiSend<{ data: { entryNo: string } }>(
+        "/api/inventory/books/opening",
+        "POST",
+        {},
+        propertyId,
+      ),
+    onSuccess: (res) => {
+      toast.success(
+        ar
+          ? `تم تسجيل الرصيد الافتتاحي بالقيد ${res.data.entryNo}`
+          : `Opening stock posted as ${res.data.entryNo}`,
+      );
+      queryClient.invalidateQueries({ queryKey: ["/api/inventory/books"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/inventory/moves"] });
+    },
+    onError: (err: any) =>
+      toast.error(
+        err?.message ||
+          (ar ? "تعذر تسجيل الرصيد" : "Could not post the opening stock"),
+      ),
   });
 
   const data = summary.data?.data;
@@ -118,6 +163,32 @@ export default function InventoryOverviewPage() {
           </Link>
         ))}
       />
+
+      {openingValue !== 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-card p-4 text-sm">
+          <p>
+            {ar
+              ? `مخزون قديم بقيمة ${money(openingValue)} مشترياته اتسجلت مصروفاً وقتها، فلا يظهر في الحسابات كأصل. تسجيله كرصيد افتتاحي يتم مرة واحدة.`
+              : `Older stock worth ${money(openingValue)} was expensed when it was bought, so the books do not show it as an asset. Bringing it in as an opening balance happens once.`}
+          </p>
+          {can("accounting", "post") && (
+            <Button
+              size="sm"
+              onClick={() => postOpening.mutate()}
+              disabled={postOpening.isPending}
+            >
+              {ar ? "تسجيل رصيد افتتاحي" : "Post opening balance"}
+            </Button>
+          )}
+        </div>
+      )}
+      {refusedMoves > 0 && (
+        <p className="rounded-lg border border-border bg-card p-4 text-sm">
+          {ar
+            ? `حركات لم تُسجَّل في الحسابات: ${refusedMoves}. السبب وإعادة الترحيل من شاشة الحسابات.`
+            : `Movements missing from the books: ${refusedMoves}. The reason and the repost button are on the accounting screen.`}
+        </p>
+      )}
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {cards.map((card) => (
@@ -201,14 +272,14 @@ export default function InventoryOverviewPage() {
                     {ar && row.itemNameAr ? row.itemNameAr : row.itemName}
                   </div>
                   <div className="text-xs text-muted-foreground">
-                    {row.itemCode} · {row.category}
+                    {row.itemCode} · {categoryLabel(row.category, ar)}
                   </div>
                 </td>
                 <td className="px-4 py-2 text-muted-foreground">
-                  {row.locationName}
+                  {(ar && row.locationNameAr) || row.locationName}
                 </td>
                 <td className="px-4 py-2 text-end font-medium tabular-nums">
-                  {row.onHand} {row.unit}
+                  {row.onHand} {shortUnit(row.unit, ar)}
                   {row.belowMin && (
                     <StatusChip
                       status="low"

@@ -232,6 +232,7 @@ type RequestLineInput = {
   unit?: string;
   quantity: number;
   unitPrice?: number;
+  storeItemId?: number | null;
   notes?: string;
 };
 
@@ -242,6 +243,7 @@ function normaliseLines(lines: RequestLineInput[]) {
     quantity: money(line.quantity),
     unitPrice: money(line.unitPrice ?? 0),
     lineTotal: money(lineTotal(line.quantity, line.unitPrice ?? 0)),
+    storeItemId: line.storeItemId ?? null,
     notes: line.notes ?? "",
     sortOrder: index,
   }));
@@ -882,6 +884,7 @@ router.post(
             unitPrice: item.unitPrice,
             lineTotal: item.lineTotal,
             expenseAccountCode: lineAccounts.get(Number(item.id)) ?? "",
+            storeItemId: item.storeItemId,
             sortOrder: index,
           })),
         );
