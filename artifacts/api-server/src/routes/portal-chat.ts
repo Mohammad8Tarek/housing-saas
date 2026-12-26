@@ -626,7 +626,7 @@ router.get(
       if (!propertyId)
         return res.status(400).json({
           success: false,
-          message: "معرّف العقار مطلوب",
+          message: "معرّف الفندق مطلوب",
           messageEn: "propertyId required",
         });
       const conversations = await withTenant(propertyId, async (tenantDb) => {
@@ -784,7 +784,7 @@ router.get(
       if (!propertyId)
         return res.status(400).json({
           success: false,
-          message: "معرّف العقار مطلوب",
+          message: "معرّف الفندق مطلوب",
           messageEn: "propertyId required",
         });
       const stats = await withTenant(propertyId, async (tenantDb) => {

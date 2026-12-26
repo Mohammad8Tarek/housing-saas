@@ -20,7 +20,7 @@ router.get("/settings", requireAuth, async (req, res): Promise<void> => {
     if (!propertyId) {
       res
         .status(400)
-        .json({ error: "معرّف العقار مطلوب", errorEn: "propertyId required" });
+        .json({ error: "معرّف الفندق مطلوب", errorEn: "propertyId required" });
       return;
     }
 
@@ -87,7 +87,7 @@ router.patch(
       const propertyId = getTenantId(req);
       if (!propertyId) {
         res.status(400).json({
-          error: "معرّف العقار مطلوب",
+          error: "معرّف الفندق مطلوب",
           errorEn: "propertyId required",
         });
         return;
@@ -358,7 +358,7 @@ router.get(
       const propertyId = getTenantId(req);
       if (!propertyId) {
         res.status(400).json({
-          error: "معرّف العقار مطلوب",
+          error: "معرّف الفندق مطلوب",
           errorEn: "propertyId required",
         });
         return;

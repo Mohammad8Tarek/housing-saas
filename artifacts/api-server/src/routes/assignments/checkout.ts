@@ -1,3 +1,8 @@
+import {
+  DATES_REVERSED,
+  endsBeforeItStarts,
+  StayCheckout,
+} from "../../validation/entry-forms.js";
 import { Router } from "express";
 import {
   withTenant,
@@ -34,7 +39,7 @@ router.post(
     ["accommodation", "checkout"],
     ["accommodation", "edit"],
   ),
-  validate({ params: IdParams }),
+  validate({ params: IdParams, body: StayCheckout }),
   async (req, res): Promise<void> => {
     let propertyId = getTenantId(req);
 
@@ -104,6 +109,11 @@ router.post(
       return;
     }
 
+    if (endsBeforeItStarts(assignment.checkInDate, parsed.data.checkOutDate)) {
+      res.status(400).json(DATES_REVERSED);
+      return;
+    }
+
     const result = await withTenant(propertyId, async (tenantDb) => {
       const nowStr = new Date().toISOString();
       const checkoutDateStr = parsed.data.checkOutDate || nowStr;
@@ -119,8 +129,15 @@ router.post(
           checkOutReason: rawReason,
           notes: combinedNotes,
         })
-        .where(eq(assignmentsTable.id, params.data.id))
+        .where(
+          and(
+            eq(assignmentsTable.id, params.data.id),
+            eq(assignmentsTable.status, assignment.status),
+          ),
+        )
         .returning();
+      // Two presses of the button: the second finds the stay already closed.
+      if (!updated) return null;
 
       const [room] = await tenantDb
         .select()
@@ -189,6 +206,15 @@ router.post(
       return { assignment: updated, room };
     });
 
+    if (!result) {
+      res.status(409).json({
+        error: "This stay has already been checked out.",
+        messageAr: "المغادرة دي اتسجلت بالفعل.",
+        code: "ALREADY_CHECKED_OUT",
+      });
+      return;
+    }
+
     const s = su(req);
     const roomNum = result.room?.roomNumber ?? "";
     await logActivity({
@@ -197,7 +223,7 @@ router.post(
       username: s.username,
       userId: s.userId,
       userRole: s.userRole,
-      action: `تسجيل مغادرة من الغرفة رقم ${roomNum} - الموظف #${result.assignment!.profileId} (السبب: ${rawReason})`,
+      action: `تسجيل مغادرة من الغرفة رقم ${roomNum} - الساكن #${result.assignment!.profileId} (السبب: ${rawReason})`,
       actionType: "CHECKOUT",
       module: "accommodation",
       entityType: "assignment",

@@ -8,6 +8,7 @@ import {
   uniqueIndex,
   boolean,
   jsonb,
+  primaryKey,
 } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { propertiesTable } from "./properties";
@@ -130,3 +131,29 @@ export const roleTemplatesTable = pgTable("role_templates", {
     .defaultNow(),
 });
 export type RoleTemplate = typeof roleTemplatesTable.$inferSelect;
+
+// One row per one-time change to stored permissions, so it is never run again:
+// a second run would hand back what an administrator had since taken away.
+export const permissionUpgradesTable = pgTable("permission_upgrades", {
+  name: text("name").primaryKey(),
+  appliedAt: timestamp("applied_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
+
+// What every user and role template held just before such a change, so it can
+// be put back person by person.
+export const permissionUpgradeSnapshotsTable = pgTable(
+  "permission_upgrade_snapshots",
+  {
+    upgrade: text("upgrade").notNull(),
+    kind: text("kind").notNull(), // user | role_template
+    recordId: integer("record_id").notNull(),
+    permissions: text("permissions").array(),
+    deniedPermissions: text("denied_permissions").array(),
+    permissionScopes: jsonb("permission_scopes"),
+  },
+  (table) => [
+    primaryKey({ columns: [table.upgrade, table.kind, table.recordId] }),
+  ],
+);

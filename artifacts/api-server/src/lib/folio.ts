@@ -26,14 +26,17 @@ export function livePostings<T extends FolioPostingLike>(postings: T[]): T[] {
   return postings.filter(isLive);
 }
 
-/** Charges and adjustments are positive, payments are negative. */
+/**
+ * How a line moves the balance. A charge raises it and a payment lowers it. An
+ * amount entered below zero turns it round: a discount lowers the balance, and
+ * money handed back to the guest raises it again.
+ */
 export function signedAmount(
   kind: PostingKind | string,
   amount: number,
 ): number {
-  const value = Math.abs(toAmount(amount));
-  if (kind === "payment") return round2(-value);
-  return round2(value);
+  const value = toAmount(amount);
+  return round2(kind === "payment" ? -value : value);
 }
 
 export function folioBalance(postings: FolioPostingLike[]): number {
@@ -58,7 +61,8 @@ export function summarizePostings(postings: FolioPostingLike[]): FolioSummary {
   for (const p of live) {
     const amount = toAmount(p.amount);
     if (p.kind === "charge") charges += amount;
-    else if (p.kind === "payment") payments += Math.abs(amount);
+    else if (p.kind === "payment")
+      payments -= amount; // a refund is money out
     else adjustments += amount;
   }
   return {
@@ -127,14 +131,19 @@ export function validatePostingInput(input: {
       ? null
       : toAmount(input.amount);
 
-  const amount = round2(
-    explicit === null ? quantity * unitAmount : Math.abs(explicit),
-  );
-  if (!Number.isFinite(amount) || amount <= 0) {
+  const amount = round2(explicit === null ? quantity * unitAmount : explicit);
+  if (!Number.isFinite(amount) || amount === 0) {
     return {
       ok: false,
-      error: "المبلغ يجب أن يكون أكبر من صفر",
-      errorEn: "amount must be greater than 0",
+      error: "المبلغ لازم يكون غير صفر",
+      errorEn: "amount must not be 0",
+    };
+  }
+  if (amount < 0 && input.kind === "charge") {
+    return {
+      ok: false,
+      error: "البند مايبقاش أقل من صفر؛ استخدم تسوية للخصم",
+      errorEn: "a charge cannot be below 0; use an adjustment for a discount",
     };
   }
   if (input.kind === "payment" && !input.method) {

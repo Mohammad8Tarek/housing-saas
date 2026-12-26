@@ -105,6 +105,7 @@ import {
 } from "@workspace/db";
 import { startAllPmsServers } from "./lib/pms-server.js";
 import { startAllWorkers, shutdownQueue } from "@workspace/queue";
+import { writeQueuedLog } from "./lib/activity-logger.js";
 
 // ==========================================
 // ✅ SERVER INIT (Plain HTTP on PORT)
@@ -451,7 +452,7 @@ async function start(): Promise<void> {
 
     // Start Queue workers
     try {
-      startAllWorkers();
+      startAllWorkers({ auditHandler: writeQueuedLog });
     } catch (err) {
       logger.error({ err }, "Failed to start queue workers");
     }

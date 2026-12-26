@@ -52,7 +52,7 @@ function requireProperty(req: Request, res: Response): number | null {
   if (!propertyId) {
     res.status(400).json({
       success: false,
-      message: "معرّف العقار مطلوب",
+      message: "معرّف الفندق مطلوب",
       messageEn: "propertyId required",
     });
     return null;
@@ -410,7 +410,7 @@ router.post(
             u.line,
             "رقم العضو",
             `Member ${u.memberNumber} does not exist in this property.`,
-            `العضو ${u.memberNumber} غير موجود في هذا العقار.`,
+            `العضو ${u.memberNumber} غير موجود في هذا الفندق.`,
           ),
         );
       }
@@ -716,7 +716,7 @@ router.get(
 
 router.post(
   "/tiers/import",
-  requirePermission("memberships", "create"),
+  requirePermission("memberships", "manage_tiers"),
   validate({ body: MembershipTiersImportBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {

@@ -2123,6 +2123,27 @@ BEGIN
     );
 
     -- --------------------------------------------------------
+    -- Table: permission_upgrades
+    -- --------------------------------------------------------
+    CREATE TABLE IF NOT EXISTS "permission_upgrades" (
+      "name" TEXT PRIMARY KEY,
+      "applied_at" TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+
+    -- --------------------------------------------------------
+    -- Table: permission_upgrade_snapshots
+    -- --------------------------------------------------------
+    CREATE TABLE IF NOT EXISTS "permission_upgrade_snapshots" (
+      "upgrade" TEXT NOT NULL,
+      "kind" TEXT NOT NULL,
+      "record_id" INTEGER NOT NULL,
+      "permissions" TEXT[],
+      "denied_permissions" TEXT[],
+      "permission_scopes" JSONB,
+      PRIMARY KEY ("upgrade", "kind", "record_id")
+    );
+
+    -- --------------------------------------------------------
     -- Table: ws_sessions
     -- --------------------------------------------------------
     CREATE TABLE IF NOT EXISTS "ws_sessions" (

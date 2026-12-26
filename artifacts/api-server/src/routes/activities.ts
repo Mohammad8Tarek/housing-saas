@@ -1,3 +1,9 @@
+import { badInput } from "../utils/error-response.js";
+import { isValidDate } from "../lib/rates.js";
+import {
+  DATES_REVERSED,
+  endsBeforeItStarts,
+} from "../validation/entry-forms.js";
 import { Router } from "express";
 import {
   withTenant,
@@ -20,6 +26,11 @@ import { zodErrorFields } from "../utils/error-response.js";
 
 const router: Router = Router();
 
+const activityDay = z.string().refine((v) => isValidDate(v.slice(0, 10)), {
+  message: "The date is not valid",
+  params: { ar: "التاريخ غير صحيح" },
+});
+
 const CreateActivitySchema = z.object({
   titleAr: z.string().min(1),
   titleEn: z.string().min(1),
@@ -28,10 +39,10 @@ const CreateActivitySchema = z.object({
   category: z.string().optional().default("general"),
   locationAr: z.string().optional(),
   locationEn: z.string().optional(),
-  startDate: z.string(),
-  endDate: z.string().optional(),
+  startDate: activityDay,
+  endDate: z.union([z.literal(""), activityDay]).optional(),
   startTime: z.string().optional(),
-  maxParticipants: z.number().optional(),
+  maxParticipants: z.number().int().min(0).max(100_000).optional(),
   status: z.string().optional().default("planned"),
   expiresAt: z.string().optional(),
   coverImage: z.string().optional(),
@@ -48,7 +59,7 @@ router.get(
       if (!propertyId)
         return res.status(400).json({
           success: false,
-          message: "معرّف العقار مطلوب",
+          message: "معرّف الفندق مطلوب",
           messageEn: "propertyId required",
         });
 
@@ -100,17 +111,16 @@ router.post(
       if (!propertyId)
         return res.status(400).json({
           success: false,
-          message: "معرّف العقار مطلوب",
+          message: "معرّف الفندق مطلوب",
           messageEn: "propertyId required",
         });
 
       const parsed = CreateActivitySchema.safeParse(req.body);
-      if (!parsed.success)
-        return res.status(400).json({
-          success: false,
-          ...zodErrorFields(parsed.error, req, "message"),
-        });
+      if (!parsed.success) return res.status(400).json(badInput(parsed.error));
 
+      if (endsBeforeItStarts(parsed.data.startDate, parsed.data.endDate)) {
+        return res.status(400).json(DATES_REVERSED);
+      }
       const sanitized = sanitizeFields(parsed.data, [
         "titleAr",
         "titleEn",
@@ -224,17 +234,16 @@ router.put(
       if (!propertyId || !id)
         return res.status(400).json({
           success: false,
-          message: "معرّف العقار والمعرّف مطلوبان",
+          message: "معرّف الفندق والمعرّف مطلوبان",
           messageEn: "propertyId and id required",
         });
 
       const parsed = UpdateActivitySchema.safeParse(req.body);
-      if (!parsed.success)
-        return res.status(400).json({
-          success: false,
-          ...zodErrorFields(parsed.error, req, "message"),
-        });
+      if (!parsed.success) return res.status(400).json(badInput(parsed.error));
 
+      if (endsBeforeItStarts(parsed.data.startDate, parsed.data.endDate)) {
+        return res.status(400).json(DATES_REVERSED);
+      }
       const sanitized = sanitizeFields(parsed.data, [
         "titleAr",
         "titleEn",
@@ -302,7 +311,7 @@ router.get(
       if (!propertyId || !activityId)
         return res.status(400).json({
           success: false,
-          message: "معرّف العقار والمعرّف مطلوبان",
+          message: "معرّف الفندق والمعرّف مطلوبان",
           messageEn: "propertyId and id required",
         });
 
@@ -364,7 +373,7 @@ router.delete(
       if (!propertyId)
         return res.status(400).json({
           success: false,
-          message: "معرّف العقار مطلوب",
+          message: "معرّف الفندق مطلوب",
           messageEn: "propertyId required",
         });
 
@@ -452,7 +461,7 @@ router.post(
       if (!propertyId)
         return res.status(400).json({
           success: false,
-          message: "معرّف العقار مطلوب",
+          message: "معرّف الفندق مطلوب",
           messageEn: "propertyId required",
         });
 

@@ -1,3 +1,5 @@
+import { badInput } from "../utils/error-response.js";
+import { TicketEntry } from "../validation/entry-forms.js";
 import { buildSlaWatch } from "../lib/maintenance-sla-watch.js";
 import {
   cachedService,
@@ -817,7 +819,7 @@ router.get(
       const targetPropId = parseInt(queryProp, 10) || getTenantId(req);
       if (!targetPropId) {
         res.status(400).json({
-          error: "معرّف العقار مطلوب",
+          error: "معرّف الفندق مطلوب",
           errorEn: "propertyId is required",
         });
         return;
@@ -827,7 +829,7 @@ router.get(
       const propObj = accessibleProps.find((p) => p.id === targetPropId);
       if (!isSysAdmin && !propObj) {
         res.status(403).json({
-          error: "لا تملك صلاحية الوصول إلى هذا العقار",
+          error: "لا تملك صلاحية الوصول إلى هذا الفندق",
           errorEn: "Access denied to this property",
         });
         return;
@@ -989,7 +991,7 @@ router.get(
       if (!propertyId) {
         res.status(400).json({
           success: false,
-          message: "معرّف العقار مطلوب",
+          message: "معرّف الفندق مطلوب",
           messageEn: "propertyId required",
         });
         return;
@@ -1015,7 +1017,7 @@ router.post(
       if (!propertyId) {
         res.status(400).json({
           success: false,
-          message: "معرّف العقار مطلوب",
+          message: "معرّف الفندق مطلوب",
           messageEn: "propertyId required",
         });
         return;
@@ -1063,7 +1065,7 @@ router.patch(
       if (!propertyId) {
         res.status(400).json({
           success: false,
-          message: "معرّف العقار مطلوب",
+          message: "معرّف الفندق مطلوب",
           messageEn: "propertyId required",
         });
         return;
@@ -1117,7 +1119,7 @@ router.get(
       if (!propertyId) {
         res.status(400).json({
           success: false,
-          message: "معرّف العقار مطلوب",
+          message: "معرّف الفندق مطلوب",
           messageEn: "propertyId required",
         });
         return;
@@ -1158,7 +1160,7 @@ router.get(
       if (!propertyId) {
         res.status(400).json({
           success: false,
-          message: "معرّف العقار مطلوب",
+          message: "معرّف الفندق مطلوب",
           messageEn: "propertyId required",
         });
         return;
@@ -1181,7 +1183,7 @@ router.post(
       if (!propertyId) {
         res.status(400).json({
           success: false,
-          message: "معرّف العقار مطلوب",
+          message: "معرّف الفندق مطلوب",
           messageEn: "propertyId required",
         });
         return;
@@ -1231,7 +1233,7 @@ router.get(
       const propertyId = getTenantId(req);
       if (!propertyId) {
         res.status(400).json({
-          error: "معرّف العقار مطلوب",
+          error: "معرّف الفندق مطلوب",
           errorEn: "propertyId is required",
         });
         return;
@@ -1477,6 +1479,7 @@ router.post(
     ["housekeeping", "edit"],
   ),
   validate({ query: CommonListQuery }),
+  validate({ body: TicketEntry }),
   async (req, res, next) => {
     try {
       const user = (req as any).authUser;
@@ -1496,10 +1499,7 @@ router.post(
 
       const parsed = CreateMaintenanceBody.safeParse(req.body);
       if (!parsed.success) {
-        res.status(400).json({
-          success: false,
-          ...zodErrorFields(parsed.error, req, "message"),
-        });
+        res.status(400).json(badInput(parsed.error));
         return;
       }
 
@@ -1535,7 +1535,7 @@ router.post(
 
       if (!propertyId) {
         res.status(400).json({
-          error: "معرّف العقار مطلوب",
+          error: "معرّف الفندق مطلوب",
           errorEn: "propertyId is required",
         });
         return;
@@ -1545,7 +1545,7 @@ router.post(
       const accessibleProps = await getAccessibleProperties(user);
       if (!isSysAdmin && !accessibleProps.some((p) => p.id === propertyId)) {
         res.status(403).json({
-          error: "لا تملك صلاحية الوصول إلى العقار المطلوب",
+          error: "لا تملك صلاحية الوصول إلى الفندق المطلوب",
           errorEn: "Access denied to target property",
         });
         return;
@@ -1712,9 +1712,7 @@ router.patch(
 
       const p = UpdateMaintenanceParams.safeParse(req.params);
       if (!p.success) {
-        res
-          .status(400)
-          .json({ success: false, ...zodErrorFields(p.error, req, "message") });
+        res.status(400).json(badInput(p.error));
         return;
       }
 
@@ -2061,9 +2059,7 @@ router.delete(
 
       const p = DeleteMaintenanceParams.safeParse(req.params);
       if (!p.success) {
-        res
-          .status(400)
-          .json({ success: false, ...zodErrorFields(p.error, req, "message") });
+        res.status(400).json(badInput(p.error));
         return;
       }
 
@@ -2400,7 +2396,7 @@ async function loadTicketForHistory(req: any, res: any, mode: "view" | "edit") {
   if (!propertyId || !ticketId) {
     res.status(400).json({
       success: false,
-      message: "معرّف العقار والمعرّف مطلوبان",
+      message: "معرّف الفندق والمعرّف مطلوبان",
       messageEn: "propertyId and id required",
     });
     return null;

@@ -1,3 +1,6 @@
+import { badInput } from "../../utils/error-response.js";
+import { validate } from "../../middlewares/validate.js";
+import { ProfileEntry } from "../../validation/entry-forms.js";
 import { Router } from "express";
 import {
   withTenant,
@@ -23,6 +26,7 @@ const router: Router = Router();
 router.post(
   "/profiles",
   requirePermission("profiles", "create"),
+  validate({ body: ProfileEntry }),
   async (req, res): Promise<void> => {
     // An explicit propertyId in the request wins over the session's property.
     // A caller working across properties (an import, an integration, an admin
@@ -42,7 +46,7 @@ router.post(
     const propertyId = requestedPropertyId || getTenantId(req);
     if (!propertyId) {
       res.status(400).json({
-        error: "معرّف العقار مطلوب",
+        error: "معرّف الفندق مطلوب",
         errorEn: "propertyId is required",
       });
       return;
@@ -90,7 +94,7 @@ router.post(
 
     const parsed = CreateProfileBody.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({ ...zodErrorFields(parsed.error, req) });
+      res.status(400).json(badInput(parsed.error));
       return;
     }
 
@@ -165,7 +169,7 @@ router.post(
       username: s.username,
       userId: s.userId,
       userRole: s.userRole,
-      action: `إضافة موظف جديد: ${profile.firstName} ${profile.lastName}`,
+      action: `إضافة ساكن جديد: ${profile.firstName} ${profile.lastName}`,
       actionType: "CREATE",
       module: "profiles",
       entityType: "profile",

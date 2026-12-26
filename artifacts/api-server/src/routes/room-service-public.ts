@@ -60,7 +60,7 @@ router.get(
       if (!propertyId || isNaN(propertyId) || !roomId || isNaN(roomId)) {
         res.status(400).json({
           success: false,
-          message: "معرّف العقار والغرفة مطلوبان",
+          message: "معرّف الفندق والغرفة مطلوبان",
           messageEn: "propertyId and roomId are required",
         });
         return;
@@ -343,7 +343,7 @@ router.get(
 
       if (!propertyId || !roomId) {
         res.status(400).json({
-          error: "معرّف العقار والغرفة مطلوبان",
+          error: "معرّف الفندق والغرفة مطلوبان",
           errorEn: "propertyId and roomId are required",
         });
         return;
@@ -423,7 +423,7 @@ router.post(
     const parsed = RoomTokensBody.safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({
-        error: "معرّف العقار وقائمة الغرف مطلوبة",
+        error: "معرّف الفندق وقائمة الغرف مطلوبة",
         errorEn: "propertyId and roomIds are required",
       });
       return;

@@ -267,7 +267,7 @@ export function renderProfileTab(s: UserDetailPageState) {
                               : "Restricted to technical maintenance & work orders"
                             : role.value === "super_admin"
                               ? ar
-                                ? "صلاحيات مطلقة لإدارة جميع الفنادق والفرع والنظام"
+                                ? "صلاحيات مطلقة لإدارة جميع الفنادق والنظام"
                                 : "Full unrestricted control across all hotels"
                               : role.value === "admin"
                                 ? ar

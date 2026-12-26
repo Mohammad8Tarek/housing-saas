@@ -11,17 +11,27 @@
  * after licenseGuard(), an expired licence makes them read-only and a suspended
  * property is refused - with no new licensing logic here.
  */
+import { badInput } from "../utils/error-response.js";
 import { Router } from "express";
 import { sql } from "drizzle-orm";
 import { z } from "zod/v4";
 import { withTenant } from "@workspace/db";
-import { requireAnyPermission } from "../middlewares/permissions.js";
+import {
+  denyPermission,
+  mayHere,
+  requireAnyPermission,
+} from "../middlewares/permissions.js";
 import { assertPropertyAccess, getTenantId, su } from "../lib/request-utils.js";
 import { logActivity } from "../lib/activity-logger.js";
 import { toCsv, type CsvColumn } from "../lib/csv.js";
 import { logger } from "../lib/logger.js";
-import { postToLedger } from "../lib/ledger.js";
-import { folioPostingEntry, folioVoidEntry } from "../lib/ledger-postings.js";
+import {
+  BOOKS_CURRENCY,
+  closedPeriodRefusal,
+  postToLedger,
+  reverseSource,
+} from "../lib/ledger.js";
+import { folioPostingEntry } from "../lib/ledger-postings.js";
 
 /**
  * A folio line and its journal entry are two records of one event, so the line
@@ -40,40 +50,54 @@ type FolioLineRow = {
   amount: string | number;
   method: string | null;
   description: string | null;
+  code: string | null;
+  currency: string | null;
   costCenter?: string | null;
   department?: string | null;
 };
 
-type LedgerOutcome = { posted: boolean; reason?: string; entryNo?: string };
+type LedgerOutcome = {
+  posted: boolean;
+  reason?: string;
+  reasonAr?: string;
+  entryNo?: string;
+};
+
+const text = (value: unknown): string | null => (value ? String(value) : null);
+
+/** A folio_postings row as the ledger needs it. */
+function folioLine(folio: Row, row: Row): FolioLineRow {
+  return {
+    id: Number(row.id),
+    folioId: Number(folio.id),
+    businessDate: String(row.business_date),
+    kind: String(row.kind),
+    source: text(row.source),
+    amount: String(row.amount),
+    method: text(row.method),
+    description: text(row.description),
+    code: text(row.code),
+    currency: text(folio.currency),
+    costCenter: text(row.cost_center),
+    department: text(row.department),
+  };
+}
 
 /** The same call, fed straight from an INSERT ... RETURNING row. */
 async function postInsertedLine(
   tenantDb: any,
   folio: Row,
   inserted: any,
-): Promise<void> {
-  const line = (inserted?.rows ?? [])[0] as Row | undefined;
-  if (!line) return;
-  await postFolioLine(tenantDb, {
-    id: Number(line.id),
-    folioId: Number(folio.id),
-    businessDate: String(line.business_date),
-    kind: String(line.kind),
-    source: line.source ? String(line.source) : null,
-    amount: String(line.amount),
-    method: line.method ? String(line.method) : null,
-    description: line.description ? String(line.description) : null,
-    costCenter: line.cost_center ? String(line.cost_center) : null,
-    department: line.department ? String(line.department) : null,
-  });
+): Promise<LedgerOutcome | null> {
+  const row = (inserted?.rows ?? [])[0] as Row | undefined;
+  return row ? postFolioLine(tenantDb, folioLine(folio, row)) : null;
 }
 
 async function postFolioLine(
   tenantDb: any,
   line: FolioLineRow,
-  voided = false,
 ): Promise<LedgerOutcome | null> {
-  const entry = voided ? folioVoidEntry(line) : folioPostingEntry(line);
+  const entry = folioPostingEntry(line);
   if (!entry) return null;
   try {
     // Two presses at the same instant must not post twice. The lock is held for
@@ -91,37 +115,19 @@ async function postFolioLine(
            ORDER BY id
            LIMIT 1`,
     );
-    const originalEntry = (posted.rows ?? [])[0];
-
-    if (voided) {
-      // Nothing to reverse if the line never reached the books: a reversal on
-      // its own would put money in the ledger that was never taken out.
-      if (!originalEntry) {
-        return {
-          posted: false,
-          reason:
-            "this line never reached the books, so there is nothing to reverse",
-        };
-      }
-      const reversal = await tenantDb.execute(
-        sql`SELECT 1 FROM gl_entries
-             WHERE source_type = ${entry.sourceType}
-               AND source_id = ${entry.sourceId ?? null}
-               AND description_ar LIKE 'إلغاء%'
-             LIMIT 1`,
-      );
-      if ((reversal.rows ?? []).length > 0) return null;
-    } else if (originalEntry) {
-      return null;
-    }
+    if ((posted.rows ?? []).length > 0) return null;
 
     const result = await postToLedger(tenantDb, entry);
     return result.posted
       ? { posted: true, entryNo: result.entryNo }
-      : { posted: false, reason: result.reason };
+      : { posted: false, reason: result.reason, reasonAr: result.reasonAr };
   } catch (err) {
     logger.warn({ err }, "folio posting did not reach the ledger");
-    return { posted: false, reason: "the ledger could not be reached" };
+    return {
+      posted: false,
+      reason: "the ledger could not be reached",
+      reasonAr: "تعذر الوصول إلى الدفاتر",
+    };
   }
 }
 import {
@@ -162,7 +168,7 @@ function resolveProperty(req: any, res: any): number | null {
   if (!propertyId) {
     res
       .status(400)
-      .json({ error: "معرّف العقار مطلوب", errorEn: "propertyId required" });
+      .json({ error: "معرّف الفندق مطلوب", errorEn: "propertyId required" });
     return null;
   }
   if (!assertPropertyAccess(req, res, propertyId)) return null;
@@ -178,6 +184,15 @@ function fail(
 ): void {
   logger.error({ err }, `[front-office/${tag}] Error`);
   res.status(500).json({ error: message, errorEn: messageEn });
+}
+
+/** A refusal in both languages, whichever of them the step worded it in. */
+function refusal(out: { message?: string }): Record<string, unknown> {
+  const { messageEn, messageAr } = out as {
+    messageEn?: string;
+    messageAr?: string;
+  };
+  return { error: out.message, errorEn: messageEn, messageAr };
 }
 
 // ─── business date ───────────────────────────────────────────────────────────
@@ -213,12 +228,17 @@ async function folioPostings(tenantDb: any, folioId: number): Promise<Row[]> {
   return (res.rows ?? []) as Row[];
 }
 
-async function readFolio(tenantDb: any, folioId: number): Promise<Row | null> {
+/** With `lock`, the bill is held so it cannot close while a line is added. */
+async function readFolio(
+  tenantDb: any,
+  folioId: number,
+  lock = false,
+): Promise<Row | null> {
   const res = await tenantDb.execute(
     sql`SELECT id, stay_type, profile_id, reservation_id, room_id, room_type,
                guest_name, rate_plan_id, check_in_date, check_out_date, status,
                currency, opened_at, opened_by, closed_at, closed_by, notes
-          FROM folios WHERE id = ${folioId}`,
+          FROM folios WHERE id = ${folioId} ${lock ? sql`FOR UPDATE` : sql``}`,
   );
   return (res.rows?.[0] as Row) ?? null;
 }
@@ -280,6 +300,7 @@ async function loadRatePlan(
   plan: RatePlanLike;
   prices: RatePriceLike[];
   seasons: RateSeasonLike[];
+  currency: string;
 } | null> {
   const res = await tenantDb.execute(
     sql`SELECT id, code, name_en, name_ar, currency, pricing_mode, base_amount,
@@ -297,6 +318,7 @@ async function loadRatePlan(
          WHERE rate_plan_id = ${ratePlanId} ORDER BY start_date`,
   );
   return {
+    currency: String(row.currency ?? ""),
     plan: {
       code: row.code,
       nameEn: row.name_en,
@@ -352,7 +374,11 @@ async function planNightsUpTo(
   tenantDb: any,
   folio: Row,
   businessDate: string,
-): Promise<{ nights: PlannedNight[]; rateMissing: boolean }> {
+): Promise<{
+  nights: PlannedNight[];
+  rateMissing: boolean;
+  currency?: string | null;
+}> {
   if (!folio.rate_plan_id) return { nights: [], rateMissing: true };
   const loaded = await loadRatePlan(tenantDb, Number(folio.rate_plan_id));
   if (!loaded) return { nights: [], rateMissing: true };
@@ -370,9 +396,9 @@ async function planNightsUpTo(
   const existing = await folioPostings(tenantDb, Number(folio.id));
   const posted = new Set(
     existing
-      .filter(
-        (p) => !p.voided_at && (p.source === "rate" || p.source === "tax"),
-      )
+      // A night someone voided was waived on purpose, so it still counts as
+      // dealt with: posting it again at the next close would undo them.
+      .filter((p) => p.source === "rate" || p.source === "tax")
       .map((p) => `${p.business_date}|${p.code}`),
   );
 
@@ -389,7 +415,13 @@ async function planNightsUpTo(
       taxPosted: posted.has(`${line.date}|TAX`),
     });
   }
-  return { nights, rateMissing: false };
+  // A bill opened before folios kept their plan's currency says EGP whatever
+  // the plan is priced in, and the books must not take dollars for pounds.
+  return {
+    nights,
+    rateMissing: false,
+    currency: loaded.currency || text(folio.currency),
+  };
 }
 
 /**
@@ -406,6 +438,7 @@ async function postNightsUpTo(
 ): Promise<number> {
   const plan = await planNightsUpTo(tenantDb, folio, businessDate);
   if (!plan.nights.length) return 0;
+  const billed = { ...folio, currency: plan.currency };
   const dims = await roomDimensions(
     tenantDb,
     folio.room_id ? Number(folio.room_id) : null,
@@ -426,7 +459,7 @@ async function postNightsUpTo(
             RETURNING id, business_date, kind, source, amount, method, description,
                       cost_center, department`,
       );
-      await postInsertedLine(tenantDb, folio, roomRow);
+      await postInsertedLine(tenantDb, billed, roomRow);
       if ((roomRow.rows ?? []).length) postedNow += 1;
     }
     if (night.tax > 0 && !night.taxPosted) {
@@ -441,7 +474,7 @@ async function postNightsUpTo(
             RETURNING id, business_date, kind, source, amount, method, description,
                       cost_center, department`,
       );
-      await postInsertedLine(tenantDb, folio, taxRow);
+      await postInsertedLine(tenantDb, billed, taxRow);
       if ((taxRow.rows ?? []).length) postedNow += 1;
     }
   }
@@ -503,7 +536,7 @@ async function gatherCloseState(tenantDb: any, businessDate: string) {
     if (!nights.length) continue;
     const postedRes = await tenantDb.execute(
       sql`SELECT DISTINCT business_date FROM folio_postings
-           WHERE folio_id = ${f.id} AND code = 'ROOM' AND voided_at IS NULL`,
+           WHERE folio_id = ${f.id} AND code = 'ROOM' AND source = 'rate'`,
     );
     const posted = new Set(
       (postedRes.rows ?? []).map((r: Row) => String(r.business_date)),
@@ -690,17 +723,13 @@ router.get(
 
 router.post(
   "/front-office/rate-plans",
-  requireAnyPermission(["front_office", "edit"]),
+  requireAnyPermission(["front_office", "manage_rates"]),
   async (req, res): Promise<void> => {
     const propertyId = resolveProperty(req, res);
     if (!propertyId) return;
     const parsed = RatePlanBody.safeParse(req.body ?? {});
     if (!parsed.success) {
-      res.status(400).json({
-        error: "خطة السعر غير صالحة",
-        errorEn: "Invalid rate plan",
-        details: parsed.error.issues,
-      });
+      res.status(400).json(badInput(parsed.error));
       return;
     }
     const body = parsed.data;
@@ -1163,11 +1192,7 @@ router.post(
     if (!propertyId) return;
     const parsed = CreateFolioBody.safeParse(req.body ?? {});
     if (!parsed.success) {
-      res.status(400).json({
-        error: "الحساب غير صالح",
-        errorEn: "Invalid folio",
-        details: parsed.error.issues,
-      });
+      res.status(400).json(badInput(parsed.error));
       return;
     }
     const body = parsed.data;
@@ -1184,14 +1209,18 @@ router.post(
         const businessDate = String(
           (await ensureBusinessDate(tenantDb)).business_date,
         );
+        const plan = body.ratePlanId
+          ? await loadRatePlan(tenantDb, body.ratePlanId)
+          : null;
         const inserted = await tenantDb.execute(
           sql`INSERT INTO folios
                 (stay_type, profile_id, room_id, room_type, guest_name, rate_plan_id,
-                 check_in_date, check_out_date, status, opened_by, notes)
+                 check_in_date, check_out_date, status, opened_by, notes, currency)
               VALUES ('in_house', ${body.profileId ?? null}, ${body.roomId ?? null},
                       ${body.roomType ?? ""}, ${body.guestName}, ${body.ratePlanId ?? null},
                       ${body.checkInDate}, ${body.checkOutDate}, 'open',
-                      ${actor.username}, ${body.notes ?? ""})
+                      ${actor.username}, ${body.notes ?? ""},
+                      ${plan?.currency || BOOKS_CURRENCY})
               RETURNING id, stay_type, profile_id, reservation_id, room_id, room_type,
                         guest_name, rate_plan_id, check_in_date, check_out_date, status,
                         currency, opened_at, opened_by, closed_at, closed_by, notes`,
@@ -1387,7 +1416,8 @@ const PostingBody = z.object({
   description: z.string().trim().max(200).optional(),
   quantity: z.coerce.number().min(0).optional(),
   unitAmount: z.coerce.number().min(0).optional(),
-  amount: z.coerce.number().min(0).optional(),
+  // below zero is a discount (adjustment) or money handed back (payment)
+  amount: z.coerce.number().optional(),
   method: z.enum(["cash", "card", "transfer", "ota"]).optional(),
   reference: z.string().trim().max(120).optional(),
 });
@@ -1397,11 +1427,7 @@ async function addPosting(req: any, res: any, forcedKind?: string) {
   if (!propertyId) return;
   const parsed = PostingBody.safeParse(req.body ?? {});
   if (!parsed.success) {
-    res.status(400).json({
-      error: "القيد غير صالح",
-      errorEn: "Invalid posting",
-      details: parsed.error.issues,
-    });
+    res.status(400).json(badInput(parsed.error));
     return;
   }
   const body = {
@@ -1413,11 +1439,25 @@ async function addPosting(req: any, res: any, forcedKind?: string) {
     res.status(400).json({ error: valid.error });
     return;
   }
+  // One window posts them all, and each is a different trust: adding a charge,
+  // taking money, giving some of it back, and forgiving it.
+  const button =
+    body.kind === "charge"
+      ? "post_charge"
+      : body.kind === "adjustment"
+        ? "discount"
+        : valid.amount < 0
+          ? "refund"
+          : "collect";
+  if (!mayHere(req, "front_office", button)) {
+    denyPermission(res, "front_office", button);
+    return;
+  }
   try {
     const actor = su(req);
     const folioId = Number(req.params.id);
     const out = await withTenant(propertyId, async (tenantDb) => {
-      const folio = await readFolio(tenantDb, folioId);
+      const folio = await readFolio(tenantDb, folioId, true);
       if (!folio)
         return {
           error: 404 as const,
@@ -1456,28 +1496,14 @@ async function addPosting(req: any, res: any, forcedKind?: string) {
                     ${body.description ?? ""}, ${valid.quantity}, ${valid.unitAmount},
                     ${amount}, ${body.method ?? null}, ${body.reference ?? null},
                     ${body.kind}, ${actor.username})
-            RETURNING id, business_date, kind, source, amount, method, description`,
+            RETURNING id, business_date, kind, code, source, amount, method, description`,
       );
-      const line = (inserted.rows ?? [])[0] as Row | undefined;
-      const ledger = line
-        ? await postFolioLine(tenantDb, {
-            id: Number(line.id),
-            folioId,
-            businessDate: String(line.business_date),
-            kind: String(line.kind),
-            source: line.source ? String(line.source) : null,
-            amount: String(line.amount),
-            method: line.method ? String(line.method) : null,
-            description: line.description ? String(line.description) : null,
-          })
-        : null;
+      const ledger = await postInsertedLine(tenantDb, folio, inserted);
       const postings = await folioPostings(tenantDb, folioId);
       return { folio: shapeFolio(folio, postings), businessDate, ledger };
     });
     if ("error" in out) {
-      const errBody: Record<string, unknown> = { error: out.message };
-      if ((out as any).messageEn) errBody.errorEn = (out as any).messageEn;
-      res.status(out.error).json(errBody);
+      res.status(out.error).json(refusal(out));
       return;
     }
     await logActivity({
@@ -1514,19 +1540,24 @@ async function addPosting(req: any, res: any, forcedKind?: string) {
 
 router.post(
   "/front-office/folios/:id/postings",
-  requireAnyPermission(["front_office", "edit"]),
+  requireAnyPermission(
+    ["front_office", "post_charge"],
+    ["front_office", "collect"],
+    ["front_office", "discount"],
+    ["front_office", "refund"],
+  ),
   (req, res) => addPosting(req, res),
 );
 
 router.post(
   "/front-office/folios/:id/payments",
-  requireAnyPermission(["front_office", "edit"]),
+  requireAnyPermission(["front_office", "collect"], ["front_office", "refund"]),
   (req, res) => addPosting(req, res, "payment"),
 );
 
 router.post(
   "/front-office/folios/:id/postings/:postingId/void",
-  requireAnyPermission(["front_office", "edit"]),
+  requireAnyPermission(["front_office", "void_charge"]),
   async (req, res): Promise<void> => {
     const propertyId = resolveProperty(req, res);
     if (!propertyId) return;
@@ -1535,7 +1566,7 @@ router.post(
       const folioId = Number(req.params.id);
       const postingId = Number(req.params.postingId);
       const out = await withTenant(propertyId, async (tenantDb) => {
-        const folio = await readFolio(tenantDb, folioId);
+        const folio = await readFolio(tenantDb, folioId, true);
         if (!folio)
           return {
             error: 404 as const,
@@ -1549,13 +1580,13 @@ router.post(
             messageEn: "This folio is closed",
           };
         }
-        const voided = await tenantDb.execute(
-          sql`UPDATE folio_postings
-                 SET voided_at = NOW(), voided_by = ${actor.username}
-               WHERE id = ${postingId} AND folio_id = ${folioId} AND voided_at IS NULL
-               RETURNING id, business_date, kind, source, amount, method, description`,
+        const found = await tenantDb.execute(
+          sql`SELECT id, business_date, kind, code, source FROM folio_postings
+               WHERE id = ${postingId} AND folio_id = ${folioId}
+                 AND voided_at IS NULL
+               FOR UPDATE`,
         );
-        const line = (voided.rows ?? [])[0] as Row | undefined;
+        const line = (found.rows ?? [])[0] as Row | undefined;
         if (!line) {
           return {
             error: 404 as const,
@@ -1563,30 +1594,78 @@ router.post(
             messageEn: "Posting not found or already voided",
           };
         }
-        // The books get the entry backwards; nothing is deleted.
-        const ledger = await postFolioLine(
-          tenantDb,
-          {
-            id: Number(line.id),
-            folioId,
-            businessDate: String(line.business_date),
-            kind: String(line.kind),
-            source: line.source ? String(line.source) : null,
-            amount: String(line.amount),
-            method: line.method ? String(line.method) : null,
-            description: line.description ? String(line.description) : null,
-          },
-          true,
+        if (line.source === "restaurant") {
+          return {
+            error: 409 as const,
+            message:
+              "This line is a restaurant check; void the check in the restaurant",
+          };
+        }
+        // Waiving a room night waives the tax that was charged on it.
+        const together = [Number(line.id)];
+        if (line.source === "rate") {
+          const tax = await tenantDb.execute(
+            sql`SELECT id FROM folio_postings
+                 WHERE folio_id = ${folioId} AND source = 'tax'
+                   AND business_date = ${line.business_date}
+                   AND voided_at IS NULL
+                 FOR UPDATE`,
+          );
+          for (const row of tax.rows ?? []) together.push(Number(row.id));
+        }
+        // The books get the entry backwards, dated the hotel's current day, so
+        // the day the line belonged to stays as it was closed.
+        const businessDate = String(
+          (await ensureBusinessDate(tenantDb)).business_date,
         );
+        const entryNos: string[] = [];
+        for (const id of together) {
+          const reversal = await reverseSource(
+            tenantDb,
+            { type: "front_office", id },
+            { by: actor.username, date: businessDate },
+          );
+          if ("closed" in reversal) {
+            return {
+              error: 409 as const,
+              ...closedPeriodRefusal(reversal.closed),
+            };
+          }
+          entryNos.push(...reversal.entryNos);
+          await tenantDb.execute(
+            sql`UPDATE folio_postings
+                   SET voided_at = NOW(), voided_by = ${actor.username}
+                 WHERE id = ${id}`,
+          );
+        }
+        const ledger: LedgerOutcome = entryNos.length
+          ? { posted: true, entryNo: entryNos.join(", ") }
+          : {
+              posted: false,
+              reason:
+                "this line never reached the books, so there is nothing to reverse",
+            };
         const postings = await folioPostings(tenantDb, folioId);
         return { folio: shapeFolio(folio, postings), ledger };
       });
       if ("error" in out) {
-        const errBody: Record<string, unknown> = { error: out.message };
-        if ((out as any).messageEn) errBody.errorEn = (out as any).messageEn;
-        res.status(Number(out.error) || 500).json(errBody);
+        res.status(Number(out.error) || 500).json(refusal(out));
         return;
       }
+      await logActivity({
+        req,
+        propertyId,
+        username: actor.username,
+        userId: actor.userId,
+        userRole: actor.userRole,
+        action: "إلغاء حركة على حساب نزيل",
+        actionType: "UPDATE",
+        module: "front_office",
+        entityType: "folio_posting",
+        entityId: folioId,
+        severity: "warning",
+        details: `line ${postingId}`,
+      });
       res.json(out);
     } catch (err) {
       fail(
@@ -1622,6 +1701,8 @@ router.get(
                 FROM folio_postings p
                 JOIN folios f ON f.id = p.folio_id
                WHERE p.voided_at IS NULL
+                 AND p.source <> 'restaurant'
+                 AND p.amount <> 0
                  AND NOT EXISTS (
                    SELECT 1 FROM gl_entries e
                     WHERE e.source_type = 'front_office'
@@ -1674,14 +1755,15 @@ router.post(
     const postingId = Number(req.params.postingId);
     try {
       const out = await withTenant(propertyId, async (tenantDb) => {
+        const folio = await readFolio(tenantDb, folioId);
         const row = await tenantDb.execute(
-          sql`SELECT id, folio_id, business_date, kind, source, amount, method,
-                     description, voided_at
+          sql`SELECT id, business_date, kind, code, source, amount, method,
+                     description, voided_at, cost_center, department
                 FROM folio_postings
                WHERE id = ${postingId} AND folio_id = ${folioId}`,
         );
         const line = (row.rows ?? [])[0] as Row | undefined;
-        if (!line)
+        if (!line || !folio)
           return {
             error: 404 as const,
             message: "القيد غير موجود",
@@ -1707,22 +1789,11 @@ router.post(
             ledger: { posted: true, entryNo: String(existing.entry_no) },
           };
         }
-        const ledger = await postFolioLine(tenantDb, {
-          id: Number(line.id),
-          folioId: Number(line.folio_id),
-          businessDate: String(line.business_date),
-          kind: String(line.kind),
-          source: line.source ? String(line.source) : null,
-          amount: String(line.amount),
-          method: line.method ? String(line.method) : null,
-          description: line.description ? String(line.description) : null,
-        });
+        const ledger = await postFolioLine(tenantDb, folioLine(folio, line));
         return { ledger };
       });
       if ("error" in out) {
-        const errBody: Record<string, unknown> = { error: out.message };
-        if ((out as any).messageEn) errBody.errorEn = (out as any).messageEn;
-        res.status(Number(out.error) || 500).json(errBody);
+        res.status(Number(out.error) || 500).json(refusal(out));
         return;
       }
       await logActivity({
@@ -1756,7 +1827,7 @@ router.post(
 
 router.post(
   "/front-office/folios/:id/close",
-  requireAnyPermission(["front_office", "edit"]),
+  requireAnyPermission(["front_office", "close_folio"]),
   async (req, res): Promise<void> => {
     const propertyId = resolveProperty(req, res);
     if (!propertyId) return;
@@ -1764,7 +1835,7 @@ router.post(
       const actor = su(req);
       const folioId = Number(req.params.id);
       const out = await withTenant(propertyId, async (tenantDb) => {
-        const folio = await readFolio(tenantDb, folioId);
+        const folio = await readFolio(tenantDb, folioId, true);
         if (!folio)
           return {
             error: 404 as const,
@@ -1798,9 +1869,7 @@ router.post(
         return { ok: true as const, folioId };
       });
       if ("error" in out) {
-        const errBody: Record<string, unknown> = { error: out.message };
-        if ((out as any).messageEn) errBody.errorEn = (out as any).messageEn;
-        res.status(Number(out.error) || 500).json(errBody);
+        res.status(Number(out.error) || 500).json(refusal(out));
         return;
       }
       res.json(out);
@@ -1955,7 +2024,7 @@ async function auditGuests(tenantDb: any, businessDate: string) {
       roomNumber: row.room_number ? String(row.room_number) : null,
       roomType: String(row.room_type ?? ""),
       ratePlanId: row.rate_plan_id ? Number(row.rate_plan_id) : null,
-      currency: String(row.currency ?? "EGP"),
+      currency: String(plan.currency ?? row.currency ?? "EGP"),
       costCenter: dims.costCenter,
       department: dims.department,
       nights: plan.nights.map((n) => ({
@@ -2221,7 +2290,7 @@ router.get(
           priceableGuests: priceable.length,
           exceptions: audit.blockers,
           exceptionCount: audit.blockers.length,
-          canPost: priceable.length > 0,
+          canPost: priceable.length > 0 || audit.guests.length === 0,
         };
       });
       res.json(out);
@@ -2255,16 +2324,10 @@ router.post(
         );
 
         const audit = await auditGuests(tenantDb, businessDate);
-        if (!audit.guests.length) {
-          return {
-            error: 409 as const,
-            message: "لا يوجد نزلاء مقيمون لترحيل إيراد الغرف لهم",
-            messageEn: "There are no in-house guests to post room charges for",
-          };
-        }
-
         const priceable = audit.guests.filter((g) => !g.blocker);
-        if (!priceable.length) {
+        // An empty house has nothing to charge, but its day still has to close:
+        // the run is recorded with nothing in it.
+        if (audit.guests.length && !priceable.length) {
           return {
             error: 409 as const,
             message: `لم يتم ترحيل أي شيء: كل الحسابات المقيمة (${audit.guests.length}) بلا خطة أسعار أو بلا سعر لنوع الغرفة`,
@@ -2527,9 +2590,7 @@ router.post(
         };
       });
       if ("error" in out) {
-        const errBody: Record<string, unknown> = { error: out.message };
-        if ((out as any).messageEn) errBody.errorEn = (out as any).messageEn;
-        res.status(Number(out.error) || 500).json(errBody);
+        res.status(Number(out.error) || 500).json(refusal(out));
         return;
       }
       await logActivity({

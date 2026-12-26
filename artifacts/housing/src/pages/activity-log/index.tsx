@@ -1,4 +1,5 @@
-﻿import { useState, useEffect } from "react";
+﻿import { pageName } from "@/config/page-names";
+import { useState, useEffect } from "react";
 import { showPrintPreview } from "@/lib/print-preview";
 import { useQuery } from "@tanstack/react-query";
 import { useAuditLog, useListActivityLogs } from "@workspace/api-client-react";
@@ -590,7 +591,7 @@ export default function ActivityLog() {
         <div>
           <h1 className="text-2xl font-bold flex items-center gap-2">
             <Activity className="w-6 h-6 text-gold" />
-            {ar ? "سجل النشاط" : "Activity Log"}
+            {pageName("activityLog", ar)}
           </h1>
         </div>
         <div className="flex gap-2 self-start sm:self-auto">
@@ -1510,7 +1511,7 @@ export default function ActivityLog() {
           {!keyAuditPropertyId && (
             <div className="rounded-lg border border-status-low-text/40 bg-status-low-bg px-4 py-3 text-sm text-status-low-text">
               {ar
-                ? "اختر فرعا محددا لعرض سجل المفاتيح."
+                ? "اختر فندقاً محدداً لعرض سجل المفاتيح."
                 : "Select a specific property to view key audit logs."}
             </div>
           )}

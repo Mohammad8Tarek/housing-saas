@@ -1211,7 +1211,7 @@ export function EditProfileDialog({
                             }
                           }}
                           placeholder={
-                            ar ? "مثال: ساكن استقبال" : "e.g. ساكن استقبال"
+                            ar ? "مثال: مسؤول استقبال" : "e.g. Receptionist"
                           }
                           dir="rtl"
                           className="h-9"

@@ -35,12 +35,15 @@ import {
   count,
   desc,
   eq,
+  gte,
   ilike,
   inArray,
+  lte,
   or,
   sql,
   type SQL,
 } from "drizzle-orm";
+import { hotelToday } from "../../lib/business-date.js";
 import { getTenantId } from "../../lib/request-utils.js";
 import { requirePermission } from "../../middlewares/permissions.js";
 import {
@@ -50,7 +53,10 @@ import {
 import { actorOf } from "../procurement/shared.js";
 import { historyPartsAr, historyPartsEn } from "../../lib/history-labels.js";
 import { entriesForSource, postToLedger } from "../../lib/ledger.js";
-import { payrollPosting } from "../../lib/ledger-postings.js";
+import {
+  payrollPaymentPosting,
+  payrollPosting,
+} from "../../lib/ledger-postings.js";
 import {
   adjustPayrollLine,
   contractsInForce,
@@ -59,6 +65,7 @@ import {
   payrollRunBalances,
   payrollRunTotals,
 } from "../../lib/payroll-math.js";
+import { salaryPrivacy } from "../../lib/salary-privacy.js";
 import dataRouter from "./data.js";
 import documentsRouter from "./documents.js";
 import { validate } from "../../middlewares/validate.js";
@@ -69,6 +76,7 @@ import {
   CreateHrEmployeeBody,
   CreateHrLeaveBody,
   CreatePayrollRunBody,
+  PayPayrollRunBody,
   DecideHrLeaveBody,
   HrAttendanceQuery,
   HrEmployeeFilterQuery,
@@ -84,6 +92,9 @@ import {
 
 const router: Router = Router();
 
+// Before every route of the module, the exports included.
+router.use(salaryPrivacy);
+
 // Import and export come first: /employees/export.csv must not be read as /employees/:id.
 router.use(dataRouter);
 router.use(documentsRouter);
@@ -93,7 +104,7 @@ function requireProperty(req: Request, res: Response): number | null {
   if (!propertyId) {
     res.status(400).json({
       success: false,
-      message: "معرّف العقار مطلوب",
+      message: "معرّف الفندق مطلوب",
       messageEn: "propertyId required",
     });
     return null;
@@ -434,7 +445,7 @@ router.delete(
       if (result.blocked) {
         res.status(409).json({
           success: false,
-          message: "هذا القسم عليه موظفون، انقلهم قبل حذفه",
+          message: "هذا القسم عليه مشتركون، انقلهم قبل حذفه",
           messageEn:
             "this department still has members; move them before deleting it",
         });
@@ -818,8 +829,11 @@ router.patch(
         "bankIban",
       ] as const;
       for (const key of text) {
-        if (body[key] !== undefined) patch[key] = String(body[key]);
+        if (body[key] !== undefined) patch[key] = String(body[key] ?? "");
       }
+      if (body.code) patch.code = String(body.code);
+      if (body.profileId !== undefined)
+        patch.profileId = body.profileId ? Number(body.profileId) : null;
       if (body.departmentId !== undefined)
         patch.departmentId = body.departmentId
           ? Number(body.departmentId)
@@ -835,6 +849,14 @@ router.patch(
         patch.transportAllowance = money(body.transportAllowance);
       if (body.annualLeaveDays !== undefined)
         patch.annualLeaveDays = Number(body.annualLeaveDays);
+      if (Number(body.managerId) === Number(req.params.id)) {
+        res.status(400).json({
+          success: false,
+          message: "Someone cannot be their own manager.",
+          messageAr: "مينفعش حد يبقى مدير نفسه.",
+        });
+        return;
+      }
       if (body.managerId !== undefined)
         patch.managerId = body.managerId ? Number(body.managerId) : null;
       if (body.nationalIdExpiry !== undefined)
@@ -949,7 +971,7 @@ router.delete(
         res.status(409).json({
           success: false,
           message: `this member has ${historyPartsEn(result.history)}; set them to terminated instead of deleting`,
-          messageAr: `لا يمكن حذف الموظف لأن له سجلاً: ${historyPartsAr(result.history)}. اجعله منتهي الخدمة بدلاً من حذفه.`,
+          messageAr: `لا يمكن حذف المشترك لأن له سجلاً: ${historyPartsAr(result.history)}. اجعله منتهي الخدمة بدلاً من حذفه.`,
           used: result.history.map(
             (h) => `${h.n} ${h.kind}${h.n === 1 ? "" : "s"}`,
           ),
@@ -1048,7 +1070,7 @@ router.post(
       if (!employeeId || !body.contractNo || !body.startDate) {
         res.status(400).json({
           success: false,
-          message: "رقم الموظف ورقم العقد وتاريخ البداية مطلوبة",
+          message: "رقم المشترك ورقم العقد وتاريخ البداية مطلوبة",
           messageEn: "employeeId, contractNo and startDate are required",
         });
         return;
@@ -1289,7 +1311,7 @@ router.post(
       if (!employeeId || !body.startDate || !body.endDate) {
         res.status(400).json({
           success: false,
-          message: "رقم الموظف وتاريخا البداية والنهاية مطلوبة",
+          message: "رقم المشترك وتاريخا البداية والنهاية مطلوبة",
           messageEn: "employeeId, startDate and endDate are required",
         });
         return;
@@ -1315,6 +1337,24 @@ router.post(
           .limit(1);
         if (!employee) return null;
 
+        // The same days asked for twice would be counted twice.
+        const [other] = await tenantDb
+          .select({
+            startDate: hrLeaveRequestsTable.startDate,
+            endDate: hrLeaveRequestsTable.endDate,
+          })
+          .from(hrLeaveRequestsTable)
+          .where(
+            and(
+              eq(hrLeaveRequestsTable.employeeId, employeeId),
+              inArray(hrLeaveRequestsTable.status, ["pending", "approved"]),
+              lte(hrLeaveRequestsTable.startDate, end),
+              gte(hrLeaveRequestsTable.endDate, start),
+            ),
+          )
+          .limit(1);
+        if (other) return { overlaps: other };
+
         const [row] = await tenantDb
           .insert(hrLeaveRequestsTable)
           .values({
@@ -1335,6 +1375,16 @@ router.post(
           success: false,
           message: "العضو غير موجود",
           messageEn: "member not found",
+        });
+        return;
+      }
+
+      if ("overlaps" in created) {
+        const { startDate, endDate } = created.overlaps;
+        res.status(409).json({
+          success: false,
+          message: `There is already a leave from ${startDate} to ${endDate}.`,
+          messageAr: `فيه إجازة متسجلة بالفعل من ${startDate} لحد ${endDate}.`,
         });
         return;
       }
@@ -1406,7 +1456,7 @@ router.post(
             .from(hrEmployeesTable)
             .where(eq(hrEmployeesTable.id, row.employeeId))
             .limit(1);
-          const today = new Date().toISOString().slice(0, 10);
+          const today = hotelToday();
           if (
             employee &&
             employee.status === "active" &&
@@ -1469,9 +1519,7 @@ router.get(
       const propertyId = requireProperty(req, res);
       if (!propertyId) return;
 
-      const workDate = String(
-        req.query.date ?? new Date().toISOString().slice(0, 10),
-      );
+      const workDate = String(req.query.date ?? hotelToday());
 
       const rows = await withTenant(propertyId, async (tenantDb) => {
         return tenantDb
@@ -1596,7 +1644,7 @@ router.post(
 
 router.get(
   "/payroll",
-  requirePermission("hr", "view"),
+  requirePermission("hr", "view_salary"),
   validate({ query: HrListQuery }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
@@ -1619,7 +1667,7 @@ router.get(
 
 router.post(
   "/payroll",
-  requirePermission("hr", "create"),
+  requirePermission("hr", "run_payroll"),
   validate({ body: CreatePayrollRunBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
@@ -1652,6 +1700,9 @@ router.post(
             and(
               sql`${hrEmployeesTable.status} in ('active', 'on_leave')`,
               sql`${hrEmployeesTable.hireDate} <= ${range.end}`,
+              // someone who left before the month began has nothing due in it,
+              // even when nobody changed their status
+              sql`(${hrEmployeesTable.endDate} is null or ${hrEmployeesTable.endDate} >= ${range.start})`,
             ),
           )
           .orderBy(asc(hrEmployeesTable.fullNameAr));
@@ -1738,7 +1789,7 @@ router.post(
 
 router.get(
   "/payroll/:id",
-  requirePermission("hr", "view"),
+  requirePermission("hr", "view_salary"),
   validate({ params: IdParams }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
@@ -1783,7 +1834,7 @@ router.get(
 
 router.patch(
   "/payroll/:id/lines/:lineId",
-  requirePermission("hr", "edit"),
+  requirePermission("hr", "run_payroll"),
   validate({ params: PayrollLineParams, body: UpdatePayrollLineBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
@@ -1799,7 +1850,8 @@ router.patch(
           .select()
           .from(hrPayrollRunsTable)
           .where(eq(hrPayrollRunsTable.id, id))
-          .limit(1);
+          .limit(1)
+          .for("update");
         if (!run) return { missing: true as const };
         if (run.status !== "draft") return { locked: true as const };
 
@@ -1900,7 +1952,7 @@ router.patch(
 
 router.post(
   "/payroll/:id/approve",
-  requirePermission("hr", "approve"),
+  requirePermission("hr", "approve_payroll"),
   validate({ params: IdParams }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
@@ -1914,7 +1966,8 @@ router.post(
           .select()
           .from(hrPayrollRunsTable)
           .where(eq(hrPayrollRunsTable.id, id))
-          .limit(1);
+          .limit(1)
+          .for("update");
         if (!run) return { missing: true as const };
         if (run.status !== "draft") return { settled: true as const };
 
@@ -2006,21 +2059,25 @@ router.post(
 
 router.post(
   "/payroll/:id/pay",
-  requirePermission("hr", "approve"),
-  validate({ params: IdParams }),
+  requirePermission("hr", "pay_payroll"),
+  validate({ params: IdParams, body: PayPayrollRunBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);
       if (!propertyId) return;
 
       const id = Number(req.params.id);
+      const method = String(
+        (req.body as Record<string, unknown>).paymentMethod ?? "bank_transfer",
+      );
 
       const result = await withTenant(propertyId, async (tenantDb) => {
         const [run] = await tenantDb
           .select()
           .from(hrPayrollRunsTable)
           .where(eq(hrPayrollRunsTable.id, id))
-          .limit(1);
+          .limit(1)
+          .for("update");
         if (!run) return { missing: true as const };
         if (run.status !== "approved") return { notApproved: true as const };
         const [updated] = await tenantDb
@@ -2028,7 +2085,10 @@ router.post(
           .set({ status: "paid", paidAt: new Date() })
           .where(eq(hrPayrollRunsTable.id, id))
           .returning();
-        return { run: updated };
+        // The approval said the hotel owes this; paying it clears the debt.
+        const payment = payrollPaymentPosting(updated, method, hotelToday());
+        const ledger = payment ? await postToLedger(tenantDb, payment) : null;
+        return { run: updated, ledger };
       });
 
       if ("missing" in result) {
@@ -2053,13 +2113,80 @@ router.post(
         propertyId,
         username: actorOf(req).name,
         userId: actorOf(req).userId,
-        action: `Marked payroll run ${result.run.period} as paid`,
+        action: `Marked payroll run ${result.run.period} as paid (${method})`,
         module: "hr",
         entityType: "hr_payroll_run",
         entityId: result.run.id,
+        ...postingRefusalFields(result.ledger),
       });
 
-      res.json({ success: true, data: result.run });
+      res.json({ success: true, data: result.run, ledger: result.ledger });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+/**
+ * Throw away a draft. A run is built from the staff list as it stood when it
+ * was created, so a raise or a new starter entered later needs the draft built
+ * again. Once approved the run is in the books and stays.
+ */
+router.delete(
+  "/payroll/:id",
+  requirePermission("hr", "run_payroll"),
+  validate({ params: IdParams }),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+      const id = Number(req.params.id);
+
+      const result = await withTenant(propertyId, async (tenantDb) => {
+        const [run] = await tenantDb
+          .select()
+          .from(hrPayrollRunsTable)
+          .where(eq(hrPayrollRunsTable.id, id))
+          .limit(1)
+          .for("update");
+        if (!run) return { missing: true as const };
+        if (run.status !== "draft") return { locked: true as const };
+        await tenantDb
+          .delete(hrPayrollLinesTable)
+          .where(eq(hrPayrollLinesTable.runId, id));
+        await tenantDb
+          .delete(hrPayrollRunsTable)
+          .where(eq(hrPayrollRunsTable.id, id));
+        return { run };
+      });
+
+      if ("missing" in result) {
+        res
+          .status(404)
+          .json({ success: false, message: "payroll run not found" });
+        return;
+      }
+      if ("locked" in result) {
+        res.status(409).json({
+          success: false,
+          message: "only a draft run can be deleted",
+          messageAr: "لا يُحذف إلا كشف لا يزال مسودة",
+        });
+        return;
+      }
+
+      await logActivity({
+        req,
+        propertyId,
+        username: actorOf(req).name,
+        userId: actorOf(req).userId,
+        action: `Deleted draft payroll run ${result.run.period}`,
+        module: "hr",
+        entityType: "hr_payroll_run",
+        entityId: id,
+      });
+
+      res.json({ success: true });
     } catch (err) {
       next(err);
     }

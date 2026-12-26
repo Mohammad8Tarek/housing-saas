@@ -6,6 +6,7 @@
  * discount and how many days a member may freeze. The member page reads this
  * list, so a price is edited in one place and every renewal picks it up.
  */
+import { pageName } from "@/config/page-names";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Download, Pencil, Plus, RefreshCw, Upload } from "lucide-react";
@@ -203,7 +204,7 @@ export default function MembershipTiersPage() {
     <div className="p-4 md:p-6 space-y-5">
       <PageHeader
         breadcrumb={ar ? "النادي والعضويات" : "Club & Memberships"}
-        title={ar ? "أنواع العضوية" : "Membership Tiers"}
+        title={pageName("membershipTiers", ar)}
         subtitle={
           ar
             ? "قائمة الأسعار التي يبيع منها النادي: السعر ودورة الفحص والعائلة والأنشطة والخصم وأيام التجميد."
@@ -238,7 +239,7 @@ export default function MembershipTiersPage() {
                 {ar ? "تصدير" : "Export"}
               </Button>
             )}
-            {can("memberships", "create") && (
+            {can("memberships", "manage_tiers") && (
               <Button
                 variant="outline"
                 size="sm"
@@ -251,7 +252,7 @@ export default function MembershipTiersPage() {
                 {ar ? "استيراد" : "Import"}
               </Button>
             )}
-            {can("memberships", "create") && (
+            {can("memberships", "manage_tiers") && (
               <Button size="sm" onClick={openCreate}>
                 <Plus className="h-4 w-4 me-2" />
                 {ar ? "نوع عضوية جديد" : "New tier"}
@@ -355,7 +356,7 @@ export default function MembershipTiersPage() {
                   />
                 </td>
                 <td className="p-3">
-                  {can("memberships", "edit") && (
+                  {can("memberships", "manage_tiers") && (
                     <Button
                       variant="ghost"
                       size="icon"

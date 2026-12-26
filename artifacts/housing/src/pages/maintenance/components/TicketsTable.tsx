@@ -695,7 +695,7 @@ export function TicketsTable({
                   <p className="text-base font-bold text-foreground">
                     {categoryFilter === "housekeeping"
                       ? ar
-                        ? "لا توجد طلبات هاوس كيبنج حالياً"
+                        ? "لا توجد طلبات تدبير منزلي حالياً"
                         : "No housekeeping orders found"
                       : categoryFilter === "maintenance"
                         ? ar

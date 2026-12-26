@@ -61,7 +61,7 @@ router.get(
       if (!propertyId)
         return res.status(400).json({
           success: false,
-          message: "معرّف العقار مطلوب",
+          message: "معرّف الفندق مطلوب",
           messageEn: "propertyId required",
         });
 
@@ -142,7 +142,7 @@ router.post(
       if (!propertyId)
         return res.status(400).json({
           success: false,
-          message: "معرّف العقار مطلوب",
+          message: "معرّف الفندق مطلوب",
           messageEn: "propertyId required",
         });
 
@@ -273,7 +273,7 @@ router.put(
       if (!propertyId || !templateId)
         return res.status(400).json({
           success: false,
-          message: "معرّف العقار والمعرّف مطلوبان",
+          message: "معرّف الفندق والمعرّف مطلوبان",
           messageEn: "propertyId and id required",
         });
 
@@ -361,7 +361,7 @@ router.get(
       if (!propertyId)
         return res.status(400).json({
           success: false,
-          message: "معرّف العقار مطلوب",
+          message: "معرّف الفندق مطلوب",
           messageEn: "propertyId required",
         });
 
@@ -516,7 +516,7 @@ router.get(
       if (!propertyId || !templateId)
         return res.status(400).json({
           success: false,
-          message: "معرّف العقار والمعرّف مطلوبان",
+          message: "معرّف الفندق والمعرّف مطلوبان",
           messageEn: "propertyId and id required",
         });
 
@@ -662,7 +662,7 @@ router.delete(
       if (!propertyId || !id)
         return res.status(400).json({
           success: false,
-          message: "معرّف العقار والمعرّف مطلوبان",
+          message: "معرّف الفندق والمعرّف مطلوبان",
           messageEn: "propertyId and id required",
         });
 
@@ -721,7 +721,7 @@ router.get(
       if (!propertyId) {
         return res.status(400).json({
           success: false,
-          message: "معرّف العقار مطلوب",
+          message: "معرّف الفندق مطلوب",
           messageEn: "propertyId required",
         });
       }
@@ -771,7 +771,7 @@ router.put(
       if (!propertyId) {
         return res.status(400).json({
           success: false,
-          message: "معرّف العقار مطلوب",
+          message: "معرّف الفندق مطلوب",
           messageEn: "propertyId required",
         });
       }
@@ -894,7 +894,7 @@ router.post(
       if (!propertyId) {
         return res.status(400).json({
           success: false,
-          message: "معرّف العقار مطلوب",
+          message: "معرّف الفندق مطلوب",
           messageEn: "propertyId required",
         });
       }
@@ -1022,7 +1022,7 @@ router.post(
       if (!propertyId)
         return res.status(400).json({
           success: false,
-          message: "معرّف العقار مطلوب",
+          message: "معرّف الفندق مطلوب",
           messageEn: "propertyId required",
         });
       const templateId = Number(req.params.id);
@@ -1108,7 +1108,7 @@ router.post(
       if (!propertyId)
         return res.status(400).json({
           success: false,
-          message: "معرّف العقار مطلوب",
+          message: "معرّف الفندق مطلوب",
           messageEn: "propertyId required",
         });
       const templateId = Number(req.params.id);

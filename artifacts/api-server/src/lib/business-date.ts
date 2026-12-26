@@ -25,6 +25,11 @@ export function todayIn(
   return parts;
 }
 
+/** Today where the hotel is. UTC is still on yesterday until 02:00 in Cairo. */
+export function hotelToday(now: Date = new Date()): string {
+  return todayIn(process.env.BUSINESS_TIMEZONE || "Africa/Cairo", now);
+}
+
 export function nextBusinessDate(current: string): string {
   if (!isValidDate(current))
     throw new Error(`Invalid business date: ${current}`);
@@ -149,9 +154,10 @@ export function dayTotals(
       else revenue += amount;
       byCode[code] = round2((byCode[code] ?? 0) + amount);
     } else if (p.kind === "payment") {
-      payments += Math.abs(amount);
+      // stored below zero; a refund is stored above it and lowers the takings
+      payments -= amount;
       const method = (p.method || "OTHER").toUpperCase();
-      byMethod[method] = round2((byMethod[method] ?? 0) + Math.abs(amount));
+      byMethod[method] = round2((byMethod[method] ?? 0) - amount);
     } else {
       adjustments += amount;
       byCode[code] = round2((byCode[code] ?? 0) + amount);

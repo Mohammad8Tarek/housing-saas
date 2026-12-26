@@ -117,7 +117,7 @@ router.get(
     if (!propertyId) {
       res
         .status(400)
-        .json({ error: "معرّف العقار مطلوب", errorEn: "propertyId required" });
+        .json({ error: "معرّف الفندق مطلوب", errorEn: "propertyId required" });
       return;
     }
 
@@ -211,7 +211,7 @@ router.put(
     if (!propertyId) {
       res
         .status(400)
-        .json({ error: "معرّف العقار مطلوب", errorEn: "propertyId required" });
+        .json({ error: "معرّف الفندق مطلوب", errorEn: "propertyId required" });
       return;
     }
 
@@ -427,7 +427,7 @@ router.post(
     if (!propertyId) {
       res
         .status(400)
-        .json({ error: "معرّف العقار مطلوب", errorEn: "propertyId required" });
+        .json({ error: "معرّف الفندق مطلوب", errorEn: "propertyId required" });
       return;
     }
 
@@ -465,7 +465,7 @@ router.post(
       username: s?.username || "hr-webhook",
       userId: s?.userId || 0,
       userRole: s?.userRole || "system",
-      action: `استقبال بيانات موظفين من HR (Push) — تم إنشاء ${result.stats.created} وتحديث ${result.stats.updated} وترقية ${result.stats.casualUpgrades} مؤقتين وإخلاء ${result.stats.departedAutoCheckouts} وتسجيل ${result.stats.lookupsAdded} مسميات`,
+      action: `استقبال بيانات سكان من HR (Push) — تم إنشاء ${result.stats.created} وتحديث ${result.stats.updated} وترقية ${result.stats.casualUpgrades} مؤقتين وإخلاء ${result.stats.departedAutoCheckouts} وتسجيل ${result.stats.lookupsAdded} مسميات`,
       actionType: "SYNC",
       module: "hr_sync",
       entityType: "profile",
@@ -488,7 +488,7 @@ router.post(
     if (!propertyId) {
       res
         .status(400)
-        .json({ error: "معرّف العقار مطلوب", errorEn: "propertyId required" });
+        .json({ error: "معرّف الفندق مطلوب", errorEn: "propertyId required" });
       return;
     }
 
@@ -501,7 +501,7 @@ router.post(
     const config = configResult?.rows?.[0];
     if (!config) {
       res.status(400).json({
-        error: "المزامنة غير مهيّأة لهذا العقار",
+        error: "المزامنة غير مهيّأة لهذا الفندق",
         errorEn: "HR sync not configured for this property",
       });
       return;
@@ -775,7 +775,7 @@ router.post(
         latencyMs,
         count: Array.isArray(rawList) ? rawList.length : 0,
         sample: Array.isArray(rawList) ? rawList.slice(0, 3) : [],
-        message: `الاتصال ناجح (${latencyMs}ms) — تم العثور على ${Array.isArray(rawList) ? rawList.length : 0} سجل موظف`,
+        message: `الاتصال ناجح (${latencyMs}ms) — تم العثور على ${Array.isArray(rawList) ? rawList.length : 0} سجل ساكن`,
       });
     } catch (err: any) {
       res.status(400).json({
@@ -840,7 +840,7 @@ router.post(
     if (!propertyId) {
       res
         .status(400)
-        .json({ error: "معرّف العقار مطلوب", errorEn: "propertyId required" });
+        .json({ error: "معرّف الفندق مطلوب", errorEn: "propertyId required" });
       return;
     }
 
@@ -856,7 +856,7 @@ router.post(
     const targetId = profileId || employeeId;
     if (!targetId) {
       res.status(400).json({
-        error: "معرّف الملف أو معرّف الموظف مطلوب",
+        error: "معرّف الملف أو معرّف الساكن مطلوب",
         errorEn: "profileId or employeeId required",
       });
       return;
@@ -947,8 +947,8 @@ router.post(
       userId: s?.userId || 0,
       userRole: s?.userRole || "system",
       action: isReturn
-        ? `عودة موظف #${targetId} من الإجازة عبر HR`
-        : `خروج موظف #${targetId} في إجازة عبر HR`,
+        ? `عودة ساكن #${targetId} من الإجازة عبر HR`
+        : `خروج ساكن #${targetId} في إجازة عبر HR`,
       actionType: "UPDATE",
       module: "hr_sync",
       entityType: "profile",
@@ -983,7 +983,7 @@ router.post(
       if (propertyId === null) return;
       if (!propertyId) {
         res.status(400).json({
-          error: "معرّف العقار مطلوب",
+          error: "معرّف الفندق مطلوب",
           errorEn: "propertyId required",
         });
         return;
@@ -999,7 +999,7 @@ router.post(
       const targetId = profileId || employeeId;
       if (!targetId) {
         res.status(400).json({
-          error: "معرّف الملف أو معرّف الموظف مطلوب",
+          error: "معرّف الملف أو معرّف الساكن مطلوب",
           errorEn: "profileId or employeeId required",
         });
         return;
@@ -1056,7 +1056,7 @@ router.post(
         userId: s?.userId || 0,
         userRole: s?.userRole || "system",
         action:
-          `تصفية ومغادرة تلقائية للموظف #${targetId} من HR` +
+          `تصفية ومغادرة تلقائية للساكن #${targetId} من HR` +
           (checkoutResult
             ? ` — تم إنهاء السكن وإخلاء الغرفة ${checkoutResult.roomNumber}`
             : ""),
@@ -1111,7 +1111,7 @@ router.get(
     if (!propertyId) {
       res
         .status(400)
-        .json({ error: "معرّف العقار مطلوب", errorEn: "propertyId required" });
+        .json({ error: "معرّف الفندق مطلوب", errorEn: "propertyId required" });
       return;
     }
 
@@ -1168,7 +1168,7 @@ router.get(
     if (!propertyId) {
       res
         .status(400)
-        .json({ error: "معرّف العقار مطلوب", errorEn: "propertyId required" });
+        .json({ error: "معرّف الفندق مطلوب", errorEn: "propertyId required" });
       return;
     }
 
@@ -1321,7 +1321,7 @@ router.get(
       if (!clockNo) {
         res.status(400).json({
           success: false,
-          error: "يرجى إدخال الرقم الوظيفي / كود الموظف (clock number)",
+          error: "يرجى إدخال الرقم الوظيفي / كود الساكن (clock number)",
         });
         return;
       }
@@ -1349,7 +1349,7 @@ router.get(
           res.json({
             success: false,
             notFound: true,
-            message: `لم يتم العثور على أي موظف يحمل الكود (${clockNo}) في المصدر "${config.label || sourceId}"`,
+            message: `لم يتم العثور على أي ساكن يحمل الكود (${clockNo}) في المصدر "${config.label || sourceId}"`,
           });
           return;
         }
@@ -1362,7 +1362,7 @@ router.get(
           res.json({
             success: false,
             notFound: true,
-            message: `لم يتم العثور على أي موظف يحمل الكود (${clockNo}) في أي مصدر من مصادر الربط المتاحة`,
+            message: `لم يتم العثور على أي ساكن يحمل الكود (${clockNo}) في أي مصدر من مصادر الربط المتاحة`,
           });
           return;
         }
@@ -1372,7 +1372,7 @@ router.get(
       logger.error({ err }, "[Esign Lookup Error]");
       res.status(400).json({
         success: false,
-        error: err?.message || "فشل جلب بيانات الموظف من HR",
+        error: err?.message || "فشل جلب بيانات الساكن من HR",
       });
     }
   },
@@ -1389,7 +1389,7 @@ router.post(
       if (!propertyId) {
         res.status(400).json({
           success: false,
-          error: "معرّف العقار مطلوب",
+          error: "معرّف الفندق مطلوب",
           errorEn: "propertyId required",
         });
         return;
@@ -1428,7 +1428,7 @@ router.post(
         res.status(400).json({
           success: false,
           error:
-            "الحد الأقصى للنطاق في المرة الواحدة هو 2000 موظف لمنع الضغط الزائد على الخادم",
+            "الحد الأقصى للنطاق في المرة الواحدة هو 2000 ساكن لمنع الضغط الزائد على الخادم",
         });
         return;
       }
@@ -1552,7 +1552,7 @@ router.post(
       if (!propertyId) {
         res.status(400).json({
           success: false,
-          error: "معرّف العقار مطلوب",
+          error: "معرّف الفندق مطلوب",
           errorEn: "propertyId required",
         });
         return;
@@ -1669,7 +1669,7 @@ router.post(
         username: s.username,
         userId: s.userId,
         userRole: s.userRole,
-        action: `تحديث وتصحيح بيانات موظفي السكن الحاليين من HR — تم فحص ${checked} ملف، تحديث ${syncResult.stats.updated}، وإضافة ${syncResult.stats.lookupsAdded} مسميات`,
+        action: `تحديث وتصحيح بيانات ساكني السكن الحاليين من HR — تم فحص ${checked} ملف، تحديث ${syncResult.stats.updated}، وإضافة ${syncResult.stats.lookupsAdded} مسميات`,
         actionType: "UPDATE",
         module: "hr_sync",
         entityType: "profile",
@@ -1687,7 +1687,7 @@ router.post(
       logger.error({ err }, "[Esign Batch Refresh Error]");
       res.status(500).json({
         success: false,
-        error: err?.message || "حدث خطأ أثناء تحديث بيانات الموظفين",
+        error: err?.message || "حدث خطأ أثناء تحديث بيانات السكان",
       });
     }
   },

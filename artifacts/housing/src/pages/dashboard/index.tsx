@@ -1,3 +1,4 @@
+import { pageName } from "@/config/page-names";
 import * as React from "react";
 import {
   useGetDashboardStats,
@@ -302,7 +303,7 @@ export default function Dashboard() {
         <div className="flex min-w-0 items-center gap-2.5">
           <div className="flex items-center gap-2.5">
             <h1 className="whitespace-nowrap text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
-              {ar ? "مركز القيادة والعمليات" : "Command & Operations"}
+              {pageName("dashboard", ar)}
             </h1>
             {isAll ? (
               <Badge
@@ -312,7 +313,7 @@ export default function Dashboard() {
                 <span></span>
                 <span>
                   {ar
-                    ? "إجمالي كل الفروع (سوبر أدمن)"
+                    ? "إجمالي كل الفنادق (سوبر أدمن)"
                     : "ALL PROPERTIES (SUPER ADMIN)"}
                 </span>
               </Badge>

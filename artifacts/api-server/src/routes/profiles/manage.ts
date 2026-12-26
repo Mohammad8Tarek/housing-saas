@@ -1,3 +1,5 @@
+import { badInput } from "../../utils/error-response.js";
+import { ProfileEdit } from "../../validation/entry-forms.js";
 import { Router } from "express";
 import {
   db,
@@ -45,11 +47,11 @@ const router: Router = Router();
 router.patch(
   "/profiles/:id",
   requirePermission("profiles", "edit"),
-  validate({ params: IdParams }),
+  validate({ params: IdParams, body: ProfileEdit }),
   async (req, res): Promise<void> => {
     const params = UpdateProfileParams.safeParse(req.params);
     if (!params.success) {
-      res.status(400).json({ ...zodErrorFields(params.error, req) });
+      res.status(400).json(badInput(params.error));
       return;
     }
 
@@ -116,7 +118,7 @@ router.patch(
 
     const parsed = UpdateProfileBody.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({ ...zodErrorFields(parsed.error, req) });
+      res.status(400).json(badInput(parsed.error));
       return;
     }
 
@@ -407,7 +409,7 @@ router.patch(
       username: s.username,
       userId: s.userId,
       userRole: s.userRole,
-      action: `تعديل بيانات الموظف: ${updated.firstName} ${updated.lastName}`,
+      action: `تعديل بيانات الساكن: ${updated.firstName} ${updated.lastName}`,
       actionType: "UPDATE",
       module: "profiles",
       entityType: "profile",
@@ -432,7 +434,7 @@ router.delete(
 
     const params = DeleteProfileParams.safeParse(req.params);
     if (!params.success) {
-      res.status(400).json({ ...zodErrorFields(params.error, req) });
+      res.status(400).json(badInput(params.error));
       return;
     }
 
@@ -485,7 +487,7 @@ router.delete(
         return {
           cannotDelete: true,
           roomNumber: activeAssignment?.roomNumber || null,
-          messageAr: `لا يمكن حذف هذا الملف الشخصي لأن الموظف (${emp.firstName} ${emp.lastName}) مقيم حالياً في ${roomDesc}. يجب إجراء تسجيل مغادرة أولاً قبل حذف الملف الشخصي.`,
+          messageAr: `لا يمكن حذف هذا الملف الشخصي لأن الساكن (${emp.firstName} ${emp.lastName}) مقيم حالياً في ${roomDesc}. يجب إجراء تسجيل مغادرة أولاً قبل حذف الملف الشخصي.`,
           messageEn: `Cannot delete profile (${emp.firstName} ${emp.lastName}) because they are currently residing in ${activeAssignment?.roomNumber ? `room ${activeAssignment.roomNumber}` : "a room"}. Please perform check-out first.`,
         };
       }
@@ -553,7 +555,7 @@ router.delete(
         username: s.username,
         userId: s.userId,
         userRole: s.userRole,
-        action: `حذف الموظف: ${result.emp.firstName} ${result.emp.lastName} (${result.emp.profileId})`,
+        action: `حذف الساكن: ${result.emp.firstName} ${result.emp.lastName} (${result.emp.profileId})`,
         actionType: "DELETE",
         module: "profiles",
         entityType: "profile",
@@ -676,7 +678,7 @@ router.patch(
         username: s.username,
         userId: s.userId,
         userRole: s.userRole,
-        action: `تحديث صورة الموظف: ${emp.firstName} ${emp.lastName}`,
+        action: `تحديث صورة الساكن: ${emp.firstName} ${emp.lastName}`,
         actionType: "UPDATE",
         module: "profiles",
         entityType: "profile",
@@ -746,7 +748,7 @@ router.patch(
         username: s.username,
         userId: s.userId,
         userRole: s.userRole,
-        action: `تحديث صورة بطاقة الموظف: ${emp.firstName} ${emp.lastName}`,
+        action: `تحديث صورة بطاقة الساكن: ${emp.firstName} ${emp.lastName}`,
         actionType: "UPDATE",
         module: "profiles",
         entityType: "profile",

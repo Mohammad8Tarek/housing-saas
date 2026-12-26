@@ -96,9 +96,9 @@ export async function sendCheckInWhatsAppNotification(params: {
         "N/A",
         fullName || `Profile #${profileId}`,
         "CHECKIN_WELCOME",
-        `تم تخطي الإرسال لعدم وجود رقم هاتف مسجل في ملف الموظف (${fullName || profileId}).`,
+        `تم تخطي الإرسال لعدم وجود رقم هاتف مسجل في ملف الساكن (${fullName || profileId}).`,
         "FAILED",
-        "رقم هاتف الموظف غير مسجل في ملفه الشخصي (No phone number in profile)",
+        "رقم هاتف الساكن غير مسجل في ملفه الشخصي (No phone number in profile)",
       ).catch(() => {});
       return;
     }

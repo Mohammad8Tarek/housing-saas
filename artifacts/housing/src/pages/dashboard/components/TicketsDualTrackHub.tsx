@@ -185,7 +185,7 @@ export function TicketsDualTrackHub({
               </div>
               <span>
                 {ar
-                  ? "مركز بلاغات وعمليات الخدمة (تذاكر الصيانة والهاوس كيبنج)"
+                  ? "مركز بلاغات وعمليات الخدمة (تذاكر الصيانة والتدبير المنزلي)"
                   : "Service Orders & Operations Hub (Maintenance & Housekeeping)"}
               </span>
             </CardTitle>
@@ -234,7 +234,7 @@ export function TicketsDualTrackHub({
                     : "text-muted-foreground hover:text-foreground",
                 )}
               >
-                {ar ? "هاوس كيبنج" : "Housekeeping"}
+                {ar ? "تدبير منزلي" : "Housekeeping"}
               </button>
             </div>
 
@@ -464,9 +464,7 @@ export function TicketsDualTrackHub({
                   <div className="w-10 h-10 rounded-xl bg-status-approved-text/15 text-status-approved-text flex items-center justify-center font-bold"></div>
                   <div>
                     <h3 className="text-sm font-black text-foreground flex items-center gap-1.5">
-                      {ar
-                        ? "شق الهاوس كيبنج والنظافة"
-                        : "Housekeeping Operations"}
+                      {ar ? "شق التدبير المنزلي" : "Housekeeping Operations"}
                       <Badge
                         variant="outline"
                         className="text-xs font-mono border-status-approved-text/30 text-status-approved-text"

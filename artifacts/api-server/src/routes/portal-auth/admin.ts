@@ -144,7 +144,7 @@ router.post(
         username: (req.session as any)?.username ?? "admin",
         userId: adminUserId,
         userRole: (req.session as any)?.userRole ?? "admin",
-        action: `إعادة تعيين كلمة مرور الموظف: ${profile.firstName} ${profile.lastName}`,
+        action: `إعادة تعيين كلمة مرور الساكن: ${profile.firstName} ${profile.lastName}`,
         actionType: "UPDATE",
         module: "profiles",
         entityType: "profile",
@@ -346,7 +346,7 @@ router.post(
         username: (req.session as any)?.username ?? "admin",
         userId: adminUserId,
         userRole: (req.session as any)?.userRole ?? "admin",
-        action: `تعيين كلمة مرور جديدة للموظف: ${profile.firstName} ${profile.lastName}`,
+        action: `تعيين كلمة مرور جديدة للساكن: ${profile.firstName} ${profile.lastName}`,
         actionType: "UPDATE",
         module: "profiles",
         entityType: "profile",
@@ -379,7 +379,7 @@ router.get(
     if (!propertyId) {
       res.status(400).json({
         success: false,
-        message: "معرّف العقار مطلوب",
+        message: "معرّف الفندق مطلوب",
         messageEn: "propertyId required",
       });
       return;
@@ -601,7 +601,7 @@ router.post(
       username: (req.session as any)?.username ?? "admin",
       userId: adminUserId,
       userRole: (req.session as any)?.userRole ?? "admin",
-      action: `${isActive ? "تفعيل" : "تعطيل"} صلاحية بوابة الموظف: ${profileId}`,
+      action: `${isActive ? "تفعيل" : "تعطيل"} صلاحية بوابة الساكن: ${profileId}`,
       actionType: "UPDATE",
       module: "profiles",
       entityType: "profile",

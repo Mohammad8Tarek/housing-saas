@@ -32,19 +32,33 @@ import {
   count,
   desc,
   eq,
+  gt,
   ilike,
   inArray,
+  lt,
   or,
   sql,
   type SQL,
 } from "drizzle-orm";
+import { hotelToday } from "../../lib/business-date.js";
 import { getTenantId } from "../../lib/request-utils.js";
-import { requirePermission } from "../../middlewares/permissions.js";
+import {
+  denyPermission,
+  mayHere,
+  requireAnyPermission,
+  requirePermission,
+} from "../../middlewares/permissions.js";
 import {
   logActivity,
   postingRefusalFields,
 } from "../../lib/activity-logger.js";
-import { actorOf } from "../procurement/shared.js";
+import {
+  given,
+  moneyButton,
+  overpaidRefusal,
+  paymentMethodOf,
+} from "../../lib/collections.js";
+import { actorOf, money } from "../procurement/shared.js";
 import { entriesForSource, postToLedger } from "../../lib/ledger.js";
 import { membershipDuesPosting } from "../../lib/ledger-postings.js";
 import dataRouter from "./data.js";
@@ -74,7 +88,7 @@ function requireProperty(req: Request, res: Response): number | null {
   if (!propertyId) {
     res.status(400).json({
       success: false,
-      message: "معرّف العقار مطلوب",
+      message: "معرّف الفندق مطلوب",
       messageEn: "propertyId required",
     });
     return null;
@@ -82,7 +96,7 @@ function requireProperty(req: Request, res: Response): number | null {
   return propertyId;
 }
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = hotelToday;
 
 function addPeriod(start: string, period: string): string {
   const d = new Date(`${start}T00:00:00Z`);
@@ -209,7 +223,7 @@ router.get(
 
 router.post(
   "/tiers",
-  requirePermission("memberships", "create"),
+  requirePermission("memberships", "manage_tiers"),
   validate({ body: CreateMembershipTierBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
@@ -270,7 +284,7 @@ router.post(
 
 router.patch(
   "/tiers/:id",
-  requirePermission("memberships", "edit"),
+  requirePermission("memberships", "manage_tiers"),
   validate({ params: IdParams, body: UpdateMembershipTierBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
@@ -754,6 +768,11 @@ router.post(
         });
         return;
       }
+      if (
+        Number(given(body.paidAmount) ?? 0) > 0 &&
+        !mayHere(req, "memberships", "collect")
+      )
+        return denyPermission(res, "memberships", "collect");
 
       const created = await withTenant(propertyId, async (tenantDb) => {
         const [tier] = await tenantDb
@@ -762,10 +781,42 @@ router.post(
           .where(eq(membershipTiersTable.id, tierId));
         if (!tier) return null;
 
-        const startDate = String(body.startDate ?? today());
+        const startDate = String(body.startDate || today());
         const endDate = body.endDate
           ? String(body.endDate)
           : addPeriod(startDate, tier.billingPeriod);
+
+        const price = Number(given(body.price) ?? tier.price);
+        const paidAmount = Number(given(body.paidAmount) ?? 0);
+        if (paidAmount > price) return { overpaid: price };
+        if (endDate < startDate) return { backwards: true as const };
+
+        // Pressing Save twice, or selling a tier the member already holds for
+        // these dates, would bill them twice. A renewal names the one it follows.
+        await tenantDb
+          .select({ id: membersTable.id })
+          .from(membersTable)
+          .where(eq(membersTable.id, memberId))
+          .for("update");
+        const [running] = body.renewedFromId
+          ? []
+          : await tenantDb
+              .select({ endDate: memberSubscriptionsTable.endDate })
+              .from(memberSubscriptionsTable)
+              .where(
+                and(
+                  eq(memberSubscriptionsTable.memberId, memberId),
+                  eq(memberSubscriptionsTable.tierId, tierId),
+                  inArray(memberSubscriptionsTable.status, [
+                    "active",
+                    "frozen",
+                  ]),
+                  lt(memberSubscriptionsTable.startDate, endDate),
+                  gt(memberSubscriptionsTable.endDate, startDate),
+                ),
+              )
+              .limit(1);
+        if (running) return { runningUntil: running.endDate };
 
         const [row] = await tenantDb
           .insert(memberSubscriptionsTable)
@@ -774,8 +825,8 @@ router.post(
             tierId,
             startDate,
             endDate,
-            price: String(body.price ?? tier.price),
-            paidAmount: String(body.paidAmount ?? "0"),
+            price: money(price),
+            paidAmount: money(paidAmount),
             status: "active",
             renewedFromId: body.renewedFromId
               ? Number(body.renewedFromId)
@@ -804,7 +855,11 @@ router.post(
           reason?: string;
           entryNo?: string;
         } | null = null;
-        const dues = membershipDuesPosting(numbered, startDate);
+        const dues = membershipDuesPosting(
+          numbered,
+          startDate,
+          paymentMethodOf(body),
+        );
         if (dues) ledger = await postToLedger(tenantDb, dues);
 
         return { subscription: numbered, ledger };
@@ -818,13 +873,35 @@ router.post(
         });
         return;
       }
+      if ("overpaid" in created) {
+        res
+          .status(400)
+          .json({ success: false, ...overpaidRefusal(created.overpaid!) });
+        return;
+      }
+      if ("runningUntil" in created) {
+        res.status(409).json({
+          success: false,
+          message: `This member already holds this membership until ${created.runningUntil}.`,
+          messageAr: `العضو عنده نفس العضوية وسارية لحد ${created.runningUntil}.`,
+        });
+        return;
+      }
+      if ("backwards" in created) {
+        res.status(400).json({
+          success: false,
+          message: "the end date is before the start date",
+          messageAr: "تاريخ النهاية قبل تاريخ البداية",
+        });
+        return;
+      }
 
       await logActivity({
         req,
         propertyId,
         username: actorOf(req).name,
         userId: actorOf(req).userId,
-        action: `Started subscription ${created.subscription.subscriptionNumber}`,
+        action: `Started subscription ${created.subscription.subscriptionNumber} (${paymentMethodOf(body)})`,
         module: "memberships",
         entityType: "member_subscription",
         entityId: created.subscription.id,
@@ -929,7 +1006,12 @@ router.get(
 
 router.patch(
   "/subscriptions/:id",
-  requirePermission("memberships", "edit"),
+  requireAnyPermission(
+    ["memberships", "edit"],
+    ["memberships", "collect"],
+    ["memberships", "refund"],
+    ["memberships", "cancel"],
+  ),
   validate({ params: IdParams, body: UpdateSubscriptionBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
@@ -939,13 +1021,38 @@ router.patch(
       const id = Number(req.params.id);
       const body = req.body as Record<string, unknown>;
       const action = String(body.action ?? "");
+      const cancels = action === "cancel" || body.status === "cancelled";
+      if (cancels && !mayHere(req, "memberships", "cancel"))
+        return denyPermission(res, "memberships", "cancel");
+      const edits =
+        (action && action !== "cancel") ||
+        (body.status && body.status !== "cancelled") ||
+        ["price", "endDate", "notes"].some((key) => body[key] !== undefined);
+      if (edits && !mayHere(req, "memberships", "edit"))
+        return denyPermission(res, "memberships", "edit");
 
-      const updated = await withTenant(propertyId, async (tenantDb) => {
+      const saved = await withTenant(propertyId, async (tenantDb) => {
         const [current] = await tenantDb
           .select()
           .from(memberSubscriptionsTable)
-          .where(eq(memberSubscriptionsTable.id, id));
+          .where(eq(memberSubscriptionsTable.id, id))
+          .for("update");
         if (!current) return null;
+
+        const price = Number(given(body.price) ?? current.price);
+        const paidAmount = Number(given(body.paidAmount) ?? current.paidAmount);
+        // Checked only when the money changes, so an old record that breaks the
+        // rule can still be frozen, resumed or cancelled.
+        if (
+          (given(body.price) !== undefined ||
+            given(body.paidAmount) !== undefined) &&
+          paidAmount > price
+        ) {
+          return { overpaid: price };
+        }
+        const button = moneyButton(paidAmount, current.paidAmount);
+        if (button && !mayHere(req, "memberships", button))
+          return { denied: button };
 
         const patch: Record<string, unknown> = {};
 
@@ -979,12 +1086,14 @@ router.patch(
           patch.status = String(body.status);
         }
 
-        if (body.paidAmount !== undefined)
-          patch.paidAmount = String(body.paidAmount);
-        if (body.price !== undefined) patch.price = String(body.price);
-        if (body.endDate !== undefined && action !== "resume")
+        if (given(body.paidAmount) !== undefined)
+          patch.paidAmount = money(paidAmount);
+        if (given(body.price) !== undefined) patch.price = money(price);
+        if (body.endDate && action !== "resume")
           patch.endDate = String(body.endDate);
-        if (body.notes !== undefined) patch.notes = String(body.notes);
+        if (body.notes !== undefined) patch.notes = String(body.notes ?? "");
+        if (Object.keys(patch).length === 0)
+          return { row: current, ledger: null, collected: 0 };
 
         const [row] = await tenantDb
           .update(memberSubscriptionsTable)
@@ -1005,10 +1114,20 @@ router.patch(
             .where(eq(membersTable.id, row.memberId));
         }
 
-        return row;
+        // What was collected since the last save is today's money. Lowering the
+        // amount hands money back, and that is posted too.
+        const collected = Number(row.paidAmount) - Number(current.paidAmount);
+        const dues = membershipDuesPosting(
+          { ...row, paidAmount: money(collected) },
+          today(),
+          paymentMethodOf(body),
+        );
+        const ledger = dues ? await postToLedger(tenantDb, dues) : null;
+
+        return { row, ledger, collected };
       });
 
-      if (!updated) {
+      if (!saved) {
         res.status(404).json({
           success: false,
           message: "الاشتراك غير موجود",
@@ -1016,19 +1135,31 @@ router.patch(
         });
         return;
       }
+      if ("overpaid" in saved) {
+        res
+          .status(400)
+          .json({ success: false, ...overpaidRefusal(saved.overpaid!) });
+        return;
+      }
+      if ("denied" in saved)
+        return denyPermission(res, "memberships", saved.denied!);
+      const { row: updated, ledger, collected } = saved;
 
       await logActivity({
         req,
         propertyId,
         username: actorOf(req).name,
         userId: actorOf(req).userId,
-        action: `${action || "Updated"} subscription ${updated.subscriptionNumber}`,
+        action: collected
+          ? `${collected > 0 ? "Collected" : "Refunded"} ${money(Math.abs(collected))} on subscription ${updated.subscriptionNumber} (${paymentMethodOf(body)})`
+          : `${action || "Updated"} subscription ${updated.subscriptionNumber}`,
         module: "memberships",
         entityType: "member_subscription",
         entityId: updated.id,
+        ...postingRefusalFields(ledger),
       });
 
-      res.json({ success: true, data: updated });
+      res.json({ success: true, data: updated, ledger });
     } catch (err) {
       next(err);
     }

@@ -126,7 +126,7 @@ export type CheckLine = {
 
 export const CHECK_STATUS_LABELS: Record<string, { en: string; ar: string }> = {
   open: { en: "Open", ar: "مفتوحة" },
-  settled: { en: "Settled", ar: "محسومة" },
+  settled: { en: "Settled", ar: "مسدَّدة" },
   void: { en: "Void", ar: "ملغاة" },
 };
 

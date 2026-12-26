@@ -426,7 +426,7 @@ router.post(
           success: false,
           verdict: "DENIED",
           reason:
-            "لم يتم التعرف على كود الموظف أو رمز الـ QR / Invalid QR payload",
+            "لم يتم التعرف على كود الساكن أو رمز الـ QR / Invalid QR payload",
         });
         return;
       }
@@ -524,7 +524,7 @@ router.post(
           verdict: "DENIED",
           statusCode: "RESIDENT_NOT_FOUND",
           reason:
-            "الموظف غير مسجل بنظام السكن / Resident not found in housing records",
+            "الساكن غير مسجل بنظام السكن / Resident not found in housing records",
           employeeId: targetEmployeeId,
         });
         return;
@@ -571,7 +571,7 @@ router.post(
           verdict: "WARNING",
           statusCode: "VACATION",
           reason:
-            "الموظف مسجل في إجازة رسمية / Resident is currently on vacation",
+            "الساكن مسجل في إجازة رسمية / Resident is currently on vacation",
           resident: residentPayload,
         });
         return;
@@ -584,7 +584,7 @@ router.post(
           verdict: "DENIED",
           statusCode: "NO_ACTIVE_HOUSING",
           reason:
-            "لا يوجد تسكين نشط للموظف - تم إخلاء الغرفة أو غير مسكن / No active room assignment",
+            "لا يوجد تسكين نشط للساكن - تم إخلاء الغرفة أو غير مسكن / No active room assignment",
           resident: residentPayload,
         });
         return;
@@ -633,7 +633,7 @@ router.post(
 
       if (!employeeId || !fullName) {
         res.status(400).json({
-          error: "بيانات مطلوبة ناقصة: رقم الموظف والاسم",
+          error: "بيانات مطلوبة ناقصة: رقم الساكن والاسم",
           errorEn: "Missing required fields (employeeId, fullName)",
         });
         return;
@@ -958,7 +958,7 @@ router.post(
       if (!propertyId) {
         res.status(400).json({
           success: false,
-          error: "معرّف العقار مطلوب",
+          error: "معرّف الفندق مطلوب",
           errorEn: "propertyId required",
         });
         return;
@@ -1125,7 +1125,7 @@ router.get(
       const propertyId = getTenantId(req);
       if (!propertyId) {
         res.status(400).json({
-          error: "معرّف العقار مطلوب",
+          error: "معرّف الفندق مطلوب",
           errorEn: "propertyId required",
         });
         return;
@@ -1150,7 +1150,7 @@ router.post(
       const propertyId = getTenantId(req);
       if (!propertyId) {
         res.status(400).json({
-          error: "معرّف العقار مطلوب",
+          error: "معرّف الفندق مطلوب",
           errorEn: "propertyId required",
         });
         return;
@@ -1214,7 +1214,7 @@ router.patch(
       const id = Number(req.params.id);
       if (!propertyId) {
         res.status(400).json({
-          error: "معرّف العقار مطلوب",
+          error: "معرّف الفندق مطلوب",
           errorEn: "propertyId required",
         });
         return;
@@ -1289,7 +1289,7 @@ router.delete(
       const id = Number(req.params.id);
       if (!propertyId) {
         res.status(400).json({
-          error: "معرّف العقار مطلوب",
+          error: "معرّف الفندق مطلوب",
           errorEn: "propertyId required",
         });
         return;

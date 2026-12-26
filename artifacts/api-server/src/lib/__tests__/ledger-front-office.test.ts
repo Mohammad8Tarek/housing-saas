@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { folioPostingEntry, folioVoidEntry } from "../ledger-postings.js";
+import { folioPostingEntry } from "../ledger-postings.js";
 
 /**
  * The front desk took money for months without telling the ledger. These pin
- * the shape of what it now tells it: which side each line lands on, and that a
- * void reverses rather than erases.
+ * the shape of what it now tells it: which side each line lands on.
  */
 
 const night = {
@@ -95,49 +94,40 @@ describe("folioPostingEntry", () => {
     expect(entry!.lines.map((l) => l.accountCode)).toEqual(["4050", "1030"]);
   });
 
-  it("posts nothing when there is no money on the line", () => {
-    expect(folioPostingEntry({ ...night, amount: "0" })).toBeNull();
-    expect(folioPostingEntry({ ...night, amount: "" })).toBeNull();
-  });
-});
-
-describe("folioVoidEntry", () => {
-  it("swaps the sides and says it is a void", () => {
-    const original = folioPostingEntry(night)!;
-    const voided = folioVoidEntry(night)!;
-    expect(voided.lines.map((l) => [l.accountCode, l.debit, l.credit])).toEqual(
-      [
-        ["1030", undefined, 450],
-        ["4010", 450, undefined],
-      ],
-    );
-    expect(voided.descriptionAr).toContain("إلغاء");
-    expect(voided.sourceType).toBe(original.sourceType);
-    expect(voided.sourceId).toBe(original.sourceId);
+  it("takes a discount on the room off room revenue", () => {
+    const entry = folioPostingEntry({
+      ...night,
+      kind: "adjustment",
+      source: "adjustment",
+      code: "ROOM",
+      amount: "-50.00",
+    });
+    expect(entry!.lines.map((l) => l.accountCode)).toEqual(["4010", "1030"]);
   });
 
-  it("voids a payment by taking the money back out of the drawer", () => {
-    const payment = {
+  it("gives a refund back out of the drawer", () => {
+    const entry = folioPostingEntry({
       ...night,
       kind: "payment",
       source: "payment",
-      amount: "-450.00",
+      amount: "100.00",
       method: "cash",
-    };
-    // the cash line keeps its place and loses its debit: Dr 1030 / Cr 1010
-    expect(
-      folioVoidEntry(payment)!.lines.map((l) => [
-        l.accountCode,
-        l.debit,
-        l.credit,
-      ]),
-    ).toEqual([
-      ["1010", undefined, 450],
-      ["1030", 450, undefined],
-    ]);
+    });
+    expect(entry!.lines.map((l) => l.accountCode)).toEqual(["1030", "1010"]);
   });
 
-  it("has nothing to void when the posting carried no money", () => {
-    expect(folioVoidEntry({ ...night, amount: "0" })).toBeNull();
+  it("leaves a restaurant check to its own entry", () => {
+    expect(folioPostingEntry({ ...night, source: "restaurant" })).toBeNull();
+  });
+
+  it("says which currency the line is in", () => {
+    expect(folioPostingEntry({ ...night, currency: "USD" })!.currency).toBe(
+      "USD",
+    );
+  });
+
+  it("posts nothing when there is no money on the line", () => {
+    expect(folioPostingEntry({ ...night, amount: "0" })).toBeNull();
+    expect(folioPostingEntry({ ...night, amount: "" })).toBeNull();
   });
 });

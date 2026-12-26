@@ -1,7 +1,7 @@
 import type { Request, Response, NextFunction } from "express";
 import { ZodError } from "zod";
 import { logger } from "../lib/logger.js";
-import { formatZodError } from "../utils/error-response.js";
+import { badInput } from "../utils/error-response.js";
 
 export interface HttpError extends Error {
   status?: number;
@@ -16,6 +16,39 @@ export function notFoundHandler(_req: Request, res: Response): void {
   });
 }
 
+/**
+ * A route that answers 500 with the driver's own words would show the person a
+ * raw SQL statement, table names and values included. Those words stay in the
+ * log; the screen gets a sentence.
+ */
+export function hideDatabaseErrors(
+  _req: Request,
+  res: Response,
+  next: NextFunction,
+): void {
+  const json = res.json.bind(res);
+  res.json = (body: unknown) => {
+    if (
+      res.statusCode >= 500 &&
+      body &&
+      typeof body === "object" &&
+      /Failed query:|"stack":/.test(JSON.stringify(body))
+    ) {
+      const messageEn =
+        "The server could not complete this. Nothing was saved.";
+      return json({
+        success: false,
+        error: "السيرفر ماقدرش يكمل العملية، ومفيش حاجة اتحفظت.",
+        errorEn: messageEn,
+        messageEn,
+        messageAr: "السيرفر ماقدرش يكمل العملية، ومفيش حاجة اتحفظت.",
+      });
+    }
+    return json(body);
+  };
+  next();
+}
+
 export function errorHandler(
   err: unknown,
   req: Request,
@@ -24,14 +57,7 @@ export function errorHandler(
 ): void {
   if (err instanceof ZodError) {
     logger.warn({ url: req.url, errors: err.issues }, "Zod validation error");
-    // Arabic leads and the English rides beside it, the same shape the route
-    // validation middleware sends, so a screen never gets one language only.
-    res.status(400).json({
-      success: false,
-      message: formatZodError(err, true),
-      messageEn: formatZodError(err, false),
-      details: err.issues,
-    });
+    res.status(400).json(badInput(err));
     return;
   }
 
@@ -43,10 +69,13 @@ export function errorHandler(
     (err as { cause?: { code?: string } })?.cause?.code;
   if (pgCode === "23505") {
     logger.warn({ url: req.url, method: req.method }, "Unique violation");
+    const messageAr = "هذه القيمة مستخدمة بالفعل (كود أو رقم مكرر)";
+    const messageEn = "That value is already in use (duplicate code or number)";
     res.status(409).json({
       success: false,
-      message: "هذه القيمة مستخدمة بالفعل (كود أو رقم مكرر)",
-      messageEn: "That value is already in use (duplicate code or number)",
+      message: messageAr,
+      messageEn,
+      messageAr,
     });
     return;
   }

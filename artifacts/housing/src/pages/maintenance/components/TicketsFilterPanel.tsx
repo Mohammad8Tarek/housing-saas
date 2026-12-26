@@ -191,7 +191,7 @@ export function TicketsFilterPanel({
                 )}
                 {canViewHsk && (
                   <SelectItem value="housekeeping">
-                    {ar ? "هاوس كيبنج" : "Housekeeping"}
+                    {ar ? "تدبير منزلي" : "Housekeeping"}
                   </SelectItem>
                 )}
                 {hasBoth && (

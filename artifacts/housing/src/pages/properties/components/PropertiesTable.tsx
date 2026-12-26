@@ -346,7 +346,7 @@ export function renderPropertiesTable(s: PropertiesState) {
                         size="icon"
                         title={
                           ar
-                            ? "معلومات وتفاصيل العقار"
+                            ? "معلومات وتفاصيل الفندق"
                             : "Property Details & Contacts"
                         }
                         className="h-8 w-8 text-blue-600 hover:text-blue-700 hover:bg-blue-500/10"
@@ -410,7 +410,7 @@ export function renderPropertiesTable(s: PropertiesState) {
                 <div className="flex flex-col items-center gap-2 text-muted-foreground">
                   <Building2 className="w-8 h-8 opacity-30" />
                   <p className="font-medium">
-                    {ar ? "لم يتم العثور على عقارات" : "No properties found"}
+                    {ar ? "لم يتم العثور على فنادق" : "No properties found"}
                   </p>
                 </div>
               </TableCell>

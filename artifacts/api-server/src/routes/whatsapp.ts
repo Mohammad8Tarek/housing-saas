@@ -44,7 +44,7 @@ function requireTenantId(req: any, res: any): number | null {
   if (!propertyId) {
     res
       .status(400)
-      .json({ error: "معرّف العقار مطلوب", errorEn: "propertyId required" });
+      .json({ error: "معرّف الفندق مطلوب", errorEn: "propertyId required" });
     return null;
   }
   return propertyId;
@@ -907,7 +907,7 @@ router.get(
       if (!propertyId) {
         res.status(400).json({
           success: false,
-          message: "معرّف العقار مطلوب",
+          message: "معرّف الفندق مطلوب",
           messageEn: "propertyId is required",
         });
         return;

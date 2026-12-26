@@ -1,3 +1,4 @@
+import { pageName } from "@/config/page-names";
 import { useState, useEffect, useMemo } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -444,16 +445,16 @@ export function ProfilesPage() {
         [profile.profileId]: { hasAccount: true, isActive: nextActive },
       }));
       if (!nextActive) {
-        toast.success(ar ? "تم تعطيل بوابة الموظف" : "Portal access disabled");
+        toast.success(ar ? "تم تعطيل بوابة الساكن" : "Portal access disabled");
         return;
       }
       if (data.temporaryPassword) {
-        toast.success(ar ? "تم تفعيل بوابة الموظف" : "Portal access enabled", {
+        toast.success(ar ? "تم تفعيل بوابة الساكن" : "Portal access enabled", {
           description: `${ar ? "كلمة المرور المؤقتة" : "Temporary password"}: ${data.temporaryPassword}`,
           duration: 20000,
         });
       } else {
-        toast.success(ar ? "تم تفعيل بوابة الموظف" : "Portal access enabled");
+        toast.success(ar ? "تم تفعيل بوابة الساكن" : "Portal access enabled");
       }
     } catch (err: any) {
       toast.error(ar ? "خطأ" : "Error", { description: err.message });
@@ -885,9 +886,7 @@ export function ProfilesPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">
-            {ar ? "الملفات الشخصية" : "Profiles"}
-          </h1>
+          <h1 className="text-2xl font-bold">{pageName("residents", ar)}</h1>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <ColumnChooser
@@ -1714,10 +1713,10 @@ export function ProfilesPage() {
                                 {portalAccounts[emp.profileId]?.hasAccount &&
                                 portalAccounts[emp.profileId]?.isActive
                                   ? ar
-                                    ? "تعطيل بوابة الموظف"
+                                    ? "تعطيل بوابة الساكن"
                                     : "Disable portal access"
                                   : ar
-                                    ? "تفعيل بوابة الموظف"
+                                    ? "تفعيل بوابة الساكن"
                                     : "Enable portal access"}
                               </DropdownMenuItem>
                             </PermissionGate>

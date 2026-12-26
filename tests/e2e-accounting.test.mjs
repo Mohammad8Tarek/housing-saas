@@ -1,0 +1,664 @@
+// ============================================================================
+// Accounting integration suite
+//
+// Runs against a REAL api-server + PostgreSQL and checks what the books say
+// after each event, not only that the request succeeded. A posted entry can
+// never be deleted, so the suite only runs against a local server and skips
+// itself (exit 0) otherwise.
+//
+// Usage:
+//   API_URL=http://localhost:4000 ADMIN_USER=admin ADMIN_PASS=... PROPERTY_ID=1 \
+//     pnpm run test:accounting
+// ============================================================================
+import { test, before } from "node:test";
+import assert from "node:assert/strict";
+
+const API_URL = (process.env.API_URL || "http://localhost:4000").replace(
+  /\/+$/,
+  "",
+);
+const ADMIN_USER = process.env.ADMIN_USER || "admin";
+const ADMIN_PASS = process.env.ADMIN_PASS || "Test@12345";
+const PROPERTY_ID = Number(process.env.PROPERTY_ID || 1);
+const LOCAL = ["localhost", "127.0.0.1"].includes(new URL(API_URL).hostname);
+
+const TODAY = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Africa/Cairo",
+}).format(new Date());
+const THIS_MONTH = TODAY.slice(0, 7);
+// Months of their own, so a rerun never meets a month an earlier run closed.
+const YEAR = 2030 + (Math.floor(Date.now() / 1000) % 900);
+
+let cookie = "";
+let csrf = "";
+let ready = false;
+let accounts = [];
+
+async function api(method, path, body) {
+  const url = new URL(`${API_URL}/api${path}`);
+  url.searchParams.set("propertyId", String(PROPERTY_ID));
+  const res = await fetch(url, {
+    method,
+    headers: {
+      "Content-Type": "application/json",
+      ...(cookie ? { Cookie: cookie } : {}),
+      ...(csrf ? { "X-CSRF-Token": csrf } : {}),
+    },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  const set = res.headers.getSetCookie();
+  if (set.length) cookie = set.map((c) => c.split(";")[0]).join("; ");
+  const text = await res.text();
+  try {
+    return { status: res.status, json: JSON.parse(text) };
+  } catch {
+    return { status: res.status, json: { raw: text } };
+  }
+}
+
+const accountId = (code) => accounts.find((a) => a.code === code).id;
+
+/** Debit less credit of one account in the trial balance. */
+async function balance(code, period) {
+  const { json } = await api(
+    "GET",
+    `/accounting/trial-balance${period ? `?period=${period}` : ""}`,
+  );
+  const row = json.data.rows.find((r) => r.code === code);
+  return row ? Math.round((row.debit - row.credit) * 100) / 100 : 0;
+}
+
+/** How much an account moved while `work` ran. */
+async function moved(codes, work) {
+  const start = {};
+  for (const code of codes) start[code] = await balance(code);
+  const result = await work();
+  const delta = {};
+  for (const code of codes)
+    delta[code] = Math.round(((await balance(code)) - start[code]) * 100) / 100;
+  return { delta, result };
+}
+
+const draft = (entryDate, amount, extra = {}) =>
+  api("POST", "/accounting/entries", {
+    entryDate,
+    descriptionAr: "قيد اختبار",
+    lines: [
+      { accountId: accountId("1010"), debit: amount },
+      { accountId: accountId("4050"), credit: amount },
+    ],
+    ...extra,
+  });
+
+async function posted(entryDate, amount) {
+  const created = await draft(entryDate, amount);
+  assert.equal(created.status, 201, JSON.stringify(created.json));
+  const { id } = created.json.data;
+  const done = await api("POST", `/accounting/entries/${id}/post`, {});
+  assert.equal(done.status, 200, JSON.stringify(done.json));
+  return id;
+}
+
+before(async () => {
+  if (!LOCAL) return;
+  try {
+    const login = await api("POST", "/auth/login", {
+      username: ADMIN_USER,
+      password: ADMIN_PASS,
+    });
+    if (login.status !== 200) return;
+    csrf = (await api("GET", "/csrf")).json.csrfToken;
+    await api("POST", "/accounting/accounts/seed", {});
+    accounts = (await api("GET", "/accounting/accounts")).json.data;
+    ready = accounts.length > 0;
+  } catch {
+    ready = false;
+  }
+});
+
+const it = (name, fn) =>
+  test(name, async (t) => {
+    if (!ready) return t.skip("needs a local API with a chart of accounts");
+    await fn(t);
+  });
+
+// ─── the ledger ─────────────────────────────────────────────────────────────
+
+it("a reversed entry leaves nothing in the reports", async () => {
+  const { delta } = await moved(["1010", "4050"], async () => {
+    const id = await posted(TODAY, 100);
+    const back = await api("POST", `/accounting/entries/${id}/reverse`, {
+      reason: "test",
+    });
+    assert.equal(back.status, 201, JSON.stringify(back.json));
+  });
+  assert.deepEqual(delta, { 1010: 0, 4050: 0 });
+
+  const income = await api(
+    "GET",
+    `/accounting/income-statement?period=${THIS_MONTH}`,
+  );
+  const trial = await api(
+    "GET",
+    `/accounting/trial-balance?period=${THIS_MONTH}`,
+  );
+  assert.equal(trial.json.data.totals.balanced, true);
+  assert.equal(income.status, 200);
+});
+
+it("numbering survives a deleted draft", async () => {
+  const first = await draft(`${YEAR}-01-05`, 5);
+  await draft(`${YEAR}-01-06`, 6);
+  const gone = await api("DELETE", `/accounting/entries/${first.json.data.id}`);
+  assert.equal(gone.status, 200);
+  const next = await draft(`${YEAR}-01-07`, 7);
+  assert.equal(next.status, 201, JSON.stringify(next.json));
+  assert.match(next.json.data.entryNo, /-0003$/);
+});
+
+it("a month whose entry was reversed later still takes entries", async () => {
+  const id = await posted("2025-01-05", 5);
+  const back = await api("POST", `/accounting/entries/${id}/reverse`, {});
+  assert.equal(back.status, 201, JSON.stringify(back.json));
+  assert.equal(back.json.data.period, THIS_MONTH);
+  assert.ok(
+    back.json.data.entryNo.startsWith(`JE-${THIS_MONTH.replace("-", "")}-`),
+  );
+  const next = await draft("2025-01-06", 5);
+  assert.equal(next.status, 201, JSON.stringify(next.json));
+});
+
+it("entries created at the same moment get different numbers", async () => {
+  const all = await Promise.all(
+    [1, 2, 3, 4, 5].map((n) => draft(`${YEAR}-02-0${n}`, n)),
+  );
+  assert.deepEqual(
+    all.map((r) => r.status),
+    [201, 201, 201, 201, 201],
+  );
+  assert.equal(new Set(all.map((r) => r.json.data.entryNo)).size, 5);
+});
+
+it("one entry is reversed once, however many times it is pressed", async () => {
+  const id = await posted(TODAY, 40);
+  const all = await Promise.all(
+    [1, 2, 3].map(() => api("POST", `/accounting/entries/${id}/reverse`, {})),
+  );
+  assert.deepEqual(all.map((r) => r.status).sort(), [201, 409, 409]);
+});
+
+it("an entry typed by hand is always marked manual", async () => {
+  const made = await draft(TODAY, 1, { sourceType: "payroll", sourceId: 1 });
+  assert.equal(made.json.data.sourceType, "manual");
+  assert.equal(made.json.data.sourceId, null);
+});
+
+it("a retired account takes no new lines", async () => {
+  const id = accountId("5080");
+  await api("PATCH", `/accounting/accounts/${id}`, { isActive: false });
+  const made = await api("POST", "/accounting/entries", {
+    entryDate: TODAY,
+    lines: [
+      { accountId: id, debit: 1 },
+      { accountId: accountId("1010"), credit: 1 },
+    ],
+  });
+  await api("PATCH", `/accounting/accounts/${id}`, { isActive: true });
+  assert.equal(made.status, 400);
+});
+
+it("an account with entries cannot become a heading", async () => {
+  await posted(TODAY, 1);
+  const changed = await api(
+    "PATCH",
+    `/accounting/accounts/${accountId("1010")}`,
+    { isPostable: false },
+  );
+  assert.equal(changed.status, 409);
+});
+
+it("a closed month refuses entries", async () => {
+  await posted(`${YEAR}-03-05`, 5);
+  const closed = await api("POST", `/accounting/periods/${YEAR}-03/close`, {});
+  assert.equal(closed.status, 200, JSON.stringify(closed.json));
+  assert.equal((await draft(`${YEAR}-03-06`, 5)).status, 409);
+});
+
+// ─── what each module puts in the books ─────────────────────────────────────
+
+const TAG = Date.now().toString(36).toUpperCase();
+let made = 0;
+const code = (prefix) => `${prefix}${TAG}${++made}`;
+
+async function ok(promise, status = 201) {
+  const res = await promise;
+  assert.equal(res.status, status, JSON.stringify(res.json));
+  return res.json;
+}
+
+let menu;
+async function openCheck() {
+  menu ??= await (async () => {
+    const outlet = await ok(
+      api("POST", "/restaurant/outlets", {
+        code: code("O"),
+        nameAr: "مطعم",
+        nameEn: "Restaurant",
+        taxPercent: 14,
+        serviceChargePercent: 12,
+      }),
+    );
+    const item = await ok(
+      api("POST", "/restaurant/menu/items", {
+        outletId: outlet.data.id,
+        code: code("I"),
+        nameAr: "صنف",
+        nameEn: "Item",
+        price: 100,
+      }),
+    );
+    return { outletId: outlet.data.id, itemId: item.data.id };
+  })();
+  const check = await ok(
+    api("POST", "/restaurant/checks", { outletId: menu.outletId }),
+  );
+  const { id } = check.data;
+  await ok(
+    api("POST", `/restaurant/checks/${id}/items`, {
+      menuItemId: menu.itemId,
+      quantity: 1,
+    }),
+  );
+  return id;
+}
+const settle = (id, body) =>
+  api("POST", `/restaurant/checks/${id}/settle`, body);
+
+async function openFolio(extra = {}) {
+  const made = await ok(
+    api("POST", "/front-office/folios", {
+      guestName: `نزيل ${TAG}`,
+      checkInDate: TODAY,
+      checkOutDate: "2099-12-30",
+      ...extra,
+    }),
+  );
+  return made.folio;
+}
+const folioLine = (id, body) =>
+  api("POST", `/front-office/folios/${id}/postings`, body);
+
+it("a card check goes to the bank, and voiding it empties the books", async () => {
+  const books = ["1010", "1020", "4020", "2020"];
+  let id;
+  const sale = await moved(books, async () => {
+    id = await openCheck();
+    await ok(settle(id, { paymentMethod: "card" }), 200);
+  });
+  assert.deepEqual(sale.delta, {
+    1010: 0,
+    1020: 127.68,
+    4020: -112,
+    2020: -15.68,
+  });
+  const undone = await moved(books, () =>
+    ok(api("POST", `/restaurant/checks/${id}/void`, {}), 200),
+  );
+  assert.deepEqual(undone.delta, {
+    1010: 0,
+    1020: -127.68,
+    4020: 112,
+    2020: 15.68,
+  });
+  const again = await api("POST", `/restaurant/checks/${id}/void`, {});
+  assert.equal(again.status, 409);
+});
+
+it("a settled check cannot be edited, and is settled once", async () => {
+  const id = await openCheck();
+  const { delta } = await moved(["1010"], async () => {
+    const all = await Promise.all(
+      [1, 2, 3].map(() => settle(id, { paymentMethod: "cash" })),
+    );
+    assert.deepEqual(all.map((r) => r.status).sort(), [200, 409, 409]);
+  });
+  assert.equal(delta[1010], 127.68);
+  const { data } = await ok(api("GET", `/restaurant/checks/${id}`), 200);
+  const edit = await api(
+    "PATCH",
+    `/restaurant/checks/${id}/items/${data.items[0].id}`,
+    { quantity: 5 },
+  );
+  assert.equal(edit.status, 409);
+  // and a line is reached only through its own check
+  const other = await openCheck();
+  const stray = await api(
+    "PATCH",
+    `/restaurant/checks/${other}/items/${data.items[0].id}`,
+    { quantity: 5 },
+  );
+  assert.equal(stray.status, 404);
+});
+
+it("a complimentary check earns nothing", async () => {
+  const { delta } = await moved(["1010", "1020", "4020"], async () => {
+    const id = await openCheck();
+    await ok(settle(id, { paymentMethod: "complimentary" }), 200);
+  });
+  assert.deepEqual(delta, { 1010: 0, 1020: 0, 4020: 0 });
+});
+
+it("a room charge lands on the guest's bill, once in the books", async () => {
+  const folio = await openFolio();
+  const id = await openCheck();
+  assert.equal(
+    (await settle(id, { paymentMethod: "room_charge" })).status,
+    400,
+  );
+  const charged = await moved(["1030", "4020"], () =>
+    ok(settle(id, { paymentMethod: "room_charge", folioId: folio.id }), 200),
+  );
+  assert.deepEqual(charged.delta, { 1030: 127.68, 4020: -112 });
+  let bill = await ok(api("GET", `/front-office/folios/${folio.id}`), 200);
+  assert.equal(bill.summary.balance, 127.68);
+
+  const line = bill.postings[0];
+  const wrongDoor = await api(
+    "POST",
+    `/front-office/folios/${folio.id}/postings/${line.id}/void`,
+    {},
+  );
+  assert.equal(wrongDoor.status, 409);
+  await ok(api("POST", `/restaurant/checks/${id}/void`, {}), 200);
+  bill = await ok(api("GET", `/front-office/folios/${folio.id}`), 200);
+  assert.equal(bill.summary.balance, 0);
+});
+
+it("a discount and a refund move the guest's bill and the books together", async () => {
+  const folio = await openFolio();
+  const { delta } = await moved(["1010", "1030", "4010", "4050"], async () => {
+    await ok(folioLine(folio.id, { kind: "charge", amount: 500 }));
+    await ok(folioLine(folio.id, { kind: "adjustment", amount: -50 }));
+    await ok(
+      folioLine(folio.id, { kind: "payment", amount: 500, method: "cash" }),
+    );
+    const last = await ok(
+      folioLine(folio.id, { kind: "payment", amount: -50, method: "cash" }),
+    );
+    assert.equal(last.folio.summary.balance, 0);
+    assert.equal(last.folio.summary.payments, 450);
+  });
+  assert.deepEqual(delta, { 1010: 450, 1030: 0, 4010: 0, 4050: -450 });
+  assert.equal(
+    (await folioLine(folio.id, { kind: "charge", amount: -5 })).status,
+    400,
+  );
+});
+
+it("dollars are not written down as pounds", async () => {
+  const plan = await ok(
+    api("POST", "/front-office/rate-plans", {
+      code: code("U"),
+      nameEn: "USD",
+      currency: "USD",
+      baseAmount: 100,
+      taxPercent: 14,
+    }),
+  );
+  const { delta } = await moved(["1030", "4010"], async () => {
+    const folio = await openFolio({ ratePlanId: plan.id });
+    assert.equal(folio.currency, "USD");
+    assert.equal(folio.summary.balance, 114);
+  });
+  assert.deepEqual(delta, { 1030: 0, 4010: 0 });
+});
+
+it("a waived night takes its tax with it and does not come back", async () => {
+  const plan = await ok(
+    api("POST", "/front-office/rate-plans", {
+      code: code("E"),
+      nameEn: "EGP",
+      baseAmount: 100,
+      taxPercent: 14,
+    }),
+  );
+  const folio = await openFolio({ ratePlanId: plan.id });
+  const night = folio.postings.find((p) => p.code === "ROOM");
+  const { result, delta } = await moved(["1030"], () =>
+    ok(
+      api(
+        "POST",
+        `/front-office/folios/${folio.id}/postings/${night.id}/void`,
+        {},
+      ),
+      200,
+    ),
+  );
+  assert.equal(result.folio.summary.balance, 0);
+  assert.equal(delta[1030], -114);
+  // Guests opened without a price hold the day until each one has a plan.
+  const audit = () =>
+    ok(api("POST", "/front-office/night-audit/post", {}), 200);
+  for (const { folioId } of (await audit()).exceptions) {
+    await ok(
+      api("PUT", `/front-office/folios/${folioId}/rate-plan`, {
+        ratePlanId: plan.id,
+      }),
+      200,
+    );
+  }
+  await audit();
+  await ok(api("POST", "/front-office/end-of-day/close", {}), 200);
+  const after = await ok(api("GET", `/front-office/folios/${folio.id}`), 200);
+  assert.equal(
+    after.postings.filter((p) => p.businessDate === night.businessDate).length,
+    0,
+  );
+});
+
+it("club and sports money is booked the day it is collected", async () => {
+  const tier = await ok(
+    api("POST", "/memberships/tiers", {
+      code: code("T"),
+      nameAr: "ذهبي",
+      nameEn: "Gold",
+      price: 1000,
+      billingPeriod: "annual",
+    }),
+  );
+  const member = await ok(
+    api("POST", "/memberships/members", { fullNameAr: "عضو" }),
+  );
+  const { data: sub } = await ok(
+    api("POST", `/memberships/members/${member.data.id}/subscriptions`, {
+      tierId: tier.data.id,
+      paidAmount: "",
+    }),
+  );
+  const collect = (body, status = 200) =>
+    ok(api("PATCH", `/memberships/subscriptions/${sub.id}`, body), status);
+  const club = await moved(["1010", "1020", "4030"], async () => {
+    await collect({ paidAmount: 600 });
+    await collect({ paidAmount: 1000, paymentMethod: "card" });
+    await collect({ notes: "no money moved" });
+    await collect({ paidAmount: 900 });
+  });
+  assert.deepEqual(club.delta, { 1010: 500, 1020: 400, 4030: -900 });
+  await collect({ paidAmount: 5000 }, 400);
+
+  const activity = await ok(
+    api("POST", "/sports/activities", {
+      code: code("S"),
+      nameAr: "تنس",
+      nameEn: "Tennis",
+      nonMemberPrice: 300,
+    }),
+  );
+  const { data: enrolment } = await ok(
+    api("POST", `/sports/activities/${activity.data.id}/enrollments`, {
+      participantKind: "guest",
+      guestName: "زائر",
+    }),
+  );
+  const sport = await moved(["1010", "4040"], () =>
+    ok(
+      api("PATCH", `/sports/enrollments/${enrolment.id}`, { paidAmount: 300 }),
+      200,
+    ),
+  );
+  assert.deepEqual(sport.delta, { 1010: 300, 4040: -300 });
+});
+
+it("paying a payroll clears what its approval accrued", async () => {
+  const period = `${YEAR}-04`;
+  const staff = await ok(
+    api("POST", "/hr/employees", {
+      code: code("E"),
+      fullNameAr: "موظف",
+      hireDate: "2025-01-01",
+      baseSalary: 5000,
+      phone: "0100",
+    }),
+  );
+  await ok(
+    api("POST", "/hr/employees", {
+      code: code("E"),
+      fullNameAr: "موظف سابق",
+      hireDate: "2024-01-01",
+      endDate: "2025-01-31",
+      baseSalary: 9000,
+    }),
+  );
+  const cleared = await ok(
+    api("PATCH", `/hr/employees/${staff.data.id}`, { phone: null }),
+    200,
+  );
+  assert.equal(cleared.data.phone, "");
+
+  // a draft can be thrown away and built again
+  const first = await ok(api("POST", "/hr/payroll", { period }));
+  await ok(api("DELETE", `/hr/payroll/${first.data.id}`), 200);
+  const { data: run } = await ok(api("POST", "/hr/payroll", { period }));
+  const { data } = await ok(api("GET", `/hr/payroll/${run.id}`), 200);
+  assert.ok(!data.lines.some((line) => line.employeeName === "موظف سابق"));
+
+  const { delta } = await moved(["2030", "1020", "5020"], async () => {
+    await ok(api("POST", `/hr/payroll/${run.id}/approve`, {}), 200);
+    const paid = await Promise.all(
+      [1, 2].map(() => api("POST", `/hr/payroll/${run.id}/pay`, {})),
+    );
+    assert.deepEqual(paid.map((r) => r.status).sort(), [200, 409]);
+  });
+  assert.deepEqual(delta, {
+    2030: 0,
+    1020: -Number(run.totalNet),
+    5020: Number(run.totalNet),
+  });
+  assert.equal((await api("DELETE", `/hr/payroll/${run.id}`)).status, 409);
+});
+
+it("a supplier bill is recorded once, dated right, and can be voided", async () => {
+  const supplier = await ok(
+    api("POST", "/suppliers/suppliers", { code: code("V"), name: code("Sup") }),
+  );
+  const bill = (invoiceNumber, extra = {}) =>
+    api("POST", "/procurement/invoices", {
+      invoiceNumber,
+      supplierId: supplier.data.id,
+      invoiceDate: TODAY,
+      subtotal: 100,
+      taxAmount: 14,
+      ...extra,
+    });
+  const number = code("INV");
+  const twice = await Promise.all([bill(number), bill(number)]);
+  assert.deepEqual(twice.map((r) => r.status).sort(), [201, 409]);
+  const kept = twice.find((r) => r.status === 201).json.data;
+
+  const { delta } = await moved(["2010", "5010", "1070"], () =>
+    ok(
+      api("POST", `/procurement/invoices/${kept.id}/void`, {
+        reason: "wrong supplier",
+      }),
+      200,
+    ),
+  );
+  assert.deepEqual(delta, { 2010: 114, 5010: -100, 1070: -14 });
+  // the right one can now be recorded under the same number
+  const { data: right } = await ok(bill(number));
+
+  const pays = await Promise.all(
+    [1, 2, 3].map(() =>
+      api("POST", `/procurement/invoices/${right.id}/payments`, {
+        amount: 114,
+        method: "cash",
+      }),
+    ),
+  );
+  assert.deepEqual(pays.map((r) => r.status).sort(), [201, 409, 409]);
+  const late = await api("POST", `/procurement/invoices/${right.id}/void`, {
+    reason: "too late",
+  });
+  assert.equal(late.status, 409);
+
+  const typed = await ok(bill(code("INV"), { invoiceDate: "05/11/2026" }));
+  assert.equal(typed.data.invoiceDate, "2026-11-05");
+  assert.match(typed.ledger.entryNo, /^JE-202611-/);
+  assert.equal(
+    (await bill(code("INV"), { expenseAccountCode: "9999" })).status,
+    400,
+  );
+});
+
+it("money the books refused can be posted once they open again", async () => {
+  const supplier = await ok(
+    api("POST", "/suppliers/suppliers", { code: code("V"), name: code("Sup") }),
+  );
+  const month = `${YEAR}-05`;
+  await posted(`${month}-05`, 5);
+  await ok(api("POST", `/accounting/periods/${month}/close`, {}), 200);
+  const { data: bill, ledger } = await ok(
+    api("POST", "/procurement/invoices", {
+      invoiceNumber: code("INV"),
+      supplierId: supplier.data.id,
+      invoiceDate: `${month}-06`,
+      subtotal: 70,
+    }),
+  );
+  assert.equal(ledger.posted, false);
+  const refusal = async () =>
+    (
+      await ok(api("GET", "/accounting/posting-refusals?limit=200"), 200)
+    ).data.find(
+      (row) => row.module === "procurement" && row.entityId === bill.id,
+    );
+  let row = await refusal();
+  for (let i = 0; !row && i < 20; i++) {
+    await new Promise((done) => setTimeout(done, 100));
+    row = await refusal();
+  }
+  assert.ok(row, "the refusal is on the list");
+  await ok(
+    api("POST", `/accounting/periods/${month}/reopen`, { reason: "test" }),
+    200,
+  );
+  const { delta } = await moved(["2010", "5010"], async () => {
+    const press = () =>
+      api("POST", `/accounting/posting-refusals/${row.id}/repost`, {});
+    assert.equal((await press()).json.ledger.posted, true);
+    assert.equal((await press()).json.alreadyPosted, true);
+  });
+  assert.deepEqual(delta, { 2010: -70, 5010: 70 });
+});
+
+it("what people do reaches the activity log", async () => {
+  const name = code("Sup");
+  await ok(api("POST", "/suppliers/suppliers", { code: code("V"), name }));
+  let found = false;
+  for (let i = 0; !found && i < 30; i++) {
+    await new Promise((done) => setTimeout(done, 100));
+    const log = await api("GET", "/activity-logs?limit=20");
+    found = JSON.stringify(log.json).includes(name);
+  }
+  assert.ok(found, "the action is in the log");
+});

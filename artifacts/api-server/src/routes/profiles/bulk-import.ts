@@ -26,7 +26,7 @@ export async function runBulkProfiles(
   if (!propertyId) {
     res
       .status(400)
-      .json({ error: "معرّف العقار مطلوب", errorEn: "propertyId is required" });
+      .json({ error: "معرّف الفندق مطلوب", errorEn: "propertyId is required" });
     return;
   }
 
@@ -124,7 +124,7 @@ export async function runBulkProfiles(
           name: pName,
           nationalId: nid,
           phone: ph,
-          reason: `كود الموظف مكرر داخل نفس ملف الإكسل (${pId})`,
+          reason: `كود الساكن مكرر داخل نفس ملف الإكسل (${pId})`,
         });
         continue;
       }

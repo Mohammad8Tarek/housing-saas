@@ -24,6 +24,11 @@ import {
   supplierInvoicesTable,
   suppliersTable,
 } from "@workspace/db";
+import { ne } from "drizzle-orm";
+import {
+  logActivity,
+  postingRefusalFields,
+} from "../../lib/activity-logger.js";
 import { getTenantId } from "../../lib/request-utils.js";
 import { requirePermission } from "../../middlewares/permissions.js";
 import { validate } from "../../middlewares/validate.js";
@@ -37,7 +42,7 @@ import {
 } from "../../lib/csv.js";
 import { SupplierInvoicesImportBody } from "../../validation/schemas.js";
 import { actorOf } from "./shared.js";
-import { recordSupplierInvoice } from "./invoices.js";
+import { expenseAccountProblem, recordSupplierInvoice } from "./invoices.js";
 
 const router: Router = Router();
 
@@ -46,7 +51,7 @@ function requireProperty(req: Request, res: Response): number | null {
   if (!propertyId) {
     res.status(400).json({
       success: false,
-      message: "معرّف العقار مطلوب",
+      message: "معرّف الفندق مطلوب",
       messageEn: "propertyId required",
     });
     return null;
@@ -149,7 +154,7 @@ router.get(
 
 router.post(
   "/import",
-  requirePermission("procurement", "create"),
+  requirePermission("procurement", "record_invoice"),
   validate({ body: SupplierInvoicesImportBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
@@ -224,7 +229,8 @@ router.post(
             supplierId: supplierInvoicesTable.supplierId,
             invoiceNumber: supplierInvoicesTable.invoiceNumber,
           })
-          .from(supplierInvoicesTable);
+          .from(supplierInvoicesTable)
+          .where(ne(supplierInvoicesTable.status, "void"));
         const existingKeys = new Set(
           existing.map(
             (i) =>
@@ -235,6 +241,10 @@ router.post(
         );
 
         const issues: ImportIssue[] = [];
+        const accountProblems = new Map<
+          string,
+          Awaited<ReturnType<typeof expenseAccountProblem>>
+        >();
         const accepted: {
           supplierId: number;
           currency: string;
@@ -315,14 +325,28 @@ router.post(
           }
           const subtotal = Number(row.subtotal || "0");
           const taxAmount = Number(row.taxAmount || "0");
-          if (!Number.isFinite(subtotal) || !Number.isFinite(taxAmount)) {
+          if (!(subtotal >= 0) || !(taxAmount >= 0)) {
             issues.push(
               issue(
                 line,
                 "الصافي",
-                "Use numbers for the net and the tax.",
-                "اكتب الصافي والضريبة كأرقام.",
+                "Use numbers for the net and the tax, not below zero.",
+                "اكتب الصافي والضريبة كأرقام لا تقل عن صفر.",
               ),
+            );
+            continue;
+          }
+          const accountCode = row.expenseAccountCode || "5010";
+          if (!accountProblems.has(accountCode)) {
+            accountProblems.set(
+              accountCode,
+              await expenseAccountProblem(tenantDb, accountCode),
+            );
+          }
+          const badAccount = accountProblems.get(accountCode);
+          if (badAccount) {
+            issues.push(
+              issue(line, "الحساب", badAccount.message, badAccount.messageAr),
             );
             continue;
           }
@@ -371,8 +395,10 @@ router.post(
         }
 
         let written = 0;
+        const refused: { id: number; invoiceNumber: string; ledger: any }[] =
+          [];
         for (const a of accepted) {
-          await recordSupplierInvoice(tenantDb, {
+          const { invoice, ledger } = await recordSupplierInvoice(tenantDb, {
             invoiceNumber: a.row.invoiceNumber,
             supplierId: a.supplierId,
             supplierCurrency: a.currency,
@@ -388,16 +414,43 @@ router.post(
             actor,
           });
           written += 1;
+          if (!ledger.posted)
+            refused.push({
+              id: invoice.id,
+              invoiceNumber: invoice.invoiceNumber,
+              ledger,
+            });
         }
         return {
           total: parsed.rows.length,
           toCreate: accepted.length,
           issues,
           written,
+          refused,
         };
       });
 
-      res.json({ success: true, data: result });
+      // A bill the books refused goes on the same list as one typed by hand,
+      // so an import cannot leave costs out of the ledger without a trace.
+      const { refused = [], ...data } = result;
+      for (const bill of refused) {
+        await logActivity({
+          req,
+          propertyId,
+          username: actor.name,
+          userId: actor.userId,
+          action: `Imported supplier invoice ${bill.invoiceNumber}`,
+          module: "procurement",
+          entityType: "supplier_invoice",
+          entityId: bill.id,
+          ...postingRefusalFields(bill.ledger),
+        });
+      }
+
+      res.json({
+        success: true,
+        data: { ...data, notPosted: refused.length },
+      });
     } catch (err) {
       next(err);
     }

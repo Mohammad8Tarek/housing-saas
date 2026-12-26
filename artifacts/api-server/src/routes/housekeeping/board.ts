@@ -42,7 +42,7 @@ function requireProperty(req: Request, res: Response): number | null {
   if (!propertyId) {
     res.status(400).json({
       success: false,
-      message: "معرّف العقار مطلوب",
+      message: "معرّف الفندق مطلوب",
       messageEn: "propertyId required",
     });
     return null;
@@ -306,7 +306,7 @@ router.post(
             line: row.line,
             column: "رقم الغرفة",
             message: `No room ${roomNumber} in this property.`,
-            messageAr: `لا توجد غرفة ${roomNumber} في هذا الفرع.`,
+            messageAr: `لا توجد غرفة ${roomNumber} في هذا الفندق.`,
           });
           return;
         }

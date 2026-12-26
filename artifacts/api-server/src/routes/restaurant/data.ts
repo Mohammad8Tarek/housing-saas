@@ -48,7 +48,7 @@ function requireProperty(req: Request, res: Response): number | null {
   if (!propertyId) {
     res.status(400).json({
       success: false,
-      message: "معرّف العقار مطلوب",
+      message: "معرّف الفندق مطلوب",
       messageEn: "propertyId required",
     });
     return null;
@@ -203,7 +203,7 @@ router.get(
 
 router.post(
   "/menu/items/import",
-  requirePermission("restaurant", "create"),
+  requirePermission("restaurant", "manage_menu"),
   validate({ body: MenuItemsImportBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {

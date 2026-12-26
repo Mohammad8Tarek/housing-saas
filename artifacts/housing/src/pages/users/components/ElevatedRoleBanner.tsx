@@ -27,7 +27,7 @@ export function ElevatedRoleBanner({
               ? "هذا الدور (مدير عام للنظام) يملك كل الصلاحيات دائماً، وأي قائمة صلاحيات محفوظة عليه يتم تجاهلها. لتقييد الحساب، أعطِه دوراً غير كامل."
               : "This role (system admin) always has every permission; any stored permission list is ignored. To restrict the account, give it a non-elevated role."
             : ar
-              ? "دور admin يملك كل الموديولات ما عدا «العقارات»، بغض النظر عن الصلاحيات المحفوظة. لتقييد الحساب، أعطِه دوراً غير admin."
+              ? "دور admin يملك كل الموديولات ما عدا «الفنادق»، بغض النظر عن الصلاحيات المحفوظة. لتقييد الحساب، أعطِه دوراً غير admin."
               : "The admin role has every module except Properties, regardless of the stored permissions. To restrict the account, give it a non-admin role."}
         </p>
       </div>

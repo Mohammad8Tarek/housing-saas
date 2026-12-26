@@ -50,7 +50,7 @@ router.get(
       if (!propertyId) {
         res.status(400).json({
           success: false,
-          message: "معرّف العقار مطلوب",
+          message: "معرّف الفندق مطلوب",
           messageEn: "propertyId required",
         });
         return;

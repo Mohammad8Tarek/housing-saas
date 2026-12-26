@@ -1,3 +1,5 @@
+import { badInput } from "../utils/error-response.js";
+import { RoomEntry, RoomEdit } from "../validation/entry-forms.js";
 import { normalizeGender } from "@workspace/report-rows";
 import { Router } from "express";
 import {
@@ -198,7 +200,7 @@ router.get(
       const propertyId = getTenantId(req);
       if (!propertyId) {
         res.status(400).json({
-          error: "معرّف العقار مطلوب",
+          error: "معرّف الفندق مطلوب",
           errorEn: "propertyId is required",
         });
         return;
@@ -316,7 +318,7 @@ router.get(
       const propertyId = getTenantId(req);
       if (!propertyId) {
         res.status(400).json({
-          error: "معرّف العقار مطلوب",
+          error: "معرّف الفندق مطلوب",
           errorEn: "propertyId is required",
         });
         return;
@@ -463,7 +465,7 @@ router.get(
       }
       if (!propertyId) {
         res.status(400).json({
-          error: "معرّف العقار مطلوب",
+          error: "معرّف الفندق مطلوب",
           errorEn: "propertyId is required",
         });
         return;
@@ -597,12 +599,13 @@ router.get(
 router.post(
   "/rooms",
   requirePermission("housing", "create"),
+  validate({ body: RoomEntry }),
   async (req, res): Promise<void> => {
     try {
       const propertyId = getTenantId(req);
       if (!propertyId) {
         res.status(400).json({
-          error: "معرّف العقار مطلوب",
+          error: "معرّف الفندق مطلوب",
           errorEn: "propertyId is required",
         });
         return;
@@ -610,7 +613,22 @@ router.post(
 
       const parsed = CreateRoomBody.safeParse(req.body);
       if (!parsed.success) {
-        res.status(400).json({ ...zodErrorFields(parsed.error, req) });
+        res.status(400).json(badInput(parsed.error));
+        return;
+      }
+
+      const [floor] = await withTenant(propertyId, (tenantDb) =>
+        tenantDb
+          .select({ buildingId: floorsTable.buildingId })
+          .from(floorsTable)
+          .where(eq(floorsTable.id, parsed.data.floorId)),
+      );
+      if (!floor || floor.buildingId !== parsed.data.buildingId) {
+        res.status(400).json({
+          error: "الطابق ده مش تبع المبنى المختار.",
+          errorEn: "This floor is not in the chosen building.",
+          code: "FLOOR_NOT_IN_BUILDING",
+        });
         return;
       }
 
@@ -783,7 +801,7 @@ router.get(
       let propertyId = getTenantId(req);
       const params = GetRoomParams.safeParse(req.params);
       if (!params.success) {
-        res.status(400).json({ ...zodErrorFields(params.error, req) });
+        res.status(400).json(badInput(params.error));
         return;
       }
 
@@ -826,14 +844,14 @@ router.get(
 router.patch(
   "/rooms/:id",
   requireAnyPermission(["housing", "edit"], ["housekeeping", "edit"]),
-  validate({ params: IdParams }),
+  validate({ params: IdParams, body: RoomEdit }),
   async (req, res): Promise<void> => {
     try {
       let propertyId = getTenantId(req);
 
       const params = UpdateRoomParams.safeParse(req.params);
       if (!params.success) {
-        res.status(400).json({ ...zodErrorFields(params.error, req) });
+        res.status(400).json(badInput(params.error));
         return;
       }
 
@@ -875,9 +893,7 @@ router.patch(
 
       const parsed = UpdateRoomBody.safeParse(bodyToParse);
       if (!parsed.success) {
-        res.status(400).json({
-          ...zodErrorFields(parsed.error, req),
-        });
+        res.status(400).json(badInput(parsed.error));
         return;
       }
 
@@ -1465,7 +1481,7 @@ router.post(
 
       if (!propertyId) {
         res.status(400).json({
-          error: "معرّف العقار مطلوب",
+          error: "معرّف الفندق مطلوب",
           errorEn: "propertyId is required",
         });
         return;
@@ -1612,7 +1628,7 @@ router.delete(
 
       if (!propertyId) {
         res.status(400).json({
-          error: "معرّف العقار مطلوب",
+          error: "معرّف الفندق مطلوب",
           errorEn: "propertyId is required",
         });
         return;
@@ -1701,7 +1717,7 @@ router.delete(
 
       if (result.hasActiveResidents) {
         res.status(400).json({
-          error: `لا يمكن حذف الغرفة لوجود ${result.count} موظف مسكن بها حالياً. يرجى إخلاء أو نقل الموظف أولاً.`,
+          error: `لا يمكن حذف الغرفة لوجود ${result.count} ساكن مسكن بها حالياً. يرجى إخلاء أو نقل الساكن أولاً.`,
           code: "ROOM_HAS_ACTIVE_RESIDENTS",
         });
         return;

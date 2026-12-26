@@ -53,7 +53,7 @@ function requireProperty(req: Request, res: Response): number | null {
   if (!propertyId) {
     res.status(400).json({
       success: false,
-      message: "معرّف العقار مطلوب",
+      message: "معرّف الفندق مطلوب",
       messageEn: "propertyId required",
     });
     return null;
@@ -210,7 +210,7 @@ router.patch(
  */
 router.delete(
   "/cost-centers/:id",
-  requirePermission("suppliers", "edit"),
+  requirePermission("suppliers", "delete"),
   validate({ params: IdParams }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {

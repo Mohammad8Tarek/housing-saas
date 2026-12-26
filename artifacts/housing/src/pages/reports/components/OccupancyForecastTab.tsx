@@ -163,7 +163,7 @@ export function OccupancyForecastTab({
               </div>
               <p className="text-xs text-gold/80 mt-1">
                 {ar
-                  ? `توقعات يومية لحركة النزلاء والمقيمين والقادمين والمغادرين لمنتجع ${activePropObj?.name || "العقار"}.`
+                  ? `توقعات يومية لحركة النزلاء والمقيمين والقادمين والمغادرين لمنتجع ${activePropObj?.name || "الفندق"}.`
                   : `Day-by-day projected occupancy, arrivals, and departures for ${activePropObj?.name || "Property"}.`}
               </p>
             </div>

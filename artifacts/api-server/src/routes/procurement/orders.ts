@@ -230,7 +230,7 @@ function requireProperty(req: Request, res: Response): number | null {
   if (!propertyId) {
     res.status(400).json({
       success: false,
-      message: "معرّف العقار مطلوب",
+      message: "معرّف الفندق مطلوب",
       messageEn: "propertyId required",
     });
     return null;
@@ -443,7 +443,7 @@ router.get(
 
 router.post(
   "/:id/issue",
-  requirePermission("procurement", "edit"),
+  requirePermission("procurement", "issue"),
   validate({ params: IdParams }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
@@ -507,7 +507,7 @@ router.post(
 
 router.post(
   "/:id/cancel",
-  requirePermission("procurement", "edit"),
+  requirePermission("procurement", "issue"),
   validate({ params: IdParams, body: CancelPurchaseOrderBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {

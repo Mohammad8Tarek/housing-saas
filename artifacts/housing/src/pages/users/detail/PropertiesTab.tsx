@@ -33,7 +33,7 @@ export function renderPropertiesTab(s: UserDetailPageState) {
               <CardTitle className="text-lg flex items-center gap-2">
                 <Building2 className="w-5 h-5 text-blue-600" />
                 {ar
-                  ? "صلاحيات الوصول للفنادق والفروع (Multi-Tenant Scope)"
+                  ? "صلاحيات الوصول للفنادق (Multi-Tenant Scope)"
                   : "Authorized Hotel Properties"}
               </CardTitle>
               <CardDescription>
@@ -172,7 +172,7 @@ export function renderPropertiesTab(s: UserDetailPageState) {
                         variant="outline"
                         className="text-xs border-status-low-text/30 text-status-low-text font-bold"
                       >
-                        {ar ? "الفرع الأساسي" : "Primary"}
+                        {ar ? "الفندق الأساسي" : "Primary"}
                       </Badge>
                     )}
                   </div>

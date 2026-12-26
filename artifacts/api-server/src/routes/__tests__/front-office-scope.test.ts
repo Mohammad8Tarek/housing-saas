@@ -21,7 +21,7 @@ describe("front-office router", () => {
   it("guards every route with a front_office permission", () => {
     const routes = source.match(/router\.(get|post|patch|put|delete)\(/g) ?? [];
     const guards =
-      source.match(/requireAnyPermission\(\["front_office"/g) ?? [];
+      source.match(/requireAnyPermission\(\s*\["front_office"/g) ?? [];
     expect(routes.length).toBeGreaterThan(0);
     expect(guards.length).toBe(routes.length);
   });

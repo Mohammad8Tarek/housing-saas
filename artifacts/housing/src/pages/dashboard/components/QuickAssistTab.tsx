@@ -101,7 +101,7 @@ export const QUICK_PAGES: QuickPageItem[] = [
   },
   {
     id: "housekeeping",
-    nameAr: "النظافة والهاوس كيبنج",
+    nameAr: "التدبير المنزلي",
     nameEn: "Housekeeping",
     path: "/housing",
     module: "housekeeping",

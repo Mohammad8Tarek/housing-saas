@@ -1,3 +1,4 @@
+import { badInput } from "../utils/error-response.js";
 import { Router } from "express";
 import {
   db,
@@ -162,7 +163,7 @@ router.post(
     try {
       const parsed = CreatePropertyBody.safeParse(req.body);
       if (!parsed.success) {
-        res.status(400).json({ ...zodErrorFields(parsed.error, req) });
+        res.status(400).json(badInput(parsed.error));
         return;
       }
 
@@ -175,7 +176,7 @@ router.post(
         .toUpperCase();
       if (!normalizedCode) {
         res.status(400).json({
-          error: "رمز العقار مطلوب",
+          error: "رمز الفندق مطلوب",
           errorEn: "Property code is required",
         });
         return;
@@ -226,7 +227,7 @@ router.post(
         }
         if (attempt === 99) {
           res.status(409).json({
-            error: "تعذّر تخصيص مساحة بيانات فريدة لهذا العقار",
+            error: "تعذّر تخصيص مساحة بيانات فريدة لهذا الفندق",
             errorEn: "Could not allocate a unique schema for this property",
             code: "PROPERTY_SCHEMA_CONFLICT",
           });
@@ -250,7 +251,7 @@ router.post(
           .where(eq(propertiesTable.id, property.id))
           .catch(() => {});
         res.status(500).json({
-          error: "تعذّر تجهيز مساحة بيانات العقار، ولم يتم إنشاء العقار",
+          error: "تعذّر تجهيز مساحة بيانات الفندق، ولم يتم إنشاء الفندق",
           errorEn:
             "Failed to provision property storage. Property was not created.",
         });
@@ -362,7 +363,7 @@ router.post(
         username: s.username,
         userId: s.userId,
         userRole: s.userRole,
-        action: `إنشاء فرع جديد: ${property.name} (Schema: ${schemaName})`,
+        action: `إنشاء فندق جديد: ${property.name} (Schema: ${schemaName})`,
         actionType: "CREATE",
         module: "properties",
         entityType: "property",
@@ -422,7 +423,7 @@ router.get(
   async (req, res): Promise<void> => {
     const params = GetPropertyParams.safeParse(req.params);
     if (!params.success) {
-      res.status(400).json({ ...zodErrorFields(params.error, req) });
+      res.status(400).json(badInput(params.error));
       return;
     }
 
@@ -433,7 +434,7 @@ router.get(
     if (!property) {
       res
         .status(404)
-        .json({ error: "العقار غير موجود", errorEn: "Property not found" });
+        .json({ error: "الفندق غير موجود", errorEn: "Property not found" });
       return;
     }
     const authUser = (req as any).authUser;
@@ -442,7 +443,7 @@ router.get(
       !(authUser?.propertyIds ?? []).includes(property.id)
     ) {
       res.status(403).json({
-        error: "لا تملك صلاحية الوصول إلى هذا العقار",
+        error: "لا تملك صلاحية الوصول إلى هذا الفندق",
         errorEn: "Access denied to this property",
       });
       return;
@@ -467,14 +468,14 @@ router.patch(
   async (req, res): Promise<void> => {
     const params = UpdatePropertyParams.safeParse(req.params);
     if (!params.success) {
-      res.status(400).json({ ...zodErrorFields(params.error, req) });
+      res.status(400).json(badInput(params.error));
       return;
     }
     if (!assertPropertyAccess(req, res, params.data.id)) return;
 
     const parsed = UpdatePropertyBody.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({ ...zodErrorFields(parsed.error, req) });
+      res.status(400).json(badInput(parsed.error));
       return;
     }
 
@@ -490,7 +491,7 @@ router.patch(
         .toUpperCase();
       if (!normalizedCode) {
         res.status(400).json({
-          error: "رمز العقار مطلوب",
+          error: "رمز الفندق مطلوب",
           errorEn: "Property code is required",
         });
         return;
@@ -518,7 +519,7 @@ router.patch(
     if (!updated) {
       res
         .status(404)
-        .json({ error: "العقار غير موجود", errorEn: "Property not found" });
+        .json({ error: "الفندق غير موجود", errorEn: "Property not found" });
       return;
     }
 
@@ -667,7 +668,7 @@ router.patch(
       username: s2.username,
       userId: s2.userId,
       userRole: s2.userRole,
-      action: `تعديل بيانات الفرع: ${updated.name}`,
+      action: `تعديل بيانات الفندق: ${updated.name}`,
       actionType: "UPDATE",
       module: "properties",
       entityType: "property",
@@ -777,7 +778,7 @@ router.delete(
   async (req, res): Promise<void> => {
     const params = DeletePropertyParams.safeParse(req.params);
     if (!params.success) {
-      res.status(400).json({ ...zodErrorFields(params.error, req) });
+      res.status(400).json(badInput(params.error));
       return;
     }
     if (!assertPropertyAccess(req, res, params.data.id)) return;
@@ -801,7 +802,7 @@ router.delete(
         username: s.username,
         userId: s.userId,
         userRole: s.userRole,
-        action: `حذف الفرع: ${existingProp.name}`,
+        action: `حذف الفندق: ${existingProp.name}`,
         actionType: "DELETE",
         module: "properties",
         entityType: "property",

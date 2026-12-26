@@ -1,3 +1,10 @@
+import { badInput } from "../utils/error-response.js";
+import {
+  DATES_REVERSED,
+  endsBeforeItStarts,
+  HostingEntry,
+  HostingEdit,
+} from "../validation/entry-forms.js";
 import { Router } from "express";
 import {
   withTenant,
@@ -207,7 +214,7 @@ router.get(
     const propertyId = getTenantId(req);
     if (!propertyId) {
       res.status(400).json({
-        error: "معرّف العقار مطلوب",
+        error: "معرّف الفندق مطلوب",
         errorEn: "propertyId is required",
       });
       return;
@@ -343,11 +350,12 @@ router.get(
 router.post(
   "/hostings",
   requirePermission("guest_hosting", "create"),
+  validate({ body: HostingEntry }),
   async (req, res): Promise<void> => {
     const propertyId = getTenantId(req);
     if (!propertyId) {
       res.status(400).json({
-        error: "معرّف العقار مطلوب",
+        error: "معرّف الفندق مطلوب",
         errorEn: "propertyId is required",
       });
       return;
@@ -355,7 +363,7 @@ router.post(
 
     const parsed = CreateHostingBody.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({ ...zodErrorFields(parsed.error, req) });
+      res.status(400).json(badInput(parsed.error));
       return;
     }
 
@@ -412,7 +420,7 @@ router.post(
       if (overlapping.length > 0) {
         return {
           conflict: true,
-          customError: `يوجد طلب استضافة نشط لهذا الموظف في نفس الفترة (طلب #${overlapping[0].id})`,
+          customError: `يوجد طلب استضافة نشط لهذا الساكن في نفس الفترة (طلب #${overlapping[0].id})`,
         } as const;
       }
 
@@ -484,7 +492,7 @@ router.post(
       username: s.username,
       userId: s.userId,
       userRole: s.userRole,
-      action: `طلب استضافة جديد للموظف #${resData.hosting.profileId}`,
+      action: `طلب استضافة جديد للساكن #${resData.hosting.profileId}`,
       actionType: "CREATE",
       module: "accommodation",
       entityType: "hosting",
@@ -624,19 +632,19 @@ router.get(
 router.patch(
   "/hostings/:id",
   requirePermission("guest_hosting", "edit"),
-  validate({ params: IdParams }),
+  validate({ params: IdParams, body: HostingEdit }),
   async (req, res): Promise<void> => {
     let propertyId = getTenantId(req);
     try {
       const params = UpdateHostingParams.safeParse(req.params);
       if (!params.success) {
-        res.status(400).json({ ...zodErrorFields(params.error, req) });
+        res.status(400).json(badInput(params.error));
         return;
       }
 
       const parsed = UpdateHostingBody.safeParse(req.body);
       if (!parsed.success) {
-        res.status(400).json({ ...zodErrorFields(parsed.error, req) });
+        res.status(400).json(badInput(parsed.error));
         return;
       }
 
@@ -672,6 +680,22 @@ router.patch(
       }
 
       const result = await withTenant(propertyId, async (tenantDb) => {
+        const [stored] = await tenantDb
+          .select({
+            expectedFrom: hostingsTable.expectedFrom,
+            expectedTo: hostingsTable.expectedTo,
+          })
+          .from(hostingsTable)
+          .where(eq(hostingsTable.id, params.data.id));
+        if (
+          stored &&
+          endsBeforeItStarts(
+            parsed.data.expectedFrom ?? stored.expectedFrom,
+            parsed.data.expectedTo ?? stored.expectedTo,
+          )
+        ) {
+          return { conflict: true, reversed: true } as const;
+        }
         if (parsed.data.roomId) {
           const [room] = await tenantDb
             .select({
@@ -697,6 +721,10 @@ router.patch(
         return { updated } as const;
       });
 
+      if ("reversed" in result) {
+        res.status(400).json(DATES_REVERSED);
+        return;
+      }
       if ("conflict" in result) {
         res.status(409).json({ error: result.customError });
         return;
@@ -750,7 +778,7 @@ router.delete(
     let propertyId = getTenantId(req);
     const params = DeleteHostingParams.safeParse(req.params);
     if (!params.success) {
-      res.status(400).json({ ...zodErrorFields(params.error, req) });
+      res.status(400).json(badInput(params.error));
       return;
     }
 
@@ -844,7 +872,7 @@ router.post(
     try {
       const params = ApproveHostingParams.safeParse(req.params);
       if (!params.success) {
-        res.status(400).json({ ...zodErrorFields(params.error, req) });
+        res.status(400).json(badInput(params.error));
         return;
       }
 
@@ -955,13 +983,13 @@ router.post(
     try {
       const params = CheckinHostingParams.safeParse(req.params);
       if (!params.success) {
-        res.status(400).json({ ...zodErrorFields(params.error, req) });
+        res.status(400).json(badInput(params.error));
         return;
       }
 
       const parsed = CheckinHostingBody.safeParse(req.body);
       if (!parsed.success) {
-        res.status(400).json({ ...zodErrorFields(parsed.error, req) });
+        res.status(400).json(badInput(parsed.error));
         return;
       }
 
@@ -1116,7 +1144,7 @@ router.post(
         username: s.username,
         userId: s.userId,
         userRole: s.userRole,
-        action: `وصول الضيوف للموظف #${updated.profileId}`,
+        action: `وصول الضيوف للساكن #${updated.profileId}`,
         actionType: "CHECKIN",
         module: "accommodation",
         entityType: "hosting",
@@ -1153,7 +1181,7 @@ router.post(
     try {
       const params = CheckoutHostingParams.safeParse(req.params);
       if (!params.success) {
-        res.status(400).json({ ...zodErrorFields(params.error, req) });
+        res.status(400).json(badInput(params.error));
         return;
       }
 
@@ -1255,7 +1283,7 @@ router.post(
         username: s.username,
         userId: s.userId,
         userRole: s.userRole,
-        action: `تسجيل مغادرة ضيوف للموظف #${updated.profileId}`,
+        action: `تسجيل مغادرة ضيوف للساكن #${updated.profileId}`,
         actionType: "CHECKOUT",
         module: "accommodation",
         entityType: "hosting",
@@ -1288,7 +1316,7 @@ router.get(
       const propertyId = getTenantId(req);
       if (!propertyId) {
         res.status(400).json({
-          error: "معرّف العقار مطلوب",
+          error: "معرّف الفندق مطلوب",
           errorEn: "propertyId is required",
         });
         return;
@@ -1352,7 +1380,7 @@ router.get(
     const propertyId = getTenantId(req);
     if (!propertyId) {
       res.status(400).json({
-        error: "معرّف العقار مطلوب",
+        error: "معرّف الفندق مطلوب",
         errorEn: "propertyId is required",
       });
       return;
@@ -1384,7 +1412,7 @@ router.post(
     const propertyId = getTenantId(req);
     if (!propertyId) {
       res.status(400).json({
-        error: "معرّف العقار مطلوب",
+        error: "معرّف الفندق مطلوب",
         errorEn: "propertyId is required",
       });
       return;
@@ -1427,7 +1455,7 @@ router.delete(
     const propertyId = getTenantId(req);
     if (!propertyId) {
       res.status(400).json({
-        error: "معرّف العقار مطلوب",
+        error: "معرّف الفندق مطلوب",
         errorEn: "propertyId is required",
       });
       return;

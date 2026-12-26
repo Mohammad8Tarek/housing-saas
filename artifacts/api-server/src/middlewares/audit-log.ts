@@ -247,8 +247,8 @@ function analyzeMutation(
       entityType = "profile";
       const name =
         `${reqBody?.firstName || ""} ${reqBody?.lastName || ""}`.trim();
-      action = `إضافة موظف/بروفايل جديد: ${name}`;
-      summary = `تم تسجيل ملف موظف جديد: ${name} برقم وظيفي: ${reqBody?.employeeId || ""}`;
+      action = `إضافة ساكن/بروفايل جديد: ${name}`;
+      summary = `تم تسجيل ملف ساكن جديد: ${name} برقم وظيفي: ${reqBody?.employeeId || ""}`;
     } else if (module === "reservations") {
       entityType = "reservation";
       const name =
@@ -337,7 +337,7 @@ export function auditLogMiddleware(
             authUser?.id ?? portal?.profileDbId ?? session?.userId ?? undefined;
           const username =
             authUser?.username ??
-            (portal ? `الموظف: ${portal.fullName}` : session?.username) ??
+            (portal ? `الساكن: ${portal.fullName}` : session?.username) ??
             "system";
           const userRole =
             (authUser?.roles && authUser.roles[0]) ??

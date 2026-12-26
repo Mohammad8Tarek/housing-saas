@@ -38,7 +38,7 @@ function property(req: Request, res: Response): number | null {
   if (!id) {
     res
       .status(400)
-      .json({ error: "معرّف العقار مطلوب", errorEn: "propertyId is required" });
+      .json({ error: "معرّف الفندق مطلوب", errorEn: "propertyId is required" });
     return null;
   }
   return id;

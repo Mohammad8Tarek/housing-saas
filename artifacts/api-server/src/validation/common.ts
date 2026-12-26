@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isValidDate } from "../lib/rates.js";
 
 /** Positive integer coming from a path/query/body as string or number. */
 export const zId = z.coerce.number().int().positive();
@@ -47,6 +48,20 @@ export const zOptionalDateString = z.preprocess(
   (v) => (v === "" || v === null ? undefined : v),
   zDateString.optional(),
 );
+
+/**
+ * A date kept as text and compared as text, so it has to be stored one way:
+ * YYYY-MM-DD. What a person types as 05/12/2026 is the fifth of December.
+ */
+export const zOptionalIsoDate = z.preprocess((v) => {
+  if (v === "" || v === null || v === undefined) return undefined;
+  if (typeof v !== "string") return v;
+  const text = v.trim();
+  const typed = /^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/.exec(text);
+  return typed
+    ? `${typed[3]}-${typed[2].padStart(2, "0")}-${typed[1].padStart(2, "0")}`
+    : text.replace(/^(\d{4}-\d{2}-\d{2})T.*$/, "$1");
+}, z.string().refine(isValidDate, "Invalid date format").optional());
 
 export const IdParams = z.object({ id: zId });
 

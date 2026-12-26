@@ -657,7 +657,7 @@ export default function Reports() {
                   <div>
                     <h4 className="font-bold text-sm text-gold-muted">
                       {ar
-                        ? "كشف مهام وتوزيع أعمال الهاوس كيبنج الميداني"
+                        ? "كشف مهام وتوزيع أعمال التدبير المنزلي الميداني"
                         : "Room Attendant Daily Task Assignment Sheet"}
                     </h4>
                     <p className="text-muted-foreground mt-0.5">

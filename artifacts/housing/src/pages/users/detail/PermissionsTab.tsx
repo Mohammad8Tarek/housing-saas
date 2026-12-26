@@ -38,7 +38,7 @@ import {
   MODULES,
   MODULE_ACTIONS,
   MODULE_LABELS,
-  ACTION_LABELS,
+  actionLabel,
   PERMISSION_GROUPS,
   permKey,
   type Action,
@@ -112,7 +112,7 @@ export function renderPermissionsTab(s: UserDetailPageState) {
           <div>
             <h3 className="font-bold text-sm">
               {ar
-                ? "صلاحيات مباشرة ومستقلة (Pure Fine-Grained RBAC)"
+                ? "صلاحيات مستقلة لكل موديول وكل زرار"
                 : "Direct Fine-Grained Permissions"}
             </h3>
             <p className="text-xs text-muted-foreground">
@@ -237,10 +237,8 @@ export function renderPermissionsTab(s: UserDetailPageState) {
                       {simActions.map((act: any) => (
                         <SelectItem key={act} value={act} className="text-xs">
                           {ar
-                            ? (ACTION_LABELS as Record<string, any>)[act]?.ar ||
-                              act
-                            : (ACTION_LABELS as Record<string, any>)[act]?.en ||
-                              act}
+                            ? actionLabel(simModule, act).ar
+                            : actionLabel(simModule, act).en}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -587,12 +585,8 @@ export function renderPermissionsTab(s: UserDetailPageState) {
                                   )}
                                 >
                                   {ar
-                                    ? (ACTION_LABELS as Record<string, any>)[
-                                        act
-                                      ]?.ar || act
-                                    : (ACTION_LABELS as Record<string, any>)[
-                                        act
-                                      ]?.en || act}
+                                    ? actionLabel(mod, act).ar
+                                    : actionLabel(mod, act).en}
                                 </span>
                               </span>
                               {isDenied && (

@@ -29,7 +29,7 @@ const SYSTEM_TEMPLATES: Array<{ key: string; nameAr: string; nameEn: string }> =
   [
     { key: "admin", nameAr: "مدير النظام (فندق)", nameEn: "Property Admin" },
     { key: "manager", nameAr: "مدير السكن", nameEn: "Housing Manager" },
-    { key: "receptionist", nameAr: "موظف استقبال", nameEn: "Receptionist" },
+    { key: "receptionist", nameAr: "مسؤول استقبال", nameEn: "Receptionist" },
     {
       key: "maintenance_staff",
       nameAr: "فني صيانة",
@@ -37,12 +37,46 @@ const SYSTEM_TEMPLATES: Array<{ key: string; nameAr: string; nameEn: string }> =
     },
     {
       key: "housekeeping_staff",
-      nameAr: "موظف نظافة",
+      nameAr: "عامل تدبير منزلي",
       nameEn: "Housekeeping Staff",
     },
     { key: "hr_admin", nameAr: "الموارد البشرية", nameEn: "HR Admin" },
     { key: "portal_admin", nameAr: "مدير البوابة", nameEn: "Portal Admin" },
     { key: "security_staff", nameAr: "أمن البوابة", nameEn: "Security Staff" },
+    { key: "accountant", nameAr: "محاسب", nameEn: "Accountant" },
+    {
+      key: "financial_controller",
+      nameAr: "مدير مالي",
+      nameEn: "Financial Controller",
+    },
+    {
+      key: "payroll_officer",
+      nameAr: "مسؤول المرتبات",
+      nameEn: "Payroll Officer",
+    },
+    {
+      key: "purchasing_officer",
+      nameAr: "مسؤول المشتريات",
+      nameEn: "Purchasing Officer",
+    },
+    { key: "storekeeper", nameAr: "أمين مخزن", nameEn: "Storekeeper" },
+    {
+      key: "restaurant_cashier",
+      nameAr: "كاشير مطعم",
+      nameEn: "Restaurant Cashier",
+    },
+    {
+      key: "restaurant_manager",
+      nameAr: "مدير مطعم",
+      nameEn: "Restaurant Manager",
+    },
+    {
+      key: "front_office_cashier",
+      nameAr: "كاشير الاستقبال",
+      nameEn: "Front Office Cashier",
+    },
+    { key: "night_auditor", nameAr: "مراجع ليلي", nameEn: "Night Auditor" },
+    { key: "club_desk", nameAr: "مسؤول مكتب النادي", nameEn: "Club Desk" },
   ];
 
 /** Every permission key the system knows ("module.action"). */

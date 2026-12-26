@@ -226,7 +226,7 @@ export function WorkersTab({
             </div>
             <p className="text-xs text-muted-foreground mt-0.5">
               {propertyName
-                ? `${ar ? "الفندق / العقار:" : "Property:"} ${propertyName}`
+                ? `${ar ? "الفندق:" : "Property:"} ${propertyName}`
                 : ar
                   ? "إدارة وتوزيع فنيي الصيانة والعمالة والمقاولين"
                   : "Manage technicians, trade workers, and contractors"}
@@ -336,7 +336,7 @@ export function WorkersTab({
                   {ar ? "الصيانة الفنية" : "Maintenance"}
                 </SelectItem>
                 <SelectItem value="housekeeping">
-                  {ar ? "الهاوس كيبنج" : "Housekeeping"}
+                  {ar ? "التدبير المنزلي" : "Housekeeping"}
                 </SelectItem>
               </SelectContent>
             </Select>
@@ -440,7 +440,7 @@ export function WorkersTab({
           </h3>
           <p className="text-xs text-muted-foreground max-w-sm mx-auto">
             {ar
-              ? "يمكنك البدء بإضافة الفنيين والمقاولين التابعين لهذا الفندق لتعيينهم فوراً في بلاغات الصيانة والهاوس كيبنج."
+              ? "يمكنك البدء بإضافة الفنيين والمقاولين التابعين لهذا الفندق لتعيينهم فوراً في بلاغات الصيانة والتدبير المنزلي."
               : "Start by registering maintenance technicians and contractors for this property to assign them work orders directly."}
           </p>
           <PermissionGate module="maintenance" action="create">

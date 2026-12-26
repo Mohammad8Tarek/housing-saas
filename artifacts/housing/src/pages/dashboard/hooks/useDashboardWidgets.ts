@@ -191,7 +191,7 @@ export const DASHBOARD_WIDGETS_REGISTRY: DashboardWidgetMeta[] = [
   },
   {
     id: "tickets_dual_hub",
-    labelAr: "مركز بلاغات الصيانة والهاوس كيبنج المزدوج مع التقييمات",
+    labelAr: "مركز بلاغات الصيانة والتدبير المنزلي المزدوج مع التقييمات",
     labelEn: "Maintenance & Housekeeping Dual-Track Hub with Ratings",
     descAr:
       "إحصائيات التذاكر (مفتوحة، معتمدة، منجزة، عاجلة) ونسب الرضا والتقييمات",

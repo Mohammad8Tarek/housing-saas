@@ -359,7 +359,9 @@ export function AppSidebar({
         <button
           type="button"
           onClick={() => window.location.reload()}
-          aria-label="BedOps, reload page"
+          aria-label={
+            rtl ? "BedOps، إعادة تحميل الصفحة" : "BedOps, reload page"
+          }
           title="BedOps"
           className="flex min-w-0 items-center gap-2 rounded-lg text-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/70"
         >
@@ -381,7 +383,7 @@ export function AppSidebar({
         <button
           type="button"
           onClick={onToggleCollapsed}
-          aria-label="Toggle sidebar"
+          aria-label={rtl ? "إظهار أو طي القائمة" : "Toggle sidebar"}
           className={`ms-auto grid place-items-center rounded opacity-60 hover:opacity-100 ${style.chevron} ${
             dense ? "h-6 w-6" : "h-7 w-7"
           } ${collapsed ? "hidden" : ""}`}
@@ -396,8 +398,8 @@ export function AppSidebar({
           <button
             type="button"
             onClick={onToggleCollapsed}
-            aria-label="Expand sidebar"
-            title="Expand sidebar"
+            aria-label={rtl ? "فتح القائمة" : "Expand sidebar"}
+            title={rtl ? "فتح القائمة" : "Expand sidebar"}
             className={`grid w-full place-items-center rounded-lg py-1.5 opacity-60 hover:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold/70 ${style.chevron}`}
           >
             <PanelLeft className="h-4 w-4" />
@@ -413,14 +415,14 @@ export function AppSidebar({
               <button
                 type="button"
                 onClick={onOpenSearch}
-                aria-label="Search"
+                aria-label={rtl ? "بحث" : "Search"}
                 className={`grid w-full place-items-center rounded-lg border py-1.5 text-white/50 hover:bg-white/[0.07] hover:text-white/80 ${style.search}`}
               >
                 <Search className="h-4 w-4" />
               </button>
             </TooltipTrigger>
             <TooltipContent side={rtl ? "left" : "right"}>
-              Search · Ctrl K
+              {rtl ? "بحث" : "Search"} · Ctrl K
             </TooltipContent>
           </Tooltip>
         </div>
@@ -437,7 +439,9 @@ export function AppSidebar({
               : "rounded-lg px-2.5 py-1.5 text-xs"
           }`}
         >
-          <span className="flex-1 text-start">Search or jump to…</span>
+          <span className="flex-1 text-start">
+            {rtl ? "ابحث أو انتقل إلى…" : "Search or jump to…"}
+          </span>
           <kbd className="rounded border border-current px-1 py-0.5 text-xs opacity-70">
             Ctrl K
           </kbd>

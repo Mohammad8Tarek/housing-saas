@@ -1,3 +1,4 @@
+import { pageName } from "@/config/page-names";
 import { DebouncedSearchInput } from "@/components/ui/debounced-search-input";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -81,9 +82,7 @@ export default function UsersPage() {
               <Users className="w-5 h-5 text-white" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold">
-                {ar ? "إدارة المستخدمين والصلاحيات" : "Users & Permissions"}
-              </h1>
+              <h1 className="text-2xl font-bold">{pageName("users", ar)}</h1>
             </div>
           </div>
         </div>

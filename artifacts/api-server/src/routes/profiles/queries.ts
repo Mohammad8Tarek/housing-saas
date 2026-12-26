@@ -1,3 +1,4 @@
+import { badInput } from "../../utils/error-response.js";
 import { Router } from "express";
 import {
   db,
@@ -48,7 +49,7 @@ router.get(
     const propertyId = getTenantId(req);
     if (!propertyId) {
       res.status(400).json({
-        error: "معرّف العقار مطلوب",
+        error: "معرّف الفندق مطلوب",
         errorEn: "propertyId is required",
       });
       return;
@@ -223,8 +224,7 @@ router.get(
       if (
         (req.session as any)?.isSystemAdmin ||
         authUser?.isSystemAdmin ||
-        hasPermission(authUser, "properties", "view") ||
-        hasPermission(authUser, "dashboard", "audit")
+        hasPermission(authUser, "properties", "view")
       ) {
         targetPropertyIds = properties.map((p) => p.id);
       } else if (userPropertyIds.length > 0) {
@@ -301,7 +301,7 @@ router.get(
     const propertyId = getTenantId(req);
     if (!propertyId) {
       res.status(400).json({
-        error: "معرّف العقار مطلوب",
+        error: "معرّف الفندق مطلوب",
         errorEn: "propertyId is required",
       });
       return;
@@ -414,7 +414,7 @@ router.get(
     const propertyId = getTenantId(req);
     if (!propertyId) {
       res.status(400).json({
-        error: "معرّف العقار مطلوب",
+        error: "معرّف الفندق مطلوب",
         errorEn: "propertyId is required",
       });
       return;
@@ -499,7 +499,7 @@ router.get(
   async (req, res): Promise<void> => {
     const params = GetProfileParams.safeParse(req.params);
     if (!params.success) {
-      res.status(400).json({ ...zodErrorFields(params.error, req) });
+      res.status(400).json(badInput(params.error));
       return;
     }
 

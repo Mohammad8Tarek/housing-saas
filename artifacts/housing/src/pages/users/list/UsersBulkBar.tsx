@@ -51,7 +51,7 @@ export function renderUsersBulkBar(s: UsersPageState) {
                 className="gap-1.5 h-8 text-xs font-semibold bg-background border-border/80 hover:bg-muted"
               >
                 <Building2 className="w-3.5 h-3.5 text-blue-500" />
-                {ar ? "تخصيص الفروع" : "Assign Hotels"}
+                {ar ? "تخصيص الفنادق" : "Assign Hotels"}
               </Button>
             </PermissionGate>
           )}

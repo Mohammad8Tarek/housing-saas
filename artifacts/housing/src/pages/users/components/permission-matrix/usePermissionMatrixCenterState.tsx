@@ -13,7 +13,7 @@ import {
   MODULE_ACTIONS,
   MODULE_LABELS,
   MODULE_DESCRIPTIONS,
-  ACTION_LABELS,
+  actionLabel,
   PERMISSION_GROUPS,
   permKey,
   ROLE_DEFAULT_PERMISSIONS,
@@ -150,11 +150,15 @@ export function usePermissionMatrixCenterState({
   });
 
   // Action search matching: checks English and Arabic labels & keys
-  const matchesActionSearch = (action: Action, query: string): boolean => {
+  const matchesActionSearch = (
+    module: Module,
+    action: Action,
+    query: string,
+  ): boolean => {
     if (!query) return false;
     const q = query.trim().toLowerCase();
-    const en = (ACTION_LABELS[action]?.en || action).toLowerCase();
-    const arLabel = (ACTION_LABELS[action]?.ar || "").toLowerCase();
+    const en = actionLabel(module, action).en.toLowerCase();
+    const arLabel = actionLabel(module, action).ar.toLowerCase();
     return (
       en.includes(q) || arLabel.includes(q) || action.toLowerCase().includes(q)
     );
@@ -525,7 +529,7 @@ export function usePermissionMatrixCenterState({
         }
 
         const acts = MODULE_ACTIONS[m] ?? [];
-        return acts.some((a) => matchesActionSearch(a, query));
+        return acts.some((a) => matchesActionSearch(m, a, query));
       });
 
       if (matchingModules.length === 0) return null;

@@ -1,3 +1,4 @@
+import { pageName } from "@/config/page-names";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Card,
@@ -29,6 +30,7 @@ import {
 } from "@/components/ui/dialog";
 import { PermissionGate } from "@/components/ui/permission-gate";
 import { TableSkeleton } from "@/components/ui/page-states";
+import type { Action } from "@/lib/permissions";
 import { usePermission } from "@/hooks/use-permission";
 import { toast } from "sonner";
 import { useSearch } from "wouter";
@@ -42,6 +44,7 @@ import {
   XCircle,
 } from "lucide-react";
 import {
+  deskWord,
   NoPropertyCard,
   ScreenHeader,
   isoInDays,
@@ -58,6 +61,38 @@ import type { Folio, FolioListItem, FolioPosting, RatePlan } from "./shared";
  * underneath with its Charges / Payments / History tabs, and dialogs for the
  * two things a cashier does repeatedly: open a folio and post to it.
  */
+
+/** What the desk can put on a bill: [Arabic, English]. */
+const POSTING_KINDS: Record<
+  string,
+  { button: Action; label: [string, string]; title: [string, string] }
+> = {
+  charge: {
+    button: "post_charge",
+    label: ["بند على الحساب", "Charge"],
+    title: ["إضافة بند على الحساب", "Post a charge"],
+  },
+  payment: {
+    button: "collect",
+    label: ["دفعة", "Payment"],
+    title: ["تسجيل دفعة", "Post a payment"],
+  },
+  discount: {
+    button: "discount",
+    label: ["خصم", "Discount"],
+    title: ["خصم للنزيل", "Give a discount"],
+  },
+  refund: {
+    button: "refund",
+    label: ["رد مبلغ", "Refund"],
+    title: ["رد مبلغ للنزيل", "Refund the guest"],
+  },
+  adjustment: {
+    button: "discount",
+    label: ["تسوية بالزيادة", "Adjustment (add)"],
+    title: ["تسوية بالزيادة", "Post an adjustment"],
+  },
+};
 
 function PostingTable({
   postings,
@@ -112,13 +147,13 @@ function PostingTable({
               </TableCell>
               <TableCell>
                 <Badge variant="outline" className="text-xs">
-                  {p.kind}
+                  {deskWord(p.kind, ar)}
                 </Badge>
               </TableCell>
               <TableCell className="font-mono text-xs">{p.code}</TableCell>
               <TableCell>
                 {p.description || p.code}
-                {p.method ? ` · ${p.method}` : ""}
+                {p.method ? ` · ${deskWord(p.method, ar)}` : ""}
               </TableCell>
               <TableCell className="text-end tabular-nums">
                 {money(p.amount, currency)}
@@ -127,7 +162,7 @@ function PostingTable({
                 {money(p.runningBalance, currency)}
               </TableCell>
               <TableCell className="text-end">
-                {canVoid && !p.voided && (
+                {canVoid && !p.voided && p.source !== "restaurant" && (
                   <button
                     type="button"
                     className="text-xs text-destructive underline disabled:opacity-50"
@@ -191,6 +226,7 @@ export default function Billing() {
     amount: "",
     method: "cash",
     reference: "",
+    discountOn: "room",
   });
 
   const loadFolios = useCallback(async () => {
@@ -341,7 +377,9 @@ export default function Billing() {
     }
   };
 
-  const openPost = (kind: "charge" | "payment" | "adjustment") => {
+  const openPost = (
+    kind: "charge" | "payment" | "refund" | "discount" | "adjustment",
+  ) => {
     setPosting({
       kind,
       code: "",
@@ -349,6 +387,7 @@ export default function Billing() {
       amount: "",
       method: "cash",
       reference: "",
+      discountOn: "room",
     });
     setPostOpen(true);
   };
@@ -357,17 +396,41 @@ export default function Billing() {
     if (!folio) return;
     setBusy(true);
     try {
+      const entered = Number(posting.amount) || 0;
+      const lowers = posting.kind === "discount" || posting.kind === "refund";
+      const kind =
+        posting.kind === "refund"
+          ? "payment"
+          : posting.kind === "discount"
+            ? "adjustment"
+            : posting.kind;
       const path =
-        posting.kind === "payment"
+        kind === "payment"
           ? `/api/front-office/folios/${folio.id}/payments`
           : `/api/front-office/folios/${folio.id}/postings`;
       const body: any = {
-        kind: posting.kind,
-        code: posting.code.trim() || undefined,
-        description: posting.description.trim() || undefined,
-        amount: Number(posting.amount) || 0,
+        kind,
+        code:
+          posting.code.trim() ||
+          (posting.kind === "discount" && posting.discountOn === "room"
+            ? "ROOM"
+            : undefined),
+        description:
+          posting.description.trim() ||
+          (posting.kind === "discount"
+            ? ar
+              ? "خصم"
+              : "Discount"
+            : posting.kind === "refund"
+              ? ar
+                ? "رد مبلغ للنزيل"
+                : "Refund to guest"
+              : undefined),
+        // A discount and a refund go out below zero; the desk types them as
+        // plain amounts.
+        amount: lowers ? -Math.abs(entered) : entered,
       };
-      if (posting.kind === "payment") {
+      if (kind === "payment") {
         body.method = posting.method;
         body.reference = posting.reference.trim() || undefined;
       }
@@ -390,7 +453,7 @@ export default function Billing() {
       if (data?.ledger && data.ledger.posted === false) {
         toast.warning(
           ar
-            ? `حُفظ السطر على الحساب ولم يُرحّل إلى اليومية: ${data.ledger.reason}`
+            ? `حُفظ السطر على الحساب ولم يُرحّل إلى اليومية: ${data.ledger.reasonAr || data.ledger.reason}`
             : `Saved to the folio, not to the books: ${data.ledger.reason}`,
         );
       } else {
@@ -414,7 +477,12 @@ export default function Billing() {
         { method: "POST", body: "{}" },
       );
       const data = await res.json();
-      if (!res.ok) throw new Error(data?.error || "Failed to void the posting");
+      if (!res.ok)
+        throw new Error(
+          (ar && data?.messageAr) ||
+            data?.error ||
+            "Failed to void the posting",
+        );
       setFolio(data.folio);
       await loadFolios();
       await loadUnposted();
@@ -429,6 +497,32 @@ export default function Billing() {
       }
     } catch (err: any) {
       toast.error(err?.message || "Failed to void the posting");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // A guest checked in without a price stops the day from closing, so the desk
+  // can price the open folio here.
+  const changeRatePlan = async (ratePlanId: number) => {
+    if (!folio) return;
+    setBusy(true);
+    try {
+      const res = await api(`/api/front-office/folios/${folio.id}/rate-plan`, {
+        method: "PUT",
+        body: JSON.stringify({ ratePlanId }),
+      });
+      const data = await res.json();
+      if (!res.ok)
+        throw new Error(
+          (ar ? data?.error : data?.errorEn) ||
+            "Failed to change the rate plan",
+        );
+      setFolio(data.folio);
+      toast.success(ar ? "تم تحديد خطة السعر" : "Rate plan set");
+      await loadFolios();
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to change the rate plan");
     } finally {
       setBusy(false);
     }
@@ -453,6 +547,12 @@ export default function Billing() {
       setBusy(false);
     }
   };
+
+  const canPost = can(
+    "front_office",
+    POSTING_KINDS[posting.kind]?.button ?? "post_charge",
+  );
+  const isMoney = posting.kind === "payment" || posting.kind === "refund";
 
   const visible = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -480,7 +580,7 @@ export default function Billing() {
       <ScreenHeader
         icon={<Receipt className="w-6 h-6 text-primary" />}
         eyebrow={ar ? "المكتب الأمامي › التحصيل" : "Front Office › Cashiering"}
-        title={ar ? "الحسابات" : "Billing"}
+        title={pageName("guestBilling", ar)}
         description={
           ar
             ? "ابحث عن حساب، راجع حركاته ومدفوعاته، ورحّل أو أغلق."
@@ -613,7 +713,7 @@ export default function Billing() {
                 </span>
                 <span>{line.businessDate}</span>
                 <span className="truncate max-w-[240px]">
-                  {line.description || line.kind}
+                  {line.description || deskWord(line.kind, ar)}
                 </span>
                 <span className="tabular-nums">{money(line.amount)}</span>
                 <Button
@@ -689,7 +789,7 @@ export default function Billing() {
                       </TableCell>
                       <TableCell>
                         <Badge variant="outline" className="text-xs">
-                          {f.status}
+                          {deskWord(f.status, ar)}
                         </Badge>
                       </TableCell>
                       <TableCell className="text-end tabular-nums">
@@ -724,27 +824,75 @@ export default function Billing() {
           </div>
           {folio && (
             <div className="flex flex-wrap gap-2">
-              <PermissionGate anyPermission={[["front_office", "edit"]]}>
+              {can("front_office", "edit") && folio.status === "open" && (
+                <select
+                  aria-label={ar ? "خطة السعر" : "Rate plan"}
+                  value={folio.ratePlanId ?? ""}
+                  onChange={(e) => void changeRatePlan(Number(e.target.value))}
+                  disabled={busy}
+                  className="h-8 rounded-md border bg-background px-2 text-xs"
+                >
+                  <option value="" disabled>
+                    {ar ? "حدد خطة السعر" : "Set a rate plan"}
+                  </option>
+                  {folio.ratePlanId &&
+                    !plans.some((p) => p.id === folio.ratePlanId) && (
+                      <option value={folio.ratePlanId}>
+                        #{folio.ratePlanId}
+                      </option>
+                    )}
+                  {plans.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.code} · {money(p.baseAmount, p.currency)}
+                    </option>
+                  ))}
+                </select>
+              )}
+              {can("front_office", "post_charge") && (
                 <Button
                   size="sm"
                   variant="outline"
                   className="gap-1.5"
                   onClick={() => openPost("charge")}
-                  disabled={busy || !canEdit || folio.status !== "open"}
+                  disabled={busy || folio.status !== "open"}
                 >
                   <Plus className="w-3.5 h-3.5" />
-                  {ar ? "مصروف" : "Charge"}
+                  {ar ? "بند" : "Charge"}
                 </Button>
+              )}
+              {can("front_office", "collect") && (
                 <Button
                   size="sm"
                   variant="outline"
                   className="gap-1.5"
                   onClick={() => openPost("payment")}
-                  disabled={busy || !canEdit || folio.status !== "open"}
+                  disabled={busy || folio.status !== "open"}
                 >
                   <CreditCard className="w-3.5 h-3.5" />
                   {ar ? "دفعة" : "Payment"}
                 </Button>
+              )}
+              {can("front_office", "discount") && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => openPost("discount")}
+                  disabled={busy || folio.status !== "open"}
+                >
+                  {ar ? "خصم" : "Discount"}
+                </Button>
+              )}
+              {can("front_office", "refund") && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => openPost("refund")}
+                  disabled={busy || folio.status !== "open"}
+                >
+                  {ar ? "رد مبلغ" : "Refund"}
+                </Button>
+              )}
+              {can("front_office", "close_folio") && (
                 <Button
                   size="sm"
                   variant="outline"
@@ -752,7 +900,6 @@ export default function Billing() {
                   onClick={() => void closeFolio()}
                   disabled={
                     busy ||
-                    !canEdit ||
                     folio.status !== "open" ||
                     folio.summary.balance !== 0
                   }
@@ -760,7 +907,7 @@ export default function Billing() {
                   <XCircle className="w-3.5 h-3.5" />
                   {ar ? "إغلاق الحساب" : "Close folio"}
                 </Button>
-              </PermissionGate>
+              )}
             </div>
           )}
         </CardHeader>
@@ -827,7 +974,10 @@ export default function Billing() {
                     postings={charges}
                     ar={ar}
                     currency={currency}
-                    canVoid={canEdit && folio.status === "open"}
+                    canVoid={
+                      can("front_office", "void_charge") &&
+                      folio.status === "open"
+                    }
                     busy={busy}
                     onVoid={(id) => void voidPosting(id)}
                   />
@@ -837,7 +987,10 @@ export default function Billing() {
                     postings={payments}
                     ar={ar}
                     currency={currency}
-                    canVoid={canEdit && folio.status === "open"}
+                    canVoid={
+                      can("front_office", "void_charge") &&
+                      folio.status === "open"
+                    }
                     busy={busy}
                     onVoid={(id) => void voidPosting(id)}
                   />
@@ -847,7 +1000,10 @@ export default function Billing() {
                     postings={folio.postings}
                     ar={ar}
                     currency={currency}
-                    canVoid={canEdit && folio.status === "open"}
+                    canVoid={
+                      can("front_office", "void_charge") &&
+                      folio.status === "open"
+                    }
                     busy={busy}
                     onVoid={(id) => void voidPosting(id)}
                   />
@@ -970,17 +1126,7 @@ export default function Billing() {
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle>
-              {posting.kind === "payment"
-                ? ar
-                  ? "تسجيل دفعة"
-                  : "Post a payment"
-                : posting.kind === "adjustment"
-                  ? ar
-                    ? "تسوية"
-                    : "Post an adjustment"
-                  : ar
-                    ? "ترحيل مصروف"
-                    : "Post a charge"}
+              {POSTING_KINDS[posting.kind]?.title[ar ? 0 : 1]}
             </DialogTitle>
             <DialogDescription>
               {folio
@@ -998,11 +1144,13 @@ export default function Billing() {
                 }
                 className="h-8 mt-1 w-full rounded-md border bg-background px-2 text-xs"
               >
-                <option value="charge">{ar ? "مصروف" : "Charge"}</option>
-                <option value="payment">{ar ? "دفعة" : "Payment"}</option>
-                <option value="adjustment">
-                  {ar ? "تسوية" : "Adjustment"}
-                </option>
+                {Object.entries(POSTING_KINDS)
+                  .filter(([, { button }]) => can("front_office", button))
+                  .map(([value, { label }]) => (
+                    <option key={value} value={value}>
+                      {label[ar ? 0 : 1]}
+                    </option>
+                  ))}
               </select>
             </div>
             <div>
@@ -1026,7 +1174,28 @@ export default function Billing() {
                 className="h-8 text-xs mt-1 font-mono"
               />
             </div>
-            {posting.kind === "payment" ? (
+            {posting.kind === "discount" && (
+              <div className="col-span-2">
+                <Label className="text-xs">
+                  {ar ? "الخصم على" : "Discount on"}
+                </Label>
+                <select
+                  value={posting.discountOn}
+                  onChange={(e) =>
+                    setPosting((p) => ({ ...p, discountOn: e.target.value }))
+                  }
+                  className="h-8 mt-1 w-full rounded-md border bg-background px-2 text-xs"
+                >
+                  <option value="room">
+                    {ar ? "سعر الغرفة" : "Room rate"}
+                  </option>
+                  <option value="other">
+                    {ar ? "خدمات أخرى" : "Other services"}
+                  </option>
+                </select>
+              </div>
+            )}
+            {isMoney ? (
               <div>
                 <Label className="text-xs">
                   {ar ? "طريقة الدفع" : "Method"}
@@ -1041,7 +1210,7 @@ export default function Billing() {
                   <option value="cash">{ar ? "نقدي" : "Cash"}</option>
                   <option value="card">{ar ? "بطاقة" : "Card"}</option>
                   <option value="transfer">{ar ? "تحويل" : "Transfer"}</option>
-                  <option value="ota">OTA</option>
+                  <option value="ota">{deskWord("ota", ar)}</option>
                 </select>
               </div>
             ) : (
@@ -1058,7 +1227,7 @@ export default function Billing() {
                 />
               </div>
             )}
-            {posting.kind === "payment" && (
+            {isMoney && (
               <div className="col-span-2">
                 <Label className="text-xs">{ar ? "المرجع" : "Reference"}</Label>
                 <Input
@@ -1079,17 +1248,17 @@ export default function Billing() {
             >
               {ar ? "إلغاء" : "Cancel"}
             </Button>
-            <PermissionGate anyPermission={[["front_office", "edit"]]}>
+            {canPost && (
               <Button
                 size="sm"
                 className="gap-2"
                 onClick={() => void postToFolio()}
-                disabled={busy || !canEdit || !posting.amount}
+                disabled={busy || !posting.amount}
               >
                 <Plus className="w-4 h-4" />
                 {ar ? "ترحيل" : "Post"}
               </Button>
-            </PermissionGate>
+            )}
           </DialogFooter>
         </DialogContent>
       </Dialog>

@@ -44,7 +44,7 @@ router.get("/", requireAuth, async (req, res, next): Promise<any> => {
     if (!propertyId)
       return res.status(400).json({
         success: false,
-        message: "معرّف العقار مطلوب",
+        message: "معرّف الفندق مطلوب",
         messageEn: "propertyId required",
       });
 
@@ -242,7 +242,7 @@ router.get(
       if (!propertyId)
         return res.status(400).json({
           success: false,
-          message: "معرّف العقار مطلوب",
+          message: "معرّف الفندق مطلوب",
           messageEn: "propertyId required",
         });
 
@@ -295,7 +295,7 @@ router.get(
       if (!propertyId)
         return res.status(400).json({
           success: false,
-          message: "معرّف العقار مطلوب",
+          message: "معرّف الفندق مطلوب",
           messageEn: "propertyId required",
         });
 
@@ -345,7 +345,7 @@ router.get(
       if (!propertyId)
         return res.status(400).json({
           success: false,
-          message: "معرّف العقار مطلوب",
+          message: "معرّف الفندق مطلوب",
           messageEn: "propertyId required",
         });
 
@@ -401,7 +401,7 @@ router.get(
       if (!propertyId)
         return res.status(400).json({
           success: false,
-          message: "معرّف العقار مطلوب",
+          message: "معرّف الفندق مطلوب",
           messageEn: "propertyId required",
         });
 
@@ -471,7 +471,7 @@ router.get("/templates/list", requireAuth, async (req, res, next) => {
         name: "Engagement Analysis",
         nameAr: "تحليل المشاركة",
         description: "Profile engagement analysis",
-        descriptionAr: "تحليل مشاركة الموظفين",
+        descriptionAr: "تحليل مشاركة السكان",
         type: "engagement",
         icon: "👥",
       },
@@ -503,7 +503,7 @@ router.get(
       if (!propertyId)
         return res.status(400).json({
           success: false,
-          message: "معرّف العقار مطلوب",
+          message: "معرّف الفندق مطلوب",
           messageEn: "propertyId required",
         });
 

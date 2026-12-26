@@ -28,6 +28,7 @@ import { getTenantId } from "../../lib/request-utils.js";
 import { requirePermission } from "../../middlewares/permissions.js";
 import { logActivity } from "../../lib/activity-logger.js";
 import { actorOf } from "../procurement/shared.js";
+import { inTheBooks, lockLedger } from "../../lib/ledger.js";
 import { vatReturnFrom } from "../../lib/vat-return.js";
 import { validate } from "../../middlewares/validate.js";
 import {
@@ -44,7 +45,7 @@ function requireProperty(req: Request, res: Response): number | null {
   if (!propertyId) {
     res.status(400).json({
       success: false,
-      message: "معرّف العقار مطلوب",
+      message: "معرّف الفندق مطلوب",
       messageEn: "propertyId required",
     });
     return null;
@@ -105,7 +106,7 @@ router.get(
 
 router.post(
   "/periods/:period/close",
-  requirePermission("accounting", "approve"),
+  requirePermission("accounting", "close_period"),
   validate({ params: PeriodParams, body: ClosePeriodBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
@@ -115,6 +116,7 @@ router.post(
       const period = String(req.params.period);
 
       const result = await withTenant(propertyId, async (tenantDb) => {
+        await lockLedger(tenantDb);
         const [drafts] = await tenantDb
           .select({ total: count() })
           .from(glEntriesTable)
@@ -189,7 +191,7 @@ router.post(
 
 router.post(
   "/periods/:period/reopen",
-  requirePermission("accounting", "approve"),
+  requirePermission("accounting", "reopen_period"),
   validate({ params: PeriodParams, body: ReopenPeriodBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
@@ -289,7 +291,7 @@ router.get(
           )
           .where(
             and(
-              eq(glEntriesTable.status, "posted"),
+              inTheBooks,
               sql`${glAccountsTable.code} in ('2020', '1070')`,
               period ? eq(glEntriesTable.period, period) : undefined,
             ),

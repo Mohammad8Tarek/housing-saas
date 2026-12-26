@@ -118,7 +118,7 @@ export function renderPropertyDetailsDialog(s: PropertiesState) {
               </div>
               <div className="p-2.5 rounded-lg bg-muted/40 border text-xs col-span-2 sm:col-span-1">
                 <span className="text-xs text-muted-foreground block mb-0.5">
-                  {ar ? "رمز العقار" : "Property Code"}
+                  {ar ? "رمز الفندق" : "Property Code"}
                 </span>
                 <span className="font-mono font-semibold">
                   {selectedPropForDetails.code}
@@ -460,7 +460,7 @@ export function renderPropertyDetailsDialog(s: PropertiesState) {
                   <Edit className="w-3.5 h-3.5" />
                   <span>
                     {ar
-                      ? "تعديل بيانات العقار ومسؤولي التواصل"
+                      ? "تعديل بيانات الفندق ومسؤولي التواصل"
                       : "Edit Property & Contacts"}
                   </span>
                 </Button>

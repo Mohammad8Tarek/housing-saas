@@ -52,9 +52,9 @@ export function requireExplicitPropertyForWrites(): RequestHandler {
 
     if (!named) {
       res.status(400).json({
-        error: "معرّف العقار مطلوب لهذه العملية",
+        error: "معرّف الفندق مطلوب لهذه العملية",
         errorEn: "propertyId is required for this write",
-        errorAr: "معرّف العقار مطلوب لهذه العملية",
+        errorAr: "معرّف الفندق مطلوب لهذه العملية",
         code: "PROPERTY_REQUIRED",
       });
       return;

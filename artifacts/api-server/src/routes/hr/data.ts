@@ -27,7 +27,11 @@ import {
 } from "@workspace/db";
 import { and, eq, gte, lte } from "drizzle-orm";
 import { getTenantId } from "../../lib/request-utils.js";
-import { requirePermission } from "../../middlewares/permissions.js";
+import {
+  denyPermission,
+  requirePermission,
+} from "../../middlewares/permissions.js";
+import { maySeePay } from "../../lib/salary-privacy.js";
 import { logActivity } from "../../lib/activity-logger.js";
 import { actorOf } from "../procurement/shared.js";
 import {
@@ -54,7 +58,7 @@ function requireProperty(req: Request, res: Response): number | null {
   if (!propertyId) {
     res.status(400).json({
       success: false,
-      message: "معرّف العقار مطلوب",
+      message: "معرّف الفندق مطلوب",
       messageEn: "propertyId required",
     });
     return null;
@@ -440,9 +444,9 @@ router.get(
           jobTitleAr: r.jobTitleAr,
           employmentType: TYPE_TO_AR[r.employmentType] ?? r.employmentType,
           hireDate: String(r.hireDate),
-          baseSalary: r.baseSalary,
-          housingAllowance: r.housingAllowance,
-          transportAllowance: r.transportAllowance,
+          baseSalary: maySeePay(req) ? r.baseSalary : "",
+          housingAllowance: maySeePay(req) ? r.housingAllowance : "",
+          transportAllowance: maySeePay(req) ? r.transportAllowance : "",
           status: STATUS_TO_AR[r.status] ?? r.status,
           notes: r.notes,
           birthDate: r.birthDate ? String(r.birthDate) : "",
@@ -562,6 +566,15 @@ router.post(
       const dryRun = body.dryRun !== false;
 
       const parsed = parseCsv(body.csv);
+      if (
+        !maySeePay(req) &&
+        parsed.rows.some(({ values }) =>
+          ["الراتب الأساسي", "بدل السكن", "بدل الانتقال"].some((column) =>
+            values[column]?.trim(),
+          ),
+        )
+      )
+        return denyPermission(res, "hr", "view_salary");
       const missing = missingColumns(parsed.headers, [
         { key: "code", headerAr: "كود المشترك" },
         { key: "fullNameAr", headerAr: "الاسم بالعربية" },
@@ -1705,6 +1718,7 @@ const PAYROLL_STATUS_TO_AR: Record<string, string> = {
 router.get(
   "/payroll/export.csv",
   requirePermission("hr", "export"),
+  requirePermission("hr", "view_salary"),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);

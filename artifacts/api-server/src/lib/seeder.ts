@@ -46,8 +46,14 @@ export async function runAutoSeeder() {
     } finally {
       client.release();
     }
-  } catch {
-    // If query fails, continue safely
+  } catch (err) {
+    // Seeding truncates tables, so a database that could not say whether it is
+    // empty is treated as one that holds data.
+    logger.error(
+      { err },
+      "[seeder] Could not check whether the database is empty; nothing was seeded.",
+    );
+    return;
   }
 
   logger.info("Starting automatic data migration from seed-data.json...");

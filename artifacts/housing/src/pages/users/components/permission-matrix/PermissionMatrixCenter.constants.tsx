@@ -40,28 +40,28 @@ export const SYSTEM_ROLE_PRESETS: SystemRolePreset[] = [
   {
     value: "manager",
     labelEn: "Property Manager",
-    labelAr: "مدير المجمع",
+    labelAr: "مدير الفندق",
     badgeClass:
       "bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300 border-blue-300",
   },
   {
     value: "receptionist",
     labelEn: "Receptionist",
-    labelAr: "ساكن استقبال",
+    labelAr: "مسؤول استقبال",
     badgeClass:
       "bg-status-approved-bg text-status-approved-text border-status-approved-text/40",
   },
   {
     value: "maintenance_staff",
     labelEn: "Maintenance Staff",
-    labelAr: "ساكن صيانة فنية",
+    labelAr: "فني صيانة",
     badgeClass:
       "bg-orange-100 text-orange-800 dark:bg-orange-900/40 dark:text-orange-300 border-orange-300",
   },
   {
     value: "housekeeping_staff",
     labelEn: "Housekeeping Staff",
-    labelAr: "ساكن خدمات ونظافة",
+    labelAr: "عامل تدبير منزلي",
     badgeClass:
       "bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-300 border-sky-300",
   },
@@ -82,7 +82,7 @@ export const SYSTEM_ROLE_PRESETS: SystemRolePreset[] = [
   {
     value: "security_staff",
     labelEn: "Security Staff",
-    labelAr: "ساكن أمن",
+    labelAr: "فرد أمن",
     badgeClass:
       "bg-status-low-bg text-status-low-text border-status-low-text/40",
   },

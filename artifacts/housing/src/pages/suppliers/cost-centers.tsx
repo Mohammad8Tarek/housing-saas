@@ -5,6 +5,7 @@
  * spend can be read per centre (maintenance, housekeeping, admin …) without
  * changing the shape of the data later.
  */
+import { pageName } from "@/config/page-names";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Download, Pencil, Plus, Trash2, Upload } from "lucide-react";
@@ -209,7 +210,7 @@ export default function CostCentersPage() {
     <div className="p-4 md:p-6 space-y-5">
       <PageHeader
         breadcrumb={ar ? "سلسلة التوريد" : "Supply chain"}
-        title={ar ? "مراكز التكلفة" : "Cost Centres"}
+        title={pageName("costCentres", ar)}
         subtitle={
           ar
             ? "البعد الذي تُنسب إليه الطلبات والأوامر، فيمكن قراءة المصروف لكل مركز."
@@ -326,20 +327,22 @@ export default function CostCentersPage() {
                       >
                         <Pencil className="h-4 w-4" />
                       </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        aria-label={ar ? "حذف" : "Delete"}
-                        onClick={() =>
-                          setDeleteFor({
-                            id: cc.id,
-                            code: cc.code,
-                            name: cc.name,
-                          })
-                        }
-                      >
-                        <Trash2 className="h-4 w-4 text-destructive" />
-                      </Button>
+                      {can("suppliers", "delete") && (
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          aria-label={ar ? "حذف" : "Delete"}
+                          onClick={() =>
+                            setDeleteFor({
+                              id: cc.id,
+                              code: cc.code,
+                              name: cc.name,
+                            })
+                          }
+                        >
+                          <Trash2 className="h-4 w-4 text-destructive" />
+                        </Button>
+                      )}
                     </div>
                   </td>
                 )}

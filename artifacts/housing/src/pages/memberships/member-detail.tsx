@@ -447,7 +447,7 @@ export default function MemberDetailPage() {
                         {ar ? "استئناف" : "Resume"}
                       </Button>
                     )}
-                    {can("memberships", "edit") &&
+                    {can("memberships", "cancel") &&
                       sub.status !== "cancelled" && (
                         <Button
                           variant="ghost"

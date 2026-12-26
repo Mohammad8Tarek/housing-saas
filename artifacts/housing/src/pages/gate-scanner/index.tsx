@@ -1,3 +1,4 @@
+import { pageName } from "@/config/page-names";
 import React, { useState, useEffect, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { usePermission } from "@/hooks/use-permission";
@@ -392,7 +393,7 @@ export default function GateScannerPage() {
             </div>
             <div>
               <h1 className="text-2xl font-black text-foreground tracking-tight">
-                {isAr ? "بوابة السكن الإلكترونية" : "Electronic Housing Gate"}
+                {pageName("gate", isAr)}
               </h1>
               <p className="text-xs text-muted-foreground mt-0.5">
                 {isAr

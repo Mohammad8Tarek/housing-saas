@@ -6,6 +6,7 @@
  * contracts, leave, attendance and payroll history live - the list stays a
  * register, not a place to edit history.
  */
+import { pageName } from "@/config/page-names";
 import { useMemo, useRef, useState } from "react";
 import {
   keepPreviousData,
@@ -179,6 +180,7 @@ export default function HrEmployeesPage() {
   const propertyId = useActivePropertyId();
   const queryClient = useQueryClient();
   const { can } = usePermission();
+  const seesPay = can("hr", "view_salary");
   const { propertySlug } = useProperty() as { propertySlug?: string };
 
   const [search, setSearch] = useState("");
@@ -383,13 +385,17 @@ export default function HrEmployeesPage() {
         value: summary?.departments ?? 0,
         icon: Building2,
       },
-      {
-        label: ar ? "رواتب الشهر التقديرية" : "Monthly payroll (est.)",
-        value: money(summary?.employees.monthlyPayroll ?? 0),
-        icon: Wallet,
-      },
+      ...(seesPay
+        ? [
+            {
+              label: ar ? "رواتب الشهر التقديرية" : "Monthly payroll (est.)",
+              value: money(summary?.employees.monthlyPayroll ?? 0),
+              icon: Wallet,
+            },
+          ]
+        : []),
     ],
-    [ar, summary],
+    [ar, summary, seesPay],
   );
 
   const exportHref = `${getApiBaseUrl()}/api/hr/employees/export.csv?propertyId=${propertyId ?? ""}`;
@@ -397,7 +403,7 @@ export default function HrEmployeesPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title={ar ? "المشتركون" : "Members"}
+        title={pageName("members", ar)}
         subtitle={
           ar
             ? "الإدارات والمشتركون والعقود والإجازات والحضور والرواتب."
@@ -533,9 +539,11 @@ export default function HrEmployeesPage() {
                 {ar ? "المسمى" : "Job title"}
               </th>
               <th className="p-3 text-start w-32">{ar ? "التعيين" : "Type"}</th>
-              <th className="p-3 text-start w-32">
-                {ar ? "الراتب" : "Base salary"}
-              </th>
+              {seesPay && (
+                <th className="p-3 text-start w-32">
+                  {ar ? "الراتب" : "Base salary"}
+                </th>
+              )}
               <th className="p-3 text-start w-28">
                 {ar ? "الحالة" : "Status"}
               </th>
@@ -575,9 +583,11 @@ export default function HrEmployeesPage() {
                     : (EMPLOYMENT_TYPE[employee.employmentType]?.en ??
                       employee.employmentType)}
                 </td>
-                <td className="p-3 text-sm tabular-nums">
-                  {money(employee.baseSalary)}
-                </td>
+                {seesPay && (
+                  <td className="p-3 text-sm tabular-nums">
+                    {money(employee.baseSalary)}
+                  </td>
+                )}
                 <td className="p-3">
                   <StatusChip
                     status={employee.status}
@@ -709,36 +719,42 @@ export default function HrEmployeesPage() {
                 onChange={(e) => setForm({ ...form, hireDate: e.target.value })}
               />
             </div>
-            <div>
-              <Label>{ar ? "الراتب الأساسي" : "Base salary"}</Label>
-              <Input
-                type="number"
-                value={form.baseSalary}
-                onChange={(e) =>
-                  setForm({ ...form, baseSalary: e.target.value })
-                }
-              />
-            </div>
-            <div>
-              <Label>{ar ? "بدل السكن" : "Housing allowance"}</Label>
-              <Input
-                type="number"
-                value={form.housingAllowance}
-                onChange={(e) =>
-                  setForm({ ...form, housingAllowance: e.target.value })
-                }
-              />
-            </div>
-            <div>
-              <Label>{ar ? "بدل الانتقال" : "Transport allowance"}</Label>
-              <Input
-                type="number"
-                value={form.transportAllowance}
-                onChange={(e) =>
-                  setForm({ ...form, transportAllowance: e.target.value })
-                }
-              />
-            </div>
+            {seesPay && (
+              <div>
+                <Label>{ar ? "الراتب الأساسي" : "Base salary"}</Label>
+                <Input
+                  type="number"
+                  value={form.baseSalary}
+                  onChange={(e) =>
+                    setForm({ ...form, baseSalary: e.target.value })
+                  }
+                />
+              </div>
+            )}
+            {seesPay && (
+              <div>
+                <Label>{ar ? "بدل السكن" : "Housing allowance"}</Label>
+                <Input
+                  type="number"
+                  value={form.housingAllowance}
+                  onChange={(e) =>
+                    setForm({ ...form, housingAllowance: e.target.value })
+                  }
+                />
+              </div>
+            )}
+            {seesPay && (
+              <div>
+                <Label>{ar ? "بدل الانتقال" : "Transport allowance"}</Label>
+                <Input
+                  type="number"
+                  value={form.transportAllowance}
+                  onChange={(e) =>
+                    setForm({ ...form, transportAllowance: e.target.value })
+                  }
+                />
+              </div>
+            )}
             <div>
               <Label>{ar ? "رصيد الإجازة السنوية" : "Annual leave days"}</Label>
               <Input

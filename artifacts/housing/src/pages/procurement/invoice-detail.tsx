@@ -9,9 +9,11 @@
  * When the posting was refused (a closed month, a missing account) the ledger
  * card says so plainly instead of showing an empty box that looks like a bug.
  */
-import { useQuery } from "@tanstack/react-query";
+import { useState } from "react";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "wouter";
-import { ArrowLeft, RefreshCw } from "lucide-react";
+import { ArrowLeft, Ban, RefreshCw } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
 import { StatusChip } from "@/components/ui/status-chip";
@@ -19,10 +21,20 @@ import {
   JournalEntriesCard,
   type JournalEntry,
 } from "@/components/journal-entries";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { usePermission } from "@/hooks/use-permission";
 import { useLanguage } from "@/context/LanguageContext";
 import { useProperty } from "@/context/PropertyContext";
 import { formatDate } from "@/lib/date-utils";
-import { apiGet, money, useActivePropertyId } from "./shared";
+import { apiGet, apiSend, money, useActivePropertyId } from "./shared";
 
 type InvoiceDetail = {
   invoice: {
@@ -88,6 +100,27 @@ export default function SupplierInvoiceDetailPage() {
         propertyId,
       ),
     enabled: Number.isFinite(invoiceId) && invoiceId > 0 && !!propertyId,
+  });
+
+  const { can } = usePermission();
+  const [voiding, setVoiding] = useState(false);
+  const [reason, setReason] = useState("");
+  const voidInvoice = useMutation({
+    mutationFn: () =>
+      apiSend(
+        `/api/procurement/invoices/${invoiceId}/void`,
+        "POST",
+        { reason: reason.trim() },
+        propertyId,
+      ),
+    onSuccess: () => {
+      toast.success(
+        ar ? "أُلغيت الفاتورة وعُكس قيدها" : "Invoice voided, entry reversed",
+      );
+      setVoiding(false);
+      void query.refetch();
+    },
+    onError: (err: Error) => toast.error(err.message),
   });
 
   const backHref = `/${propertySlug || "all"}/procurement/invoices`;
@@ -160,6 +193,22 @@ export default function SupplierInvoiceDetailPage() {
               <RefreshCw className="h-4 w-4 me-2" />
               {ar ? "تحديث" : "Refresh"}
             </Button>
+            {can("procurement", "void_invoice") &&
+              invoice.status === "recorded" &&
+              Number(invoice.paidAmount) === 0 && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="text-destructive"
+                  onClick={() => {
+                    setReason("");
+                    setVoiding(true);
+                  }}
+                >
+                  <Ban className="h-4 w-4 me-2" />
+                  {ar ? "إلغاء الفاتورة" : "Void invoice"}
+                </Button>
+              )}
             {invoice.orderId && (
               <Link href={`/procurement/orders/${invoice.orderId}`}>
                 <Button variant="outline" size="sm">
@@ -304,6 +353,41 @@ export default function SupplierInvoiceDetailPage() {
           </table>
         </div>
       </div>
+
+      <Dialog open={voiding} onOpenChange={setVoiding}>
+        <DialogContent className="max-w-sm">
+          <DialogHeader>
+            <DialogTitle>
+              {ar ? "إلغاء الفاتورة" : "Void the invoice"}
+            </DialogTitle>
+            <DialogDescription>
+              {ar
+                ? "الفاتورة تفضل في السجل كملغاة، وقيدها يتعكس بتاريخ النهارده."
+                : "The invoice stays on record as void, and its entry is reversed today."}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-1">
+            <Label htmlFor="void-reason">{ar ? "السبب" : "Reason"}</Label>
+            <Input
+              id="void-reason"
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+            />
+          </div>
+          <div className="flex justify-end gap-2 pt-2">
+            <Button variant="ghost" onClick={() => setVoiding(false)}>
+              {ar ? "رجوع" : "Back"}
+            </Button>
+            <Button
+              variant="destructive"
+              disabled={reason.trim().length < 3 || voidInvoice.isPending}
+              onClick={() => voidInvoice.mutate()}
+            >
+              {ar ? "إلغاء الفاتورة" : "Void invoice"}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <JournalEntriesCard
         entries={ledger}

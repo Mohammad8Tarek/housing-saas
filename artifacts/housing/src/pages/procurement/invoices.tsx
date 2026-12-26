@@ -5,6 +5,7 @@
  * been paid, and the payment rows behind that number. An invoice is only here
  * because something was received against an order.
  */
+import { pageName } from "@/config/page-names";
 import { useState } from "react";
 import {
   keepPreviousData,
@@ -128,7 +129,7 @@ export default function SupplierInvoicesPage() {
 
   const rows = invoices.data?.data ?? [];
   const total = invoices.data?.pagination?.total ?? rows.length;
-  const canEdit = can("procurement", "edit");
+  const canPay = can("procurement", "pay");
 
   const downloadInvoices = async () => {
     const query = new URLSearchParams();
@@ -158,7 +159,7 @@ export default function SupplierInvoicesPage() {
     <div className="p-4 md:p-6 space-y-5">
       <PageHeader
         breadcrumb={ar ? "سلسلة التوريد" : "Supply chain"}
-        title={ar ? "فواتير الموردين" : "Supplier Invoices"}
+        title={pageName("supplierInvoices", ar)}
         subtitle={
           ar
             ? "ما يستحقه كل مورد، وما تم دفعه، وكلها مرتبطة بأمر الشراء."
@@ -310,7 +311,7 @@ export default function SupplierInvoicesPage() {
                   />
                 </td>
                 <td className="p-3">
-                  {canEdit && row.status !== "paid" && (
+                  {canPay && !["paid", "void"].includes(row.status) && (
                     <Button
                       size="sm"
                       variant="outline"

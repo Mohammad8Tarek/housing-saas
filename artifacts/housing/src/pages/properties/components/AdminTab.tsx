@@ -41,7 +41,7 @@ export function renderAdminTab(s: PropertiesState) {
         <Shield className="w-5 h-5 text-blue-600 shrink-0" />
         <div className="flex-1 min-w-0">
           <p className="text-xs font-semibold text-blue-800 dark:text-blue-300">
-            {ar ? "كود العقار" : "Property Code"}
+            {ar ? "كود الفندق" : "Property Code"}
           </p>
           <p className="font-mono font-bold text-blue-700 dark:text-blue-400 mt-0.5">
             {form.code ||
@@ -56,7 +56,7 @@ export function renderAdminTab(s: PropertiesState) {
       <div className="space-y-2">
         <Label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
           {ar
-            ? "طريقة تعيين وإدارة المستخدمين للعقار"
+            ? "طريقة تعيين وإدارة المستخدمين للفندق"
             : "USER ASSIGNMENT METHOD"}
         </Label>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -92,7 +92,7 @@ export function renderAdminTab(s: PropertiesState) {
               </div>
               <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
                 {ar
-                  ? "اختيار مسؤولين أو مشرفين مسجلين مسبقاً بالنظام ومنحهم حق الوصول لهذا العقار."
+                  ? "اختيار مسؤولين أو مشرفين مسجلين مسبقاً بالنظام ومنحهم حق الوصول لهذا الفندق."
                   : "Select existing users and grant them access to this property with their current passwords."}
               </p>
             </div>
@@ -122,7 +122,7 @@ export function renderAdminTab(s: PropertiesState) {
               </span>
               <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
                 {ar
-                  ? "إنشاء حساب مستخدم وكلمة مرور جديدة مخصصة لإدارة هذا العقار تحديداً."
+                  ? "إنشاء حساب مستخدم وكلمة مرور جديدة مخصصة لإدارة هذا الفندق تحديداً."
                   : "Create a brand new username and password dedicated for this property."}
               </p>
             </div>
@@ -298,7 +298,7 @@ export function renderAdminTab(s: PropertiesState) {
                           {u.department && <span>•</span>}
                           <span>
                             {ar
-                              ? `لديه وصول لـ ${(u.propertyIds || []).length || 1} فرع/عقار`
+                              ? `لديه وصول لـ ${(u.propertyIds || []).length || 1} فندق`
                               : `Access to ${(u.propertyIds || []).length || 1} properties`}
                           </span>
                         </div>
@@ -326,7 +326,7 @@ export function renderAdminTab(s: PropertiesState) {
             <Info className="w-4 h-4 text-blue-600 shrink-0" />
             <span>
               {ar
-                ? "المستخدمون المحددون سيتم منحهم صلاحية الوصول لهذا العقار فور الحفظ دون الحاجة لتغيير كلمات المرور."
+                ? "المستخدمون المحددون سيتم منحهم صلاحية الوصول لهذا الفندق فور الحفظ دون الحاجة لتغيير كلمات المرور."
                 : "Selected users will be granted access to this property immediately without requiring password changes."}
             </span>
           </div>
@@ -341,7 +341,7 @@ export function renderAdminTab(s: PropertiesState) {
             <p className="text-sm font-semibold">
               {editingId
                 ? ar
-                  ? "إضافة مستخدم جديد للعقار"
+                  ? "إضافة مستخدم جديد للفندق"
                   : "Add New User to Property"
                 : ar
                   ? "إنشاء مستخدم مسؤول جديد"
@@ -368,7 +368,7 @@ export function renderAdminTab(s: PropertiesState) {
               {form.adminUsername.trim().toLowerCase() === "admin" && (
                 <p className="text-xs text-status-low-text">
                   {ar
-                    ? "ملاحظة: حساب 'admin' موجود مسبقاً، وسيتم منحه صلاحية إدارة هذا الفرع الجديد تلقائياً."
+                    ? "ملاحظة: حساب 'admin' موجود مسبقاً، وسيتم منحه صلاحية إدارة هذا الفندق الجديد تلقائياً."
                     : "Note: 'admin' account already exists and will be granted access to this new property."}
                 </p>
               )}
@@ -409,7 +409,7 @@ export function renderAdminTab(s: PropertiesState) {
             </div>
             <p className="text-xs text-muted-foreground pt-1">
               {ar
-                ? "سيتم إنشاء هذا الحساب ومنحه دور المسؤول (Admin) مع صلاحيات إدارة هذا العقار."
+                ? "سيتم إنشاء هذا الحساب ومنحه دور المسؤول (Admin) مع صلاحيات إدارة هذا الفندق."
                 : "This account will be created with Admin role and granted full access to this property."}
             </p>
           </div>

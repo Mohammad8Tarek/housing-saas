@@ -26,7 +26,7 @@ router.get(
     if (!propertyId) {
       res.status(400).json({
         success: false,
-        message: "معرّف العقار مطلوب",
+        message: "معرّف الفندق مطلوب",
         messageEn: "propertyId is required",
       });
       return;
@@ -157,7 +157,7 @@ router.get(
     if (!propertyId) {
       res.status(400).json({
         success: false,
-        message: "معرّف العقار مطلوب",
+        message: "معرّف الفندق مطلوب",
         messageEn: "propertyId is required",
       });
       return;
@@ -197,7 +197,7 @@ router.get(
     if (!propertyId) {
       res.status(400).json({
         success: false,
-        message: "معرّف العقار مطلوب",
+        message: "معرّف الفندق مطلوب",
         messageEn: "propertyId is required",
       });
       return;

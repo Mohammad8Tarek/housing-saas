@@ -6,6 +6,7 @@
  * validate first, and an account that already has lines can be deactivated but
  * not deleted.
  */
+import { pageName } from "@/config/page-names";
 import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Download, Plus, Upload, Pencil } from "lucide-react";
@@ -159,7 +160,7 @@ export default function AccountingAccountsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title={ar ? "دليل الحسابات" : "Chart of accounts"}
+        title={pageName("chartOfAccounts", ar)}
         subtitle={
           ar
             ? "كل حساب بنوعه ورصيده المُرحَّل."
@@ -177,7 +178,7 @@ export default function AccountingAccountsPage() {
                 {ar ? "تصدير" : "Export"}
               </a>
             </Button>
-            {can("accounting", "create") && (
+            {can("accounting", "manage_accounts") && (
               <Button
                 variant="outline"
                 size="sm"
@@ -187,7 +188,7 @@ export default function AccountingAccountsPage() {
                 {ar ? "استيراد" : "Import"}
               </Button>
             )}
-            {can("accounting", "create") && (
+            {can("accounting", "manage_accounts") && (
               <Button size="sm" onClick={() => setOpen(true)}>
                 <Plus className="me-2 h-4 w-4" />
                 {ar ? "حساب جديد" : "New account"}
@@ -209,7 +210,7 @@ export default function AccountingAccountsPage() {
                 : "Start from the standard hotel chart and adjust it, or import your own sheet."
             }
             action={
-              can("accounting", "create") ? (
+              can("accounting", "manage_accounts") ? (
                 <Button
                   onClick={() => seedMutation.mutate()}
                   disabled={seedMutation.isPending}
@@ -235,7 +236,7 @@ export default function AccountingAccountsPage() {
               <th className="p-3 text-start w-24">
                 {ar ? "ترحيل" : "Postable"}
               </th>
-              {can("accounting", "edit") && (
+              {can("accounting", "manage_accounts") && (
                 <th className="p-3 text-start w-20">
                   {ar ? "إجراءات" : "Actions"}
                 </th>
@@ -286,7 +287,7 @@ export default function AccountingAccountsPage() {
                     }
                   />
                 </td>
-                {can("accounting", "edit") && (
+                {can("accounting", "manage_accounts") && (
                   <td className="p-3">
                     <Button
                       variant="ghost"

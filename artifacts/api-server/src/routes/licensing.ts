@@ -56,7 +56,7 @@ router.get(
         Number((req.query as any)?.propertyId) || Number(getTenantId(req));
       if (!propertyId) {
         res.status(400).json({
-          error: "معرّف العقار مطلوب",
+          error: "معرّف الفندق مطلوب",
           errorEn: "propertyId is required",
         });
         return;
@@ -147,7 +147,7 @@ router.get(
       const columns: CsvColumn<OverviewRow>[] = [
         {
           key: "name",
-          headerAr: "العقار",
+          headerAr: "الفندق",
           headerEn: "Property",
           value: (r) => r.name,
         },
@@ -207,7 +207,7 @@ router.get(
         },
         {
           key: "propertyStatus",
-          headerAr: "حالة العقار",
+          headerAr: "حالة الفندق",
           headerEn: "Property status",
           value: (r) => {
             const st = String(r.propertyStatus ?? "");
@@ -277,7 +277,7 @@ router.post(
       if (!(await propertyExists(propertyId))) {
         res
           .status(404)
-          .json({ error: "العقار غير موجود", errorEn: "Property not found" });
+          .json({ error: "الفندق غير موجود", errorEn: "Property not found" });
         return;
       }
 
@@ -339,7 +339,7 @@ router.post(
         username: actor.username,
         userId: actor.userId,
         userRole: actor.userRole,
-        action: `إصدار/تجديد رخصة العقار: ${plan} حتى ${endsAt.toISOString().slice(0, 10)} بسقف ${bedCap} سرير`,
+        action: `إصدار/تجديد رخصة الفندق: ${plan} حتى ${endsAt.toISOString().slice(0, 10)} بسقف ${bedCap} سرير`,
         actionType: "UPDATE",
         module: "properties",
         entityType: "property_license",
@@ -374,7 +374,7 @@ router.post(
       if (!(await propertyExists(propertyId))) {
         res
           .status(404)
-          .json({ error: "العقار غير موجود", errorEn: "Property not found" });
+          .json({ error: "الفندق غير موجود", errorEn: "Property not found" });
         return;
       }
       const reason = (req.body as any)?.reason ?? null;
@@ -390,7 +390,7 @@ router.post(
         username: actor.username,
         userId: actor.userId,
         userRole: actor.userRole,
-        action: `إيقاف تشغيل العقار${reason ? `: ${reason}` : ""}`,
+        action: `إيقاف تشغيل الفندق${reason ? `: ${reason}` : ""}`,
         actionType: "UPDATE",
         module: "properties",
         entityType: "property_license",
@@ -418,7 +418,7 @@ router.post(
       if (!(await propertyExists(propertyId))) {
         res
           .status(404)
-          .json({ error: "العقار غير موجود", errorEn: "Property not found" });
+          .json({ error: "الفندق غير موجود", errorEn: "Property not found" });
         return;
       }
       const actor = su(req);
@@ -433,7 +433,7 @@ router.post(
         username: actor.username,
         userId: actor.userId,
         userRole: actor.userRole,
-        action: "إعادة تفعيل تشغيل العقار",
+        action: "إعادة تفعيل تشغيل الفندق",
         actionType: "UPDATE",
         module: "properties",
         entityType: "property_license",

@@ -42,7 +42,7 @@ function requireProperty(req: Request, res: Response): number | null {
   if (!propertyId) {
     res.status(400).json({
       success: false,
-      message: "معرّف العقار مطلوب",
+      message: "معرّف الفندق مطلوب",
       messageEn: "propertyId required",
     });
     return null;
@@ -215,7 +215,7 @@ router.get(
 
 router.post(
   "/front-office/rate-plans/import",
-  requireAnyPermission(["front_office", "edit"]),
+  requireAnyPermission(["front_office", "manage_rates"]),
   validate({ body: RatePlansImportBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {

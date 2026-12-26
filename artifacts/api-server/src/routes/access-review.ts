@@ -10,6 +10,7 @@ import { asc, inArray } from "drizzle-orm";
 import { db, roleTemplatesTable, usersTable } from "@workspace/db";
 import { requirePermission } from "../middlewares/permissions.js";
 import { ALL_PERMISSIONS, grantedPermissions } from "../lib/access-review.js";
+import { dutyConflicts } from "../lib/duty-conflicts.js";
 import { validate } from "../middlewares/validate.js";
 import { AccessReviewQuery } from "../validation/schemas.js";
 import { canActOnUser, isRootUser } from "../lib/user-access.js";
@@ -79,7 +80,13 @@ router.get(
       const visible = rows
         .filter((u) => canActOnUser(actor, u, "view"))
         .filter((u) => !isRootUser(u) || isRootUser(actor))
-        .map((u) => ({ u, ...grantedPermissions(u) }));
+        .map((u) => {
+          const access = grantedPermissions(u);
+          // A system admin holds everything by design; naming every pair for
+          // them would bury the people worth looking at.
+          const conflicts = access.root ? [] : dutyConflicts(access.granted);
+          return { u, ...access, conflicts };
+        });
 
       const statusFiltered = visible.filter(({ u }) =>
         status === "all"
@@ -96,7 +103,8 @@ router.get(
         for (const p of v.granted) permissionCounts[p]++;
       }
 
-      const filtered = statusFiltered.filter(({ u, granted }) => {
+      const filtered = statusFiltered.filter(({ u, granted, conflicts }) => {
+        if (q.conflicts === "true" && conflicts.length === 0) return false;
         if (q.permission && !granted.includes(q.permission)) return false;
         if (!search) return true;
         return [u.username, u.email, u.department, u.jobTitle]
@@ -128,7 +136,7 @@ router.get(
 
       res.json({
         success: true,
-        data: pageRows.map(({ u, root, granted }) => ({
+        data: pageRows.map(({ u, root, granted, conflicts }) => ({
           id: u.id,
           username: u.username,
           email: u.email,
@@ -142,6 +150,7 @@ router.get(
             ? (templateById.get(u.roleTemplateId) ?? null)
             : null,
           permissions: granted,
+          conflicts: conflicts.map(({ key, ar, en }) => ({ key, ar, en })),
         })),
         pagination: {
           page,
@@ -150,6 +159,8 @@ router.get(
           totalPages: Math.max(1, Math.ceil(total / limit)),
         },
         totalUsers: statusFiltered.length,
+        conflictUsers: statusFiltered.filter((v) => v.conflicts.length > 0)
+          .length,
         totalPermissions: ALL_PERMISSIONS.length,
         permissionCounts,
       });

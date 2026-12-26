@@ -241,7 +241,7 @@ export default function PayrollRunPage() {
                           variant="ghost"
                           size="icon"
                           className="h-7 w-7"
-                          title={ar ? "طباعة الإيصال" : "Print payslip"}
+                          title={ar ? "طباعة القسيمة" : "Print payslip"}
                           onClick={() =>
                             showPrintPreview(payslipHtml(run, line))
                           }

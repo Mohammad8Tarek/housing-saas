@@ -32,7 +32,7 @@ function requireProperty(req: Request, res: Response): number | null {
   if (!propertyId) {
     res.status(400).json({
       success: false,
-      message: "معرّف العقار مطلوب",
+      message: "معرّف الفندق مطلوب",
       messageEn: "propertyId required",
     });
     return null;
@@ -42,7 +42,7 @@ function requireProperty(req: Request, res: Response): number | null {
 
 router.post(
   "/accounts/seed",
-  requirePermission("accounting", "create"),
+  requirePermission("accounting", "manage_accounts"),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const propertyId = requireProperty(req, res);

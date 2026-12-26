@@ -1,3 +1,4 @@
+import { badInput } from "../utils/error-response.js";
 import { Router, Request, Response } from "express";
 import { z } from "zod/v4";
 import {
@@ -196,17 +197,13 @@ const DirectEncodeBody = z.object({
 
 router.post(
   "/encoder/encode",
-  requirePermission("smart_locks", "create"),
+  requirePermission("smart_locks", "issue_key"),
   async (req: Request, res: Response) => {
     try {
       const propertyId = getTenantId(req);
       const parsed = DirectEncodeBody.safeParse(req.body);
       if (!parsed.success) {
-        res.status(400).json({
-          error: "البيانات المرسلة غير صحيحة",
-          errorEn: "Invalid body",
-          details: parsed.error.issues,
-        });
+        res.status(400).json(badInput(parsed.error));
         return;
       }
 
@@ -263,16 +260,12 @@ const SmartIssueBody = z.object({
 
 router.post(
   "/encoder/smart/checkin-issue-key",
-  requirePermission("smart_locks", "create"),
+  requirePermission("smart_locks", "issue_key"),
   async (req: Request, res: Response) => {
     try {
       const parsed = SmartIssueBody.safeParse(req.body);
       if (!parsed.success) {
-        res.status(400).json({
-          error: "البيانات المرسلة غير صحيحة",
-          errorEn: "Invalid body",
-          details: parsed.error.issues,
-        });
+        res.status(400).json(badInput(parsed.error));
         return;
       }
 
@@ -385,7 +378,7 @@ router.get(
       );
       if (!propertyId) {
         res.status(400).json({
-          error: "معرّف العقار مطلوب",
+          error: "معرّف الفندق مطلوب",
           errorEn: "propertyId required",
         });
         return;
@@ -422,18 +415,14 @@ router.post(
     try {
       const parsed = CreateLockBody.safeParse(req.body);
       if (!parsed.success) {
-        res.status(400).json({
-          error: "البيانات المرسلة غير صحيحة",
-          errorEn: "Invalid body",
-          details: parsed.error.issues,
-        });
+        res.status(400).json(badInput(parsed.error));
         return;
       }
 
       const propertyId = getTenantId(req);
       if (!propertyId) {
         res.status(400).json({
-          error: "معرّف العقار مطلوب",
+          error: "معرّف الفندق مطلوب",
           errorEn: "propertyId required",
         });
         return;
@@ -465,7 +454,7 @@ router.patch(
       const propertyId = getTenantId(req);
       if (!propertyId) {
         res.status(400).json({
-          error: "معرّف العقار مطلوب",
+          error: "معرّف الفندق مطلوب",
           errorEn: "propertyId required",
         });
         return;
@@ -545,7 +534,7 @@ router.get(
       );
       if (!propertyId) {
         res.status(400).json({
-          error: "معرّف العقار مطلوب",
+          error: "معرّف الفندق مطلوب",
           errorEn: "propertyId required",
         });
         return;
@@ -582,23 +571,19 @@ router.get(
 
 router.post(
   "/keys/issue",
-  requirePermission("smart_locks", "create"),
+  requirePermission("smart_locks", "issue_key"),
   async (req: Request, res: Response) => {
     try {
       const parsed = IssueKeyBody.safeParse(req.body);
       if (!parsed.success) {
-        res.status(400).json({
-          error: "البيانات المرسلة غير صحيحة",
-          errorEn: "Invalid body",
-          details: parsed.error.issues,
-        });
+        res.status(400).json(badInput(parsed.error));
         return;
       }
 
       const propertyId = getTenantId(req);
       if (!propertyId) {
         res.status(400).json({
-          error: "معرّف العقار مطلوب",
+          error: "معرّف الفندق مطلوب",
           errorEn: "propertyId required",
         });
         return;
@@ -838,7 +823,7 @@ router.post(
 
 router.post(
   "/keys/:id/revoke",
-  requirePermission("smart_locks", "edit"),
+  requirePermission("smart_locks", "revoke_key"),
   validate({ params: IdParams }),
   validate({ body: KeyRevokeBody }),
   async (req: Request, res: Response) => {
@@ -846,7 +831,7 @@ router.post(
       const propertyId = getTenantId(req);
       if (!propertyId) {
         res.status(400).json({
-          error: "معرّف العقار مطلوب",
+          error: "معرّف الفندق مطلوب",
           errorEn: "propertyId required",
         });
         return;
@@ -952,7 +937,7 @@ router.post(
 
 router.post(
   "/keys/:id/extend",
-  requirePermission("smart_locks", "edit"),
+  requirePermission("smart_locks", "revoke_key"),
   validate({ params: IdParams }),
   validate({ body: KeyExtendBody }),
   async (req: Request, res: Response) => {
@@ -960,7 +945,7 @@ router.post(
       const propertyId = getTenantId(req);
       if (!propertyId) {
         res.status(400).json({
-          error: "معرّف العقار مطلوب",
+          error: "معرّف الفندق مطلوب",
           errorEn: "propertyId required",
         });
         return;
@@ -1026,7 +1011,7 @@ router.get(
       );
       if (!propertyId) {
         res.status(400).json({
-          error: "معرّف العقار مطلوب",
+          error: "معرّف الفندق مطلوب",
           errorEn: "propertyId required",
         });
         return;

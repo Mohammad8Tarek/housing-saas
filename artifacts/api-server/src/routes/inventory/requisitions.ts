@@ -52,7 +52,7 @@ function requireProperty(req: Request, res: Response): number | null {
   if (!propertyId) {
     res.status(400).json({
       success: false,
-      message: "معرّف العقار مطلوب",
+      message: "معرّف الفندق مطلوب",
       messageEn: "propertyId required",
     });
     return null;
@@ -678,9 +678,15 @@ router.post(
 
 // ─── Issue the stock ──────────────────────────────────────────────────────
 
+class IssueRefused extends Error {
+  constructor(readonly reason: string) {
+    super(reason);
+  }
+}
+
 router.post(
   "/:id/issue",
-  requirePermission("inventory", "create"),
+  requirePermission("inventory", "issue"),
   validate({ params: IdParams }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
@@ -693,7 +699,9 @@ router.post(
         const [header] = await tenantDb
           .select()
           .from(storeRequisitionsTable)
-          .where(eq(storeRequisitionsTable.id, id));
+          .where(eq(storeRequisitionsTable.id, id))
+          // Two presses at once must not issue the same requisition twice.
+          .for("update");
         if (!header) return { error: "not_found" as const };
         // The whole point: stock leaves the store only against an approved
         // requisition, never against a draft someone is still writing.
@@ -730,7 +738,9 @@ router.post(
             actor,
           });
           if (!posted.ok) {
-            return { error: posted.error as string };
+            // Thrown, not returned: the lines before this one already left the
+            // store in this transaction and have to come back with it.
+            throw new IssueRefused(posted.error as string);
           }
           await tenantDb
             .update(storeRequisitionItemsTable)
@@ -759,6 +769,9 @@ router.post(
         });
 
         return { request: updated, moves };
+      }).catch((err: unknown) => {
+        if (err instanceof IssueRefused) return { error: err.reason };
+        throw err;
       });
 
       if ("error" in result) {

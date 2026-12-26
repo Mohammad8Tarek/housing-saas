@@ -8,6 +8,8 @@
  * licenseGuard(), so an expired licence is read-only and a suspended property
  * is refused.
  */
+import { badInput } from "../utils/error-response.js";
+import { bookedBed, findBookingClash } from "../lib/booking-clash.js";
 import { Router } from "express";
 import { sql } from "drizzle-orm";
 import { z } from "zod/v4";
@@ -39,7 +41,7 @@ function resolveProperty(req: any, res: any): number | null {
   if (!propertyId) {
     res
       .status(400)
-      .json({ error: "معرّف العقار مطلوب", errorEn: "propertyId required" });
+      .json({ error: "معرّف الفندق مطلوب", errorEn: "propertyId required" });
     return null;
   }
   if (!assertPropertyAccess(req, res, propertyId)) return null;
@@ -132,11 +134,7 @@ router.get(
     if (!propertyId) return;
     const parsed = ListQuery.safeParse(req.query);
     if (!parsed.success) {
-      res.status(400).json({
-        error: "بيانات البحث غير صحيحة",
-        errorEn: "Invalid search",
-        details: parsed.error.issues,
-      });
+      res.status(400).json(badInput(parsed.error));
       return;
     }
     const q = parsed.data;
@@ -285,7 +283,8 @@ router.patch(
     try {
       const out = await withTenant(propertyId, async (tenantDb) => {
         const found = await tenantDb.execute(
-          sql`SELECT status FROM reservations WHERE id = ${id}`,
+          sql`SELECT status, check_in_date, check_out_date, bed_number, notes
+                FROM reservations WHERE id = ${id}`,
         );
         const rsv = found.rows?.[0] as Row | undefined;
         if (!rsv)
@@ -302,7 +301,7 @@ router.patch(
               "Only a reservation that has not arrived can be assigned a room",
           } as const;
         const room = await tenantDb.execute(
-          sql`SELECT id, room_number FROM rooms WHERE room_number = ${parsed.data.roomNumber} LIMIT 1`,
+          sql`SELECT id, room_number, status FROM rooms WHERE room_number = ${parsed.data.roomNumber} LIMIT 1`,
         );
         const rm = room.rows?.[0] as Row | undefined;
         if (!rm)
@@ -311,6 +310,30 @@ router.patch(
             message: "الغرفة غير موجودة",
             messageEn: "Room not found",
           } as const;
+        if (["out_of_order", "out_of_service"].includes(String(rm.status))) {
+          return {
+            code: 409,
+            message: `الغرفة ${rm.room_number} خارج الخدمة.`,
+            messageEn: `Room ${rm.room_number} is out of order.`,
+          } as const;
+        }
+        const clash = await findBookingClash(tenantDb, {
+          roomId: Number(rm.id),
+          bed: bookedBed({
+            bedNumber: rsv.bed_number as string,
+            notes: rsv.notes as string,
+          }),
+          from: String(rsv.check_in_date ?? ""),
+          to: rsv.check_out_date ? String(rsv.check_out_date) : null,
+          exceptReservationId: id,
+        });
+        if (clash) {
+          return {
+            code: clash.status,
+            message: clash.messageAr,
+            messageEn: clash.errorEn,
+          } as const;
+        }
         await tenantDb.execute(
           sql`UPDATE reservations SET room_id = ${Number(rm.id)} WHERE id = ${id}`,
         );

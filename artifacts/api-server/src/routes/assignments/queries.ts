@@ -32,7 +32,7 @@ router.get(
     const propertyId = getTenantId(req);
     if (!propertyId) {
       res.status(400).json({
-        error: "معرّف العقار مطلوب",
+        error: "معرّف الفندق مطلوب",
         errorEn: "propertyId is required",
       });
       return;
@@ -247,7 +247,7 @@ router.get(
     const propertyId = getTenantId(req);
     if (!propertyId) {
       res.status(400).json({
-        error: "معرّف العقار مطلوب",
+        error: "معرّف الفندق مطلوب",
         errorEn: "propertyId is required",
       });
       return;
@@ -432,7 +432,7 @@ router.get(
     const propertyId = getTenantId(req);
     if (!propertyId) {
       res.status(400).json({
-        error: "معرّف العقار مطلوب",
+        error: "معرّف الفندق مطلوب",
         errorEn: "propertyId is required",
       });
       return;

@@ -35,7 +35,7 @@ router.get(
     if (!propertyId) {
       res
         .status(400)
-        .json({ error: "معرّف العقار مطلوب", errorEn: "propertyId required" });
+        .json({ error: "معرّف الفندق مطلوب", errorEn: "propertyId required" });
       return;
     }
 
@@ -126,7 +126,7 @@ router.post(
     const { items } = req.body;
     if (!propertyId || !Array.isArray(items) || items.length === 0) {
       res.status(400).json({
-        error: "معرّف العقار وقائمة أصناف غير فارغة مطلوبان",
+        error: "معرّف الفندق وقائمة أصناف غير فارغة مطلوبان",
         errorEn: "propertyId and non-empty items array required",
       });
       return;
@@ -283,7 +283,7 @@ router.patch(
     if (!propertyId) {
       res
         .status(400)
-        .json({ error: "معرّف العقار مطلوب", errorEn: "propertyId required" });
+        .json({ error: "معرّف الفندق مطلوب", errorEn: "propertyId required" });
       return;
     }
 
@@ -357,7 +357,7 @@ router.delete(
     if (!propertyId) {
       res
         .status(400)
-        .json({ error: "معرّف العقار مطلوب", errorEn: "propertyId required" });
+        .json({ error: "معرّف الفندق مطلوب", errorEn: "propertyId required" });
       return;
     }
 

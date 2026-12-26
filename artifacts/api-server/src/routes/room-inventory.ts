@@ -419,7 +419,7 @@ router.get(
       if (!propertyId) {
         res.status(400).json({
           success: false,
-          message: "معرّف العقار مطلوب",
+          message: "معرّف الفندق مطلوب",
           messageEn: "propertyId required",
         });
         return;
@@ -557,7 +557,7 @@ router.get(
       if (!propertyId) {
         res.status(400).json({
           success: false,
-          message: "معرّف العقار مطلوب",
+          message: "معرّف الفندق مطلوب",
           messageEn: "propertyId required",
         });
         return;
@@ -719,7 +719,7 @@ router.get(
       if (!propertyId || isNaN(roomId)) {
         res.status(400).json({
           success: false,
-          message: "معرّف العقار ومعرّف الغرفة مطلوبان وبصيغة صحيحة",
+          message: "معرّف الفندق ومعرّف الغرفة مطلوبان وبصيغة صحيحة",
           messageEn: "Valid propertyId and roomId required",
         });
         return;
@@ -755,7 +755,7 @@ router.post(
       if (!propertyId) {
         res.status(400).json({
           success: false,
-          message: "معرّف العقار مطلوب",
+          message: "معرّف الفندق مطلوب",
           messageEn: "propertyId required",
         });
         return;
@@ -843,7 +843,7 @@ router.put(
       if (!propertyId || isNaN(itemId)) {
         res.status(400).json({
           success: false,
-          message: "معرّف العقار ومعرّف الصنف مطلوبان وبصيغة صحيحة",
+          message: "معرّف الفندق ومعرّف الصنف مطلوبان وبصيغة صحيحة",
           messageEn: "Valid propertyId and itemId required",
         });
         return;
@@ -942,7 +942,7 @@ router.delete(
       if (!propertyId || isNaN(itemId)) {
         res.status(400).json({
           success: false,
-          message: "معرّف العقار ومعرّف الصنف مطلوبان وبصيغة صحيحة",
+          message: "معرّف الفندق ومعرّف الصنف مطلوبان وبصيغة صحيحة",
           messageEn: "Valid propertyId and itemId required",
         });
         return;
@@ -1006,7 +1006,7 @@ router.post(
       if (!propertyId) {
         res.status(400).json({
           success: false,
-          message: "معرّف العقار مطلوب",
+          message: "معرّف الفندق مطلوب",
           messageEn: "propertyId required",
         });
         return;
@@ -1090,7 +1090,7 @@ router.post(
       if (!propertyId || isNaN(itemId)) {
         res.status(400).json({
           success: false,
-          message: "معرّف العقار ومعرّف الصنف مطلوبان وبصيغة صحيحة",
+          message: "معرّف الفندق ومعرّف الصنف مطلوبان وبصيغة صحيحة",
           messageEn: "Valid propertyId and itemId required",
         });
         return;

@@ -1,3 +1,5 @@
+import { badInput } from "../utils/error-response.js";
+import { BuildingEntry, BuildingEdit } from "../validation/entry-forms.js";
 import { Router } from "express";
 import { withTenant, buildingsTable } from "@workspace/db";
 import { eq, and, ilike, sql, SQL, asc } from "drizzle-orm";
@@ -37,7 +39,7 @@ router.get(
       const propertyId = getTenantId(req);
       if (!propertyId) {
         res.status(400).json({
-          error: "معرّف العقار مطلوب",
+          error: "معرّف الفندق مطلوب",
           errorEn: "propertyId is required",
         });
         return;
@@ -139,12 +141,13 @@ router.get(
 router.post(
   "/buildings",
   requirePermission("housing", "create"),
+  validate({ body: BuildingEntry }),
   async (req, res): Promise<void> => {
     try {
       const propertyId = getTenantId(req);
       if (!propertyId) {
         res.status(400).json({
-          error: "معرّف العقار مطلوب",
+          error: "معرّف الفندق مطلوب",
           errorEn: "propertyId is required",
         });
         return;
@@ -152,7 +155,7 @@ router.post(
 
       const parsed = CreateBuildingBody.safeParse(req.body);
       if (!parsed.success) {
-        res.status(400).json({ ...zodErrorFields(parsed.error, req) });
+        res.status(400).json(badInput(parsed.error));
         return;
       }
 
@@ -207,13 +210,13 @@ router.post(
 router.patch(
   "/buildings/:id",
   requirePermission("housing", "edit"),
-  validate({ params: IdParams }),
+  validate({ params: IdParams, body: BuildingEdit }),
   async (req, res): Promise<void> => {
     try {
       const propertyId = getTenantId(req);
       if (!propertyId) {
         res.status(400).json({
-          error: "معرّف العقار مطلوب",
+          error: "معرّف الفندق مطلوب",
           errorEn: "propertyId is required",
         });
         return;
@@ -221,13 +224,13 @@ router.patch(
 
       const params = UpdateBuildingParams.safeParse(req.params);
       if (!params.success) {
-        res.status(400).json({ ...zodErrorFields(params.error, req) });
+        res.status(400).json(badInput(params.error));
         return;
       }
 
       const parsed = UpdateBuildingBody.safeParse(req.body);
       if (!parsed.success) {
-        res.status(400).json({ ...zodErrorFields(parsed.error, req) });
+        res.status(400).json(badInput(parsed.error));
         return;
       }
 
@@ -297,7 +300,7 @@ router.delete(
       const propertyId = getTenantId(req);
       if (!propertyId) {
         res.status(400).json({
-          error: "معرّف العقار مطلوب",
+          error: "معرّف الفندق مطلوب",
           errorEn: "propertyId is required",
         });
         return;
@@ -305,7 +308,7 @@ router.delete(
 
       const params = DeleteBuildingParams.safeParse(req.params);
       if (!params.success) {
-        res.status(400).json({ ...zodErrorFields(params.error, req) });
+        res.status(400).json(badInput(params.error));
         return;
       }
 
@@ -353,7 +356,7 @@ router.delete(
 
       if (result.hasActiveResidents) {
         res.status(400).json({
-          error: `لا يمكن حذف المبنى لوجود ${result.count} موظف مسكن به حالياً. يرجى نقل أو إخلاء الموظفين أولاً.`,
+          error: `لا يمكن حذف المبنى لوجود ${result.count} ساكن مسكن به حالياً. يرجى نقل أو إخلاء السكان أولاً.`,
           code: "BUILDING_HAS_ACTIVE_RESIDENTS",
         });
         return;

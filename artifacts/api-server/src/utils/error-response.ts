@@ -1,10 +1,10 @@
 import { ZodError } from "zod";
 
-type FieldLabel = { en: string; ar: string; g?: "m" | "f" };
+type FieldLabel = { en: string; ar: string };
 
 const FIELD_LABELS: Record<string, FieldLabel> = {
   username: { en: "Username", ar: "اسم المستخدم" },
-  password: { en: "Password", ar: "كلمة المرور", g: "f" },
+  password: { en: "Password", ar: "كلمة المرور" },
   email: { en: "Email", ar: "البريد الإلكتروني" },
   phone: { en: "Phone", ar: "الهاتف" },
   nationalId: { en: "National ID", ar: "الرقم القومي" },
@@ -12,65 +12,106 @@ const FIELD_LABELS: Record<string, FieldLabel> = {
   lastName: { en: "Last name", ar: "اسم العائلة" },
   name: { en: "Name", ar: "الاسم" },
   role: { en: "Role", ar: "الدور" },
-  roomId: { en: "Room", ar: "الغرفة", g: "f" },
+  roomId: { en: "Room", ar: "الغرفة" },
   buildingId: { en: "Building", ar: "المبنى" },
-  floorId: { en: "Floor", ar: "الدور" },
-  propertyId: { en: "Property", ar: "الفرع" },
-  profileId: { en: "Profile", ar: "الموظف" },
-  status: { en: "Status", ar: "الحالة", g: "f" },
+  floorId: { en: "Floor", ar: "الطابق" },
+  propertyId: { en: "Property", ar: "الفندق" },
+  profileId: { en: "Resident", ar: "الساكن" },
+  billingPeriod: { en: "Billing period", ar: "مدة الاشتراك" },
+  employmentType: { en: "Employment type", ar: "نوع التعيين" },
+  leaveType: { en: "Leave type", ar: "نوع الإجازة" },
+  kind: { en: "Type", ar: "النوع" },
+  status: { en: "Status", ar: "الحالة" },
   date: { en: "Date", ar: "التاريخ" },
   startDate: { en: "Start date", ar: "تاريخ البداية" },
   endDate: { en: "End date", ar: "تاريخ النهاية" },
   description: { en: "Description", ar: "الوصف" },
   title: { en: "Title", ar: "العنوان" },
   content: { en: "Content", ar: "المحتوى" },
+  capacity: { en: "Capacity", ar: "السعة" },
+  floorNumber: { en: "Floor number", ar: "رقم الطابق" },
+  roomNumber: { en: "Room number", ar: "رقم الغرفة" },
+  roomType: { en: "Room type", ar: "نوع الغرفة" },
+  gender: { en: "Gender", ar: "النوع" },
+  hireDate: { en: "Hire date", ar: "تاريخ التعيين" },
+  dateOfBirth: { en: "Date of birth", ar: "تاريخ الميلاد" },
+  contractEndDate: { en: "Contract end date", ar: "تاريخ انتهاء العقد" },
+  checkInDate: { en: "Check-in date", ar: "تاريخ الوصول" },
+  checkOutDate: { en: "Check-out date", ar: "تاريخ المغادرة" },
+  expectedCheckOutDate: {
+    en: "Expected check-out date",
+    ar: "تاريخ المغادرة المتوقع",
+  },
+  checkOutReason: { en: "Check-out reason", ar: "سبب المغادرة" },
+  transferDate: { en: "Transfer date", ar: "تاريخ النقل" },
+  expectedFrom: { en: "From", ar: "من تاريخ" },
+  expectedTo: { en: "To", ar: "إلى تاريخ" },
+  guestsCount: { en: "Number of guests", ar: "عدد الضيوف" },
+  problemType: { en: "Problem type", ar: "نوع المشكلة" },
+  priority: { en: "Priority", ar: "الأولوية" },
+  dueDate: { en: "Due date", ar: "تاريخ الاستحقاق" },
+  amount: { en: "Amount", ar: "المبلغ" },
+  fullNameAr: { en: "Arabic name", ar: "الاسم بالعربي" },
+  fullNameEn: { en: "English name", ar: "الاسم بالإنجليزي" },
+  startTime: { en: "Start time", ar: "وقت البداية" },
+  endTime: { en: "End time", ar: "وقت النهاية" },
+  workDate: { en: "Day", ar: "اليوم" },
+  baseSalary: { en: "Base salary", ar: "المرتب الأساسي" },
+  contractNo: { en: "Contract number", ar: "رقم العقد" },
+  employeeId: { en: "Member", ar: "المشترك" },
+  memberId: { en: "Club member", ar: "عضو النادي" },
+  tierId: { en: "Membership tier", ar: "نوع العضوية" },
+  outletId: { en: "Outlet", ar: "المنفذ" },
+  supplierId: { en: "Supplier", ar: "المورد" },
+  itemId: { en: "Item", ar: "الصنف" },
+  locationId: { en: "Store", ar: "المخزن" },
+  accountId: { en: "Account", ar: "الحساب" },
+  items: { en: "Lines", ar: "البنود" },
+  lines: { en: "Lines", ar: "البنود" },
+  price: { en: "Price", ar: "السعر" },
+  unitCost: { en: "Unit cost", ar: "تكلفة الوحدة" },
+  unitPrice: { en: "Unit price", ar: "سعر الوحدة" },
+  paymentMethod: { en: "Payment method", ar: "طريقة الدفع" },
+  period: { en: "Month", ar: "الشهر" },
+  entryDate: { en: "Entry date", ar: "تاريخ القيد" },
+  reason: { en: "Reason", ar: "السبب" },
+  titleAr: { en: "Arabic title", ar: "العنوان بالعربي" },
+  titleEn: { en: "English title", ar: "العنوان بالإنجليزي" },
+  fullName: { en: "Full name", ar: "الاسم الكامل" },
+  invoiceNumber: { en: "Invoice number", ar: "رقم الفاتورة" },
+  invoiceDate: { en: "Invoice date", ar: "تاريخ الفاتورة" },
+  minLevel: { en: "Minimum level", ar: "الحد الأدنى" },
+  maxLevel: { en: "Maximum level", ar: "الحد الأقصى" },
+  dayOfWeek: { en: "Day of the week", ar: "يوم الأسبوع" },
+  quantity: { en: "Quantity", ar: "الكمية" },
+  code: { en: "Code", ar: "الكود" },
+  nameAr: { en: "Arabic name", ar: "الاسم بالعربي" },
+  nameEn: { en: "English name", ar: "الاسم بالإنجليزي" },
   actualCheckIn: { en: "Actual check-in", ar: "تاريخ الدخول الفعلي" },
   actualCheckOut: { en: "Actual check-out", ar: "تاريخ الخروج الفعلي" },
-  checkInDate: { en: "Check-in date", ar: "تاريخ الدخول" },
-  checkOutDate: { en: "Check-out date", ar: "تاريخ الخروج" },
   checkIn: { en: "Check-in", ar: "الدخول" },
   checkOut: { en: "Check-out", ar: "الخروج" },
   fromDate: { en: "From date", ar: "من تاريخ" },
   toDate: { en: "To date", ar: "إلى تاريخ" },
-  roomNumber: { en: "Room number", ar: "رقم الغرفة" },
   bedNumber: { en: "Bed number", ar: "رقم السرير" },
   guestName: { en: "Guest name", ar: "اسم النزيل" },
   profileName: { en: "Profile name", ar: "اسم الملف" },
-  capacity: { en: "Capacity", ar: "السعة", g: "f" },
-  amount: { en: "Amount", ar: "المبلغ" },
-  quantity: { en: "Quantity", ar: "الكمية", g: "f" },
-  unitPrice: { en: "Unit price", ar: "سعر الوحدة" },
-  kind: { en: "Kind", ar: "النوع" },
-  code: { en: "Code", ar: "الكود" },
   type: { en: "Type", ar: "النوع" },
   number: { en: "Number", ar: "الرقم" },
-  notes: { en: "Notes", ar: "الملاحظات", g: "f" },
-  reason: { en: "Reason", ar: "السبب" },
+  notes: { en: "Notes", ar: "الملاحظات" },
   comment: { en: "Comment", ar: "التعليق" },
   currentPassword: { en: "Current password", ar: "كلمة المرور الحالية" },
   newPassword: { en: "New password", ar: "كلمة المرور الجديدة" },
   confirmPassword: { en: "Password confirmation", ar: "تأكيد كلمة المرور" },
-  page: { en: "Page", ar: "الصفحة", g: "f" },
+  page: { en: "Page", ar: "الصفحة" },
   limit: { en: "Page size", ar: "عدد السجلات" },
-  titleAr: { en: "Title (Arabic)", ar: "العنوان بالعربية" },
-  titleEn: { en: "Title (English)", ar: "العنوان بالإنجليزية" },
-  nameAr: { en: "Name (Arabic)", ar: "الاسم بالعربية" },
-  nameEn: { en: "Name (English)", ar: "الاسم بالإنجليزية" },
-  fullNameAr: { en: "Full name (Arabic)", ar: "الاسم الكامل بالعربية" },
-  respondentKey: { en: "Respondent", ar: "بيانات المستجيب", g: "f" },
+  respondentKey: { en: "Respondent", ar: "بيانات المستجيب" },
   activityId: { en: "Activity", ar: "النشاط" },
-  memberId: { en: "Member", ar: "العضو" },
-  outletId: { en: "Outlet", ar: "المنفذ" },
-  tierId: { en: "Tier", ar: "الشريحة", g: "f" },
-  employeeId: { en: "Employee", ar: "رقم الموظف" },
   clockNumber: { en: "Clock number", ar: "رقم البصمة" },
   fileName: { en: "File name", ar: "اسم الملف" },
   fileType: { en: "File type", ar: "نوع الملف" },
-  fileData: { en: "File data", ar: "بيانات الملف", g: "f" },
-  hireDate: { en: "Hire date", ar: "تاريخ التعيين" },
-  contractNo: { en: "Contract number", ar: "رقم العقد" },
+  fileData: { en: "File data", ar: "بيانات الملف" },
   expiresAt: { en: "Expiry date", ar: "تاريخ الانتهاء" },
-  workDate: { en: "Work date", ar: "تاريخ العمل" },
 };
 
 export function fieldLabel(field: string, ar: boolean): string {
@@ -79,80 +120,94 @@ export function fieldLabel(field: string, ar: boolean): string {
   return ar ? entry.ar : entry.en;
 }
 
-/** Arabic adjectives agree with the noun's gender; the table says which. */
-function agree(g: "m" | "f" | undefined, masculine: string, feminine: string) {
-  return g === "f" ? feminine : masculine;
-}
-
 export function formatZodError(error: ZodError, ar: boolean): string {
   const first = error.issues[0];
   if (!first) return ar ? "بيانات غير صالحة" : "Invalid input";
 
-  const key = first.path.join(".");
-  const entry = FIELD_LABELS[key];
-  const label = entry ? (ar ? entry.ar : entry.en) : key;
-  const g = entry?.g;
+  // A rule of our own (entry-forms.ts) carries its sentence in both languages.
+  const own = (first as { params?: { ar?: string } }).params?.ar;
+  if (first.code === "custom" && own) return ar ? own : first.message;
 
-  if (!ar) {
-    switch (first.code) {
-      case "invalid_type":
-        if ((first as any).input === undefined) return `${label} is required`;
-        return `Invalid ${label}`;
-      case "too_small":
-        if ((first as any).origin === "string")
-          return `${label} must be at least ${(first as any).minimum} characters`;
-        return `${label} value is too small`;
-      case "too_big":
-        return `${label} must be at most ${(first as any).maximum} characters`;
-      case "invalid_format":
-        if ((first as any).format === "email") return "Invalid email address";
-        return `Invalid ${label}`;
-      case "invalid_value":
-        return `Invalid ${label} value`;
-      default:
-        return first.message || `Error in ${label}`;
-    }
-  }
+  // companions.0.name is still a name: the last word of the path labels it.
+  const field = [...first.path].reverse().find((k) => typeof k === "string");
+  const name = String(field ?? "");
+  const label = fieldLabel(name, ar);
 
   // A field the table does not know keeps a neutral sentence: a raw English
-  // name dropped into Arabic reads worse than no name at all, and the issue
-  // list in `details` still carries the path.
-  if (!entry) {
-    switch (first.code) {
-      case "invalid_type":
-        if ((first as any).input === undefined) return "حقل مطلوب لم يُرسل";
-        return "قيمة غير صالحة في أحد الحقول";
-      case "too_small":
-        return "قيمة أقصر من المسموح";
-      case "too_big":
-        return "قيمة أطول من المسموح";
-      case "invalid_value":
-        return "قيمة غير مسموح بها";
-      default:
-        return "قيمة غير صالحة في أحد الحقول";
-    }
+  // name dropped into Arabic reads worse than no name at all, and `details`
+  // still carries the path.
+  if (ar && !FIELD_LABELS[name]) {
+    return /received (undefined|null|NaN)/.test(first.message)
+      ? "فيه خانة مطلوبة فاضية"
+      : "فيه قيمة مش مظبوطة في واحدة من الخانات";
   }
 
   switch (first.code) {
     case "invalid_type":
-      if ((first as any).input === undefined)
-        return `${label} ${agree(g, "مطلوب", "مطلوبة")}`;
-      return `${label} ${agree(g, "غير صالح", "غير صالحة")}`;
+      // Zod 4 leaves the value out of the issue; only its message names it.
+      if (/received (undefined|null|NaN)/.test(first.message)) {
+        return ar ? `لازم تملا خانة «${label}»` : `${label} is required`;
+      }
+      return ar ? `خانة «${label}» مش مظبوطة` : `Invalid ${label}`;
     case "too_small":
-      if ((first as any).origin === "string")
-        return `${label} (${(first as any).minimum} أحرف على الأقل)`;
-      return `${label} (${(first as any).minimum} كحد أدنى)`;
+      if ((first as any).origin === "string" && (first as any).minimum === 1) {
+        return ar ? `لازم تملا خانة «${label}»` : `${label} is required`;
+      }
+      if ((first as any).origin === "string") {
+        return ar
+          ? `${label} يجب أن يكون ${(first as any).minimum} أحرف على الأقل`
+          : `${label} must be at least ${(first as any).minimum} characters`;
+      }
+      if ((first as any).inclusive === false) {
+        return ar
+          ? `${label}: لازم تكون القيمة أكبر من ${(first as any).minimum}`
+          : `${label} must be more than ${(first as any).minimum}`;
+      }
+      return ar
+        ? `${label}: أقل قيمة مسموحة ${(first as any).minimum}`
+        : `${label}: the lowest allowed value is ${(first as any).minimum}`;
     case "too_big":
-      return `${label} (${(first as any).maximum} كأقصى حد)`;
+      if ((first as any).origin !== "string") {
+        return ar
+          ? `${label}: أكبر قيمة مسموحة ${(first as any).maximum}`
+          : `${label}: the highest allowed value is ${(first as any).maximum}`;
+      }
+      return ar
+        ? `${label} يجب أن يكون ${(first as any).maximum} أحرف كحد أقصى`
+        : `${label} must be at most ${(first as any).maximum} characters`;
     case "invalid_format":
-      if ((first as any).format === "email")
-        return "البريد الإلكتروني غير صالح";
-      return `${label} ${agree(g, "غير صالح", "غير صالحة")}`;
+      if ((first as any).format === "email") {
+        return ar ? "البريد الإلكتروني غير صالح" : "Invalid email address";
+      }
+      return ar ? `خانة «${label}» مش مظبوطة` : `Invalid ${label}`;
+    case "invalid_union":
     case "invalid_value":
-      return `${label} ${agree(g, "غير مسموح به", "غير مسموح بها")}`;
+      return ar
+        ? `القيمة دي مش من اختيارات «${label}»`
+        : `Invalid ${label} value`;
     default:
-      return "قيمة غير صالحة في أحد الحقول";
+      return ar
+        ? `خانة «${label}» مش مظبوطة`
+        : first.message || `Error in ${label}`;
   }
+}
+
+/**
+ * The JSON body of every "what you typed is not valid" answer. Arabic leads and
+ * the English rides beside it, under each name a screen looks for.
+ */
+export function badInput(error: ZodError) {
+  const messageEn = formatZodError(error, false);
+  const messageAr = formatZodError(error, true);
+  return {
+    success: false,
+    error: messageAr,
+    errorEn: messageEn,
+    message: messageAr,
+    messageEn,
+    messageAr,
+    details: error.issues,
+  };
 }
 
 /**

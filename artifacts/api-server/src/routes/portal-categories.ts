@@ -59,7 +59,7 @@ router.get(
       if (!propertyId)
         return res.status(400).json({
           success: false,
-          message: "معرّف العقار مطلوب",
+          message: "معرّف الفندق مطلوب",
           messageEn: "propertyId required",
         });
 
@@ -79,7 +79,7 @@ router.get("/statuses", requireAuth, async (req, res, next): Promise<any> => {
     if (!propertyId)
       return res.status(400).json({
         success: false,
-        message: "معرّف العقار مطلوب",
+        message: "معرّف الفندق مطلوب",
         messageEn: "propertyId required",
       });
     res.json(getActivityStatuses());
@@ -98,7 +98,7 @@ router.post(
       if (!propertyId)
         return res.status(400).json({
           success: false,
-          message: "معرّف العقار مطلوب",
+          message: "معرّف الفندق مطلوب",
           messageEn: "propertyId required",
         });
 
@@ -135,7 +135,7 @@ router.get("/tags", requireAuth, async (req, res, next): Promise<any> => {
     if (!propertyId)
       return res.status(400).json({
         success: false,
-        message: "معرّف العقار مطلوب",
+        message: "معرّف الفندق مطلوب",
         messageEn: "propertyId required",
       });
     res.json(DEFAULT_TAGS);
@@ -154,7 +154,7 @@ router.post(
       if (!propertyId)
         return res.status(400).json({
           success: false,
-          message: "معرّف العقار مطلوب",
+          message: "معرّف الفندق مطلوب",
           messageEn: "propertyId required",
         });
 
@@ -201,7 +201,7 @@ router.get(
       if (!propertyId || !q)
         return res.status(400).json({
           success: false,
-          message: "معرّف العقار ونص البحث مطلوبان",
+          message: "معرّف الفندق ونص البحث مطلوبان",
           messageEn: "propertyId and query required",
         });
       res.json({ activities: [], evaluations: [], documents: [] });

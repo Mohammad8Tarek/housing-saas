@@ -7,9 +7,15 @@
  * paid under, so a later rename never rewrites a month that has already been
  * paid.
  */
+import { pageName } from "@/config/page-names";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { BadgeCheck, Download, Plus, Wallet } from "lucide-react";
+import {
+  CollectMoneyDialog,
+  type MoneyMethod,
+} from "@/components/collect-money-dialog";
+import { warnIfNotPosted } from "@/lib/ledger-toast";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -86,6 +92,7 @@ export default function HrPayrollPage() {
 
   const [period, setPeriod] = useState(new Date().toISOString().slice(0, 7));
   const [openRunId, setOpenRunId] = useState<number | null>(null);
+  const [payRun, setPayRun] = useState<Run | null>(null);
   const [editLine, setEditLine] = useState<{
     id: number;
     overtime: string;
@@ -111,7 +118,7 @@ export default function HrPayrollPage() {
 
   const runs = runsQuery.data?.data ?? [];
   const detail = runQuery.data?.data;
-  const editable = detail?.run.status === "draft" && can("hr", "edit");
+  const editable = detail?.run.status === "draft" && can("hr", "run_payroll");
 
   const createMutation = useMutation({
     mutationFn: () =>
@@ -164,10 +171,27 @@ export default function HrPayrollPage() {
   });
 
   const payMutation = useMutation({
-    mutationFn: (id: number) =>
-      apiSend(`/api/hr/payroll/${id}/pay`, "POST", {}, propertyId),
-    onSuccess: () => {
+    mutationFn: (input: { id: number; paymentMethod: MoneyMethod }) =>
+      apiSend<any>(
+        `/api/hr/payroll/${input.id}/pay`,
+        "POST",
+        { paymentMethod: input.paymentMethod },
+        propertyId,
+      ),
+    onSuccess: (res) => {
       toast.success(ar ? "تم تسجيل الصرف" : "Payroll marked paid");
+      warnIfNotPosted(res, ar);
+      setPayRun(null);
+      queryClient.invalidateQueries({ queryKey: ["hr"] });
+    },
+    onError: (err: Error) => toast.error(err.message),
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: (id: number) =>
+      apiSend(`/api/hr/payroll/${id}`, "DELETE", {}, propertyId),
+    onSuccess: () => {
+      toast.success(ar ? "تم حذف المسودة" : "Draft deleted");
       queryClient.invalidateQueries({ queryKey: ["hr"] });
     },
     onError: (err: Error) => toast.error(err.message),
@@ -188,7 +212,7 @@ export default function HrPayrollPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title={ar ? "الرواتب" : "Payroll"}
+        title={pageName("payroll", ar)}
         subtitle={
           ar
             ? "كشف شهري من سطور المشتركين، لا يُعتمد إلا إذا طابق إجماليه."
@@ -202,7 +226,7 @@ export default function HrPayrollPage() {
                 {ar ? "تصدير السجل" : "Export register"}
               </Button>
             )}
-            {can("hr", "create") && (
+            {can("hr", "run_payroll") && (
               <>
                 <Input
                   type="month"
@@ -300,7 +324,27 @@ export default function HrPayrollPage() {
                     >
                       {ar ? "السطور" : "Lines"}
                     </Button>
-                    {can("hr", "approve") && run.status === "draft" && (
+                    {can("hr", "run_payroll") && run.status === "draft" && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="text-destructive"
+                        disabled={deleteMutation.isPending}
+                        onClick={() => {
+                          if (
+                            window.confirm(
+                              ar
+                                ? `حذف مسودة رواتب ${run.period}؟ تقدر تنشئها تاني من بيانات المشتركين الحالية.`
+                                : `Delete the ${run.period} draft? You can build it again from the current staff records.`,
+                            )
+                          )
+                            deleteMutation.mutate(run.id);
+                        }}
+                      >
+                        {ar ? "حذف المسودة" : "Delete draft"}
+                      </Button>
+                    )}
+                    {can("hr", "approve_payroll") && run.status === "draft" && (
                       <Button
                         variant="outline"
                         size="sm"
@@ -310,11 +354,8 @@ export default function HrPayrollPage() {
                         {ar ? "اعتماد" : "Approve"}
                       </Button>
                     )}
-                    {can("hr", "approve") && run.status === "approved" && (
-                      <Button
-                        size="sm"
-                        onClick={() => payMutation.mutate(run.id)}
-                      >
+                    {can("hr", "pay_payroll") && run.status === "approved" && (
+                      <Button size="sm" onClick={() => setPayRun(run)}>
                         {ar ? "صرف" : "Pay"}
                       </Button>
                     )}
@@ -325,6 +366,25 @@ export default function HrPayrollPage() {
           </tbody>
         </table>
       </TableShell>
+
+      <CollectMoneyDialog
+        open={Boolean(payRun)}
+        onOpenChange={(next) => !next && setPayRun(null)}
+        ar={ar}
+        title={
+          ar
+            ? `صرف رواتب ${payRun?.period ?? ""}`
+            : `Pay ${payRun?.period ?? ""} payroll`
+        }
+        amount={Number(payRun?.totalNet ?? 0)}
+        fixedAmount
+        method="bank_transfer"
+        submitLabel={ar ? "صرف" : "Pay"}
+        busy={payMutation.isPending}
+        onSubmit={(_amount, paymentMethod) =>
+          payRun && payMutation.mutate({ id: payRun.id, paymentMethod })
+        }
+      />
 
       <Dialog
         open={Boolean(openRunId)}
@@ -415,7 +475,7 @@ export default function HrPayrollPage() {
                         variant="ghost"
                         onClick={() => printPayslip(line)}
                       >
-                        {ar ? "إيصال" : "Payslip"}
+                        {ar ? "قسيمة" : "Payslip"}
                       </Button>
                       {editable &&
                         (editLine?.id === line.id ? (

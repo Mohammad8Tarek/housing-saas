@@ -115,7 +115,7 @@ export default function UserDetailPage() {
           },
           {
             id: "properties",
-            label: ar ? "الفنادق والفروع" : "Hotel Properties",
+            label: ar ? "الفنادق" : "Hotel Properties",
             icon: Building2,
             count: selectedPropertyIds.length,
           },

@@ -1,3 +1,4 @@
+import { pageName } from "@/config/page-names";
 import {
   recommendBestRooms,
   checkPolicyCompliance,
@@ -798,7 +799,7 @@ export default function RoomAssignment() {
     <div className="space-y-5 max-w-3xl mx-auto">
       <PageHeader
         breadcrumb={ar ? "الإقامة" : "Accommodation"}
-        title={ar ? "تعيين الغرف" : "Room Assignment"}
+        title={pageName("assignRoom", ar)}
         subtitle={
           ar
             ? "تعيين ساكن لغرفة محددة مع تحديد السرير عند الحاجة"

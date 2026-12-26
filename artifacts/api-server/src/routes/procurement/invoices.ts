@@ -6,10 +6,8 @@
  * included). Payments are separate rows, so an invoice can be part paid, and the
  * balance is always computed from what was recorded rather than typed in.
  *
- * This is the deliberately thin end of the slice: no tax engine, no three-way
- * match report, no general ledger posting. What it does keep is the link
- * invoice -> order -> request -> cost centre, so the later accounting work has
- * something correct to stand on.
+ * Every invoice and payment posts to the ledger, and voiding an invoice takes it
+ * out again. The link invoice -> order -> request -> cost centre is kept.
  */
 import {
   Router,
@@ -26,8 +24,19 @@ import {
   purchaseRequestsTable,
   costCentersTable,
   suppliersTable,
+  glAccountsTable,
 } from "@workspace/db";
-import { and, count, desc, eq, ilike, or, type SQL } from "drizzle-orm";
+import {
+  and,
+  count,
+  desc,
+  eq,
+  ilike,
+  ne,
+  or,
+  sql,
+  type SQL,
+} from "drizzle-orm";
 import { getTenantId } from "../../lib/request-utils.js";
 import { requirePermission } from "../../middlewares/permissions.js";
 import { validate } from "../../middlewares/validate.js";
@@ -36,6 +45,7 @@ import {
   CreateSupplierInvoiceBody,
   CreateSupplierInvoicePaymentBody,
   ListProcurementQuery,
+  VoidSupplierInvoiceBody,
 } from "../../validation/schemas.js";
 import {
   logActivity,
@@ -48,7 +58,12 @@ import {
   num,
   today,
 } from "./shared.js";
-import { entriesForSource, postToLedger } from "../../lib/ledger.js";
+import {
+  closedPeriodRefusal,
+  entriesForSource,
+  postToLedger,
+  reverseSource,
+} from "../../lib/ledger.js";
 import {
   supplierInvoicePosting,
   supplierPaymentPosting,
@@ -63,7 +78,7 @@ function requireProperty(req: Request, res: Response): number | null {
   if (!propertyId) {
     res.status(400).json({
       success: false,
-      message: "معرّف العقار مطلوب",
+      message: "معرّف الفندق مطلوب",
       messageEn: "propertyId required",
     });
     return null;
@@ -542,6 +557,7 @@ export async function recordSupplierInvoice(
       subtotal: input.subtotal,
       taxAmount: input.taxAmount,
       total: input.total,
+      currency: invoice.currency,
       costCenter: input.costCenterName ?? "",
       department: input.department ?? "",
     }),
@@ -550,9 +566,34 @@ export async function recordSupplierInvoice(
   return { invoice, ledger };
 }
 
+/**
+ * The account a purchase may land in: one the chart has, that takes entries and
+ * is still in use. A hotel that has not loaded a chart yet keeps recording
+ * bills; there is nothing to check the code against, and the posting says so.
+ */
+export async function expenseAccountProblem(
+  tenantDb: any,
+  code: string,
+): Promise<{ message: string; messageAr: string } | null> {
+  const accounts = await tenantDb
+    .select({
+      code: glAccountsTable.code,
+      isPostable: glAccountsTable.isPostable,
+      isActive: glAccountsTable.isActive,
+    })
+    .from(glAccountsTable);
+  if (accounts.length === 0) return null;
+  const account = accounts.find((row: { code: string }) => row.code === code);
+  if (account?.isPostable && account.isActive !== false) return null;
+  return {
+    message: `${code} is not an active account that takes entries; choose another expense account`,
+    messageAr: `${code} ليس حساباً نشطاً يقبل القيود؛ اختر حساب مصروف آخر`,
+  };
+}
+
 router.post(
   "/",
-  requirePermission("procurement", "create"),
+  requirePermission("procurement", "record_invoice"),
   validate({ body: CreateSupplierInvoiceBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
@@ -569,7 +610,9 @@ router.post(
           const [found] = await tenantDb
             .select()
             .from(purchaseOrdersTable)
-            .where(eq(purchaseOrdersTable.id, Number(body.orderId)));
+            .where(eq(purchaseOrdersTable.id, Number(body.orderId)))
+            // two bills against one order are measured one after the other
+            .for("update");
           if (!found) return { error: "no_order" as const };
           order = found;
           supplierId = found.supplierId;
@@ -585,12 +628,36 @@ router.post(
         const [supplier] = await tenantDb
           .select()
           .from(suppliersTable)
-          .where(eq(suppliersTable.id, supplierId));
+          .where(eq(suppliersTable.id, supplierId))
+          .for("update");
         if (!supplier) return { error: "no_supplier" as const };
         if (supplier.status !== "active")
           return {
             error: "supplier_inactive" as const,
             refusal: inactiveSupplierRefusal(supplier),
+          };
+
+        // The same bill twice is the hotel paying twice. A voided one does not
+        // count: voiding is how a wrong bill is recorded again.
+        const invoiceNumber = String(body.invoiceNumber).trim();
+        const [duplicate] = await tenantDb
+          .select({ id: supplierInvoicesTable.id })
+          .from(supplierInvoicesTable)
+          .where(
+            and(
+              eq(supplierInvoicesTable.supplierId, supplierId),
+              ne(supplierInvoicesTable.status, "void"),
+              sql`lower(trim(${supplierInvoicesTable.invoiceNumber})) = ${invoiceNumber.toLowerCase()}`,
+            ),
+          )
+          .limit(1);
+        if (duplicate)
+          return {
+            error: "duplicate" as const,
+            refusal: {
+              message: `Invoice ${invoiceNumber} is already recorded for this supplier`,
+              messageAr: `الفاتورة ${invoiceNumber} مسجلة من قبل لنفس المورد`,
+            },
           };
 
         const subtotal = num(body.subtotal);
@@ -612,7 +679,12 @@ router.post(
           const existing = await tenantDb
             .select({ subtotal: supplierInvoicesTable.subtotal })
             .from(supplierInvoicesTable)
-            .where(eq(supplierInvoicesTable.orderId, order.id));
+            .where(
+              and(
+                eq(supplierInvoicesTable.orderId, order.id),
+                ne(supplierInvoicesTable.status, "void"),
+              ),
+            );
           const invoicedNetSoFar = existing.reduce(
             (acc, row) => acc + num(row.subtotal),
             0,
@@ -636,7 +708,7 @@ router.post(
         // When the order's lines name their own accounts, the invoice splits
         // its net across them in proportion to what each line is worth, so a
         // mixed order books food and maintenance where they belong.
-        let expenseAccountCode = String(body.expenseAccountCode ?? "5010");
+        let expenseAccountCode = String(body.expenseAccountCode || "5010");
         const allocations: Array<{ accountCode: string; amount: number }> = [];
         if (order && !body.expenseAccountCode) {
           const orderLines = await tenantDb
@@ -669,6 +741,14 @@ router.post(
             expenseAccountCode = entries[0][0];
           }
         }
+        for (const code of new Set([
+          expenseAccountCode,
+          ...allocations.map((part) => part.accountCode),
+        ])) {
+          const badAccount = await expenseAccountProblem(tenantDb, code);
+          if (badAccount)
+            return { error: "bad_account" as const, refusal: badAccount };
+        }
 
         // The cost centre and department the purchase was made for: taken from
         // the caller when given, otherwise inherited from the order, and from
@@ -696,7 +776,7 @@ router.post(
         }
 
         const written = await recordSupplierInvoice(tenantDb, {
-          invoiceNumber: String(body.invoiceNumber).trim(),
+          invoiceNumber,
           supplierId,
           supplierCurrency: supplier.currency,
           orderId: order ? order.id : null,
@@ -728,6 +808,8 @@ router.post(
           ],
           no_supplier: [400, "Choose a supplier"],
           supplier_inactive: [409, "That supplier is retired"],
+          duplicate: [409, "This invoice is already recorded"],
+          bad_account: [400, "Choose another expense account"],
           bad_total: [400, "The invoice total must be greater than zero"],
           over_invoice: [
             409,
@@ -770,7 +852,7 @@ router.post(
 
 router.post(
   "/:id/payments",
-  requirePermission("procurement", "edit"),
+  requirePermission("procurement", "pay"),
   validate({ params: IdParams, body: CreateSupplierInvoicePaymentBody }),
   async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
@@ -785,7 +867,8 @@ router.post(
         const [invoice] = await tenantDb
           .select()
           .from(supplierInvoicesTable)
-          .where(eq(supplierInvoicesTable.id, id));
+          .where(eq(supplierInvoicesTable.id, id))
+          .for("update");
         if (!invoice) return { error: "not_found" as const };
         if (invoice.status === "void") return { error: "bad_status" as const };
         if (amount <= 0) return { error: "bad_amount" as const };
@@ -846,6 +929,7 @@ router.post(
             entryDate: today(),
             method: String(body.method ?? "bank_transfer"),
             amount,
+            currency: updated.currency,
             costCenter: paymentCostCenter,
             department: invoice.department ?? "",
           }),
@@ -881,6 +965,109 @@ router.post(
       res
         .status(201)
         .json({ success: true, data: result, ledger: result.ledger });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+// ─── Void an invoice ──────────────────────────────────────────────────────
+
+/**
+ * A bill recorded by mistake is voided, never deleted: it stays on the list and
+ * its entry is reversed. One that has been paid cannot be, because the money
+ * has left and the supplier still holds it.
+ */
+router.post(
+  "/:id/void",
+  requirePermission("procurement", "void_invoice"),
+  validate({ params: IdParams, body: VoidSupplierInvoiceBody }),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+      const id = Number(req.params.id);
+      const reason = String((req.body as Record<string, any>).reason);
+      const actor = actorOf(req);
+
+      const result = await withTenant(propertyId, async (tenantDb) => {
+        const [invoice] = await tenantDb
+          .select()
+          .from(supplierInvoicesTable)
+          .where(eq(supplierInvoicesTable.id, id))
+          .for("update");
+        if (!invoice) return { error: "not_found" as const };
+        if (invoice.status === "void") return { error: "already" as const };
+        if (num(invoice.paidAmount) > 0) return { error: "paid" as const };
+
+        const reversal = await reverseSource(
+          tenantDb,
+          { type: "procurement", id },
+          { by: actor.name },
+        );
+        if ("closed" in reversal)
+          return {
+            error: "closed" as const,
+            refusal: closedPeriodRefusal(reversal.closed),
+          };
+
+        const [updated] = await tenantDb
+          .update(supplierInvoicesTable)
+          .set({
+            status: "void",
+            notes: [invoice.notes, `Void: ${reason}`]
+              .filter(Boolean)
+              .join("\n"),
+            updatedAt: new Date(),
+          })
+          .where(eq(supplierInvoicesTable.id, id))
+          .returning();
+        return { invoice: updated, reversedBy: reversal.entryNos };
+      });
+
+      if ("error" in result) {
+        const map = {
+          not_found: [404, "Invoice not found", "الفاتورة غير موجودة"],
+          already: [
+            409,
+            "This invoice is already void",
+            "الفاتورة ملغاة بالفعل",
+          ],
+          paid: [
+            409,
+            "This invoice has payments against it and cannot be voided",
+            "على الفاتورة مدفوعات، فلا يمكن إلغاؤها",
+          ],
+          closed: [409, "", ""],
+        } as const;
+        const [status, message, messageAr] =
+          map[result.error as keyof typeof map];
+        const refusal =
+          "refusal" in result ? (result as any).refusal : undefined;
+        res
+          .status(status)
+          .json({ success: false, ...(refusal ?? { message, messageAr }) });
+        return;
+      }
+
+      await logActivity({
+        req,
+        propertyId,
+        username: actor.name,
+        userId: actor.userId,
+        action: `Voided supplier invoice ${result.invoice.invoiceNumber}`,
+        module: "procurement",
+        entityType: "supplier_invoice",
+        entityId: id,
+        severity: "warning",
+        details: `reason: ${reason}`,
+      });
+
+      res.json({
+        success: true,
+        data: result.invoice,
+        reversedBy: result.reversedBy,
+      });
     } catch (err) {
       next(err);
     }

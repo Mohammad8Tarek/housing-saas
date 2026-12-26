@@ -62,7 +62,7 @@ export function resolveHrWebhookProperty(opts: {
       return {
         ok: false,
         status: 400,
-        error: "معرّف العقار مطلوب",
+        error: "معرّف الفندق مطلوب",
         errorEn: "propertyId required",
       };
     }

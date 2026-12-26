@@ -1,3 +1,8 @@
+import {
+  DATES_REVERSED,
+  endsBeforeItStarts,
+  StayEdit,
+} from "../../validation/entry-forms.js";
 import { Router } from "express";
 import { withTenant, assignmentsTable } from "@workspace/db";
 import { eq, sql } from "drizzle-orm";
@@ -27,7 +32,7 @@ const router: Router = Router();
 router.patch(
   "/assignments/:id",
   requireAnyPermission(["accommodation", "edit"], ["accommodation", "create"]),
-  validate({ params: IdParams }),
+  validate({ params: IdParams, body: StayEdit }),
   async (req, res): Promise<void> => {
     let propertyId = getTenantId(req);
 
@@ -43,6 +48,22 @@ router.patch(
     }
 
     if (propertyId && !assertPropertyAccess(req, res, propertyId)) return;
+
+    if (propertyId && parsed.data.expectedCheckOutDate) {
+      const [stay] = await withTenant(propertyId, (tenantDb) =>
+        tenantDb
+          .select({ checkInDate: assignmentsTable.checkInDate })
+          .from(assignmentsTable)
+          .where(eq(assignmentsTable.id, params.data.id)),
+      );
+      if (
+        stay &&
+        endsBeforeItStarts(stay.checkInDate, parsed.data.expectedCheckOutDate)
+      ) {
+        res.status(400).json(DATES_REVERSED);
+        return;
+      }
+    }
 
     let updated: any = null;
     if (propertyId) {
@@ -87,7 +108,7 @@ router.patch(
       userId: s.userId,
       userRole: s.userRole,
       action: parsed.data.expectedCheckOutDate
-        ? `تمديد إقامة الموظف #${updated.profileId} حتى ${parsed.data.expectedCheckOutDate}`
+        ? `تمديد إقامة الساكن #${updated.profileId} حتى ${parsed.data.expectedCheckOutDate}`
         : `تحديث بيانات الإقامة #${updated.id}`,
       actionType: "UPDATE",
       module: "accommodation",
@@ -126,7 +147,7 @@ router.delete(
 
     if (!propertyId) {
       res.status(400).json({
-        error: "معرّف العقار مطلوب",
+        error: "معرّف الفندق مطلوب",
         errorEn: "propertyId is required",
       });
       return;
@@ -229,7 +250,7 @@ router.post(
 
     if (!propertyId) {
       res.status(400).json({
-        error: "معرّف العقار مطلوب",
+        error: "معرّف الفندق مطلوب",
         errorEn: "propertyId is required",
       });
       return;

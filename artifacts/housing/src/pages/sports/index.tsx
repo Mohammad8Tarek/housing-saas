@@ -6,6 +6,7 @@
  * booked. A row opens the activity page, where the slots, the roster and the
  * attendance live.
  */
+import { pageName } from "@/config/page-names";
 import { useState } from "react";
 import {
   keepPreviousData,
@@ -229,7 +230,7 @@ export default function SportsPage() {
     <div className="p-4 md:p-6 space-y-5">
       <PageHeader
         breadcrumb={ar ? "النادي والعضويات" : "Club & Memberships"}
-        title={ar ? "الأنشطة الرياضية" : "Sports Activities"}
+        title={pageName("sports", ar)}
         subtitle={
           ar
             ? "الحصص والتدريب: النشاط، المدرب، الملعب، سعر العضو والزائر، والمواعيد الأسبوعية."

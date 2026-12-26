@@ -22,7 +22,7 @@ import {
   suppliersTable,
   supplierInvoicesTable,
 } from "@workspace/db";
-import { eq, sql } from "drizzle-orm";
+import { eq, ne, sql } from "drizzle-orm";
 import { getTenantId } from "../../lib/request-utils.js";
 import { requirePermission } from "../../middlewares/permissions.js";
 import { num } from "./shared.js";
@@ -39,7 +39,7 @@ router.get(
       if (!propertyId) {
         res.status(400).json({
           success: false,
-          message: "معرّف العقار مطلوب",
+          message: "معرّف الفندق مطلوب",
           messageEn: "propertyId required",
         });
         return;
@@ -60,6 +60,7 @@ router.get(
             invoiceCount: sql<number>`count(*)`.mapWith(Number),
           })
           .from(supplierInvoicesTable)
+          .where(ne(supplierInvoicesTable.status, "void"))
           .groupBy(supplierInvoicesTable.orderId);
 
         const invoicedByOrder = new Map(

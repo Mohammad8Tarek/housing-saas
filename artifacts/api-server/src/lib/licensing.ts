@@ -132,7 +132,7 @@ export function evaluateLicenseState(
     canSignIn: true,
     canAddBeds: false,
     warning: "expired",
-    messageAr: "لا توجد رخصة لهذا العقار. النظام في وضع القراءة فقط.",
+    messageAr: "لا يوجد ترخيص للنظام لهذا الفندق. النظام في وضع القراءة فقط.",
     messageEn:
       "This property has no license. The system is read-only until a license is issued.",
     suspendedAt: null,
@@ -175,7 +175,7 @@ export function evaluateLicenseState(
       canAddBeds: false,
       warning: "suspended",
       messageAr:
-        "تم إيقاف تشغيل هذا العقار. تواصل مع مالك النظام لإعادة التفعيل.",
+        "تم إيقاف النظام لهذا الفندق. تواصل مع مالك النظام لإعادة التفعيل.",
       messageEn:
         "This property's operation has been suspended. Contact the system owner to reactivate it.",
     };
@@ -205,7 +205,7 @@ export function evaluateLicenseState(
       canAddBeds: false,
       warning: "expired",
       messageAr:
-        "انتهت رخصة العقار. النظام في وضع القراءة فقط: يمكنك العرض والتقارير، لكن لا يمكن الإضافة أو التعديل. تواصل مع مالك النظام للتجديد.",
+        "انتهى ترخيص النظام لهذا الفندق. النظام في وضع القراءة فقط: يمكنك العرض والتقارير، لكن لا يمكن الإضافة أو التعديل. تواصل مع مالك النظام للتجديد.",
       messageEn:
         "The property license has expired. The system is read-only: you can view and report, but nothing can be added or changed. Contact the system owner to renew.",
     };
@@ -223,7 +223,7 @@ export function evaluateLicenseState(
     canAddBeds: underCap,
     warning: urgent ? "urgent" : notice ? "notice" : "none",
     messageAr: notice
-      ? `رخصة العقار تنتهي بعد ${daysLeft} يوم. جدّدها قبل ${endsAt.toISOString().slice(0, 10)} لتفادي تحويل النظام إلى القراءة فقط.`
+      ? `ترخيص النظام ينتهي بعد ${daysLeft} يوم. جدّده قبل ${endsAt.toISOString().slice(0, 10)} لتفادي تحويل النظام إلى القراءة فقط.`
       : "",
     messageEn: notice
       ? `The property license ends in ${daysLeft} day(s), on ${endsAt.toISOString().slice(0, 10)}. Renew before then to avoid read-only mode.`
@@ -246,7 +246,7 @@ export function evaluateBedGrowth(
       allowed: false,
       code: "LICENSE_SUSPENDED",
       messageAr:
-        "تم إيقاف تشغيل هذا العقار. لا يمكن إضافة أسرّة. تواصل مع مالك النظام.",
+        "تم إيقاف النظام لهذا الفندق. لا يمكن إضافة أسرّة. تواصل مع مالك النظام.",
       messageEn:
         "This property's operation is suspended. No beds can be added. Contact the system owner.",
     };
@@ -257,7 +257,7 @@ export function evaluateBedGrowth(
       allowed: false,
       code: "LICENSE_MISSING",
       messageAr:
-        "لا توجد رخصة لهذا العقار. لا يمكن إضافة أسرّة قبل إصدار رخصة من مالك النظام.",
+        "لا يوجد ترخيص للنظام لهذا الفندق. لا يمكن إضافة أسرّة قبل إصدار ترخيص من مالك النظام.",
       messageEn:
         "This property has no license. Beds cannot be added until the system owner issues one.",
     };
@@ -267,7 +267,8 @@ export function evaluateBedGrowth(
     return {
       allowed: false,
       code: "LICENSE_EXPIRED",
-      messageAr: "رخصة العقار غير سارية. لا يمكن إضافة أسرّة قبل التجديد.",
+      messageAr:
+        "ترخيص النظام غير ساري لهذا الفندق. لا يمكن إضافة أسرّة قبل التجديد.",
       messageEn:
         "The property license is not valid. Beds cannot be added until it is renewed.",
     };
@@ -282,7 +283,7 @@ export function evaluateBedGrowth(
     return {
       allowed: false,
       code: "LICENSE_BED_CAP_EXCEEDED",
-      messageAr: `سقف الأسرّة المرخّص لهذا العقار ${cap} سرير، والمشغول حالياً ${current}. هذه العملية تحتاج ${beds} سرير إضافي (${extra} فوق السقف). رخّص أسرّة أكثر أولاً.`,
+      messageAr: `سقف الأسرّة المرخّص لهذا الفندق ${cap} سرير، والمشغول حالياً ${current}. هذه العملية تحتاج ${beds} سرير إضافي (${extra} فوق السقف). رخّص أسرّة أكثر أولاً.`,
       messageEn: `This property is licensed for ${cap} beds and currently holds ${current}. This operation needs ${beds} more (${extra} over the cap). License more beds first.`,
     };
   }
@@ -826,7 +827,7 @@ export function portalLicenseGuard(): RequestHandler {
       res.status(403).json({
         success: false,
         code: "PROPERTY_SUSPENDED",
-        message: "تم إيقاف تشغيل هذا العقار. تواصل مع إدارة السكن.",
+        message: "تم إيقاف النظام لهذا الفندق. تواصل مع إدارة السكن.",
         messageEn:
           "This property's operation has been suspended. Contact your housing administrator.",
       });

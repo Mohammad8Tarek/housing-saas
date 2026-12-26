@@ -1,3 +1,4 @@
+import { badInput } from "../utils/error-response.js";
 import { Router } from "express";
 import { z } from "zod/v4";
 import { pool } from "@workspace/db";
@@ -75,7 +76,7 @@ router.get(
       const propertyId = getTenantId(req);
       if (!propertyId) {
         res.status(400).json({
-          error: "معرّف العقار مطلوب",
+          error: "معرّف الفندق مطلوب",
           errorEn: "propertyId required",
         });
         return;
@@ -103,11 +104,7 @@ router.post(
   async (req, res): Promise<void> => {
     const parsed = HotekServerBody.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({
-        error: "البيانات المرسلة غير صحيحة",
-        errorEn: "Invalid body",
-        details: parsed.error.issues,
-      });
+      res.status(400).json(badInput(parsed.error));
       return;
     }
 
@@ -176,11 +173,7 @@ router.patch(
   async (req, res): Promise<void> => {
     const parsed = HotekServerPatchBody.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({
-        error: "البيانات المرسلة غير صحيحة",
-        errorEn: "Invalid body",
-        details: parsed.error.issues,
-      });
+      res.status(400).json(badInput(parsed.error));
       return;
     }
 
@@ -270,7 +263,7 @@ router.post(
       const id = Number(req.params.id);
       if (!propertyId) {
         res.status(400).json({
-          error: "معرّف العقار مطلوب",
+          error: "معرّف الفندق مطلوب",
           errorEn: "propertyId required",
         });
         return;
@@ -338,7 +331,7 @@ router.delete(
     if (!propertyId) {
       res
         .status(400)
-        .json({ error: "معرّف العقار مطلوب", errorEn: "propertyId required" });
+        .json({ error: "معرّف الفندق مطلوب", errorEn: "propertyId required" });
       return;
     }
 

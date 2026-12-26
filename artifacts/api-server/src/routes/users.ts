@@ -1,3 +1,4 @@
+import { badInput } from "../utils/error-response.js";
 import { revokeUserSessions } from "../lib/session-revoke.js";
 import { canActOnUser, isRootUser, userListScope } from "../lib/user-access.js";
 import { Router } from "express";
@@ -229,9 +230,7 @@ router.get(
     const sessionPropertyId =
       (req.session as any)?.propertyId || authUser?.propertyId;
     const hasGlobalPropertiesView = Boolean(
-      authUser &&
-      (hasPermission(authUser, "properties", "view") ||
-        hasPermission(authUser, "dashboard", "audit")),
+      authUser && hasPermission(authUser, "properties", "view"),
     );
     const requestedPid = req.query.propertyId
       ? Number(req.query.propertyId)
@@ -557,7 +556,7 @@ router.post(
   async (req, res): Promise<void> => {
     const parsed = CreateUserBody.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({ ...zodErrorFields(parsed.error, req) });
+      res.status(400).json(badInput(parsed.error));
       return;
     }
     const { password, propertyIds, ...userData } = parsed.data as any;
@@ -587,7 +586,7 @@ router.post(
         res.status(400).json({
           error: `الفرع غير موجود: ${unknownIds.join("، ")}`,
           errorEn: `Unknown property: ${unknownIds.join(", ")}`,
-          errorAr: `الفرع غير موجود: ${unknownIds.join("، ")}`,
+          errorAr: `الفندق غير موجود: ${unknownIds.join("، ")}`,
         });
         return;
       }
@@ -677,7 +676,7 @@ router.patch(
   async (req, res): Promise<void> => {
     const params = UpdateUserParams.safeParse(req.params);
     if (!params.success) {
-      res.status(400).json({ ...zodErrorFields(params.error, req) });
+      res.status(400).json(badInput(params.error));
       return;
     }
 
@@ -711,7 +710,7 @@ router.patch(
 
     const parsed = UpdateUserBody.safeParse(req.body);
     if (!parsed.success) {
-      res.status(400).json({ ...zodErrorFields(parsed.error, req) });
+      res.status(400).json(badInput(parsed.error));
       return;
     }
 
@@ -996,7 +995,7 @@ router.get(
     try {
       const parsed = IdParams.safeParse(req.params);
       if (!parsed.success) {
-        res.status(400).json({ ...zodErrorFields(parsed.error, req) });
+        res.status(400).json(badInput(parsed.error));
         return;
       }
       const targetId = Number((parsed.data as any).id);
@@ -1133,7 +1132,7 @@ router.delete(
   async (req, res): Promise<void> => {
     const params = DeleteUserParams.safeParse(req.params);
     if (!params.success) {
-      res.status(400).json({ ...zodErrorFields(params.error, req) });
+      res.status(400).json(badInput(params.error));
       return;
     }
 
@@ -1433,7 +1432,7 @@ router.patch(
     const { propertyId } = req.body as { propertyId?: number };
     if (propertyId == null || typeof propertyId !== "number") {
       res.status(400).json({
-        error: "معرّف العقار مطلوب",
+        error: "معرّف الفندق مطلوب",
         errorEn: "propertyId (number) is required",
       });
       return;

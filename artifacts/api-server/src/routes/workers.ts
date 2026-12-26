@@ -36,7 +36,7 @@ router.get(
       if (!propertyId) {
         res.status(400).json({
           success: false,
-          message: "معرّف العقار مطلوب",
+          message: "معرّف الفندق مطلوب",
           messageEn: "Property ID is required",
         });
         return;
@@ -212,7 +212,7 @@ router.post(
       if (!propertyId) {
         res.status(400).json({
           success: false,
-          message: "معرّف العقار مطلوب",
+          message: "معرّف الفندق مطلوب",
           messageEn: "Property ID is required",
         });
         return;
@@ -310,7 +310,7 @@ router.get(
       if (!propertyId || isNaN(workerId)) {
         res.status(400).json({
           success: false,
-          message: "معرّف العقار ومعرّف العامل مطلوبان وبصيغة صحيحة",
+          message: "معرّف الفندق ومعرّف العامل مطلوبان وبصيغة صحيحة",
           messageEn: "Valid property ID and worker ID are required",
         });
         return;
@@ -402,7 +402,7 @@ router.put(
       if (!propertyId || isNaN(workerId)) {
         res.status(400).json({
           success: false,
-          message: "معرّف العقار ومعرّف العامل مطلوبان وبصيغة صحيحة",
+          message: "معرّف الفندق ومعرّف العامل مطلوبان وبصيغة صحيحة",
           messageEn: "Valid property ID and worker ID are required",
         });
         return;
@@ -506,7 +506,7 @@ router.delete(
       if (!propertyId || isNaN(workerId)) {
         res.status(400).json({
           success: false,
-          message: "معرّف العقار ومعرّف العامل مطلوبان وبصيغة صحيحة",
+          message: "معرّف الفندق ومعرّف العامل مطلوبان وبصيغة صحيحة",
           messageEn: "Valid property ID and worker ID are required",
         });
         return;

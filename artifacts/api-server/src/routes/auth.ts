@@ -254,7 +254,7 @@ router.post("/auth/login", async (req, res): Promise<void> => {
       });
       res.status(403).json({
         error:
-          "تم إيقاف تشغيل هذا العقار. تواصل مع مالك النظام لإعادة التفعيل.",
+          "تم إيقاف النظام لهذا الفندق. تواصل مع مالك النظام لإعادة التفعيل.",
         errorEn:
           "This property's operation has been suspended. Contact the system owner to reactivate it.",
         code: "PROPERTY_SUSPENDED",
@@ -786,7 +786,7 @@ router.post(
     // Guard against NaN, zero, negative values that could slip past DB constraints
     if (!Number.isFinite(newPropertyId) || newPropertyId <= 0) {
       res.status(400).json({
-        error: "معرّف العقار مطلوب ويجب أن يكون رقماً صحيحاً",
+        error: "معرّف الفندق مطلوب ويجب أن يكون رقماً صحيحاً",
         errorEn: "A valid positive propertyId is required",
       });
       return;
@@ -833,7 +833,7 @@ router.post(
           ipAddress: getClientIp(req),
         });
         res.status(403).json({
-          error: "لا تملك صلاحية الوصول إلى هذا العقار",
+          error: "لا تملك صلاحية الوصول إلى هذا الفندق",
           errorEn: "Access denied to this property",
         });
         return;
