@@ -106,6 +106,7 @@ export interface ImportResult {
 
 export function ExcelImportDialog({
   propertyId,
+  propertyName,
   isOpen,
   onClose,
   onImportSuccess,
@@ -113,6 +114,7 @@ export function ExcelImportDialog({
   isImporting: externalIsImporting,
 }: {
   propertyId: number;
+  propertyName?: string;
   isOpen: boolean;
   onClose: () => void;
   onImportSuccess?: () => void;
@@ -1305,6 +1307,22 @@ export function ExcelImportDialog({
           </DialogTitle>
         </DialogHeader>
 
+        {/* The property this import writes into, named before anything else:
+            an import that lands on the wrong hotel is silent and expensive. */}
+        <div className="rounded-xl border border-amber-300 bg-amber-50 dark:border-amber-800 dark:bg-amber-950/40 px-4 py-3">
+          <p className="text-sm font-semibold text-amber-900 dark:text-amber-200">
+            {ar ? "العقار المستهدف: " : "Target property: "}
+            <span className="font-bold">
+              {propertyName || (ar ? "غير معروف" : "unknown")}
+            </span>
+          </p>
+          <p className="text-xs text-amber-800 dark:text-amber-300 mt-1">
+            {ar
+              ? "كل السجلات في هذا الملف ستُضاف إلى هذا العقار فقط. إن لم يكن هو المقصود، أغلق النافذة وبدّل العقار أولاً."
+              : "Every record in this file goes into this property only. If that is not the one you meant, close this and switch property first."}
+          </p>
+        </div>
+
         {/* ── STEP 1: UPLOAD & PREVIEW ────────────────────────────────────────────── */}
         {step === "upload" && (
           <div className="space-y-4">
@@ -1681,6 +1699,12 @@ export function ExcelImportDialog({
               <Button variant="outline" onClick={reset}>
                 {ar ? "إلغاء" : "Cancel"}
               </Button>
+              <span className="self-center text-xs text-muted-foreground me-auto">
+                {ar ? "سيُستورد إلى: " : "Imports into: "}
+                <span className="font-semibold text-foreground">
+                  {propertyName || (ar ? "غير معروف" : "unknown")}
+                </span>
+              </span>
               <Button
                 onClick={handleStartImport}
                 disabled={
@@ -1789,6 +1813,11 @@ export function ExcelImportDialog({
                   {ar
                     ? `تم إضافة ${importResult.created} ساكن جديد، وتحديث بيانات ${importResult.updated} ساكن، واستبعاد ${importResult.skipped} سجل مكرر ومطابق لمنع تكرار البيانات.`
                     : `Created ${importResult.created} profiles, updated ${importResult.updated} profiles, and skipped ${importResult.skipped} duplicates.`}
+                  {" — "}
+                  {ar ? "العقار: " : "Property: "}
+                  <span className="font-semibold text-foreground">
+                    {propertyName || (ar ? "غير معروف" : "unknown")}
+                  </span>
                 </p>
               </div>
             </div>

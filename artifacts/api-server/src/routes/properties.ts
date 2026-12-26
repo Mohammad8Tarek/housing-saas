@@ -379,6 +379,43 @@ router.post(
   },
 );
 
+/**
+ * GET /properties/orphan-schemas
+ * Tenant schemas that no property row points at. Deleting a property removes
+ * the row and leaves its schema behind, so these accumulate; this lists them so
+ * an administrator can see what a purge would drop.
+ */
+router.get(
+  "/properties/orphan-schemas",
+  requirePermission("properties", "delete"),
+  async (req, res, next): Promise<void> => {
+    try {
+      const result = await pool.query(
+        `SELECT n.nspname AS schema_name,
+                (SELECT count(*)::int
+                   FROM information_schema.tables t
+                  WHERE t.table_schema = n.nspname) AS table_count
+           FROM pg_namespace n
+          WHERE n.nspname NOT IN ('public', 'information_schema', 'pg_catalog', 'pg_toast')
+            AND n.nspname NOT LIKE 'pg_%'
+            AND NOT EXISTS (
+                  SELECT 1 FROM properties p WHERE p.schema_name = n.nspname
+                )
+          ORDER BY n.nspname`,
+      );
+      res.json({
+        success: true,
+        schemas: result.rows.map((r: any) => ({
+          schemaName: r.schema_name,
+          tableCount: Number(r.table_count) || 0,
+        })),
+      });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
 router.get(
   "/properties/:id",
   requireAuth,
@@ -638,6 +675,99 @@ router.patch(
       entityId: updated.id,
     });
     res.json(UpdatePropertyResponse.parse(sp2));
+  },
+);
+
+/**
+ * POST /properties/purge-schema
+ * Drops the tenant schema of a property that has already been deleted. This is
+ * destructive and deliberately separate from the delete: nothing here runs as
+ * part of a normal property delete, and the caller must type the schema name
+ * back before anything is dropped.
+ */
+router.post(
+  "/properties/purge-schema",
+  requirePermission("properties", "delete"),
+  async (req, res, next): Promise<void> => {
+    try {
+      const authUser = (req as any).authUser;
+      if (!authUser?.isSystemAdmin) {
+        res.status(403).json({
+          error: "هذا الإجراء للمسؤول العام فقط",
+          errorEn: "Only a system administrator may purge a schema",
+        });
+        return;
+      }
+
+      const schemaName = String(req.body?.schemaName ?? "").trim();
+      const confirmation = String(req.body?.confirmSchema ?? "").trim();
+
+      if (!/^[a-z][a-z0-9_]{2,62}$/.test(schemaName)) {
+        res.status(400).json({
+          error: "اسم السكيما غير صالح",
+          errorEn: "Invalid schema name",
+        });
+        return;
+      }
+      if (confirmation !== schemaName) {
+        res.status(400).json({
+          error: "اكتب اسم السكيما كما هو للتأكيد",
+          errorEn: "Type the schema name exactly to confirm",
+        });
+        return;
+      }
+      if (schemaName === "public" || schemaName.startsWith("pg_")) {
+        res.status(400).json({
+          error: "لا يمكن حذف سكيما نظام",
+          errorEn: "A system schema cannot be dropped",
+        });
+        return;
+      }
+
+      const owned = await db
+        .select({ id: propertiesTable.id })
+        .from(propertiesTable)
+        .where(eq(propertiesTable.schemaName, schemaName));
+      if (owned.length > 0) {
+        res.status(409).json({
+          error: "السكيما تخص عقاراً قائماً. احذف العقار أولاً.",
+          errorEn:
+            "This schema belongs to an existing property. Delete the property first.",
+        });
+        return;
+      }
+
+      const exists = await pool.query(
+        `SELECT 1 FROM pg_namespace WHERE nspname = $1`,
+        [schemaName],
+      );
+      if (exists.rowCount === 0) {
+        res.status(404).json({
+          error: "السكيما غير موجودة",
+          errorEn: "Schema not found",
+        });
+        return;
+      }
+
+      await pool.query(`DROP SCHEMA "${schemaName}" CASCADE`);
+
+      const s = su(req);
+      await logActivity({
+        req,
+        username: s.username,
+        userId: s.userId,
+        userRole: s.userRole,
+        action: `حذف سكيما عقار محذوف: ${schemaName}`,
+        actionType: "DELETE",
+        module: "properties",
+        entityType: "property_schema",
+        severity: "warning",
+      });
+
+      res.json({ success: true, schemaName });
+    } catch (err) {
+      next(err);
+    }
   },
 );
 
