@@ -7,6 +7,7 @@
  */
 import { pageName } from "@/config/page-names";
 import { useState } from "react";
+import { Link } from "wouter";
 import {
   keepPreviousData,
   useMutation,
@@ -38,6 +39,7 @@ import { DataPagination } from "@/components/DataPagination";
 import { PageHeader } from "@/components/ui/page-header";
 import { StatusChip } from "@/components/ui/status-chip";
 import { useLanguage } from "@/context/LanguageContext";
+import { useProperty } from "@/context/PropertyContext";
 import { usePermission } from "@/hooks/use-permission";
 import { useDebounce } from "@/hooks/use-debounce";
 import { usePager } from "@/hooks/use-pager";
@@ -87,6 +89,7 @@ type FormState = typeof emptyForm;
 export default function SuppliersPage() {
   const { language } = useLanguage();
   const ar = language === "ar";
+  const { propertySlug } = useProperty() as { propertySlug?: string };
   const propertyId = useActivePropertyId();
   const { can } = usePermission();
   const queryClient = useQueryClient();
@@ -391,7 +394,12 @@ export default function SuppliersPage() {
               >
                 <td className="p-3 font-mono text-xs">{supplier.code}</td>
                 <td className="p-3 truncate">
-                  {ar && supplier.nameAr ? supplier.nameAr : supplier.name}
+                  <Link
+                    href={`/${propertySlug || "all"}/suppliers/${supplier.id}`}
+                    className="text-primary hover:underline"
+                  >
+                    {ar && supplier.nameAr ? supplier.nameAr : supplier.name}
+                  </Link>
                 </td>
                 <td className="p-3 truncate">
                   {supplierCategoryLabel(supplier.category, ar)}

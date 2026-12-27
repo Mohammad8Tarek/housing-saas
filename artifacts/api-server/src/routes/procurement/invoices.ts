@@ -106,11 +106,14 @@ router.get(
       const offset = (page - 1) * limit;
       const status = String(req.query.status ?? "").trim();
       const search = String(req.query.search ?? "").trim();
+      const supplierId = Number(req.query.supplierId) || 0;
 
       const { data, total } = await withTenant(propertyId, async (tenantDb) => {
         const conditions: SQL[] = [];
         if (status && status !== "all")
           conditions.push(eq(supplierInvoicesTable.status, status));
+        if (supplierId)
+          conditions.push(eq(supplierInvoicesTable.supplierId, supplierId));
         if (search) {
           const term = `%${search}%`;
           conditions.push(

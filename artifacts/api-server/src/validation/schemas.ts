@@ -1174,6 +1174,7 @@ export const ListProcurementQuery = paginationQuery(200, 20)
     status: zText(40).optional(),
     search: zText(200).optional(),
     costCenterId: zOptionalId,
+    supplierId: zOptionalId,
   })
   .passthrough();
 

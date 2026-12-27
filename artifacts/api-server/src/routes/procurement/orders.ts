@@ -258,11 +258,16 @@ router.get(
       const offset = (page - 1) * limit;
       const status = String(req.query.status ?? "").trim();
       const search = String(req.query.search ?? "").trim();
+      const supplierId = Number(req.query.supplierId) || 0;
 
       const { data, total } = await withTenant(propertyId, async (tenantDb) => {
         const conditions: SQL[] = [];
         if (status && status !== "all")
           conditions.push(eq(purchaseOrdersTable.status, status));
+        // A supplier's own page asks for its orders; the filter stays on the
+        // server so a long history is never silently cut off by a page limit.
+        if (supplierId)
+          conditions.push(eq(purchaseOrdersTable.supplierId, supplierId));
         if (search) {
           const term = `%${search}%`;
           conditions.push(
