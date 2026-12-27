@@ -9,7 +9,7 @@
  */
 import { pageName } from "@/config/page-names";
 import { useMemo, useState } from "react";
-import { useSearch } from "wouter";
+import { Link, useSearch } from "wouter";
 import {
   keepPreviousData,
   useMutation,
@@ -34,6 +34,7 @@ import { DataPagination } from "@/components/DataPagination";
 import { usePager } from "@/hooks/use-pager";
 import { StatusChip } from "@/components/ui/status-chip";
 import { useLanguage } from "@/context/LanguageContext";
+import { useProperty } from "@/context/PropertyContext";
 import { usePermission } from "@/hooks/use-permission";
 import { getApiBaseUrl } from "@/lib/api-origin";
 import {
@@ -358,7 +359,13 @@ export default function StoreItemsPage() {
               >
                 <td className="px-4 py-2 font-mono text-xs">{item.code}</td>
                 <td className="px-4 py-2 font-medium">
-                  {ar && item.nameAr ? item.nameAr : item.name}
+                  <Link
+                    href={`/${propertySlug || "all"}/inventory/items/${item.id}`}
+                    className="text-primary hover:underline"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    {ar && item.nameAr ? item.nameAr : item.name}
+                  </Link>
                 </td>
                 <td className="px-4 py-2 text-xs text-muted-foreground">
                   {categoryLabel(item.category, ar)}

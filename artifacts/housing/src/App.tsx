@@ -539,6 +539,11 @@ const APP_ROUTES: AppRouteDef[] = [
     component: StoreItemsPage,
   },
   {
+    path: "/inventory/items/:id",
+    module: "inventory",
+    component: lazy(() => import("@/pages/inventory/item-detail")),
+  },
+  {
     path: "/inventory/locations",
     module: "inventory",
     component: StoreLocationsPage,
