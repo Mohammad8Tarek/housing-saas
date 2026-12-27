@@ -103,7 +103,10 @@ export default function SupplierDetailPage() {
   const supplierQuery = useQuery({
     queryKey: ["supplier", supplierId, propertyId],
     queryFn: () =>
-      apiGet<{ data: Supplier }>(`/api/suppliers/${supplierId}`, propertyId),
+      apiGet<{ data: Supplier }>(
+        `/api/suppliers/suppliers/${supplierId}`,
+        propertyId,
+      ),
     enabled: Number.isFinite(supplierId) && supplierId > 0,
   });
 
