@@ -70,6 +70,8 @@ and does nothing once every property has its schema.
 - A row's owner is its `property_id`, else the hotel that created it or a row
   linked to it, according to the activity log.
 - Settings, pick lists and the hotel day are copied to each hotel.
+- Portal accounts whose resident was deleted stay in `public`. Nobody can sign
+  in with them.
 - If any owner is unclear nothing is moved, the site keeps working as before and
   the log lists the rows. Name their owner in `HOTEL_ROW_OWNERS`, for example
   `buildings:12=1; profiles:*=2`, and restart.

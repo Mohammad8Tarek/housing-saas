@@ -62,6 +62,13 @@ export const COPIED_TO_ALL = new Set([
   "business_dates",
 ]);
 
+/**
+ * A sign-in account names its resident by staff code only, and deleting the
+ * resident leaves it behind. Without the resident nobody can sign in with it
+ * and no hotel needs it, so it stays in `public`, neither moved nor deleted.
+ */
+const LEFT_WITHOUT_PARENT = new Set(["profile_portal_accounts"]);
+
 /** Links the schema does not declare as foreign keys. */
 const EXTRA_LINKS: [string, string, string, string?][] = [
   ["profile_portal_accounts", "profile_id", "profiles", "profile_id"],
@@ -295,6 +302,7 @@ export async function separateHotels(
     );
 
     const rows: SharedRow[] = [];
+    const leftBehind = new Map<string, number>();
     for (const table of moving) {
       const own = useful.filter((l) => l.table === table.name);
       // Parents are noted by id, so a link by staff code is looked up first.
@@ -312,6 +320,14 @@ export async function separateHotels(
            FROM public.${ident(table.name)} t`,
       );
       for (const r of found) {
+        if (
+          LEFT_WITHOUT_PARENT.has(table.name) &&
+          own.length > 0 &&
+          own.every((_, i) => r[`parent_${i}`] == null)
+        ) {
+          leftBehind.set(table.name, (leftBehind.get(table.name) ?? 0) + 1);
+          continue;
+        }
         rows.push({
           table: table.name,
           id: r.id,
@@ -463,7 +479,9 @@ export async function separateHotels(
           [ids.slice(i, i + BATCH)],
         );
       }
-      const expected = rows.filter((r) => r.table === table).length;
+      const expected =
+        rows.filter((r) => r.table === table).length +
+        (leftBehind.get(table) ?? 0);
       const left = await countOf(`public.${ident(table)}`);
       if (left !== expected - ids.length) {
         throw new Error(`${table}: ${left} rows left in the shared table`);
@@ -490,6 +508,11 @@ export async function separateHotels(
             .map(([t, n]) => `${t} ${n}`)
             .join(", ") || "no rows yet"
         }`,
+      );
+    }
+    for (const [table, n] of leftBehind) {
+      console.info(
+        `[separate-hotels] ${table}: ${n} left in the shared table, their residents were deleted`,
       );
     }
     return {
