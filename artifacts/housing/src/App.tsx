@@ -382,6 +382,11 @@ const APP_ROUTES: AppRouteDef[] = [
   },
   { path: "/suppliers", module: "suppliers", component: SuppliersPage },
   {
+    path: "/suppliers/:id",
+    module: "suppliers",
+    component: lazy(() => import("@/pages/suppliers/detail")),
+  },
+  {
     path: "/memberships",
     module: "memberships",
     action: "view",
