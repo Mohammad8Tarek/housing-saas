@@ -1,5 +1,6 @@
 import { pageName } from "@/config/page-names";
 import { MaintenanceServicesSection } from "./components/MaintenanceServicesSection";
+import { BackupSection } from "./components/BackupSection";
 import { useEffect, useRef, useState, useMemo } from "react";
 import { FormProvider } from "react-hook-form";
 import { applyBrandColors } from "@/lib/brand-colors";
@@ -29,6 +30,7 @@ import {
   Wrench,
   Fingerprint,
   Settings2,
+  DatabaseBackup,
 } from "lucide-react";
 import { LOOKUP_CATEGORIES } from "@/hooks/use-lookup-values";
 import { useProperty } from "@/context/PropertyContext";
@@ -70,6 +72,9 @@ export default function Settings() {
   const { can, canView } = usePermission();
 
   const canGeneral = can("settings", "view");
+  // Backups are the system administrator's: the API refuses anyone else, so the
+  // tab only exists for that account rather than opening on an error.
+  const canBackup = can("settings", "edit") && isSystemAdmin;
   const canPolicies =
     can("settings", "manage_policies") || can("settings", "edit");
   const canOrganization =
@@ -214,6 +219,14 @@ export default function Settings() {
           allowed: canGeneral,
         },
         {
+          id: "backup",
+          labelAr: "النسخ الاحتياطي",
+          labelEn: "Backups",
+          icon: DatabaseBackup,
+          colorClass: "text-amber-600",
+          allowed: canBackup,
+        },
+        {
           id: "policies",
           labelAr: "السياسات واللوائح",
           labelEn: "Policies",
@@ -307,6 +320,7 @@ export default function Settings() {
       ].filter((t) => t.allowed),
     [
       canGeneral,
+      canBackup,
       canPolicies,
       canOrganization,
       canRoomTypes,
@@ -451,6 +465,12 @@ export default function Settings() {
                   </PermissionGate>
                 </div>
               </form>
+            </TabsContent>
+          )}
+
+          {canBackup && (
+            <TabsContent value="backup">
+              <BackupSection ar={ar} />
             </TabsContent>
           )}
 
