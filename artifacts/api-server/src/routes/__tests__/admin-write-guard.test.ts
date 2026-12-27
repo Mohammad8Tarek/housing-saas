@@ -58,6 +58,7 @@ const ALLOWLIST = new Set([
   "user-signature.ts :: DELETE /users/me/signature", // session gate, self
   "user-signature.ts :: DELETE /users/:id/signature", // in-handler users.edit + scope
   "user-sessions.ts :: POST /auth/sessions/:sid/end", // self-service (own sessions)
+  "system-backup.ts :: POST /system/backups/run", // backupAccess(): system admin session or BACKUP_PULL_TOKEN
   "user-sessions.ts :: POST /auth/sessions/end-others", // self-service (own sessions)
   "hr-sync.ts :: POST /receive", // x-api-key webhook
   "hr-sync.ts :: POST /notify-vacation", // x-api-key webhook
