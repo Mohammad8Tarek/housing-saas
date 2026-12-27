@@ -1,5 +1,5 @@
 import { profilePortalAccountsTable, withTenant } from "@workspace/db";
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 import { randomInt } from "node:crypto";
 
@@ -94,6 +94,52 @@ export async function ensureProfilePortalAccount(
       return { profileId: normalizedProfileId, created: false };
     }
   });
+}
+
+/**
+ * Accounts for a whole import, in the import's own transaction: they are saved
+ * with the residents or not at all. One job per resident used to run in the
+ * background, each holding a connection while it hashed, so past about fifty
+ * residents the rest waited too long and quietly got no account.
+ *
+ * Nobody is ever shown these passwords, so the batch shares one random,
+ * discarded password and hashes it once. An administrator still issues each
+ * resident their own before the first sign-in.
+ */
+export async function ensurePortalAccountsForImport(
+  tenantDb: any,
+  profileIds: string[],
+): Promise<number> {
+  const wanted = [
+    ...new Set(profileIds.map(normalizeProfileId).filter(Boolean)),
+  ];
+  if (wanted.length === 0) return 0;
+
+  const existing: { profileId: string }[] = await tenantDb
+    .select({ profileId: profilePortalAccountsTable.profileId })
+    .from(profilePortalAccountsTable)
+    .where(inArray(profilePortalAccountsTable.profileId, wanted));
+  const have = new Set(existing.map((row) => row.profileId));
+  const missing = wanted.filter((id) => !have.has(id));
+  if (missing.length === 0) return 0;
+
+  const passwordHash = await bcrypt.hash(generateTemporaryPassword(), 12);
+  for (let i = 0; i < missing.length; i += 500) {
+    await tenantDb
+      .insert(profilePortalAccountsTable)
+      .values(
+        missing.slice(i, i + 500).map((profileId) => ({
+          profileId,
+          passwordHash,
+          mustChangePassword: true,
+          isActive: true,
+          failedAttempts: 0,
+          lockedUntil: null,
+        })) as any,
+      )
+      .onConflictDoNothing();
+  }
+  return missing.length;
 }
 
 export async function moveOrEnsureProfilePortalAccount(

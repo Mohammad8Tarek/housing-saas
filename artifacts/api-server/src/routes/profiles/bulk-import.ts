@@ -3,7 +3,8 @@ import { withTenant, profilesTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
 import { logActivity } from "../../lib/activity-logger.js";
 import { requirePermission } from "../../middlewares/permissions.js";
-import { ensureProfilePortalAccount } from "../../lib/portal-accounts.js";
+import { ensurePortalAccountsForImport } from "../../lib/portal-accounts.js";
+import { employmentTypeFrom } from "../../lib/employment-type.js";
 import { getTenantId, su } from "../../lib/request-utils.js";
 import { broadcastToProperty } from "../../lib/websocket.js";
 import { enrichProfileBilingual } from "../../lib/bilingual-translator.js";
@@ -278,7 +279,7 @@ export async function runBulkProfiles(
         );
         checkField(
           "employmentType",
-          p.employmentType,
+          p.employmentType && employmentTypeFrom(p.employmentType),
           existingRecord.employmentType,
           "نوع التوظيف",
         );
@@ -406,7 +407,7 @@ export async function runBulkProfiles(
           status: "UNASSIGNED",
           hireDate: p.hireDate || new Date().toISOString().split("T")[0],
           gender: p.gender === "F" ? "F" : "M",
-          employmentType: p.employmentType || "INTERNAL",
+          employmentType: employmentTypeFrom(p.employmentType),
           companyName: p.companyName || "",
           contractEndDate: p.contractEndDate || null,
           dateOfBirth: p.dateOfBirth || "",
@@ -420,6 +421,7 @@ export async function runBulkProfiles(
     // Execute Inserts in chunks of 100
     const CHUNK_SIZE = 100;
     let insertedCount = 0;
+    const touched: string[] = [];
     for (let i = 0; i < rowsToInsert.length; i += CHUNK_SIZE) {
       const chunk = rowsToInsert.slice(i, i + CHUNK_SIZE);
       const inserted = await tenantDb
@@ -430,9 +432,7 @@ export async function runBulkProfiles(
           profileId: profilesTable.profileId,
         });
       insertedCount += inserted.length;
-      for (const ins of inserted) {
-        ensureProfilePortalAccount(propertyId, ins.profileId).catch(() => {});
-      }
+      touched.push(...inserted.map((row) => row.profileId));
     }
 
     // Execute Updates
@@ -443,8 +443,10 @@ export async function runBulkProfiles(
         .set(item.updates)
         .where(eq(profilesTable.id, item.id));
       updatedCount++;
-      ensureProfilePortalAccount(propertyId, item.profileId).catch(() => {});
+      touched.push(item.profileId);
     }
+
+    await ensurePortalAccountsForImport(tenantDb, touched);
 
     return {
       total: toProcess.length,
