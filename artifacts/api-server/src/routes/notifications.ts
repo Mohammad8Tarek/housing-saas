@@ -202,7 +202,8 @@ router.get(
           queryLabels.push("openIssues");
         }
 
-        // 7. Hosting requests waiting for approval
+        // 7. Hosting requests waiting for approval. They are kept in `public` for
+        // every hotel, so name the schema and the hotel.
         if (canViewHostingReqs && userRoles.length > 0) {
           const rolesListSql = sql.join(
             userRoles.map((r) => sql`${r}`),
@@ -213,20 +214,22 @@ router.get(
               ? tenantDb
                   .execute(
                     sql`SELECT f.id, f.profile_name, f.current_step_order, s.role_required
-                      FROM hosting_requests f
-                      JOIN hosting_request_approval_steps s
+                      FROM public.hosting_requests f
+                      JOIN public.hosting_request_approval_steps s
                         ON f.id = s.request_id AND f.current_step_order = s.step_order
-                      WHERE f.status = 'in_signing'
+                      WHERE f.property_id = ${pid}
+                        AND f.status = 'in_signing'
                       LIMIT 20`,
                   )
                   .catch(() => ({ rows: [] }))
               : tenantDb
                   .execute(
                     sql`SELECT f.id, f.profile_name, f.current_step_order, s.role_required
-                      FROM hosting_requests f
-                      JOIN hosting_request_approval_steps s
+                      FROM public.hosting_requests f
+                      JOIN public.hosting_request_approval_steps s
                         ON f.id = s.request_id AND f.current_step_order = s.step_order
-                      WHERE f.status = 'in_signing'
+                      WHERE f.property_id = ${pid}
+                        AND f.status = 'in_signing'
                         AND s.role_required IN (${rolesListSql})
                       LIMIT 20`,
                   )

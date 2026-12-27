@@ -252,9 +252,11 @@ export async function applyTenantMigrationsToSchema(
   return count;
 }
 
-export async function provisionTenantSchema(
+/**
+ * Creates a tenant schema with every table a hotel needs, and no data.
+ */
+export async function createTenantSchema(
   rawSchemaName: string,
-  propertyId: number,
 ): Promise<boolean> {
   const schemaName = safeSchemaName(rawSchemaName);
   const TENANT_TABLES = [
@@ -388,8 +390,13 @@ export async function provisionTenantSchema(
     client.release();
   }
 
-  // Apply full tenant migrations to newly provisioned schema
+  // Apply full tenant migrations to newly provisioned schema. Twice: a few
+  // migrations add columns to a table that a later one creates. On a new schema
+  // the first pass finds only public's copy, so without a second one the hotel
+  // ran without those columns (day reopening, ledger departments) until the
+  // next restart.
   try {
+    await applyTenantMigrationsToSchema(schemaName);
     const applied = await applyTenantMigrationsToSchema(schemaName);
     console.info(
       `[Properties] Applied ${applied} tenant migrations to "${schemaName}"`,
@@ -400,6 +407,15 @@ export async function provisionTenantSchema(
       e?.message,
     );
   }
+
+  return true;
+}
+
+export async function provisionTenantSchema(
+  rawSchemaName: string,
+  propertyId: number,
+): Promise<boolean> {
+  if (!(await createTenantSchema(rawSchemaName))) return false;
 
   // Sync rooms inventory
   try {
