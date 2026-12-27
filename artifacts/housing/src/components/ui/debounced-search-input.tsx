@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n-lite";
 import { useEffect, useRef, useState } from "react";
 import { Search, X } from "lucide-react";
 import { Input } from "@/components/ui/input";
@@ -94,7 +95,7 @@ export function DebouncedSearchInput({
         <button
           type="button"
           onClick={clearNow}
-          aria-label="Clear search"
+          aria-label={t("Clear search", "مسح البحث")}
           className="absolute end-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-muted-foreground hover:text-foreground"
         >
           <X className="h-4 w-4" />

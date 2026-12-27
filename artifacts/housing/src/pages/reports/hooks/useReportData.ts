@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n-lite";
 import { useMemo, useEffect, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -209,7 +210,9 @@ export function useReportData(
         if (d) setEvalStats(d);
       })
       .catch(() => {
-        toast.error("Failed to fetch evaluation stats");
+        toast.error(
+          t("Failed to fetch evaluation stats", "تعذّر جلب إحصاءات التقييم"),
+        );
       });
   }, [propId]);
 

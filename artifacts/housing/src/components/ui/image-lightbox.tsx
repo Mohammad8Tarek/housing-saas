@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n-lite";
 import { useEffect, useCallback, useState } from "react";
 import {
   X,
@@ -165,7 +166,7 @@ export function ImageLightbox({
                   size="icon"
                   className="h-8 w-8 text-white hover:bg-white/20"
                   onClick={() => setZoom((z) => Math.max(z - 0.25, 0.25))}
-                  title="Zoom out (−)"
+                  title={t("Zoom out (−)", "تصغير (−)")}
                 >
                   <ZoomOut className="w-4 h-4" />
                 </Button>
@@ -177,7 +178,7 @@ export function ImageLightbox({
                   size="icon"
                   className="h-8 w-8 text-white hover:bg-white/20"
                   onClick={() => setZoom((z) => Math.min(z + 0.25, 4))}
-                  title="Zoom in (+)"
+                  title={t("Zoom in (+)", "تكبير (+)")}
                 >
                   <ZoomIn className="w-4 h-4" />
                 </Button>
@@ -186,7 +187,7 @@ export function ImageLightbox({
                   size="icon"
                   className="h-8 w-8 text-white hover:bg-white/20"
                   onClick={() => setRotation((r) => (r + 90) % 360)}
-                  title="Rotate"
+                  title={t("Rotate", "تدوير")}
                 >
                   <RotateCw className="w-4 h-4" />
                 </Button>
@@ -197,7 +198,7 @@ export function ImageLightbox({
               size="icon"
               className="h-8 w-8 text-white hover:bg-white/20"
               onClick={handleDownload}
-              title="Download"
+              title={t("Download", "تنزيل")}
             >
               <Download className="w-4 h-4" />
             </Button>
@@ -206,7 +207,7 @@ export function ImageLightbox({
               size="icon"
               className="h-8 w-8 text-white hover:bg-white/20"
               onClick={handleOpenNewTab}
-              title="Open in new tab"
+              title={t("Open in new tab", "فتح في تبويب جديد")}
             >
               <ExternalLink className="w-4 h-4" />
             </Button>
@@ -215,7 +216,7 @@ export function ImageLightbox({
               size="icon"
               className="h-8 w-8 text-white hover:bg-white/20"
               onClick={onClose}
-              title="Close (Esc)"
+              title={t("Close (Esc)", "إغلاق (Esc)")}
             >
               <X className="w-4 h-4" />
             </Button>

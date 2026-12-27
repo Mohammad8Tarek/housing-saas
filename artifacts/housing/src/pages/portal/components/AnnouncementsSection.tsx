@@ -1,4 +1,5 @@
 ﻿import { useState } from "react";
+import { t } from "@/lib/i18n-lite";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useProperty } from "@/context/PropertyContext";
 import { useLanguage } from "@/context/LanguageContext";
@@ -248,7 +249,7 @@ export function AnnouncementsSection() {
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
                   rows={3}
-                  placeholder="Announcement details"
+                  placeholder={t("Announcement details", "تفاصيل الإعلان")}
                 />
               </div>
             </div>

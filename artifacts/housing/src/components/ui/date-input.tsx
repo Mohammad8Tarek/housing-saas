@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n-lite";
 import * as React from "react";
 import {
   Calendar as CalendarIcon,
@@ -357,7 +358,7 @@ export function DateInput({
               }}
               className="absolute left-2.5 flex items-center justify-center text-muted-foreground hover:text-primary transition-colors cursor-pointer disabled:cursor-not-allowed"
               title={ar ? "فتح التقويم" : "Open calendar"}
-              aria-label="Open calendar"
+              aria-label={t("Open calendar", "فتح التقويم")}
             >
               <CalendarIcon className="w-4 h-4 text-primary/70 group-hover/dateinput:text-primary transition-colors" />
             </button>
