@@ -94,7 +94,8 @@ function Card({
 export default function SupplierDetailPage() {
   const { id } = useParams<{ id: string }>();
   const supplierId = Number(id);
-  const { ar } = useLanguage();
+  const { language } = useLanguage();
+  const ar = language === "ar";
   const { propertySlug } = useProperty() as { propertySlug?: string };
   const propertyId = useActivePropertyId();
   const backHref = `/${propertySlug || "all"}/suppliers`;
