@@ -798,7 +798,11 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       .sort((a, b) => (b.href ?? "").length - (a.href ?? "").length)
       .find((item) => {
         const href = item.href ?? "";
-        return path === href || path.startsWith(`${href}/`);
+        // Routes carry the active property slug (/taal_housing/users), while
+        // the nav entries hold the bare path, so match on the tail.
+        return (
+          path === href || path.endsWith(href) || path.includes(`${href}/`)
+        );
       });
     document.title = match?.label ? `${match.label} · BedOps` : "BedOps";
   }, [location, ar, navItems]);
