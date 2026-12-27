@@ -62,6 +62,10 @@ const SupplierInvoiceDetailPage = lazy(
 const ThreeWayMatchPage = lazy(() => import("@/pages/procurement/match"));
 const InventoryOverviewPage = lazy(() => import("@/pages/inventory/index"));
 const StoreItemsPage = lazy(() => import("@/pages/inventory/items"));
+const StoreRequisitionsPage = lazy(
+  () => import("@/pages/inventory/requisitions"),
+);
+const ReorderPage = lazy(() => import("@/pages/inventory/reorder"));
 const StoreLocationsPage = lazy(() => import("@/pages/inventory/locations"));
 const StockLedgerPage = lazy(() => import("@/pages/inventory/moves"));
 const FrontOffice = lazy(() => import("@/pages/front-office"));
@@ -96,6 +100,9 @@ const DeskPages = {
 const ManageEndOfDay = lazy(() => import("@/pages/front-office/end-of-day"));
 const EndOfDayReports = lazy(
   () => import("@/pages/front-office/end-of-day-reports"),
+);
+const FrontOfficeAvailability = lazy(
+  () => import("@/pages/front-office/availability"),
 );
 const FrontOfficeRates = lazy(() => import("@/pages/front-office/rates"));
 const FrontOfficeBusinessDate = lazy(
@@ -323,6 +330,11 @@ const APP_ROUTES: AppRouteDef[] = [
     component: FrontOfficeBilling,
   },
   {
+    path: "/front-office/availability",
+    module: "front_office",
+    component: FrontOfficeAvailability,
+  },
+  {
     path: "/front-office/rates",
     module: "front_office",
     component: FrontOfficeRates,
@@ -527,6 +539,16 @@ const APP_ROUTES: AppRouteDef[] = [
     component: PurchaseRequestsPage,
   },
   // ERP · inventory module (the hotel store)
+  {
+    path: "/inventory/requisitions",
+    module: "inventory",
+    component: StoreRequisitionsPage,
+  },
+  {
+    path: "/inventory/reorder",
+    module: "inventory",
+    component: ReorderPage,
+  },
   {
     path: "/inventory/items",
     module: "inventory",

@@ -25,6 +25,7 @@ export type Totals = {
 export type CloseException = {
   code: string;
   message: string;
+  messageAr?: string;
   severity: "error" | "warning";
   folioId?: number;
 };
@@ -50,6 +51,8 @@ export type EndOfDayRun = {
   adjustments: number;
   exceptionCount: number;
   status: string;
+  reopenedBy?: string | null;
+  reopenReason?: string;
 };
 
 export type RatePlan = {
@@ -218,8 +221,15 @@ const WORDS: Record<string, { en: string; ar: string }> = {
   card: { en: "Card", ar: "بطاقة" },
   transfer: { en: "Transfer", ar: "تحويل" },
   ota: { en: "OTA", ar: "موقع حجوزات" },
+  company: { en: "Company account", ar: "على حساب شركة" },
+  other: { en: "Other", ar: "أخرى" },
   open: { en: "Open", ar: "مفتوح" },
   closed: { en: "Closed", ar: "مقفول" },
+  closed_with_exceptions: {
+    en: "Closed with exceptions",
+    ar: "مقفول باستثناءات",
+  },
+  reopened: { en: "Reopened", ar: "أُعيد فتحه" },
   settled: { en: "Settled", ar: "مسدَّد" },
   running: { en: "Running", ar: "جارٍ" },
   completed: { en: "Completed", ar: "تم" },
@@ -229,4 +239,9 @@ const WORDS: Record<string, { en: string; ar: string }> = {
 /** A stored value (a posting kind, a payment method, a status) as a word. */
 export function deskWord(value: string, ar: boolean): string {
   return WORDS[value]?.[ar ? "ar" : "en"] ?? value;
+}
+
+/** The server's refusal in the language of the screen. */
+export function refusalText(body: any, ar: boolean, fallback: string): string {
+  return (ar ? body?.error : (body?.errorEn ?? body?.error)) || fallback;
 }

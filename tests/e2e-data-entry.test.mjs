@@ -365,3 +365,146 @@ it("does not sell one membership twice", async () => {
     });
   assert.deepEqual(statuses(await Promise.all([sell(), sell()])), [201, 409]);
 });
+
+it("counts a room as free only when nobody lives in it or booked it", async () => {
+  const look = async (from, to, extra = "") => {
+    const r = await api(
+      "GET",
+      `/front-office/availability?from=${inDays(from)}&to=${inDays(to)}${extra}`,
+    );
+    assert.equal(r.status, 200, JSON.stringify(r.json));
+    return r.json;
+  };
+  const beds = async (key, from, to) => {
+    const { rooms: list } = await look(from, to);
+    const room = list.find((r) => r.roomId === rooms[key].id);
+    return [room.free, room.freeBeds, room.taken.length];
+  };
+  // Two reservations fill the double on 40-42; a desk bill holds it on 50-52.
+  assert.deepEqual(await beds("double", 40, 42), [false, 0, 2]);
+  assert.deepEqual(await beds("double", 42, 44), [true, 2, 0]);
+  assert.deepEqual(await beds("double", 50, 51), [false, 0, 1]);
+
+  const building = await post("/rooms", {
+    buildingId: rooms.free.buildingId,
+    floorId: rooms.free.floorId,
+    roomNumber: `lived${T}`,
+    roomType: `Type ${T}`,
+    capacity: 2,
+  });
+  rooms.lived = building.json;
+  const resident = await person("L");
+  const housed = await move({
+    profileId: resident.id,
+    roomId: rooms.lived.id,
+    bedNumber: 1,
+    checkInDate: TODAY,
+  });
+  assert.equal(housed.status, 201, JSON.stringify(housed.json));
+  // Someone lives there with no leaving date, so one bed is left, for good.
+  assert.deepEqual(await beds("lived", 200, 201), [false, 1, 1]);
+
+  const plan = await post("/front-office/rate-plans", {
+    code: `USD${T}`.slice(0, 30),
+    nameEn: "Dollar",
+    currency: "USD",
+    baseAmount: 50,
+    taxPercent: 10,
+  });
+  const prices = `/front-office/rate-plans/${plan.json.id}/prices`;
+  const price = (amount) =>
+    api("PUT", prices, { prices: [{ roomType: `Type ${T}`, amount }] });
+  assert.equal((await price(80)).status, 200);
+  assert.equal((await price(90)).json.prices.length, 1);
+  const quote = async () => {
+    const { roomTypes } = await look(200, 202);
+    const row = roomTypes.find((r) => r.roomType === `Type ${T}`);
+    return [row.freeRooms, row.freeBeds, row.currency, row.totalRoom];
+  };
+  assert.deepEqual(await quote(), [0, 1, "USD", 180]);
+  const asked = await look(200, 202, `&ratePlanId=${plan.json.id}`);
+  assert.ok(asked.roomTypes.every((r) => r.ratePlanId === plan.json.id));
+  const gone = `${prices}/${encodeURIComponent(`Type ${T}`)}`;
+  assert.deepEqual(
+    [(await api("DELETE", gone)).status, (await api("DELETE", gone)).status],
+    [200, 404],
+  );
+});
+
+it("a rejected requisition is corrected and sent again", async () => {
+  const store = (await api("GET", "/inventory/locations")).json.data[0];
+  const item = await post("/inventory/items", {
+    code: `R${T}`,
+    name: "Rejected item",
+    unitCost: 10,
+  });
+  const line = (quantity) => ({
+    itemId: item.json.data.id,
+    locationId: store.id,
+    quantity,
+  });
+  const made = await post("/inventory/requisitions", {
+    department: "Kitchen",
+    lines: [line(50)],
+  });
+  const path = `/inventory/requisitions/${made.json.data.id}`;
+  const steps = [];
+  for (const [step, body] of [
+    ["submit", {}],
+    ["reject", { reason: "too many" }],
+  ])
+    steps.push((await post(`${path}/${step}`, body)).status);
+  steps.push((await api("PATCH", path, { lines: [line(5)] })).status);
+  steps.push((await post(`${path}/submit`, {})).status);
+  steps.push((await api("PATCH", path, { lines: [line(6)] })).status);
+  assert.deepEqual(steps, [200, 200, 200, 200, 409]);
+  const { data } = (await api("GET", path)).json;
+  assert.equal(Number(data.items[0].quantity), 5);
+  assert.deepEqual(
+    data.approvals.map((a) => a.action),
+    ["submitted", "rejected", "submitted"],
+  );
+});
+
+it("an item below its minimum is bought once and received onto its shelf", async () => {
+  const store = (await api("GET", "/inventory/locations")).json.data[0];
+  const item = await post("/inventory/items", {
+    code: `M${T}`,
+    name: "Low item",
+    unitCost: 10,
+    minLevel: 4,
+    maxLevel: 10,
+    defaultLocationId: store.id,
+  });
+  const itemId = item.json.data.id;
+  const suggested = async () =>
+    (await api("GET", "/inventory/reorder-suggestions")).json.data.items.find(
+      (row) => row.itemId === itemId,
+    );
+  assert.equal((await suggested()).suggestedQuantity, 10);
+  const raise = () => post("/inventory/reorder", { itemIds: [itemId] });
+  const raised = await raise();
+  assert.equal(raised.status, 201, JSON.stringify(raised.json));
+  assert.equal((await suggested()).onOpenRequest, true);
+  assert.equal((await raise()).status, 409);
+
+  const path = `/procurement/requests/${raised.json.data.requestId}`;
+  await post(`${path}/submit`, {});
+  await post(`${path}/approve`, {});
+  const supplier = await post("/suppliers/suppliers", {
+    code: `M${T}`,
+    name: "Supplier",
+  });
+  const made = await post(`${path}/convert`, {
+    supplierId: supplier.json.data.id,
+  });
+  assert.equal(made.status, 201, JSON.stringify(made.json));
+  const orderId = made.json.data.id ?? made.json.data.order.id;
+  await post(`/procurement/orders/${orderId}/issue`, {});
+  const order = (await api("GET", `/procurement/orders/${orderId}`)).json.data;
+  const receipt = await post(`/procurement/orders/${orderId}/receipts`, {
+    items: [{ orderItemId: order.items[0].id, quantityReceived: 10 }],
+  });
+  assert.equal(receipt.status, 201, JSON.stringify(receipt.json));
+  assert.equal(await suggested(), undefined);
+});

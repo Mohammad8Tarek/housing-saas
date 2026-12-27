@@ -10,6 +10,8 @@ import {
 } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Table,
   TableBody,
@@ -36,6 +38,7 @@ import {
   CalendarClock,
   CheckCircle2,
   RefreshCw,
+  RotateCcw,
   SunMedium,
 } from "lucide-react";
 import {
@@ -43,6 +46,7 @@ import {
   NoPropertyCard,
   ScreenHeader,
   money,
+  refusalText,
   useFrontOffice,
 } from "./shared";
 import type { BusinessDateState, CloseException, EndOfDayRun } from "./shared";
@@ -54,6 +58,13 @@ import type { BusinessDateState, CloseException, EndOfDayRun } from "./shared";
  * clear, the close itself behind a confirmation dialog, and the run history
  * underneath so a closed day can be audited later.
  */
+
+function isDayBefore(date: string, day: BusinessDateState | null): boolean {
+  if (!day) return false;
+  const next = new Date(`${date}T00:00:00Z`);
+  next.setUTCDate(next.getUTCDate() + 1);
+  return next.toISOString().slice(0, 10) === day.businessDate;
+}
 
 export default function BusinessDateScreen() {
   const { ar, propertyId, api } = useFrontOffice();
@@ -70,6 +81,9 @@ export default function BusinessDateScreen() {
 
   const [closing, setClosing] = useState(false);
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [reopenOpen, setReopenOpen] = useState(false);
+  const [reopenReason, setReopenReason] = useState("");
+  const [reopening, setReopening] = useState(false);
   const [lastClose, setLastClose] = useState<{
     closedDate: string;
     businessDate: string;
@@ -116,8 +130,42 @@ export default function BusinessDateScreen() {
     void loadRuns();
   }, [loadRuns]);
 
-  const refusalText = (body: any, fallback: string) =>
-    (ar ? body?.error : (body?.errorEn ?? body?.error)) || fallback;
+  // Only the day before the current one can come back, and only once.
+  const reopenable = runs.find(
+    (run) => run.status !== "reopened" && isDayBefore(run.businessDate, day),
+  );
+
+  const reopenDay = async () => {
+    setReopening(true);
+    try {
+      const res = await api("/api/front-office/end-of-day/reopen", {
+        method: "POST",
+        body: JSON.stringify({ reason: reopenReason.trim() }),
+      });
+      const data = await res.json();
+      if (!res.ok)
+        throw new Error(
+          refusalText(
+            data,
+            ar,
+            ar ? "تعذر إعادة فتح اليوم" : "Could not reopen the day",
+          ),
+        );
+      toast.success(
+        ar
+          ? `أُعيد فتح ${data.businessDate} وأصبح يوم العمل`
+          : `${data.businessDate} is open again and is the business date`,
+      );
+      setReopenOpen(false);
+      setReopenReason("");
+      setLastClose(null);
+      await Promise.all([loadDay(), loadRuns()]);
+    } catch (err: any) {
+      toast.error(err?.message);
+    } finally {
+      setReopening(false);
+    }
+  };
 
   const closeDay = async () => {
     setClosing(true);
@@ -130,14 +178,16 @@ export default function BusinessDateScreen() {
       });
       const posted = await audit.json();
       if (!audit.ok)
-        throw new Error(refusalText(posted, "Failed to post the room charges"));
+        throw new Error(
+          refusalText(posted, ar, "Failed to post the room charges"),
+        );
       const res = await api("/api/front-office/end-of-day/close", {
         method: "POST",
         body: "{}",
       });
       const data = await res.json();
       if (!res.ok)
-        throw new Error(refusalText(data, "Failed to close the day"));
+        throw new Error(refusalText(data, ar, "Failed to close the day"));
       setLastClose({
         closedDate: data.closedDate,
         businessDate: data.businessDate,
@@ -197,6 +247,19 @@ export default function BusinessDateScreen() {
               />
               {ar ? "تحديث" : "Refresh"}
             </Button>
+            {canCloseDay && reopenable && (
+              <Button
+                variant="outline"
+                size="sm"
+                className="gap-2"
+                onClick={() => setReopenOpen(true)}
+              >
+                <RotateCcw className="w-4 h-4" />
+                {ar
+                  ? `إعادة فتح ${reopenable.businessDate}`
+                  : `Reopen ${reopenable.businessDate}`}
+              </Button>
+            )}
             <PermissionGate anyPermission={[["front_office", "close_day"]]}>
               <Button
                 size="sm"
@@ -303,7 +366,7 @@ export default function BusinessDateScreen() {
                 <div className="flex flex-wrap gap-2 mt-3 text-xs text-muted-foreground">
                   {Object.entries(day.totals.byMethod ?? {}).map(([m, v]) => (
                     <Badge key={m} variant="secondary" className="text-xs">
-                      {m}: {money(Number(v))}
+                      {deskWord(m.toLowerCase(), ar)}: {money(Number(v))}
                     </Badge>
                   ))}
                 </div>
@@ -366,12 +429,7 @@ export default function BusinessDateScreen() {
                       }`}
                     >
                       <AlertTriangle className="w-3.5 h-3.5 mt-0.5 shrink-0" />
-                      <span>
-                        <span className="font-mono text-xs opacity-70 me-1.5">
-                          {e.code}
-                        </span>
-                        {e.message}
-                      </span>
+                      <span>{ar ? (e.messageAr ?? e.message) : e.message}</span>
                     </div>
                   ))
                 )}
@@ -501,6 +559,11 @@ export default function BusinessDateScreen() {
                             <Badge variant="outline" className="text-xs">
                               {deskWord(r.status, ar)}
                             </Badge>
+                            {r.reopenedBy && (
+                              <div className="mt-1 text-xs text-muted-foreground">
+                                {r.reopenedBy}: {r.reopenReason}
+                              </div>
+                            )}
                           </TableCell>
                         </TableRow>
                       ))
@@ -512,6 +575,48 @@ export default function BusinessDateScreen() {
           </Card>
         </>
       ) : null}
+
+      <Dialog open={reopenOpen} onOpenChange={setReopenOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>
+              {ar ? "إعادة فتح يوم" : "Reopen a day"} {reopenable?.businessDate}
+            </DialogTitle>
+            <DialogDescription>
+              {ar
+                ? `يرجع يوم العمل من ${day?.businessDate ?? ""} إلى ${reopenable?.businessDate ?? ""}. يُرفض لو تم الترحيل على اليوم الجديد، ويُحفظ السبب مع اسمك.`
+                : `The business date goes back from ${day?.businessDate ?? ""} to ${reopenable?.businessDate ?? ""}. It is refused once anything is posted on the new day, and the reason is kept with your name.`}
+            </DialogDescription>
+          </DialogHeader>
+          <div>
+            <Label htmlFor="reopen-reason">
+              {ar ? "السبب (٥ أحرف على الأقل)" : "Reason (at least 5 letters)"}
+            </Label>
+            <Input
+              id="reopen-reason"
+              value={reopenReason}
+              onChange={(e) => setReopenReason(e.target.value)}
+            />
+          </div>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setReopenOpen(false)}
+              disabled={reopening}
+            >
+              {ar ? "إلغاء" : "Cancel"}
+            </Button>
+            <Button
+              size="sm"
+              onClick={() => void reopenDay()}
+              disabled={reopening || reopenReason.trim().length < 5}
+            >
+              {ar ? "إعادة الفتح" : "Reopen"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <DialogContent className="max-w-md">

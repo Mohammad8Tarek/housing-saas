@@ -476,6 +476,10 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           href: "/front-desk/manage-reservation",
           label: pageName("manageReservations", ar),
         },
+        {
+          href: "/front-office/availability",
+          label: pageName("availability", ar),
+        },
       ],
     },
     {
@@ -722,6 +726,14 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         {
           href: "/inventory",
           label: pageName("inventory", ar),
+        },
+        {
+          href: "/inventory/requisitions",
+          label: pageName("storeRequisitions", ar),
+        },
+        {
+          href: "/inventory/reorder",
+          label: pageName("reorder", ar),
         },
         {
           href: "/inventory/items",
