@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n-lite";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -275,7 +276,8 @@ export function useSettingsForm() {
         );
         queryClient.invalidateQueries({ queryKey: ["/api/settings"] });
       },
-      onError: () => toast.error("Error saving settings"),
+      onError: () =>
+        toast.error(t("Error saving settings", "تعذّر حفظ الإعدادات")),
     },
   });
 

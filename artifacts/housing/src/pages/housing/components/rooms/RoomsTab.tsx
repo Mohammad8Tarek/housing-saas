@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n-lite";
 import { RoomImportWizard } from "../import/RoomImportWizard";
 import { Plus, FileDown, Trash2, QrCode } from "lucide-react";
 import { loadXlsx } from "@/lib/lazy-xlsx";
@@ -304,7 +305,12 @@ export function RoomsTab({
   const confirmDeleteRoom = async () => {
     if (!deleteRoom) return;
     if (deleteRoom.id === undefined) {
-      toast.error("Error: Room ID is undefined! Cannot delete.");
+      toast.error(
+        t(
+          "Error: Room ID is undefined! Cannot delete.",
+          "خطأ: معرّف الغرفة غير محدد، لا يمكن الحذف.",
+        ),
+      );
       return;
     }
     try {

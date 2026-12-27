@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n-lite";
 import { Skeleton } from "@/components/ui/skeleton";
 
 /**
@@ -14,7 +15,7 @@ export function AppShellSkeleton() {
       aria-busy="true"
       aria-live="polite"
     >
-      <span className="sr-only">Loading</span>
+      <span className="sr-only">{t("Loading", "جارٍ التحميل")}</span>
 
       {/* Sidebar */}
       <aside className="hidden w-[248px] shrink-0 flex-col gap-2 bg-sidebar p-4 lg:flex">

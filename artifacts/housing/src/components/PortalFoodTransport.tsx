@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n-lite";
 import { useState } from "react";
 import { useProperty } from "@/context/PropertyContext";
 import { useLanguage } from "@/context/LanguageContext";
@@ -150,7 +151,7 @@ function FoodMenuSection({
       setEditItem(null);
       setForm(emptyForm);
     },
-    onError: () => toast.error("Error"),
+    onError: () => toast.error(t("Error", "خطأ")),
   });
 
   const deleteMutation = useMutation({
@@ -475,7 +476,7 @@ function TransportSection({
       setEditSched(null);
       setForm(emptyForm);
     },
-    onError: () => toast.error("Error"),
+    onError: () => toast.error(t("Error", "خطأ")),
   });
 
   const deleteMutation = useMutation({

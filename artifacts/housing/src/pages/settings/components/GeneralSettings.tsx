@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n-lite";
 import { useState, useRef } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -49,7 +50,7 @@ export function GeneralSettings({
       onSuccess: () => {
         queryClient.invalidateQueries({ queryKey: ["/api/settings"] });
       },
-      onError: () => toast.error("Error uploading logo"),
+      onError: () => toast.error(t("Error uploading logo", "تعذّر رفع الشعار")),
     },
   });
 

@@ -1,3 +1,4 @@
+import { t } from "@/lib/i18n-lite";
 import { useState } from "react";
 import { useProperty } from "@/context/PropertyContext";
 import { useLanguage } from "@/context/LanguageContext";
@@ -86,7 +87,7 @@ export function PortalContactsSection() {
       setEditContact(null);
       setForm(emptyForm);
     },
-    onError: () => toast.error("Error"),
+    onError: () => toast.error(t("Error", "خطأ")),
   });
 
   const deleteMutation = useMutation({

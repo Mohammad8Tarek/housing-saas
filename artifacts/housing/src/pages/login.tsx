@@ -71,6 +71,10 @@ export default function Login() {
   const [mfaBusy, setMfaBusy] = useState(false);
 
   const isAr = language === "ar";
+  // The login page sits outside AppLayout, so it sets its own title.
+  useEffect(() => {
+    document.title = `${isAr ? "تسجيل الدخول" : "Sign in"} · BedOps`;
+  }, [isAr]);
 
   const loginSchema = useMemo(
     () =>
