@@ -348,12 +348,12 @@ export function renderUsersTable(s: UsersPageState) {
                         if (!pids.length)
                           return (
                             <span className="text-xs text-muted-foreground italic">
-                              Global
+                              {ar ? "كل الفنادق" : "Global"}
                             </span>
                           );
                         return (
                           <div
-                            className="flex flex-wrap gap-1 cursor-pointer hover:opacity-80 transition-opacity"
+                            className="flex flex-nowrap items-center gap-1 max-w-[150px] overflow-x-auto cursor-pointer hover:opacity-80 transition-opacity"
                             onClick={() => openUserSheet(u, "properties")}
                             title={
                               ar
@@ -366,7 +366,7 @@ export function renderUsersTable(s: UsersPageState) {
                               return (
                                 <span
                                   key={pid}
-                                  className="text-xs font-mono bg-muted px-2 py-0.5 rounded font-semibold hover:bg-gold/20 hover:text-gold transition-colors"
+                                  className="shrink-0 whitespace-nowrap text-xs font-mono bg-muted px-2 py-0.5 rounded font-semibold hover:bg-gold/20 hover:text-gold transition-colors"
                                 >
                                   {p?.code ?? `#${pid}`}
                                 </span>
