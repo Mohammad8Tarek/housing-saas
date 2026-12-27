@@ -35,6 +35,7 @@ import {
   ListReservationsQueryParams,
 } from "@workspace/api-zod";
 import { logActivity } from "../lib/activity-logger.js";
+import { employmentTypeFrom } from "../lib/employment-type.js";
 import { logger } from "../lib/logger.js";
 import {
   getTenantId,
@@ -289,11 +290,12 @@ router.post(
         const jt = cleanText(body.jobTitle, 120);
         const rt = cleanText(body.roomType, 80);
         const notes = cleanText(body.notes, 2000);
-        const empType =
+        const empType = employmentTypeFrom(
           cleanText(body.employmentType, 50) ||
-          (cleanText(body.department, 120) === "طرف ثالث"
-            ? "THIRD_PARTY"
-            : "INTERNAL");
+            (cleanText(body.department, 120) === "طرف ثالث"
+              ? "THIRD_PARTY"
+              : "INTERNAL"),
+        );
         const compName = cleanText(body.companyName, 200) || "";
 
         const rId = body.roomId ? parseInt(body.roomId) : null;
@@ -685,7 +687,7 @@ router.patch(
       if (body.level !== undefined)
         updateData.level = cleanText(body.level, 80);
       if (body.employmentType !== undefined)
-        updateData.employmentType = cleanText(body.employmentType, 50);
+        updateData.employmentType = employmentTypeFrom(body.employmentType);
       if (body.companyName !== undefined)
         updateData.companyName = cleanText(body.companyName, 200);
       if (body.roomId !== undefined)
@@ -731,7 +733,7 @@ router.patch(
         ) {
           const pUpdate: Record<string, any> = {};
           if (body.employmentType !== undefined)
-            pUpdate.employmentType = cleanText(body.employmentType, 50);
+            pUpdate.employmentType = employmentTypeFrom(body.employmentType);
           if (body.companyName !== undefined)
             pUpdate.companyName = cleanText(body.companyName, 200);
 
@@ -1052,8 +1054,8 @@ router.post(
         // 3. Create profile if it didn't exist
         if (!profile) {
           const isTP =
-            (current as any).employmentType === "THIRD_PARTY" ||
-            current.department === "طرف ثالث";
+            employmentTypeFrom((current as any).employmentType) ===
+              "THIRD_PARTY" || current.department === "طرف ثالث";
           const newProfileId =
             pCode ||
             `${isTP ? "TP" : "EMP"}-${Date.now().toString().slice(-6)}${Math.floor(Math.random() * 90 + 10)}`;
@@ -1074,7 +1076,7 @@ router.post(
               status: "ACTIVE",
               employmentType: isTP
                 ? "THIRD_PARTY"
-                : (current as any).employmentType || "INTERNAL",
+                : employmentTypeFrom((current as any).employmentType),
               companyName: (current as any).companyName || "",
             } as any)
             .returning();
@@ -1085,7 +1087,11 @@ router.post(
             .set({
               status: "ACTIVE",
               ...((current as any).employmentType
-                ? { employmentType: (current as any).employmentType }
+                ? {
+                    employmentType: employmentTypeFrom(
+                      (current as any).employmentType,
+                    ),
+                  }
                 : {}),
               ...((current as any).companyName
                 ? { companyName: (current as any).companyName }

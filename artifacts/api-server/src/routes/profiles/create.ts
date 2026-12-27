@@ -10,6 +10,7 @@ import {
 import { eq, or, SQL } from "drizzle-orm";
 import { CreateProfileBody, GetProfileResponse } from "@workspace/api-zod";
 import { logActivity } from "../../lib/activity-logger.js";
+import { employmentTypeFrom } from "../../lib/employment-type.js";
 import { requirePermission } from "../../middlewares/permissions.js";
 import { ensureProfilePortalAccount } from "../../lib/portal-accounts.js";
 import {
@@ -61,6 +62,8 @@ router.post(
       } else if (!req.body.propertyId && propertyId) {
         req.body.propertyId = propertyId;
       }
+      if (req.body.employmentType)
+        req.body.employmentType = employmentTypeFrom(req.body.employmentType);
       if (req.body.address === undefined || req.body.address === null)
         req.body.address = "";
       if (req.body.nationality === undefined || req.body.nationality === null)

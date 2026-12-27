@@ -526,7 +526,7 @@ export function extractProfileFields(
     contractEndDate: contractEndDate ? String(contractEndDate).trim() : null,
     employmentType:
       String(employmentType).trim().toUpperCase() === "EXTERNAL"
-        ? "EXTERNAL"
+        ? "THIRD_PARTY"
         : "INTERNAL",
     companyName: String(companyName).trim(),
     photoUrl: photoUrl ? String(photoUrl).trim() : null,

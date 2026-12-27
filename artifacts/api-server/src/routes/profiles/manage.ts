@@ -20,6 +20,7 @@ import {
   UpdateProfileResponse,
 } from "@workspace/api-zod";
 import { logActivity } from "../../lib/activity-logger.js";
+import { employmentTypeFrom } from "../../lib/employment-type.js";
 import { requirePermission } from "../../middlewares/permissions.js";
 import { moveOrEnsureProfilePortalAccount } from "../../lib/portal-accounts.js";
 import {
@@ -215,6 +216,10 @@ router.patch(
             cleanProfileData[col] = (parsed.data as any)[col];
           }
         }
+        if ("employmentType" in cleanProfileData)
+          cleanProfileData.employmentType = employmentTypeFrom(
+            cleanProfileData.employmentType,
+          );
 
         // Dual-Layer RBAC & Data Integrity: Level cannot be manually modified — it is pulled direct from HR / job title lookup
         if (existing.employmentType !== "THIRD_PARTY" && existing.level) {

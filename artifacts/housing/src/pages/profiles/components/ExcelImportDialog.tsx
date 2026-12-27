@@ -217,8 +217,9 @@ export function ExcelImportDialog({
   const parseEmploymentType = (val: any): string => {
     if (!val) return "INTERNAL";
     const s = String(val).trim().toUpperCase();
-    if (s.includes("EXT") || s.includes("خارج")) return "EXTERNAL";
     if (
+      s.includes("EXT") ||
+      s.includes("خارج") ||
       s.includes("THIRD") ||
       s.includes("طرف") ||
       s.includes("ثالث") ||
@@ -290,7 +291,7 @@ export function ExcelImportDialog({
         "Ibrahim",
         "Khaled",
         "Mahmoud",
-        "EXTERNAL",
+        "THIRD_PARTY",
         "Al-Binaa Contracting",
         "Engineering",
         "Civil Engineer",
@@ -1150,7 +1151,10 @@ export function ExcelImportDialog({
       if (!res.ok) {
         const errData = await res.json().catch(() => ({}));
         throw new Error(
-          errData.error || (ar ? "فشل الاستيراد" : "Import failed"),
+          (ar
+            ? errData.error || errData.messageAr || errData.message
+            : errData.errorEn || errData.messageEn || errData.error) ||
+            (ar ? "فشل الاستيراد" : "Import failed"),
         );
       }
 

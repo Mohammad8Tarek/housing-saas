@@ -8,6 +8,31 @@ export interface HttpError extends Error {
   statusCode?: number;
 }
 
+/** The columns the database checks, by constraint name, as a person calls them. */
+const CHECKED_FIELDS: Record<string, { ar: string; en: string }> = {
+  chk_profiles_employment_type: { ar: "نوع التوظيف", en: "employment type" },
+  chk_profiles_gender: { ar: "النوع", en: "gender" },
+  chk_profiles_status: { ar: "حالة الساكن", en: "resident status" },
+  chk_reservations_status: { ar: "حالة الحجز", en: "reservation status" },
+  chk_assignments_status: { ar: "حالة التسكين", en: "stay status" },
+  chk_rooms_status: { ar: "حالة الغرفة", en: "room status" },
+  chk_rooms_capacity: { ar: "سعة الغرفة", en: "room capacity" },
+  chk_rooms_occupancy: { ar: "إشغال الغرفة", en: "room occupancy" },
+  chk_maintenance_status: { ar: "حالة البلاغ", en: "ticket status" },
+  chk_maintenance_priority: { ar: "أولوية البلاغ", en: "ticket priority" },
+};
+
+/**
+ * Drizzle puts every value of a failed statement in the error text, so a failed
+ * import would write names, national IDs and phones into the server's log.
+ */
+export function withoutValues(text: string | undefined): string | undefined {
+  return text?.replace(
+    /\nparams: [\s\S]*?(?=\n\s+at |$(?![\s\S]))/g,
+    "\nparams: [hidden]",
+  );
+}
+
 export function notFoundHandler(_req: Request, res: Response): void {
   res.status(404).json({
     success: false,
@@ -80,13 +105,52 @@ export function errorHandler(
     return;
   }
 
+  // A value the database's own rules refuse, like a status it does not know.
+  // The whole statement is undone, so an import says which column to look at.
+  const pg = ((err as { cause?: unknown })?.cause ?? err) as {
+    code?: string;
+    constraint?: string;
+    table?: string;
+    message?: string;
+  };
+  if (pgCode === "23514") {
+    logger.warn(
+      { url: req.url, method: req.method, constraint: pg?.constraint },
+      "Check violation",
+    );
+    const field = CHECKED_FIELDS[pg?.constraint ?? ""];
+    const messageAr = field
+      ? `فيه قيمة غير مقبولة في «${field.ar}»، ومفيش حاجة اتحفظت.`
+      : "فيه قيمة غير مقبولة في البيانات، ومفيش حاجة اتحفظت.";
+    const messageEn = field
+      ? `A value in "${field.en}" is not accepted. Nothing was saved.`
+      : "A value in the data is not accepted. Nothing was saved.";
+    res.status(400).json({
+      success: false,
+      message: messageAr,
+      messageEn,
+      messageAr,
+    });
+    return;
+  }
+
   const error = err instanceof Error ? err : new Error(String(err));
   const status =
     (err as HttpError).status ?? (err as HttpError).statusCode ?? 500;
 
   logger.error(
     {
-      err: { message: error.message, stack: error.stack, status },
+      err: {
+        message: withoutValues(error.message),
+        stack: withoutValues(error.stack),
+        status,
+        ...(pgCode && {
+          code: pgCode,
+          constraint: pg?.constraint,
+          table: pg?.table,
+          reason: error === (pg as unknown) ? undefined : pg?.message,
+        }),
+      },
       url: req.url,
       method: req.method,
     },
