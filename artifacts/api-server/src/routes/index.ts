@@ -54,6 +54,7 @@ import roomImportRouter from "./room-import.js";
 import roomInventoryRouter from "./room-inventory.js";
 import whatsappRouter from "./whatsapp.js";
 import workersRouter from "./workers.js";
+import systemBackupRouter from "./system-backup.js";
 import gateRouter from "./gate.js";
 import gateDataRouter from "./gate-data.js";
 import licensingRouter from "./licensing.js";
@@ -261,5 +262,6 @@ router.use(roomImportRouter);
 router.use("/room-inventory", roomInventoryRouter);
 router.use("/whatsapp", whatsappRouter);
 router.use(workersRouter);
+router.use(systemBackupRouter);
 
 export default router;
