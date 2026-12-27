@@ -25,6 +25,13 @@ export function sessionGate(
   // Allow gate routes which handle their own dual auth (admin session / portal session)
   if (req.path.startsWith("/gate")) return next();
 
+  // The backup pull token is a machine credential that may only read a
+  // database dump; routes/system-backup.ts verifies the value itself. Kept to
+  // that path so nothing else can be reached with it.
+  if (req.path.startsWith("/system/backups") && req.headers["x-backup-token"]) {
+    return next();
+  }
+
   // @ts-ignore
   if (!req.session?.userId) {
     res.status(401).json({
