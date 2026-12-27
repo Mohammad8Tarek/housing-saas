@@ -591,6 +591,10 @@ export function parentsFirst(tables: string[], links: Link[]): string[] {
   return out;
 }
 
+/**
+ * Older shared tables still carry `property_id`, which a hotel's own table
+ * leaves out on purpose. Any other column it lacks would lose data, so refuse.
+ */
 async function sharedColumnNames(
   client: { query: (q: string, v?: any[]) => Promise<{ rows: any[] }> },
   schema: string,
@@ -606,11 +610,13 @@ async function sharedColumnNames(
       ORDER BY p.ordinal_position`,
     [schema, table],
   );
-  const lost = rows.filter((r) => r.lost).map((r) => r.name);
+  const lost = rows
+    .filter((r) => r.lost && r.name !== "property_id")
+    .map((r) => r.name);
   if (lost.length > 0) {
     throw new Error(`${table}: the hotel's table lacks ${lost.join(", ")}`);
   }
-  return rows.map((r) => String(r.name));
+  return rows.filter((r) => !r.lost).map((r) => String(r.name));
 }
 
 async function sharedColumns(
