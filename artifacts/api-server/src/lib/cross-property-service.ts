@@ -33,10 +33,78 @@ export interface SyncProfileOptions {
   transferType?: "PERMANENT" | "TASK_FORCE";
 }
 
+const fullNameOf = (p: {
+  firstName?: string | null;
+  lastName?: string | null;
+  thirdName?: string | null;
+  fourthName?: string | null;
+}): string =>
+  [p.firstName, p.lastName, p.thirdName, p.fourthName]
+    .filter(Boolean)
+    .join(" ");
+
+/**
+ * The move was stopped before anything was written: somebody else in the
+ * target hotel already has this staff code, and one hotel cannot hold two
+ * people under one code.
+ */
+export class StaffCodeTakenError extends Error {
+  readonly status = 409;
+  readonly body: { error: string; errorEn: string; code: string };
+  constructor(staffCode: string, holder: string, hotel: string) {
+    const errorEn = `Staff code ${staffCode} already belongs to ${holder} in ${hotel}. Change the code of one of them, then move the resident. Nothing was changed.`;
+    super(errorEn);
+    this.name = "StaffCodeTakenError";
+    this.body = {
+      error: `الكود ${staffCode} مستخدم في ${hotel} للساكن ${holder}. غيّر كود واحد منهم وبعدين انقل. مفيش حاجة اتغيّرت.`,
+      errorEn,
+      code: "STAFF_CODE_TAKEN",
+    };
+  }
+}
+
+interface IdentityFields {
+  profileId: string;
+  nationalId?: string | null;
+  firstName?: string | null;
+  lastName?: string | null;
+  thirdName?: string | null;
+  fourthName?: string | null;
+}
+
+/**
+ * Who the moved person is in the target hotel, out of the records there that
+ * share their national ID or staff code. `codeHolder` is somebody else who
+ * already has the code; the move cannot go on until one of the codes changes.
+ */
+export function matchInTarget<T extends IdentityFields>(
+  source: IdentityFields,
+  candidates: T[],
+): { existing: T | null; codeHolder: T | null } {
+  const asPerson = (p: IdentityFields) => ({
+    nationalId: p.nationalId,
+    fullName: fullNameOf(p),
+  });
+  const same = candidates.filter((c) =>
+    isSamePerson(asPerson(source), asPerson(c)),
+  );
+  const id = squash(source.nationalId);
+  const existing =
+    same.find((c) => id !== "" && squash(c.nationalId) === id) ??
+    same[0] ??
+    null;
+  if (existing) return { existing, codeHolder: null };
+  const code = squash(source.profileId);
+  const codeHolder =
+    candidates.find((c) => code !== "" && squash(c.profileId) === code) ?? null;
+  return { existing: null, codeHolder };
+}
+
 /**
  * Synchronize or find an employee profile across hotel property schemas.
- * Ensures the target tenant schema has a valid local profile record matching
- * the employee's national ID or staff profile ID.
+ * Ensures the target tenant schema has a valid local profile record for the
+ * same person (isSamePerson). Throws StaffCodeTakenError, having written
+ * nothing, when the staff code belongs to somebody else there.
  */
 export async function syncProfileAcrossProperties(options: SyncProfileOptions) {
   const {
@@ -92,14 +160,20 @@ export async function syncProfileAcrossProperties(options: SyncProfileOptions) {
       );
     }
 
-    let existing: typeof sourceProfile | null = null;
-    if (conditions.length > 0) {
-      const found = await targetDb
-        .select()
-        .from(profilesTable)
-        .where(or(...conditions))
-        .limit(1);
-      if (found.length > 0) existing = found[0];
+    const candidates =
+      conditions.length > 0
+        ? await targetDb
+            .select()
+            .from(profilesTable)
+            .where(or(...conditions))
+        : [];
+    const { existing, codeHolder } = matchInTarget(sourceProfile, candidates);
+    if (codeHolder) {
+      throw new StaffCodeTakenError(
+        sourceProfile.profileId,
+        fullNameOf(codeHolder),
+        targetName,
+      );
     }
 
     if (existing) {
@@ -638,13 +712,21 @@ export async function executeCrossPropertyTransfer(
   const { newRoom, isEntireRoomRequested } = targetRoomCheck;
 
   // 3. Sync profile from source property to target property
-  const { targetProfile, srcName, targetName } =
-    await syncProfileAcrossProperties({
+  let synced: Awaited<ReturnType<typeof syncProfileAcrossProperties>>;
+  try {
+    synced = await syncProfileAcrossProperties({
       sourcePropertyId,
       targetPropertyId,
       sourceProfileId: oldAssignment.profileId,
       transferType: "PERMANENT",
     });
+  } catch (err) {
+    if (err instanceof StaffCodeTakenError) {
+      return { ...err.body, status: err.status };
+    }
+    throw err;
+  }
+  const { targetProfile, srcName, targetName } = synced;
 
   // 4. Create the new stay in the target property (room locked, policy checked)
   const nowStr = new Date().toISOString();
@@ -1305,9 +1387,7 @@ export async function cleanupDuplicateTransferredProfiles(): Promise<number> {
           nationalId: p.nationalId?.trim() || "",
           firstName: p.firstName || "",
           lastName: p.lastName || "",
-          fullName: [p.firstName, p.lastName, p.thirdName, p.fourthName]
-            .filter(Boolean)
-            .join(" "),
+          fullName: fullNameOf(p),
           status: p.status || "",
           createdAt: p.createdAt,
           hasActiveAssignment: assignInfo.hasActive,

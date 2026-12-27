@@ -28,6 +28,7 @@ import {
 } from "../../lib/request-utils.js";
 import { roomStatusAfterCheckIn } from "../../lib/room-status.js";
 import {
+  StaffCodeTakenError,
   syncProfileAcrossProperties,
   closeSourceAssignmentOnTransfer,
   findProfileAcrossAllProperties,
@@ -151,6 +152,10 @@ router.post(
           closeSourceAfterCreate = { targetName };
         }
       } catch (syncErr: any) {
+        if (syncErr instanceof StaffCodeTakenError) {
+          res.status(syncErr.status).json(syncErr.body);
+          return;
+        }
         logger.error(
           { err: syncErr },
           "[assignments] Cross-property sync failed",
