@@ -794,8 +794,12 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const path = location.split("?")[0];
     const match = [...navItems]
-      .sort((a, b) => b.href.length - a.href.length)
-      .find((item) => path === item.href || path.startsWith(`${item.href}/`));
+      .filter((item) => Boolean(item.href))
+      .sort((a, b) => (b.href ?? "").length - (a.href ?? "").length)
+      .find((item) => {
+        const href = item.href ?? "";
+        return path === href || path.startsWith(`${href}/`);
+      });
     document.title = match?.label ? `${match.label} · BedOps` : "BedOps";
   }, [location, ar, navItems]);
 
