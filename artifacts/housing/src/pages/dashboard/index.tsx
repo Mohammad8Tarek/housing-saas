@@ -544,7 +544,6 @@ export default function Dashboard() {
                     } ${ar ? "سرير مأهول" : "beds occupied"}`}
                     icon={BedDouble}
                     href={buildNavHref("/accommodation/in-house")}
-                    delta={{ value: "+2.1%", isPositive: true }}
                     sparklineData={[
                       70,
                       72,
@@ -570,7 +569,6 @@ export default function Dashboard() {
                   )} ${ar ? "غير مسكن" : "unhoused"}`}
                   icon={Users}
                   href={buildNavHref("/profiles")}
-                  delta={{ value: "+3.4%", isPositive: true }}
                   sparklineData={[
                     105,
                     106,
@@ -600,7 +598,6 @@ export default function Dashboard() {
                   } ${ar ? "غرفة مأهولة" : "rooms occupied"}`}
                   icon={Building2}
                   href={buildNavHref("/housing")}
-                  delta={{ value: "+1.8%", isPositive: true }}
                   sparklineData={[
                     50,
                     52,
@@ -626,7 +623,6 @@ export default function Dashboard() {
                   }
                   icon={CalendarCheck}
                   href={buildNavHref("/accommodation/reservations")}
-                  delta={{ value: "0.0%", isNeutral: true }}
                   sparklineData={[
                     4,
                     6,

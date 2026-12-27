@@ -274,10 +274,16 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     { propertyId: numericPropertyId },
     { query: { enabled: !!numericPropertyId, staleTime: 300000 } as any },
   );
+  // Legacy installs stored the old product name. Anything still carrying it is
+  // treated as unset so the app shows its current name.
+  const LEGACY_SYSTEM_NAMES = [
+    "Sunrise",
+    "Sunrise Housing",
+    "Sunrise Staff Housing",
+  ];
   const systemName =
     sysSettings?.systemName &&
-    sysSettings.systemName !== "Sunrise" &&
-    sysSettings.systemName !== "Sunrise Housing"
+    !LEGACY_SYSTEM_NAMES.includes(sysSettings.systemName.trim())
       ? sysSettings.systemName
       : "BedOps";
   const systemLogo = sysSettings?.systemLogo ?? null;
@@ -782,6 +788,16 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       permissionModule: "activity_log",
     },
   ];
+
+  // A real title per route, so the tab, history and a shared link all say
+  // where the person is, in the language they are reading.
+  useEffect(() => {
+    const path = location.split("?")[0];
+    const match = [...navItems]
+      .sort((a, b) => b.href.length - a.href.length)
+      .find((item) => path === item.href || path.startsWith(`${item.href}/`));
+    document.title = match?.label ? `${match.label} · BedOps` : "BedOps";
+  }, [location, ar, navItems]);
 
   const visibleNavItems = navItems
     .map((n) => ({
