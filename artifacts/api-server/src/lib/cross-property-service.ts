@@ -1,4 +1,5 @@
 import { logger } from "./logger.js";
+import { listTenantStorage, onePerStorage } from "./tenant-storage.js";
 import {
   db,
   withTenant,
@@ -1091,9 +1092,13 @@ export async function findHostingAcrossAllProperties(
 export async function healOrphanAssignments(): Promise<number> {
   let healedCount = 0;
   try {
-    const allProperties = await db
-      .select({ id: propertiesTable.id, name: propertiesTable.name })
-      .from(propertiesTable);
+    // Properties on the same tables would show one resident as several.
+    const separate = onePerStorage(await listTenantStorage());
+    const allProperties = (
+      await db
+        .select({ id: propertiesTable.id, name: propertiesTable.name })
+        .from(propertiesTable)
+    ).filter((p) => separate.has(p.id));
 
     for (const prop of allProperties) {
       const orphanAssignments = await withTenant(prop.id, async (tenantDb) => {
@@ -1202,9 +1207,13 @@ export async function healOrphanAssignments(): Promise<number> {
 export async function cleanupDuplicateTransferredProfiles(): Promise<number> {
   let cleanedCount = 0;
   try {
-    const allProperties = await db
-      .select({ id: propertiesTable.id, name: propertiesTable.name })
-      .from(propertiesTable);
+    // Properties on the same tables would show one resident as several.
+    const separate = onePerStorage(await listTenantStorage());
+    const allProperties = (
+      await db
+        .select({ id: propertiesTable.id, name: propertiesTable.name })
+        .from(propertiesTable)
+    ).filter((p) => separate.has(p.id));
 
     interface ProfileEntry {
       propertyId: number;

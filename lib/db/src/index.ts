@@ -158,13 +158,41 @@ if (!(globalThis as any).__sunrise_pool_shutdown_registered__) {
 
 // ─── Multi-Tenant Manager ──────────────────────────────────────────────────
 const schemaCache = new Map<number, string>();
+const checkedSchemas = new Set<string>();
 
 /** Invalidate schema cache for a specific property or all properties */
 export function invalidateSchemaCache(propertyId?: number): void {
+  checkedSchemas.clear();
   if (propertyId !== undefined) {
     schemaCache.delete(propertyId);
   } else {
     schemaCache.clear();
+  }
+}
+
+/**
+ * Postgres skips a search_path schema that does not exist without an error, so
+ * a hotel whose schema is missing quietly shares `public` with every other one.
+ * Requests keep working, but it is said once, loudly.
+ */
+async function warnIfSchemaMissing(
+  propertyId: number,
+  schemaName: string,
+): Promise<void> {
+  if (checkedSchemas.has(schemaName)) return;
+  checkedSchemas.add(schemaName);
+  try {
+    const { rowCount } = await pool.query(
+      "SELECT 1 FROM pg_namespace WHERE nspname = $1",
+      [schemaName],
+    );
+    if (rowCount === 0) {
+      console.error(
+        `[DB Schema] Property ${propertyId} has no schema "${schemaName}": its data goes to the shared public tables.`,
+      );
+    }
+  } catch {
+    checkedSchemas.delete(schemaName);
   }
 }
 
@@ -243,6 +271,8 @@ export async function withTenant<T>(
       schemaCache.set(pId, schemaName);
     }
   }
+
+  void warnIfSchemaMissing(pId, schemaName);
 
   // باستخدام transaction، نضمن أن التعديل على search_path مؤقت وينتهي بانتهاء المعاملة
   return await db.transaction(async (tx) => {

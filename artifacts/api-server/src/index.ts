@@ -97,6 +97,7 @@ import {
   bootstrapSchemaIfEmpty,
 } from "./lib/migrations/index.js";
 import { runAutoSeeder } from "./lib/seeder.js";
+import { separateHotels } from "./lib/migrations/separate-hotels.js";
 import {
   pool,
   healthCheck,
@@ -409,6 +410,11 @@ async function start(): Promise<void> {
           setTimeout(() => reject(new Error("Seeder timeout")), 60000),
         ),
       ]);
+      // Hotels whose own tables are missing all fall through to `public` and
+      // share one set of books. Give each its own before anything is served.
+      // It never throws, and it is not raced against a timer: giving up half
+      // way would let requests in while the rows are being moved.
+      await separateHotels();
       // Licensing: properties that predate licensing, and any property the
       // seeder just created, get a legacy license (valid to 2099) so an
       // install is never locked out by its own migration.
