@@ -75,6 +75,7 @@ type OrderDetail = {
   supplierId: number;
   supplierName: string | null;
   supplierNameAr: string | null;
+  requestId: number | null;
   requestNumber: string | null;
   costCenterName: string | null;
   status: string;
@@ -269,14 +270,26 @@ export default function PurchaseOrderDetailPage() {
       <div className="flex flex-wrap items-center gap-2">
         <StatusChip status={order.status} label={ar ? statusAr : statusEn} />
         {order.requestNumber && (
-          <Link href={`/${propertySlug || "all"}/procurement/requests`}>
+          <Link
+            href={
+              order.requestId
+                ? `/${propertySlug || "all"}/procurement/requests/${order.requestId}`
+                : `/${propertySlug || "all"}/procurement/requests`
+            }
+          >
             <span className="rounded-lg border border-border bg-card px-2.5 py-1 text-[12px] text-muted-foreground hover:bg-muted">
               {ar ? "من الطلب " : "from request "}
               {order.requestNumber}
             </span>
           </Link>
         )}
-        <Link href={`/${propertySlug || "all"}/suppliers`}>
+        <Link
+          href={
+            order.supplierId
+              ? `/${propertySlug || "all"}/suppliers/${order.supplierId}`
+              : `/${propertySlug || "all"}/suppliers`
+          }
+        >
           <span className="rounded-lg border border-border bg-card px-2.5 py-1 text-[12px] text-muted-foreground hover:bg-muted">
             {supplier}
           </span>

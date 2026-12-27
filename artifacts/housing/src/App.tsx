@@ -503,6 +503,11 @@ const APP_ROUTES: AppRouteDef[] = [
     component: PurchaseRequestsPage,
   },
   {
+    path: "/procurement/requests/:id",
+    module: "procurement",
+    component: lazy(() => import("@/pages/procurement/request-detail")),
+  },
+  {
     path: "/procurement/orders/:id",
     module: "procurement",
     component: PurchaseOrderDetailPage,
