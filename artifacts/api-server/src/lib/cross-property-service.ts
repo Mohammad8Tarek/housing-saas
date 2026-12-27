@@ -1196,9 +1196,30 @@ export async function healOrphanAssignments(): Promise<number> {
   return healedCount;
 }
 
+const squash = (text: string | null | undefined): string =>
+  String(text ?? "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase();
+
+/**
+ * Whether two records with one staff code are one person. Each hotel numbers
+ * its own people, so the code alone says nothing: two hotels both have an
+ * "EMP-001". The national ID decides, and the full name where one is missing.
+ */
+export function isSamePerson(
+  a: { nationalId?: string | null; fullName: string },
+  b: { nationalId?: string | null; fullName: string },
+): boolean {
+  const [idA, idB] = [squash(a.nationalId), squash(b.nationalId)];
+  if (idA && idB) return idA === idB;
+  const [nameA, nameB] = [squash(a.fullName), squash(b.fullName)];
+  return nameA !== "" && nameA === nameB;
+}
+
 /**
  * Deduplicate profiles across all hotel property schemas.
- * Ensures each employee (by staff profileId or nationalId) exists in ONLY ONE property.
+ * Ensures each employee (same staff code and isSamePerson) exists in ONLY ONE property.
  * If duplicates are found across properties:
  * - The profile with an ACTIVE assignment is prioritized as primary.
  * - If neither has an active assignment, the most recently assigned or created profile is prioritized.
@@ -1222,6 +1243,7 @@ export async function cleanupDuplicateTransferredProfiles(): Promise<number> {
       nationalId: string;
       firstName: string;
       lastName: string;
+      fullName: string;
       status: string;
       createdAt: Date | string | null;
       hasActiveAssignment: boolean;
@@ -1239,6 +1261,8 @@ export async function cleanupDuplicateTransferredProfiles(): Promise<number> {
             nationalId: profilesTable.nationalId,
             firstName: profilesTable.firstName,
             lastName: profilesTable.lastName,
+            thirdName: profilesTable.thirdName,
+            fourthName: profilesTable.fourthName,
             status: profilesTable.status,
             createdAt: profilesTable.createdAt,
           })
@@ -1281,6 +1305,9 @@ export async function cleanupDuplicateTransferredProfiles(): Promise<number> {
           nationalId: p.nationalId?.trim() || "",
           firstName: p.firstName || "",
           lastName: p.lastName || "",
+          fullName: [p.firstName, p.lastName, p.thirdName, p.fourthName]
+            .filter(Boolean)
+            .join(" "),
           status: p.status || "",
           createdAt: p.createdAt,
           hasActiveAssignment: assignInfo.hasActive,
@@ -1301,7 +1328,19 @@ export async function cleanupDuplicateTransferredProfiles(): Promise<number> {
       groups.get(key)!.push(p);
     }
 
-    for (const [key, list] of groups.entries()) {
+    const people = [...groups.values()].flatMap((sameCode) => {
+      const found: ProfileEntry[][] = [];
+      for (const p of sameCode) {
+        const known = found.find((list) =>
+          list.every((q) => isSamePerson(p, q)),
+        );
+        if (known) known.push(p);
+        else found.push([p]);
+      }
+      return found;
+    });
+
+    for (const list of people) {
       const propertyIds = new Set(list.map((item) => item.propertyId));
       if (propertyIds.size <= 1) continue;
 
