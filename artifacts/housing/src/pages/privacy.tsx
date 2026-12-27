@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Link } from "wouter";
 import { useLanguage } from "@/context/LanguageContext";
 
@@ -8,6 +9,10 @@ import { useLanguage } from "@/context/LanguageContext";
 export default function PrivacyPage() {
   const { language } = useLanguage();
   const ar = language === "ar";
+
+  useEffect(() => {
+    document.title = `${ar ? "سياسة الخصوصية" : "Privacy Policy"} · BedOps`;
+  }, [ar]);
 
   const blocks = ar
     ? [
