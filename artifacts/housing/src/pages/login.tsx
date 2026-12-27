@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Link } from "wouter";
 import { useLocation } from "wouter";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -928,6 +929,14 @@ export default function Login() {
             >
               {supportEmail}
             </a>
+          </p>
+          <p className="mt-2">
+            <Link
+              href="/privacy"
+              className="font-semibold text-foreground underline decoration-[#A98E4F]/50 underline-offset-4 hover:text-[#8A7138]"
+            >
+              {isAr ? "سياسة الخصوصية" : "Privacy policy"}
+            </Link>
           </p>
           <p className="mt-1 flex items-center justify-center gap-1.5 text-[#97A3B0]">
             <Lock className="h-3 w-3" />

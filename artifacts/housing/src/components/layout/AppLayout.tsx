@@ -1716,6 +1716,14 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                   {ar ? "حقوق النشر" : "Copyright"} &copy;{" "}
                   {new Date().getFullYear()} BedOps
                 </p>
+                <p className="text-xs md:text-sm mt-1">
+                  <Link
+                    href="/privacy"
+                    className="text-muted-foreground underline underline-offset-4 hover:text-gold"
+                  >
+                    {ar ? "سياسة الخصوصية" : "Privacy policy"}
+                  </Link>
+                </p>
               </div>
             </footer>
           </main>
