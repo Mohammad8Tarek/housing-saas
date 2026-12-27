@@ -499,6 +499,14 @@ async function start(): Promise<void> {
       logger.error({ err }, "Failed to schedule maintenance escalation");
     }
 
+    // Nightly database backup with a restore check (03:00 Cairo)
+    try {
+      const { initBackupCron } = await import("./lib/backup-scheduler.js");
+      initBackupCron();
+    } catch (err) {
+      logger.error({ err }, "Failed to schedule the nightly database backup");
+    }
+
     // Auto-return employees whose vacation end date has passed (hourly)
     try {
       const { initVacationAutoReturnCron } =
