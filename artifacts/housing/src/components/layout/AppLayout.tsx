@@ -1146,7 +1146,29 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                   side={dir === "rtl" ? "right" : "left"}
                   className="p-0 w-64 bg-sidebar border-none"
                 >
-                  {renderSidebar()}
+                  <div className="flex flex-col h-full">
+                    <div className="flex-1 min-h-0 overflow-y-auto">
+                      {renderSidebar()}
+                    </div>
+                    {/* The header theme button is hidden below sm, so the drawer
+                        carries it on a phone. */}
+                    <div className="border-t border-border p-2">
+                      <Button
+                        variant="ghost"
+                        className="w-full justify-start gap-2"
+                        onClick={() =>
+                          setTheme(theme === "dark" ? "light" : "dark")
+                        }
+                      >
+                        {theme === "dark" ? (
+                          <Sun className="h-4 w-4" />
+                        ) : (
+                          <Moon className="h-4 w-4" />
+                        )}
+                        {ar ? "تبديل المظهر" : "Toggle theme"}
+                      </Button>
+                    </div>
+                  </div>
                 </SheetContent>
               </Sheet>
 
@@ -1472,7 +1494,17 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                                     : "border-gray-300 text-gray-500"
                               }`}
                             >
-                              {n.priority}
+                              {n.priority === "high"
+                                ? ar
+                                  ? "عالية"
+                                  : "High"
+                                : n.priority === "medium"
+                                  ? ar
+                                    ? "متوسطة"
+                                    : "Medium"
+                                  : ar
+                                    ? "منخفضة"
+                                    : "Low"}
                             </Badge>
                           </div>
                           {!isSeen && (
@@ -1527,7 +1559,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                   <Button
                     variant="ghost"
                     size="icon"
-                    className="h-8 w-8"
+                    className="hidden sm:inline-flex h-8 w-8"
                     title={ar ? "المظهر" : "Theme"}
                   >
                     <Sun className="h-4 w-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
@@ -1677,7 +1709,8 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             <footer className="py-3 border-t bg-card/30 backdrop-blur-sm mt-auto">
               <div className="container mx-auto flex flex-col items-center justify-center text-center px-4">
                 <p className="text-xs md:text-sm font-semibold text-gold flex items-center justify-center">
-                  Copyright &copy; {new Date().getFullYear()} BedOps
+                  {ar ? "حقوق النشر" : "Copyright"} &copy;{" "}
+                  {new Date().getFullYear()} BedOps
                 </p>
               </div>
             </footer>
