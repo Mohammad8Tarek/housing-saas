@@ -1,0 +1,330 @@
+import cron from "node-cron";
+import { spawn } from "node:child_process";
+import { createHash } from "node:crypto";
+import {
+  createReadStream,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  statSync,
+  unlinkSync,
+  writeFileSync,
+} from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { pool } from "@workspace/db";
+import { logger } from "./logger.js";
+
+/**
+ * Nightly database backup, taken from inside the API.
+ *
+ * The database has no public networking, so nothing outside Railway can reach
+ * it; the app can, because it holds the credentials. Each run:
+ *
+ *   1. takes a Postgres advisory lock, so a second replica can never run the
+ *      same backup twice;
+ *   2. writes a custom-format pg_dump into BACKUP_DIR (a mounted volume);
+ *   3. proves the dump by restoring it into a scratch database, counting
+ *      tables and a few rows, then dropping that database again;
+ *   4. writes a small JSON sidecar beside the dump with the result, and keeps
+ *      the newest few dumps.
+ *
+ * A backup nobody restored is not a backup, so a failed verification marks the
+ * dump as unverified rather than quietly keeping it.
+ */
+
+const KEEP_DUMPS = 7;
+const FILE_PREFIX = "staff-housing-";
+const LOCK_KEY = 918_273_645; // arbitrary but stable: "the backup lock"
+const CRON_EXPRESSION = process.env.BACKUP_CRON || "0 3 * * *";
+
+export type BackupVerification = {
+  verified: boolean;
+  tables: number;
+  schemas: number;
+  rowCounts: Record<string, number>;
+  error?: string;
+};
+
+export type BackupRecord = {
+  fileName: string;
+  sizeBytes: number;
+  sha256: string;
+  createdAt: string;
+  durationMs: number;
+  verification: BackupVerification;
+};
+
+export function backupDir(): string {
+  const configured = process.env.BACKUP_DIR || "/data/backups";
+  try {
+    mkdirSync(configured, { recursive: true });
+    return configured;
+  } catch {
+    const fallback = join(tmpdir(), "bedops-backups");
+    mkdirSync(fallback, { recursive: true });
+    return fallback;
+  }
+}
+
+export function dumpFiles(): string[] {
+  const dir = backupDir();
+  return readdirSync(dir)
+    .filter((name) => name.startsWith(FILE_PREFIX) && name.endsWith(".dump"))
+    .map((name) => join(dir, name))
+    .sort((a, b) => statSync(b).mtimeMs - statSync(a).mtimeMs);
+}
+
+/** The sidecar written beside a dump, or null when there is none. */
+export function readRecord(dumpPath: string): BackupRecord | null {
+  try {
+    return JSON.parse(
+      readFileSync(`${dumpPath}.json`, "utf-8"),
+    ) as BackupRecord;
+  } catch {
+    return null;
+  }
+}
+
+function pruneDumps(): void {
+  for (const file of dumpFiles().slice(KEEP_DUMPS)) {
+    for (const path of [file, `${file}.json`]) {
+      try {
+        unlinkSync(path);
+      } catch {
+        /* already gone */
+      }
+    }
+  }
+}
+
+function sha256File(path: string): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const hash = createHash("sha256");
+    const stream = createReadStream(path);
+    stream.on("data", (chunk) => hash.update(chunk));
+    stream.on("end", () => resolve(hash.digest("hex")));
+    stream.on("error", reject);
+  });
+}
+
+function run(
+  command: string,
+  args: string[],
+  env: NodeJS.ProcessEnv = {},
+): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const child = spawn(command, args, {
+      env: {
+        ...process.env,
+        PGSSLMODE: process.env.PGSSLMODE || "require",
+        ...env,
+      },
+      stdio: ["ignore", "ignore", "pipe"],
+    });
+    let stderr = "";
+    child.stderr.on("data", (chunk) => {
+      stderr += String(chunk);
+    });
+    child.on("error", reject);
+    child.on("close", (code) => {
+      if (code === 0) {
+        resolve();
+        return;
+      }
+      reject(
+        new Error(
+          `${command} exited with ${code}: ${stderr.trim().slice(0, 500) || "no output"}`,
+        ),
+      );
+    });
+  });
+}
+
+/** Run a command and return its trimmed stdout. */
+function runCapture(command: string, args: string[]): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const child = spawn(command, args, {
+      env: { ...process.env, PGSSLMODE: process.env.PGSSLMODE || "require" },
+      stdio: ["ignore", "pipe", "pipe"],
+    });
+    let stdout = "";
+    let stderr = "";
+    child.stdout.on("data", (chunk) => {
+      stdout += String(chunk);
+    });
+    child.stderr.on("data", (chunk) => {
+      stderr += String(chunk);
+    });
+    child.on("error", reject);
+    child.on("close", (code) => {
+      if (code === 0) resolve(stdout.trim());
+      else
+        reject(
+          new Error(
+            `${command} exited with ${code}: ${stderr.trim().slice(0, 300)}`,
+          ),
+        );
+    });
+  });
+}
+
+function databaseUrl(): string {
+  const url = process.env.DATABASE_URL;
+  if (!url) throw new Error("DATABASE_URL is not set");
+  return url;
+}
+
+/**
+ * Restore the dump into a scratch database on the same server and count what
+ * came back. The scratch database is dropped afterwards, whatever happens.
+ */
+async function verifyDump(dumpPath: string): Promise<BackupVerification> {
+  const name = `backup_verify_${Date.now()}`;
+  const empty: BackupVerification = {
+    verified: false,
+    tables: 0,
+    schemas: 0,
+    rowCounts: {},
+  };
+  let created = false;
+
+  try {
+    await pool.query(`CREATE DATABASE "${name}"`);
+    created = true;
+  } catch (err: any) {
+    return {
+      ...empty,
+      error: `could not create a scratch database: ${err?.message ?? err}`,
+    };
+  }
+
+  try {
+    // Connect to the scratch database through the same server: swap the
+    // database name in the connection string.
+    const url = new URL(databaseUrl());
+    url.pathname = `/${name}`;
+    await run("pg_restore", [
+      "--dbname",
+      url.toString(),
+      "--no-owner",
+      "--no-privileges",
+      "--exit-on-error",
+      dumpPath,
+    ]);
+
+    const count = async (sql: string): Promise<number> => {
+      const out = await runCapture("psql", [url.toString(), "-Atc", sql]).catch(
+        () => "",
+      );
+      const n = Number(out.split("\n")[0]);
+      return Number.isFinite(n) ? n : 0;
+    };
+
+    const schemas = await count(
+      "SELECT count(*) FROM pg_namespace WHERE nspname NOT IN ('public','information_schema','pg_catalog','pg_toast') AND nspname NOT LIKE 'pg_%'",
+    );
+    const tables = await count(
+      "SELECT count(*) FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace WHERE c.relkind = 'r' AND n.nspname NOT IN ('information_schema','pg_catalog','pg_toast') AND n.nspname NOT LIKE 'pg_%'",
+    );
+    const rowCounts: Record<string, number> = {
+      "public.properties": await count(
+        "SELECT count(*) FROM public.properties",
+      ),
+      "public.users": await count("SELECT count(*) FROM public.users"),
+    };
+
+    return { verified: true, schemas, tables, rowCounts };
+  } catch (err: any) {
+    return { ...empty, error: String(err?.message ?? err) };
+  } finally {
+    if (created) {
+      await pool.query(`DROP DATABASE IF EXISTS "${name}"`).catch((err) => {
+        logger.error(
+          { err, name },
+          "[Backup] Could not drop the scratch database",
+        );
+      });
+    }
+  }
+}
+
+/** Take one dump, verify it, and record the result beside it. */
+export async function takeBackup(): Promise<BackupRecord> {
+  const started = Date.now();
+  const stamp = new Date().toISOString().replace(/[:.]/g, "-");
+  const fileName = `${FILE_PREFIX}${stamp}.dump`;
+  const path = join(backupDir(), fileName);
+
+  await run("pg_dump", [
+    "--format=custom",
+    "--no-owner",
+    "--no-privileges",
+    "--file",
+    path,
+    databaseUrl(),
+  ]);
+
+  const sizeBytes = statSync(path).size;
+  if (sizeBytes === 0) throw new Error("pg_dump wrote an empty file");
+
+  const verification = await verifyDump(path);
+  const record: BackupRecord = {
+    fileName,
+    sizeBytes,
+    sha256: await sha256File(path),
+    createdAt: new Date().toISOString(),
+    durationMs: Date.now() - started,
+    verification,
+  };
+
+  writeFileSync(`${path}.json`, JSON.stringify(record, null, 2), "utf-8");
+  pruneDumps();
+
+  logger.info(
+    {
+      fileName,
+      sizeBytes,
+      verified: verification.verified,
+      tables: verification.tables,
+    },
+    "[Backup] Dump written and checked",
+  );
+  return record;
+}
+
+/** One nightly run, guarded by an advisory lock so replicas cannot double up. */
+async function runNightlyBackup(): Promise<void> {
+  const client = await pool.connect().catch((err) => {
+    logger.error({ err }, "[Backup] Could not reach the database for the lock");
+    return null;
+  });
+  if (!client) return;
+
+  try {
+    const lock = await client.query<{ locked: boolean }>(
+      "SELECT pg_try_advisory_lock($1) AS locked",
+      [LOCK_KEY],
+    );
+    if (!lock.rows[0]?.locked) {
+      logger.info("[Backup] Another instance holds the backup lock; skipping");
+      return;
+    }
+    try {
+      await takeBackup();
+    } catch (err) {
+      logger.error({ err }, "[Backup] Nightly backup failed");
+    } finally {
+      await client.query("SELECT pg_advisory_unlock($1)", [LOCK_KEY]);
+    }
+  } finally {
+    client.release();
+  }
+}
+
+export function initBackupCron(): void {
+  logger.info(`[Backup] Nightly backup scheduled (${CRON_EXPRESSION})`);
+  cron.schedule(CRON_EXPRESSION, () => {
+    void runNightlyBackup();
+  });
+}
