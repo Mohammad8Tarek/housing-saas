@@ -40,6 +40,7 @@ export function GeneralSettings({
   const form = useFormContext<SettingsFormData>();
   const queryClient = useQueryClient();
   const logoInputRef = useRef<HTMLInputElement>(null);
+  const ar = language === "ar";
   const [logoPreview, setLogoPreview] = useState<string | null>(null);
   const [logoUploading, setLogoUploading] = useState(false);
 
@@ -131,7 +132,13 @@ export function GeneralSettings({
                 disabled={logoUploading}
               >
                 <Upload className="w-3.5 h-3.5 mr-2" />
-                {logoUploading ? "Uploading..." : "Upload Logo"}
+                {logoUploading
+                  ? ar
+                    ? "جارٍ الرفع..."
+                    : "Uploading..."
+                  : ar
+                    ? "رفع الشعار"
+                    : "Upload Logo"}
               </Button>
             </div>
           </div>
@@ -153,7 +160,7 @@ export function GeneralSettings({
                   name="systemName"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>System Name</FormLabel>
+                      <FormLabel>{ar ? "اسم النظام" : "System Name"}</FormLabel>
                       <FormControl>
                         <Input {...field} />
                       </FormControl>
@@ -165,7 +172,9 @@ export function GeneralSettings({
                   name="defaultLanguage"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Default Language</FormLabel>
+                      <FormLabel>
+                        {ar ? "اللغة الافتراضية" : "Default Language"}
+                      </FormLabel>
                       <Select
                         value={field.value}
                         onValueChange={field.onChange}
@@ -188,7 +197,9 @@ export function GeneralSettings({
                   name="primaryColor"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Primary Color</FormLabel>
+                      <FormLabel>
+                        {ar ? "اللون الأساسي" : "Primary Color"}
+                      </FormLabel>
                       <FormControl>
                         <div className="flex items-center gap-2">
                           <input
@@ -207,7 +218,9 @@ export function GeneralSettings({
                   name="buttonColor"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Button Color</FormLabel>
+                      <FormLabel>
+                        {ar ? "لون الأزرار" : "Button Color"}
+                      </FormLabel>
                       <FormControl>
                         <div className="flex items-center gap-2">
                           <input
