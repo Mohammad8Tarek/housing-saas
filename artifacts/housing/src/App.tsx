@@ -21,6 +21,7 @@ import { usePermission } from "@/hooks/use-permission";
 import type { Module, Action } from "@/lib/permissions";
 import NotFound from "@/pages/not-found";
 import Login from "@/pages/login";
+const Privacy = lazy(() => import("@/pages/privacy"));
 const Dashboard = lazy(() => import("@/pages/dashboard"));
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 
@@ -633,6 +634,11 @@ function Router() {
         {/* 1. Login is always non-prefixed */}
         <Route path="/login">
           <Login />
+        </Route>
+
+        {/* Public: linked from the login screen, so no session is needed */}
+        <Route path="/privacy">
+          <Privacy />
         </Route>
 
         {/* Public Room Service via Door QR Code */}
