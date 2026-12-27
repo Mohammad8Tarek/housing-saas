@@ -119,6 +119,9 @@ const ListMovesQuery = z
 const StockQuery = z
   .object({
     locationId: z.coerce.number().int().positive().optional(),
+    // An item's own page asks for its balances across stores; filtered here so
+    // the answer is that item's rows and not a page of the whole store.
+    itemId: z.coerce.number().int().positive().optional(),
     search: z.string().trim().max(120).optional(),
     belowMin: z.enum(["true", "false"]).optional(),
   })
@@ -617,6 +620,9 @@ router.get(
       const filters: SQL[] = [];
       if (query.locationId) {
         filters.push(eq(stockMovesTable.locationId, query.locationId));
+      }
+      if (query.itemId) {
+        filters.push(eq(stockMovesTable.itemId, query.itemId));
       }
 
       const rows = await withTenant(propertyId, async (tenantDb) => {
