@@ -28,7 +28,6 @@ const router: Router = Router();
 
 const activityDay = z.string().refine((v) => isValidDate(v.slice(0, 10)), {
   message: "The date is not valid",
-  messageAr: "التاريخ غير صالح",
   params: { ar: "التاريخ غير صحيح" },
 });
 
