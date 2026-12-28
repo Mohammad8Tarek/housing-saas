@@ -361,7 +361,10 @@ async function start(): Promise<void> {
       "Database connection established",
     );
     try {
-      await warmupPool(5);
+      // Warm the pool at its new size: two connections is enough to answer the
+      // first requests, and opening ten on boot is memory spent before anyone
+      // has asked for anything.
+      await warmupPool(2);
       await prewarmSchemaCache();
     } catch {}
   }

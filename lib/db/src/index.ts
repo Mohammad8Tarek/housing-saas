@@ -47,7 +47,12 @@ if (!globalThis.__sunrise_pg_pool__) {
   globalThis.__sunrise_pg_pool__ = new Pool({
     connectionString: DATABASE_URL,
     ssl: isLocalhost ? false : { rejectUnauthorized: false },
-    max: 50, // 🚀 OPTIMIZATION: Increased from 20 to handle 1000+ concurrent users
+    // A ceiling the container can actually afford: the API runs in 1 GB with
+    // Node's heap capped at 320 MB, and every connection in the pool holds
+    // buffers this process pays for. 50 was sized for a bigger box; 10 is
+    // more than the traffic has ever needed and leaves room for the restore
+    // that proves a backup.
+    max: 10,
     min: 2, // Maintain minimum connections ready
     idleTimeoutMillis: 30_000, // release idle connections after 30s
     connectionTimeoutMillis: 10_000, // fail after 10s if DB unreachable
@@ -87,13 +92,20 @@ export const db = globalThis.__sunrise_drizzle__ as ReturnType<
 /** * Get connection pool statistics for monitoring
  * 🚀 OPTIMIZATION: Use this to monitor pool health
  */
+function poolOptions(): { max?: number; min?: number } {
+  return (pool as unknown as { options?: { max?: number; min?: number } })
+    .options ?? {};
+}
+
 export function getPoolStats() {
   return {
     totalConnections: pool.totalCount,
     availableConnections: pool.idleCount,
     waitingRequests: pool.waitingCount,
-    max: 50,
-    min: 10,
+    // Read from the pool itself: the numbers used to be typed here and drifted
+    // from the pool's own settings, so the monitor reported a pool nobody ran.
+    max: poolOptions().max ?? null,
+    min: poolOptions().min ?? null,
   };
 }
 

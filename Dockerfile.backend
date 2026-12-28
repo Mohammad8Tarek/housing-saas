@@ -32,4 +32,8 @@ COPY artifacts/api-server/ ./artifacts/api-server/
 RUN cd artifacts/api-server && node ./build.mjs
 EXPOSE 4000
 ENV NODE_ENV=production
+# Keep the V8 old space well under the container ceiling, so a collection runs
+# while there is still room to collect into, instead of the kernel reaching the
+# limit first and killing the process.
+ENV NODE_OPTIONS=--max-old-space-size=320
 CMD ["node", "--enable-source-maps", "./artifacts/api-server/dist/index.mjs"]

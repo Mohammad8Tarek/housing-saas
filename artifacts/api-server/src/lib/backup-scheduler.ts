@@ -38,6 +38,26 @@ const FILE_PREFIX = "staff-housing-";
 const LOCK_KEY = 918_273_645; // arbitrary but stable: "the backup lock"
 const CRON_EXPRESSION = process.env.BACKUP_CRON || "0 3 * * *";
 
+// A start is a cold start: the schema prewarm and the pool warm-up are still
+// settling, so the catch-up waits for them instead of stacking on top. It is
+// deliberately minutes, not the one minute it used to be.
+const STARTUP_DELAY_MS = (() => {
+  const configured = Number(process.env.BACKUP_STARTUP_DELAY_MS);
+  return Number.isFinite(configured) && configured >= 0
+    ? configured
+    : 5 * 60_000;
+})();
+
+// Restoring a dump into a scratch database is the heaviest thing this process
+// does. It is never skipped - an unverified dump is what we are avoiding - but
+// it waits for room instead of running into a container that is still growing.
+const MIN_FREE_MB = (() => {
+  const configured = Number(process.env.BACKUP_MIN_FREE_MB);
+  return Number.isFinite(configured) && configured >= 0 ? configured : 200;
+})();
+const MEMORY_RETRY_MS = 10 * 60_000;
+const MAX_MEMORY_DEFERRALS = 3;
+
 export type BackupVerification = {
   verified: boolean;
   tables: number;
@@ -364,8 +384,32 @@ function newestBackupAgeMs(): number | null {
   return Number.isFinite(at) ? Date.now() - at : null;
 }
 
+/**
+ * Megabytes the container could still allocate, or null when it cannot be read.
+ *
+ * cgroup v2 is what a Railway container gets: the limit is memory.max and what
+ * the process is actually holding is `anon` in memory.stat. Page cache is
+ * reclaimable, so counting it would report a shortage that does not exist.
+ */
+function freeMemoryMb(): number | null {
+  try {
+    const limitRaw = readFileSync("/sys/fs/cgroup/memory.max", "utf-8").trim();
+    if (limitRaw === "max") return null;
+    const limit = Number(limitRaw);
+    const stat = readFileSync("/sys/fs/cgroup/memory.stat", "utf-8");
+    const anon = Number(/^anon\s+(\d+)$/m.exec(stat)?.[1]);
+    if (!Number.isFinite(limit) || !Number.isFinite(anon)) return null;
+    return Math.round((limit - anon) / 1_048_576);
+  } catch {
+    return null;
+  }
+}
+
 /** Take a backup when the newest one is older than the allowed age. */
-async function catchUpIfStale(reason: string): Promise<void> {
+async function catchUpIfStale(
+  reason: string,
+  deferrals = 0,
+): Promise<void> {
   try {
     const age = newestBackupAgeMs();
     if (age !== null && age < maxAgeMs()) {
@@ -375,8 +419,27 @@ async function catchUpIfStale(reason: string): Promise<void> {
       );
       return;
     }
+    const freeMb = freeMemoryMb();
+    if (
+      freeMb !== null &&
+      freeMb < MIN_FREE_MB &&
+      deferrals < MAX_MEMORY_DEFERRALS
+    ) {
+      // The dump and its restore both run in this process. Waiting keeps the
+      // verification - dropping it is the thing that would leave us with a
+      // backup nobody proved.
+      logger.warn(
+        { freeMb, minFreeMb: MIN_FREE_MB, reason, deferrals },
+        "[Backup] Not enough free memory for a verified backup yet; retrying later",
+      );
+      setTimeout(
+        () => void catchUpIfStale(`${reason}-deferred`, deferrals + 1),
+        MEMORY_RETRY_MS,
+      );
+      return;
+    }
     logger.info(
-      { ageMs: age, reason },
+      { ageMs: age, freeMb, reason, deferrals },
       "[Backup] Newest backup is stale; taking one now",
     );
     await runNightlyBackup();
@@ -387,7 +450,7 @@ async function catchUpIfStale(reason: string): Promise<void> {
 
 export function initBackupCron(): void {
   logger.info(
-    `[Backup] Nightly backup scheduled (${CRON_EXPRESSION}); catch-up when the newest copy is older than ${maxAgeMs() / 3_600_000}h`,
+    `[Backup] Nightly backup scheduled (${CRON_EXPRESSION}); catch-up when the newest copy is older than ${maxAgeMs() / 3_600_000}h, first checked ${Math.round(STARTUP_DELAY_MS / 60_000)} min after boot`,
   );
   // The expression is a wall-clock time where the hotel is, not where the
   // container runs: the container is on UTC, so without this the "3 am" backup
@@ -400,7 +463,9 @@ export function initBackupCron(): void {
     { timezone: backupScheduleFacts().timezone },
   );
   // A wake from sleep is a fresh start, so this is the moment that matters on a
-  // plan whose containers sleep. The delay keeps it off the boot path.
-  setTimeout(() => void catchUpIfStale("startup"), 60_000);
+  // plan whose containers sleep. The delay keeps it clear of the cold start:
+  // the boot work settles first, and the restore that proves the dump then runs
+  // against a process that has stopped growing.
+  setTimeout(() => void catchUpIfStale("startup"), STARTUP_DELAY_MS);
   setInterval(() => void catchUpIfStale("tick"), 30 * 60_000);
 }
