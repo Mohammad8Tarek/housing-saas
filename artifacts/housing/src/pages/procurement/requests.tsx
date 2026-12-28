@@ -734,6 +734,13 @@ export default function PurchaseRequestsPage() {
                   </option>
                 ))}
               </select>
+              {(costCenters.data?.data ?? []).length === 0 && (
+                <p className="text-xs text-muted-foreground mt-1">
+                  {ar
+                    ? "لا توجد مراكز تكلفة بعد. أضفها من سلسلة التوريد ← مراكز التكلفة ليظهر هنا اختيار."
+                    : "No cost centres yet. Add them in Supply chain → Cost centres to pick one here."}
+                </p>
+              )}
             </div>
             <div>
               <Label>{ar ? "الأولوية" : "Priority"}</Label>
@@ -772,7 +779,7 @@ export default function PurchaseRequestsPage() {
             </div>
             {lines.map((line, index) => (
               <div key={index} className="grid grid-cols-12 gap-2 items-center">
-                {storeItems.length > 0 && (
+                {storeItems.length > 0 ? (
                   <StoreItemSelect
                     className="col-span-3"
                     ar={ar}
@@ -791,11 +798,24 @@ export default function PurchaseRequestsPage() {
                       });
                     }}
                   />
+                ) : (
+                  // The picker used to vanish when the property had no store
+                  // items, leaving no column and no reason. Show the column and
+                  // say where items come from.
+                  <select
+                    className="col-span-3 h-9 w-full rounded-md border border-input bg-muted px-2 text-xs"
+                    disabled
+                    aria-label={ar ? "صنف المخزن" : "Store item"}
+                  >
+                    <option>
+                      {ar
+                        ? "لا توجد أصناف — أضفها من المخزون ← الأصناف"
+                        : "No items yet - add them in Inventory -> Items"}
+                    </option>
+                  </select>
                 )}
                 <Input
-                  className={
-                    storeItems.length > 0 ? "col-span-3" : "col-span-5"
-                  }
+                  className="col-span-3"
                   placeholder={ar ? "الوصف" : "Description"}
                   value={line.description}
                   onChange={(e) =>
@@ -807,9 +827,7 @@ export default function PurchaseRequestsPage() {
                   }
                 />
                 <Input
-                  className={
-                    storeItems.length > 0 ? "col-span-1 px-1" : "col-span-2"
-                  }
+                  className="col-span-1 px-1"
                   placeholder={ar ? "الوحدة" : "Unit"}
                   value={line.unit}
                   onChange={(e) =>
