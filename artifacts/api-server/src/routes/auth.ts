@@ -712,7 +712,10 @@ router.post(
     // ─── Validate new password against policy ───────────────────────────
     const validation = validatePassword(parsed.data.newPassword, policy);
     if (!validation.valid) {
-      res.status(400).json({ error: validation.errors.join("; ") });
+      res.status(400).json({
+        error: validation.errors.join("; "),
+        errorAr: validation.errorsAr.join("؛ "),
+      });
       return;
     }
 
@@ -1255,6 +1258,7 @@ router.post(
     if (!validation.valid) {
       res.status(400).json({
         error: validation.errors.join(". "),
+        errorAr: validation.errorsAr.join("؛ "),
         errors: validation.errors,
       });
       return;

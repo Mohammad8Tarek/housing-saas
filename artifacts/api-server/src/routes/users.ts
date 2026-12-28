@@ -621,7 +621,10 @@ router.post(
     const policy = await getPasswordPolicy(userData.propertyId ?? 0);
     const pwdValidation = validatePassword(password, policy);
     if (!pwdValidation.valid) {
-      res.status(400).json({ error: pwdValidation.errors.join("; ") });
+      res.status(400).json({
+        error: pwdValidation.errors.join("; "),
+        errorAr: pwdValidation.errorsAr.join("؛ "),
+      });
       return;
     }
 
@@ -805,7 +808,10 @@ router.patch(
       );
       const pwdValidation = validatePassword(cleanPassword, policy);
       if (!pwdValidation.valid) {
-        res.status(400).json({ error: pwdValidation.errors.join("; ") });
+        res.status(400).json({
+          error: pwdValidation.errors.join("; "),
+          errorAr: pwdValidation.errorsAr.join("؛ "),
+        });
         return;
       }
       extraData.passwordHash = await bcrypt.hash(cleanPassword, BCRYPT_ROUNDS);
@@ -1051,7 +1057,10 @@ router.get(
       });
       res.json({ success: true, data });
     } catch (err: any) {
-      res.status(500).json({ error: err?.message ?? "Internal error" });
+      res.status(500).json({
+        error: err?.message ?? "Internal error",
+        errorAr: "تعذّر تحميل سجل النشاط",
+      });
     }
   },
 );
