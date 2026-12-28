@@ -28,6 +28,7 @@ import {
   canListAllProperties,
 } from "../lib/request-utils.js";
 import { provisionTenantSchema } from "../lib/migrations/index.js";
+import { issueLicense, getLicenseState } from "../lib/licensing.js";
 import { validate } from "../middlewares/validate.js";
 import { IdParams } from "../validation/schemas.js";
 import { zodErrorFields } from "../utils/error-response.js";
@@ -357,6 +358,55 @@ router.post(
             : property.createdAt,
       };
       const s = su(req);
+      // A property with no licence row opens read-only: the licensing gate
+      // reads "missing", the red banner appears, and every save is refused
+      // without an error the new customer can act on. A brand-new property
+      // therefore starts with its own trial licence, so it is writable from
+      // its first minute. The trial is a fixed window and a bed cap generous
+      // enough not to block setting the hotel up; both are tunable per deploy.
+      let trial: { days: number; bedCap: number; endsAt: string } | null = null;
+      try {
+        const configuredDays = Number(process.env.LICENSE_TRIAL_DAYS);
+        const trialDays =
+          Number.isFinite(configuredDays) && configuredDays > 0
+            ? Math.floor(configuredDays)
+            : 14;
+        const configuredCap = Number(process.env.LICENSE_TRIAL_BED_CAP);
+        const trialBedCap =
+          Number.isFinite(configuredCap) && configuredCap > 0
+            ? Math.floor(configuredCap)
+            : 100;
+        const startsAt = new Date();
+        const endsAt = new Date(
+          startsAt.getTime() + trialDays * 24 * 60 * 60 * 1000,
+        );
+        await issueLicense({
+          propertyId: property.id,
+          plan: "trial",
+          startsAt,
+          endsAt,
+          bedCap: trialBedCap,
+          note: "Trial licence issued automatically when the property was created",
+          actor: { userId: s.userId ?? null, username: s.username },
+        });
+        trial = {
+          days: trialDays,
+          bedCap: trialBedCap,
+          endsAt: endsAt.toISOString(),
+        };
+        logger.info(
+          { propertyId: property.id, trialDays, trialBedCap },
+          "[POST /properties] trial licence issued",
+        );
+      } catch (licErr: any) {
+        // The property exists either way; say so rather than pretending the
+        // licence is there.
+        logger.error(
+          { err: licErr, propertyId: property.id },
+          "[POST /properties] could not issue the trial licence",
+        );
+      }
+
       await logActivity({
         req,
         propertyId: property.id,
@@ -369,7 +419,14 @@ router.post(
         entityType: "property",
         entityId: property.id,
       });
-      res.status(201).json(GetPropertyResponse.parse(sp));
+      const created = GetPropertyResponse.parse(sp);
+      res.status(201).json({
+        ...created,
+        trial,
+        // The licence state the app will actually run under, so a caller can
+        // see read-only coming instead of discovering it on the first save.
+        license: trial ? await getLicenseState(property.id) : null,
+      });
     } catch (err: any) {
       logger.error({ err }, "[POST /properties] error");
       res
