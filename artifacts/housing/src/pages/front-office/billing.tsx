@@ -55,6 +55,7 @@ import {
 import type { Folio, FolioListItem, FolioPosting, RatePlan } from "./shared";
 
 import { showApiError } from "@/lib/api-error";
+import { AttentionCard } from "./AttentionCard";
 /**
  * Cashiering › Billing — the Opera folio screen.
  *
@@ -667,6 +668,9 @@ export default function Billing() {
 
   return (
     <div className="p-4 md:p-6 space-y-4" dir={ar ? "rtl" : "ltr"}>
+      {/* A folio that could not be priced closes with the day, so it is shown
+          here, above everything else, until somebody prices or settles it. */}
+      <AttentionCard onOpenFolio={(id) => void openFolio(id)} />
       <ScreenHeader
         icon={<Receipt className="w-6 h-6 text-primary" />}
         eyebrow={ar ? "المكتب الأمامي › التحصيل" : "Front Office › Cashiering"}

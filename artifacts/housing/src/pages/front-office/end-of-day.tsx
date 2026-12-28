@@ -16,6 +16,7 @@ import {
 import { NoPropertyCard, useFrontOffice } from "./shared";
 
 import { showApiError } from "@/lib/api-error";
+import { AttentionCard } from "./AttentionCard";
 /**
  * Manage End Of Day: the night audit console. A property selector, today's
  * date with a live clock, and one card per property with the counters that
@@ -111,6 +112,9 @@ export default function ManageEndOfDay() {
 
   return (
     <div className="space-y-4 p-4 md:p-6" dir={ar ? "rtl" : "ltr"}>
+      {/* The close does not refuse on an unpriced folio, so the desk sees them
+          here before pressing close. */}
+      <AttentionCard />
       <Breadcrumb
         items={[
           {
