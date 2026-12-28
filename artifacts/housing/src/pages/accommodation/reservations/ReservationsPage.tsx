@@ -624,6 +624,15 @@ export default function ReservationsPage() {
         toast.success(
           ar ? "تم التسكين بنجاح" : "Assignment created successfully",
         );
+        // The placement opened the resident's folio. If the property has no
+        // monthly housing tariff, say so now: the account will carry no rent
+        // and the desk needs to know that before the month runs.
+        const notice = data?.folioNotice;
+        if (notice?.messageAr || notice?.messageEn) {
+          toast.warning(ar ? notice.messageAr : notice.messageEn, {
+            duration: 12000,
+          });
+        }
         setLastAssignment(data);
         setKeyPromptOpen(true);
         closeNewDialog();
