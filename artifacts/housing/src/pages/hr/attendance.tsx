@@ -27,7 +27,7 @@ import { useLanguage } from "@/context/LanguageContext";
 import { useProperty } from "@/context/PropertyContext";
 import { usePermission } from "@/hooks/use-permission";
 import { getApiBaseUrl } from "@/lib/api-origin";
-import { apiErrorMessage } from "@/lib/api-error";
+import { apiErrorMessage, showApiError } from "@/lib/api-error";
 import {
   ATTENDANCE_STATUS,
   apiGet,
