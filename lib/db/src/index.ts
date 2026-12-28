@@ -93,8 +93,10 @@ export const db = globalThis.__sunrise_drizzle__ as ReturnType<
  * 🚀 OPTIMIZATION: Use this to monitor pool health
  */
 function poolOptions(): { max?: number; min?: number } {
-  return (pool as unknown as { options?: { max?: number; min?: number } })
-    .options ?? {};
+  return (
+    (pool as unknown as { options?: { max?: number; min?: number } }).options ??
+    {}
+  );
 }
 
 export function getPoolStats() {

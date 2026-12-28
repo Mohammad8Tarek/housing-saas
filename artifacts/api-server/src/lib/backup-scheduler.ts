@@ -406,10 +406,7 @@ function freeMemoryMb(): number | null {
 }
 
 /** Take a backup when the newest one is older than the allowed age. */
-async function catchUpIfStale(
-  reason: string,
-  deferrals = 0,
-): Promise<void> {
+async function catchUpIfStale(reason: string, deferrals = 0): Promise<void> {
   try {
     const age = newestBackupAgeMs();
     if (age !== null && age < maxAgeMs()) {
