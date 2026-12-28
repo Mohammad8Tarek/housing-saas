@@ -519,6 +519,38 @@ function folioRevenueCode(
   return "4050";
 }
 
+/**
+ * Which expense account a purchase lands in when no store item says so.
+ *
+ * The department decides, and the cost centre stands in when there is no
+ * department. A plumbing order that lands on "تكلفة الأغذية والمشروبات" skews
+ * the cost report for both the kitchen and the maintenance team, so an
+ * unrecognised department gets administrative expense, never food and beverage.
+ */
+const DEPARTMENT_EXPENSE_ACCOUNT: Array<[RegExp, string]> = [
+  [
+    /أغذية|اغذية|مشروبات|مطبخ|مطعم|food|beverage|f&b|\bfb\b|kitchen|restaurant/i,
+    "5010",
+  ],
+  [/تدبير|نظافة|مغسلة|غسيل|housekeep|clean|laundry|linen/i, "5030"],
+  [/كهرباء|مياه|مرافق|utilit|electric|water/i, "5040"],
+  [/صيانة|هندسة|اصلاح|إصلاح|maintenance|engineering|repair/i, "5050"],
+  [/إيجار|ايجار|rent|lease/i, "5060"],
+  [/تسويق|بيع|marketing|sales/i, "5080"],
+];
+
+export function defaultExpenseAccount(
+  ...texts: (string | null | undefined)[]
+): string {
+  const haystack = texts
+    .filter((t) => !!t && String(t).trim() !== "")
+    .join(" ");
+  for (const [pattern, code] of DEPARTMENT_EXPENSE_ACCOUNT) {
+    if (pattern.test(haystack)) return code;
+  }
+  return "5070";
+}
+
 /** Goods that arrived and whose supplier invoice has not been recorded yet. */
 export const GOODS_RECEIVED_ACCOUNT = "2050";
 export const OPENING_BALANCE_ACCOUNT = "3030";

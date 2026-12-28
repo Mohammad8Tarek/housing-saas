@@ -68,6 +68,7 @@ import {
 } from "../../lib/ledger.js";
 import {
   GOODS_RECEIVED_ACCOUNT,
+  defaultExpenseAccount,
   splitInvoiceNet,
   supplierInvoicePosting,
   supplierPaymentPosting,
@@ -756,21 +757,6 @@ router.post(
           });
         }
 
-        // The account the purchase lands in is decided once, here, and kept on
-        // the invoice: a posting refused by a closed month must still know
-        // where the bill was meant to go, or it can never be posted at all.
-        const expenseAccountCode =
-          allocations[0]?.accountCode ||
-          String(body.expenseAccountCode || "5010");
-        for (const code of new Set([
-          expenseAccountCode,
-          ...allocations.map((part) => part.accountCode),
-        ])) {
-          const badAccount = await expenseAccountProblem(tenantDb, code);
-          if (badAccount)
-            return { error: "bad_account" as const, refusal: badAccount };
-        }
-
         // The cost centre and department the purchase was made for: taken from
         // the caller when given, otherwise inherited from the order, and from
         // the request the order came from.
@@ -794,6 +780,24 @@ router.post(
             .from(costCentersTable)
             .where(eq(costCentersTable.id, costCenterId));
           costCenterName = cc?.nameAr || cc?.name || "";
+        }
+
+        // The account the purchase lands in is decided once, here, and kept on
+        // the invoice: a posting refused by a closed month must still know
+        // where the bill was meant to go, or it can never be posted at all.
+        // With no store item to derive an account from, the department the
+        // purchase was made for decides - not a flat food-and-beverage default.
+        const expenseAccountCode =
+          allocations[0]?.accountCode ||
+          String(body.expenseAccountCode || "") ||
+          defaultExpenseAccount(department, costCenterName);
+        for (const code of new Set([
+          expenseAccountCode,
+          ...allocations.map((part) => part.accountCode),
+        ])) {
+          const badAccount = await expenseAccountProblem(tenantDb, code);
+          if (badAccount)
+            return { error: "bad_account" as const, refusal: badAccount };
         }
 
         const written = await recordSupplierInvoice(tenantDb, {
