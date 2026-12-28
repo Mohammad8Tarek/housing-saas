@@ -7,6 +7,7 @@ import {
   pool,
   usersTable,
   userSignaturesTable,
+  userMfaTable,
   passwordHistoryTable,
   familyVisitApprovalStepsTable,
   familyVisitRequestsTable,
@@ -1189,6 +1190,15 @@ router.delete(
         await tx
           .delete(userSignaturesTable)
           .where(eq(userSignaturesTable.userId, params.data.id));
+
+        // Two-step verification lives in its own table, keyed by user id. A
+        // deleted account must not leave a secret behind for a row that no
+        // longer exists.
+        try {
+          await tx
+            .delete(userMfaTable)
+            .where(eq(userMfaTable.userId, params.data.id));
+        } catch {}
 
         // 2. Clean up password history
         try {
