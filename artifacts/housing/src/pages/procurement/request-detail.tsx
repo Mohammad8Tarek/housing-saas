@@ -43,6 +43,7 @@ type RequestDetail = {
   title: string;
   department: string | null;
   costCenterName?: string | null;
+  costCenterNameAr?: string | null;
   status: string;
   priority: string;
   neededByDate: string | null;
@@ -208,7 +209,12 @@ export default function PurchaseRequestDetailPage() {
           <p className="mb-1 text-xs font-medium text-muted-foreground">
             {ar ? "مركز التكلفة" : "Cost centre"}
           </p>
-          <p className="text-sm">{request.costCenterName || "—"}</p>
+          <p className="text-sm">
+            {(ar ? request.costCenterNameAr : request.costCenterName) ||
+              request.costCenterName ||
+              request.costCenterNameAr ||
+              "—"}
+          </p>
         </div>
       </div>
 
