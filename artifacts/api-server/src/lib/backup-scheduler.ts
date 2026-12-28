@@ -322,9 +322,62 @@ async function runNightlyBackup(): Promise<void> {
   }
 }
 
+/**
+ * How stale the newest backup may get before any wake takes one.
+ *
+ * The nightly timer assumes the process is alive at 03:00. On Railway's Free
+ * plan a service sleeps after a few idle minutes and is started again by the
+ * next request, so that timer can go a whole night without firing while the
+ * screen keeps showing yesterday's verified copy. Reading the age of the newest
+ * dump on every start and on a slow tick makes the clock time irrelevant.
+ */
+function maxAgeMs(): number {
+  const configured = Number(process.env.BACKUP_MAX_AGE_HOURS);
+  const hours =
+    Number.isFinite(configured) && configured >= 0 ? configured : 24;
+  return hours * 60 * 60 * 1000;
+}
+
+/** Age of the newest dump, or null when the volume holds none. */
+function newestBackupAgeMs(): number | null {
+  const [newest] = dumpFiles();
+  if (!newest) return null;
+  const record = readRecord(newest);
+  const stamp = record?.createdAt ?? statSync(newest).mtime.toISOString();
+  const at = Date.parse(stamp);
+  return Number.isFinite(at) ? Date.now() - at : null;
+}
+
+/** Take a backup when the newest one is older than the allowed age. */
+async function catchUpIfStale(reason: string): Promise<void> {
+  try {
+    const age = newestBackupAgeMs();
+    if (age !== null && age < maxAgeMs()) {
+      logger.info(
+        { ageHours: Math.round((age / 3_600_000) * 10) / 10, reason },
+        "[Backup] Newest backup is fresh enough; no catch-up needed",
+      );
+      return;
+    }
+    logger.info(
+      { ageMs: age, reason },
+      "[Backup] Newest backup is stale; taking one now",
+    );
+    await runNightlyBackup();
+  } catch (err) {
+    logger.error({ err, reason }, "[Backup] Catch-up check failed");
+  }
+}
+
 export function initBackupCron(): void {
-  logger.info(`[Backup] Nightly backup scheduled (${CRON_EXPRESSION})`);
+  logger.info(
+    `[Backup] Nightly backup scheduled (${CRON_EXPRESSION}); catch-up when the newest copy is older than ${maxAgeMs() / 3_600_000}h`,
+  );
   cron.schedule(CRON_EXPRESSION, () => {
     void runNightlyBackup();
   });
+  // A wake from sleep is a fresh start, so this is the moment that matters on a
+  // plan whose containers sleep. The delay keeps it off the boot path.
+  setTimeout(() => void catchUpIfStale("startup"), 60_000);
+  setInterval(() => void catchUpIfStale("tick"), 30 * 60_000);
 }
