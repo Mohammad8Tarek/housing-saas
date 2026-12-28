@@ -8,8 +8,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { ShieldCheck, Users, ListChecks } from "lucide-react";
+import { ShieldCheck, Users, ListChecks, Download } from "lucide-react";
 import { PermissionGate } from "@/components/ui/permission-gate";
+import { Button } from "@/components/ui/button";
+import { getApiBaseUrl } from "@/lib/api-origin";
 import { ColumnChooser } from "@/components/ui/column-chooser";
 import {
   ErrorState,
@@ -96,6 +98,32 @@ export default function UsersPage() {
               onHideAll={uHideAll}
               ar={ar}
             />
+            <PermissionGate module="users" action="export">
+              <Button variant="outline" size="sm" asChild>
+                <a
+                  href={`${getApiBaseUrl()}/api/users/export.csv${(() => {
+                    const params = new URLSearchParams();
+                    if (searchQuery) params.set("search", searchQuery);
+                    if (roleFilter && roleFilter !== "all")
+                      params.set("role", roleFilter);
+                    if (statusFilter && statusFilter !== "all")
+                      params.set("status", statusFilter);
+                    const qs = params.toString();
+                    return qs ? `?${qs}` : "";
+                  })()}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  title={
+                    ar
+                      ? "تنزيل قائمة المستخدمين كما هي معروضة"
+                      : "Download the users list as it is shown"
+                  }
+                >
+                  <Download className="me-2 h-4 w-4" />
+                  {ar ? "تصدير" : "Export"}
+                </a>
+              </Button>
+            </PermissionGate>
             {isSuperAdmin && <RoleTemplatesDialog ar={ar} />}
             <PermissionGate module="users" action="create">
               <CreateUserDialog properties={properties ?? []} />
