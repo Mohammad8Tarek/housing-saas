@@ -151,6 +151,7 @@ router.get(
       res.status(500).json({
         success: false,
         message: "Failed to load room details",
+        messageAr: "تعذّر تحميل تفاصيل الغرفة",
       });
     }
   },
@@ -322,6 +323,7 @@ router.post(
       res.status(500).json({
         success: false,
         message: "Failed to submit service request",
+        messageAr: "تعذّر إرسال طلب الخدمة",
       });
     }
   },

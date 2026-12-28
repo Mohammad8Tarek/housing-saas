@@ -156,6 +156,7 @@ router.post(
     res.json({
       success: true,
       message: "Temporary password generated",
+      messageAr: "تم إنشاء كلمة مرور مؤقتة",
       temporaryPassword,
     });
   },
@@ -354,7 +355,11 @@ router.post(
       });
     }
 
-    res.json({ success: true, message: "Password set successfully" });
+    res.json({
+      success: true,
+      message: "Password set successfully",
+      messageAr: "تم تعيين كلمة المرور بنجاح",
+    });
   },
 );
 
@@ -681,7 +686,11 @@ router.get(
       res.json({ success: true, employees });
     } catch (err: any) {
       logger.error({ err }, "[portal-auth/employees] Error");
-      res.status(500).json({ success: false, message: "Internal error" });
+      res.status(500).json({
+        success: false,
+        message: "Internal error",
+        messageAr: "خطأ داخلي",
+      });
     }
   },
 );

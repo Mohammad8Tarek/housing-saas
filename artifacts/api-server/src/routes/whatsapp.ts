@@ -918,7 +918,11 @@ router.get(
       );
       const schemaName = safeSchemaName(propRes.rows[0]?.schema_name);
       if (!schemaName) {
-        res.status(404).json({ success: false, message: "Property not found" });
+        res.status(404).json({
+          success: false,
+          message: "Property not found",
+          messageAr: "الفندق غير موجود",
+        });
         return;
       }
 

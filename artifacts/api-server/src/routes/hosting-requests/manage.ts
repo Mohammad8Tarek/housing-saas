@@ -148,7 +148,11 @@ router.put(
           action: "updated",
         });
 
-        res.json({ success: true, message: "Request updated successfully" });
+        res.json({
+          success: true,
+          message: "Request updated successfully",
+          messageAr: "تم تحديث الطلب بنجاح",
+        });
       } catch (txErr: unknown) {
         await client.query("ROLLBACK");
         throw txErr;
@@ -260,7 +264,11 @@ router.delete(
           action: "deleted",
         });
 
-        res.json({ success: true, message: "Request deleted successfully" });
+        res.json({
+          success: true,
+          message: "Request deleted successfully",
+          messageAr: "تم حذف الطلب بنجاح",
+        });
       } catch (txErr: unknown) {
         await client.query("ROLLBACK");
         throw txErr;

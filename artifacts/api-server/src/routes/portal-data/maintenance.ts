@@ -240,6 +240,7 @@ router.post("/my-maintenance", async (req, res): Promise<void> => {
   res.status(201).json({
     success: true,
     message: "Maintenance request submitted successfully",
+    messageAr: "تم إرسال طلب الصيانة بنجاح",
     request: {
       id: request.id,
       problemType: request.problemType,
@@ -384,6 +385,7 @@ router.post("/rate-maintenance", async (req, res): Promise<void> => {
   res.json({
     success: true,
     message: "Rating submitted successfully",
+    messageAr: "تم إرسال التقييم بنجاح",
     rating: {
       maintenanceId,
       rating,

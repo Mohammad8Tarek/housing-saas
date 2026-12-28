@@ -353,7 +353,11 @@ router.post(
         entityId: evaluationId,
       });
 
-      res.json({ success: true, message: "Evaluation response saved" });
+      res.json({
+        success: true,
+        message: "Evaluation response saved",
+        messageAr: "تم حفظ رد التقييم",
+      });
     } catch (err) {
       logger.error({ err }, "POST /my-evaluations/:id/respond error");
       res.status(500).json({

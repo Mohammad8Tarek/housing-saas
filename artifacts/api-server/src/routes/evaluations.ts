@@ -339,9 +339,11 @@ router.put(
       });
 
       if (outcome === "not_found") {
-        return res
-          .status(404)
-          .json({ success: false, message: "Survey template not found" });
+        return res.status(404).json({
+          success: false,
+          message: "Survey template not found",
+          messageAr: "قالب الاستبيان غير موجود",
+        });
       }
 
       return res.json({ success: true });
@@ -640,9 +642,11 @@ router.get(
       });
 
       if (!result)
-        return res
-          .status(404)
-          .json({ success: false, message: "Template not found" });
+        return res.status(404).json({
+          success: false,
+          message: "Template not found",
+          messageAr: "القالب غير موجود",
+        });
       return res.json(result);
     } catch (err) {
       return next(err);
@@ -684,9 +688,11 @@ router.delete(
       );
 
       if (!deleted) {
-        return res
-          .status(404)
-          .json({ success: false, message: "Evaluation not found" });
+        return res.status(404).json({
+          success: false,
+          message: "Evaluation not found",
+          messageAr: "التقييم غير موجود",
+        });
       }
 
       await logActivity({
@@ -1049,9 +1055,11 @@ router.post(
       });
 
       if (!updated)
-        return res
-          .status(404)
-          .json({ success: false, message: "Survey template not found" });
+        return res.status(404).json({
+          success: false,
+          message: "Survey template not found",
+          messageAr: "قالب الاستبيان غير موجود",
+        });
 
       const token = (updated as any).publicToken;
       // Where the public /s/:token page lives. For the common single-origin

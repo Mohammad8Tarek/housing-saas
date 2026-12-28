@@ -116,7 +116,11 @@ app.use(
 app.use((req, res, next) => {
   const origin = req.headers.origin;
   if (origin && !isOriginAllowed(origin, allowList, process.env)) {
-    res.status(403).json({ success: false, message: "Origin not allowed" });
+    res.status(403).json({
+      success: false,
+      message: "Origin not allowed",
+      messageAr: "المصدر غير مسموح",
+    });
     return;
   }
   next();
@@ -204,9 +208,11 @@ app.get("/api/healthz", async (_req, res) => {
   } catch {
     // Railway healthchecks will kill the container if we return 503.
     // If the DB is temporarily unreachable due to internal DNS delays, we want to stay alive.
-    res
-      .status(200)
-      .json({ status: "error", message: "Database temporarily unreachable" });
+    res.status(200).json({
+      status: "error",
+      message: "Database temporarily unreachable",
+      messageAr: "قاعدة البيانات غير متاحة مؤقتاً",
+    });
   }
 });
 

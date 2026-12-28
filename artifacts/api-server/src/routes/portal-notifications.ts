@@ -223,9 +223,11 @@ router.post(
       const propertyId = getTenantId(req);
       const userId = (req.session as any)?.userId;
       if (!propertyId || !userId)
-        return res
-          .status(400)
-          .json({ success: false, message: "Missing required fields" });
+        return res.status(400).json({
+          success: false,
+          message: "Missing required fields",
+          messageAr: "حقول مطلوبة ناقصة",
+        });
 
       const validated = NotificationSchema.parse(req.body);
 
@@ -319,9 +321,11 @@ router.delete(
       const userId = (req.session as any)?.userId;
       const id = Number(req.params.id);
       if (!propertyId || !userId || !id)
-        return res
-          .status(400)
-          .json({ success: false, message: "Missing required fields" });
+        return res.status(400).json({
+          success: false,
+          message: "Missing required fields",
+          messageAr: "حقول مطلوبة ناقصة",
+        });
 
       await withTenant(propertyId, async (tenantDb) => {
         // Delete reads first
