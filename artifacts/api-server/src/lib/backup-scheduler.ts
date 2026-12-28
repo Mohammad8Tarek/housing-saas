@@ -389,9 +389,16 @@ export function initBackupCron(): void {
   logger.info(
     `[Backup] Nightly backup scheduled (${CRON_EXPRESSION}); catch-up when the newest copy is older than ${maxAgeMs() / 3_600_000}h`,
   );
-  cron.schedule(CRON_EXPRESSION, () => {
-    void runNightlyBackup();
-  });
+  // The expression is a wall-clock time where the hotel is, not where the
+  // container runs: the container is on UTC, so without this the "3 am" backup
+  // fired at 5 am Cairo and the screen said 3.
+  cron.schedule(
+    CRON_EXPRESSION,
+    () => {
+      void runNightlyBackup();
+    },
+    { timezone: backupScheduleFacts().timezone },
+  );
   // A wake from sleep is a fresh start, so this is the moment that matters on a
   // plan whose containers sleep. The delay keeps it off the boot path.
   setTimeout(() => void catchUpIfStale("startup"), 60_000);
