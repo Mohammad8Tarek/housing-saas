@@ -10,6 +10,9 @@ describe("isDirtyRoomStatus", () => {
   it("recognizes the dirty states", () => {
     expect(isDirtyRoomStatus("dirty")).toBe(true);
     expect(isDirtyRoomStatus("occupied_dirty")).toBe(true);
+    // The housekeeping board and older imported data write this spelling; a
+    // room holding it is waiting for cleaning like any other dirty room.
+    expect(isDirtyRoomStatus("vacant_dirty")).toBe(true);
   });
 
   it("is case-insensitive and tolerates whitespace-free variants", () => {
