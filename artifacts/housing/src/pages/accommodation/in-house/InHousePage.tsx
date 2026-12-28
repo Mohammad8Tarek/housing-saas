@@ -710,7 +710,7 @@ export default function InHouse() {
         );
         const isCross = Boolean(
           transferPropertyId &&
-            String(transferPropertyId) !== String(activePropertyId),
+          String(transferPropertyId) !== String(activePropertyId),
         );
         if (isCross) {
           queryClient.invalidateQueries({ queryKey: ["/api/assignments"] });
@@ -966,8 +966,8 @@ export default function InHouse() {
       (activePropertyId !== "all" ? Number(activePropertyId) : undefined);
     const isCross = Boolean(
       targetPropId &&
-        effectiveSourcePropId &&
-        targetPropId !== effectiveSourcePropId,
+      effectiveSourcePropId &&
+      targetPropId !== effectiveSourcePropId,
     );
     transferMutation.mutate({
       id: transferDialog.id,
