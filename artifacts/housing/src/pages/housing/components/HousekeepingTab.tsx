@@ -1,6 +1,8 @@
 import { useState, useMemo, useEffect } from "react";
+import { Link } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
 import { useLanguage } from "@/context/LanguageContext";
+import { useProperty } from "@/context/PropertyContext";
 import { toast } from "sonner";
 import { loadXlsx } from "@/lib/lazy-xlsx";
 import { getExportFileName } from "@/lib/date-utils";
@@ -81,6 +83,7 @@ export function HousekeepingTab({
 }: HousekeepingTabProps) {
   const { language } = useLanguage();
   const ar = language === "ar";
+  const { propertySlug } = useProperty() as { propertySlug?: string };
   const queryClient = useQueryClient();
   const { can, isSuperAdmin } = usePermission();
 
@@ -1099,9 +1102,15 @@ export function HousekeepingTab({
                           className="mt-1"
                         />
                         <div className="min-w-0">
-                          <span className="text-2xl font-black tracking-tight text-primary">
+                          {/* The room number opens the room's own record: who
+                              is in it, who has been, and what state it is in.
+                              The board stays the place work is pressed. */}
+                          <Link
+                            href={`/${propertySlug || "all"}/housing/rooms/${room.id}`}
+                            className="text-2xl font-black tracking-tight text-primary hover:underline"
+                          >
                             {room.roomNumber}
-                          </span>
+                          </Link>
                           <div className="text-xs sm:text-xs text-muted-foreground flex items-center gap-1.5 mt-0.5 whitespace-nowrap">
                             <Building2 className="w-3.5 h-3.5 text-muted-foreground/70 shrink-0" />
                             <span className="truncate max-w-[80px] sm:max-w-[100px]">

@@ -287,6 +287,11 @@ const APP_ROUTES: AppRouteDef[] = [
   { path: "/dashboard", module: "dashboard", component: Dashboard },
   { path: "/room-space-view", module: "housing", component: Housing },
   { path: "/housing", module: "housing", component: Housing },
+  {
+    path: "/housing/rooms/:id",
+    module: "housing",
+    component: lazy(() => import("@/pages/housing/room-detail")),
+  },
   { path: "/profiles/:id", module: "profiles", component: ProfileDetail },
   { path: "/profiles", module: "profiles", component: Profiles },
   {
