@@ -215,10 +215,19 @@ app.get("/api/ping", (_req, res) => {
 });
 
 // 6. إعداد الـ Session
-const SESSION_TIMEOUT_MS = parseInt(
-  process.env["SESSION_TIMEOUT_MS"] ?? String(30 * 60 * 1000),
-  10,
-);
+// How long a signed-in session lasts. Someone working in this all day should
+// not be sent back to the login screen mid-task, so the session lasts a working
+// day (12 hours) and the cookie is rolling, so any request pushes it out again.
+// A shorter SESSION_TIMEOUT_MS left in the environment from earlier tuning is
+// what logged people out every 15 minutes, so anything under 8 hours is ignored
+// unless SESSION_TIMEOUT_ALLOW_SHORT=true says the short one is deliberate.
+const SESSION_TIMEOUT_MS = (() => {
+  const WORKING_DAY_MS = 12 * 60 * 60 * 1000;
+  const raw = parseInt(process.env["SESSION_TIMEOUT_MS"] ?? "", 10);
+  if (!Number.isFinite(raw) || raw <= 0) return WORKING_DAY_MS;
+  if (process.env["SESSION_TIMEOUT_ALLOW_SHORT"] === "true") return raw;
+  return Math.max(raw, 8 * 60 * 60 * 1000);
+})();
 const sessionStoreType = (
   process.env["SESSION_STORE"] ?? "memory"
 ).toLowerCase();
