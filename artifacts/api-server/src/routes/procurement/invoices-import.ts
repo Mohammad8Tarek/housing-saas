@@ -42,6 +42,7 @@ import {
 } from "../../lib/csv.js";
 import { SupplierInvoicesImportBody } from "../../validation/schemas.js";
 import { actorOf } from "./shared.js";
+import { defaultExpenseAccount } from "../../lib/ledger-postings.js";
 import { expenseAccountProblem, recordSupplierInvoice } from "./invoices.js";
 
 const router: Router = Router();
@@ -68,6 +69,7 @@ type InvoiceRow = {
   subtotal: string;
   taxAmount: string;
   expenseAccountCode: string;
+  department: string;
   notes: string;
 };
 
@@ -121,6 +123,12 @@ const COLUMNS: CsvColumn<InvoiceRow>[] = [
     value: (r) => r.expenseAccountCode,
   },
   {
+    key: "department",
+    headerAr: "الإدارة",
+    headerEn: "Department",
+    value: (r) => r.department,
+  },
+  {
     key: "notes",
     headerAr: "ملاحظات",
     headerEn: "Notes",
@@ -142,7 +150,8 @@ router.get(
       currency: "EGP",
       subtotal: "18500",
       taxAmount: "2590",
-      expenseAccountCode: "5010",
+      expenseAccountCode: "",
+      department: "",
       notes: "",
     });
     res
@@ -264,6 +273,7 @@ router.post(
             subtotal: (values["الصافي"] ?? "").trim(),
             taxAmount: (values["الضريبة"] ?? "").trim(),
             expenseAccountCode: (values["الحساب"] ?? "").trim(),
+            department: (values["الإدارة"] ?? "").trim(),
             notes: (values["ملاحظات"] ?? "").trim(),
           };
 
@@ -336,7 +346,12 @@ router.post(
             );
             continue;
           }
-          const accountCode = row.expenseAccountCode || "5010";
+          // With no account column filled, the department decides - a blank
+          // department goes to administrative expense, never food and
+          // beverage, which is what made a plumbing bill look like kitchen
+          // cost.
+          const accountCode =
+            row.expenseAccountCode || defaultExpenseAccount(row.department);
           if (!accountProblems.has(accountCode)) {
             accountProblems.set(
               accountCode,
@@ -410,7 +425,9 @@ router.post(
             taxAmount: a.taxAmount,
             total: a.total,
             notes: a.row.notes,
-            expenseAccountCode: a.row.expenseAccountCode || "5010",
+            expenseAccountCode:
+              a.row.expenseAccountCode ||
+              defaultExpenseAccount(a.row.department),
             actor,
           });
           written += 1;
