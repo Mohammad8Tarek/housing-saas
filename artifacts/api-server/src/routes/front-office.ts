@@ -2547,6 +2547,40 @@ router.post(
         }
         const runId = Number((run.rows[0] as Row).id);
 
+        // The trial balance is the ledger's, not the folio's. Reporting only
+        // front-office folios missed the restaurant settlement and the supplier
+        // invoice, which on a normal day is most of the money that moved.
+        const tbRes = await tenantDb.execute(
+          sql`SELECT l.account_code, l.account_name_ar,
+                     SUM(l.debit)::numeric(14,2) AS debit,
+                     SUM(l.credit)::numeric(14,2) AS credit
+                FROM gl_lines l
+                JOIN gl_entries e ON e.id = l.entry_id
+               WHERE e.entry_date = ${businessDate}
+                 AND e.status = 'posted'
+               GROUP BY l.account_code, l.account_name_ar
+               ORDER BY l.account_code`,
+        );
+        const tbRows = (tbRes.rows ?? []) as Row[];
+        const round2 = (n: number) => Math.round(n * 100) / 100;
+        const tbDebit = round2(
+          tbRows.reduce((sum, r) => sum + Number(r.debit ?? 0), 0),
+        );
+        const tbCredit = round2(
+          tbRows.reduce((sum, r) => sum + Number(r.credit ?? 0), 0),
+        );
+        const trialBalance = {
+          rows: tbRows.map((r) => ({
+            accountCode: String(r.account_code ?? ""),
+            accountName: String(r.account_name_ar ?? ""),
+            debit: round2(Number(r.debit ?? 0)),
+            credit: round2(Number(r.credit ?? 0)),
+          })),
+          totalDebit: tbDebit,
+          totalCredit: tbCredit,
+          balanced: Math.abs(tbDebit - tbCredit) < 0.005,
+        };
+
         // The close leaves two snapshot reports behind, as Opera's End of Day
         // does. They are not regenerated: they describe the day as it closed.
         await tenantDb.execute(
@@ -2554,7 +2588,12 @@ router.post(
                 (business_date, kind, name, data, generated_by)
               VALUES
                 (${businessDate}, 'trial_balance', 'Trial Balance',
-                 ${JSON.stringify({ totals: state.totals })}::jsonb, ${actor.username}),
+                 ${JSON.stringify({
+                   trialBalance,
+                   // Kept as its own section: the folio figures answer "what
+                   // did the front desk take", not "what did the day post".
+                   folioTotals: state.totals,
+                 })}::jsonb, ${actor.username}),
                 (${businessDate}, 'guest_balance_snapshot', 'Guest Balance Snapshot',
                  ${JSON.stringify({
                    folios: state.openFolios.map((f) => ({
