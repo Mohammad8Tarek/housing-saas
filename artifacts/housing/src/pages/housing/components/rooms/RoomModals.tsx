@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { useLanguage } from "@/context/LanguageContext";
 import { PermissionGate } from "@/components/ui/permission-gate";
 import { Button } from "@/components/ui/button";
@@ -179,15 +179,10 @@ export function RoomModals({
     ? Number(matchedType.parentValue)
     : null;
 
-  useEffect(() => {
-    if (
-      isCapacityLocked &&
-      configuredCapacity &&
-      rForm.capacity !== configuredCapacity
-    ) {
-      setRForm((p: any) => ({ ...p, capacity: configuredCapacity }));
-    }
-  }, [isCapacityLocked, configuredCapacity, rForm.capacity, setRForm]);
+  // The room type only *suggests* a capacity: it is applied when the type is
+  // picked (see the Select below), and from then on the field is the truth.
+  // Forcing the type's value back into the form made the field lie - a room
+  // saved with 4 beds came out with 2 because the type still held 2.
 
   const featuresList: string[] = Array.isArray(rForm.featuresList)
     ? rForm.featuresList
@@ -452,33 +447,20 @@ export function RoomModals({
                     {isCapacityLocked && (
                       <span className="text-xs text-status-approved-text font-semibold bg-status-approved-bg px-1.5 py-0.5 rounded border border-status-approved-text/40">
                         {ar
-                          ? `محددة بنوع الغرفة (${configuredCapacity} أسرة)`
-                          : `Locked by Type (${configuredCapacity} beds)`}
+                          ? `نوع الغرفة يقترح ${configuredCapacity} أسرة`
+                          : `Type suggests ${configuredCapacity} beds`}
                       </span>
                     )}
                   </div>
                   <Input
                     type="number"
                     min={1}
-                    value={
-                      isCapacityLocked && configuredCapacity
-                        ? configuredCapacity
-                        : rForm.capacity
-                    }
-                    readOnly={isCapacityLocked}
-                    disabled={isCapacityLocked}
-                    className={
-                      isCapacityLocked
-                        ? "bg-muted/70 cursor-not-allowed font-bold"
-                        : ""
-                    }
+                    value={rForm.capacity}
                     onChange={(e) => {
-                      if (!isCapacityLocked) {
-                        setRForm((p: any) => ({
-                          ...p,
-                          capacity: Math.max(1, Number(e.target.value)),
-                        }));
-                      }
+                      setRForm((p: any) => ({
+                        ...p,
+                        capacity: Math.max(1, Number(e.target.value)),
+                      }));
                     }}
                   />
                 </div>
