@@ -7,6 +7,25 @@ import type { Migration } from "./public-migrations.js";
 export const TENANT_MIGRATIONS: Migration[] = [
   // === Assignments: Check-out reason ===
   {
+    // assignments.employee_id is a leftover from when a stay belonged to an
+    // employee row. The API keys stays by profile now and never writes it, so on
+    // a schema where it is still NOT NULL every insert fails with 23502 and the
+    // screen answers 500 - which is what a 4-bed room did for every press.
+    name: "tenant.assignments.employee_id_nullable",
+    q: `DO $$
+        BEGIN
+          IF EXISTS (
+            SELECT 1 FROM information_schema.columns
+             WHERE table_schema = current_schema()
+               AND table_name = 'assignments'
+               AND column_name = 'employee_id'
+               AND is_nullable = 'NO'
+          ) THEN
+            ALTER TABLE assignments ALTER COLUMN employee_id DROP NOT NULL;
+          END IF;
+        END $$;`,
+  },
+  {
     name: "tenant.assignments.check_out_reason",
     q: "ALTER TABLE assignments ADD COLUMN IF NOT EXISTS check_out_reason TEXT",
   },

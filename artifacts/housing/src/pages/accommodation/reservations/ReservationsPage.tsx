@@ -256,6 +256,10 @@ export default function ReservationsPage() {
     new Date().toISOString().split("T")[0],
   );
   const [notes, setNotes] = useState("");
+  // The refusal the server gave for the last booking attempt, kept on the
+  // wizard itself: a toast can be missed or dismissed, and a policy refusal is
+  // something the person has to act on.
+  const [bookingError, setBookingError] = useState<string | null>(null);
   const [searchBuilding, setSearchBuilding] = useState("all");
   const [searchFloor, setSearchFloor] = useState("all");
   const [searchRoomNumber, setSearchRoomNumber] = useState("");
@@ -645,7 +649,9 @@ export default function ReservationsPage() {
             msg = ar ? "الغرفة ممتلئة بالكامل." : "Room is full.";
           else if (b?.error) msg = b.error;
         } catch {}
-        toast.error(msg || (ar ? "خطأ" : "Error"));
+        const text = msg || (ar ? "خطأ" : "Error");
+        setBookingError(text);
+        toast.error(text, { duration: 9000 });
       },
     },
   });
@@ -857,6 +863,7 @@ export default function ReservationsPage() {
   };
 
   const executeSubmission = async (archiveOverride?: boolean) => {
+    setBookingError(null);
     const finalArchive =
       archiveOverride !== undefined ? archiveOverride : archiveSourceProfile;
     const finalTransferType = finalArchive ? "PERMANENT" : "TASK_FORCE";
@@ -1449,6 +1456,7 @@ export default function ReservationsPage() {
             setNotes={setNotes}
             setStep={setStep}
             handleSubmit={handleSubmit}
+            bookingError={bookingError}
             createAssignmentMutation={createAssignmentMutation}
             createReservationMutation={createReservationMutation}
           />
