@@ -745,7 +745,7 @@ export default function HistoryPage() {
       <BulkActionBar
         count={selectedRows.size}
         onClear={() => setSelectedRows(new Set())}
-        onExportExcel={exportExcel}
+        onExportExcel={can("accommodation", "export") ? exportExcel : undefined}
         actions={
           can("accommodation", "delete")
             ? [

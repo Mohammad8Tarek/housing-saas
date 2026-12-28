@@ -4,6 +4,7 @@ import { DebouncedSearchInput } from "@/components/ui/debounced-search-input";
 import { BulkActionBar } from "@/components/ui/bulk-action-bar";
 import { ColumnChooser } from "@/components/ui/column-chooser";
 import { PermissionGate } from "@/components/ui/permission-gate";
+import { usePermission } from "@/hooks/use-permission";
 import { PageHeader } from "@/components/ui/page-header";
 import { Radio, CalendarPlus, LogOut } from "lucide-react";
 import { IH_COLS } from "../utils/constants";
@@ -42,6 +43,10 @@ export function InHouseToolbar({
   onBulkExtend,
   onBulkCheckout,
 }: Props) {
+  const { can } = usePermission();
+  // The in-house sheet leaves the building: reading the list is not the same
+  // as exporting it, so the export sits behind its own permission.
+  const canExport = can("accommodation", "export");
   return (
     <>
       <div className="flex justify-between items-start flex-wrap gap-3">

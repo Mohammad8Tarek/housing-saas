@@ -16,6 +16,7 @@ export function renderUsersBulkBar(s: UsersPageState) {
     setSelectedBulkProps,
     isBulkExecuting,
     exportUserExcel,
+    can,
     handleBulkUnlock,
     bulkDeleteUserMutation,
   } = s;
@@ -23,7 +24,11 @@ export function renderUsersBulkBar(s: UsersPageState) {
     <BulkActionBar
       count={selectedRows.size}
       onClear={() => setSelectedRows(new Set())}
-      onExportExcel={exportUserExcel}
+      // The users sheet is its own permission: reading the list is not the
+      // same as taking the list away in a file.
+      onExportExcel={
+        can("users", "export") ? () => void exportUserExcel() : undefined
+      }
       ar={ar}
       extraActions={
         <div className="flex items-center gap-2 flex-wrap">
