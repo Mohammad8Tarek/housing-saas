@@ -93,9 +93,10 @@ export function useCreateLookupValue(propertyId: number | undefined) {
       extraValue?: string;
     }) => createLookupValue({ ...data, propertyId: propertyId! }),
     onSuccess: (created) => {
-      queryClient.invalidateQueries({
-        queryKey: ["lookup-values", propertyId!],
-      });
+      // Every lookup list, whatever category or flag it was read with, and the
+      // generated-client key some screens still use.
+      queryClient.invalidateQueries({ queryKey: ["lookup-values"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/lookup-values"] });
     },
   });
 }
