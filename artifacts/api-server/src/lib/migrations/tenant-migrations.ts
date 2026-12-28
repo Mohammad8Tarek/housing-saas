@@ -2920,4 +2920,42 @@ We wish you a safe trip and a pleasant stay! ✨';`,
         END IF;
       END $$;`,
   },
+  // === Departments: one list, one source ===
+  // Departments were kept twice: the settings screen wrote lookup_values
+  // (category 'department') and the HR screen read hr_departments, which was
+  // empty, so the two screens disagreed and the resident form offered a
+  // department the HR screen said did not exist. HR departments become the one
+  // list; this carries every settings department across first, so nothing is
+  // lost and no record's department text stops resolving. Idempotent: a
+  // department whose code or Arabic name is already there is left alone.
+  {
+    name: "tenant.hr.departments_from_lookups",
+    q: `DO $$
+        BEGIN
+          -- Both tables must be there: a schema provisioned before either one
+          -- existed simply has nothing to carry across.
+          IF EXISTS (SELECT 1 FROM information_schema.tables
+                      WHERE table_schema = current_schema() AND table_name = 'lookup_values')
+             AND EXISTS (SELECT 1 FROM information_schema.tables
+                      WHERE table_schema = current_schema() AND table_name = 'hr_departments') THEN
+            INSERT INTO hr_departments (code, name_ar, name_en, is_active)
+            SELECT
+              COALESCE(
+                NULLIF(UPPER(REGEXP_REPLACE(lv.value, '[^a-zA-Z0-9]+', '_', 'g')), ''),
+                'DEPT_' || lv.id
+              ) || CASE WHEN lv.disabled THEN '_OFF' ELSE '' END,
+              COALESCE(NULLIF(lv.value_ar, ''), lv.value),
+              lv.value,
+              NOT lv.disabled
+            FROM lookup_values lv
+            WHERE lv.category = 'department'
+              AND NOT EXISTS (
+                SELECT 1 FROM hr_departments d
+                 WHERE LOWER(d.name_ar) = LOWER(COALESCE(NULLIF(lv.value_ar, ''), lv.value))
+                    OR LOWER(d.name_en) = LOWER(lv.value)
+              )
+            ON CONFLICT (code) DO NOTHING;
+          END IF;
+        END $$;`,
+  },
 ];
