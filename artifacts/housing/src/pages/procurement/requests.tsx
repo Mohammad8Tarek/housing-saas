@@ -242,6 +242,11 @@ export default function PurchaseRequestsPage() {
   const refresh = () => {
     queryClient.invalidateQueries({ queryKey: ["/api/procurement"] });
     queryClient.invalidateQueries({ queryKey: ["/api/suppliers"] });
+    // Refetch what this page is showing, the way the refresh button does:
+    // approving a request left its row on "بانتظار الاعتماد" with the approve
+    // buttons still there until a reload.
+    void requests.refetch();
+    if (detailFor) void detail.refetch();
   };
 
   const createMutation = useMutation({
