@@ -96,6 +96,45 @@ export function nightsBetween(checkIn: string, checkOut: string): string[] {
   return out;
 }
 
+/** The same day `months` months later, clamped to the last day of that month. */
+export function addMonthsClamped(date: string, months: number): string {
+  const [y, m, d] = String(date)
+    .split("-")
+    .map((part) => Number(part));
+  if (!y || !m || !d) return date;
+  const total = y * 12 + (m - 1) + months;
+  const year = Math.floor(total / 12);
+  const month = (total % 12) + 1;
+  const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  return `${year}-${String(month).padStart(2, "0")}-${String(Math.min(d, lastDay)).padStart(2, "0")}`;
+}
+
+/**
+ * The rent dates of a monthly stay: the check-in date and each anniversary of
+ * it, up to the business date (and never past the departure).
+ *
+ * A month is charged once, on its anniversary. Dividing the month by 30 and
+ * billing it nightly - which is what a monthly plan used to do - charges 31/30
+ * of the rent in a 31-day month and 28/30 in February, so a year of living here
+ * quietly costs 12.17 months.
+ */
+export function monthlyRentDates(
+  checkIn: string,
+  upTo: string,
+  checkOut?: string,
+): string[] {
+  const limit = checkOut && checkOut < upTo ? checkOut : upTo;
+  const out: string[] = [];
+  // Each date is counted from the check-in day, not from the previous date, so
+  // a stay starting on the 31st does not drift to the 28th for ever after.
+  for (let n = 0; n < 600; n += 1) {
+    const date = addMonthsClamped(checkIn, n);
+    if (date > limit) break;
+    out.push(date);
+  }
+  return out;
+}
+
 /** The first season covering this date, or null. Inclusive on both ends. */
 export function seasonFor(
   date: string,
@@ -153,6 +192,33 @@ export function computeStayRate(opts: {
     opts.overrideNightly === null || opts.overrideNightly === undefined
       ? null
       : toAmount(opts.overrideNightly);
+
+  // A monthly plan is billed by the month, not divided by thirty: see
+  // monthlyRentDates for why.
+  if (String(opts.plan.pricingMode) === "monthly") {
+    const monthAmount =
+      opts.overrideNightly !== null && opts.overrideNightly !== undefined
+        ? toAmount(opts.overrideNightly)
+        : roomTypePrice
+          ? toAmount(roomTypePrice.amount)
+          : toAmount(opts.plan.baseAmount);
+    const dates = monthlyRentDates(opts.checkIn, opts.checkOut, opts.checkOut);
+    const monthLines: RateLine[] = dates.map((date) => ({
+      date,
+      amount: round2(monthAmount),
+      seasonName: null,
+      source: roomTypePrice ? "room_type" : "base",
+    }));
+    const subtotal = round2(monthLines.reduce((sum, l) => sum + l.amount, 0));
+    const tax = round2((subtotal * toAmount(opts.plan.taxPercent)) / 100);
+    return {
+      lines: monthLines,
+      nights: monthLines.length,
+      subtotal,
+      tax,
+      total: round2(subtotal + tax),
+    };
+  }
 
   const baseNightly =
     override !== null

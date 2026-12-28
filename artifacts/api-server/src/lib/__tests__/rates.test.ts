@@ -4,6 +4,7 @@ import {
   computeStayRate,
   isValidDate,
   nightsBetween,
+  monthlyRentDates,
   nightlyBaseAmount,
   seasonFor,
 } from "../rates.js";
@@ -157,5 +158,30 @@ describe("computeStayRate", () => {
       },
     ];
     expect(seasonFor("2026-12-02", seasons)?.name).toBe("A");
+  });
+});
+
+describe("monthlyRentDates", () => {
+  it("charges one rent on each anniversary of the check-in", () => {
+    expect(monthlyRentDates("2026-12-28", "2027-02-28", "2027-12-31")).toEqual([
+      "2026-12-28",
+      "2027-01-28",
+      "2027-02-28",
+    ]);
+  });
+
+  it("clamps to the month end without drifting", () => {
+    expect(monthlyRentDates("2026-01-31", "2026-04-30", "2026-12-31")).toEqual([
+      "2026-01-31",
+      "2026-02-28",
+      "2026-03-31",
+      "2026-04-30",
+    ]);
+  });
+
+  it("stops at the departure when it is earlier", () => {
+    expect(monthlyRentDates("2026-12-28", "2027-06-01", "2027-01-15")).toEqual([
+      "2026-12-28",
+    ]);
   });
 });
