@@ -14,6 +14,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pool } from "@workspace/db";
 import { logger } from "./logger.js";
+import { logActivity } from "./activity-logger.js";
 
 /**
  * Nightly database backup, taken from inside the API.
@@ -330,7 +331,7 @@ export async function takeBackup(): Promise<BackupRecord> {
 }
 
 /** One nightly run, guarded by an advisory lock so replicas cannot double up. */
-async function runNightlyBackup(): Promise<void> {
+async function runNightlyBackup(reason = "cron"): Promise<void> {
   const client = await pool.connect().catch((err) => {
     logger.error({ err }, "[Backup] Could not reach the database for the lock");
     return null;
@@ -347,9 +348,39 @@ async function runNightlyBackup(): Promise<void> {
       return;
     }
     try {
-      await takeBackup();
+      const record = await takeBackup();
+      // The scheduled run and the catch-up are the same act as "back up now",
+      // so they leave the same audit row: without it the only evidence a night
+      // produced anything was a log line nobody reads.
+      await logActivity({
+        propertyId: null,
+        username: "system",
+        module: "settings",
+        action:
+          reason === "cron"
+            ? "أخذ نسخة احتياطية مجدولة من قاعدة البيانات"
+            : `أخذ نسخة احتياطية تلقائية (${reason})`,
+        actionType: "BACKUP",
+        entityType: "backup",
+        details: {
+          reason,
+          fileName: record.fileName,
+          sizeBytes: record.sizeBytes,
+          verified: record.verification.verified,
+        },
+      } as any);
     } catch (err) {
       logger.error({ err }, "[Backup] Nightly backup failed");
+      await logActivity({
+        propertyId: null,
+        username: "system",
+        module: "settings",
+        action: `فشل أخذ نسخة احتياطية (${reason})`,
+        actionType: "BACKUP",
+        severity: "error",
+        entityType: "backup",
+        details: { reason, error: String((err as any)?.message ?? err) },
+      } as any);
     } finally {
       await client.query("SELECT pg_advisory_unlock($1)", [LOCK_KEY]);
     }
@@ -439,7 +470,7 @@ async function catchUpIfStale(reason: string, deferrals = 0): Promise<void> {
       { ageMs: age, freeMb, reason, deferrals },
       "[Backup] Newest backup is stale; taking one now",
     );
-    await runNightlyBackup();
+    await runNightlyBackup(reason);
   } catch (err) {
     logger.error({ err, reason }, "[Backup] Catch-up check failed");
   }
@@ -455,7 +486,7 @@ export function initBackupCron(): void {
   cron.schedule(
     CRON_EXPRESSION,
     () => {
-      void runNightlyBackup();
+      void runNightlyBackup("cron");
     },
     { timezone: backupScheduleFacts().timezone },
   );
