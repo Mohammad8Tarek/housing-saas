@@ -436,13 +436,11 @@ router.get(
       });
 
       if (!payload) {
-        res
-          .status(404)
-          .json({
-            success: false,
-            message: "Purchase order not found",
-            messageAr: "أمر الشراء غير موجود",
-          });
+        res.status(404).json({
+          success: false,
+          message: "Purchase order not found",
+          messageAr: "أمر الشراء غير موجود",
+        });
         return;
       }
       res.json({ success: true, data: payload });

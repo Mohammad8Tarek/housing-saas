@@ -231,13 +231,11 @@ router.post(
 
       res.json({ success: true, token: rawToken });
     } catch (err: any) {
-      res
-        .status(500)
-        .json({
-          success: false,
-          message: "Internal error",
-          messageAr: "خطأ داخلي",
-        });
+      res.status(500).json({
+        success: false,
+        message: "Internal error",
+        messageAr: "خطأ داخلي",
+      });
     }
   },
 );
@@ -350,13 +348,11 @@ router.post(
 
       res.json({ success: true, message: "تم تغيير كلمة المرور بنجاح" });
     } catch (err: any) {
-      res
-        .status(500)
-        .json({
-          success: false,
-          message: "Internal error",
-          messageAr: "خطأ داخلي",
-        });
+      res.status(500).json({
+        success: false,
+        message: "Internal error",
+        messageAr: "خطأ داخلي",
+      });
     }
   },
 );

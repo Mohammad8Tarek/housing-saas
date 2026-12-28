@@ -162,13 +162,11 @@ router.patch(
         }
       }
       if (typeof patch.name === "string" && patch.name.trim() === "") {
-        res
-          .status(400)
-          .json({
-            success: false,
-            message: "The name cannot be empty",
-            messageAr: "لا يمكن أن يكون الاسم فارغاً",
-          });
+        res.status(400).json({
+          success: false,
+          message: "The name cannot be empty",
+          messageAr: "لا يمكن أن يكون الاسم فارغاً",
+        });
         return;
       }
 
@@ -182,13 +180,11 @@ router.patch(
       });
 
       if (!updated) {
-        res
-          .status(404)
-          .json({
-            success: false,
-            message: "Cost centre not found",
-            messageAr: "مركز التكلفة غير موجود",
-          });
+        res.status(404).json({
+          success: false,
+          message: "Cost centre not found",
+          messageAr: "مركز التكلفة غير موجود",
+        });
         return;
       }
 
@@ -272,13 +268,11 @@ router.delete(
       });
 
       if ("missing" in result) {
-        res
-          .status(404)
-          .json({
-            success: false,
-            message: "Cost centre not found",
-            messageAr: "مركز التكلفة غير موجود",
-          });
+        res.status(404).json({
+          success: false,
+          message: "Cost centre not found",
+          messageAr: "مركز التكلفة غير موجود",
+        });
         return;
       }
       if ("used" in result && result.used) {
@@ -624,13 +618,11 @@ router.patch(
       if (body.costCenterId !== undefined)
         patch.costCenterId = body.costCenterId ?? null;
       if (typeof patch.name === "string" && patch.name.trim() === "") {
-        res
-          .status(400)
-          .json({
-            success: false,
-            message: "The name cannot be empty",
-            messageAr: "لا يمكن أن يكون الاسم فارغاً",
-          });
+        res.status(400).json({
+          success: false,
+          message: "The name cannot be empty",
+          messageAr: "لا يمكن أن يكون الاسم فارغاً",
+        });
         return;
       }
       if (body.paymentTermsDays !== undefined)

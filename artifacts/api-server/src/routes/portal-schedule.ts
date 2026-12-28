@@ -468,13 +468,11 @@ router.post(
       const { title, titleAr, type, startTime, location, description } =
         req.body;
       if (!title && !titleAr) {
-        res
-          .status(400)
-          .json({
-            success: false,
-            message: "Title is required",
-            messageAr: "العنوان مطلوب",
-          });
+        res.status(400).json({
+          success: false,
+          message: "Title is required",
+          messageAr: "العنوان مطلوب",
+        });
         return;
       }
 

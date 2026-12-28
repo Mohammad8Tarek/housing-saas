@@ -991,13 +991,11 @@ router.get(
       });
 
       if (!data) {
-        res
-          .status(404)
-          .json({
-            success: false,
-            message: "Subscription not found",
-            messageAr: "الاشتراك غير موجود",
-          });
+        res.status(404).json({
+          success: false,
+          message: "Subscription not found",
+          messageAr: "الاشتراك غير موجود",
+        });
         return;
       }
 

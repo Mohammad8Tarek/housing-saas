@@ -490,13 +490,11 @@ router.get(
       });
 
       if (!result) {
-        res
-          .status(404)
-          .json({
-            success: false,
-            message: "Invoice not found",
-            messageAr: "الفاتورة غير موجودة",
-          });
+        res.status(404).json({
+          success: false,
+          message: "Invoice not found",
+          messageAr: "الفاتورة غير موجودة",
+        });
         return;
       }
 

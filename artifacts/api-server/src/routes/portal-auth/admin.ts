@@ -686,13 +686,11 @@ router.get(
       res.json({ success: true, employees });
     } catch (err: any) {
       logger.error({ err }, "[portal-auth/employees] Error");
-      res
-        .status(500)
-        .json({
-          success: false,
-          message: "Internal error",
-          messageAr: "خطأ داخلي",
-        });
+      res.status(500).json({
+        success: false,
+        message: "Internal error",
+        messageAr: "خطأ داخلي",
+      });
     }
   },
 );

@@ -79,13 +79,11 @@ router.get("/users/me/signature", async (req, res): Promise<void> => {
     });
   } catch {
     logger.error("user-signature: database error");
-    res
-      .status(500)
-      .json({
-        success: false,
-        message: "Failed to load signature",
-        messageAr: "تعذّر تحميل التوقيع",
-      });
+    res.status(500).json({
+      success: false,
+      message: "Failed to load signature",
+      messageAr: "تعذّر تحميل التوقيع",
+    });
   }
 });
 
@@ -161,13 +159,11 @@ router.post("/users/me/signature", async (req, res): Promise<void> => {
     });
   } catch {
     logger.error("user-signature: database error");
-    res
-      .status(500)
-      .json({
-        success: false,
-        message: "Failed to save signature",
-        messageAr: "تعذّر حفظ التوقيع",
-      });
+    res.status(500).json({
+      success: false,
+      message: "Failed to save signature",
+      messageAr: "تعذّر حفظ التوقيع",
+    });
   }
 });
 
@@ -217,13 +213,11 @@ router.get(
       });
     } catch {
       logger.error("user-signature: database error");
-      res
-        .status(500)
-        .json({
-          success: false,
-          message: "Failed to load signature",
-          messageAr: "تعذّر تحميل التوقيع",
-        });
+      res.status(500).json({
+        success: false,
+        message: "Failed to load signature",
+        messageAr: "تعذّر تحميل التوقيع",
+      });
     }
   },
 );
@@ -332,13 +326,11 @@ router.post(
       });
     } catch {
       logger.error("user-signature: database error");
-      res
-        .status(500)
-        .json({
-          success: false,
-          message: "Failed to save signature",
-          messageAr: "تعذّر حفظ التوقيع",
-        });
+      res.status(500).json({
+        success: false,
+        message: "Failed to save signature",
+        messageAr: "تعذّر حفظ التوقيع",
+      });
     }
   },
 );
@@ -355,13 +347,11 @@ router.delete("/users/me/signature", async (req, res): Promise<void> => {
       messageAr: "تم حذف التوقيع",
     });
   } catch {
-    res
-      .status(500)
-      .json({
-        success: false,
-        message: "Failed to delete signature",
-        messageAr: "تعذّر حذف التوقيع",
-      });
+    res.status(500).json({
+      success: false,
+      message: "Failed to delete signature",
+      messageAr: "تعذّر حذف التوقيع",
+    });
   }
 });
 
@@ -421,13 +411,11 @@ router.delete(
         messageAr: "تم حذف التوقيع",
       });
     } catch {
-      res
-        .status(500)
-        .json({
-          success: false,
-          message: "Failed to delete signature",
-          messageAr: "تعذّر حذف التوقيع",
-        });
+      res.status(500).json({
+        success: false,
+        message: "Failed to delete signature",
+        messageAr: "تعذّر حذف التوقيع",
+      });
     }
   },
 );

@@ -759,13 +759,11 @@ router.get(
       });
 
       if (!data) {
-        res
-          .status(404)
-          .json({
-            success: false,
-            message: "Enrolment not found",
-            messageAr: "التسجيل غير موجود",
-          });
+        res.status(404).json({
+          success: false,
+          message: "Enrolment not found",
+          messageAr: "التسجيل غير موجود",
+        });
         return;
       }
 
