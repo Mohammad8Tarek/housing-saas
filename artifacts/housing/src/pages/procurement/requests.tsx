@@ -199,6 +199,29 @@ export default function PurchaseRequestsPage() {
     retry: false,
   });
 
+  // الإدارة is stored on the request and the spend report groups by it, so free
+  // text splits one department into three in the report ("Maintenance",
+  // "الصيانة", "maint"). Pick from the hotel's own department list instead, and
+  // keep free text only for a property that has no departments yet. A user
+  // without hr.view gets a 403 here, which leaves the list empty and falls back
+  // to the text box rather than blocking the form.
+  const departments = useQuery({
+    queryKey: ["/api/hr/departments", propertyId],
+    queryFn: () =>
+      apiGet<{
+        success: boolean;
+        data: Array<{
+          id: number;
+          code: string;
+          nameAr: string;
+          nameEn: string;
+        }>;
+      }>("/api/hr/departments", propertyId),
+    enabled: !!propertyId,
+    staleTime: 60_000,
+    retry: false,
+  });
+  const departmentOptions = departments.data?.data ?? [];
   const costCenters = useCostCenters(propertyId);
   const suppliers = useSuppliers(propertyId);
 
@@ -666,11 +689,36 @@ export default function PurchaseRequestsPage() {
             </div>
             <div>
               <Label>{ar ? "الإدارة" : "Department"}</Label>
-              <Input
-                value={department}
-                onChange={(e) => setDepartment(e.target.value)}
-                placeholder={ar ? "مثال: الصيانة" : "e.g. Maintenance"}
-              />
+              {departmentOptions.length > 0 ? (
+                <select
+                  value={department}
+                  onChange={(e) => setDepartment(e.target.value)}
+                  className="w-full h-9 rounded-md border bg-background px-3 text-sm"
+                >
+                  <option value="">{ar ? "اختر الإدارة" : "Select"}</option>
+                  {departmentOptions.map((d) => (
+                    <option
+                      key={d.id}
+                      value={ar && d.nameAr ? d.nameAr : d.nameEn || d.nameAr}
+                    >
+                      {ar && d.nameAr ? d.nameAr : d.nameEn || d.nameAr}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <>
+                  <Input
+                    value={department}
+                    onChange={(e) => setDepartment(e.target.value)}
+                    placeholder={ar ? "مثال: الصيانة" : "e.g. Maintenance"}
+                  />
+                  <p className="text-xs text-muted-foreground mt-1">
+                    {ar
+                      ? "لا توجد إدارات معرّفة بعد. أضفها من الموارد البشرية ← الإدارات ليظهر هنا اختيار بدل الكتابة."
+                      : "No departments are defined yet. Add them in HR → Departments to pick from here instead of typing."}
+                  </p>
+                </>
+              )}
             </div>
             <div>
               <Label>{ar ? "مركز التكلفة" : "Cost centre"}</Label>
