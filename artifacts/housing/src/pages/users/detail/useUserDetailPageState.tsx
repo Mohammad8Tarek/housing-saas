@@ -621,8 +621,30 @@ export function useUserDetailPageState() {
       payload.password = newPassword.trim();
     }
 
+    // An empty matrix must never silently strip a user. A linked user takes
+    // their permissions from the template, so a save carrying "none" would
+    // overwrite them; and an unlinked user with nothing ticked loses every
+    // screen. Both are refused here rather than written.
+    if (perms.size === 0 && (user as any).roleTemplateId) {
+      toast.error(
+        ar
+          ? "هذا المستخدم مرتبط بقالب دور، وصلاحياته تأتي من القالب. عدّل القالب أو افصل الارتباط قبل الحفظ."
+          : "This user follows a role template, so their permissions come from it. Edit the template or unlink it before saving.",
+      );
+      return;
+    }
+    if (perms.size === 0) {
+      const confirmed =
+        typeof window === "undefined"
+          ? false
+          : window.confirm(
+              ar
+                ? "لم تحدد أي صلاحية: سيبقى المستخدم بدون أي وصول. هل تريد المتابعة؟"
+                : "No permission is ticked: the user will have no access at all. Continue?",
+            );
+      if (!confirmed) return;
+    }
     // Pure RBAC: explicit permissions are the sole source of truth.
-    // If 0 permissions, send ["none"] to prevent fallback.
     payload.permissions = perms.size === 0 ? ["none"] : Array.from(perms);
 
     // Explicit deny overlay (deny wins over any grant or role elevation).

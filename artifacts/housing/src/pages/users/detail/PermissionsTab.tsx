@@ -56,7 +56,6 @@ export function renderPermissionsTab(s: UserDetailPageState) {
     user,
     refetchUser,
     allUsers,
-    primaryRole,
     perms,
     setPerms,
     denied,
@@ -83,7 +82,6 @@ export function renderPermissionsTab(s: UserDetailPageState) {
     showSimulator,
     setShowSimulator,
     simActions,
-    defaultPermsForRole,
     diffStats,
     handleClonePermissions,
     simulatorResult,
@@ -124,22 +122,16 @@ export function renderPermissionsTab(s: UserDetailPageState) {
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              setPerms(new Set(defaultPermsForRole));
-              toast.info(
-                ar
-                  ? `تم تطبيق قالب صلاحيات دور (${primaryRole})`
-                  : `Applied role template (${primaryRole})`,
-              );
-            }}
-            className="text-xs h-8 px-3"
-          >
-            {ar ? "تطبيق قالب الدور الافتراضي" : "Apply Role Template"}
-          </Button>
+          {/* Applying a role used to tick the matrix from a list compiled into
+              the app, which knows only the built-in roles and silently produced
+              an empty set for any other - and an empty set saves as "none",
+              taking every screen away. The template control above links the
+              real template through the API instead, so there is one way. */}
+          <span className="text-xs text-muted-foreground">
+            {ar
+              ? "لتطبيق دور: استخدم «ربط بقالب دور» أعلاه"
+              : "To apply a role, use “Link to a template” above"}
+          </span>
         </div>
       </div>
 

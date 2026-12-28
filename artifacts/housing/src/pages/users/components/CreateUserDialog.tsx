@@ -54,6 +54,8 @@ import {
 import { PermissionGate } from "@/components/ui/permission-gate";
 import { getPermissionsForRoles } from "@/lib/permissions";
 import { SYSTEM_ROLES, WORKFLOW_ROLES, roleColor } from "../utils";
+import { useRoleTemplates } from "./RoleTemplatesDialog";
+import { customFetch } from "@workspace/api-client-react";
 import {
   PasswordStrengthMeter,
   evaluatePassword,
@@ -104,6 +106,15 @@ export function CreateUserDialog({ properties }: CreateUserDialogProps) {
     properties?: string;
   }>({});
 
+  // The role list below is the app's built-in set; the templates table is the
+  // real list a hotel works from (purchasing officer, accountant, storekeeper
+  // and the rest). A template picked here is linked after the account exists,
+  // so the user follows the template from day one instead of holding a frozen
+  // copy of it.
+  const templatesQuery = useRoleTemplates(true);
+  const templates = templatesQuery.data?.data ?? [];
+  const [templateId, setTemplateId] = useState<string>("");
+
   const availableProperties = useMemo(() => {
     if (canGrantAnything) {
       return properties || [];
@@ -138,11 +149,34 @@ export function CreateUserDialog({ properties }: CreateUserDialogProps) {
     });
     setErrors({});
     setShowPassword(false);
+    setTemplateId("");
   };
 
+  const chosenTemplate = templates.find((t) => String(t.id) === templateId);
   const createMutation = useCreateUser({
     mutation: {
-      onSuccess: () => {
+      onSuccess: async (created: any) => {
+        const newId = Number(created?.data?.id ?? created?.id ?? 0);
+        if (chosenTemplate && newId > 0) {
+          try {
+            await customFetch(`/api/users/${newId}/role-template`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                templateId: chosenTemplate.id,
+                preview: false,
+              }),
+            });
+          } catch (err: any) {
+            // The account exists; say plainly that the link did not take so
+            // nobody assumes the template is in force.
+            toast.error(
+              ar
+                ? "تم إنشاء المستخدم، لكن ربطه بالقالب لم ينجح. اربطه من صفحة صلاحياته."
+                : "The user was created, but linking the template failed. Link it from their permissions tab.",
+            );
+          }
+        }
         queryClient.invalidateQueries({ queryKey: getListUsersQueryKey() });
         toast.success(
           ar ? "تم إنشاء المستخدم بنجاح" : "User created successfully",
@@ -158,7 +192,9 @@ export function CreateUserDialog({ properties }: CreateUserDialogProps) {
 
   // Calculate permissions preview clamped to what creator possesses
   const resolvedPermissions = useMemo(() => {
-    const rolePerms = getPermissionsForRoles([form.role]);
+    const rolePerms = chosenTemplate
+      ? chosenTemplate.permissions
+      : getPermissionsForRoles([form.role]);
     if (canGrantAnything) return rolePerms;
     return rolePerms.filter((p) => {
       let s = String(p).trim().toLowerCase();
@@ -166,7 +202,7 @@ export function CreateUserDialog({ properties }: CreateUserDialogProps) {
       if (s.startsWith("residents:")) s = s.replace("residents:", "profiles:");
       return actorPerms.has(s) || actorPerms.has(s.replace(".", ":"));
     });
-  }, [form.role, canGrantAnything, actorPerms]);
+  }, [form.role, canGrantAnything, actorPerms, chosenTemplate]);
 
   // Password evaluation
   const pwdEvaluation = useMemo(() => {
@@ -682,6 +718,42 @@ export function CreateUserDialog({ properties }: CreateUserDialogProps) {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {/* Role template */}
+              <div className="space-y-1.5 sm:col-span-2">
+                <Label className="text-xs font-medium text-foreground">
+                  {ar ? "قالب الدور" : "Role template"}
+                </Label>
+                <Select
+                  value={templateId}
+                  onValueChange={(v) => setTemplateId(v)}
+                >
+                  <SelectTrigger className="bg-background border-border/80">
+                    <SelectValue
+                      placeholder={
+                        ar
+                          ? "بدون قالب (صلاحيات الدور)"
+                          : "No template (role defaults)"
+                      }
+                    />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {templates.map((t) => (
+                      <SelectItem key={t.id} value={String(t.id)}>
+                        {ar ? t.nameAr : t.nameEn} ({t.permissions.length})
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <p className="text-xs text-muted-foreground">
+                  {chosenTemplate
+                    ? ar
+                      ? "المستخدم سيُربط بهذا القالب، وأي تعديل في القالب سيسري عليه."
+                      : "The user will be linked to this template, and later template changes will apply to them."
+                    : ar
+                      ? "بدون قالب: الصلاحيات تأتي من الدور المحدد أدناه وتُنسخ مرة واحدة."
+                      : "No template: permissions come from the role below and are copied once."}
+                </p>
+              </div>
               {/* System Role */}
               <div className="space-y-1.5">
                 <Label className="text-xs font-medium text-foreground">
