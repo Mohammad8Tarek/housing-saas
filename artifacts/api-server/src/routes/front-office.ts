@@ -2315,6 +2315,54 @@ router.get(
   },
 );
 
+/**
+ * What the desk has to fix before the day is really clean.
+ *
+ * The close no longer refuses on these, so they must not disappear into a
+ * record nobody opens: this is the list the front office and the day-close
+ * screen put in front of whoever is on shift - every folio that could not be
+ * priced and every open balance, with its amount and its folio.
+ */
+router.get(
+  "/front-office/attention",
+  requireAnyPermission(["front_office", "view"]),
+  async (req, res): Promise<void> => {
+    const propertyId = resolveProperty(req, res);
+    if (!propertyId) return;
+    try {
+      const out = await withTenant(propertyId, async (tenantDb) => {
+        const businessDate = String(
+          (await ensureBusinessDate(tenantDb)).business_date,
+        );
+        const state = await gatherCloseState(tenantDb, businessDate);
+        const balances = new Map(
+          state.openFolios.map((f) => [f.id, f.balance]),
+        );
+        return {
+          businessDate,
+          items: state.exceptions.map((e) => ({
+            code: e.code,
+            severity: e.severity,
+            folioId: e.folioId ?? null,
+            messageAr: e.message,
+            messageEn: e.messageEn ?? e.message,
+            amount: e.folioId ? (balances.get(e.folioId) ?? 0) : 0,
+          })),
+        };
+      });
+      res.json(out);
+    } catch (err) {
+      fail(
+        res,
+        err,
+        "front-office/attention",
+        "تعذر تحميل قائمة ما يحتاج انتباه الاستقبال",
+        "Failed to load the front office attention list",
+      );
+    }
+  },
+);
+
 router.post(
   "/front-office/night-audit/post",
   requireAnyPermission(["front_office", "close_day"]),
