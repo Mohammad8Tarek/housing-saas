@@ -231,6 +231,10 @@ export function LookupSection({
               : undefined
             : undefined,
       } as any);
+      // Refetch this list outright. Invalidating the key marks it stale, but the
+      // room-types table stayed on its old rows after a save until a reload, and
+      // the list on screen is the thing the person is looking at.
+      await refetch();
       setNewValue("");
       setNewValueAr("");
       if (showCapacity) setNewCapacity(2);
