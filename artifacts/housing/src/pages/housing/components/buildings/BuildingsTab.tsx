@@ -49,12 +49,12 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { customFetch } from "@workspace/api-client-react";
+import { showApiError } from "@/lib/api-error";
 import {
   useCreateBuilding,
   useUpdateBuilding,
   useDeleteBuilding,
-  useCreateFloor,
-  useCreateRoom,
   useListBuildings,
 } from "@workspace/api-client-react";
 import {
@@ -64,7 +64,6 @@ import {
 } from "../../utils";
 import { useLookupValues, LOOKUP_CATEGORIES } from "@/hooks/use-lookup-values";
 
-import { showApiError } from "@/lib/api-error";
 const DEFAULT_ROOM_TYPES = [
   "Standard",
   "Deluxe",
@@ -124,8 +123,6 @@ export function BuildingsTab({ propertyId, buildings, floors, rooms }: Props) {
   const createBuildingMut = useCreateBuilding();
   const updateBuildingMut = useUpdateBuilding();
   const deleteBuildingMut = useDeleteBuilding();
-  const createFloorMut = useCreateFloor();
-  const createRoomMut = useCreateRoom();
 
   const invalidateAllHousingQueries = () => {
     queryClient.invalidateQueries({ queryKey: ["buildings"] });
@@ -277,57 +274,35 @@ export function BuildingsTab({ propertyId, buildings, floors, rooms }: Props) {
           }
 
           setIsBuildingGenerating(true);
-          // 1. Create Building
-          const bData = await createBuildingMut.mutateAsync({
-            data: {
-              ...bForm,
-              capacity: smartTotalBeds,
-              propertyId,
-            },
-          });
-          const newBuildingId = bData.id;
-
-          // 2. Create Floors & Rooms sequentially to avoid overwhelming the DB
-          for (const fc of floorConfigs) {
-            const fData = await createFloorMut.mutateAsync({
-              data: {
-                propertyId,
-                buildingId: newBuildingId,
-                floorNumber: fc.floorNumber,
-              },
-            });
-            const newFloorId = fData.id;
-
-            // Generate rooms for this floor
-            const roomsData = Array.from({ length: fc.roomsCount }).map(
-              (_, i) => ({
-                propertyId,
-                buildingId: newBuildingId,
-                floorId: newFloorId,
-                roomNumber: String(fc.roomStartNumber + i),
-                roomType: fc.roomType,
-                capacity: fc.roomCapacity,
-                gender: fc.genderPolicy || undefined,
-                status: "available",
+          // One request: the server creates the building, its floors and every
+          // room in a single transaction, and refuses the whole batch if the
+          // bed cap does not allow it. Posting them one by one left a building
+          // standing with a handful of rooms whenever a room was refused.
+          const created = await customFetch<{ roomsCreated?: number }>(
+            `/api/buildings/bulk?propertyId=${propertyId}`,
+            {
+              method: "POST",
+              body: JSON.stringify({
+                name: bForm.name,
+                location: bForm.location,
+                status: bForm.status,
+                capacity: smartTotalBeds,
+                floors: floorConfigs.map((fc) => ({
+                  floorNumber: fc.floorNumber,
+                  roomsCount: fc.roomsCount,
+                  roomStartNumber: fc.roomStartNumber,
+                  roomType: fc.roomType,
+                  roomCapacity: fc.roomCapacity,
+                  genderPolicy: fc.genderPolicy || null,
+                })),
               }),
-            );
-
-            // Chunk rooms creation to avoid too large payloads
-            const chunkSize = 20;
-            for (let i = 0; i < roomsData.length; i += chunkSize) {
-              const chunk = roomsData.slice(i, i + chunkSize);
-              await Promise.all(
-                chunk.map((rData) =>
-                  createRoomMut.mutateAsync({ data: rData }),
-                ),
-              );
-            }
-          }
+            },
+          );
 
           toast.success(
             ar
-              ? `تم إنشاء المبنى و ${smartTotalRooms} غرفة`
-              : `Building and ${smartTotalRooms} rooms created`,
+              ? `تم إنشاء المبنى و ${created.roomsCreated ?? smartTotalRooms} غرفة`
+              : `Building and ${created.roomsCreated ?? smartTotalRooms} rooms created`,
           );
           invalidateAllHousingQueries();
           setIsBuildingGenerating(false);
@@ -350,7 +325,12 @@ export function BuildingsTab({ propertyId, buildings, floors, rooms }: Props) {
     } catch (err: any) {
       console.error(err);
       setIsBuildingGenerating(false);
-      showApiError(err, ar ? "حدث خطأ" : "Something went wrong");
+      showApiError(
+        err,
+        ar
+          ? "تعذّر إنشاء المبنى، ولم يُحفظ أي جزء منه"
+          : "The building could not be created; nothing was saved",
+      );
     }
   };
 
