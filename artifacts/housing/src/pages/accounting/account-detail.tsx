@@ -108,7 +108,7 @@ export default function AccountingAccountPage() {
               ? "الحساب"
               : "Account"
         }
-        description={
+        subtitle={
           account
             ? `${account.code} · ${
                 ar
