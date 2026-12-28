@@ -126,7 +126,6 @@ const levelsInOrder: [
   {
     path: ["maxLevel"],
     message: "The maximum level is below the minimum level.",
-    messageAr: "الحد الأقصى أقل من الحد الأدنى.",
     params: { ar: "الحد الأقصى أقل من الحد الأدنى." },
   },
 ];
