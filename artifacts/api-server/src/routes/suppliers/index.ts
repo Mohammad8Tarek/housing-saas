@@ -485,11 +485,26 @@ router.get(
       const id = Number(req.params.id);
 
       const row = await withTenant(propertyId, async (tenantDb) => {
+        // The cost centre is a name on screen, not an id: read it here so the
+        // supplier's own page never shows an empty box where the centre is.
         const [found] = await tenantDb
-          .select()
+          .select({
+            supplier: suppliersTable,
+            costCenterName: costCentersTable.name,
+            costCenterNameAr: costCentersTable.nameAr,
+          })
           .from(suppliersTable)
+          .leftJoin(
+            costCentersTable,
+            eq(suppliersTable.costCenterId, costCentersTable.id),
+          )
           .where(eq(suppliersTable.id, id));
-        return found ?? null;
+        if (!found) return null;
+        return {
+          ...found.supplier,
+          costCenterName: found.costCenterName ?? null,
+          costCenterNameAr: found.costCenterNameAr ?? null,
+        };
       });
 
       if (!row) {

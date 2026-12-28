@@ -39,6 +39,7 @@ type Supplier = {
   currency: string;
   paymentTermsDays: number;
   costCenterName: string | null;
+  costCenterNameAr: string | null;
   status: string;
   notes: string | null;
 };
@@ -246,7 +247,12 @@ export default function SupplierDetailPage() {
           <p className="text-xs text-muted-foreground">{currency}</p>
         </Card>
         <Card title={ar ? "مركز التكلفة" : "Cost centre"}>
-          <p className="text-sm">{supplier.costCenterName || "—"}</p>
+          <p className="text-sm">
+            {(ar ? supplier.costCenterNameAr : supplier.costCenterName) ||
+              supplier.costCenterName ||
+              supplier.costCenterNameAr ||
+              "—"}
+          </p>
         </Card>
         <Card title={ar ? "الرقم الضريبي" : "Tax ID"}>
           <p className="text-sm" dir="ltr">
