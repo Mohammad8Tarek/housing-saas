@@ -383,6 +383,7 @@ async function planNightsUpTo(
   nights: PlannedNight[];
   rateMissing: boolean;
   currency?: string | null;
+  pricingMode?: string;
 }> {
   if (!folio.rate_plan_id) return { nights: [], rateMissing: true };
   const loaded = await loadRatePlan(tenantDb, Number(folio.rate_plan_id));
@@ -401,12 +402,19 @@ async function planNightsUpTo(
     };
   }
 
+  const isMonthly = String(loaded.plan.pricingMode) === "monthly";
+  // A monthly stay keeps owing rent while it is open: an estimated departure
+  // that has already passed must not stop the month being charged.
+  const rateCheckOut =
+    isMonthly && businessDate > String(folio.check_out_date)
+      ? businessDate
+      : folio.check_out_date;
   const rate = computeStayRate({
     plan: loaded.plan,
     prices: loaded.prices,
     seasons: loaded.seasons,
     checkIn: folio.check_in_date,
-    checkOut: folio.check_out_date,
+    checkOut: rateCheckOut,
     roomType: folio.room_type,
   });
   if (!rate.lines.length) return { nights: [], rateMissing: true };
@@ -439,6 +447,7 @@ async function planNightsUpTo(
     nights,
     rateMissing: false,
     currency: loaded.currency || text(folio.currency),
+    pricingMode: String(loaded.plan.pricingMode ?? "nightly"),
   };
 }
 
@@ -470,7 +479,11 @@ async function postNightsUpTo(
               (folio_id, business_date, kind, code, description, quantity,
                unit_amount, amount, source, cost_center, department, created_by)
             VALUES (${folio.id}, ${night.date}, 'charge', 'ROOM',
-                    ${`Nightly rate ${night.date}${night.seasonName ? ` (${night.seasonName})` : ""}`},
+                    ${`${
+                      plan.pricingMode === "monthly"
+                        ? "إيجار شهر"
+                        : "Nightly rate"
+                    } ${night.date}${night.seasonName ? ` (${night.seasonName})` : ""}`},
                     1, ${night.amount}, ${night.amount}, 'rate',
                     ${dims.costCenter}, ${dims.department}, ${actor})
             ON CONFLICT DO NOTHING
