@@ -238,14 +238,15 @@ export const TicketEntry = z
   .object({
     problemType: required(100),
     description: required(5000),
-    priority: z.enum([
-      "low",
-      "normal",
-      "medium",
-      "high",
-      "urgent",
-      "emergency",
-    ]),
+    // The screen sends the priority the way it stores it (HIGH, MEDIUM) while
+    // the enum is lowercase, so every ticket from the form was refused with
+    // "Invalid Priority value" and nothing on screen said why. Accept either
+    // case: the value is a word, not a code.
+    priority: z.preprocess(
+      (value) =>
+        typeof value === "string" ? value.trim().toLowerCase() : value,
+      z.enum(["low", "normal", "medium", "high", "urgent", "emergency"]),
+    ),
     dueDate: optionalDay,
   })
   .passthrough();
