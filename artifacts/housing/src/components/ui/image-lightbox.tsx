@@ -268,7 +268,11 @@ export function ImageLightbox({
                   <Download className="w-3.5 h-3.5 mr-1" /> Download
                 </Button>
                 <Button size="sm" variant="outline" onClick={handleOpenNewTab}>
-                  <ExternalLink className="w-3.5 h-3.5 mr-1" /> Open
+                  <ExternalLink className="w-3.5 h-3.5 mr-1" />{" "}
+                  {typeof document !== "undefined" &&
+                  document.documentElement.lang === "ar"
+                    ? "فتح"
+                    : "Open"}
                 </Button>
               </div>
             </div>
@@ -278,7 +282,10 @@ export function ImageLightbox({
         {/* Click-outside hint */}
         <div className="absolute bottom-4 left-0 right-0 text-center z-10 pointer-events-none">
           <span className="text-white/40 text-xs">
-            Click outside or press Esc to close
+            {typeof document !== "undefined" &&
+            document.documentElement.lang === "ar"
+              ? "اضغط خارج الصورة أو Esc للإغلاق"
+              : "Click outside or press Esc to close"}
           </span>
         </div>
       </DialogContent>

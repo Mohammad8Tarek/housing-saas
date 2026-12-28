@@ -65,8 +65,8 @@ export function GeneralSettings({
         data: { systemLogo: resized, propertyId: activePropertyId! } as any,
       });
       queryClient.invalidateQueries({ queryKey: ["/api/settings"] });
-    } catch {
-      toast.error("Failed to upload logo");
+    } catch (err) {
+      showApiError(err, ar ? "تعذّر رفع الشعار" : "Failed to upload logo");
     } finally {
       setLogoUploading(false);
     }
