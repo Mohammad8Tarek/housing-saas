@@ -17,6 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { EmptyState, TableShell } from "@/components/ui/data-table";
 import { PageHeader } from "@/components/ui/page-header";
+import { PropertyRequired } from "@/components/ui/property-required";
 import { StatusChip } from "@/components/ui/status-chip";
 import { useLanguage } from "@/context/LanguageContext";
 import {
@@ -94,6 +95,10 @@ export default function AccountingAccountPage() {
       ),
     enabled: Number.isFinite(accountId) && accountId > 0,
   });
+
+  // "All properties" has no records of its own: say so rather than show the
+  // not-found state for a record that exists.
+  if (!propertyId) return <PropertyRequired />;
 
   const detail = data?.data;
   const account = detail?.account;
