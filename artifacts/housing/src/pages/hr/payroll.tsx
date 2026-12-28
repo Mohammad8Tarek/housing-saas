@@ -41,6 +41,7 @@ import {
   useActivePropertyId,
 } from "./shared";
 import { payslipHtml, payslipsHtml } from "./payslip";
+import { showApiError } from "@/lib/api-error";
 
 type Run = {
   id: number;
@@ -127,7 +128,7 @@ export default function HrPayrollPage() {
       toast.success(ar ? "تم إنشاء مسودة الرواتب" : "Payroll draft created");
       queryClient.invalidateQueries({ queryKey: ["hr"] });
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err) => showApiError(err),
   });
 
   const approveMutation = useMutation({
@@ -144,7 +145,7 @@ export default function HrPayrollPage() {
       }
       queryClient.invalidateQueries({ queryKey: ["hr"] });
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err) => showApiError(err),
   });
 
   const lineMutation = useMutation({
@@ -167,7 +168,7 @@ export default function HrPayrollPage() {
       setEditLine(null);
       queryClient.invalidateQueries({ queryKey: ["hr"] });
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err) => showApiError(err),
   });
 
   const payMutation = useMutation({
@@ -184,7 +185,7 @@ export default function HrPayrollPage() {
       setPayRun(null);
       queryClient.invalidateQueries({ queryKey: ["hr"] });
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err) => showApiError(err),
   });
 
   const deleteMutation = useMutation({
@@ -194,7 +195,7 @@ export default function HrPayrollPage() {
       toast.success(ar ? "تم حذف المسودة" : "Draft deleted");
       queryClient.invalidateQueries({ queryKey: ["hr"] });
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err) => showApiError(err),
   });
 
   // One member's payslip, and the whole run's sheet. Both are built in

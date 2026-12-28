@@ -49,6 +49,7 @@ import { useLanguage } from "@/context/LanguageContext";
 import { usePermission } from "@/hooks/use-permission";
 import { useProperty } from "@/context/PropertyContext";
 import {
+import { showApiError } from "@/lib/api-error";
   ACTIVITY_STATUS_LABELS,
   CATEGORIES,
   apiGet,
@@ -145,7 +146,7 @@ export default function SportsPage() {
       }
     },
     onError: (err: any) =>
-      toast.error(err?.message || (ar ? "فشل الاستيراد" : "Import failed")),
+      showApiError(err, (ar ? "فشل الاستيراد" : "Import failed")),
   });
 
   const activities = useQuery({
@@ -219,7 +220,7 @@ export default function SportsPage() {
       queryClient.invalidateQueries({ queryKey: ["/api/sports"] });
     },
     onError: (err: any) =>
-      toast.error(err?.message || (ar ? "فشل الحفظ" : "Failed to save")),
+      showApiError(err, (ar ? "فشل الحفظ" : "Failed to save")),
   });
 
   const rows = activities.data?.data ?? [];

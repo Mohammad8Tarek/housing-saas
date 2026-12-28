@@ -43,6 +43,7 @@ import {
 } from "./shared";
 import type { RatePlan } from "./shared";
 import { formatDate } from "@/lib/date-utils";
+import { showApiError } from "@/lib/api-error";
 
 /**
  * Rates & Packages — the Opera rate screen.
@@ -173,7 +174,7 @@ export default function Rates() {
       }));
       await loadPlans();
     } catch (err: any) {
-      toast.error(err?.message || "Failed to create the rate plan");
+      showApiError(err, "Failed to create the rate plan");
     } finally {
       setSavingPlan(false);
     }
@@ -191,7 +192,7 @@ export default function Rates() {
       if (!res.ok) throw new Error(data?.error || "Failed to price the stay");
       setPreview(data);
     } catch (err: any) {
-      toast.error(err?.message || "Failed to price the stay");
+      showApiError(err, "Failed to price the stay");
     } finally {
       setPreviewLoading(false);
     }

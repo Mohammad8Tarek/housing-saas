@@ -50,6 +50,7 @@ import { usePager } from "@/hooks/use-pager";
 import { useProperty } from "@/context/PropertyContext";
 import { getApiBaseUrl } from "@/lib/api-origin";
 import {
+import { showApiError } from "@/lib/api-error";
   EMPLOYEE_STATUS,
   EMPLOYMENT_TYPE,
   apiGet,
@@ -291,7 +292,7 @@ export default function HrEmployeesPage() {
       setForm({ ...emptyForm });
       queryClient.invalidateQueries({ queryKey: ["hr"] });
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err) => showApiError(err),
   });
 
   const importMutation = useMutation({
@@ -316,7 +317,7 @@ export default function HrEmployeesPage() {
         queryClient.invalidateQueries({ queryKey: ["hr"] });
       }
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err) => showApiError(err),
   });
 
   const openCreate = () => {

@@ -28,6 +28,7 @@ import { useLanguage } from "@/context/LanguageContext";
 import { usePermission } from "@/hooks/use-permission";
 import { getApiBaseUrl } from "@/lib/api-origin";
 import {
+import { showApiError } from "@/lib/api-error";
   apiGet,
   apiSend,
   kindLabel,
@@ -99,7 +100,7 @@ export default function StoreLocationsPage() {
       }
     },
     onError: (err: any) =>
-      toast.error(err?.message || (ar ? "فشل الاستيراد" : "Import failed")),
+      showApiError(err, (ar ? "فشل الاستيراد" : "Import failed")),
   });
 
   const [creating, setCreating] = useState(false);
@@ -174,7 +175,7 @@ export default function StoreLocationsPage() {
         queryKey: ["/api/inventory/locations"],
       });
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err) => showApiError(err),
   });
 
   const rows = locations.data?.data ?? [];

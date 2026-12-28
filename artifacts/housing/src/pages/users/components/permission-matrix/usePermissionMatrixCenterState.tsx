@@ -22,6 +22,7 @@ import {
 } from "@/lib/permissions";
 import { usePermission } from "@/hooks/use-permission";
 import {
+import { showApiError } from "@/lib/api-error";
   PermissionMatrixCenterProps,
   SYSTEM_ROLE_PRESETS,
 } from "./PermissionMatrixCenter.constants";
@@ -142,10 +143,7 @@ export function usePermissionMatrixCenterState({
         setHasChanges(false);
       },
       onError: (e: any) =>
-        toast.error(
-          e.message ||
-            (ar ? "فشل حفظ الصلاحيات" : "Failed to save permissions"),
-        ),
+        showApiError(e, (ar ? "فشل حفظ الصلاحيات" : "Failed to save permissions")),
     },
   });
 

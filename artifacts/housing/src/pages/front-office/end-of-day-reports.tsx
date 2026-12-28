@@ -35,6 +35,7 @@ import {
   formatDay,
 } from "@/components/opera/OperaShell";
 import { NoPropertyCard, money, useFrontOffice } from "./shared";
+import { showApiError } from "@/lib/api-error";
 
 /**
  * End of Day Reports: the reports each close leaves behind, with Opera's
@@ -101,7 +102,7 @@ export default function EndOfDayReports() {
         setResult(body);
       } catch (err: any) {
         setResult(null);
-        toast.error(err?.message || "Failed to load the reports");
+        showApiError(err, "Failed to load the reports");
       } finally {
         setLoading(false);
       }
@@ -127,7 +128,7 @@ export default function EndOfDayReports() {
       if (!res.ok) throw new Error(body?.error || "Failed to load the report");
       setOpen({ report: r, data: body.data });
     } catch (err: any) {
-      toast.error(err?.message || "Failed to load the report");
+      showApiError(err, "Failed to load the report");
     }
   };
 
@@ -142,7 +143,7 @@ export default function EndOfDayReports() {
       toast.success(ar ? "تمت أرشفة التقرير" : "Report filed");
       if (applied) await run(applied);
     } catch (err: any) {
-      toast.error(err?.message || "Failed to file the report");
+      showApiError(err, "Failed to file the report");
     }
   };
 

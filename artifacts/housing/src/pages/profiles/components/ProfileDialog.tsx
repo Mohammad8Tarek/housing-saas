@@ -49,6 +49,7 @@ import {
 } from "@/lib/bilingual-hospitality-dict";
 import { useCheckDuplicates } from "@/hooks/use-check-duplicates";
 import {
+import { showApiError } from "@/lib/api-error";
   DocumentPreviewModal,
   type PreviewableDocument,
 } from "@/components/ui/document-preview-modal";
@@ -477,12 +478,9 @@ export function ProfileDialog({
           : `Fetched resident data for (${emp.firstName || ""} ${emp.lastName || ""}) from HR!`,
       );
     } catch (err: any) {
-      toast.error(
-        err?.message ||
-          (ar
+      showApiError(err, (ar
             ? "فشل جلب بيانات الساكن من سيرفر الـ HR"
-            : "Failed to fetch resident from HR"),
-      );
+            : "Failed to fetch resident from HR"));
     } finally {
       setIsLookingUpHr(false);
     }

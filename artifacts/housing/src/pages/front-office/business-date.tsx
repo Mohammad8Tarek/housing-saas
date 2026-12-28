@@ -46,6 +46,7 @@ import {
   useFrontOffice,
 } from "./shared";
 import type { BusinessDateState, CloseException, EndOfDayRun } from "./shared";
+import { showApiError } from "@/lib/api-error";
 
 /**
  * Business Date & End of Day — the Opera night audit screen.
@@ -152,7 +153,7 @@ export default function BusinessDateScreen() {
       setConfirmOpen(false);
       await Promise.all([loadDay(), loadRuns()]);
     } catch (err: any) {
-      toast.error(err?.message || "Failed to close the day");
+      showApiError(err, "Failed to close the day");
     } finally {
       setClosing(false);
     }

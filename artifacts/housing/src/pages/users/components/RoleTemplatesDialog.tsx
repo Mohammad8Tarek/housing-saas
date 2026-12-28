@@ -18,6 +18,7 @@ import { Badge } from "@/components/ui/badge";
 import { Layers, Users } from "lucide-react";
 import { toast } from "sonner";
 import {
+import { showApiError } from "@/lib/api-error";
   actionLabel,
   MODULES,
   MODULE_ACTIONS,
@@ -96,7 +97,7 @@ export function RoleTemplatesDialog({ ar }: { ar: boolean }) {
       );
     },
     onError: (e: any) =>
-      toast.error(e?.message || (ar ? "تعذّر الحفظ" : "Could not save")),
+      showApiError(e, (ar ? "تعذّر الحفظ" : "Could not save")),
   });
 
   const toggle = (k: string) =>

@@ -22,6 +22,7 @@ import { usePermission } from "@/hooks/use-permission";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 import {
+import { showApiError } from "@/lib/api-error";
   UserPlus,
   Edit2,
   Wrench,
@@ -233,10 +234,7 @@ export function WorkerDialog({
       onOpenChange(false);
       onSuccess?.();
     } catch (err: any) {
-      toast.error(
-        err.message ||
-          (ar ? "حدث خطأ غير متوقع" : "An unexpected error occurred"),
-      );
+      showApiError(err, (ar ? "حدث خطأ غير متوقع" : "An unexpected error occurred"));
     } finally {
       setLoading(false);
     }

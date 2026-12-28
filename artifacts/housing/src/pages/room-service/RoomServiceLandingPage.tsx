@@ -33,6 +33,7 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { FormSkeleton } from "@/components/ui/page-states";
 import { toast } from "sonner";
+import { showApiError } from "@/lib/api-error";
 
 interface RoomInfo {
   roomNumber: string;
@@ -330,9 +331,7 @@ export default function RoomServiceLandingPage() {
         ar ? "تم إرسال طلبك بنجاح!" : "Request submitted successfully!",
       );
     } catch (err: any) {
-      toast.error(
-        err.message || (ar ? "حدث خطأ أثناء الإرسال" : "Submission error"),
-      );
+      showApiError(err, ar ? "حدث خطأ أثناء الإرسال" : "Submission error");
     } finally {
       setSubmitting(false);
     }

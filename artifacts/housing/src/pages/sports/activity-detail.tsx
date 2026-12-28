@@ -37,6 +37,7 @@ import { useLanguage } from "@/context/LanguageContext";
 import { usePermission } from "@/hooks/use-permission";
 import { useProperty } from "@/context/PropertyContext";
 import {
+import { showApiError } from "@/lib/api-error";
   ATTENDANCE_STATUS_LABELS,
   CATEGORIES,
   DAYS,
@@ -142,7 +143,7 @@ export default function SportActivityPage() {
       }
     },
     onError: (err: any) =>
-      toast.error(err?.message || (ar ? "فشل الاستيراد" : "Import failed")),
+      showApiError(err, (ar ? "فشل الاستيراد" : "Import failed")),
   });
 
   const [sessionOpen, setSessionOpen] = useState(false);
@@ -248,7 +249,7 @@ export default function SportActivityPage() {
       invalidate();
     },
     onError: (err: any) =>
-      toast.error(err?.message || (ar ? "فشل الحفظ" : "Failed to save")),
+      showApiError(err, (ar ? "فشل الحفظ" : "Failed to save")),
   });
 
   const deleteSession = useMutation({
@@ -284,7 +285,7 @@ export default function SportActivityPage() {
       invalidate();
     },
     onError: (err: any) =>
-      toast.error(err?.message || (ar ? "فشل التسجيل" : "Failed to enrol")),
+      showApiError(err, (ar ? "فشل التسجيل" : "Failed to enrol")),
   });
 
   const updateEnrollment = useMutation({
@@ -322,7 +323,7 @@ export default function SportActivityPage() {
       invalidate();
     },
     onError: (err: any) =>
-      toast.error(err?.message || (ar ? "فشل الحفظ" : "Failed to save")),
+      showApiError(err, (ar ? "فشل الحفظ" : "Failed to save")),
   });
 
   const data = detail.data?.data;

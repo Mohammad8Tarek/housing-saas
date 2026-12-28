@@ -38,6 +38,7 @@ import {
 import { toast } from "sonner";
 import { useListBuildings, useListFloors } from "@workspace/api-client-react";
 import { useAllRows } from "@/lib/use-all-rows";
+import { showApiError } from "@/lib/api-error";
 
 interface BroadcastWhatsAppDialogProps {
   open: boolean;
@@ -383,9 +384,9 @@ export function BroadcastWhatsAppDialog({
       );
       onOpenChange(false);
     } catch (err: any) {
-      toast.error(
-        err.message ||
-          (ar ? "حدث خطأ أثناء إرسال الرسائل" : "Error sending broadcast"),
+      showApiError(
+        err,
+        ar ? "حدث خطأ أثناء إرسال الرسائل" : "Error sending broadcast",
       );
     } finally {
       setIsSending(false);

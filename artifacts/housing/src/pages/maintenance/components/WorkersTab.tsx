@@ -42,6 +42,7 @@ import {
 import { WorkerDialog, Worker, WORKER_SPECIALTIES } from "./WorkerDialog";
 import { toast } from "sonner";
 import {
+import { showApiError } from "@/lib/api-error";
   Users,
   UserPlus,
   Wrench,
@@ -199,7 +200,7 @@ export function WorkersTab({
       await queryClient.invalidateQueries({ queryKey: ["/api/workers"] });
       setDeleteTarget(null);
     } catch (err: any) {
-      toast.error(err.message || (ar ? "حدث خطأ" : "An error occurred"));
+      showApiError(err, (ar ? "حدث خطأ" : "An error occurred"));
     } finally {
       setDeleting(false);
     }

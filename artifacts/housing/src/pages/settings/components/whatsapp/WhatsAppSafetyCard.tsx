@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { ShieldCheck, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { SettingsLoadError } from "../SettingsLoadError";
+import { showApiError } from "@/lib/api-error";
 
 type Level = "safe" | "balanced" | "fast";
 
@@ -85,8 +86,7 @@ export function WhatsAppSafetyCard({
       });
       toast.success(ar ? "تم حفظ مستوى الأمان" : "Safety level saved");
     },
-    onError: (e: any) =>
-      toast.error(e?.message || (ar ? "تعذّر الحفظ" : "Could not save")),
+    onError: (e: any) => showApiError(e, ar ? "تعذّر الحفظ" : "Could not save"),
   });
 
   return (

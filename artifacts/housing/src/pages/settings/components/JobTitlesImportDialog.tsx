@@ -41,6 +41,7 @@ import {
   type RowAction,
 } from "@/lib/job-title-importer-engine";
 import { useLookupValues, LOOKUP_CATEGORIES } from "@/hooks/use-lookup-values";
+import { showApiError } from "@/lib/api-error";
 
 interface JobTitlesImportDialogProps {
   propertyId: number;
@@ -133,9 +134,7 @@ export function JobTitlesImportDialog({
           : `Analyzed: ${result.createCount} new, ${result.updateCount} to update, ${result.duplicateCount} duplicates skipped`,
       );
     } catch (err: any) {
-      toast.error(
-        err.message || (ar ? "فشلت قراءة الملف" : "Failed to parse file"),
-      );
+      showApiError(err, ar ? "فشلت قراءة الملف" : "Failed to parse file");
     } finally {
       setIsProcessingFile(false);
     }
@@ -282,9 +281,7 @@ export function JobTitlesImportDialog({
           : `Import complete! ${resData.insertedCount} created, ${resData.updatedCount} updated, ${parseResult.duplicateCount} duplicates safely skipped.`,
       );
     } catch (err: any) {
-      toast.error(
-        err.message || (ar ? "حدث خطأ أثناء الاستيراد" : "Error during import"),
-      );
+      showApiError(err, ar ? "حدث خطأ أثناء الاستيراد" : "Error during import");
       setStep("preview");
     }
   };

@@ -18,6 +18,7 @@ import { Switch } from "@/components/ui/switch";
 import { TrendingUp } from "lucide-react";
 import { toast } from "sonner";
 import { SettingsLoadError } from "./SettingsLoadError";
+import { showApiError } from "@/lib/api-error";
 
 export function MaintenanceEscalationCard({
   propertyId,
@@ -68,8 +69,7 @@ export function MaintenanceEscalationCard({
         ar ? "تم حفظ إعدادات التصعيد" : "Escalation settings saved",
       );
     },
-    onError: (e: any) =>
-      toast.error(e?.message || (ar ? "تعذّر الحفظ" : "Could not save")),
+    onError: (e: any) => showApiError(e, ar ? "تعذّر الحفظ" : "Could not save"),
   });
 
   return (

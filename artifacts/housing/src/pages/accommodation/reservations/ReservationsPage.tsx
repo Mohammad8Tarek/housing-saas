@@ -76,6 +76,7 @@ import { DeleteReservationDialog } from "./components/DeleteReservationDialog";
 import { KeyPromptDialog } from "./components/KeyPromptDialog";
 import { CrossPropertyConfirmDialog } from "./components/CrossPropertyConfirmDialog";
 import { useAllRows } from "@/lib/use-all-rows";
+import { showApiError } from "@/lib/api-error";
 
 export default function ReservationsPage() {
   const { activePropertyId } = useProperty();
@@ -192,9 +193,7 @@ export default function ReservationsPage() {
         queryKey: getListReservationsQueryKey(),
       });
     } catch (err: any) {
-      toast.error(
-        err.message || (ar ? "حدث خطأ أثناء الإرسال" : "Error sending message"),
-      );
+      showApiError(err, ar ? "حدث خطأ أثناء الإرسال" : "Error sending message");
     } finally {
       setIsSendingWhatsApp(false);
     }
@@ -708,7 +707,7 @@ export default function ReservationsPage() {
         toast.success(ar ? "تم التحديث بنجاح" : "Updated successfully");
         setEditDialog({ open: false, reservation: null });
       },
-      onError: (e: any) => toast.error(e.message || (ar ? "خطأ" : "Error")),
+      onError: (e: any) => showApiError(e, ar ? "خطأ" : "Error"),
     },
   });
 
@@ -740,9 +739,9 @@ export default function ReservationsPage() {
       setEditDialog({ open: false, reservation: null });
     },
     onError: (err: any) => {
-      toast.error(
-        err.message ||
-          (ar ? "فشل إلغاء الحجز" : "Failed to cancel reservation"),
+      showApiError(
+        err,
+        ar ? "فشل إلغاء الحجز" : "Failed to cancel reservation",
       );
     },
   });
@@ -1086,9 +1085,9 @@ export default function ReservationsPage() {
           });
         }
       } catch (e: any) {
-        toast.error(
-          e.message ||
-            (ar ? "خطأ في إنشاء الملف الشخصي" : "Error creating profile"),
+        showApiError(
+          e,
+          ar ? "خطأ في إنشاء الملف الشخصي" : "Error creating profile",
         );
       }
     }

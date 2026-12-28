@@ -115,7 +115,7 @@ export default function AccountingAccountsPage() {
       });
       queryClient.invalidateQueries({ queryKey: ["accounting"] });
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err) => showApiError(err),
   });
 
   const importMutation = useMutation({
@@ -136,7 +136,7 @@ export default function AccountingAccountsPage() {
         queryClient.invalidateQueries({ queryKey: ["accounting"] });
       }
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err) => showApiError(err),
   });
 
   const [confirmSeed, setConfirmSeed] = useState(false);

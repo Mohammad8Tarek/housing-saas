@@ -25,6 +25,7 @@ import {
 import { usePermission } from "@/hooks/use-permission";
 import { useColumnVisibility } from "@/components/ui/column-chooser";
 import { loadXlsx } from "@/lib/lazy-xlsx";
+import { showApiError } from "@/lib/api-error";
 
 export function useUsersPageState() {
   const [, setLocation] = useLocation();
@@ -148,9 +149,7 @@ export function useUsersPageState() {
       invalidate();
       refetch();
     } catch (err: any) {
-      toast.error(
-        err.message || (ar ? "فشل فتح قفل الحساب" : "Failed to unlock user"),
-      );
+      showApiError(err, ar ? "فشل فتح قفل الحساب" : "Failed to unlock user");
     } finally {
       setUnlockingUserId(null);
     }
@@ -398,9 +397,7 @@ export function useUsersPageState() {
       setSelectedRows(new Set());
       invalidate();
     } catch (err: any) {
-      toast.error(
-        err.message || (ar ? "فشل التحديث الجماعي" : "Bulk update failed"),
-      );
+      showApiError(err, ar ? "فشل التحديث الجماعي" : "Bulk update failed");
     } finally {
       setIsBulkExecuting(false);
     }
@@ -430,9 +427,9 @@ export function useUsersPageState() {
       setSelectedRows(new Set());
       invalidate();
     } catch (err: any) {
-      toast.error(
-        err.message ||
-          (ar ? "فشل تعيين الفنادق" : "Failed to assign properties"),
+      showApiError(
+        err,
+        ar ? "فشل تعيين الفنادق" : "Failed to assign properties",
       );
     } finally {
       setIsBulkExecuting(false);
@@ -462,9 +459,7 @@ export function useUsersPageState() {
       setSelectedRows(new Set());
       invalidate();
     } catch (err: any) {
-      toast.error(
-        err.message || (ar ? "فشل فك القفل" : "Failed to unlock users"),
-      );
+      showApiError(err, ar ? "فشل فك القفل" : "Failed to unlock users");
     } finally {
       setIsBulkExecuting(false);
     }
@@ -479,10 +474,7 @@ export function useUsersPageState() {
         );
       },
       onError: (err: any) => {
-        toast.error(
-          err?.message ||
-            (ar ? "فشل حذف المستخدمين" : "Failed to delete users"),
-        );
+        showApiError(err, ar ? "فشل حذف المستخدمين" : "Failed to delete users");
       },
     },
   });

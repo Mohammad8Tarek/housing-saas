@@ -37,6 +37,7 @@ import { usePermission } from "@/hooks/use-permission";
 import { useProperty } from "@/context/PropertyContext";
 import { getApiBaseUrl } from "@/lib/api-origin";
 import {
+import { showApiError } from "@/lib/api-error";
   OUTLET_KINDS,
   apiGet,
   apiSend,
@@ -127,7 +128,7 @@ export default function RestaurantMenuPage() {
       invalidate();
     },
     onError: (err: any) =>
-      toast.error(err?.message || (ar ? "فشل الحفظ" : "Could not save")),
+      showApiError(err, (ar ? "فشل الحفظ" : "Could not save")),
   });
 
   const saveItem = useMutation({
@@ -160,7 +161,7 @@ export default function RestaurantMenuPage() {
       invalidate();
     },
     onError: (err: any) =>
-      toast.error(err?.message || (ar ? "فشل الحفظ" : "Could not save")),
+      showApiError(err, (ar ? "فشل الحفظ" : "Could not save")),
   });
 
   const base = getApiBaseUrl();
@@ -205,7 +206,7 @@ export default function RestaurantMenuPage() {
       }
     },
     onError: (err: any) =>
-      toast.error(err?.message || (ar ? "فشل الاستيراد" : "Import failed")),
+      showApiError(err, (ar ? "فشل الاستيراد" : "Import failed")),
   });
 
   const items = menu.data?.data.items ?? [];

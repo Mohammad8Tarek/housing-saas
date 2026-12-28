@@ -31,6 +31,7 @@ import { useLanguage } from "@/context/LanguageContext";
 import { usePermission } from "@/hooks/use-permission";
 import { useProperty } from "@/context/PropertyContext";
 import {
+import { showApiError } from "@/lib/api-error";
   CHECK_STATUS_LABELS,
   TABLE_STATUS_LABELS,
   apiGet,
@@ -143,9 +144,7 @@ export default function RestaurantBoardPage() {
         );
     },
     onError: (err: any) =>
-      toast.error(
-        err?.message || (ar ? "فشل الفتح" : "Could not open the check"),
-      ),
+      showApiError(err, (ar ? "فشل الفتح" : "Could not open the check")),
   });
 
   const tableRows = tables.data?.data ?? [];

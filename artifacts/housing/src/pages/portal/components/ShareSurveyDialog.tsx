@@ -9,7 +9,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Share2, Copy, Check, Loader2, Download } from "lucide-react";
-import { toast } from "sonner";
+import { showApiError } from "@/lib/api-error";
 
 export function ShareSurveyDialog({
   templateId,
@@ -40,9 +40,7 @@ export function ShareSurveyDialog({
       setUrl(data.url || `${window.location.origin}${data.path}`);
       if (data.qr) setQr(data.qr);
     } catch (e: any) {
-      toast.error(
-        e?.message || (ar ? "تعذّر إنشاء الرابط" : "Could not create link"),
-      );
+      showApiError(e, ar ? "تعذّر إنشاء الرابط" : "Could not create link");
     } finally {
       setLoading(false);
     }

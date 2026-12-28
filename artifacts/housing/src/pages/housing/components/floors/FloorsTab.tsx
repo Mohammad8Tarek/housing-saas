@@ -20,6 +20,7 @@ import {
 
 import { FloorsTable } from "./FloorsTable";
 import { FloorModals } from "./FloorModals";
+import { showApiError } from "@/lib/api-error";
 
 type Props = {
   propertyId: number;
@@ -114,7 +115,7 @@ export function FloorsTab({
       invalidateAllHousingQueries();
       setFloorModal(false);
     } catch (err: any) {
-      toast.error(err.message || (ar ? "حدث خطأ" : "Failed to save"));
+      showApiError(err, ar ? "حدث خطأ" : "Failed to save");
     }
   };
 
@@ -126,7 +127,7 @@ export function FloorsTab({
       setDeleteFloor(null);
       invalidateAllHousingQueries();
     } catch (err: any) {
-      toast.error(err.message || (ar ? "حدث خطأ" : "Failed to delete"));
+      showApiError(err, ar ? "حدث خطأ" : "Failed to delete");
     }
   };
 

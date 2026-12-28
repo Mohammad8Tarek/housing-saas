@@ -29,6 +29,7 @@ import { ListSkeleton } from "@/components/ui/page-states";
 import { formatDate } from "@/lib/date-utils";
 import { toast } from "sonner";
 import {
+import { showApiError } from "@/lib/api-error";
   Megaphone,
   Send,
   Trash2,
@@ -139,7 +140,7 @@ export function AnnouncementsSection() {
       queryClient.invalidateQueries({ queryKey: listKey });
     },
     onError: (e: any) =>
-      toast.error(e?.message || (ar ? "فشل الإرسال" : "Failed to send")),
+      showApiError(e, (ar ? "فشل الإرسال" : "Failed to send")),
   });
 
   const deleteMutation = useMutation({

@@ -44,6 +44,7 @@ import { usePermission } from "@/hooks/use-permission";
 import { useDebounce } from "@/hooks/use-debounce";
 import { usePager } from "@/hooks/use-pager";
 import {
+import { showApiError } from "@/lib/api-error";
   apiGet,
   apiSend,
   useActivePropertyId,
@@ -158,7 +159,7 @@ export default function SuppliersPage() {
       }
     },
     onError: (err: any) =>
-      toast.error(err?.message || (ar ? "فشل الاستيراد" : "Import failed")),
+      showApiError(err, (ar ? "فشل الاستيراد" : "Import failed")),
   });
 
   const suppliers = useQuery({
@@ -224,7 +225,7 @@ export default function SuppliersPage() {
       queryClient.invalidateQueries({ queryKey: ["/api/suppliers/list"] });
     },
     onError: (err: any) =>
-      toast.error(err?.message || (ar ? "فشل الحفظ" : "Failed to save")),
+      showApiError(err, (ar ? "فشل الحفظ" : "Failed to save")),
   });
 
   const openCreate = () => {

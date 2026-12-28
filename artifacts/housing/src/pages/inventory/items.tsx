@@ -38,6 +38,7 @@ import { useProperty } from "@/context/PropertyContext";
 import { usePermission } from "@/hooks/use-permission";
 import { getApiBaseUrl } from "@/lib/api-origin";
 import {
+import { showApiError } from "@/lib/api-error";
   apiGet,
   apiSend,
   CATEGORIES,
@@ -113,7 +114,7 @@ export default function StoreItemsPage() {
       }
     },
     onError: (err: any) =>
-      toast.error(err?.message || (ar ? "فشل الاستيراد" : "Import failed")),
+      showApiError(err, (ar ? "فشل الاستيراد" : "Import failed")),
   });
 
   // A link from the stock ledger or a purchase line can land here already
@@ -226,7 +227,7 @@ export default function StoreItemsPage() {
       queryClient.invalidateQueries({ queryKey: ["/api/inventory/items"] });
       void items.refetch();
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err) => showApiError(err),
   });
 
   function openEdit(item: StoreItem) {

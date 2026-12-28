@@ -39,6 +39,7 @@ import { useProperty } from "@/context/PropertyContext";
 import { usePermission } from "@/hooks/use-permission";
 import { formatDate } from "@/lib/date-utils";
 import { apiGet, apiSend, money, useActivePropertyId } from "./shared";
+import { showApiError } from "@/lib/api-error";
 
 type InvoiceRow = {
   id: number;
@@ -126,9 +127,7 @@ export default function SupplierInvoicesPage() {
       queryClient.invalidateQueries({ queryKey: ["/api/procurement"] });
     },
     onError: (err: any) =>
-      toast.error(
-        err?.message || (ar ? "تعذر تسجيل الدفعة" : "Failed to record"),
-      ),
+      showApiError(err, ar ? "تعذر تسجيل الدفعة" : "Failed to record"),
   });
 
   const rows = invoices.data?.data ?? [];

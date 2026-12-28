@@ -30,6 +30,7 @@ import {
   useActivePropertyId,
 } from "./shared";
 import { formatDate } from "@/lib/date-utils";
+import { showApiError } from "@/lib/api-error";
 
 type Detail = {
   employee: {
@@ -160,7 +161,7 @@ export default function HrEmployeePage() {
       });
       invalidate();
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err) => showApiError(err),
   });
 
   const documentsQuery = useQuery({
@@ -208,7 +209,7 @@ export default function HrEmployeePage() {
       toast.success(ar ? "تم حفظ المستند" : "Document filed");
       queryClient.invalidateQueries({ queryKey: ["hr", "documents"] });
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err) => showApiError(err),
   });
 
   const deleteDocument = useMutation({
@@ -218,7 +219,7 @@ export default function HrEmployeePage() {
       toast.success(ar ? "تم حذف المستند" : "Document removed");
       queryClient.invalidateQueries({ queryKey: ["hr", "documents"] });
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err) => showApiError(err),
   });
 
   const openDocument = async (docId: number) => {
@@ -255,7 +256,7 @@ export default function HrEmployeePage() {
       toast.success(ar ? "تم تسجيل طلب الإجازة" : "Leave requested");
       invalidate();
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err) => showApiError(err),
   });
 
   const decideMutation = useMutation({
@@ -270,7 +271,7 @@ export default function HrEmployeePage() {
       toast.success(ar ? "تم تسجيل القرار" : "Decision saved");
       invalidate();
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err) => showApiError(err),
   });
 
   if (!detail) {

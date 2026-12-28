@@ -25,6 +25,7 @@ import {
 import { evaluatePassword } from "../components/PasswordStrengthMeter";
 import { toast } from "sonner";
 import { ALL_ROLES, ActiveTab } from "./detail.constants";
+import { showApiError } from "@/lib/api-error";
 
 export function useUserDetailPageState() {
   const { id } = useParams<{ id: string }>();
@@ -477,7 +478,7 @@ export function useUserDetailPageState() {
       queryClient.invalidateQueries({ queryKey: getListUsersQueryKey() });
       refetchUser();
     } catch (e: any) {
-      toast.error(e.message || (ar ? "فشل فتح القفل" : "Failed to unlock"));
+      showApiError(e, ar ? "فشل فتح القفل" : "Failed to unlock");
     } finally {
       setIsUnlocking(false);
     }
@@ -526,9 +527,7 @@ export function useUserDetailPageState() {
       queryClient.invalidateQueries({ queryKey: ["user-detail", userId] });
       queryClient.invalidateQueries({ queryKey: getListUsersQueryKey() });
     } catch (e: any) {
-      toast.error(
-        e.message || (ar ? "فشل حفظ التوقيع" : "Failed to save signature"),
-      );
+      showApiError(e, ar ? "فشل حفظ التوقيع" : "Failed to save signature");
     } finally {
       setIsUploadingSig(false);
       if (sigFileInputRef.current) sigFileInputRef.current.value = "";
@@ -554,9 +553,7 @@ export function useUserDetailPageState() {
       queryClient.invalidateQueries({ queryKey: ["user-detail", userId] });
       queryClient.invalidateQueries({ queryKey: getListUsersQueryKey() });
     } catch (e: any) {
-      toast.error(
-        e.message || (ar ? "فشل حذف التوقيع" : "Failed to delete signature"),
-      );
+      showApiError(e, ar ? "فشل حذف التوقيع" : "Failed to delete signature");
     } finally {
       setIsDeletingSig(false);
     }
@@ -580,9 +577,7 @@ export function useUserDetailPageState() {
         refetchUser();
       },
       onError: (err: any) => {
-        toast.error(
-          err.message || (ar ? "فشل حفظ التغييرات" : "Failed to save changes"),
-        );
+        showApiError(err, ar ? "فشل حفظ التغييرات" : "Failed to save changes");
       },
     },
   });
@@ -653,9 +648,7 @@ export function useUserDetailPageState() {
         setLocation(buildNavHref("/users"));
       },
       onError: (err: any) => {
-        toast.error(
-          err.message || (ar ? "فشل حذف المستخدم" : "Failed to delete user"),
-        );
+        showApiError(err, ar ? "فشل حذف المستخدم" : "Failed to delete user");
       },
     },
   });

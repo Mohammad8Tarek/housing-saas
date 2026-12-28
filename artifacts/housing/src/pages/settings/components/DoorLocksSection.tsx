@@ -29,6 +29,7 @@ import { CheckCircle2, Loader2, Save, Server, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { useEncoderStatus } from "@workspace/api-client-react";
 import { PermissionGate } from "@/components/ui/permission-gate";
+import { showApiError } from "@/lib/api-error";
 
 type PropertyId = number | "all" | null | undefined;
 
@@ -137,9 +138,9 @@ export function DoorLocksSection({
           null;
         setSelectedServerId(nextServer?.id ?? null);
       } catch (err: any) {
-        toast.error(
-          err.message ||
-            (ar ? "تعذر تحميل إعدادات Hotek" : "Failed to load Hotek config"),
+        showApiError(
+          err,
+          ar ? "تعذر تحميل إعدادات Hotek" : "Failed to load Hotek config",
         );
       } finally {
         setLoadingConfig(false);
@@ -207,9 +208,9 @@ export function DoorLocksSection({
       toast.success(ar ? "تم حفظ إعدادات Hotek" : "Hotek server saved");
       await loadConfig(data.server?.id);
     } catch (err: any) {
-      toast.error(
-        err.message ||
-          (ar ? "فشل حفظ إعدادات Hotek" : "Failed to save Hotek server"),
+      showApiError(
+        err,
+        ar ? "فشل حفظ إعدادات Hotek" : "Failed to save Hotek server",
       );
     } finally {
       setSavingServer(false);
@@ -235,9 +236,9 @@ export function DoorLocksSection({
       await refetchStatus();
       await loadConfig(selectedServer.id);
     } catch (err: any) {
-      toast.error(
-        err.message ||
-          (ar ? "فشل فحص حالة Hotek" : "Failed to check Hotek status"),
+      showApiError(
+        err,
+        ar ? "فشل فحص حالة Hotek" : "Failed to check Hotek status",
       );
     } finally {
       setTestingServer(false);

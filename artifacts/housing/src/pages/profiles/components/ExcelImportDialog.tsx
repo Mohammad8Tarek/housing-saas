@@ -26,6 +26,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { loadXlsx } from "@/lib/lazy-xlsx";
+import { showApiError } from "@/lib/api-error";
 
 const MAX_PROFILE_IMPORT_FILE_SIZE = 25 * 1024 * 1024;
 const PROFILE_IMPORT_EXTENSIONS = [".xlsx", ".xls"];
@@ -1235,7 +1236,7 @@ export function ExcelImportDialog({
     } catch (err: any) {
       clearInterval(interval);
       setStep("upload");
-      toast.error(err?.message || (ar ? "فشل الاستيراد" : "Import failed"));
+      showApiError(err, ar ? "فشل الاستيراد" : "Import failed");
     }
   };
 

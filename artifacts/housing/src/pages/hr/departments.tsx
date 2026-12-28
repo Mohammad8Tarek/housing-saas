@@ -26,6 +26,7 @@ import { useLanguage } from "@/context/LanguageContext";
 import { usePermission } from "@/hooks/use-permission";
 import { getApiBaseUrl } from "@/lib/api-origin";
 import {
+import { showApiError } from "@/lib/api-error";
   apiGet,
   apiSend,
   useActivePropertyId,
@@ -93,7 +94,7 @@ export default function HrDepartmentsPage() {
       }
     },
     onError: (err: any) =>
-      toast.error(err?.message || (ar ? "فشل الاستيراد" : "Import failed")),
+      showApiError(err, (ar ? "فشل الاستيراد" : "Import failed")),
   });
 
   const [open, setOpen] = useState(false);
@@ -139,7 +140,7 @@ export default function HrDepartmentsPage() {
       queryClient.invalidateQueries({ queryKey: ["hr"] });
       departmentsQuery.refetch();
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err) => showApiError(err),
   });
 
   return (

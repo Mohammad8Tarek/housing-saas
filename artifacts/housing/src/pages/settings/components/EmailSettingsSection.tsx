@@ -32,6 +32,7 @@ import { MaintenanceReportCard } from "./MaintenanceReportCard";
 import { MaintenanceEscalationCard } from "./MaintenanceEscalationCard";
 import { HousingReportCard } from "./HousingReportCard";
 import { FormSkeleton } from "@/components/ui/page-states";
+import { showApiError } from "@/lib/api-error";
 
 interface EmailSettingsSectionProps {
   propertyId: number | null;
@@ -161,9 +162,7 @@ export function EmailSettingsSection({
       );
     },
     onError: (err: any) => {
-      toast.error(
-        err.message || (ar ? "فشل حفظ الإعدادات" : "Failed to save settings"),
-      );
+      showApiError(err, ar ? "فشل حفظ الإعدادات" : "Failed to save settings");
     },
   });
 
@@ -214,9 +213,9 @@ export function EmailSettingsSection({
         success: false,
         error: err.message,
       });
-      toast.error(
-        err.message ||
-          (ar ? "فشل إرسال البريد التجريبي" : "Failed to send test email"),
+      showApiError(
+        err,
+        ar ? "فشل إرسال البريد التجريبي" : "Failed to send test email",
       );
     },
   });

@@ -22,6 +22,7 @@ import { useLanguage } from "@/context/LanguageContext";
 import { usePermission } from "@/hooks/use-permission";
 import { formatDate } from "@/lib/date-utils";
 import {
+import { showApiError } from "@/lib/api-error";
   apiGet,
   apiSend,
   categoryLabel,
@@ -98,10 +99,7 @@ export default function InventoryOverviewPage() {
       queryClient.invalidateQueries({ queryKey: ["/api/inventory/moves"] });
     },
     onError: (err: any) =>
-      toast.error(
-        err?.message ||
-          (ar ? "تعذر تسجيل الرصيد" : "Could not post the opening stock"),
-      ),
+      showApiError(err, (ar ? "تعذر تسجيل الرصيد" : "Could not post the opening stock")),
   });
 
   const data = summary.data?.data;

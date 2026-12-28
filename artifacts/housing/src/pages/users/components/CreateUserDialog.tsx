@@ -59,6 +59,7 @@ import {
   evaluatePassword,
 } from "./PasswordStrengthMeter";
 import { cn } from "@/lib/utils";
+import { showApiError } from "@/lib/api-error";
 
 interface CreateUserDialogProps {
   properties: any[];
@@ -150,9 +151,7 @@ export function CreateUserDialog({ properties }: CreateUserDialogProps) {
         resetForm();
       },
       onError: (e: any) => {
-        toast.error(
-          e.message || (ar ? "خطأ في إنشاء المستخدم" : "Error creating user"),
-        );
+        showApiError(e, ar ? "خطأ في إنشاء المستخدم" : "Error creating user");
       },
     },
   });
