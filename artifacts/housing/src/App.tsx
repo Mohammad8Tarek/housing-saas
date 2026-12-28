@@ -533,6 +533,11 @@ const APP_ROUTES: AppRouteDef[] = [
     component: ThreeWayMatchPage,
   },
   {
+    path: "/procurement/spend",
+    module: "procurement",
+    component: lazy(() => import("@/pages/procurement/spend")),
+  },
+  {
     path: "/procurement",
     module: "procurement",
     component: PurchaseRequestsPage,

@@ -17,12 +17,13 @@ import {
 } from "express";
 import {
   withTenant,
+  costCentersTable,
   purchaseRequestsTable,
   purchaseOrdersTable,
   supplierInvoicesTable,
   suppliersTable,
 } from "@workspace/db";
-import { count, sql } from "drizzle-orm";
+import { and, count, eq, gte, lte, sql, type SQL } from "drizzle-orm";
 import { getTenantId } from "../../lib/request-utils.js";
 import { requirePermission } from "../../middlewares/permissions.js";
 import requestsRouter from "./requests.js";
@@ -122,6 +123,115 @@ router.get(
       });
 
       res.json({ success: true, data: summary });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+/**
+ * Spend, grouped the two ways a hotel asks about it: who we bought from, and
+ * which cost centre paid. Only committed orders count (draft and cancelled are
+ * out), and the range is on the order's issue date.
+ */
+router.get(
+  "/spend",
+  requirePermission("procurement", "view"),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = getTenantId(req);
+      if (!propertyId) {
+        res.status(400).json({
+          success: false,
+          message: "معرّف الفندق مطلوب",
+          messageEn: "propertyId required",
+        });
+        return;
+      }
+
+      const from = String(req.query.from ?? "").trim();
+      const to = String(req.query.to ?? "").trim();
+
+      const spend = await withTenant(propertyId, async (tenantDb) => {
+        const conditions: SQL[] = [
+          sql`${purchaseOrdersTable.status} not in ('draft','cancelled')`,
+        ];
+        if (from) conditions.push(gte(purchaseOrdersTable.issueDate, from));
+        if (to) conditions.push(lte(purchaseOrdersTable.issueDate, to));
+        const where = and(...conditions);
+
+        const bySupplier = await tenantDb
+          .select({
+            supplierId: purchaseOrdersTable.supplierId,
+            supplierName: suppliersTable.name,
+            supplierNameAr: suppliersTable.nameAr,
+            orders: count(),
+            value:
+              sql<number>`coalesce(sum(${purchaseOrdersTable.totalAmount}), 0)`.mapWith(
+                Number,
+              ),
+          })
+          .from(purchaseOrdersTable)
+          .leftJoin(
+            suppliersTable,
+            eq(purchaseOrdersTable.supplierId, suppliersTable.id),
+          )
+          .where(where)
+          .groupBy(
+            purchaseOrdersTable.supplierId,
+            suppliersTable.name,
+            suppliersTable.nameAr,
+          )
+          .orderBy(sql`sum(${purchaseOrdersTable.totalAmount}) desc`);
+
+        const byCostCenter = await tenantDb
+          .select({
+            costCenterId: purchaseOrdersTable.costCenterId,
+            costCenterName: costCentersTable.name,
+            costCenterNameAr: costCentersTable.nameAr,
+            orders: count(),
+            value:
+              sql<number>`coalesce(sum(${purchaseOrdersTable.totalAmount}), 0)`.mapWith(
+                Number,
+              ),
+          })
+          .from(purchaseOrdersTable)
+          .leftJoin(
+            costCentersTable,
+            eq(purchaseOrdersTable.costCenterId, costCentersTable.id),
+          )
+          .where(where)
+          .groupBy(
+            purchaseOrdersTable.costCenterId,
+            costCentersTable.name,
+            costCentersTable.nameAr,
+          )
+          .orderBy(sql`sum(${purchaseOrdersTable.totalAmount}) desc`);
+
+        const [totals] = await tenantDb
+          .select({
+            orders: count(),
+            value:
+              sql<number>`coalesce(sum(${purchaseOrdersTable.totalAmount}), 0)`.mapWith(
+                Number,
+              ),
+          })
+          .from(purchaseOrdersTable)
+          .where(where);
+
+        return {
+          from: from || null,
+          to: to || null,
+          totals: {
+            orders: Number(totals?.orders ?? 0),
+            value: Number(totals?.value ?? 0),
+          },
+          bySupplier,
+          byCostCenter,
+        };
+      });
+
+      res.json({ success: true, data: spend });
     } catch (err) {
       next(err);
     }

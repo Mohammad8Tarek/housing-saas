@@ -39,6 +39,7 @@ export const PAGE_NAMES = {
   purchaseOrders: { ar: "أوامر الشراء", en: "Purchase Orders" },
   supplierInvoices: { ar: "فواتير الموردين", en: "Supplier Invoices" },
   threeWayMatch: { ar: "المطابقة الثلاثية", en: "Three-Way Match" },
+  procurementSpend: { ar: "تقرير الإنفاق", en: "Spend" },
   inventory: { ar: "نظرة على المخزون", en: "Inventory Overview" },
   inventoryItems: { ar: "أصناف المخزون", en: "Inventory Items" },
   stores: { ar: "المخازن", en: "Stores" },
