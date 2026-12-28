@@ -218,7 +218,13 @@ export default function StoreItemsPage() {
       setCreating(false);
       setEditing(null);
       reset();
+      // Invalidate so every view of the item list is marked stale, and refetch
+      // this one outright: creating the first item into an empty list left the
+      // empty state on screen until تحديث was pressed, and the refresh button
+      // (a plain refetch) is the thing that provably works. The import path
+      // already does both.
       queryClient.invalidateQueries({ queryKey: ["/api/inventory/items"] });
+      void items.refetch();
     },
     onError: (err: Error) => toast.error(err.message),
   });
