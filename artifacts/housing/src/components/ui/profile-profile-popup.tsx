@@ -38,6 +38,7 @@ import { formatDate } from "@/lib/date-utils";
 import { Link } from "wouter";
 import { ImageLightbox } from "@/components/ui/image-lightbox";
 import { useAllRows } from "@/lib/use-all-rows";
+import { useScopedPath } from "@/lib/scoped-path";
 
 interface ProfileProfilePopupProps {
   profileId: number | null;
@@ -52,6 +53,7 @@ export function ProfileProfilePopup({
 }: ProfileProfilePopupProps) {
   const { language } = useLanguage();
   const ar = language === "ar";
+  const scoped = useScopedPath();
   const [companionCache, setCompanionCache] = useState<Record<number, any[]>>(
     {},
   );
@@ -342,7 +344,7 @@ export function ProfileProfilePopup({
                           : emp.status}
                   </Badge>
                 </div>
-                <Link href={`/profiles/${emp.id}`} onClick={onClose}>
+                <Link href={scoped(`/profiles/${emp.id}`)} onClick={onClose}>
                   <Button size="sm" variant="outline" className="shrink-0">
                     <ExternalLink className="w-3.5 h-3.5" />
                   </Button>

@@ -469,6 +469,10 @@ router.get(
           status: assignmentsTable.status,
           createdAt: assignmentsTable.createdAt,
           roomNumber: roomsTable.roomNumber,
+          // The cashier's new-account dialog reads the room type off the stay
+          // it picks; without it here the field stayed empty while the resident
+          // and the room came through.
+          roomType: roomsTable.roomType,
           buildingId: roomsTable.buildingId,
           floorId: roomsTable.floorId,
           buildingName: buildingsTable.name,
@@ -505,6 +509,7 @@ router.get(
     const mapped = assignments.map((a) => ({
       ...fmtAssignment({ ...a, propertyId }),
       roomNumber: a.roomNumber ?? null,
+      roomType: a.roomType ?? null,
       buildingId: a.buildingId ?? null,
       floorId: a.floorId ?? null,
       buildingName: a.buildingName ?? null,

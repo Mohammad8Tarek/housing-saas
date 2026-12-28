@@ -103,11 +103,13 @@ import {
   getProfileDisplayDepartment,
 } from "@/lib/profile-display-utils";
 import { showApiError } from "@/lib/api-error";
+import { useScopedPath } from "@/lib/scoped-path";
 export function ProfilesPage() {
   const { activePropertyId, activeProperty } = useProperty();
   const { language } = useLanguage();
   const queryClient = useQueryClient();
   const ar = language === "ar";
+  const scoped = useScopedPath();
 
   const [isOpen, setIsOpen] = useState(false);
   const [importOpen, setImportOpen] = useState(false);
@@ -1695,7 +1697,7 @@ export function ProfilesPage() {
                           >
                             <DropdownMenuItem asChild>
                               <Link
-                                href={`/profiles/${emp.id}`}
+                                href={scoped(`/profiles/${emp.id}`)}
                                 className="cursor-pointer"
                               >
                                 <Eye className="w-4 h-4 mr-2 rtl:ml-2 rtl:mr-0 text-blue-500" />

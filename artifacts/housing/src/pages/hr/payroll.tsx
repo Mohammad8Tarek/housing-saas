@@ -43,6 +43,7 @@ import {
 import { payslipHtml, payslipsHtml } from "./payslip";
 
 import { showApiError } from "@/lib/api-error";
+import { useScopedPath } from "@/lib/scoped-path";
 type Run = {
   id: number;
   period: string;
@@ -67,6 +68,7 @@ type Line = {
 export default function HrPayrollPage() {
   const { language } = useLanguage();
   const ar = language === "ar";
+  const scoped = useScopedPath();
   const propertyId = useActivePropertyId();
   const queryClient = useQueryClient();
   const [, navigate] = useLocation();
@@ -293,7 +295,7 @@ export default function HrPayrollPage() {
                   <button
                     type="button"
                     className="underline decoration-dotted underline-offset-4 hover:text-primary"
-                    onClick={() => navigate(`/hr/payroll/${run.id}`)}
+                    onClick={() => navigate(scoped(`/hr/payroll/${run.id}`))}
                   >
                     {run.period}
                   </button>

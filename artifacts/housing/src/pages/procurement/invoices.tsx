@@ -41,6 +41,7 @@ import { formatDate } from "@/lib/date-utils";
 import { apiGet, apiSend, money, useActivePropertyId } from "./shared";
 
 import { showApiError } from "@/lib/api-error";
+import { useScopedPath } from "@/lib/scoped-path";
 type InvoiceRow = {
   id: number;
   invoiceNumber: string;
@@ -60,6 +61,7 @@ type InvoiceRow = {
 export default function SupplierInvoicesPage() {
   const { language } = useLanguage();
   const ar = language === "ar";
+  const scoped = useScopedPath();
   const { propertySlug } = useProperty() as { propertySlug?: string };
   const propertyId = useActivePropertyId();
   const { can } = usePermission();
@@ -281,7 +283,9 @@ export default function SupplierInvoicesPage() {
                   <button
                     type="button"
                     className="underline decoration-dotted underline-offset-4 hover:text-primary"
-                    onClick={() => navigate(`/procurement/invoices/${row.id}`)}
+                    onClick={() =>
+                      navigate(scoped(`/procurement/invoices/${row.id}`))
+                    }
                   >
                     {row.invoiceNumber}
                   </button>

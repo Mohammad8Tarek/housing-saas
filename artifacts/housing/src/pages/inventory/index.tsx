@@ -33,10 +33,12 @@ import {
 } from "./shared";
 
 import { showApiError } from "@/lib/api-error";
+import { useScopedPath } from "@/lib/scoped-path";
 export default function InventoryOverviewPage() {
   const { language } = useLanguage();
   const ar = language === "ar";
   const propertyId = useActivePropertyId();
+  const scoped = useScopedPath();
   const [search, setSearch] = useState("");
   const [belowMinOnly, setBelowMinOnly] = useState(false);
 
@@ -138,10 +140,16 @@ export default function InventoryOverviewPage() {
     [ar, data],
   );
 
+  // The quick actions stay inside the property being looked at: without the
+  // slug the fallback route resolves them against the active property, which
+  // can be a different hotel entirely.
   const quickLinks = [
-    { href: "/inventory/moves", label: ar ? "سجل الحركة" : "Stock ledger" },
-    { href: "/inventory/items", label: ar ? "الأصناف" : "Items" },
-    { href: "/inventory/locations", label: ar ? "المخازن" : "Stores" },
+    {
+      href: scoped("/inventory/moves"),
+      label: ar ? "سجل الحركة" : "Stock ledger",
+    },
+    { href: scoped("/inventory/items"), label: ar ? "الأصناف" : "Items" },
+    { href: scoped("/inventory/locations"), label: ar ? "المخازن" : "Stores" },
   ];
 
   return (
