@@ -7,6 +7,7 @@ import {
   QueryClientProvider,
 } from "@tanstack/react-query";
 import { Toaster as SonnerToaster } from "@/components/ui/sonner";
+import { showApiError } from "@/lib/api-error";
 import { PrintPreviewHost } from "@/components/PrintPreviewHost";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -147,6 +148,13 @@ let mutationRefreshTimer: ReturnType<typeof setTimeout> | null = null;
 
 const queryClient = new QueryClient({
   mutationCache: new MutationCache({
+    // A write that fails must say so. A screen that handles its own failure
+    // keeps its own words; every other one gets the server's message here, so a
+    // new screen cannot repeat the dead-button failure this was found by.
+    onError: (error, _variables, _context, mutation) => {
+      if (mutation.options.onError) return;
+      showApiError(error);
+    },
     onSuccess: (_data, _variables, _context, mutation) => {
       // Don't auto-invalidate all queries on auth mutations (login/logout)
       const mutationKey = mutation.options.mutationKey;

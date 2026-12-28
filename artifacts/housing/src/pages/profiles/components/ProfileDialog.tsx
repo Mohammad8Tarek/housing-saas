@@ -515,6 +515,12 @@ export function ProfileDialog({
     if (!form.nationalId?.trim()) {
       errs.nationalId = ar ? "رقم الهوية مطلوب" : "National ID required";
     }
+    // The database requires it and the API answers 400 with its own Arabic
+    // message, which the dialog never showed: the save looked dead. It is
+    // required here so the field says so before the request is sent.
+    if (!form.dateOfBirth?.trim()) {
+      errs.dateOfBirth = ar ? "تاريخ الميلاد مطلوب" : "Date of birth required";
+    }
 
     if (form.employmentType === "THIRD_PARTY") {
       if (!form.companyName?.trim()) {
@@ -1047,12 +1053,19 @@ export function ProfileDialog({
                   </Select>
                 </FormRow>
 
-                <FormRow label={ar ? "تاريخ الميلاد" : "Date of Birth"}>
+                <FormRow label={ar ? "تاريخ الميلاد *" : "Date of Birth *"}>
                   <DateInput
                     value={form.dateOfBirth}
                     onChange={(iso) => set("dateOfBirth", iso)}
-                    className="h-9"
+                    className={
+                      errors.dateOfBirth ? "h-9 border-destructive" : "h-9"
+                    }
                   />
+                  {errors.dateOfBirth && (
+                    <p className="text-xs text-destructive mt-1">
+                      {errors.dateOfBirth}
+                    </p>
+                  )}
                 </FormRow>
               </div>
 
