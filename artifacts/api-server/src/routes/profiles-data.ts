@@ -28,6 +28,7 @@ import {
   type CsvColumn,
   type ImportIssue,
 } from "../lib/csv.js";
+import { filterSensitive } from "./profiles/shared.js";
 import { ProfilesImportBody } from "../validation/schemas.js";
 import { runBulkProfiles } from "./profiles/bulk-import.js";
 
@@ -270,7 +271,10 @@ router.get(
           .orderBy(profilesTable.profileId),
       );
 
-      const body = toCsv(
+      // The screen masks a national ID and a phone number for anyone without
+      // profiles.view_sensitive. A file that skips the same masking hands that
+      // person through the download what the screen hides from them.
+      const sheet = filterSensitive(
         rows.map((r) => ({
           profileId: r.profileId ?? "",
           firstName: r.firstName ?? "",
@@ -298,8 +302,9 @@ router.get(
           address: r.address ?? "",
           emergencyContact: r.emergencyContact ?? "",
         })),
-        COLUMNS,
-      );
+        req,
+      ) as Record<string, any>[];
+      const body = toCsv(sheet, COLUMNS);
 
       res
         .type("text/csv; charset=utf-8")
