@@ -31,7 +31,11 @@ describe("isDirtyRoomStatus", () => {
   });
 
   it("exposes the dirty state list", () => {
-    expect([...DIRTY_ROOM_STATES]).toEqual(["dirty", "occupied_dirty"]);
+    expect([...DIRTY_ROOM_STATES]).toEqual([
+      "dirty",
+      "vacant_dirty",
+      "occupied_dirty",
+    ]);
   });
 });
 
