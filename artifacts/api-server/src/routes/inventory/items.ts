@@ -347,6 +347,44 @@ router.delete(
 
 // ─── Store items ──────────────────────────────────────────────────────────
 
+/**
+ * One item, for its own page. Without this the page could only be served by the
+ * list, which answers with a page of items and would have shown "not found" for
+ * a record that exists.
+ */
+router.get(
+  "/items/:id",
+  requirePermission("inventory", "view"),
+  validate({ params: IdParams }),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+      const id = Number(req.params.id);
+
+      const row = await withTenant(propertyId, async (tenantDb) => {
+        const [found] = await tenantDb
+          .select()
+          .from(storeItemsTable)
+          .where(eq(storeItemsTable.id, id));
+        return found ?? null;
+      });
+
+      if (!row) {
+        res.status(404).json({
+          success: false,
+          message: "الصنف غير موجود",
+          messageEn: "Item not found",
+        });
+        return;
+      }
+      res.json({ success: true, data: row });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
 router.get(
   "/items",
   requirePermission("inventory", "view"),
