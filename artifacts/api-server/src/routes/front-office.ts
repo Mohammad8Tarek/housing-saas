@@ -388,6 +388,19 @@ async function planNightsUpTo(
   const loaded = await loadRatePlan(tenantDb, Number(folio.rate_plan_id));
   if (!loaded) return { nights: [], rateMissing: true };
 
+  // A folio whose departure is not after its arrival has no night to price.
+  // nightsBetween throws on that, and the throw took the whole night audit -
+  // and with it the day close - down with a 500: one odd account stopping the
+  // hotel from rolling its date. It is not a missing rate either; there is
+  // simply nothing to charge.
+  if (String(folio.check_out_date) <= String(folio.check_in_date)) {
+    return {
+      nights: [],
+      rateMissing: false,
+      currency: loaded.currency ?? null,
+    };
+  }
+
   const rate = computeStayRate({
     plan: loaded.plan,
     prices: loaded.prices,
