@@ -403,7 +403,10 @@ router.get(
       });
     } catch (err: any) {
       logger.error({ err }, "[Room QR Generator] Error");
-      res.status(500).json({ error: "Failed to generate QR code" });
+      res.status(500).json({
+        error: "Failed to generate QR code",
+        errorAr: "تعذّر إنشاء رمز QR",
+      });
     }
   },
 );

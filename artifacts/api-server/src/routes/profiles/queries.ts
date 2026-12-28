@@ -557,7 +557,9 @@ router.get(
     }
 
     if (!profile) {
-      res.status(404).json({ error: "Profile not found" });
+      res
+        .status(404)
+        .json({ error: "Profile not found", errorAr: "الملف غير موجود" });
       return;
     }
 
@@ -625,7 +627,7 @@ router.get(
     let propertyId = getTenantId(req);
     const id = Number(req.params.id);
     if (!id) {
-      res.status(400).json({ error: "Invalid id" });
+      res.status(400).json({ error: "Invalid id", errorAr: "معرّف غير صالح" });
       return;
     }
 
@@ -635,7 +637,9 @@ router.get(
       propertyScopeOf(req),
     );
     if (!resolved) {
-      res.status(404).json({ error: "Profile not found" });
+      res
+        .status(404)
+        .json({ error: "Profile not found", errorAr: "الملف غير موجود" });
       return;
     }
     propertyId = resolved.propertyId;

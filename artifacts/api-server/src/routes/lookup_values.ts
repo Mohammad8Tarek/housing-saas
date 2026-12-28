@@ -74,7 +74,7 @@ router.post(
     let { category, value, valueAr, parentValue, extraValue, sortOrder } =
       req.body;
     if (!propertyId || !category || (!value && !valueAr)) {
-      res.status(400).json({ error: "Missing fields" });
+      res.status(400).json({ error: "Missing fields", errorAr: "حقول ناقصة" });
       return;
     }
 
@@ -287,7 +287,7 @@ router.patch(
 
     const id = parseInt(String(req.params.id));
     if (isNaN(id)) {
-      res.status(400).json({ error: "Invalid id" });
+      res.status(400).json({ error: "Invalid id", errorAr: "معرّف غير صالح" });
       return;
     }
 
@@ -317,7 +317,10 @@ router.patch(
     if (disabled !== undefined) updateData.disabled = Boolean(disabled);
 
     if (Object.keys(updateData).length === 0) {
-      res.status(400).json({ error: "No fields to update" });
+      res.status(400).json({
+        error: "No fields to update",
+        errorAr: "لا توجد حقول للتحديث",
+      });
       return;
     }
 
@@ -331,7 +334,7 @@ router.patch(
     });
 
     if (!updated) {
-      res.status(404).json({ error: "Not found" });
+      res.status(404).json({ error: "Not found", errorAr: "غير موجود" });
       return;
     }
 
@@ -361,7 +364,7 @@ router.delete(
 
     const id = parseInt(String(req.params.id));
     if (isNaN(id)) {
-      res.status(400).json({ error: "Invalid id" });
+      res.status(400).json({ error: "Invalid id", errorAr: "معرّف غير صالح" });
       return;
     }
 

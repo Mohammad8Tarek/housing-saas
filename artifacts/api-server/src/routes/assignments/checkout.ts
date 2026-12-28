@@ -46,7 +46,9 @@ router.post(
     const params = CheckoutAssignmentParams.safeParse(req.params);
     const parsed = CheckoutAssignmentBody.safeParse(req.body);
     if (!params.success || !parsed.success) {
-      res.status(400).json({ error: "Invalid request" });
+      res
+        .status(400)
+        .json({ error: "Invalid request", errorAr: "الطلب غير صالح" });
       return;
     }
 
@@ -89,7 +91,9 @@ router.post(
     }
 
     if (!assignment) {
-      res.status(404).json({ error: "Assignment not found" });
+      res
+        .status(404)
+        .json({ error: "Assignment not found", errorAr: "التسكين غير موجود" });
       return;
     }
 
@@ -97,6 +101,7 @@ router.post(
     if (!userCanAccessProperty(authUser, propertyId)) {
       res.status(403).json({
         error: "Access denied to the hotel where this resident is housed",
+        errorAr: "لا صلاحية على الفندق الذي يسكن فيه هذا المقيم",
       });
       return;
     }
@@ -209,6 +214,7 @@ router.post(
     if (!result) {
       res.status(409).json({
         error: "This stay has already been checked out.",
+        errorAr: "تم تسجيل خروج هذا التسكين بالفعل.",
         messageAr: "المغادرة دي اتسجلت بالفعل.",
         code: "ALREADY_CHECKED_OUT",
       });

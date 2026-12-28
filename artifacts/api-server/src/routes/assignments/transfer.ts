@@ -61,7 +61,9 @@ router.post(
     const params = TransferAssignmentParams.safeParse(req.params);
     const parsed = TransferAssignmentBody.safeParse(req.body);
     if (!params.success || !parsed.success) {
-      res.status(400).json({ error: "Invalid request" });
+      res
+        .status(400)
+        .json({ error: "Invalid request", errorAr: "الطلب غير صالح" });
       return;
     }
 
@@ -93,7 +95,9 @@ router.post(
     }
 
     if (!assignment) {
-      res.status(404).json({ error: "Assignment not found" });
+      res
+        .status(404)
+        .json({ error: "Assignment not found", errorAr: "التسكين غير موجود" });
       return;
     }
 
@@ -101,6 +105,7 @@ router.post(
     if (!userCanAccessProperty(authUser, propertyId)) {
       res.status(403).json({
         error: "Access denied to the hotel where this resident is housed",
+        errorAr: "لا صلاحية على الفندق الذي يسكن فيه هذا المقيم",
       });
       return;
     }
@@ -173,6 +178,7 @@ router.post(
       if (!newRoom)
         return {
           error: "New room not found",
+          errorAr: "الغرفة الجديدة غير موجودة",
           code: "ROOM_NOT_FOUND",
           status: 404,
         };

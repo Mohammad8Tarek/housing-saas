@@ -342,7 +342,10 @@ router.get(
       });
     } catch (error: any) {
       logger.error({ err: error }, "[List Hostings API] Error");
-      res.status(500).json({ error: "Failed to fetch hostings" });
+      res.status(500).json({
+        error: "Failed to fetch hostings",
+        errorAr: "تعذّر تحميل الاستضافات",
+      });
     }
   },
 );
@@ -624,7 +627,10 @@ router.get(
       });
     } catch (error: any) {
       logger.error({ err: error }, "[Hostings API] Error fetching hosting");
-      res.status(500).json({ error: "Failed to fetch hosting" });
+      res.status(500).json({
+        error: "Failed to fetch hosting",
+        errorAr: "تعذّر تحميل الاستضافة",
+      });
     }
   },
 );
@@ -765,7 +771,10 @@ router.patch(
       res.json(response);
     } catch (error: any) {
       logger.error({ err: error }, "[Update Hosting API] Error");
-      res.status(500).json({ error: "Failed to update hosting" });
+      res.status(500).json({
+        error: "Failed to update hosting",
+        errorAr: "تعذّر تحديث الاستضافة",
+      });
     }
   },
 );
@@ -969,7 +978,10 @@ router.post(
       res.json(response);
     } catch (error: any) {
       logger.error({ err: error }, "[Approve Hosting API] Error");
-      res.status(500).json({ error: "Failed to approve hosting" });
+      res.status(500).json({
+        error: "Failed to approve hosting",
+        errorAr: "تعذّر اعتماد الاستضافة",
+      });
     }
   },
 );
@@ -1162,7 +1174,10 @@ router.post(
       res.json(response);
     } catch (error: any) {
       logger.error({ err: error }, "[Checkin Hosting API] Error");
-      res.status(500).json({ error: "Failed to checkin hosting" });
+      res.status(500).json({
+        error: "Failed to checkin hosting",
+        errorAr: "تعذّر تسجيل دخول الاستضافة",
+      });
     }
   },
 );
@@ -1301,7 +1316,10 @@ router.post(
       res.json(response);
     } catch (error: any) {
       logger.error({ err: error }, "[Checkout API] Error");
-      res.status(500).json({ error: "Failed to checkout hosting" });
+      res.status(500).json({
+        error: "Failed to checkout hosting",
+        errorAr: "تعذّر تسجيل خروج الاستضافة",
+      });
     }
   },
 );
