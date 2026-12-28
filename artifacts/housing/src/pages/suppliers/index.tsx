@@ -154,7 +154,7 @@ export default function SuppliersPage() {
         setImportCsv("");
         setImportFileName("");
         setImportPlan(null);
-        queryClient.invalidateQueries({ queryKey: ["/api/suppliers"] });
+        queryClient.invalidateQueries({ queryKey: ["/api/suppliers/list"] });
       }
     },
     onError: (err: any) =>
@@ -221,7 +221,7 @@ export default function SuppliersPage() {
       setDialogOpen(false);
       setEditingId(null);
       setForm({ ...emptyForm });
-      queryClient.invalidateQueries({ queryKey: ["/api/suppliers"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/suppliers/list"] });
     },
     onError: (err: any) =>
       toast.error(err?.message || (ar ? "فشل الحفظ" : "Failed to save")),
@@ -273,7 +273,9 @@ export default function SuppliersPage() {
               variant="outline"
               size="sm"
               onClick={() =>
-                queryClient.invalidateQueries({ queryKey: ["/api/suppliers"] })
+                queryClient.invalidateQueries({
+                  queryKey: ["/api/suppliers/list"],
+                })
               }
             >
               <RefreshCw className="h-4 w-4 me-2" />
