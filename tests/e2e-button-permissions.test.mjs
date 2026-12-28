@@ -178,6 +178,12 @@ const BUTTONS = [
   ],
   ["front_office.manage_rates", "POST", "/front-office/rate-plans", {}],
   [
+    "front_office.manage_rates",
+    "PUT",
+    "/front-office/rate-plans/999999/prices",
+    {},
+  ],
+  [
     "front_office.post_charge",
     "POST",
     "/front-office/folios/999999/postings",
