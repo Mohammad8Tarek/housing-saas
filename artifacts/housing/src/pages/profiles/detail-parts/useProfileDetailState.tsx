@@ -33,6 +33,7 @@ import {
 import { useAllRows } from "@/lib/use-all-rows";
 import { ensureOk, errorMessage } from "@/lib/api-response";
 
+import { showApiError } from "@/lib/api-error";
 export function useProfileDetailState() {
   const { id } = useParams();
   const profileId = Number(id);
@@ -497,7 +498,7 @@ export function useProfileDetailState() {
         queryKey: ["/api/assignments/in-house"],
       });
     } catch (err: any) {
-      toast.error(err.message || (ar ? "فشل التمديد" : "Failed to extend"));
+      showApiError(err, ar ? "فشل التمديد" : "Failed to extend");
     } finally {
       setExtendLoading(false);
     }

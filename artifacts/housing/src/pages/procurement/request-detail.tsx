@@ -29,6 +29,7 @@ import {
 } from "./shared";
 import { usePermission } from "@/hooks/use-permission";
 
+import { showApiError } from "@/lib/api-error";
 type RequestItem = {
   id: number;
   description: string;
@@ -138,21 +139,21 @@ export default function PurchaseRequestDetailPage() {
       ar ? "تم إرسال الطلب للاعتماد" : "Sent for approval",
     ),
     onError: (err: any) =>
-      toast.error(err?.message || (ar ? "تعذر الإرسال" : "Failed to submit")),
+      showApiError(err, ar ? "تعذر الإرسال" : "Failed to submit"),
   });
 
   const approveMutation = useMutation({
     mutationFn: () => action("approve"),
     onSuccess: afterAction(ar ? "تم اعتماد الطلب" : "Request approved"),
     onError: (err: any) =>
-      toast.error(err?.message || (ar ? "تعذر الاعتماد" : "Failed to approve")),
+      showApiError(err, ar ? "تعذر الاعتماد" : "Failed to approve"),
   });
 
   const rejectMutation = useMutation({
     mutationFn: () => action("reject", { reason: reason.trim() }),
     onSuccess: afterAction(ar ? "تم رفض الطلب" : "Request rejected"),
     onError: (err: any) =>
-      toast.error(err?.message || (ar ? "تعذر الرفض" : "Failed to reject")),
+      showApiError(err, ar ? "تعذر الرفض" : "Failed to reject"),
   });
 
   if (query.isLoading) {

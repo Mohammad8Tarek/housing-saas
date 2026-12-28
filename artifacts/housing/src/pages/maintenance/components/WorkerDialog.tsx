@@ -39,6 +39,7 @@ import {
   Loader2,
 } from "lucide-react";
 
+import { showApiError } from "@/lib/api-error";
 export interface Worker {
   id?: number;
   name: string;
@@ -233,9 +234,9 @@ export function WorkerDialog({
       onOpenChange(false);
       onSuccess?.();
     } catch (err: any) {
-      toast.error(
-        err.message ||
-          (ar ? "حدث خطأ غير متوقع" : "An unexpected error occurred"),
+      showApiError(
+        err,
+        ar ? "حدث خطأ غير متوقع" : "An unexpected error occurred",
       );
     } finally {
       setLoading(false);

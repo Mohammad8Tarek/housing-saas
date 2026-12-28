@@ -54,6 +54,7 @@ import {
 } from "./shared";
 import type { Folio, FolioListItem, FolioPosting, RatePlan } from "./shared";
 
+import { showApiError } from "@/lib/api-error";
 /**
  * Cashiering › Billing — the Opera folio screen.
  *
@@ -307,7 +308,7 @@ export default function Billing() {
         if (!res.ok) throw new Error(data?.error || "Failed to load the folio");
         setFolio(data);
       } catch (err: any) {
-        toast.error(err?.message || "Failed to load the folio");
+        showApiError(err, "Failed to load the folio");
       } finally {
         setFolioLoading(false);
       }
@@ -371,7 +372,7 @@ export default function Billing() {
       }));
       await loadFolios();
     } catch (err: any) {
-      toast.error(err?.message || "Failed to open the folio");
+      showApiError(err, "Failed to open the folio");
     } finally {
       setBusy(false);
     }
@@ -462,7 +463,7 @@ export default function Billing() {
       await loadFolios();
       await loadUnposted();
     } catch (err: any) {
-      toast.error(err?.message || "Failed to post to the folio");
+      showApiError(err, "Failed to post to the folio");
     } finally {
       setBusy(false);
     }
@@ -496,7 +497,7 @@ export default function Billing() {
         toast.success(ar ? "تم إلغاء الحركة" : "Posting voided");
       }
     } catch (err: any) {
-      toast.error(err?.message || "Failed to void the posting");
+      showApiError(err, "Failed to void the posting");
     } finally {
       setBusy(false);
     }
@@ -522,7 +523,7 @@ export default function Billing() {
       toast.success(ar ? "تم تحديد خطة السعر" : "Rate plan set");
       await loadFolios();
     } catch (err: any) {
-      toast.error(err?.message || "Failed to change the rate plan");
+      showApiError(err, "Failed to change the rate plan");
     } finally {
       setBusy(false);
     }
@@ -542,7 +543,7 @@ export default function Billing() {
       setFolio(null);
       await loadFolios();
     } catch (err: any) {
-      toast.error(err?.message || "Failed to close the folio");
+      showApiError(err, "Failed to close the folio");
     } finally {
       setBusy(false);
     }

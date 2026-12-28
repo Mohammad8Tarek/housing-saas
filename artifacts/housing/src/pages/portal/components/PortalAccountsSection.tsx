@@ -37,6 +37,7 @@ import {
   UserX,
 } from "lucide-react";
 
+import { showApiError } from "@/lib/api-error";
 export function PortalAccountsSection() {
   const { activePropertyId } = useProperty();
   const { language } = useLanguage();
@@ -157,9 +158,9 @@ export function PortalAccountsSection() {
       });
     },
     onError: (e: any) =>
-      toast.error(
-        e?.message ||
-          (ar ? "حدث خطأ أثناء تغيير الحالة" : "Error updating status"),
+      showApiError(
+        e,
+        ar ? "حدث خطأ أثناء تغيير الحالة" : "Error updating status",
       ),
   });
 
@@ -205,11 +206,11 @@ export function PortalAccountsSection() {
       });
     },
     onError: (e: any) =>
-      toast.error(
-        e?.message ||
-          (ar
-            ? "حدث خطأ أثناء إعادة تعيين كلمة المرور"
-            : "Error resetting password"),
+      showApiError(
+        e,
+        ar
+          ? "حدث خطأ أثناء إعادة تعيين كلمة المرور"
+          : "Error resetting password",
       ),
   });
 

@@ -33,6 +33,7 @@ import {
 import { toast } from "sonner";
 import { PermissionGate } from "@/components/ui/permission-gate";
 
+import { showApiError } from "@/lib/api-error";
 type PropertyId = number | "all" | null | undefined;
 
 type GateDevice = {
@@ -120,9 +121,7 @@ export function GatesDevicesSection({
       const data = await readApiResponse(resp);
       setDevices((data.data || []) as GateDevice[]);
     } catch (err: any) {
-      toast.error(
-        err.message || (ar ? "تعذر تحميل الأجهزة" : "Failed to load devices"),
-      );
+      showApiError(err, ar ? "تعذر تحميل الأجهزة" : "Failed to load devices");
     } finally {
       setLoading(false);
     }
@@ -163,7 +162,7 @@ export function GatesDevicesSection({
       setForm(emptyForm);
       await load();
     } catch (err: any) {
-      toast.error(err.message || (ar ? "تعذر الحفظ" : "Save failed"));
+      showApiError(err, ar ? "تعذر الحفظ" : "Save failed");
     } finally {
       setSaving(false);
     }
@@ -190,7 +189,7 @@ export function GatesDevicesSection({
       if (data.apiKey) setRevealedKey({ id, key: data.apiKey });
       await load();
     } catch (err: any) {
-      toast.error(err.message || (ar ? "تعذر التحديث" : "Update failed"));
+      showApiError(err, ar ? "تعذر التحديث" : "Update failed");
     }
   };
 
@@ -209,7 +208,7 @@ export function GatesDevicesSection({
       toast.success(ar ? "تم حذف الجهاز" : "Device deleted");
       await load();
     } catch (err: any) {
-      toast.error(err.message || (ar ? "تعذر الحذف" : "Delete failed"));
+      showApiError(err, ar ? "تعذر الحذف" : "Delete failed");
     }
   };
 

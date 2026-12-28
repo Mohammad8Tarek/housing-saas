@@ -59,6 +59,7 @@ import {
   HardHat,
 } from "lucide-react";
 
+import { showApiError } from "@/lib/api-error";
 interface WorkersTabProps {
   propertyId: number;
   propertyName?: string;
@@ -199,7 +200,7 @@ export function WorkersTab({
       await queryClient.invalidateQueries({ queryKey: ["/api/workers"] });
       setDeleteTarget(null);
     } catch (err: any) {
-      toast.error(err.message || (ar ? "حدث خطأ" : "An error occurred"));
+      showApiError(err, ar ? "حدث خطأ" : "An error occurred");
     } finally {
       setDeleting(false);
     }

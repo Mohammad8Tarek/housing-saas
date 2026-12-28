@@ -60,6 +60,7 @@ import {
 } from "./shared";
 import { formatDate } from "@/lib/date-utils";
 
+import { showApiError } from "@/lib/api-error";
 type Refusal = {
   id: number;
   action: string;
@@ -361,7 +362,7 @@ export default function AccountingEntriesPage() {
       }
       queryClient.invalidateQueries({ queryKey: ["accounting"] });
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err) => showApiError(err),
   });
 
   const setPeriodStatus = (period: string, status: "open" | "closed") => {
@@ -411,7 +412,7 @@ export default function AccountingEntriesPage() {
       setPeriodStatus(target, "closed");
       queryClient.invalidateQueries({ queryKey: ["accounting"] });
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err) => showApiError(err),
   });
 
   const reopenPeriod = useMutation({
@@ -429,7 +430,7 @@ export default function AccountingEntriesPage() {
       setReopenReason("");
       queryClient.invalidateQueries({ queryKey: ["accounting"] });
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err) => showApiError(err),
   });
 
   const summary = summaryQuery.data?.data;
@@ -477,7 +478,7 @@ export default function AccountingEntriesPage() {
       setDescriptionAr("");
       queryClient.invalidateQueries({ queryKey: ["accounting"] });
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err) => showApiError(err),
   });
 
   const postMutation = useMutation({
@@ -487,7 +488,7 @@ export default function AccountingEntriesPage() {
       toast.success(ar ? "تم ترحيل القيد" : "Entry posted");
       queryClient.invalidateQueries({ queryKey: ["accounting"] });
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err) => showApiError(err),
   });
 
   const reverseMutation = useMutation({
@@ -497,7 +498,7 @@ export default function AccountingEntriesPage() {
       toast.success(ar ? "تم إنشاء القيد العكسي" : "Reversing entry created");
       queryClient.invalidateQueries({ queryKey: ["accounting"] });
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err) => showApiError(err),
   });
 
   const deleteMutation = useMutation({
@@ -507,7 +508,7 @@ export default function AccountingEntriesPage() {
       toast.success(ar ? "تم حذف المسودة" : "Draft deleted");
       queryClient.invalidateQueries({ queryKey: ["accounting"] });
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err) => showApiError(err),
   });
 
   return (

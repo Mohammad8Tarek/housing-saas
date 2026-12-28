@@ -46,6 +46,7 @@ import {
 } from "lucide-react";
 import { HousingPulseSection } from "./HousingPulseSection";
 
+import { showApiError } from "@/lib/api-error";
 export function EvaluationsSection({
   onViewReport,
 }: { onViewReport?: () => void } = {}) {
@@ -153,9 +154,9 @@ export function EvaluationsSection({
       setItems([]);
     },
     onError: (e: any) =>
-      toast.error(
-        e?.message ||
-          (ar ? "تعذّر إضافة الاستبيان" : "Could not add the survey"),
+      showApiError(
+        e,
+        ar ? "تعذّر إضافة الاستبيان" : "Could not add the survey",
       ),
   });
 
@@ -226,9 +227,9 @@ export function EvaluationsSection({
       });
     },
     onError: (e: any) =>
-      toast.error(
-        e?.message ||
-          (ar ? "تعذّر حذف الاستبيان" : "Could not delete the survey"),
+      showApiError(
+        e,
+        ar ? "تعذّر حذف الاستبيان" : "Could not delete the survey",
       ),
   });
 

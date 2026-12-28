@@ -61,6 +61,7 @@ import {
 } from "./shared";
 import { formatDate } from "@/lib/date-utils";
 
+import { showApiError } from "@/lib/api-error";
 type Summary = {
   members: { active: number; frozen: number; total: number };
   subscriptions: {
@@ -182,7 +183,7 @@ export default function MembersPage() {
       queryClient.invalidateQueries({ queryKey: ["/api/memberships"] });
     },
     onError: (err: any) =>
-      toast.error(err?.message || (ar ? "فشل الحفظ" : "Failed to save")),
+      showApiError(err, ar ? "فشل الحفظ" : "Failed to save"),
   });
 
   const base = getApiBaseUrl();
@@ -231,7 +232,7 @@ export default function MembersPage() {
       }
     },
     onError: (err: any) =>
-      toast.error(err?.message || (ar ? "فشل الاستيراد" : "Import failed")),
+      showApiError(err, ar ? "فشل الاستيراد" : "Import failed"),
   });
 
   const rows = members.data?.data ?? [];

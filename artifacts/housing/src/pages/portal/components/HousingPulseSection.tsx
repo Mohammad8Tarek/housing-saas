@@ -61,6 +61,7 @@ import { usePermission } from "@/hooks/use-permission";
 import { Progress } from "@/components/ui/progress";
 import { DataPagination } from "@/components/DataPagination";
 
+import { showApiError } from "@/lib/api-error";
 export function HousingPulseSection() {
   const { activePropertyId, properties } = useProperty();
   const { language } = useLanguage();
@@ -202,9 +203,9 @@ export function HousingPulseSection() {
       setIsConfigOpen(false);
     },
     onError: (err: any) => {
-      toast.error(
-        err.message ||
-          (ar ? "فشل حفظ الإعدادات" : "Failed to save configuration"),
+      showApiError(
+        err,
+        ar ? "فشل حفظ الإعدادات" : "Failed to save configuration",
       );
     },
   });
@@ -238,9 +239,7 @@ export function HousingPulseSection() {
       setIsPushConfirmOpen(false);
     },
     onError: (err: any) => {
-      toast.error(
-        err.message || (ar ? "فشل إرسال الاستطلاع" : "Failed to push survey"),
-      );
+      showApiError(err, ar ? "فشل إرسال الاستطلاع" : "Failed to push survey");
     },
   });
 

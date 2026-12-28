@@ -61,6 +61,7 @@ import {
   type HrSummary,
 } from "./shared";
 
+import { showApiError } from "@/lib/api-error";
 type ImportPlan = {
   dryRun: boolean;
   total: number;
@@ -291,7 +292,7 @@ export default function HrEmployeesPage() {
       setForm({ ...emptyForm });
       queryClient.invalidateQueries({ queryKey: ["hr"] });
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err) => showApiError(err),
   });
 
   const importMutation = useMutation({
@@ -316,7 +317,7 @@ export default function HrEmployeesPage() {
         queryClient.invalidateQueries({ queryKey: ["hr"] });
       }
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err) => showApiError(err),
   });
 
   const openCreate = () => {

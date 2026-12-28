@@ -64,6 +64,7 @@ import {
 } from "../../utils";
 import { useLookupValues, LOOKUP_CATEGORIES } from "@/hooks/use-lookup-values";
 
+import { showApiError } from "@/lib/api-error";
 const DEFAULT_ROOM_TYPES = [
   "Standard",
   "Deluxe",
@@ -349,7 +350,7 @@ export function BuildingsTab({ propertyId, buildings, floors, rooms }: Props) {
     } catch (err: any) {
       console.error(err);
       setIsBuildingGenerating(false);
-      toast.error(err.message || (ar ? "حدث خطأ" : "Something went wrong"));
+      showApiError(err, ar ? "حدث خطأ" : "Something went wrong");
     }
   };
 
@@ -369,7 +370,7 @@ export function BuildingsTab({ propertyId, buildings, floors, rooms }: Props) {
       setDeleteBuilding(null);
       invalidateAllHousingQueries();
     } catch (err: any) {
-      toast.error(err.message || (ar ? "حدث خطأ" : "Failed to delete"));
+      showApiError(err, ar ? "حدث خطأ" : "Failed to delete");
     }
   };
 

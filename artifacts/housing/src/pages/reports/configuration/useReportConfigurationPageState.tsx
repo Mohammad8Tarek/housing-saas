@@ -19,6 +19,7 @@ import type {
   ReportKpiItem,
 } from "../components/PrintableReportDocument";
 
+import { showApiError } from "@/lib/api-error";
 export function useReportConfigurationPageState() {
   const { propertySlug, properties, activePropertyId } = useProperty();
   const { language } = useLanguage();
@@ -259,9 +260,7 @@ export function useReportConfigurationPageState() {
       refetchTemplates();
     },
     onError: (err: any) => {
-      toast.error(
-        err.message || (ar ? "فشل حفظ النموذج" : "Failed to save template"),
-      );
+      showApiError(err, ar ? "فشل حفظ النموذج" : "Failed to save template");
     },
   });
 
@@ -495,9 +494,7 @@ export function useReportConfigurationPageState() {
       );
     } catch (err: any) {
       toast.dismiss();
-      toast.error(
-        err.message || (ar ? "فشل تصدير Excel" : "Failed to export Excel"),
-      );
+      showApiError(err, ar ? "فشل تصدير Excel" : "Failed to export Excel");
     }
   };
 
@@ -677,9 +674,7 @@ export function useReportConfigurationPageState() {
       setIsStudioOpen(true);
     } catch (err: any) {
       toast.dismiss();
-      toast.error(
-        err.message || (ar ? "فشل تجهيز التقرير" : "Failed to prepare report"),
-      );
+      showApiError(err, ar ? "فشل تجهيز التقرير" : "Failed to prepare report");
     } finally {
       setIsFetchingStudio(false);
     }

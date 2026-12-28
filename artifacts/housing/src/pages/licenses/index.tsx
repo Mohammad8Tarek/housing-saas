@@ -41,6 +41,7 @@ import { usePermission } from "@/hooks/use-permission";
 import { formatDate } from "@/lib/date-utils";
 import type { LicenseStateLite } from "@/components/layout/LicenseBanner";
 
+import { showApiError } from "@/lib/api-error";
 interface LicenseRow extends LicenseStateLite {
   name: string;
   code: string;
@@ -133,7 +134,7 @@ export default function LicensesPage() {
       refresh();
     },
     onError: (err: any) =>
-      toast.error(err?.message || (ar ? "فشل حفظ الرخصة" : "Failed to save")),
+      showApiError(err, ar ? "فشل حفظ الرخصة" : "Failed to save"),
   });
 
   const suspendMutation = useMutation({
@@ -152,7 +153,7 @@ export default function LicensesPage() {
       refresh();
     },
     onError: (err: any) =>
-      toast.error(err?.message || (ar ? "فشل الإيقاف" : "Failed to suspend")),
+      showApiError(err, ar ? "فشل الإيقاف" : "Failed to suspend"),
   });
 
   const resumeMutation = useMutation({
@@ -166,9 +167,7 @@ export default function LicensesPage() {
       refresh();
     },
     onError: (err: any) =>
-      toast.error(
-        err?.message || (ar ? "فشل إعادة التفعيل" : "Failed to resume"),
-      ),
+      showApiError(err, ar ? "فشل إعادة التفعيل" : "Failed to resume"),
   });
 
   const rows = overview.data?.properties ?? [];

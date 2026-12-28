@@ -32,6 +32,7 @@ import {
 } from "./GuestHostingPage.constants";
 import { useAllRows } from "@/lib/use-all-rows";
 
+import { showApiError } from "@/lib/api-error";
 export function useGuestHostingState() {
   const { activePropertyId, properties, setActivePropertyId } = useProperty();
   const { language } = useLanguage();
@@ -251,7 +252,7 @@ export function useGuestHostingState() {
         );
         resetAndClose();
       },
-      onError: (e: any) => toast.error(e.message || (ar ? "خطأ" : "Error")),
+      onError: (e: any) => showApiError(e, ar ? "خطأ" : "Error"),
     },
   });
 
@@ -305,7 +306,7 @@ export function useGuestHostingState() {
         toast.success(ar ? "تم تحديث الاستضافة" : "Hosting updated");
         setEditDialog({ open: false, hosting: null });
       },
-      onError: (e: any) => toast.error(e.message || (ar ? "خطأ" : "Error")),
+      onError: (e: any) => showApiError(e, ar ? "خطأ" : "Error"),
     },
   });
 

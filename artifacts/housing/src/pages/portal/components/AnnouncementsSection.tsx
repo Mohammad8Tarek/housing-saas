@@ -38,6 +38,7 @@ import {
   BellRing,
 } from "lucide-react";
 
+import { showApiError } from "@/lib/api-error";
 type Announcement = {
   id: number;
   title: string;
@@ -138,8 +139,7 @@ export function AnnouncementsSection() {
       resetForm();
       queryClient.invalidateQueries({ queryKey: listKey });
     },
-    onError: (e: any) =>
-      toast.error(e?.message || (ar ? "فشل الإرسال" : "Failed to send")),
+    onError: (e: any) => showApiError(e, ar ? "فشل الإرسال" : "Failed to send"),
   });
 
   const deleteMutation = useMutation({

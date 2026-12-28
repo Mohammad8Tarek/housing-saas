@@ -43,6 +43,7 @@ import {
 } from "@/components/opera/OperaShell";
 import { NoPropertyCard, useFrontOffice } from "./shared";
 
+import { showApiError } from "@/lib/api-error";
 /**
  * One screen, five lists: Arrivals, Departures, In House, Room Assignment and
  * Manage Reservation are the same Opera shell with different filters, columns
@@ -362,7 +363,7 @@ export default function DeskListScreen({
         setData(body);
       } catch (err: any) {
         setData(null);
-        toast.error(err?.message || "Failed to load the list");
+        showApiError(err, "Failed to load the list");
       } finally {
         setLoading(false);
       }
@@ -407,7 +408,7 @@ export default function DeskListScreen({
       setRoomNumber("");
       if (applied) await run(applied, { sort, limit, page });
     } catch (err: any) {
-      toast.error(err?.message || "Failed to assign the room");
+      showApiError(err, "Failed to assign the room");
     } finally {
       setAssigning(false);
     }

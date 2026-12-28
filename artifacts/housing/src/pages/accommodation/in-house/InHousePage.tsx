@@ -76,6 +76,7 @@ import {
   type PrintAfterTransferState,
 } from "./components/PrintAfterTransferDialog";
 
+import { showApiError } from "@/lib/api-error";
 export { CHECKOUT_REASONS };
 
 export default function InHouse() {
@@ -270,9 +271,9 @@ export default function InHouse() {
         }),
       });
     } catch (err: any) {
-      toast.error(
-        err.message ||
-          (ar ? "فشل إرسال رسالة الواتساب" : "Failed to send WhatsApp message"),
+      showApiError(
+        err,
+        ar ? "فشل إرسال رسالة الواتساب" : "Failed to send WhatsApp message",
       );
     } finally {
       setIsSendingWhatsApp(false);
@@ -471,9 +472,7 @@ export default function InHouse() {
       setVacationDialog({ open: false, emp: null });
       invalidate();
     } catch (err: any) {
-      toast.error(
-        err.message || (ar ? "فشل تسجيل الإجازة" : "Failed to record vacation"),
-      );
+      showApiError(err, ar ? "فشل تسجيل الإجازة" : "Failed to record vacation");
     } finally {
       setVacationSubmitting(false);
     }
@@ -589,9 +588,7 @@ export default function InHouse() {
       invalidate();
       queryClient.invalidateQueries({ queryKey: ["/api/assignments"] });
     } catch (err: any) {
-      toast.error(
-        err.message || (ar ? "فشل تمديد الإقامة" : "Failed to extend stay"),
-      );
+      showApiError(err, ar ? "فشل تمديد الإقامة" : "Failed to extend stay");
     } finally {
       setExtendLoading(false);
     }
@@ -667,9 +664,9 @@ export default function InHouse() {
       invalidate();
       queryClient.invalidateQueries({ queryKey: ["/api/assignments"] });
     } catch (err: any) {
-      toast.error(
-        err.message ||
-          (ar ? "فشل التمديد الجماعي" : "Failed to extend stay in bulk"),
+      showApiError(
+        err,
+        ar ? "فشل التمديد الجماعي" : "Failed to extend stay in bulk",
       );
     } finally {
       setBulkExtendLoading(false);

@@ -55,6 +55,7 @@ import {
 } from "./utils/ticket-export";
 import { useAllRows } from "@/lib/use-all-rows";
 
+import { showApiError } from "@/lib/api-error";
 // Newest report first, then highest id (same order as the API).
 function newestTicketFirst(a: any, b: any) {
   const time = (t: any) =>
@@ -814,7 +815,7 @@ export default function Tickets() {
       const plan = json?.data ?? null;
       if (!res.ok) {
         if (plan) setImportPlan({ ...plan, dryRun });
-        toast.error(json?.message || (ar ? "فشل الاستيراد" : "Import failed"));
+        showApiError(json, ar ? "فشل الاستيراد" : "Import failed");
         return;
       }
       setImportPlan({ ...(plan ?? {}), dryRun });

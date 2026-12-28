@@ -9,7 +9,6 @@ import {
 } from "@workspace/api-client-react";
 import { useProperty } from "@/context/PropertyContext";
 import { toast } from "sonner";
-import { showApiError } from "@/lib/api-error";
 import { useLanguage } from "@/context/LanguageContext";
 import { formatDate } from "@/lib/date-utils";
 import { formatNationality } from "@/lib/countries";
@@ -103,6 +102,7 @@ import {
   getProfileDisplayJobTitle,
   getProfileDisplayDepartment,
 } from "@/lib/profile-display-utils";
+import { showApiError } from "@/lib/api-error";
 export function ProfilesPage() {
   const { activePropertyId, activeProperty } = useProperty();
   const { language } = useLanguage();

@@ -27,6 +27,7 @@ import { toast } from "sonner";
 import { PermissionGate } from "@/components/ui/permission-gate";
 import { usePermission } from "@/hooks/use-permission";
 
+import { showApiError } from "@/lib/api-error";
 type Service = {
   id: number;
   category: "maintenance" | "housekeeping" | "general";
@@ -92,8 +93,7 @@ export function MaintenanceServicesSection({
       refresh();
       toast.success(ar ? "تم الحفظ" : "Saved");
     },
-    onError: (e: any) =>
-      toast.error(e?.message || (ar ? "تعذّر الحفظ" : "Could not save")),
+    onError: (e: any) => showApiError(e, ar ? "تعذّر الحفظ" : "Could not save"),
   });
 
   const [draft, setDraft] = useState({
@@ -115,7 +115,7 @@ export function MaintenanceServicesSection({
       toast.success(ar ? "تمت إضافة الخدمة" : "Service added");
     },
     onError: (e: any) =>
-      toast.error(e?.message || (ar ? "تعذّرت الإضافة" : "Could not add")),
+      showApiError(e, ar ? "تعذّرت الإضافة" : "Could not add"),
   });
 
   return (

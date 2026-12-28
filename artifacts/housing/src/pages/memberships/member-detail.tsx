@@ -47,6 +47,7 @@ import {
 } from "./shared";
 import { formatDate } from "@/lib/date-utils";
 
+import { showApiError } from "@/lib/api-error";
 const today = () => new Date().toISOString().slice(0, 10);
 
 export default function MemberDetailPage() {
@@ -119,7 +120,7 @@ export default function MemberDetailPage() {
       invalidate();
     },
     onError: (err: any) =>
-      toast.error(err?.message || (ar ? "فشل الحفظ" : "Failed to save")),
+      showApiError(err, ar ? "فشل الحفظ" : "Failed to save"),
   });
 
   const subscriptionAction = useMutation({
@@ -139,7 +140,7 @@ export default function MemberDetailPage() {
       invalidate();
     },
     onError: (err: any) =>
-      toast.error(err?.message || (ar ? "فشل التحديث" : "Failed to update")),
+      showApiError(err, ar ? "فشل التحديث" : "Failed to update"),
   });
 
   const addFamily = useMutation({
@@ -157,7 +158,7 @@ export default function MemberDetailPage() {
       invalidate();
     },
     onError: (err: any) =>
-      toast.error(err?.message || (ar ? "فشل الحفظ" : "Failed to save")),
+      showApiError(err, ar ? "فشل الحفظ" : "Failed to save"),
   });
 
   const removeFamily = useMutation({
@@ -187,7 +188,7 @@ export default function MemberDetailPage() {
       invalidate();
     },
     onError: (err: any) =>
-      toast.error(err?.message || (ar ? "فشل الإصدار" : "Failed to issue")),
+      showApiError(err, ar ? "فشل الإصدار" : "Failed to issue"),
   });
 
   const cardAction = useMutation({

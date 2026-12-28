@@ -37,6 +37,7 @@ import {
 } from "./shared";
 import { formatDate } from "@/lib/date-utils";
 
+import { showApiError } from "@/lib/api-error";
 type SubscriptionDetail = {
   subscription: {
     id: number;
@@ -111,7 +112,7 @@ export default function SubscriptionPage() {
       setRefunding(false);
       void query.refetch();
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err) => showApiError(err),
   });
 
   if (query.isLoading) {

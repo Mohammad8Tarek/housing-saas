@@ -53,6 +53,7 @@ import {
   type PreviewableDocument,
 } from "@/components/ui/document-preview-modal";
 
+import { showApiError } from "@/lib/api-error";
 export function ProfileDialog({
   propertyId,
   isOpen,
@@ -477,11 +478,11 @@ export function ProfileDialog({
           : `Fetched resident data for (${emp.firstName || ""} ${emp.lastName || ""}) from HR!`,
       );
     } catch (err: any) {
-      toast.error(
-        err?.message ||
-          (ar
-            ? "فشل جلب بيانات الساكن من سيرفر الـ HR"
-            : "Failed to fetch resident from HR"),
+      showApiError(
+        err,
+        ar
+          ? "فشل جلب بيانات الساكن من سيرفر الـ HR"
+          : "Failed to fetch resident from HR",
       );
     } finally {
       setIsLookingUpHr(false);

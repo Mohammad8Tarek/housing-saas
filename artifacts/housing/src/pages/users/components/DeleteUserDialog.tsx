@@ -8,6 +8,7 @@ import { useLanguage } from "@/context/LanguageContext";
 import { AnimatedConfirmModal } from "@/components/shared/AnimatedConfirmModal";
 import { toast } from "sonner";
 
+import { showApiError } from "@/lib/api-error";
 interface DeleteUserDialogProps {
   user: any;
   onClose: () => void;
@@ -27,9 +28,7 @@ export function DeleteUserDialog({ user, onClose }: DeleteUserDialogProps) {
         onClose();
       },
       onError: (e: any) =>
-        toast.error(
-          e.message || (ar ? "فشل حذف المستخدم" : "Failed to delete user"),
-        ),
+        showApiError(e, ar ? "فشل حذف المستخدم" : "Failed to delete user"),
     },
   });
 

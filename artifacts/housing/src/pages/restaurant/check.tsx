@@ -39,6 +39,7 @@ import {
   type Outlet,
 } from "./shared";
 
+import { showApiError } from "@/lib/api-error";
 type CheckDetail = {
   check: {
     id: number;
@@ -136,7 +137,7 @@ export default function RestaurantCheckPage() {
       invalidate();
     },
     onError: (err: any) =>
-      toast.error(err?.message || (ar ? "فشل الإضافة" : "Could not add")),
+      showApiError(err, ar ? "فشل الإضافة" : "Could not add"),
   });
 
   const voidLine = useMutation({
@@ -151,7 +152,7 @@ export default function RestaurantCheckPage() {
       toast.success(ar ? "تم الإلغاء" : "Voided");
       invalidate();
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err) => showApiError(err),
   });
 
   const settle = useMutation({
@@ -172,7 +173,7 @@ export default function RestaurantCheckPage() {
       invalidate();
     },
     onError: (err: any) =>
-      toast.error(err?.message || (ar ? "فشل الحساب" : "Could not settle")),
+      showApiError(err, ar ? "فشل الحساب" : "Could not settle"),
   });
 
   const voidCheck = useMutation({
@@ -182,7 +183,7 @@ export default function RestaurantCheckPage() {
       toast.success(ar ? "تم إلغاء الفاتورة" : "Check voided");
       invalidate();
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err) => showApiError(err),
   });
 
   const data = detail.data?.data;

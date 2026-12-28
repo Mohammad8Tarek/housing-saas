@@ -53,6 +53,7 @@ import type { JobLevelPolicy } from "../hooks/useSettingsForm";
 import { DEFAULT_JOB_LEVEL_POLICIES } from "../hooks/useSettingsForm";
 import { SettingsLoadError } from "./SettingsLoadError";
 
+import { showApiError } from "@/lib/api-error";
 interface LookupSectionProps {
   propertyId: number;
   category: string;
@@ -243,7 +244,7 @@ export function LookupSection({
         ar ? `تمت إضافة ${currentLabel} بنجاح` : `${label} added successfully`,
       );
     } catch (err: any) {
-      toast.error(err.message || (ar ? "فشلت الإضافة" : "Error adding item"));
+      showApiError(err, ar ? "فشلت الإضافة" : "Error adding item");
     }
   };
 
@@ -313,7 +314,7 @@ export function LookupSection({
         ar ? `تم تحديث ${currentLabel} بنجاح` : `${label} updated successfully`,
       );
     } catch (err: any) {
-      toast.error(err.message || (ar ? "فشل التحديث" : "Update failed"));
+      showApiError(err, ar ? "فشل التحديث" : "Update failed");
     }
   };
 

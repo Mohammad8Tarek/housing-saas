@@ -32,6 +32,7 @@ import {
   type StoreSummary,
 } from "./shared";
 
+import { showApiError } from "@/lib/api-error";
 export default function InventoryOverviewPage() {
   const { language } = useLanguage();
   const ar = language === "ar";
@@ -98,9 +99,9 @@ export default function InventoryOverviewPage() {
       queryClient.invalidateQueries({ queryKey: ["/api/inventory/moves"] });
     },
     onError: (err: any) =>
-      toast.error(
-        err?.message ||
-          (ar ? "تعذر تسجيل الرصيد" : "Could not post the opening stock"),
+      showApiError(
+        err,
+        ar ? "تعذر تسجيل الرصيد" : "Could not post the opening stock",
       ),
   });
 

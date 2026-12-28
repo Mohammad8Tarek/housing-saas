@@ -37,6 +37,7 @@ import {
 } from "lucide-react";
 import { printLuxuryReport } from "@/pages/reports/utils/luxury-report-engine";
 
+import { showApiError } from "@/lib/api-error";
 const stepRoles: Record<string, Record<string, string>> = {
   housing_manager: { en: "Housing Manager", ar: "مدير السكن" },
   hr_manager: { en: "HR Manager", ar: "مدير الموارد البشرية" },
@@ -160,7 +161,7 @@ export default function HostingRequestDetail() {
       }
       refetch();
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err) => showApiError(err),
   });
   const rebackMutation = useMutation({
     mutationFn: async () => {
@@ -179,7 +180,7 @@ export default function HostingRequestDetail() {
       setShowRebackDialog(false);
       refetch();
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err) => showApiError(err),
   });
 
   const rejectMutation = useMutation({
@@ -199,7 +200,7 @@ export default function HostingRequestDetail() {
       setShowRejectDialog(false);
       refetch();
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err) => showApiError(err),
   });
 
   const createGuestHostingMutation = useMutation({
@@ -218,7 +219,7 @@ export default function HostingRequestDetail() {
       toast.success(ar ? "تم إنشاء طلب الاستضافة" : "Guest hosting created");
       setLocation(`/accommodation/guest-hosting`);
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err) => showApiError(err),
   });
 
   const deleteMutation = useMutation({
@@ -234,7 +235,7 @@ export default function HostingRequestDetail() {
       toast.success(ar ? "تم الحذف بنجاح" : "Successfully deleted");
       setLocation("/hosting-requests");
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err) => showApiError(err),
   });
 
   const guestHostingId = data?.guestHostingId;

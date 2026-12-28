@@ -54,6 +54,7 @@ import { useProperty } from "@/context/PropertyContext";
 import { PermissionGate } from "@/components/ui/permission-gate";
 import { ensureOk, errorMessage } from "@/lib/api-response";
 
+import { showApiError } from "@/lib/api-error";
 interface EsignSource {
   id: string;
   label: string;
@@ -284,7 +285,7 @@ export function HrSyncSection({ propertyId, language }: HrSyncSectionProps) {
       );
       loadConfig(effectiveHotelId);
     } catch (err: any) {
-      toast.error(err?.message || "Failed to save e-Signature config");
+      showApiError(err, "Failed to save e-Signature config");
     }
   };
 
@@ -387,7 +388,7 @@ export function HrSyncSection({ propertyId, language }: HrSyncSectionProps) {
         );
       }
     } catch (err: any) {
-      toast.error(err?.message || "Test connection failed");
+      showApiError(err, "Test connection failed");
     } finally {
       setTestingEsign(false);
     }
@@ -424,7 +425,7 @@ export function HrSyncSection({ propertyId, language }: HrSyncSectionProps) {
         });
       }
     } catch (err: any) {
-      toast.error(err?.message || "Test failed", { id: tId });
+      showApiError(err, ar ? "فشل الاتصال" : "Test failed");
     }
   };
 
@@ -489,9 +490,9 @@ export function HrSyncSection({ propertyId, language }: HrSyncSectionProps) {
       queryClient.invalidateQueries({ queryKey: ["lookup_values"] });
       queryClient.invalidateQueries({ queryKey: ["dashboard"] });
     } catch (err: any) {
-      toast.error(
-        err?.message ||
-          (ar ? "حدث خطأ أثناء الاستيراد بالنطاق" : "Range sync error"),
+      showApiError(
+        err,
+        ar ? "حدث خطأ أثناء الاستيراد بالنطاق" : "Range sync error",
       );
     } finally {
       setIsRangeSyncing(false);
@@ -530,9 +531,9 @@ export function HrSyncSection({ propertyId, language }: HrSyncSectionProps) {
       queryClient.invalidateQueries({ queryKey: ["lookup_values"] });
       queryClient.invalidateQueries({ queryKey: ["dashboard"] });
     } catch (err: any) {
-      toast.error(
-        err?.message ||
-          (ar ? "حدث خطأ أثناء تحديث بيانات السكان" : "Batch refresh error"),
+      showApiError(
+        err,
+        ar ? "حدث خطأ أثناء تحديث بيانات السكان" : "Batch refresh error",
       );
     } finally {
       setIsBatchRefreshing(false);

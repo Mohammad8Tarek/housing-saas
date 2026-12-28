@@ -26,6 +26,7 @@ import {
 import { toast } from "sonner";
 import { PermissionGate } from "@/components/ui/permission-gate";
 
+import { showApiError } from "@/lib/api-error";
 type Status = {
   webPush: boolean;
   vapidPublicKey: string | null;
@@ -82,10 +83,7 @@ export function PushNotificationsSection({
           : "Test notification sent ✅ (it reaches the device if subscribed)",
       );
     } catch (e: any) {
-      toast.error(
-        e?.message ||
-          (ar ? "فشل إرسال الإشعار" : "Failed to send notification"),
-      );
+      showApiError(e, ar ? "فشل إرسال الإشعار" : "Failed to send notification");
     } finally {
       setSending(false);
     }

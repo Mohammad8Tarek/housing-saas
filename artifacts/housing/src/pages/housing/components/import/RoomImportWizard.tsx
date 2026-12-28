@@ -50,6 +50,7 @@ import {
 } from "@/lib/room-importer-engine";
 import { fetchAllPages } from "@/lib/fetch-all-pages";
 
+import { showApiError } from "@/lib/api-error";
 type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -285,7 +286,7 @@ export function RoomImportWizard({
         throw new Error("Failed to save template");
       }
     } catch (e: any) {
-      toast.error(e.message || "Error saving template");
+      showApiError(e, "Error saving template");
     }
   };
 
@@ -412,7 +413,7 @@ export function RoomImportWizard({
 
       if (onImportSuccess) onImportSuccess();
     } catch (err: any) {
-      toast.error(err.message || (ar ? "فشل الاستيراد" : "Import failed"));
+      showApiError(err, ar ? "فشل الاستيراد" : "Import failed");
       setStep("preview");
     } finally {
       setIsExecuting(false);

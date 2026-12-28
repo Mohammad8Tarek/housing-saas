@@ -21,6 +21,7 @@ import { PermissionGate } from "@/components/ui/permission-gate";
 import { resolveApiUrl } from "@/lib/api-origin";
 import { ReportDeliveryControls } from "./ReportDeliveryControls";
 
+import { showApiError } from "@/lib/api-error";
 const pad = (n: number) => String(n).padStart(2, "0");
 
 export function MaintenanceReportCard({
@@ -79,8 +80,7 @@ export function MaintenanceReportCard({
       });
       toast.success(ar ? "تم حفظ إعدادات التقرير" : "Report settings saved");
     },
-    onError: (e: any) =>
-      toast.error(e?.message || (ar ? "تعذّر الحفظ" : "Could not save")),
+    onError: (e: any) => showApiError(e, ar ? "تعذّر الحفظ" : "Could not save"),
   });
 
   const sendNow = useMutation({

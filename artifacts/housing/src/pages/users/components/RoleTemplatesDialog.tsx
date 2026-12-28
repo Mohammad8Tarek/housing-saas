@@ -25,6 +25,7 @@ import {
   permKey,
 } from "@/lib/permissions";
 
+import { showApiError } from "@/lib/api-error";
 export type RoleTemplate = {
   id: number;
   key: string;
@@ -95,8 +96,7 @@ export function RoleTemplatesDialog({ ar }: { ar: boolean }) {
           : `Template saved; ${r.updatedUsers} linked user(s) updated`,
       );
     },
-    onError: (e: any) =>
-      toast.error(e?.message || (ar ? "تعذّر الحفظ" : "Could not save")),
+    onError: (e: any) => showApiError(e, ar ? "تعذّر الحفظ" : "Could not save"),
   });
 
   const toggle = (k: string) =>

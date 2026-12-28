@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { FormSkeleton } from "@/components/ui/page-states";
 import { useProperty } from "@/context/PropertyContext";
-import { toast } from "sonner";
 import {
   Breadcrumb,
   Field,
@@ -16,6 +15,7 @@ import {
 } from "@/components/opera/OperaShell";
 import { NoPropertyCard, useFrontOffice } from "./shared";
 
+import { showApiError } from "@/lib/api-error";
 /**
  * Manage End Of Day: the night audit console. A property selector, today's
  * date with a live clock, and one card per property with the counters that
@@ -59,7 +59,7 @@ export default function ManageEndOfDay() {
       setData(body);
     } catch (err: any) {
       setData(null);
-      toast.error(err?.message || "Failed to load the overview");
+      showApiError(err, "Failed to load the overview");
     } finally {
       setLoading(false);
     }

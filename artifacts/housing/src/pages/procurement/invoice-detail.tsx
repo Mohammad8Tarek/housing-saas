@@ -36,6 +36,7 @@ import { useProperty } from "@/context/PropertyContext";
 import { formatDate } from "@/lib/date-utils";
 import { apiGet, apiSend, money, useActivePropertyId } from "./shared";
 
+import { showApiError } from "@/lib/api-error";
 type InvoiceDetail = {
   invoice: {
     id: number;
@@ -120,7 +121,7 @@ export default function SupplierInvoiceDetailPage() {
       setVoiding(false);
       void query.refetch();
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err) => showApiError(err),
   });
 
   const backHref = `/${propertySlug || "all"}/procurement/invoices`;

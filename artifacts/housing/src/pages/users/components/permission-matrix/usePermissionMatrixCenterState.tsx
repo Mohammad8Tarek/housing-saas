@@ -26,6 +26,7 @@ import {
   SYSTEM_ROLE_PRESETS,
 } from "./PermissionMatrixCenter.constants";
 
+import { showApiError } from "@/lib/api-error";
 /** super_admin / system_admin (by role or flag) always have every permission. */
 function isSuperAdminUser(userObj: any): boolean {
   if (!userObj) return false;
@@ -142,9 +143,9 @@ export function usePermissionMatrixCenterState({
         setHasChanges(false);
       },
       onError: (e: any) =>
-        toast.error(
-          e.message ||
-            (ar ? "فشل حفظ الصلاحيات" : "Failed to save permissions"),
+        showApiError(
+          e,
+          ar ? "فشل حفظ الصلاحيات" : "Failed to save permissions",
         ),
     },
   });

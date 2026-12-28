@@ -42,6 +42,7 @@ import {
   type Outlet,
 } from "./shared";
 
+import { showApiError } from "@/lib/api-error";
 export default function RestaurantBoardPage() {
   const { language } = useLanguage();
   const ar = language === "ar";
@@ -143,9 +144,7 @@ export default function RestaurantBoardPage() {
         );
     },
     onError: (err: any) =>
-      toast.error(
-        err?.message || (ar ? "فشل الفتح" : "Could not open the check"),
-      ),
+      showApiError(err, ar ? "فشل الفتح" : "Could not open the check"),
   });
 
   const tableRows = tables.data?.data ?? [];

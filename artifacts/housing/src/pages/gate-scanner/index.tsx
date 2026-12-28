@@ -50,6 +50,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
+import { showApiError } from "@/lib/api-error";
 function playChime(isSuccess: boolean) {
   try {
     const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
@@ -205,7 +206,7 @@ export default function GateScannerPage() {
       queryClient.invalidateQueries({ queryKey: ["gate-stats"] });
     },
     onError: (err: any) => {
-      toast.error(err.message || "Failed to log movement");
+      showApiError(err, "Failed to log movement");
     },
   });
 
@@ -329,7 +330,7 @@ export default function GateScannerPage() {
         });
       }
     } catch (err: any) {
-      toast.error(err.message || "Verification request failed");
+      showApiError(err, "Verification request failed");
     } finally {
       setIsVerifying(false);
       setTimeout(() => {

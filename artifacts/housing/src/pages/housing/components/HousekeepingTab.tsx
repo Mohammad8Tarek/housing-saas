@@ -45,6 +45,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { DataPagination } from "@/components/DataPagination";
 import { useLookupValues, LOOKUP_CATEGORIES } from "@/hooks/use-lookup-values";
 
+import { showApiError } from "@/lib/api-error";
 interface HousekeepingTabProps {
   propertyId: number;
   buildings: any[];
@@ -509,11 +510,9 @@ export function HousekeepingTab({
         );
       }
     } catch (err: any) {
-      toast.error(
-        err.message ||
-          (ar
-            ? "حدث خطأ أثناء تحديث حالة الغرفة"
-            : "Failed to update room status"),
+      showApiError(
+        err,
+        ar ? "حدث خطأ أثناء تحديث حالة الغرفة" : "Failed to update room status",
       );
     } finally {
       setUpdatingId(null);
