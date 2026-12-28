@@ -317,12 +317,10 @@ router.patch(
     if (disabled !== undefined) updateData.disabled = Boolean(disabled);
 
     if (Object.keys(updateData).length === 0) {
-      res
-        .status(400)
-        .json({
-          error: "No fields to update",
-          errorAr: "لا توجد حقول للتحديث",
-        });
+      res.status(400).json({
+        error: "No fields to update",
+        errorAr: "لا توجد حقول للتحديث",
+      });
       return;
     }
 
