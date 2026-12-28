@@ -5,6 +5,7 @@ import { logger } from "../logger.js";
 import { lookupValuesTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
 import { broadcastToProperty } from "../websocket.js";
+import { invalidateLookupCache } from "../lookup-cache.js";
 import {
   translateDepartment,
   translateJobTitle,
@@ -271,6 +272,11 @@ export async function autoRegisterLookups(
         module: "settings",
         action: "updated",
       });
+      // The lookup lists are served from a five-minute cache; a sync that wrote
+      // departments or job titles without dropping it left every picker showing
+      // the list from before the import. Every property's lookups, because
+      // being wrong about which key to drop is worse than dropping them all.
+      invalidateLookupCache();
     }
   } catch (err: any) {
     logger.warn({ err }, "[HrSync] autoRegisterLookups notice");

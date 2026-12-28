@@ -15,10 +15,8 @@ import {
   UpdateLookupBody,
 } from "../validation/schemas.js";
 import { broadcastToProperty } from "../lib/websocket.js";
-import {
-  invalidate as invalidateCache,
-  wrap as cacheWrap,
-} from "../lib/ttl-cache.js";
+import { wrap as cacheWrap } from "../lib/ttl-cache.js";
+import { invalidateLookupCache } from "../lib/lookup-cache.js";
 import { translateLookup, hasArabic } from "../lib/bilingual-translator.js";
 import { logger } from "../lib/logger.js";
 
@@ -107,7 +105,7 @@ router.post(
     });
 
     broadcastToProperty(propertyId, { module: "settings", action: "updated" });
-    invalidateCache(`lookup:${propertyId}:`);
+    invalidateLookupCache();
     res.status(201).json({ ...created, propertyId });
   },
 );
@@ -258,7 +256,7 @@ router.post(
         module: "settings",
         action: "updated",
       });
-      invalidateCache(`lookup:${propertyId}:`);
+      invalidateLookupCache();
       res.json(result);
     } catch (err: any) {
       logger.error({ err }, "Error in /lookup-values/bulk");
@@ -338,7 +336,7 @@ router.patch(
     }
 
     broadcastToProperty(propertyId, { module: "settings", action: "updated" });
-    invalidateCache(`lookup:${propertyId}:`);
+    invalidateLookupCache();
     res.json({ ...updated, propertyId });
   },
 );
@@ -374,7 +372,7 @@ router.delete(
     });
 
     broadcastToProperty(propertyId, { module: "settings", action: "updated" });
-    invalidateCache(`lookup:${propertyId}:`);
+    invalidateLookupCache();
     res.sendStatus(204);
   },
 );
