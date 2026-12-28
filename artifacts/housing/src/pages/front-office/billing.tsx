@@ -211,6 +211,13 @@ export default function Billing() {
   const [busy, setBusy] = useState(false);
 
   const [newOpen, setNewOpen] = useState(false);
+  // The cashier picks a real stay: a resident and the room they are in, found
+  // by name or clock number. Typing a name by hand and hoping it matched is how
+  // a charge lands on a folio nobody owns.
+  const [stayQuery, setStayQuery] = useState("");
+  const [stayResults, setStayResults] = useState<any[]>([]);
+  const [staySearching, setStaySearching] = useState(false);
+  const [chosenStay, setChosenStay] = useState<any | null>(null);
   const [newFolio, setNewFolio] = useState({
     guestName: "",
     roomType: "",
@@ -299,6 +306,69 @@ export default function Billing() {
     void loadPlans();
   }, [loadPlans]);
 
+  // A stay, not a name: the list is the active placements, each with its room.
+  useEffect(() => {
+    if (!newOpen) return;
+    const q = stayQuery.trim();
+    if (q.length < 2) {
+      setStayResults([]);
+      return;
+    }
+    let cancelled = false;
+    setStaySearching(true);
+    const timer = setTimeout(async () => {
+      try {
+        const res = await api(
+          `/api/assignments?search=${encodeURIComponent(q)}&limit=10`,
+        );
+        const data = await res.json().catch(() => ({}));
+        const rows = (data.assignments ?? data.items ?? data ?? []) as any[];
+        if (!cancelled) {
+          setStayResults(
+            (Array.isArray(rows) ? rows : [])
+              .filter(
+                (r) =>
+                  !r.status ||
+                  ["ACTIVE", "VACATION", "OCCUPIED_VACATION"].includes(
+                    String(r.status).toUpperCase(),
+                  ),
+              )
+              .slice(0, 8),
+          );
+        }
+      } catch {
+        if (!cancelled) setStayResults([]);
+      } finally {
+        if (!cancelled) setStaySearching(false);
+      }
+    }, 300);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [stayQuery, newOpen, api]);
+
+  const stayName = (r: any) =>
+    [
+      r.profileFirstNameAr || r.profileFirstName,
+      r.profileLastNameAr || r.profileLastName,
+      r.profileThirdNameAr || r.profileThirdName,
+      r.profileFourthNameAr || r.profileFourthName,
+    ]
+      .filter((part) => !!part && String(part).trim() !== "")
+      .join(" ");
+
+  const pickStay = (r: any) => {
+    setChosenStay(r);
+    setNewFolio((f) => ({
+      ...f,
+      guestName: stayName(r),
+      roomType: r.roomType || "",
+    }));
+    setStayResults([]);
+    setStayQuery(stayName(r));
+  };
+
   const openFolio = useCallback(
     async (id: number) => {
       setFolioLoading(true);
@@ -333,6 +403,19 @@ export default function Billing() {
   }, [search, openFolio]);
 
   const createFolio = async () => {
+    if (!chosenStay) {
+      toast.error(
+        ar
+          ? "اختر المقيم من نتائج البحث أولاً"
+          : "Pick the resident from the search results first",
+        {
+          description: ar
+            ? "الحساب يجب أن يخص تسكيناً موجوداً، لا اسماً مكتوباً."
+            : "The folio must belong to a stay that exists, not a typed name.",
+        },
+      );
+      return;
+    }
     setBusy(true);
     try {
       const res = await api("/api/front-office/folios", {
@@ -340,6 +423,10 @@ export default function Billing() {
         body: JSON.stringify({
           guestName: newFolio.guestName.trim(),
           roomType: newFolio.roomType.trim(),
+          roomId: chosenStay?.roomId ? Number(chosenStay.roomId) : undefined,
+          profileId: chosenStay?.profileId
+            ? Number(chosenStay.profileId)
+            : undefined,
           ratePlanId: newFolio.ratePlanId
             ? Number(newFolio.ratePlanId)
             : undefined,
@@ -362,6 +449,8 @@ export default function Billing() {
       );
       setFolio(data.folio);
       setNewOpen(false);
+      setChosenStay(null);
+      setStayQuery("");
       setNewFolio((f) => ({
         ...f,
         guestName: "",
@@ -1036,15 +1125,61 @@ export default function Billing() {
           <div className="grid grid-cols-2 gap-3">
             <div className="col-span-2">
               <Label className="text-xs">
-                {ar ? "اسم المقيم" : "Guest name"}
+                {ar
+                  ? "المقيم (بالاسم أو رقم الملف)"
+                  : "Resident (name or code)"}
               </Label>
               <Input
-                value={newFolio.guestName}
-                onChange={(e) =>
-                  setNewFolio((f) => ({ ...f, guestName: e.target.value }))
+                value={stayQuery}
+                onChange={(e) => {
+                  setStayQuery(e.target.value);
+                  setChosenStay(null);
+                }}
+                placeholder={
+                  ar ? "اكتب حرفين على الأقل" : "Type at least two letters"
                 }
                 className="h-8 text-xs mt-1"
               />
+              {staySearching && (
+                <p className="text-[11px] text-muted-foreground mt-1">
+                  {ar ? "جاري البحث…" : "Searching…"}
+                </p>
+              )}
+              {stayResults.length > 0 && (
+                <ul className="mt-1 max-h-40 overflow-y-auto rounded-md border divide-y text-xs">
+                  {stayResults.map((r) => (
+                    <li key={r.id ?? `${r.profileId}-${r.roomId}`}>
+                      <button
+                        type="button"
+                        onClick={() => pickStay(r)}
+                        className="w-full text-start px-2 py-1.5 hover:bg-muted/60"
+                      >
+                        <span className="font-medium">{stayName(r)}</span>
+                        <span className="text-muted-foreground">
+                          {" · "}
+                          {r.roomNumber
+                            ? `${ar ? "غرفة" : "room"} ${r.roomNumber}`
+                            : ar
+                              ? "بدون غرفة"
+                              : "no room"}
+                          {r.roomType ? ` · ${r.roomType}` : ""}
+                          {r.profileCode ? ` · ${r.profileCode}` : ""}
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {chosenStay && (
+                <p className="text-[11px] mt-1 text-emerald-600">
+                  {ar ? "تم اختيار: " : "Chosen: "}
+                  {newFolio.guestName}
+                  {chosenStay.roomNumber
+                    ? ` · ${ar ? "غرفة" : "room"} ${chosenStay.roomNumber}`
+                    : ""}
+                  {newFolio.roomType ? ` · ${newFolio.roomType}` : ""}
+                </p>
+              )}
             </div>
             <div>
               <Label className="text-xs">
@@ -1052,10 +1187,9 @@ export default function Billing() {
               </Label>
               <Input
                 value={newFolio.roomType}
-                onChange={(e) =>
-                  setNewFolio((f) => ({ ...f, roomType: e.target.value }))
-                }
-                className="h-8 text-xs mt-1"
+                readOnly
+                className="h-8 text-xs mt-1 bg-muted/40"
+                placeholder={ar ? "من التسكين" : "From the stay"}
               />
             </div>
             <div>
