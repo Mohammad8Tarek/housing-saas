@@ -141,12 +141,10 @@ router.delete(
     let propertyId = getTenantId(req);
     const assignmentId = parseInt(String(req.params.id), 10);
     if (isNaN(assignmentId)) {
-      res
-        .status(400)
-        .json({
-          error: "Invalid assignment ID",
-          errorAr: "معرّف التسكين غير صالح",
-        });
+      res.status(400).json({
+        error: "Invalid assignment ID",
+        errorAr: "معرّف التسكين غير صالح",
+      });
       return;
     }
 
@@ -190,12 +188,10 @@ router.delete(
       });
 
       if (result.notFound) {
-        res
-          .status(404)
-          .json({
-            error: "Assignment not found",
-            errorAr: "التسكين غير موجود",
-          });
+        res.status(404).json({
+          error: "Assignment not found",
+          errorAr: "التسكين غير موجود",
+        });
         return;
       }
 
@@ -254,12 +250,10 @@ router.post(
       .map((id: any) => Number(id))
       .filter((id: number) => !isNaN(id) && id > 0);
     if (numIds.length === 0) {
-      res
-        .status(400)
-        .json({
-          error: "No valid assignment IDs provided",
-          errorAr: "لا توجد معرّفات تسكين صالحة",
-        });
+      res.status(400).json({
+        error: "No valid assignment IDs provided",
+        errorAr: "لا توجد معرّفات تسكين صالحة",
+      });
       return;
     }
 

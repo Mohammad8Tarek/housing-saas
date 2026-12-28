@@ -833,12 +833,10 @@ router.post(
     }
     const id = parseInt(String(req.params.id));
     if (isNaN(id)) {
-      res
-        .status(400)
-        .json({
-          error: "Invalid assignment id",
-          errorAr: "معرّف التسكين غير صالح",
-        });
+      res.status(400).json({
+        error: "Invalid assignment id",
+        errorAr: "معرّف التسكين غير صالح",
+      });
       return;
     }
     const phoneOverride =

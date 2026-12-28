@@ -332,12 +332,10 @@ router.get(
       res.json(facets);
     } catch (err: any) {
       logger.error({ err }, "[ActivityLogs] facets error");
-      res
-        .status(500)
-        .json({
-          error: "Failed to load facets",
-          errorAr: "تعذّر تحميل الفلاتر",
-        });
+      res.status(500).json({
+        error: "Failed to load facets",
+        errorAr: "تعذّر تحميل الفلاتر",
+      });
     }
   },
 );
