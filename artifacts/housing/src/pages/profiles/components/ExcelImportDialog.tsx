@@ -26,6 +26,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { loadXlsx } from "@/lib/lazy-xlsx";
+import { sha256Hex } from "@/lib/identifier-hash";
 
 import { showApiError } from "@/lib/api-error";
 const MAX_PROFILE_IMPORT_FILE_SIZE = 25 * 1024 * 1024;
@@ -105,6 +106,24 @@ export interface ImportResult {
   updatedItems: UpdatedItem[];
 }
 
+/** The identifier columns of a spreadsheet row, read the one way. */
+function rawNationalId(r: any): string {
+  return String(
+    r.National_ID ||
+      r.nationalId ||
+      r["رقم الهوية"] ||
+      r["الهوية"] ||
+      r["الرقم القومي"] ||
+      "",
+  ).trim();
+}
+
+function rawPhone(r: any): string {
+  return String(
+    r.Phone || r.phone || r["الهاتف"] || r["الجوال"] || r["الموبايل"] || "",
+  ).trim();
+}
+
 export function ExcelImportDialog({
   propertyId,
   propertyName,
@@ -137,6 +156,11 @@ export function ExcelImportDialog({
 
   // DB existing profiles for client-side comparison
   const [existingProfiles, setExistingProfiles] = useState<any[]>([]);
+  // The file's identifiers, hashed the same way the server hashes its own, so
+  // the two can be compared without either side holding the digits.
+  const [rowHashes, setRowHashes] = useState<
+    Map<number, { nationalId?: string; phone?: string }>
+  >(new Map());
 
   // Preview filtering & search
   const [previewFilter, setPreviewFilter] = useState<
@@ -183,13 +207,35 @@ export function ExcelImportDialog({
   // Fast lookup maps of existing profiles
   const existingMaps = useMemo(() => {
     const byProfileId = new Map<string, any>();
-    const byNationalId = new Map<string, any>();
+    const byNationalIdHash = new Map<string, any>();
+    const byPhoneHash = new Map<string, any>();
     for (const r of existingProfiles) {
       if (r.profileId) byProfileId.set(r.profileId.trim().toLowerCase(), r);
-      if (r.nationalId) byNationalId.set(r.nationalId.trim(), r);
+      if (r.nationalIdHash) byNationalIdHash.set(r.nationalIdHash, r);
+      if (r.phoneHash) byPhoneHash.set(r.phoneHash, r);
     }
-    return { byProfileId, byNationalId };
+    return { byProfileId, byNationalIdHash, byPhoneHash };
   }, [existingProfiles]);
+
+  // Hash the file's identifiers whenever the sheet changes.
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const next = new Map<number, { nationalId?: string; phone?: string }>();
+      for (let i = 0; i < allParsedRows.length; i++) {
+        const nid = rawNationalId(allParsedRows[i]);
+        const ph = rawPhone(allParsedRows[i]);
+        next.set(i, {
+          nationalId: nid ? await sha256Hex(nid) : undefined,
+          phone: ph ? await sha256Hex(ph) : undefined,
+        });
+      }
+      if (!cancelled) setRowHashes(next);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [allParsedRows]);
 
   const parseExcelDate = (val: any): string => {
     if (!val) return "";
@@ -689,17 +735,8 @@ export function ExcelImportDialog({
       nat = ar ? "مصري" : "Egyptian";
     }
     const g = parseGender(r.Gender || r.gender || r["الجنس"]);
-    const nid = String(
-      r.National_ID ||
-        r.nationalId ||
-        r["رقم الهوية"] ||
-        r["الهوية"] ||
-        r["الرقم القومي"] ||
-        "",
-    ).trim();
-    const ph = String(
-      r.Phone || r.phone || r["الهاتف"] || r["الجوال"] || r["الموبايل"] || "",
-    ).trim();
+    const nid = rawNationalId(r);
+    const ph = rawPhone(r);
     const em = String(
       r.Email || r.email || r["البريد"] || r["الإيميل"] || "",
     ).trim();
@@ -801,9 +838,13 @@ export function ExcelImportDialog({
       if (nid) seenNationalIdsInFile.add(nid);
 
       // Check 2: Match against existing database records
+      const hashes = rowHashes.get(index);
       const existing =
         (pId ? existingMaps.byProfileId.get(pId) : null) ||
-        (nid ? existingMaps.byNationalId.get(nid) : null);
+        (hashes?.nationalId
+          ? existingMaps.byNationalIdHash.get(hashes.nationalId)
+          : null) ||
+        (hashes?.phone ? existingMaps.byPhoneHash.get(hashes.phone) : null);
 
       if (existing) {
         // Employee exists in database -> Compare fields for updates
@@ -1036,7 +1077,7 @@ export function ExcelImportDialog({
         diffs: [],
       };
     });
-  }, [allParsedRows, existingMaps, ar]);
+  }, [allParsedRows, existingMaps, rowHashes, ar]);
 
   const createRows = useMemo(
     () => analyzedRows.filter((r) => r.action === "create"),

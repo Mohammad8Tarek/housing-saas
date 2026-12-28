@@ -5,8 +5,8 @@ export interface DuplicateInfo {
   exists: boolean;
   name: string;
   profileId: string;
-  nationalId?: string;
-  phone?: string;
+  /** the matching profile's row id, so the screen can point at it */
+  id?: number;
 }
 
 export interface DuplicateResults {

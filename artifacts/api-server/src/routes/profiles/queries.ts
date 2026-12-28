@@ -1,4 +1,5 @@
 import { badInput } from "../../utils/error-response.js";
+import { createHash } from "crypto";
 import { Router } from "express";
 import {
   db,
@@ -37,6 +38,16 @@ import { logger } from "../../lib/logger.js";
 import { zodErrorFields } from "../../utils/error-response.js";
 
 const router: Router = Router();
+
+/**
+ * A national ID or a phone number, as a value that can be compared but not
+ * read back. Duplicate detection needs equality, never the digits themselves,
+ * so the screens compare hashes and the database's values stay in the database.
+ */
+const identifierHash = (value?: string | null): string =>
+  value && value.trim()
+    ? createHash("sha256").update(value.trim()).digest("hex")
+    : "";
 
 // ℹ️  Schema column 'photo_url' is managed via migration (scripts/db/add-missing-indexes.sql)
 //    Do NOT run DDL here — it was removed to prevent startup delays and silent failures.
@@ -323,8 +334,7 @@ router.get(
         exists: boolean;
         name: string;
         profileId: string;
-        nationalId?: string;
-        phone?: string;
+        id: number;
       }
     > = {};
 
@@ -381,6 +391,7 @@ router.get(
             exists: true,
             name,
             profileId: row.profileId,
+            id: row.id,
           };
         }
         if (trimmedNationalId && row.nationalId?.trim() === trimmedNationalId) {
@@ -388,7 +399,7 @@ router.get(
             exists: true,
             name,
             profileId: row.profileId,
-            nationalId: row.nationalId,
+            id: row.id,
           };
         }
         if (trimmedPhone && row.phone?.trim() === trimmedPhone) {
@@ -396,7 +407,7 @@ router.get(
             exists: true,
             name,
             profileId: row.profileId,
-            phone: row.phone,
+            id: row.id,
           };
         }
       }
@@ -461,8 +472,8 @@ router.get(
         profiles: rows.map((r) => ({
           id: r.id,
           profileId: r.profileId?.trim() || "",
-          nationalId: r.nationalId?.trim() || "",
-          phone: r.phone?.trim() || "",
+          nationalIdHash: identifierHash(r.nationalId),
+          phoneHash: identifierHash(r.phone),
           firstName: r.firstName || "",
           lastName: r.lastName || "",
           thirdName: r.thirdName || "",
