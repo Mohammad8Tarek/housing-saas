@@ -40,6 +40,14 @@ import {
 } from "../../lib/csv.js";
 import { validate } from "../../middlewares/validate.js";
 import {
+  csvTemplate,
+  issue,
+  missingColumns,
+  parseCsv,
+  type CsvColumn,
+  type ImportIssue,
+} from "../../lib/csv.js";
+import {
   SportActivitiesImportBody,
   SportSessionsImportBody,
   SportsEnrollmentsExportQuery,
@@ -1201,6 +1209,243 @@ router.post(
           issues: result.issues,
         },
       });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+// ─── Import: enrolments from a sheet ────────────────────────────────────────
+//
+// Same rule as subscriptions: this creates the enrolment record only - no
+// payment taken, nothing posted - and the dry run says what the sheet would
+// charge before anything is written. The price comes from the activity, not
+// from the sheet, and a row whose member or activity does not exist is refused
+// with its line number.
+
+type EnrolmentRow = {
+  memberNumber: string;
+  activity: string;
+  notes: string;
+};
+
+const ENROLMENT_COLUMNS: CsvColumn<EnrolmentRow>[] = [
+  {
+    key: "memberNumber",
+    headerAr: "كود العضو",
+    headerEn: "Member number",
+    value: (r) => r.memberNumber,
+  },
+  {
+    key: "activity",
+    headerAr: "النشاط",
+    headerEn: "Activity",
+    value: (r) => r.activity,
+  },
+  {
+    key: "notes",
+    headerAr: "ملاحظات",
+    headerEn: "Notes",
+    value: (r) => r.notes,
+  },
+];
+
+const normaliseEnrolment = (value: string) =>
+  String(value ?? "")
+    .trim()
+    .replace(/\s+/g, " ")
+    .toLowerCase();
+
+router.get(
+  "/enrollments/import-template.csv",
+  requirePermission("sports", "view"),
+  async (_req, res): Promise<void> => {
+    const body = csvTemplate(ENROLMENT_COLUMNS, {
+      memberNumber: "MEM-2026-0001",
+      activity: "سباحة",
+      notes: "",
+    });
+    res
+      .type("text/csv; charset=utf-8")
+      .attachment("sport-enrollments-template.csv")
+      .send(body);
+  },
+);
+
+router.post(
+  "/enrollments/import",
+  requirePermission("sports", "create"),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = getTenantId(req);
+      if (!propertyId) {
+        res.status(400).json({
+          error: "معرّف الفندق مطلوب",
+          errorAr: "معرّف الفندق مطلوب",
+        });
+        return;
+      }
+      const body = req.body as { csv?: string; dryRun?: boolean };
+      const dryRun = body.dryRun !== false;
+      const parsed = parseCsv(String(body.csv ?? ""));
+      const missing = missingColumns(parsed.headers, ENROLMENT_COLUMNS);
+      if (missing.length) {
+        res.status(400).json({
+          error: "الأعمدة الناقصة: " + missing.join("، "),
+          errorAr: "الأعمدة الناقصة: " + missing.join("، "),
+          issues: missing.map((column) =>
+            issue(1, column, "This column is required.", "هذا العمود مطلوب."),
+          ),
+        });
+        return;
+      }
+
+      const result = await withTenant(propertyId, async (tenantDb) => {
+        const members = await tenantDb.select().from(membersTable);
+        const activities = await tenantDb.select().from(sportActivitiesTable);
+        const enrolments = await tenantDb.select().from(sportEnrollmentsTable);
+
+        const memberByNumber = new Map(
+          members
+            .filter((m) => m.memberNumber)
+            .map((m) => [normaliseEnrolment(m.memberNumber as string), m]),
+        );
+        const activityByName = new Map<string, (typeof activities)[number]>();
+        for (const a of activities) {
+          activityByName.set(normaliseEnrolment(a.code), a);
+          activityByName.set(normaliseEnrolment(a.nameAr), a);
+          activityByName.set(normaliseEnrolment(a.nameEn), a);
+        }
+        const taken = new Set(
+          enrolments
+            .filter((e) => e.status === "enrolled")
+            .map((e) => `${Number(e.memberId)}|${Number(e.activityId)}`),
+        );
+
+        const issues: ImportIssue[] = [];
+        const accepted: {
+          line: number;
+          memberId: number;
+          activityId: number;
+          price: number;
+        }[] = [];
+
+        for (const { line, values } of parsed.rows) {
+          const row: EnrolmentRow = {
+            memberNumber: (values["كود العضو"] ?? "").trim(),
+            activity: (values["النشاط"] ?? "").trim(),
+            notes: (values["ملاحظات"] ?? "").trim(),
+          };
+          let ok = true;
+
+          const member = memberByNumber.get(
+            normaliseEnrolment(row.memberNumber),
+          );
+          if (!row.memberNumber) {
+            issues.push(
+              issue(
+                line,
+                "كود العضو",
+                "Member number is required.",
+                "كود العضو مطلوب.",
+              ),
+            );
+            ok = false;
+          } else if (!member) {
+            issues.push(
+              issue(
+                line,
+                "كود العضو",
+                `No member with number "${row.memberNumber}".`,
+                `لا يوجد عضو بهذا الكود: ${row.memberNumber}.`,
+              ),
+            );
+            ok = false;
+          }
+
+          const activity = activityByName.get(normaliseEnrolment(row.activity));
+          if (!row.activity) {
+            issues.push(
+              issue(line, "النشاط", "Activity is required.", "النشاط مطلوب."),
+            );
+            ok = false;
+          } else if (!activity) {
+            issues.push(
+              issue(
+                line,
+                "النشاط",
+                `No activity called "${row.activity}".`,
+                `لا يوجد نشاط بهذا الاسم: ${row.activity}.`,
+              ),
+            );
+            ok = false;
+          }
+
+          if (ok && member && activity) {
+            const key = `${Number(member.id)}|${Number(activity.id)}`;
+            if (taken.has(key)) {
+              issues.push(
+                issue(
+                  line,
+                  "النشاط",
+                  `"${row.memberNumber}" is already enrolled in "${row.activity}".`,
+                  `العضو ${row.memberNumber} مسجل بالفعل في ${row.activity}.`,
+                ),
+              );
+              ok = false;
+            } else {
+              taken.add(key);
+              accepted.push({
+                line,
+                memberId: Number(member.id),
+                activityId: Number(activity.id),
+                price: Number(activity.memberPrice ?? 0),
+              });
+            }
+          }
+        }
+
+        const totalPrice = accepted.reduce((sum, a) => sum + a.price, 0);
+
+        if (!dryRun && accepted.length > 0) {
+          await tenantDb.insert(sportEnrollmentsTable).values(
+            accepted.map((item) => ({
+              activityId: item.activityId,
+              memberId: item.memberId,
+              participantKind: "member",
+              status: "enrolled",
+              price: String(item.price),
+              paidAmount: "0",
+            })) as any,
+          );
+        }
+
+        return {
+          total: parsed.rows.length,
+          toCreate: accepted.length,
+          toUpdate: 0,
+          totalPrice,
+          noteAr: `سيتم تسجيل ${accepted.length} اشتراك في الأنشطة بإجمالي ${totalPrice.toFixed(2)} مستحق على الأعضاء، بدون تسجيل أي مدفوعات.`,
+          noteEn: `${accepted.length} enrolment(s) totalling ${totalPrice.toFixed(2)} will be owed by members; no payments are recorded.`,
+          issues,
+        };
+      });
+
+      if (!dryRun && result.toCreate > 0) {
+        const actor = actorOf(req);
+        await logActivity({
+          req,
+          propertyId,
+          username: actor.username,
+          userId: actor.userId,
+          userRole: actor.userRole,
+          action: `استيراد تسجيلات أنشطة: ${result.toCreate}`,
+          actionType: "CREATE",
+          module: "sports",
+          entityType: "sport_enrollment",
+        });
+      }
+      res.json(result);
     } catch (err) {
       next(err);
     }
