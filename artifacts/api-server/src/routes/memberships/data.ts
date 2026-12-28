@@ -28,6 +28,7 @@ import { eq, sql } from "drizzle-orm";
 import { getTenantId } from "../../lib/request-utils.js";
 import { requirePermission } from "../../middlewares/permissions.js";
 import { logActivity } from "../../lib/activity-logger.js";
+import { addMonthsClamped } from "../../lib/rates.js";
 import { actorOf } from "../procurement/shared.js";
 import {
   csvTemplate,
@@ -1138,6 +1139,346 @@ router.get(
           `member-subscriptions-${new Date().toISOString().slice(0, 10)}.csv`,
         )
         .send(body);
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+// ─── Import: starting subscriptions from a sheet ────────────────────────────
+//
+// Onboarding a club with forty members is exactly when someone wants a file.
+// What it must not do is take money: this creates the subscription record only
+// - no payment recorded, no dues posted to the ledger, no card issued - and the
+// dry run says, in words, how many paid periods it would start and what they
+// would come to, so nobody imports a hundred and finds a bill afterwards.
+//
+// The price comes from the tier, never from the sheet, and a row whose member
+// or tier does not exist is refused with its line number.
+
+type SubscriptionImportRow = {
+  memberNumber: string;
+  tier: string;
+  startDate: string;
+  endDate: string;
+  notes: string;
+};
+
+const SUBSCRIPTION_IMPORT_COLUMNS: CsvColumn<SubscriptionImportRow>[] = [
+  {
+    key: "memberNumber",
+    headerAr: "كود العضو",
+    headerEn: "Member number",
+    value: (r) => r.memberNumber,
+  },
+  {
+    key: "tier",
+    headerAr: "الفئة",
+    headerEn: "Tier",
+    value: (r) => r.tier,
+  },
+  {
+    key: "startDate",
+    headerAr: "تاريخ البداية",
+    headerEn: "Start date",
+    value: (r) => r.startDate,
+  },
+  {
+    key: "endDate",
+    headerAr: "تاريخ النهاية",
+    headerEn: "End date",
+    value: (r) => r.endDate,
+  },
+  {
+    key: "notes",
+    headerAr: "ملاحظات",
+    headerEn: "Notes",
+    value: (r) => r.notes,
+  },
+];
+
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+const PERIOD_MONTHS: Record<string, number> = {
+  monthly: 1,
+  quarterly: 3,
+  semi_annual: 6,
+  annual: 12,
+};
+
+const normalise = (value: string) =>
+  String(value ?? "")
+    .trim()
+    .replace(/\s+/g, " ")
+    .toLowerCase();
+
+router.get(
+  "/members/subscriptions/import-template.csv",
+  requirePermission("memberships", "view"),
+  async (_req, res): Promise<void> => {
+    const body = csvTemplate(SUBSCRIPTION_IMPORT_COLUMNS, {
+      memberNumber: "MEM-2026-0001",
+      tier: "ذهبي",
+      startDate: new Date().toISOString().slice(0, 10),
+      endDate: "",
+      notes: "",
+    });
+    res
+      .type("text/csv; charset=utf-8")
+      .attachment("member-subscriptions-template.csv")
+      .send(body);
+  },
+);
+
+router.post(
+  "/members/subscriptions/import",
+  requirePermission("memberships", "create"),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = getTenantId(req);
+      if (!propertyId) {
+        res.status(400).json({
+          error: "معرّف الفندق مطلوب",
+          errorAr: "معرّف الفندق مطلوب",
+        });
+        return;
+      }
+      const body = req.body as { csv?: string; dryRun?: boolean };
+      const dryRun = body.dryRun !== false;
+      const parsed = parseCsv(String(body.csv ?? ""));
+      const missing = missingColumns(
+        parsed.headers,
+        SUBSCRIPTION_IMPORT_COLUMNS,
+      );
+      if (missing.length) {
+        res.status(400).json({
+          error: "الأعمدة الناقصة: " + missing.join("، "),
+          errorAr: "الأعمدة الناقصة: " + missing.join("، "),
+          issues: missing.map((column) =>
+            issue(1, column, "This column is required.", "هذا العمود مطلوب."),
+          ),
+        });
+        return;
+      }
+
+      const result = await withTenant(propertyId, async (tenantDb) => {
+        const members = await tenantDb.select().from(membersTable);
+        const tiers = await tenantDb.select().from(membershipTiersTable);
+        const subs = await tenantDb.select().from(memberSubscriptionsTable);
+
+        const memberByNumber = new Map(
+          members
+            .filter((m) => m.memberNumber)
+            .map((m) => [normalise(m.memberNumber as string), m]),
+        );
+        const tierByAnyName = new Map<string, (typeof tiers)[number]>();
+        for (const t of tiers) {
+          tierByAnyName.set(normalise(t.code), t);
+          tierByAnyName.set(normalise(t.nameAr), t);
+          tierByAnyName.set(normalise(t.nameEn), t);
+        }
+        const activeMembers = new Set(
+          subs
+            .filter((s) => s.status === "active")
+            .map((s) => Number(s.memberId)),
+        );
+
+        const issues: ImportIssue[] = [];
+        const accepted: {
+          line: number;
+          memberId: number;
+          tierId: number;
+          startDate: string;
+          endDate: string;
+          price: number;
+          notes: string;
+        }[] = [];
+        const seenMembers = new Set<number>();
+
+        for (const { line, values } of parsed.rows) {
+          const row: SubscriptionImportRow = {
+            memberNumber: (values["كود العضو"] ?? "").trim(),
+            tier: (values["الفئة"] ?? "").trim(),
+            startDate: (values["تاريخ البداية"] ?? "").trim(),
+            endDate: (values["تاريخ النهاية"] ?? "").trim(),
+            notes: (values["ملاحظات"] ?? "").trim(),
+          };
+          let ok = true;
+
+          const member = memberByNumber.get(normalise(row.memberNumber));
+          if (!row.memberNumber) {
+            issues.push(
+              issue(
+                line,
+                "كود العضو",
+                "Member number is required.",
+                "كود العضو مطلوب.",
+              ),
+            );
+            ok = false;
+          } else if (!member) {
+            issues.push(
+              issue(
+                line,
+                "كود العضو",
+                `No member with number "${row.memberNumber}".`,
+                `لا يوجد عضو بهذا الكود: ${row.memberNumber}.`,
+              ),
+            );
+            ok = false;
+          } else if (activeMembers.has(Number(member.id))) {
+            issues.push(
+              issue(
+                line,
+                "كود العضو",
+                `"${row.memberNumber}" already has an active subscription.`,
+                `العضو ${row.memberNumber} لديه اشتراك ساري بالفعل.`,
+              ),
+            );
+            ok = false;
+          } else if (seenMembers.has(Number(member.id))) {
+            issues.push(
+              issue(
+                line,
+                "كود العضو",
+                `"${row.memberNumber}" appears twice in the file.`,
+                `العضو ${row.memberNumber} مكرر في الملف.`,
+              ),
+            );
+            ok = false;
+          }
+
+          const tier = tierByAnyName.get(normalise(row.tier));
+          if (!row.tier) {
+            issues.push(
+              issue(line, "الفئة", "Tier is required.", "الفئة مطلوبة."),
+            );
+            ok = false;
+          } else if (!tier) {
+            issues.push(
+              issue(
+                line,
+                "الفئة",
+                `No tier called "${row.tier}".`,
+                `لا توجد فئة بهذا الاسم: ${row.tier}.`,
+              ),
+            );
+            ok = false;
+          }
+
+          if (!DATE_RE.test(row.startDate)) {
+            issues.push(
+              issue(
+                line,
+                "تاريخ البداية",
+                "Start date must be YYYY-MM-DD.",
+                "تاريخ البداية لازم يكون بصيغة YYYY-MM-DD.",
+              ),
+            );
+            ok = false;
+          }
+          const endDate = row.endDate
+            ? row.endDate
+            : DATE_RE.test(row.startDate) && tier
+              ? addMonthsClamped(
+                  row.startDate,
+                  PERIOD_MONTHS[String(tier.billingPeriod)] ?? 12,
+                )
+              : "";
+          if (row.endDate && !DATE_RE.test(row.endDate)) {
+            issues.push(
+              issue(
+                line,
+                "تاريخ النهاية",
+                "End date must be YYYY-MM-DD or empty.",
+                "تاريخ النهاية لازم يكون بصيغة YYYY-MM-DD أو فارغاً.",
+              ),
+            );
+            ok = false;
+          } else if (row.endDate && row.endDate <= row.startDate) {
+            issues.push(
+              issue(
+                line,
+                "تاريخ النهاية",
+                "End date must be after the start date.",
+                "تاريخ النهاية لازم يكون بعد تاريخ البداية.",
+              ),
+            );
+            ok = false;
+          }
+
+          if (ok && member && tier) {
+            seenMembers.add(Number(member.id));
+            accepted.push({
+              line,
+              memberId: Number(member.id),
+              tierId: Number(tier.id),
+              startDate: row.startDate,
+              endDate,
+              // The tier decides the price. A sheet that could set it would be
+              // a way to sell a membership at any number.
+              price: Number(tier.price ?? 0),
+              notes: row.notes,
+            });
+          }
+        }
+
+        const totalPrice = accepted.reduce((sum, a) => sum + a.price, 0);
+
+        if (!dryRun && accepted.length > 0) {
+          for (const item of accepted) {
+            const [created] = await tenantDb
+              .insert(memberSubscriptionsTable)
+              .values({
+                memberId: item.memberId,
+                tierId: item.tierId,
+                startDate: item.startDate,
+                endDate: item.endDate,
+                price: String(item.price),
+                paidAmount: "0",
+                status: "active",
+                notes: item.notes,
+              } as any)
+              .returning();
+            if (created) {
+              await tenantDb
+                .update(memberSubscriptionsTable)
+                .set({
+                  subscriptionNumber: `SUB-${new Date().getFullYear()}-${String(created.id).padStart(4, "0")}`,
+                })
+                .where(eq(memberSubscriptionsTable.id, created.id));
+            }
+          }
+        }
+
+        return {
+          total: parsed.rows.length,
+          toCreate: accepted.length,
+          toUpdate: 0,
+          totalPrice,
+          startsPaidPeriods: accepted.length,
+          // Said in words, because a dry run that only counts rows is how a
+          // hundred memberships get imported and the bill is a surprise.
+          noteAr: `سيتم إنشاء ${accepted.length} اشتراك بإجمالي ${totalPrice.toFixed(2)} مستحق على الأعضاء، بدون تسجيل أي مدفوعات أو ترحيل أي قيود.`,
+          noteEn: `${accepted.length} subscription(s) totalling ${totalPrice.toFixed(2)} will be owed by members; no payments are recorded and nothing is posted to the ledger.`,
+          issues,
+        };
+      });
+
+      if (!dryRun && result.toCreate > 0) {
+        const actor = actorOf(req);
+        await logActivity({
+          req,
+          propertyId,
+          username: actor.name,
+          userId: actor.userId,
+          action: `استيراد اشتراكات: ${result.toCreate}`,
+          actionType: "CREATE",
+          module: "memberships",
+          entityType: "member_subscription",
+        });
+      }
+      res.json(result);
     } catch (err) {
       next(err);
     }
