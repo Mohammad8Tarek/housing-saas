@@ -1,7 +1,7 @@
 import { badInput } from "../utils/error-response.js";
 import { revokeUserSessions } from "../lib/session-revoke.js";
 import { canActOnUser, isRootUser, userListScope } from "../lib/user-access.js";
-import { Router } from "express";
+import { Router, type Request } from "express";
 import {
   db,
   pool,
@@ -13,6 +13,7 @@ import {
   familyVisitRequestsTable,
   activityLogsTable,
   propertiesTable,
+  roleTemplatesTable,
 } from "@workspace/db";
 import { eq, and, sql, or, not, ilike, inArray, desc } from "drizzle-orm";
 import bcrypt from "bcryptjs";
@@ -22,6 +23,7 @@ import {
   UpdateUserParams,
   DeleteUserParams,
 } from "@workspace/api-zod";
+import { toCsv, type CsvColumn } from "../lib/csv.js";
 import { logActivity } from "../lib/activity-logger.js";
 import {
   requireAuth,
@@ -219,23 +221,291 @@ function requireUserUpdatePermission(req: any, res: any, next: any): void {
   run();
 }
 
+/**
+ * The scope and filters behind both the users list and the users file.
+ *
+ * One place, because a file that scopes differently from the list is a leak
+ * wearing a download button: whoever sees six users must get six rows, and a
+ * hotel they cannot open must never turn up in the sheet.
+ */
+function userListWhere(req: Request) {
+  const authUser = (req as any).authUser;
+  const isSystemAdmin =
+    (req.session as any)?.isSystemAdmin || Boolean(authUser?.isSystemAdmin);
+  const sessionPropertyId =
+    (req.session as any)?.propertyId || authUser?.propertyId;
+  const hasGlobalPropertiesView = Boolean(
+    authUser && hasPermission(authUser, "properties", "view"),
+  );
+  const requestedPid = req.query.propertyId
+    ? Number(req.query.propertyId)
+    : null;
+
+  const search = req.query.search as string | undefined;
+  const role = req.query.role as string | undefined;
+  const status = req.query.status as string | undefined;
+
+  const filters = [];
+  if (!isSystemAdmin) {
+    // Same scope the write paths use (canActOnUser): the actor's own
+    // properties, never every hotel just because they hold properties.view.
+    const scope = userListScope(authUser, {
+      requestedPropertyId: requestedPid,
+      sessionPropertyId,
+      hasGlobalPropertiesView,
+    });
+    if (!scope.all) {
+      filters.push(
+        scope.ids.length === 0
+          ? sql`false`
+          : or(
+              inArray(usersTable.propertyId, scope.ids),
+              // A JS array inside sql`` expands to a list of parameters, not one
+              // array parameter, so build the array literal explicitly.
+              sql`coalesce(${usersTable.propertyIds}, '{}'::int[]) && ARRAY[${sql.join(
+                scope.ids.map((id) => sql`${id}`),
+                sql`, `,
+              )}]::int[]`,
+            )!,
+      );
+    }
+    filters.push(
+      not(
+        or(
+          sql`'super_admin' = ANY(${usersTable.roles})`,
+          sql`'system_admin' = ANY(${usersTable.roles})`,
+          sql`'SYSTEM_ADMIN' = ANY(${usersTable.roles})`,
+        )!,
+      ),
+    );
+  } else if (requestedPid) {
+    filters.push(eq(usersTable.propertyId, requestedPid));
+  }
+
+  if (search) {
+    const q = `%${search}%`;
+    filters.push(
+      or(
+        ilike(usersTable.username, q),
+        ilike(usersTable.email, q),
+        ilike(usersTable.phone, q),
+      ),
+    );
+  }
+
+  if (role && role !== "all") {
+    filters.push(sql`${role} = ANY(${usersTable.roles})`);
+  }
+
+  if (status && status !== "all") {
+    const normStatus = String(status).toUpperCase();
+    if (normStatus === "LOCKED") {
+      filters.push(
+        or(
+          sql`${usersTable.lockedUntil} > NOW()`,
+          sql`UPPER(${usersTable.status}) = 'LOCKED'`,
+        ),
+      );
+    } else if (normStatus === "ACTIVE") {
+      filters.push(
+        and(
+          or(
+            sql`UPPER(${usersTable.status}) = 'ACTIVE'`,
+            sql`${usersTable.status} IS NULL`,
+          ),
+          or(
+            sql`${usersTable.lockedUntil} IS NULL`,
+            sql`${usersTable.lockedUntil} <= NOW()`,
+          ),
+        ),
+      );
+    } else {
+      filters.push(sql`UPPER(${usersTable.status}) = ${normStatus}`);
+    }
+  }
+
+  return filters.length > 0 ? and(...filters) : undefined;
+}
+
+/** The role keys people hold, in the words the users screen uses for them. */
+const ROLE_TO_AR: Record<string, string> = {
+  super_admin: "مدير النظام",
+  system_admin: "مدير النظام",
+  admin: "ادمن",
+  manager: "مدير",
+  receptionist: "استقبال",
+  maintenance_staff: "صيانة",
+  housekeeping_staff: "نظافة",
+};
+
+const USER_STATUS_TO_AR: Record<string, string> = {
+  ACTIVE: "نشط",
+  INACTIVE: "موقوف",
+  LOCKED: "مقفل",
+};
+
+// 0. ملف المستخدمين: من هم، وما يسمح لهم به، وأين، وآخر دخول.
+//    Before /users/:id, so "export.csv" is never read as an id.
+router.get(
+  "/users/export.csv",
+  requirePermission("users", "export"),
+  async (req, res, next): Promise<void> => {
+    try {
+      const whereClause = userListWhere(req);
+
+      const rows = await db
+        .select({
+          username: usersTable.username,
+          jobTitle: usersTable.jobTitle,
+          department: usersTable.department,
+          email: usersTable.email,
+          phone: usersTable.phone,
+          nationalId: usersTable.nationalId,
+          roles: usersTable.roles,
+          status: usersTable.status,
+          lockedUntil: usersTable.lockedUntil,
+          lastLoginAt: usersTable.lastLoginAt,
+          createdAt: usersTable.createdAt,
+          propertyId: usersTable.propertyId,
+          propertyIds: usersTable.propertyIds,
+          roleTemplateId: usersTable.roleTemplateId,
+        })
+        .from(usersTable)
+        .where(whereClause)
+        .orderBy(usersTable.username);
+
+      const [properties, templates] = await Promise.all([
+        db
+          .select({ id: propertiesTable.id, name: propertiesTable.name })
+          .from(propertiesTable),
+        db
+          .select({
+            id: roleTemplatesTable.id,
+            nameAr: roleTemplatesTable.nameAr,
+          })
+          .from(roleTemplatesTable),
+      ]);
+      const propertyName = new Map<number, string>(
+        properties.map((p): [number, string] => [p.id, p.name]),
+      );
+      const templateName = new Map<number, string>(
+        templates.map((t): [number, string] => [t.id, t.nameAr]),
+      );
+
+      const columns: CsvColumn<(typeof rows)[number]>[] = [
+        {
+          key: "username",
+          headerAr: "اسم المستخدم",
+          headerEn: "Username",
+          value: (r) => r.username,
+        },
+        {
+          key: "jobTitle",
+          headerAr: "الوظيفة",
+          headerEn: "Job title",
+          value: (r) => r.jobTitle ?? "",
+        },
+        {
+          key: "department",
+          headerAr: "القسم",
+          headerEn: "Department",
+          value: (r) => r.department ?? "",
+        },
+        {
+          key: "email",
+          headerAr: "البريد الإلكتروني",
+          headerEn: "Email",
+          value: (r) => r.email ?? "",
+        },
+        {
+          key: "phone",
+          headerAr: "الهاتف",
+          headerEn: "Phone",
+          value: (r) => r.phone ?? "",
+        },
+        {
+          key: "nationalId",
+          headerAr: "الرقم القومي",
+          headerEn: "National ID",
+          value: (r) => r.nationalId ?? "",
+        },
+        {
+          key: "roles",
+          headerAr: "الأدوار",
+          headerEn: "Roles",
+          value: (r) =>
+            (r.roles ?? [])
+              .map((role: string) => ROLE_TO_AR[role] ?? role)
+              .join(" / "),
+        },
+        {
+          key: "roleTemplate",
+          headerAr: "قالب الدور",
+          headerEn: "Role template",
+          value: (r) =>
+            r.roleTemplateId
+              ? (templateName.get(r.roleTemplateId) ?? String(r.roleTemplateId))
+              : "",
+        },
+        {
+          key: "properties",
+          headerAr: "الفنادق",
+          headerEn: "Properties",
+          value: (r) => {
+            const ids = [
+              ...(r.propertyId ? [r.propertyId] : []),
+              ...(r.propertyIds ?? []).filter((id) => id !== r.propertyId),
+            ];
+            return ids
+              .map((id) => propertyName.get(id) ?? String(id))
+              .join(" / ");
+          },
+        },
+        {
+          key: "status",
+          headerAr: "الحالة",
+          headerEn: "Status",
+          value: (r) =>
+            USER_STATUS_TO_AR[normalizeUserStatus(r.status, r.lockedUntil)] ??
+            normalizeUserStatus(r.status, r.lockedUntil),
+        },
+        {
+          key: "lastLoginAt",
+          headerAr: "آخر دخول",
+          headerEn: "Last sign-in",
+          value: (r) =>
+            r.lastLoginAt
+              ? new Date(r.lastLoginAt).toISOString().slice(0, 10)
+              : "",
+        },
+        {
+          key: "createdAt",
+          headerAr: "تاريخ الإنشاء",
+          headerEn: "Created",
+          value: (r) =>
+            r.createdAt ? new Date(r.createdAt).toISOString().slice(0, 10) : "",
+        },
+      ];
+
+      const body = toCsv(rows, columns);
+
+      res
+        .type("text/csv; charset=utf-8")
+        .attachment(`users-${new Date().toISOString().slice(0, 10)}.csv`)
+        .send(body);
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
 // 1. جلب المستخدمين مع دعم كامل للمصفوفة و Server-side Pagination
 router.get(
   "/users",
   requirePermission("users", "view"),
   validate({ query: CommonListQuery }),
   async (req, res): Promise<void> => {
-    const authUser = (req as any).authUser;
-    const isSystemAdmin =
-      (req.session as any)?.isSystemAdmin || Boolean(authUser?.isSystemAdmin);
-    const sessionPropertyId =
-      (req.session as any)?.propertyId || authUser?.propertyId;
-    const hasGlobalPropertiesView = Boolean(
-      authUser && hasPermission(authUser, "properties", "view"),
-    );
-    const requestedPid = req.query.propertyId
-      ? Number(req.query.propertyId)
-      : null;
+    const whereClause = userListWhere(req);
 
     // Server-side pagination params
     const page = Math.max(1, parseInt(req.query.page as string) || 1);
@@ -244,91 +514,6 @@ router.get(
       Math.max(1, parseInt(req.query.limit as string) || 50),
     );
     const offset = (page - 1) * limit;
-
-    const search = req.query.search as string | undefined;
-    const role = req.query.role as string | undefined;
-    const status = req.query.status as string | undefined;
-
-    const filters = [];
-    if (!isSystemAdmin) {
-      // Same scope the write paths use (canActOnUser): the actor's own
-      // properties, never every hotel just because they hold properties.view.
-      const scope = userListScope(authUser, {
-        requestedPropertyId: requestedPid,
-        sessionPropertyId,
-        hasGlobalPropertiesView,
-      });
-      if (!scope.all) {
-        filters.push(
-          scope.ids.length === 0
-            ? sql`false`
-            : or(
-                inArray(usersTable.propertyId, scope.ids),
-                // A JS array inside sql`` expands to a list of parameters, not one
-                // array parameter, so build the array literal explicitly.
-                sql`coalesce(${usersTable.propertyIds}, '{}'::int[]) && ARRAY[${sql.join(
-                  scope.ids.map((id) => sql`${id}`),
-                  sql`, `,
-                )}]::int[]`,
-              )!,
-        );
-      }
-      filters.push(
-        not(
-          or(
-            sql`'super_admin' = ANY(${usersTable.roles})`,
-            sql`'system_admin' = ANY(${usersTable.roles})`,
-            sql`'SYSTEM_ADMIN' = ANY(${usersTable.roles})`,
-          )!,
-        ),
-      );
-    } else if (requestedPid) {
-      filters.push(eq(usersTable.propertyId, requestedPid));
-    }
-
-    if (search) {
-      const q = `%${search}%`;
-      filters.push(
-        or(
-          ilike(usersTable.username, q),
-          ilike(usersTable.email, q),
-          ilike(usersTable.phone, q),
-        ),
-      );
-    }
-
-    if (role && role !== "all") {
-      filters.push(sql`${role} = ANY(${usersTable.roles})`);
-    }
-
-    if (status && status !== "all") {
-      const normStatus = String(status).toUpperCase();
-      if (normStatus === "LOCKED") {
-        filters.push(
-          or(
-            sql`${usersTable.lockedUntil} > NOW()`,
-            sql`UPPER(${usersTable.status}) = 'LOCKED'`,
-          ),
-        );
-      } else if (normStatus === "ACTIVE") {
-        filters.push(
-          and(
-            or(
-              sql`UPPER(${usersTable.status}) = 'ACTIVE'`,
-              sql`${usersTable.status} IS NULL`,
-            ),
-            or(
-              sql`${usersTable.lockedUntil} IS NULL`,
-              sql`${usersTable.lockedUntil} <= NOW()`,
-            ),
-          ),
-        );
-      } else {
-        filters.push(sql`UPPER(${usersTable.status}) = ${normStatus}`);
-      }
-    }
-
-    const whereClause = filters.length > 0 ? and(...filters) : undefined;
 
     // Get total count for pagination
     const [countResult] = await db
