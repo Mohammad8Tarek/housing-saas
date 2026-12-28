@@ -27,8 +27,470 @@ import { logger } from "../lib/logger.js";
 import { checkBedGrowth, licensingErrorBody } from "../lib/licensing.js";
 import { z } from "zod";
 import { zodErrorFields } from "../utils/error-response.js";
+import {
+  csvTemplate,
+  issue,
+  missingColumns,
+  parseCsv,
+  toCsv,
+  type CsvColumn,
+  type ImportIssue,
+} from "../lib/csv.js";
 
 const router: Router = Router();
+
+// ─── Import and export: buildings, floors and the rooms on them ─────────────
+//
+// One sheet sets a property up: a row per floor, the building's name repeated
+// on each of its rows. Import is two steps like every other module here - the
+// first call validates and writes nothing, the second writes exactly what the
+// plan accepted - and nothing that already exists is overwritten: a building
+// whose name is already taken is refused row by row, so a sheet cannot quietly
+// rename or restructure a building someone is living in.
+
+type BuildingRow = {
+  building: string;
+  location: string;
+  status: string;
+  floor: string;
+  roomsCount: string;
+  firstRoomNumber: string;
+  roomType: string;
+  roomCapacity: string;
+};
+
+const BUILDING_COLUMNS: CsvColumn<BuildingRow>[] = [
+  {
+    key: "building",
+    headerAr: "المبنى",
+    headerEn: "Building",
+    value: (r) => r.building,
+  },
+  {
+    key: "location",
+    headerAr: "الموقع",
+    headerEn: "Location",
+    value: (r) => r.location,
+  },
+  {
+    key: "status",
+    headerAr: "الحالة",
+    headerEn: "Status",
+    value: (r) => r.status,
+  },
+  {
+    key: "floor",
+    headerAr: "الطابق",
+    headerEn: "Floor",
+    value: (r) => r.floor,
+  },
+  {
+    key: "roomsCount",
+    headerAr: "عدد الغرف",
+    headerEn: "Rooms",
+    value: (r) => r.roomsCount,
+  },
+  {
+    key: "firstRoomNumber",
+    headerAr: "أول رقم غرفة",
+    headerEn: "First room number",
+    value: (r) => r.firstRoomNumber,
+  },
+  {
+    key: "roomType",
+    headerAr: "نوع الغرفة",
+    headerEn: "Room type",
+    value: (r) => r.roomType,
+  },
+  {
+    key: "roomCapacity",
+    headerAr: "سعة الغرفة",
+    headerEn: "Room capacity",
+    value: (r) => r.roomCapacity,
+  },
+];
+
+const STATUS_BY_AR: Record<string, string> = {
+  نشط: "active",
+  متوقف: "inactive",
+  صيانة: "maintenance",
+  active: "active",
+  inactive: "inactive",
+  maintenance: "maintenance",
+};
+
+const STATUS_TO_AR: Record<string, string> = {
+  active: "نشط",
+  inactive: "متوقف",
+  maintenance: "صيانة",
+};
+
+function whole(value: string): number | null {
+  const text = String(value ?? "").trim();
+  if (text === "") return null;
+  const n = Number(text);
+  return Number.isFinite(n) && Number.isInteger(n) ? n : null;
+}
+
+router.get(
+  "/buildings/export.csv",
+  requireAnyPermission(["housing", "export"], ["housing", "view"]),
+  async (req, res): Promise<void> => {
+    try {
+      const propertyId = getTenantId(req);
+      if (!propertyId) {
+        res.status(400).json({
+          error: "معرّف الفندق مطلوب",
+          errorEn: "propertyId is required",
+        });
+        return;
+      }
+      const rows = await withTenant(propertyId, async (tenantDb) =>
+        tenantDb.execute(sql`
+          SELECT b.name AS building, b.location, b.status,
+                 f.floor_number AS floor,
+                 COUNT(r.id)::int AS rooms_count,
+                 MIN(r.room_number) AS first_room,
+                 MIN(r.room_type) AS room_type,
+                 MAX(r.capacity)::int AS room_capacity
+            FROM buildings b
+            LEFT JOIN floors f ON f.building_id = b.id
+            LEFT JOIN rooms r ON r.floor_id = f.id
+           GROUP BY b.id, b.name, b.location, b.status, f.id, f.floor_number
+           ORDER BY b.name, f.floor_number`),
+      );
+      const body = toCsv(
+        ((rows as any).rows ?? []).map((r: Record<string, unknown>) => ({
+          building: String(r.building ?? ""),
+          location: String(r.location ?? ""),
+          status:
+            STATUS_TO_AR[String(r.status ?? "")] ?? String(r.status ?? ""),
+          floor: String(r.floor ?? ""),
+          roomsCount: String(r.rooms_count ?? 0),
+          firstRoomNumber: String(r.first_room ?? ""),
+          roomType: String(r.room_type ?? ""),
+          roomCapacity: String(r.room_capacity ?? ""),
+        })),
+        BUILDING_COLUMNS,
+      );
+      res
+        .type("text/csv; charset=utf-8")
+        .attachment(`buildings-${new Date().toISOString().slice(0, 10)}.csv`)
+        .send(body);
+    } catch (err: any) {
+      logger.error({ err }, "[buildings/export] Error");
+      res.status(500).json({ error: "تعذّر تصدير المباني" });
+    }
+  },
+);
+
+router.get(
+  "/buildings/import-template.csv",
+  requirePermission("housing", "view"),
+  async (_req, res): Promise<void> => {
+    const body = csvTemplate(BUILDING_COLUMNS, {
+      building: "المبنى الرئيسي",
+      location: "الموقع",
+      status: "نشط",
+      floor: "1",
+      roomsCount: "4",
+      firstRoomNumber: "101",
+      roomType: "Standard",
+      roomCapacity: "2",
+    });
+    res
+      .type("text/csv; charset=utf-8")
+      .attachment("buildings-template.csv")
+      .send(body);
+  },
+);
+
+router.post(
+  "/buildings/import",
+  requirePermission("housing", "create"),
+  async (req, res): Promise<void> => {
+    try {
+      const propertyId = getTenantId(req);
+      if (!propertyId) {
+        res.status(400).json({
+          error: "معرّف الفندق مطلوب",
+          errorEn: "propertyId is required",
+        });
+        return;
+      }
+      const body = req.body as { csv?: string; dryRun?: boolean };
+      const dryRun = body.dryRun !== false;
+      const parsed = parseCsv(String(body.csv ?? ""));
+      const missing = missingColumns(parsed.headers, BUILDING_COLUMNS);
+      if (missing.length) {
+        res.status(400).json({
+          error: "الأعمدة الناقصة: " + missing.join("، "),
+          errorEn: "Missing columns: " + missing.join(", "),
+          issues: missing.map((column) =>
+            issue(1, column, "This column is required.", "هذا العمود مطلوب."),
+          ),
+        });
+        return;
+      }
+
+      const result = await withTenant(propertyId, async (tenantDb) => {
+        const existingBuildings = await tenantDb
+          .select({ id: buildingsTable.id, name: buildingsTable.name })
+          .from(buildingsTable);
+        const buildingByName = new Map(
+          existingBuildings.map((b) => [b.name.trim().toLowerCase(), b.id]),
+        );
+
+        const issues: ImportIssue[] = [];
+        type Accepted = {
+          line: number;
+          building: string;
+          location: string;
+          status: string;
+          floor: string;
+          rooms: { roomNumber: string; roomType: string; capacity: number }[];
+          beds: number;
+        };
+        const accepted: Accepted[] = [];
+        const seenFloors = new Set<string>();
+
+        for (const { line, values } of parsed.rows) {
+          const row: BuildingRow = {
+            building: (values["المبنى"] ?? "").trim(),
+            location: (values["الموقع"] ?? "").trim(),
+            status: (values["الحالة"] ?? "").trim(),
+            floor: (values["الطابق"] ?? "").trim(),
+            roomsCount: (values["عدد الغرف"] ?? "").trim(),
+            firstRoomNumber: (values["أول رقم غرفة"] ?? "").trim(),
+            roomType: (values["نوع الغرفة"] ?? "").trim(),
+            roomCapacity: (values["سعة الغرفة"] ?? "").trim(),
+          };
+          let ok = true;
+
+          if (!row.building) {
+            issues.push(
+              issue(line, "المبنى", "Building is required.", "المبنى مطلوب."),
+            );
+            ok = false;
+          } else if (buildingByName.has(row.building.toLowerCase())) {
+            issues.push(
+              issue(
+                line,
+                "المبنى",
+                `A building called "${row.building}" already exists; this file never overwrites one.`,
+                `يوجد مبنى بهذا الاسم: ${row.building}. هذا الملف لا يعدّل مبنى موجوداً.`,
+              ),
+            );
+            ok = false;
+          }
+
+          if (!row.floor) {
+            issues.push(
+              issue(line, "الطابق", "Floor is required.", "الطابق مطلوب."),
+            );
+            ok = false;
+          } else {
+            const key = `${row.building.toLowerCase()}|${row.floor}`;
+            if (seenFloors.has(key)) {
+              issues.push(
+                issue(
+                  line,
+                  "الطابق",
+                  `Floor ${row.floor} appears twice for this building in the file.`,
+                  `الطابق ${row.floor} مكرر لنفس المبنى في الملف.`,
+                ),
+              );
+              ok = false;
+            }
+            seenFloors.add(key);
+          }
+
+          if (row.status && !STATUS_BY_AR[row.status]) {
+            issues.push(
+              issue(
+                line,
+                "الحالة",
+                `Unknown status "${row.status}". Use: ${Object.keys(STATUS_BY_AR).join(", ")}.`,
+                `حالة غير معروفة: ${row.status}. استخدم: ${Object.keys(STATUS_BY_AR).join("، ")}.`,
+              ),
+            );
+            ok = false;
+          }
+
+          const count = whole(row.roomsCount) ?? 0;
+          if (count < 0 || count > 200) {
+            issues.push(
+              issue(
+                line,
+                "عدد الغرف",
+                "Rooms must be a whole number between 0 and 200.",
+                "عدد الغرف لازم يكون رقماً صحيحاً بين 0 و200.",
+              ),
+            );
+            ok = false;
+          }
+          const first = whole(row.firstRoomNumber);
+          const capacity = whole(row.roomCapacity);
+          if (count > 0) {
+            if (first === null || first < 0) {
+              issues.push(
+                issue(
+                  line,
+                  "أول رقم غرفة",
+                  "The first room number is required when the floor has rooms.",
+                  "أول رقم غرفة مطلوب عندما يكون للطابق غرف.",
+                ),
+              );
+              ok = false;
+            }
+            if (!row.roomType) {
+              issues.push(
+                issue(
+                  line,
+                  "نوع الغرفة",
+                  "Room type is required when the floor has rooms.",
+                  "نوع الغرفة مطلوب عندما يكون للطابق غرف.",
+                ),
+              );
+              ok = false;
+            }
+            if (capacity === null || capacity < 1) {
+              issues.push(
+                issue(
+                  line,
+                  "سعة الغرفة",
+                  "Room capacity must be a whole number of at least 1.",
+                  "سعة الغرفة لازم تكون رقماً صحيحاً لا يقل عن 1.",
+                ),
+              );
+              ok = false;
+            }
+          }
+
+          if (ok) {
+            accepted.push({
+              line,
+              building: row.building,
+              location: row.location,
+              status: STATUS_BY_AR[row.status] ?? "active",
+              floor: row.floor,
+              rooms:
+                count > 0
+                  ? Array.from({ length: count }).map((_, i) => ({
+                      roomNumber: String((first ?? 0) + i),
+                      roomType: row.roomType,
+                      capacity: capacity ?? 1,
+                    }))
+                  : [],
+              beds: count > 0 ? count * (capacity ?? 1) : 0,
+            });
+          }
+        }
+
+        const totalBeds = accepted.reduce((sum, a) => sum + a.beds, 0);
+        const totalRooms = accepted.reduce((sum, a) => sum + a.rooms.length, 0);
+        const buildingsToCreate = new Set(
+          accepted.map((a) => a.building.toLowerCase()),
+        ).size;
+
+        if (!dryRun && accepted.length > 0) {
+          // Every bed is capped per property: the file is refused whole rather
+          // than half-imported.
+          const licenseCheck = await checkBedGrowth(propertyId, totalBeds);
+          if (!licenseCheck.ok) {
+            return {
+              blocked: licensingErrorBody(
+                licenseCheck.state,
+                licenseCheck.decision,
+              ),
+            };
+          }
+
+          const buildingIds = new Map<string, number>();
+          for (const item of accepted) {
+            const key = item.building.toLowerCase();
+            let buildingId = buildingIds.get(key);
+            if (!buildingId) {
+              const [building] = await tenantDb
+                .insert(buildingsTable)
+                .values({
+                  name: item.building,
+                  location: item.location,
+                  status: item.status,
+                  capacity: 0,
+                } as any)
+                .returning();
+              buildingId = Number(building.id);
+              buildingIds.set(key, buildingId);
+            }
+            const [floorRow] = await tenantDb
+              .insert(floorsTable)
+              .values({
+                buildingId,
+                floorNumber: item.floor,
+              } as any)
+              .returning();
+            if (item.rooms.length > 0) {
+              await tenantDb.insert(roomsTable).values(
+                item.rooms.map((room) => ({
+                  buildingId,
+                  floorId: floorRow.id,
+                  roomNumber: room.roomNumber,
+                  roomType: room.roomType,
+                  capacity: room.capacity,
+                  status: "available",
+                })) as any,
+              );
+            }
+          }
+          // The building's nominal capacity is the beds it actually holds.
+          for (const buildingId of buildingIds.values()) {
+            await tenantDb.execute(sql`
+              UPDATE buildings SET capacity = (
+                SELECT COALESCE(SUM(r.capacity), 0)::int FROM rooms r
+                 WHERE r.building_id = ${buildingId}
+              ) WHERE id = ${buildingId}`);
+          }
+        }
+
+        return {
+          total: parsed.rows.length,
+          toCreate: accepted.length,
+          toUpdate: 0,
+          buildings: buildingsToCreate,
+          rooms: totalRooms,
+          beds: totalBeds,
+          issues,
+        };
+      });
+
+      if ("blocked" in (result as any)) {
+        res.status(403).json((result as any).blocked);
+        return;
+      }
+      if (!dryRun) {
+        const s = su(req);
+        await logActivity({
+          req,
+          propertyId,
+          username: s.username,
+          userId: s.userId,
+          userRole: s.userRole,
+          action: `استيراد مباني: ${(result as any).buildings} مبنى، ${(result as any).rooms} غرفة`,
+          actionType: "CREATE",
+          module: "housing",
+          entityType: "building",
+        });
+      }
+      res.json(result);
+    } catch (err: any) {
+      logger.error({ err }, "[buildings/import] Error");
+      res
+        .status(500)
+        .json({ error: "تعذّر استيراد المباني", errorEn: "Import failed" });
+    }
+  },
+);
 
 router.get(
   "/buildings",
