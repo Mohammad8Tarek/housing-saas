@@ -39,6 +39,7 @@ router.post(
       return res.status(503).json({
         success: false,
         message: "Queue service not available — Redis is not configured",
+        messageAr: "خدمة الطابور غير متاحة — لم يتم إعداد Redis",
       });
     }
 
@@ -54,6 +55,7 @@ router.post(
       success: true,
       jobId: job.id,
       message: "Export job enqueued",
+      messageAr: "تم إدراج مهمة التصدير في القائمة",
     });
     return;
   }),
@@ -68,6 +70,7 @@ router.get(
       return res.status(503).json({
         success: false,
         message: "Queue service not available",
+        messageAr: "خدمة الطابور غير متاحة",
       });
     }
 
@@ -77,6 +80,7 @@ router.get(
       return res.status(404).json({
         success: false,
         message: "Job not found",
+        messageAr: "المهمة غير موجودة",
       });
     }
 
@@ -87,6 +91,7 @@ router.get(
       return res.status(403).json({
         success: false,
         message: "Access denied. You can only access your own export jobs",
+        messageAr: "لا صلاحية: يمكنك الوصول إلى مهام التصدير الخاصة بك فقط",
       });
     }
 
@@ -128,6 +133,7 @@ router.get(
       return res.status(503).json({
         success: false,
         message: "Queue service not available",
+        messageAr: "خدمة الطابور غير متاحة",
       });
     }
 
@@ -137,6 +143,7 @@ router.get(
       return res.status(404).json({
         success: false,
         message: "Job not found",
+        messageAr: "المهمة غير موجودة",
       });
     }
 
@@ -147,6 +154,7 @@ router.get(
       return res.status(403).json({
         success: false,
         message: "Access denied. You can only download your own export jobs",
+        messageAr: "لا صلاحية: يمكنك تنزيل مهام التصدير الخاصة بك فقط",
       });
     }
 
@@ -155,6 +163,7 @@ router.get(
       return res.status(400).json({
         success: false,
         message: "Job is not completed or has no downloadable file",
+        messageAr: "المهمة لم تكتمل أو لا يوجد ملف قابل للتنزيل",
       });
     }
 
@@ -164,6 +173,7 @@ router.get(
       return res.status(410).json({
         success: false,
         message: "Export file has expired and been cleaned up",
+        messageAr: "انتهت صلاحية ملف التصدير وتم حذفه",
       });
     }
 

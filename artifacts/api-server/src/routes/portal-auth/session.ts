@@ -457,7 +457,11 @@ router.post(
       });
     }
 
-    res.json({ success: true, message: "Password changed successfully" });
+    res.json({
+      success: true,
+      message: "Password changed successfully",
+      messageAr: "تم تغيير كلمة المرور بنجاح",
+    });
   },
 );
 
@@ -542,7 +546,11 @@ router.post(
       });
     }
 
-    res.json({ success: true, message: "Password updated successfully" });
+    res.json({
+      success: true,
+      message: "Password updated successfully",
+      messageAr: "تم تحديث كلمة المرور بنجاح",
+    });
   },
 );
 
@@ -568,7 +576,11 @@ router.post("/logout", async (req, res): Promise<void> => {
   req.session.destroy(() => {
     // Clear the correct session cookie name (app.ts:308 sets `name: "sunrise.sid"`)
     res.clearCookie("sunrise.sid");
-    res.json({ success: true, message: "Logged out" });
+    res.json({
+      success: true,
+      message: "Logged out",
+      messageAr: "تم تسجيل الخروج",
+    });
   });
 });
 

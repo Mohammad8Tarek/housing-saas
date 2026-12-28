@@ -202,6 +202,7 @@ router.patch(
     res.json({
       success: true,
       message: "Profile updated successfully",
+      messageAr: "تم تحديث الملف بنجاح",
       profile: {
         phone: updated.phone,
         address: updated.address,

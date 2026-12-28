@@ -412,7 +412,11 @@ router.get(
       if (!payload) {
         res
           .status(404)
-          .json({ success: false, message: "Purchase request not found" });
+          .json({
+            success: false,
+            message: "Purchase request not found",
+            messageAr: "طلب الشراء غير موجود",
+          });
         return;
       }
       res.json({ success: true, data: payload });

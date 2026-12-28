@@ -137,7 +137,11 @@ router.post("/generate", requireAuth, async (req, res, next): Promise<any> => {
     if (!propertyId || !userId)
       return res
         .status(400)
-        .json({ success: false, message: "Missing required fields" });
+        .json({
+          success: false,
+          message: "Missing required fields",
+          messageAr: "حقول مطلوبة ناقصة",
+        });
 
     const validated = ReportSchema.parse(req.body);
     const { type, format, dateRange, filters, includeCharts } = validated;

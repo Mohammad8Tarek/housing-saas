@@ -10,7 +10,13 @@ router.get("/healthz", async (_req, res) => {
     const data = HealthCheckResponse.parse({ status: "ok" });
     res.json(data);
   } catch {
-    res.status(503).json({ status: "error", message: "Database unreachable" });
+    res
+      .status(503)
+      .json({
+        status: "error",
+        message: "Database unreachable",
+        messageAr: "قاعدة البيانات غير متاحة",
+      });
   }
 });
 

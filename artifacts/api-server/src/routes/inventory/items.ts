@@ -126,6 +126,7 @@ const levelsInOrder: [
   {
     path: ["maxLevel"],
     message: "The maximum level is below the minimum level.",
+    messageAr: "الحد الأقصى أقل من الحد الأدنى.",
     params: { ar: "الحد الأقصى أقل من الحد الأدنى." },
   },
 ];
@@ -573,7 +574,11 @@ router.patch(
       if (!updated) {
         res
           .status(404)
-          .json({ success: false, message: "Store item not found" });
+          .json({
+            success: false,
+            message: "Store item not found",
+            messageAr: "صنف المخزن غير موجود",
+          });
         return;
       }
 
@@ -632,7 +637,11 @@ router.delete(
       if ("error" in result) {
         res
           .status(404)
-          .json({ success: false, message: "Store item not found" });
+          .json({
+            success: false,
+            message: "Store item not found",
+            messageAr: "صنف المخزن غير موجود",
+          });
         return;
       }
 

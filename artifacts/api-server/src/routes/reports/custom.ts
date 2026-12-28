@@ -80,6 +80,7 @@ router.post(
         return res.status(400).json({
           success: false,
           message: "Name and dataSource are required",
+          messageAr: "الاسم ومصدر البيانات مطلوبان",
         });
       }
 
@@ -192,7 +193,11 @@ router.delete(
         }
       }, null);
 
-      res.json({ success: true, message: "Template deleted" });
+      res.json({
+        success: true,
+        message: "Template deleted",
+        messageAr: "تم حذف القالب",
+      });
     } catch (err) {
       next(err);
     }

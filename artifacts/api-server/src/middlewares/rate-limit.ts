@@ -153,6 +153,7 @@ export const loginRateLimit = createRateLimiter({
   windowMs: 15 * 60 * 1000,
   max: 10,
   message: "Too many login attempts. Try again after 15 minutes.",
+  messageAr: "محاولات دخول كثيرة. أعد المحاولة بعد 15 دقيقة.",
   keyFn: (req) => loginAttemptKey("login", req),
 });
 
@@ -188,6 +189,7 @@ export const publicRoomInfoRateLimit = createRateLimiter({
   windowMs: 60 * 1000,
   max: 60,
   message: "Too many requests. Please try again shortly.",
+  messageAr: "طلبات كثيرة. أعد المحاولة بعد قليل.",
   keyFn: (req) => `room_info:ip:${getIp(req)}`,
 });
 
@@ -195,6 +197,7 @@ export const publicRoomRequestIpRateLimit = createRateLimiter({
   windowMs: 10 * 60 * 1000,
   max: 30,
   message: "Too many service requests from this network. Try again later.",
+  messageAr: "طلبات خدمة كثيرة من هذه الشبكة. أعد المحاولة لاحقاً.",
   keyFn: (req) => `room_req:ip:${getIp(req)}`,
 });
 
@@ -202,6 +205,7 @@ export const publicRoomRequestRoomRateLimit = createRateLimiter({
   windowMs: 15 * 60 * 1000,
   max: 5,
   message: "Too many requests for this room. Try again later.",
+  messageAr: "طلبات كثيرة على هذه الغرفة. أعد المحاولة لاحقاً.",
   keyFn: (req) => `room_req:room:${roomKey(req)}`,
 });
 
@@ -209,6 +213,7 @@ export const changePasswordRateLimit = createRateLimiter({
   windowMs: 60 * 1000,
   max: 5,
   message: "Too many password change attempts. Try again after 1 minute.",
+  messageAr: "محاولات تغيير كلمة مرور كثيرة. أعد المحاولة بعد دقيقة.",
   keyFn: (req) =>
     `change_pw:${getIp(req)}:${(req.session as any)?.userId ?? "anon"}`,
 });
@@ -219,12 +224,15 @@ export const passwordResetRateLimit = createRateLimiter({
   windowMs: 15 * 60 * 1000,
   max: 5,
   message: "Too many password reset attempts. Try again after 15 minutes.",
+  messageAr:
+    "محاولات إعادة تعيين كلمة المرور كثيرة. أعد المحاولة بعد 15 دقيقة.",
   keyFn: (req) => loginAttemptKey("password_reset", req),
 });
 export const portalRateLimit = createRateLimiter({
   windowMs: 60 * 1000,
   max: 200,
   message: "Too many portal requests.",
+  messageAr: "طلبات كثيرة على البوابة.",
   keyFn: (req) => {
     const empId = (req.session as any)?.portal?.profileId;
     return empId ? `portal:emp:${empId}` : `portal:ip:${getIp(req)}`;

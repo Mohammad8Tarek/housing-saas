@@ -615,7 +615,7 @@ router.post("/auth/logout", async (req, res): Promise<void> => {
       logger.error({ err }, "Session destroy error");
     }
     // Respond inside the callback to guarantee destroy completes first
-    res.json({ message: "Logged out" });
+    res.json({ message: "Logged out", messageAr: "تم تسجيل الخروج" });
   });
 });
 
@@ -764,7 +764,10 @@ router.post(
       ipAddress: ip,
     });
 
-    res.json({ message: "Password changed successfully" });
+    res.json({
+      message: "Password changed successfully",
+      messageAr: "تم تغيير كلمة المرور بنجاح",
+    });
   },
 );
 

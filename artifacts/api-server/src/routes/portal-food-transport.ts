@@ -326,7 +326,11 @@ router.post(
       if (!propertyId || !userId)
         return res
           .status(400)
-          .json({ success: false, message: "Missing required fields" });
+          .json({
+            success: false,
+            message: "Missing required fields",
+            messageAr: "حقول مطلوبة ناقصة",
+          });
       const validated = FoodMenuSchema.parse(req.body);
       const [item] = await withTenant(propertyId, async (tenantDb) => {
         return await tenantDb
@@ -442,7 +446,11 @@ router.post(
       if (!propertyId || !userId)
         return res
           .status(400)
-          .json({ success: false, message: "Missing required fields" });
+          .json({
+            success: false,
+            message: "Missing required fields",
+            messageAr: "حقول مطلوبة ناقصة",
+          });
       const validated = TransportScheduleSchema.parse(req.body);
       const [schedule] = await withTenant(propertyId, async (tenantDb) => {
         return await tenantDb
