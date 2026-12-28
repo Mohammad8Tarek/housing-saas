@@ -28,6 +28,7 @@ import {
   propertyScopeOf,
 } from "../../lib/request-utils.js";
 import { roomStatusAfterCheckIn } from "../../lib/room-status.js";
+import { openHousingFolio } from "../../lib/folio-open.js";
 import {
   StaffCodeTakenError,
   syncProfileAcrossProperties,
@@ -608,6 +609,7 @@ router.post(
       // billed like any guest, so the cashier charges the stay that exists
       // instead of retyping a name and hoping it matches. One open folio per
       // person is reused, so a second placement does not stack a duplicate.
+      let folioNotice: { messageAr?: string; messageEn?: string } | null = null;
       if (resolvedProfileId) {
         try {
           const openFolio = await tenantDb
@@ -652,21 +654,19 @@ router.post(
               .filter((part) => !!part && String(part).trim() !== "")
               .join(" ");
             const checkInDate = new Date().toISOString().slice(0, 10);
-            await tenantDb.insert(foliosTable).values({
-              stayType: "in_house",
+            const opened = await openHousingFolio(tenantDb, {
               profileId: resolvedProfileId,
               roomId: room.id,
               roomType: room.roomType ?? "",
               guestName: arabic || latin || "مقيم",
               checkInDate,
-              // No departure date yet: the folio stays open until the stay is
-              // checked out, and the close screen shows it as open.
-              checkOutDate: expectedCheckOut
-                ? String(expectedCheckOut).slice(0, 10)
-                : checkInDate,
-              status: "open",
-              notes: "حساب مفتوح — يُغلق عند تسجيل الخروج",
+              expectedCheckOut: expectedCheckOut
+                ? String(expectedCheckOut)
+                : null,
             });
+            folioNotice = opened.warningAr
+              ? { messageAr: opened.warningAr, messageEn: opened.warningEn }
+              : null;
           }
         } catch (folioErr) {
           // A folio that cannot be opened must not block a placement; the
@@ -683,6 +683,7 @@ router.post(
         room,
         policyException: policy.exception,
         policyWarnings: policy.warnings,
+        folioNotice,
       };
     }).catch((err) => {
       // Two simultaneous check-ins of one person: the database keeps one.
