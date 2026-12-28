@@ -15,11 +15,11 @@ import { StatusBadge } from "./StatusBadge";
 import { formatDate } from "@/lib/date-utils";
 import { formatNationality } from "@/lib/countries";
 import {
-import { useScopedPath } from "@/lib/scoped-path";
   getProfileDisplayName,
   getProfileDisplayJobTitle,
   getProfileDisplayDepartment,
 } from "@/lib/profile-display-utils";
+import { useScopedPath } from "@/lib/scoped-path";
 
 interface ProfileGridProps {
   profiles: any[];
