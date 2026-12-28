@@ -7,6 +7,7 @@ import { logActivity } from "../lib/activity-logger.js";
 import { logger } from "../lib/logger.js";
 import {
   backupDir,
+  backupScheduleFacts,
   dumpFiles,
   readRecord,
   takeBackup,
@@ -151,7 +152,12 @@ router.get(
         verificationError: record?.verification.error ?? null,
       };
     });
-    res.json({ success: true, directory: backupDir(), backups });
+    res.json({
+      success: true,
+      directory: backupDir(),
+      backups,
+      schedule: backupScheduleFacts(),
+    });
   },
 );
 

@@ -55,6 +55,22 @@ export type BackupRecord = {
   verification: BackupVerification;
 };
 
+/**
+ * What the screen needs to say about the schedule: the time it aims for, the
+ * age it tolerates, and the interval the catch-up checks on.
+ */
+export function backupScheduleFacts(): {
+  cron: string;
+  timezone: string;
+  maxAgeHours: number;
+} {
+  return {
+    cron: CRON_EXPRESSION,
+    timezone: process.env.BACKUP_TZ || "Africa/Cairo",
+    maxAgeHours: maxAgeMs() / 3_600_000,
+  };
+}
+
 export function backupDir(): string {
   const configured = process.env.BACKUP_DIR || "/data/backups";
   try {
