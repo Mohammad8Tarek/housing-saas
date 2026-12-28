@@ -274,39 +274,37 @@ router.get(
       // The screen masks a national ID and a phone number for anyone without
       // profiles.view_sensitive. A file that skips the same masking hands that
       // person through the download what the screen hides from them.
-      const body = toCsv(
-        filterSensitive(
-          rows.map((r) => ({
-            profileId: r.profileId ?? "",
-            firstName: r.firstName ?? "",
-            lastName: r.lastName ?? "",
-            thirdName: r.thirdName ?? "",
-            fourthName: r.fourthName ?? "",
-            firstNameAr: r.firstNameAr ?? "",
-            lastNameAr: r.lastNameAr ?? "",
-            nationalId: r.nationalId ?? "",
-            nationality: r.nationality ?? "",
-            phone: r.phone ?? "",
-            email: r.email ?? "",
-            department: r.department ?? "",
-            departmentAr: r.departmentAr ?? "",
-            jobTitle: r.jobTitle ?? "",
-            jobTitleAr: r.jobTitleAr ?? "",
-            level: r.level ?? "",
-            status: r.status ?? "",
-            gender: r.gender ?? "",
-            employmentType: r.employmentType ?? "",
-            companyName: r.companyName ?? "",
-            hireDate: r.hireDate ?? "",
-            contractEndDate: r.contractEndDate ?? "",
-            dateOfBirth: r.dateOfBirth ?? "",
-            address: r.address ?? "",
-            emergencyContact: r.emergencyContact ?? "",
-          })),
-          req,
-        ),
-        COLUMNS,
-      );
+      const sheet = filterSensitive(
+        rows.map((r) => ({
+          profileId: r.profileId ?? "",
+          firstName: r.firstName ?? "",
+          lastName: r.lastName ?? "",
+          thirdName: r.thirdName ?? "",
+          fourthName: r.fourthName ?? "",
+          firstNameAr: r.firstNameAr ?? "",
+          lastNameAr: r.lastNameAr ?? "",
+          nationalId: r.nationalId ?? "",
+          nationality: r.nationality ?? "",
+          phone: r.phone ?? "",
+          email: r.email ?? "",
+          department: r.department ?? "",
+          departmentAr: r.departmentAr ?? "",
+          jobTitle: r.jobTitle ?? "",
+          jobTitleAr: r.jobTitleAr ?? "",
+          level: r.level ?? "",
+          status: r.status ?? "",
+          gender: r.gender ?? "",
+          employmentType: r.employmentType ?? "",
+          companyName: r.companyName ?? "",
+          hireDate: r.hireDate ?? "",
+          contractEndDate: r.contractEndDate ?? "",
+          dateOfBirth: r.dateOfBirth ?? "",
+          address: r.address ?? "",
+          emergencyContact: r.emergencyContact ?? "",
+        })),
+        req,
+      ) as Record<string, any>[];
+      const body = toCsv(sheet, COLUMNS);
 
       res
         .type("text/csv; charset=utf-8")
