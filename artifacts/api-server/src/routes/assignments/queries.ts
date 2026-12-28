@@ -167,7 +167,10 @@ router.get(
           key: "checkInDate",
           headerAr: "تاريخ التسكين",
           headerEn: "Check-in",
-          value: (r) => r.checkInDate ?? "",
+          // The column is a date; the driver hands back a Date, and Excel
+          // should read a day here, not a timestamp.
+          value: (r) =>
+            r.checkInDate ? String(r.checkInDate).slice(0, 10) : "",
         },
         {
           key: "expectedCheckOutDate",
