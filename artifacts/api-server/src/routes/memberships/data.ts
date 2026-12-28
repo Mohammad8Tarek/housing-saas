@@ -1156,7 +1156,7 @@ router.get(
 // The price comes from the tier, never from the sheet, and a row whose member
 // or tier does not exist is refused with its line number.
 
-type SubscriptionRow = {
+type SubscriptionImportRow = {
   memberNumber: string;
   tier: string;
   startDate: string;
@@ -1164,7 +1164,7 @@ type SubscriptionRow = {
   notes: string;
 };
 
-const SUBSCRIPTION_COLUMNS: CsvColumn<SubscriptionRow>[] = [
+const SUBSCRIPTION_IMPORT_COLUMNS: CsvColumn<SubscriptionImportRow>[] = [
   {
     key: "memberNumber",
     headerAr: "كود العضو",
@@ -1216,7 +1216,7 @@ router.get(
   "/members/subscriptions/import-template.csv",
   requirePermission("memberships", "view"),
   async (_req, res): Promise<void> => {
-    const body = csvTemplate(SUBSCRIPTION_COLUMNS, {
+    const body = csvTemplate(SUBSCRIPTION_IMPORT_COLUMNS, {
       memberNumber: "MEM-2026-0001",
       tier: "ذهبي",
       startDate: new Date().toISOString().slice(0, 10),
@@ -1246,7 +1246,10 @@ router.post(
       const body = req.body as { csv?: string; dryRun?: boolean };
       const dryRun = body.dryRun !== false;
       const parsed = parseCsv(String(body.csv ?? ""));
-      const missing = missingColumns(parsed.headers, SUBSCRIPTION_COLUMNS);
+      const missing = missingColumns(
+        parsed.headers,
+        SUBSCRIPTION_IMPORT_COLUMNS,
+      );
       if (missing.length) {
         res.status(400).json({
           error: "الأعمدة الناقصة: " + missing.join("، "),
@@ -1293,7 +1296,7 @@ router.post(
         const seenMembers = new Set<number>();
 
         for (const { line, values } of parsed.rows) {
-          const row: SubscriptionRow = {
+          const row: SubscriptionImportRow = {
             memberNumber: (values["كود العضو"] ?? "").trim(),
             tier: (values["الفئة"] ?? "").trim(),
             startDate: (values["تاريخ البداية"] ?? "").trim(),
