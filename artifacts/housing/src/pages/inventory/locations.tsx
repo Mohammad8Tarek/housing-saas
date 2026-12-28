@@ -8,6 +8,7 @@
  */
 import { pageName } from "@/config/page-names";
 import { useState } from "react";
+import { Link } from "wouter";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Download, Pencil, Plus, RefreshCw, Upload } from "lucide-react";
 import { toast } from "sonner";
@@ -25,6 +26,7 @@ import { EmptyState, TableShell } from "@/components/ui/data-table";
 import { PageHeader } from "@/components/ui/page-header";
 import { StatusChip } from "@/components/ui/status-chip";
 import { useLanguage } from "@/context/LanguageContext";
+import { useProperty } from "@/context/PropertyContext";
 import { usePermission } from "@/hooks/use-permission";
 import { getApiBaseUrl } from "@/lib/api-origin";
 import {
@@ -41,6 +43,7 @@ export default function StoreLocationsPage() {
   const { language } = useLanguage();
   const ar = language === "ar";
   const propertyId = useActivePropertyId();
+  const { propertySlug } = useProperty() as { propertySlug?: string };
   const { can } = usePermission();
   const queryClient = useQueryClient();
 
@@ -286,9 +289,14 @@ export default function StoreLocationsPage() {
                 </td>
                 {/* Both names, so a rename in the other language shows up. */}
                 <td className="px-4 py-2 text-foreground">
-                  <div className="font-medium">
+                  {/* The store's page holds what is in it and what moved
+                      through it; the list is only the register. */}
+                  <Link
+                    href={`/${propertySlug || "all"}/inventory/locations/${row.id}`}
+                    className="font-medium hover:underline"
+                  >
                     {ar ? row.nameAr || row.name : row.name || row.nameAr}
-                  </div>
+                  </Link>
                   {(ar ? row.name : row.nameAr) && (
                     <div className="text-[11px] text-muted-foreground">
                       {ar ? row.name : row.nameAr}

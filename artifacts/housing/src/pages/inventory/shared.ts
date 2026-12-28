@@ -63,6 +63,7 @@ export type StockRow = {
 export type StockMove = {
   id: number;
   moveNumber: string | null;
+  itemId?: number;
   itemCode: string;
   itemName: string;
   itemNameAr?: string;
@@ -104,6 +105,13 @@ export const MOVE_KIND_LABELS: Record<string, { en: string; ar: string }> = {
   adjustment: { en: "Adjustment", ar: "تسوية" },
   return: { en: "Return", ar: "مرتجع" },
 };
+
+export const moveKindLabel = (key: string, ar: boolean): string =>
+  MOVE_KIND_LABELS[key]
+    ? ar
+      ? MOVE_KIND_LABELS[key].ar
+      : MOVE_KIND_LABELS[key].en
+    : key;
 
 export const CATEGORIES = [
   "amenities",

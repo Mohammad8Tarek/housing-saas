@@ -32,6 +32,7 @@ import { validate } from "../../middlewares/validate.js";
 import { IdParams } from "../../validation/common.js";
 import { logActivity } from "../../lib/activity-logger.js";
 import { actorOf, money } from "../procurement/shared.js";
+import { stockValueAggregate } from "./shared.js";
 
 const router: Router = Router();
 
@@ -186,6 +187,108 @@ router.get(
       );
 
       res.json({ success: true, data: rows });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+/**
+ * One store, opened. A store is a place stock sits, so its page answers the two
+ * questions the list cannot: what is in it now, and what moved through it.
+ * Both are asked for by location on the server, so a busy store's history is
+ * not cut short by a page of results that starts somewhere else.
+ */
+router.get(
+  "/locations/:id",
+  requirePermission("inventory", "view"),
+  validate({ params: IdParams }),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+      const id = Number(req.params.id);
+
+      const found = await withTenant(propertyId, async (tenantDb) => {
+        const [location] = await tenantDb
+          .select()
+          .from(storeLocationsTable)
+          .where(eq(storeLocationsTable.id, id))
+          .limit(1);
+        if (!location) return null;
+
+        // On hand at this store: the store's own movements summed per item, the
+        // same arithmetic /stock does, narrowed to the one location.
+        const balances = await tenantDb
+          .select({
+            itemId: stockMovesTable.itemId,
+            onHand:
+              sql<number>`coalesce(sum(${stockMovesTable.quantity}), 0)`.mapWith(
+                Number,
+              ),
+            value: stockValueAggregate,
+            lastMoveAt: sql<string>`max(${stockMovesTable.movedAt})`,
+          })
+          .from(stockMovesTable)
+          .where(eq(stockMovesTable.locationId, id))
+          .groupBy(stockMovesTable.itemId);
+
+        const items = await tenantDb
+          .select({
+            id: storeItemsTable.id,
+            code: storeItemsTable.code,
+            name: storeItemsTable.name,
+            nameAr: storeItemsTable.nameAr,
+            category: storeItemsTable.category,
+            unit: storeItemsTable.unit,
+            minLevel: storeItemsTable.minLevel,
+            unitCost: storeItemsTable.unitCost,
+            status: storeItemsTable.status,
+          })
+          .from(storeItemsTable);
+
+        const itemById = new Map(items.map((item) => [item.id, item]));
+
+        return {
+          location,
+          stock: balances
+            .map((balance) => {
+              const item = itemById.get(balance.itemId);
+              const onHand = Number(balance.onHand ?? 0);
+              const minLevel = Number(item?.minLevel ?? 0);
+              return {
+                itemId: balance.itemId,
+                itemCode: item?.code ?? "",
+                itemName: item?.name ?? "",
+                itemNameAr: item?.nameAr ?? "",
+                category: item?.category ?? "",
+                unit: item?.unit ?? "",
+                unitCost: Number(item?.unitCost ?? 0),
+                status: item?.status ?? "",
+                onHand,
+                minLevel,
+                belowMin: minLevel > 0 && onHand < minLevel,
+                value: Number(balance.value ?? 0),
+                lastMoveAt: balance.lastMoveAt,
+              };
+            })
+            // A store that has moved an item in and back out holds zero of it;
+            // an empty row is noise, so only stock actually on hand is listed.
+            .filter((row) => row.onHand !== 0)
+            .sort((a, b) => a.itemCode.localeCompare(b.itemCode)),
+        };
+      });
+
+      if (!found) {
+        res.status(404).json({
+          success: false,
+          message: "المخزن غير موجود",
+          messageEn: "Store not found",
+        });
+        return;
+      }
+
+      res.json({ success: true, data: found });
     } catch (err) {
       next(err);
     }
