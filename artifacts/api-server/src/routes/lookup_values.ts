@@ -480,7 +480,7 @@ function normaliseValue(value: string): string {
 
 router.get(
   "/lookup-values/export.csv",
-  requireAuth,
+  requireAnyPermission(["settings", "export"], ["settings", "view"]),
   async (req, res): Promise<void> => {
     const propertyId = getTenantId(req);
     if (!propertyId) {
@@ -532,7 +532,7 @@ router.get(
 
 router.get(
   "/lookup-values/import-template.csv",
-  requireAuth,
+  requireAnyPermission(["settings", "view"], ["settings", "create"]),
   async (_req, res): Promise<void> => {
     const body = csvTemplate(LOOKUP_COLUMNS, {
       category: "نوع الغرفة",
@@ -551,7 +551,11 @@ router.get(
 
 router.post(
   "/lookup-values/import",
-  requireAuth,
+  requireAnyPermission(
+    ["settings", "create"],
+    ["settings", "manage_organization"],
+    ["settings", "manage_room_types"],
+  ),
   async (req, res): Promise<void> => {
     const propertyId = getTenantId(req);
     if (!propertyId) {
