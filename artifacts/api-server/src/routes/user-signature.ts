@@ -192,7 +192,8 @@ router.get(
     if (!canView) {
       res.status(403).json({
         success: false,
-        message:
+        message: "عرض توقيعات المستخدمين متاح لمدير النظام أو المدير المخوّل",
+        messageEn:
           "Only system admins or authorized managers can view user signatures",
       });
       return;
@@ -250,7 +251,8 @@ router.post(
     if (!canEdit) {
       res.status(403).json({
         success: false,
-        message:
+        message: "رفع توقيع لمستخدم آخر متاح لمدير النظام أو المدير المخوّل",
+        messageEn:
           "Only system admins or authorized managers can upload signatures for users",
       });
       return;
@@ -383,7 +385,8 @@ router.delete(
     if (!canDelete) {
       res.status(403).json({
         success: false,
-        message:
+        message: "حذف توقيع مستخدم آخر متاح لمدير النظام أو المدير المخوّل",
+        messageEn:
           "Only system admins or authorized managers can delete signatures for other users",
       });
       return;
