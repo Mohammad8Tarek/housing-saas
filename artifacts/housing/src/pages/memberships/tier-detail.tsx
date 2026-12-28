@@ -12,6 +12,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
+import { PropertyRequired } from "@/components/ui/property-required";
 import { StatusChip } from "@/components/ui/status-chip";
 import { useLanguage } from "@/context/LanguageContext";
 import { useProperty } from "@/context/PropertyContext";
@@ -80,6 +81,10 @@ export default function MembershipTierPage() {
       </div>
     );
   }
+
+  // "All properties" has no records of its own: say so rather than show the
+  // not-found state for a record that exists.
+  if (!propertyId) return <PropertyRequired />;
 
   const detail = query.data?.data;
   if (!detail) {
