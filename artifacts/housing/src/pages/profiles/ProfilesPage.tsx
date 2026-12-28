@@ -9,6 +9,7 @@ import {
 } from "@workspace/api-client-react";
 import { useProperty } from "@/context/PropertyContext";
 import { toast } from "sonner";
+import { showApiError } from "@/lib/api-error";
 import { useLanguage } from "@/context/LanguageContext";
 import { formatDate } from "@/lib/date-utils";
 import { formatNationality } from "@/lib/countries";
@@ -207,7 +208,9 @@ export function ProfilesPage() {
     targetProfile?.status === "ASSIGNED" || targetProfile?.currentRoom,
   );
 
-  const createMutation = useCreateProfile({ mutation: {} });
+  // handleSave reports the failure itself; the app-level handler steps aside
+  // for a mutation that carries its own, so one failed save is one toast.
+  const createMutation = useCreateProfile({ mutation: { onError: () => {} } });
 
   const deleteMutation = useDeleteProfile({
     mutation: {
@@ -263,11 +266,13 @@ export function ProfilesPage() {
       );
       setIsOpen(false);
     } catch (err: any) {
-      const msg =
-        err?.response?.data?.error ||
-        err?.message ||
-        (ar ? "حدث خطأ أثناء حفظ الملف الشخصي" : "Failed to save profile");
-      toast.error(msg);
+      // The server's own reason, in its own language: a 400 here names the
+      // field that is missing, and swallowing it is what made the save look
+      // dead.
+      showApiError(
+        err,
+        ar ? "حدث خطأ أثناء حفظ الملف الشخصي" : "Failed to save profile",
+      );
     }
   };
 
