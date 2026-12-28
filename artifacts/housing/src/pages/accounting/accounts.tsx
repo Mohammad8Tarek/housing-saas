@@ -38,6 +38,7 @@ import {
 } from "./shared";
 
 import { showApiError } from "@/lib/api-error";
+import { useScopedPath } from "@/lib/scoped-path";
 type Plan = {
   dryRun: boolean;
   total: number;
@@ -55,6 +56,7 @@ export default function AccountingAccountsPage() {
   const { language } = useLanguage();
   const ar = language === "ar";
   const propertyId = useActivePropertyId();
+  const scoped = useScopedPath();
   const queryClient = useQueryClient();
   const { can } = usePermission();
 
@@ -297,7 +299,7 @@ export default function AccountingAccountsPage() {
                   {/* The balance is the headline; the lines behind it are one
                       click away, which is the only way to check it. */}
                   <Link
-                    href={`/accounting/accounts/${account.id}`}
+                    href={scoped(`/accounting/accounts/${account.id}`)}
                     className="font-medium hover:underline"
                   >
                     {ar

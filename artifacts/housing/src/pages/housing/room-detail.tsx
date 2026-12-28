@@ -127,8 +127,14 @@ export default function RoomDetailPage() {
   }
 
   const history = query.data?.history ?? [];
-  const inRoom = history.filter((row) => row.status === "active");
-  const past = history.filter((row) => row.status !== "active");
+  // The assignment status is stored upper case ("ACTIVE") and older rows may
+  // not be, so the split is case-insensitive: a room showing two people in its
+  // history and nobody in its "in the room now" panel is the page calling
+  // itself a liar.
+  const isActive = (status: string) =>
+    String(status ?? "").toLowerCase() === "active";
+  const inRoom = history.filter((row) => isActive(row.status));
+  const past = history.filter((row) => !isActive(row.status));
   const refreshing = query.isFetching;
   const statusLabel = ROOM_STATUS[room.status]
     ? ROOM_STATUS[room.status][ar ? "ar" : "en"]

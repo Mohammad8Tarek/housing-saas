@@ -49,6 +49,7 @@ import {
 } from "./shared";
 
 import { showApiError } from "@/lib/api-error";
+import { useScopedPath } from "@/lib/scoped-path";
 type OrderRow = {
   id: number;
   orderNumber: string | null;
@@ -96,6 +97,7 @@ type OrderDetail = OrderRow & {
 export default function PurchaseOrdersPage() {
   const { language } = useLanguage();
   const ar = language === "ar";
+  const scoped = useScopedPath();
   const navigate = useLocation()[1];
   const propertyId = useActivePropertyId();
   const { can } = usePermission();
@@ -424,7 +426,9 @@ export default function PurchaseOrdersPage() {
                 <td className="p-3 font-mono text-xs">
                   <button
                     className="text-primary hover:underline"
-                    onClick={() => navigate(`/procurement/orders/${row.id}`)}
+                    onClick={() =>
+                      navigate(scoped(`/procurement/orders/${row.id}`))
+                    }
                     title={ar ? "فتح أمر الشراء" : "Open the purchase order"}
                   >
                     {row.orderNumber ?? `#${row.id}`}

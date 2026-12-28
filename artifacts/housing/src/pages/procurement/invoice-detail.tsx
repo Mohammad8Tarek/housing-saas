@@ -37,6 +37,7 @@ import { formatDate } from "@/lib/date-utils";
 import { apiGet, apiSend, money, useActivePropertyId } from "./shared";
 
 import { showApiError } from "@/lib/api-error";
+import { useScopedPath } from "@/lib/scoped-path";
 type InvoiceDetail = {
   invoice: {
     id: number;
@@ -90,6 +91,7 @@ export default function SupplierInvoiceDetailPage() {
   const invoiceId = Number(params.id);
   const { language } = useLanguage();
   const ar = language === "ar";
+  const scoped = useScopedPath();
   const propertyId = useActivePropertyId();
   const { propertySlug } = useProperty() as { propertySlug?: string };
 
@@ -211,7 +213,7 @@ export default function SupplierInvoiceDetailPage() {
                 </Button>
               )}
             {invoice.orderId && (
-              <Link href={`/procurement/orders/${invoice.orderId}`}>
+              <Link href={scoped(`/procurement/orders/${invoice.orderId}`)}>
                 <Button variant="outline" size="sm">
                   {ar
                     ? `أمر الشراء ${invoice.orderNumber ?? ""}`.trim()

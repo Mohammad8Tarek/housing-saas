@@ -83,18 +83,21 @@ export default function AccountingAccountPage() {
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
 
-  const { data, isLoading } = useQuery<Detail>({
+  // The API answers { success, data }: reading the body as the detail made
+  // every field undefined and crashed the page on the totals.
+  const { data, isLoading } = useQuery<{ data: Detail }>({
     queryKey: ["accounting", "account", propertyId, accountId, from, to],
     queryFn: () =>
-      apiGet<Detail>(
+      apiGet<{ data: Detail }>(
         `/api/accounting/accounts/${accountId}?from=${from}&to=${to}`,
         propertyId,
       ),
     enabled: Number.isFinite(accountId) && accountId > 0,
   });
 
-  const account = data?.account;
-  const lines = data?.lines ?? [];
+  const detail = data?.data;
+  const account = detail?.account;
+  const lines = detail?.lines ?? [];
 
   return (
     <div className="space-y-4">
@@ -184,22 +187,22 @@ export default function AccountingAccountPage() {
         {[
           {
             label: ar ? "رصيد افتتاحي" : "Opening",
-            value: data?.opening,
+            value: detail?.opening,
             strong: false,
           },
           {
             label: ar ? "مدين" : "Debit",
-            value: data?.totals.debit,
+            value: detail?.totals?.debit,
             strong: false,
           },
           {
             label: ar ? "دائن" : "Credit",
-            value: data?.totals.credit,
+            value: detail?.totals?.credit,
             strong: false,
           },
           {
             label: ar ? "الرصيد" : "Balance",
-            value: data?.totals.balance,
+            value: detail?.totals?.balance,
             strong: true,
           },
         ].map((card) => (
@@ -358,7 +361,7 @@ export default function AccountingAccountPage() {
         </table>
       </TableShell>
 
-      {data?.truncated && (
+      {detail?.truncated && (
         <p className="text-xs text-muted-foreground">
           {ar
             ? "أول 2000 سطر فقط معروضة. ضيّق المدى بالتاريخ لرؤية الباقي."

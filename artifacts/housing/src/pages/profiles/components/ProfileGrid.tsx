@@ -19,6 +19,7 @@ import {
   getProfileDisplayJobTitle,
   getProfileDisplayDepartment,
 } from "@/lib/profile-display-utils";
+import { useScopedPath } from "@/lib/scoped-path";
 
 interface ProfileGridProps {
   profiles: any[];
@@ -35,6 +36,7 @@ export function ProfileGrid({
   onResetPassword,
   onDelete,
 }: ProfileGridProps) {
+  const scoped = useScopedPath();
   if (profiles.length === 0) return null;
 
   return (
@@ -329,7 +331,7 @@ export function ProfileGrid({
                 size="sm"
                 className="flex-1 h-8 text-xs gap-1.5 text-foreground hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/40"
               >
-                <Link href={`/profiles/${emp.id}`}>
+                <Link href={scoped(`/profiles/${emp.id}`)}>
                   <Eye className="w-3.5 h-3.5 text-blue-500" />
                   {ar ? "عرض الملف" : "View"}
                 </Link>
@@ -361,7 +363,7 @@ export function ProfileGrid({
                 <DropdownMenuContent align="end" className="w-52 shadow-lg">
                   <DropdownMenuItem asChild>
                     <Link
-                      href={`/profiles/${emp.id}`}
+                      href={scoped(`/profiles/${emp.id}`)}
                       className="cursor-pointer"
                     >
                       <Eye className="w-4 h-4 mr-2 rtl:ml-2 rtl:mr-0 text-blue-500" />
