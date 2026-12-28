@@ -15,12 +15,15 @@ import { KpiCard } from "@/components/ui/kpi-card";
 import { StatusChip } from "@/components/ui/status-chip";
 import { EmptyState, TableShell } from "@/components/ui/data-table";
 import { PageHeader } from "@/components/ui/page-header";
+import { Link } from "wouter";
 import { useLanguage } from "@/context/LanguageContext";
+import { useProperty } from "@/context/PropertyContext";
 import { apiGet, money, useActivePropertyId } from "./shared";
 
 type MatchRow = {
   orderId: number;
   orderNumber: string | null;
+  supplierId: number;
   supplierName: string;
   supplierNameAr?: string | null;
   orderStatus: string;
@@ -81,6 +84,7 @@ const STATUS_LABELS: Record<string, { en: string; ar: string; tone: string }> =
 export default function ThreeWayMatchPage() {
   const { language } = useLanguage();
   const ar = language === "ar";
+  const { propertySlug } = useProperty() as { propertySlug?: string };
   const propertyId = useActivePropertyId();
   const [status, setStatus] = useState("all");
   const [search, setSearch] = useState("");
@@ -239,12 +243,28 @@ export default function ThreeWayMatchPage() {
                   className="border-t border-border/70 hover:bg-muted/40"
                 >
                   <td className="px-4 py-2 font-mono text-xs">
-                    {row.orderNumber ?? row.orderId}
+                    <Link
+                      href={`/${propertySlug || "all"}/procurement/orders/${row.orderId}`}
+                      className="text-primary hover:underline"
+                    >
+                      {row.orderNumber ?? row.orderId}
+                    </Link>
                   </td>
                   <td className="px-4 py-2">
-                    {ar && row.supplierNameAr
-                      ? row.supplierNameAr
-                      : row.supplierName || "-"}
+                    {row.supplierId ? (
+                      <Link
+                        href={`/${propertySlug || "all"}/suppliers/${row.supplierId}`}
+                        className="text-primary hover:underline"
+                      >
+                        {ar && row.supplierNameAr
+                          ? row.supplierNameAr
+                          : row.supplierName || "-"}
+                      </Link>
+                    ) : (
+                      (ar && row.supplierNameAr
+                        ? row.supplierNameAr
+                        : row.supplierName) || "-"
+                    )}
                   </td>
                   <td className="px-4 py-2 text-end font-mono">
                     {money(row.orderedValue, row.currency)}

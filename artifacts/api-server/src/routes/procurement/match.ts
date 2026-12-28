@@ -73,6 +73,7 @@ router.get(
           .select({
             id: purchaseOrdersTable.id,
             orderNumber: purchaseOrdersTable.orderNumber,
+            supplierId: purchaseOrdersTable.supplierId,
             supplierName: suppliersTable.name,
             supplierNameAr: suppliersTable.nameAr,
             status: purchaseOrdersTable.status,
@@ -102,6 +103,7 @@ router.get(
           return {
             orderId: order.id,
             orderNumber: order.orderNumber,
+            supplierId: order.supplierId,
             supplierName: order.supplierName ?? "",
             supplierNameAr: order.supplierNameAr ?? null,
             orderStatus: order.status,
