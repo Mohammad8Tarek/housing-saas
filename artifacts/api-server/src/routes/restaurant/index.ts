@@ -75,6 +75,20 @@ import {
   UpdateOutletBody,
 } from "../../validation/schemas.js";
 
+/**
+ * What to store as the waiter on a check.
+ *
+ * The dialog leaves this field empty unless someone types a name, and an empty
+ * one used to come back as the covers number. A name is a name: blank, or a
+ * value that is only digits, means "no name given", and the signed-in user
+ * stands in - which is what the screen shows anyway.
+ */
+function waiterNameFor(value: unknown, actorName?: string | null): string {
+  const text = typeof value === "string" ? value.trim() : "";
+  if (!text || /^\d+$/.test(text)) return String(actorName ?? "").trim();
+  return text;
+}
+
 const router: Router = Router();
 
 // Import and export first: /menu/items/export.csv must not fall through to a :id route.
@@ -778,7 +792,10 @@ router.post(
               ? Number(body.residentProfileId)
               : null,
             roomLabel: String(body.roomLabel ?? ""),
-            waiterName: String(body.waiterName ?? actorOf(req).name),
+            // A blank waiter is the signed-in user, never the covers count. The
+            // field arrived holding "2" when it was left empty, so a digits-only
+            // value is treated as no name at all rather than stored as one.
+            waiterName: waiterNameFor(body.waiterName, actorOf(req).name),
             status: "open",
             notes: String(body.notes ?? ""),
           })
