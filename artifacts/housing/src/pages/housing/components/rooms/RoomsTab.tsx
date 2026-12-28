@@ -210,6 +210,18 @@ export function RoomsTab({
       );
       return;
     }
+    // النوع is required by the API, but nothing said so here: pressing save
+    // with it empty did nothing the person could see. Say it, and say where a
+    // type comes from when the list is empty, because then it cannot be picked
+    // at all.
+    if (!String(rForm.roomType ?? "").trim()) {
+      toast.error(ar ? "نوع الغرفة مطلوب" : "Room type is required", {
+        description: ar
+          ? "اختر نوع الغرفة قبل الحفظ. إن لم يظهر أي نوع، أضف نوعاً من الإعدادات ثم أعد المحاولة."
+          : "Choose a room type before saving. If none is listed, add one in Settings, then try again.",
+      });
+      return;
+    }
     if (buildingFloors.length > 0 && !rForm.floorId) {
       toast.error(ar ? "يرجى تحديد الطابق" : "Please select a floor");
       return;
