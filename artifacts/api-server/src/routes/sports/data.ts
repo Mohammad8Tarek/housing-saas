@@ -1436,9 +1436,8 @@ router.post(
         await logActivity({
           req,
           propertyId,
-          username: actor.username,
+          username: actor.name,
           userId: actor.userId,
-          userRole: actor.userRole,
           action: `استيراد تسجيلات أنشطة: ${result.toCreate}`,
           actionType: "CREATE",
           module: "sports",
