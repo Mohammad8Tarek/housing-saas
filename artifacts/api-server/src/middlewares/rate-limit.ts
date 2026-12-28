@@ -73,6 +73,8 @@ function createRateLimiter(opts: {
   windowMs: number;
   max: number;
   message?: string;
+  /** The same sentence in Arabic: the screen shows this one. */
+  messageAr?: string;
   keyFn?: (req: Request) => string;
 }) {
   return async (
@@ -113,6 +115,7 @@ function createRateLimiter(opts: {
           res.set("Retry-After", String(Math.max(1, retryAfter)));
           res.status(429).json({
             error: opts.message ?? "Too many requests.",
+            errorAr: opts.messageAr,
             retryAfter: Math.max(1, retryAfter),
           });
           return;
@@ -139,9 +142,11 @@ function createRateLimiter(opts: {
     if (entry.count > opts.max) {
       const retryAfter = Math.ceil((entry.resetTime - now) / 1000);
       res.set("Retry-After", String(retryAfter));
-      res
-        .status(429)
-        .json({ error: opts.message ?? "Too many requests.", retryAfter });
+      res.status(429).json({
+        error: opts.message ?? "Too many requests.",
+        errorAr: opts.messageAr,
+        retryAfter,
+      });
       return;
     }
 

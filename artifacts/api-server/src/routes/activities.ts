@@ -278,13 +278,11 @@ router.put(
       });
 
       if (!updated)
-        return res
-          .status(404)
-          .json({
-            success: false,
-            message: "Activity not found",
-            messageAr: "النشاط غير موجود",
-          });
+        return res.status(404).json({
+          success: false,
+          message: "Activity not found",
+          messageAr: "النشاط غير موجود",
+        });
 
       broadcastToProperty(propertyId, {
         type: "data_updated",
@@ -472,13 +470,11 @@ router.post(
 
       const parsed = AttendanceBody.safeParse(req.body);
       if (!parsed.success)
-        return res
-          .status(400)
-          .json({
-            success: false,
-            message: "Invalid input",
-            messageAr: "بيانات غير صالحة",
-          });
+        return res.status(400).json({
+          success: false,
+          message: "Invalid input",
+          messageAr: "بيانات غير صالحة",
+        });
 
       const activityId = Number(req.params.id);
       const { registrationId, attended } = parsed.data;
@@ -497,13 +493,11 @@ router.post(
       });
 
       if (!updated)
-        return res
-          .status(404)
-          .json({
-            success: false,
-            message: "Registration not found",
-            messageAr: "التسجيل غير موجود",
-          });
+        return res.status(404).json({
+          success: false,
+          message: "Registration not found",
+          messageAr: "التسجيل غير موجود",
+        });
 
       broadcastToProperty(propertyId, {
         type: "data_updated",

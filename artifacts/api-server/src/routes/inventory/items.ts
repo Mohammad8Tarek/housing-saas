@@ -572,13 +572,11 @@ router.patch(
       });
 
       if (!updated) {
-        res
-          .status(404)
-          .json({
-            success: false,
-            message: "Store item not found",
-            messageAr: "صنف المخزن غير موجود",
-          });
+        res.status(404).json({
+          success: false,
+          message: "Store item not found",
+          messageAr: "صنف المخزن غير موجود",
+        });
         return;
       }
 
@@ -635,13 +633,11 @@ router.delete(
         return;
       }
       if ("error" in result) {
-        res
-          .status(404)
-          .json({
-            success: false,
-            message: "Store item not found",
-            messageAr: "صنف المخزن غير موجود",
-          });
+        res.status(404).json({
+          success: false,
+          message: "Store item not found",
+          messageAr: "صنف المخزن غير موجود",
+        });
         return;
       }
 
