@@ -126,7 +126,7 @@ export default function RestaurantBoardPage() {
           outletId: Number(activeOutlet),
           tableId: tableId ? Number(tableId) : null,
           guests: Number(guests || 1),
-          waiterName: waiter,
+          waiterName: waiter.trim(),
         },
         propertyId,
       ),
@@ -396,6 +396,8 @@ export default function RestaurantBoardPage() {
               <Input
                 value={waiter}
                 onChange={(e) => setWaiter(e.target.value)}
+                autoComplete="off"
+                placeholder={ar ? "اسم الويتر (اختياري)" : "Waiter (optional)"}
               />
             </div>
           </div>
