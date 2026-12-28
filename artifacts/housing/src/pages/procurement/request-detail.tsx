@@ -20,7 +20,14 @@ import { PageHeader } from "@/components/ui/page-header";
 import { useLanguage } from "@/context/LanguageContext";
 import { useProperty } from "@/context/PropertyContext";
 import { formatDate } from "@/lib/date-utils";
-import { apiGet, money, StatusBadge, useActivePropertyId } from "./shared";
+import {
+  apiGet,
+  apiSend,
+  money,
+  StatusBadge,
+  useActivePropertyId,
+} from "./shared";
+import { usePermission } from "@/hooks/use-permission";
 
 type RequestItem = {
   id: number;
