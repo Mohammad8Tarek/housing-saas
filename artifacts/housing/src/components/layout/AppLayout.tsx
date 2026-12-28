@@ -717,6 +717,10 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           href: "/procurement/match",
           label: pageName("threeWayMatch", ar),
         },
+        {
+          href: "/procurement/spend",
+          label: pageName("procurementSpend", ar),
+        },
       ],
     },
     {
