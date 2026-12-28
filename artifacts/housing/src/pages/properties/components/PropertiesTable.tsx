@@ -1,5 +1,6 @@
 // Properties table: hotel, schema, contacts, actions.
 import { FileSpreadsheet } from "lucide-react";
+import { Link } from "wouter";
 import { PermissionGate } from "@/components/ui/permission-gate";
 import {
   Table,
@@ -138,7 +139,14 @@ export function renderPropertiesTable(s: PropertiesState) {
                           <Building2 className="w-4 h-4 text-white" />
                         )}
                       </div>
-                      <span className="font-medium">{prop.name}</span>
+                      {/* The property's page carries what lives inside it;
+                          this table is the register. */}
+                      <Link
+                        href={`/properties/${prop.id}`}
+                        className="font-medium hover:underline"
+                      >
+                        {prop.name}
+                      </Link>
                     </div>
                   </TableCell>
                 )}
