@@ -215,7 +215,13 @@ router.get(
         return {
           roomStatusBreakdown: {
             total: rooms.length,
-            available: readyRooms,
+            // Ready is what is left after the other three: whatever a room's
+            // status string says, the four numbers add up to the room count
+            // instead of quietly dropping a room the code did not recognise.
+            available: Math.max(
+              0,
+              rooms.length - occupiedRooms - dirtyRooms - maintenanceRooms,
+            ),
             occupied: occupiedRooms,
             partiallyOccupied: partiallyOccupiedRooms,
             dirty: dirtyRooms,

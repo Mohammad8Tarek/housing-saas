@@ -28,7 +28,11 @@ export const DIRTY_ROOM_STATES = [
  * checks it replaces.
  */
 export function isDirtyRoomStatus(status: string | null | undefined): boolean {
-  const s = String(status ?? "").toLowerCase();
+  // Trim as well as lower-case: a stored " dirty" would otherwise match no
+  // bucket at all and vanish from every dashboard card.
+  const s = String(status ?? "")
+    .trim()
+    .toLowerCase();
   return (DIRTY_ROOM_STATES as readonly string[]).includes(s);
 }
 
