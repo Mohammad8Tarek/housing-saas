@@ -18,6 +18,8 @@ export interface PasswordPolicy {
 export interface ValidationResult {
   valid: boolean;
   errors: string[];
+  /** The same rules in Arabic, so an Arabic screen is never handed English. */
+  errorsAr: string[];
 }
 
 const DEFAULT_POLICY: PasswordPolicy = {
@@ -82,22 +84,28 @@ export function validatePassword(
   policy: PasswordPolicy,
 ): ValidationResult {
   const errors: string[] = [];
+  const errorsAr: string[] = [];
   if (password.length < policy.minLength) {
     errors.push(`Password must be at least ${policy.minLength} characters`);
+    errorsAr.push(`كلمة المرور يجب أن تكون ${policy.minLength} أحرف على الأقل`);
   }
   if (policy.requireUppercase && !/[A-Z]/.test(password)) {
     errors.push("Password must contain an uppercase letter");
+    errorsAr.push("كلمة المرور يجب أن تحتوي على حرف كبير");
   }
   if (policy.requireLowercase && !/[a-z]/.test(password)) {
     errors.push("Password must contain a lowercase letter");
+    errorsAr.push("كلمة المرور يجب أن تحتوي على حرف صغير");
   }
   if (policy.requireNumber && !/[0-9]/.test(password)) {
     errors.push("Password must contain a number");
+    errorsAr.push("كلمة المرور يجب أن تحتوي على رقم");
   }
   if (policy.requireSymbol && !/[^A-Za-z0-9]/.test(password)) {
     errors.push("Password must contain a symbol");
+    errorsAr.push("كلمة المرور يجب أن تحتوي على رمز");
   }
-  return { valid: errors.length === 0, errors };
+  return { valid: errors.length === 0, errors, errorsAr };
 }
 
 export async function checkPasswordHistory(
