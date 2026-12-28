@@ -112,9 +112,12 @@ export function AnnouncementsSection() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          title: title.trim(),
+          // Arabic is the primary text and English is optional, so a
+          // submission with only Arabic filled is a complete one: the Arabic
+          // goes in the primary column too, and the portal shows it.
+          title: title.trim() || titleAr.trim(),
           titleAr: titleAr.trim() || undefined,
-          message: message.trim(),
+          message: message.trim() || messageAr.trim(),
           messageAr: messageAr.trim() || undefined,
           type: "announcement",
           priority,
@@ -160,8 +163,8 @@ export function AnnouncementsSection() {
 
   const canSubmit =
     !!pid &&
-    title.trim().length > 0 &&
-    message.trim().length > 0 &&
+    (title.trim().length > 0 || titleAr.trim().length > 0) &&
+    (message.trim().length > 0 || messageAr.trim().length > 0) &&
     (target === "all" || department.length > 0) &&
     !createMutation.isPending;
 
@@ -218,7 +221,9 @@ export function AnnouncementsSection() {
               </div>
               <div className="space-y-1.5">
                 <Label className="text-xs">
-                  {ar ? "العنوان (إنجليزي) *" : "Title (English) *"}
+                  {ar
+                    ? "العنوان (إنجليزي) - اختياري"
+                    : "Title (English) - optional"}
                 </Label>
                 <Input
                   value={title}
@@ -243,7 +248,9 @@ export function AnnouncementsSection() {
               </div>
               <div className="space-y-1.5">
                 <Label className="text-xs">
-                  {ar ? "النص (إنجليزي) *" : "Message (English) *"}
+                  {ar
+                    ? "النص (إنجليزي) - اختياري"
+                    : "Message (English) - optional"}
                 </Label>
                 <Textarea
                   value={message}
