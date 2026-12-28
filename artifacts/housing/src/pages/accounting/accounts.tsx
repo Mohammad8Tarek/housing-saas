@@ -11,6 +11,7 @@ import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Download, Plus, Upload, Pencil } from "lucide-react";
 import { toast } from "sonner";
+import { showApiError } from "@/lib/api-error";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -138,6 +139,8 @@ export default function AccountingAccountsPage() {
     onError: (err: Error) => toast.error(err.message),
   });
 
+  const [confirmSeed, setConfirmSeed] = useState(false);
+
   const seedMutation = useMutation({
     mutationFn: () =>
       apiSend<{ success: boolean; data: { created: number } }>(
@@ -147,14 +150,24 @@ export default function AccountingAccountsPage() {
         propertyId,
       ),
     onSuccess: (res) => {
+      setConfirmSeed(false);
       toast.success(
         ar
           ? `تم تحميل دليل الحسابات القياسي (${res.data.created} حساب)`
           : `Standard chart loaded (${res.data.created} accounts)`,
       );
+      // The chart is on screen: invalidate and refetch this page's own query,
+      // so the list is there when the toast is.
       queryClient.invalidateQueries({ queryKey: ["accounting"] });
+      void accountsQuery.refetch();
     },
-    onError: (err: Error) => toast.error(err.message),
+    onError: (err: unknown) => {
+      setConfirmSeed(false);
+      showApiError(
+        err,
+        ar ? "تعذّر تحميل الدليل القياسي" : "Could not load the standard chart",
+      );
+    },
   });
 
   return (
@@ -211,12 +224,40 @@ export default function AccountingAccountsPage() {
             }
             action={
               can("accounting", "manage_accounts") ? (
-                <Button
-                  onClick={() => seedMutation.mutate()}
-                  disabled={seedMutation.isPending}
-                >
-                  {ar ? "تحميل الدليل القياسي" : "Load the standard chart"}
-                </Button>
+                confirmSeed ? (
+                  <div className="flex flex-wrap items-center justify-center gap-2">
+                    <span className="text-xs text-muted-foreground">
+                      {ar
+                        ? "سيُضاف الدليل القياسي كاملاً إلى هذا الفندق. متابعة؟"
+                        : "The whole standard chart will be added to this property. Continue?"}
+                    </span>
+                    <Button
+                      size="sm"
+                      onClick={() => seedMutation.mutate()}
+                      disabled={seedMutation.isPending}
+                    >
+                      {seedMutation.isPending
+                        ? ar
+                          ? "جاري التحميل..."
+                          : "Loading..."
+                        : ar
+                          ? "تأكيد التحميل"
+                          : "Load it"}
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setConfirmSeed(false)}
+                      disabled={seedMutation.isPending}
+                    >
+                      {ar ? "إلغاء" : "Cancel"}
+                    </Button>
+                  </div>
+                ) : (
+                  <Button onClick={() => setConfirmSeed(true)}>
+                    {ar ? "تحميل الدليل القياسي" : "Load the standard chart"}
+                  </Button>
+                )
               ) : null
             }
           />

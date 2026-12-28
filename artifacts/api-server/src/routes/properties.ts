@@ -6,6 +6,7 @@ import {
   usersTable,
   pool,
   invalidateSchemaCache,
+  withTenant,
 } from "@workspace/db";
 import { eq, inArray, or, sql } from "drizzle-orm";
 import bcrypt from "bcryptjs";
@@ -29,6 +30,7 @@ import {
 } from "../lib/request-utils.js";
 import { provisionTenantSchema } from "../lib/migrations/index.js";
 import { issueLicense, getLicenseState } from "../lib/licensing.js";
+import { seedStarterChart } from "../lib/starter-chart.js";
 import { validate } from "../middlewares/validate.js";
 import { IdParams } from "../validation/schemas.js";
 import { zodErrorFields } from "../utils/error-response.js";
@@ -407,6 +409,27 @@ router.post(
         );
       }
 
+      // A ledger with no accounts cannot post anything: invoice, payment and
+      // stock receipt all save with no journal entry and only a toast. Seed the
+      // standard hotel chart with the property, the same way it gets its trial
+      // licence.
+      let chartSeeded: number | null = null;
+      try {
+        const seeded = await withTenant(property.id, (tenantDb) =>
+          seedStarterChart(tenantDb),
+        );
+        if ("created" in seeded) chartSeeded = seeded.created;
+        logger.info(
+          { propertyId: property.id, seeded },
+          "[POST /properties] starter chart of accounts",
+        );
+      } catch (chartErr: any) {
+        logger.error(
+          { err: chartErr, propertyId: property.id },
+          "[POST /properties] could not seed the chart of accounts",
+        );
+      }
+
       await logActivity({
         req,
         propertyId: property.id,
@@ -423,6 +446,7 @@ router.post(
       res.status(201).json({
         ...created,
         trial,
+        chartAccounts: chartSeeded,
         // The licence state the app will actually run under, so a caller can
         // see read-only coming instead of discovering it on the first save.
         license: trial ? await getLicenseState(property.id) : null,

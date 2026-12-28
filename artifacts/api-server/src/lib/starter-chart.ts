@@ -1,3 +1,6 @@
+import { count } from "drizzle-orm";
+import { glAccountsTable } from "@workspace/db";
+
 /**
  * The starter chart of accounts a property's ledger is seeded with.
  *
@@ -281,4 +284,46 @@ export function normalBalanceOf(
   return ["liability", "equity", "revenue"].includes(accountType)
     ? "credit"
     : "debit";
+}
+
+/**
+ * Write the starter chart into a property's ledger.
+ *
+ * Refuses to touch a chart that already has anything in it, so it can never
+ * overwrite real books; a property is seeded once, either when it is created or
+ * from the chart screen's own button.
+ */
+/** The tenant-scoped database the seeding writes through. */
+type TenantDb = any;
+
+export async function seedStarterChart(
+  tenantDb: TenantDb,
+): Promise<{ created: number } | { alreadyHas: number }> {
+  const [existing] = await tenantDb
+    .select({ total: count() })
+    .from(glAccountsTable);
+  if ((existing?.total ?? 0) > 0) return { alreadyHas: existing?.total ?? 0 };
+
+  const parents = new Map<string, number>();
+  let created = 0;
+  for (const account of STARTER_CHART) {
+    const parentCode = parentCodeOf(account);
+    const parentId =
+      parentCode === null ? null : (parents.get(parentCode) ?? null);
+    const [row] = await tenantDb
+      .insert(glAccountsTable)
+      .values({
+        code: account.code,
+        nameAr: account.nameAr,
+        nameEn: account.nameEn,
+        accountType: account.accountType,
+        parentId,
+        isPostable: account.isPostable,
+        normalBalance: normalBalanceOf(account.accountType),
+      })
+      .returning({ id: glAccountsTable.id });
+    if (!account.isPostable) parents.set(account.code, row.id);
+    created++;
+  }
+  return { created };
 }
