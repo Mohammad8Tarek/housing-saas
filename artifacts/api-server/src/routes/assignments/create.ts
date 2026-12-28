@@ -6,6 +6,7 @@ import {
   assignmentsTable,
   roomsTable,
   profilesTable,
+  foliosTable,
 } from "@workspace/db";
 import { eq, and } from "drizzle-orm";
 import {
@@ -602,6 +603,80 @@ router.post(
           status: "ACTIVE",
         })
         .returning();
+
+      // Every stay gets a front-office folio. This is a hotel: a resident is
+      // billed like any guest, so the cashier charges the stay that exists
+      // instead of retyping a name and hoping it matches. One open folio per
+      // person is reused, so a second placement does not stack a duplicate.
+      if (resolvedProfileId) {
+        try {
+          const openFolio = await tenantDb
+            .select({ id: foliosTable.id })
+            .from(foliosTable)
+            .where(
+              and(
+                eq(foliosTable.profileId, resolvedProfileId),
+                eq(foliosTable.status, "open"),
+              ),
+            )
+            .limit(1);
+          if (openFolio.length === 0) {
+            const [guest] = await tenantDb
+              .select({
+                firstName: profilesTable.firstName,
+                lastName: profilesTable.lastName,
+                thirdName: profilesTable.thirdName,
+                fourthName: profilesTable.fourthName,
+                firstNameAr: profilesTable.firstNameAr,
+                lastNameAr: profilesTable.lastNameAr,
+                thirdNameAr: profilesTable.thirdNameAr,
+                fourthNameAr: profilesTable.fourthNameAr,
+              })
+              .from(profilesTable)
+              .where(eq(profilesTable.id, resolvedProfileId))
+              .limit(1);
+            const arabic = [
+              guest?.firstNameAr,
+              guest?.lastNameAr,
+              guest?.thirdNameAr,
+              guest?.fourthNameAr,
+            ]
+              .filter((part) => !!part && String(part).trim() !== "")
+              .join(" ");
+            const latin = [
+              guest?.firstName,
+              guest?.lastName,
+              guest?.thirdName,
+              guest?.fourthName,
+            ]
+              .filter((part) => !!part && String(part).trim() !== "")
+              .join(" ");
+            const checkInDate = new Date().toISOString().slice(0, 10);
+            await tenantDb.insert(foliosTable).values({
+              stayType: "in_house",
+              profileId: resolvedProfileId,
+              roomId: room.id,
+              roomType: room.roomType ?? "",
+              guestName: arabic || latin || "مقيم",
+              checkInDate,
+              // No departure date yet: the folio stays open until the stay is
+              // checked out, and the close screen shows it as open.
+              checkOutDate: expectedCheckOut
+                ? String(expectedCheckOut).slice(0, 10)
+                : checkInDate,
+              status: "open",
+              notes: "حساب مفتوح — يُغلق عند تسجيل الخروج",
+            });
+          }
+        } catch (folioErr) {
+          // A folio that cannot be opened must not block a placement; the
+          // cashier can still open one by hand from the front office.
+          logger.error(
+            { err: folioErr, assignmentId: assignment?.id },
+            "[assignments/create] folio could not be opened",
+          );
+        }
+      }
 
       return {
         assignment,
