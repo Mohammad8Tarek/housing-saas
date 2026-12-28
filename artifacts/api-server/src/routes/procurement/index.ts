@@ -208,6 +208,26 @@ router.get(
           )
           .orderBy(sql`sum(${purchaseOrdersTable.totalAmount}) desc`);
 
+        // An order does not carry a department of its own: it inherits the one
+        // the request was raised for, which is how the hotel asks for spend.
+        const byDepartment = await tenantDb
+          .select({
+            department: purchaseRequestsTable.department,
+            orders: count(),
+            value:
+              sql<number>`coalesce(sum(${purchaseOrdersTable.totalAmount}), 0)`.mapWith(
+                Number,
+              ),
+          })
+          .from(purchaseOrdersTable)
+          .leftJoin(
+            purchaseRequestsTable,
+            eq(purchaseOrdersTable.requestId, purchaseRequestsTable.id),
+          )
+          .where(where)
+          .groupBy(purchaseRequestsTable.department)
+          .orderBy(sql`sum(${purchaseOrdersTable.totalAmount}) desc`);
+
         const [totals] = await tenantDb
           .select({
             orders: count(),
@@ -228,6 +248,7 @@ router.get(
           },
           bySupplier,
           byCostCenter,
+          byDepartment,
         };
       });
 

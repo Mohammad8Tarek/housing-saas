@@ -35,12 +35,19 @@ type CostCenterRow = {
   value: number;
 };
 
+type DepartmentRow = {
+  department: string | null;
+  orders: number;
+  value: number;
+};
+
 type SpendReport = {
   from: string | null;
   to: string | null;
   totals: { orders: number; value: number };
   bySupplier: SupplierRow[];
   byCostCenter: CostCenterRow[];
+  byDepartment: DepartmentRow[];
 };
 
 function isoDaysAgo(days: number): string {
@@ -71,6 +78,7 @@ export default function ProcurementSpendPage() {
   const report = query.data?.data;
   const bySupplier = report?.bySupplier ?? [];
   const byCostCenter = report?.byCostCenter ?? [];
+  const byDepartment = report?.byDepartment ?? [];
   const totalValue = report?.totals.value ?? 0;
 
   const exportCsv = useMemo(
@@ -113,6 +121,22 @@ export default function ProcurementSpendPage() {
           ),
         );
       }
+      lines.push("");
+      lines.push(
+        [
+          ar ? "القسم" : "Department",
+          ar ? "عدد الأوامر" : "Orders",
+          ar ? "القيمة" : "Value",
+        ].join(","),
+      );
+      for (const row of byDepartment) {
+        const name = row.department || (ar ? "بلا قسم" : "No department");
+        lines.push(
+          [`"${String(name).replace(/"/g, '""')}"`, row.orders, row.value].join(
+            ",",
+          ),
+        );
+      }
       const blob = new Blob(["\uFEFF" + lines.join("\n")], {
         type: "text/csv;charset=utf-8",
       });
@@ -123,7 +147,7 @@ export default function ProcurementSpendPage() {
       link.click();
       URL.revokeObjectURL(url);
     },
-    [ar, bySupplier, byCostCenter, from, to],
+    [ar, bySupplier, byCostCenter, byDepartment, from, to],
   );
 
   return (
@@ -289,6 +313,55 @@ export default function ProcurementSpendPage() {
                       {(ar ? row.costCenterNameAr : row.costCenterName) ||
                         row.costCenterName ||
                         (ar ? "بلا مركز" : "No centre")}
+                    </td>
+                    <td className="p-3 text-xs">{row.orders}</td>
+                    <td className="p-3 text-xs">{money(row.value)}</td>
+                    <td className="p-3 text-xs text-muted-foreground">
+                      {totalValue > 0
+                        ? `${Math.round((row.value / totalValue) * 100)}%`
+                        : "—"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="text-sm font-semibold">
+          {ar ? "حسب القسم" : "By department"}
+        </h2>
+        {byDepartment.length === 0 ? (
+          <p className="text-[13px] text-muted-foreground">
+            {ar
+              ? "لا يوجد إنفاق مسجَّل في هذه الفترة."
+              : "No committed spend in this period."}
+          </p>
+        ) : (
+          <div className="overflow-x-auto rounded-xl border border-border/70">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="bg-muted/40 text-xs text-muted-foreground">
+                  <th className="p-3 text-start">
+                    {ar ? "القسم" : "Department"}
+                  </th>
+                  <th className="p-3 text-start">
+                    {ar ? "الأوامر" : "Orders"}
+                  </th>
+                  <th className="p-3 text-start">{ar ? "القيمة" : "Value"}</th>
+                  <th className="p-3 text-start">{ar ? "النسبة" : "Share"}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {byDepartment.map((row) => (
+                  <tr
+                    key={row.department ?? "none"}
+                    className="border-t border-border/70"
+                  >
+                    <td className="p-3">
+                      {row.department || (ar ? "بلا قسم" : "No department")}
                     </td>
                     <td className="p-3 text-xs">{row.orders}</td>
                     <td className="p-3 text-xs">{money(row.value)}</td>
