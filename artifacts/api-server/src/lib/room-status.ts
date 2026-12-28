@@ -9,11 +9,17 @@
 //   available        - vacant, ready
 //   occupied         - has at least one active resident
 //   dirty            - vacant, awaiting housekeeping
+//   vacant_dirty     - the older spelling of `dirty`, still written by the
+//                      housekeeping board and by imported data
 //   occupied_dirty   - still occupied AND awaiting housekeeping
 //   occupied_vacation- occupied but every remaining resident is on vacation
 
 /** Room statuses that mean "still needs cleaning". */
-export const DIRTY_ROOM_STATES = ["dirty", "occupied_dirty"] as const;
+export const DIRTY_ROOM_STATES = [
+  "dirty",
+  "vacant_dirty",
+  "occupied_dirty",
+] as const;
 
 /**
  * True when a room is flagged for housekeeping, regardless of case or

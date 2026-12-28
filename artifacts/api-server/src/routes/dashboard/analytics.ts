@@ -112,7 +112,7 @@ router.get(
           // Occupied first: a room with a guest is occupied whatever its
           // cleaning state. Then a clean empty room is ready; an empty dirty
           // room is already counted as needing cleaning above.
-          if (occ > 0 || st === "occupied" || st === "occupied_dirty") {
+          if (occ > 0 || st.startsWith("occupied")) {
             occupiedRooms++;
             if (occ < cap) {
               partiallyOccupiedRooms++;
