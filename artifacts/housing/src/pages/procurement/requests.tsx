@@ -8,6 +8,7 @@
  */
 import { pageName } from "@/config/page-names";
 import { useMemo, useState } from "react";
+import { Link } from "wouter";
 import {
   keepPreviousData,
   useMutation,
@@ -49,6 +50,7 @@ import {
   useStoreItems,
 } from "./shared";
 import { useLanguage } from "@/context/LanguageContext";
+import { useProperty } from "@/context/PropertyContext";
 import { usePermission } from "@/hooks/use-permission";
 import { getApiBaseUrl } from "@/lib/api-origin";
 import { formatDate } from "@/lib/date-utils";
@@ -120,6 +122,7 @@ const emptyLine: RequestLine = {
 export default function PurchaseRequestsPage() {
   const { language } = useLanguage();
   const ar = language === "ar";
+  const { propertySlug } = useProperty() as { propertySlug?: string };
   const propertyId = useActivePropertyId();
   const { can } = usePermission();
   const queryClient = useQueryClient();
@@ -508,7 +511,12 @@ export default function PurchaseRequestsPage() {
                 className="border-t border-border/70 hover:bg-muted/40"
               >
                 <td className="p-3 font-mono text-xs">
-                  {row.requestNumber ?? `#${row.id}`}
+                  <Link
+                    href={`/${propertySlug || "all"}/procurement/requests/${row.id}`}
+                    className="text-primary hover:underline"
+                  >
+                    {row.requestNumber ?? `#${row.id}`}
+                  </Link>
                 </td>
                 <td className="p-3">
                   <button

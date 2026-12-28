@@ -13,7 +13,7 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import { useLocation } from "wouter";
+import { Link, useLocation } from "wouter";
 import { Download, RefreshCw, Search } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -35,6 +35,7 @@ import { getApiBaseUrl } from "@/lib/api-origin";
 import { StatusChip } from "@/components/ui/status-chip";
 import { INVOICE_STATUS_LABELS, procurementStatusLabel } from "./shared";
 import { useLanguage } from "@/context/LanguageContext";
+import { useProperty } from "@/context/PropertyContext";
 import { usePermission } from "@/hooks/use-permission";
 import { formatDate } from "@/lib/date-utils";
 import { apiGet, apiSend, money, useActivePropertyId } from "./shared";
@@ -42,8 +43,10 @@ import { apiGet, apiSend, money, useActivePropertyId } from "./shared";
 type InvoiceRow = {
   id: number;
   invoiceNumber: string;
+  supplierId: number;
   supplierName: string;
   supplierNameAr?: string;
+  orderId: number | null;
   orderNumber: string | null;
   invoiceDate: string;
   dueDate: string;
@@ -56,6 +59,7 @@ type InvoiceRow = {
 export default function SupplierInvoicesPage() {
   const { language } = useLanguage();
   const ar = language === "ar";
+  const { propertySlug } = useProperty() as { propertySlug?: string };
   const propertyId = useActivePropertyId();
   const { can } = usePermission();
   const queryClient = useQueryClient();
@@ -284,12 +288,26 @@ export default function SupplierInvoicesPage() {
                   </button>
                 </td>
                 <td className="p-3 truncate">
-                  {ar && row.supplierNameAr
-                    ? row.supplierNameAr
-                    : row.supplierName}
+                  <Link
+                    href={`/${propertySlug || "all"}/suppliers/${row.supplierId}`}
+                    className="text-primary hover:underline"
+                  >
+                    {ar && row.supplierNameAr
+                      ? row.supplierNameAr
+                      : row.supplierName}
+                  </Link>
                 </td>
                 <td className="p-3 font-mono text-xs">
-                  {row.orderNumber ?? "—"}
+                  {row.orderId ? (
+                    <Link
+                      href={`/${propertySlug || "all"}/procurement/orders/${row.orderId}`}
+                      className="text-primary hover:underline"
+                    >
+                      {row.orderNumber ?? `#${row.orderId}`}
+                    </Link>
+                  ) : (
+                    (row.orderNumber ?? "—")
+                  )}
                 </td>
                 <td className="p-3 text-xs">
                   {row.invoiceDate ? formatDate(row.invoiceDate) : "—"}
