@@ -78,15 +78,18 @@ export const MOVED_BUTTONS: Record<string, string[]> = {
  * statement, so the upgrade can be undone person by person. Grants,
  * explicit denials and per-property scopes all follow the old permission.
  */
-export function permissionSplitUpgradeSql(): string {
+export function permissionSplitUpgradeSql(
+  upgrade = "split_per_button",
+  splits: Record<string, string[]> = PERMISSION_SPLITS,
+  moved: Record<string, string[]> = MOVED_BUTTONS,
+): string {
   const rows = (map: Record<string, string[]>, denials: boolean) =>
     Object.entries(map).flatMap(([from, to]) =>
       to.map((next) => `('${from}', '${next}', ${denials})`),
     );
-  const pairs = [
-    ...rows(PERMISSION_SPLITS, true),
-    ...rows(MOVED_BUTTONS, false),
-  ].join(",\n        ");
+  const pairs = [...rows(splits, true), ...rows(moved, false)].join(
+    ",\n        ",
+  );
   const widened = (column: string, only = "") => `(
           SELECT coalesce(array_agg(DISTINCT p), '{}') FROM (
             SELECT unnest(t.${column}) AS p
@@ -111,17 +114,17 @@ export function permissionSplitUpgradeSql(): string {
     );
     DO $$
     BEGIN
-      INSERT INTO public.permission_upgrades (name) VALUES ('split_per_button')
+      INSERT INTO public.permission_upgrades (name) VALUES ('${upgrade}')
         ON CONFLICT DO NOTHING;
       IF NOT FOUND THEN RETURN; END IF;
 
       INSERT INTO public.permission_upgrade_snapshots
-        SELECT 'split_per_button', 'user', id, permissions,
+        SELECT '${upgrade}', 'user', id, permissions,
                denied_permissions, permission_scopes
           FROM public.users;
       IF to_regclass('public.role_templates') IS NOT NULL THEN
         INSERT INTO public.permission_upgrade_snapshots
-          SELECT 'split_per_button', 'role_template', id, permissions,
+          SELECT '${upgrade}', 'role_template', id, permissions,
                  NULL, NULL
             FROM public.role_templates;
       END IF;
@@ -163,4 +166,36 @@ export function permissionSplitUpgradeSql(): string {
              SELECT replace(lower(trim(x)), ':', '.') FROM unnest(t.permissions) AS x));
       END IF;
     END $$;`;
+}
+
+/**
+ * Buttons that were offered in the roles screen but sat behind a broader
+ * permission on the server, so a tick could be granted or taken away and change
+ * nothing. Each of these is now its own permission, enforced where the button
+ * lives, and handed to everyone who held the permission it used to hide behind.
+ */
+export const EXPORT_AND_ASSIGN_SPLITS: Record<string, string[]> = {
+  // The assign control on a ticket sat behind housekeeping.assign, and the
+  // maintenance edit permission also showed it. Both hand over the new one, so
+  // nobody who can assign today loses the button.
+  "housekeeping.assign": ["maintenance.assign"],
+  "maintenance.edit": ["maintenance.assign"],
+  // The users list export had no permission of its own; anyone who could read
+  // the list could export it.
+  "users.view": ["users.export"],
+  // Same for the accommodation exports: the in-house and reservation sheets
+  // were exportable by anyone who could open the pages.
+  "accommodation.view": ["accommodation.export"],
+  // The reservations sheet is its own list, so its export follows the
+  // reservations permission rather than the accommodation one.
+  "reservations.view": ["reservations.export"],
+};
+
+/** The upgrade that makes those three real, once, with a snapshot either side. */
+export function exportAndAssignUpgradeSql(): string {
+  return permissionSplitUpgradeSql(
+    "export_and_assign",
+    EXPORT_AND_ASSIGN_SPLITS,
+    {},
+  );
 }

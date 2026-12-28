@@ -99,11 +99,10 @@ export default function Tickets() {
     can("maintenance", "view_maintenance");
   const canDeleteMnt =
     isSuperAdmin || can("maintenance", "delete") || can("maintenance", "edit");
-  const canAssignMnt =
-    isSuperAdmin ||
-    can("maintenance", "assign") ||
-    can("maintenance", "edit") ||
-    can("maintenance", "view");
+  // Assigning is its own permission now, on both sides: the API refuses a
+  // ticket handed to someone without it, so the control must not be shown on
+  // the strength of edit or view.
+  const canAssignMnt = isSuperAdmin || can("maintenance", "assign");
 
   const canEditHsk =
     isSuperAdmin ||
@@ -122,8 +121,7 @@ export default function Tickets() {
   const canAssignHsk =
     isSuperAdmin ||
     can("housekeeping", "assign") ||
-    can("housekeeping", "edit") ||
-    can("housekeeping", "view");
+    can("maintenance", "assign");
 
   const hasMaintenance = canViewMnt || canCreateMnt || canEditMnt;
   const hasHousekeeping = canViewHsk || canCreateHsk || canEditHsk;

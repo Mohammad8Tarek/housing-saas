@@ -1838,6 +1838,22 @@ router.patch(
       const assigning =
         ("workerId" in updateData && updateData.workerId) ||
         ("assignedTo" in updateData && updateData.assignedTo);
+
+      // Handing a ticket to a person is its own permission: "edit" covers the
+      // ticket's fields, not putting the work on someone. The split upgrade
+      // gave maintenance.assign to everyone who held housekeeping.assign, so
+      // nobody lost the ability the day this shipped.
+      if (
+        assigning &&
+        !isSysAdmin &&
+        !hasPermission(user, "maintenance", "assign")
+      ) {
+        res.status(403).json({
+          error: "لا تملك صلاحية إسناد البلاغات",
+          errorEn: "Permission denied to assign maintenance tickets",
+        });
+        return;
+      }
       if (assigning && !existingRecord.assignedAt) {
         updateData.assignedAt = new Date();
       }

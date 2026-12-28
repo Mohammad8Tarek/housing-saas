@@ -2,7 +2,10 @@
  * Public-schema migrations. Idempotent (IF NOT EXISTS / DO $$ ... $$) and run
  * once on startup against the `public` schema. See AGENTS.md Rule 1.
  */
-import { permissionSplitUpgradeSql } from "../permission-splits.js";
+import {
+  exportAndAssignUpgradeSql,
+  permissionSplitUpgradeSql,
+} from "../permission-splits.js";
 
 export interface Migration {
   name: string;
@@ -1771,5 +1774,14 @@ We wish you a safe trip and a pleasant stay! ✨';`,
   {
     name: "public.permission_upgrades.split_per_button",
     q: permissionSplitUpgradeSql(),
+  },
+  // Three buttons the roles screen offered but the server never checked: the
+  // users export, the accommodation exports and assigning a maintenance ticket.
+  // Each is its own permission now, granted to everyone who held the permission
+  // it used to sit behind, so nobody loses an export or an assign on the day
+  // this ships.
+  {
+    name: "public.permission_upgrades.export_and_assign",
+    q: exportAndAssignUpgradeSql(),
   },
 ];

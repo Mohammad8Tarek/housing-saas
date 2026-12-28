@@ -1306,7 +1306,10 @@ export default function ReservationsPage() {
       <BulkActionBar
         count={selectedRows.size}
         onClear={() => setSelectedRows(new Set())}
-        onExportExcel={exportResExcel}
+        // Reading the reservations list is not the same as exporting it.
+        onExportExcel={
+          can("reservations", "export") ? exportResExcel : undefined
+        }
         actions={[
           {
             label: ar ? "حذف المحدد" : "Delete Selected",
