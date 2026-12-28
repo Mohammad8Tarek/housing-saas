@@ -57,6 +57,7 @@ import {
   useActivePropertyId,
   type Account,
   type Entry,
+  sourceHref,
 } from "./shared";
 import { formatDate } from "@/lib/date-utils";
 
@@ -120,51 +121,6 @@ const emptyLine: LineDraft = {
   credit: "",
   description: "",
 };
-
-/**
- * Where an entry came from, when the app has a page for that record. A source
- * without a page of its own stays plain text: a link that lands on a list and
- * leaves the person hunting is worse than no link.
- */
-function sourceHref(entry: {
-  sourceType: string;
-  sourceId?: number | null;
-  descriptionAr?: string;
-  descriptionEn?: string;
-}) {
-  const id = Number(entry.sourceId);
-  if (!Number.isFinite(id) || id <= 0) return null;
-  if (entry.sourceType === "restaurant") return `/restaurant/check/${id}`;
-  // A supplier invoice and a payment against it both post with the invoice as
-  // their source, so one page shows the bill, its payments and its entries.
-  if (entry.sourceType === "procurement") return `/procurement/invoices/${id}`;
-  // A payroll entry's source id is the run, and a run has its own page.
-  if (entry.sourceType === "payroll") return `/hr/payroll/${id}`;
-  // A sports entry's source id is the enrolment. Older enrolments still post
-  // as "membership" and are handled above, so anything labelled sports here is
-  // an enrolment that has its own page.
-  if (entry.sourceType === "sports") return `/sports/enrollments/${id}`;
-  // A club subscription posts as "اشتراك عضوية SUB-…". Sports enrolments
-  // written before they had their own source type still say "membership", so
-  // the description decides here, not the source alone: linking an old sports
-  // row to a subscription would open the wrong record.
-  if (entry.sourceType === "membership") {
-    const text = entry.descriptionAr || entry.descriptionEn || "";
-    return /(?:اشتراك عضوية|Membership subscription)/.test(text)
-      ? `/memberships/subscriptions/${id}`
-      : null;
-  }
-  // A front-office entry's source id is the folio LINE. The folio number leads
-  // the description ("حساب نزيل 7 #41: ..."), and the billing screen opens a
-  // folio from ?folio=.
-  if (entry.sourceType === "front_office") {
-    const folio = /(?:حساب نزيل|Guest folio)\s+(\d+)/.exec(
-      entry.descriptionAr || entry.descriptionEn || "",
-    );
-    return folio ? `/front-office/billing?folio=${folio[1]}` : null;
-  }
-  return null;
-}
 
 export default function AccountingEntriesPage() {
   const { language } = useLanguage();
