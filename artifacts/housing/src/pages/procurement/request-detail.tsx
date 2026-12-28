@@ -10,9 +10,11 @@
  * The approval trail is read from the approvals table rather than inferred from
  * the status, so a refusal shows its reason instead of a silent status change.
  */
+import { useState } from "react";
 import { Link, useParams } from "wouter";
-import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, RefreshCw } from "lucide-react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { ArrowLeft, Check, RefreshCw, Send, X } from "lucide-react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/page-header";
 import { useLanguage } from "@/context/LanguageContext";
@@ -100,6 +102,52 @@ export default function PurchaseRequestDetailPage() {
     retry: false,
   });
 
+  const { can } = usePermission();
+  const queryClient = useQueryClient();
+  const [rejecting, setRejecting] = useState(false);
+  const [reason, setReason] = useState("");
+
+  const action = (path: string, body?: unknown) =>
+    apiSend(
+      `/api/procurement/requests/${requestId}/${path}`,
+      "POST",
+      body ?? {},
+      propertyId,
+    );
+
+  const afterAction = (message: string) => () => {
+    toast.success(message);
+    setRejecting(false);
+    setReason("");
+    void query.refetch();
+    void queryClient.invalidateQueries({
+      queryKey: ["/api/procurement/requests"],
+    });
+  };
+
+  const submitMutation = useMutation({
+    mutationFn: () => action("submit"),
+    onSuccess: afterAction(
+      ar ? "تم إرسال الطلب للاعتماد" : "Sent for approval",
+    ),
+    onError: (err: any) =>
+      toast.error(err?.message || (ar ? "تعذر الإرسال" : "Failed to submit")),
+  });
+
+  const approveMutation = useMutation({
+    mutationFn: () => action("approve"),
+    onSuccess: afterAction(ar ? "تم اعتماد الطلب" : "Request approved"),
+    onError: (err: any) =>
+      toast.error(err?.message || (ar ? "تعذر الاعتماد" : "Failed to approve")),
+  });
+
+  const rejectMutation = useMutation({
+    mutationFn: () => action("reject", { reason: reason.trim() }),
+    onSuccess: afterAction(ar ? "تم رفض الطلب" : "Request rejected"),
+    onError: (err: any) =>
+      toast.error(err?.message || (ar ? "تعذر الرفض" : "Failed to reject")),
+  });
+
   if (query.isLoading) {
     return (
       <div className="p-6 text-[13px] text-muted-foreground">
@@ -164,6 +212,40 @@ export default function PurchaseRequestDetailPage() {
           .join(" · ")}
         actions={
           <div className="flex items-center gap-2">
+            {request.status === "draft" && can("procurement", "edit") && (
+              <Button
+                size="sm"
+                onClick={() => submitMutation.mutate()}
+                disabled={submitMutation.isPending}
+                className="gap-1.5"
+              >
+                <Send className="h-4 w-4" />
+                {ar ? "إرسال للاعتماد" : "Send for approval"}
+              </Button>
+            )}
+            {request.status === "submitted" &&
+              can("procurement", "approve") && (
+                <>
+                  <Button
+                    size="sm"
+                    onClick={() => approveMutation.mutate()}
+                    disabled={approveMutation.isPending}
+                    className="gap-1.5"
+                  >
+                    <Check className="h-4 w-4" />
+                    {ar ? "اعتماد" : "Approve"}
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setRejecting(true)}
+                    className="gap-1.5 text-destructive"
+                  >
+                    <X className="h-4 w-4" />
+                    {ar ? "رفض" : "Reject"}
+                  </Button>
+                </>
+              )}
             <Link href={backHref}>
               <Button variant="outline" size="sm">
                 <ArrowLeft className="h-4 w-4 me-2" />
@@ -341,6 +423,47 @@ export default function PurchaseRequestDetailPage() {
           </div>
         )}
       </section>
+
+      {rejecting && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div className="w-full max-w-md space-y-3 rounded-xl bg-card p-4 shadow-lg">
+            <p className="text-sm font-semibold">
+              {ar ? "سبب الرفض" : "Reason for refusing"}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              {ar
+                ? "يُسجَّل السبب في مسار الاعتماد ليقرأه من قدّم الطلب."
+                : "The reason is recorded in the approval trail for whoever raised it."}
+            </p>
+            <textarea
+              value={reason}
+              onChange={(e) => setReason(e.target.value)}
+              rows={3}
+              className="w-full rounded-md border border-border bg-background p-2 text-sm"
+              placeholder={ar ? "اكتب السبب…" : "Write the reason…"}
+            />
+            <div className="flex justify-end gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setRejecting(false)}
+              >
+                {ar ? "إلغاء" : "Cancel"}
+              </Button>
+              <Button
+                size="sm"
+                variant="destructive"
+                onClick={() => rejectMutation.mutate()}
+                disabled={
+                  rejectMutation.isPending || reason.trim().length === 0
+                }
+              >
+                {ar ? "رفض الطلب" : "Refuse the request"}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {request.notes ? (
         <section className="space-y-2">
