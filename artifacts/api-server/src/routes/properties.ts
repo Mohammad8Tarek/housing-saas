@@ -7,6 +7,11 @@ import {
   pool,
   invalidateSchemaCache,
   withTenant,
+  buildingsTable,
+  floorsTable,
+  roomsTable,
+  profilesTable,
+  assignmentsTable,
 } from "@workspace/db";
 import { eq, inArray, or, sql } from "drizzle-orm";
 import bcrypt from "bcryptjs";
@@ -539,6 +544,115 @@ router.get(
           : property.createdAt,
     };
     res.json(GetPropertyResponse.parse(s));
+  },
+);
+
+/**
+ * One property, opened. A property is not just its name and its contacts: it is
+ * the buildings and rooms inside it, the people living in them, and the staff
+ * who can open it. This returns those counts beside the property, so the page
+ * that shows a property can show what belongs to it and link to each.
+ *
+ * Read only, and gated exactly like GET /properties/:id: a user who cannot see
+ * the property cannot count inside it either.
+ */
+router.get(
+  "/properties/:id/overview",
+  requireAuth,
+  validate({ params: IdParams }),
+  async (req, res): Promise<void> => {
+    const id = Number(req.params.id);
+    if (!Number.isFinite(id) || id <= 0) {
+      res.status(400).json({
+        error: "معرّف الفندق غير صالح",
+        errorEn: "Invalid property id",
+      });
+      return;
+    }
+
+    const [property] = await db
+      .select()
+      .from(propertiesTable)
+      .where(eq(propertiesTable.id, id));
+    if (!property) {
+      res
+        .status(404)
+        .json({ error: "الفندق غير موجود", errorEn: "Property not found" });
+      return;
+    }
+
+    const authUser = (req as any).authUser;
+    if (
+      !authUser?.isSystemAdmin &&
+      !(authUser?.propertyIds ?? []).includes(property.id)
+    ) {
+      res.status(403).json({
+        error: "لا تملك صلاحية الوصول إلى هذا الفندق",
+        errorEn: "Access denied to this property",
+      });
+      return;
+    }
+
+    const counts = await withTenant(property.id, async (tenantDb) => {
+      const [buildings] = await tenantDb
+        .select({ value: sql<number>`count(*)`.mapWith(Number) })
+        .from(buildingsTable);
+      const [floors] = await tenantDb
+        .select({ value: sql<number>`count(*)`.mapWith(Number) })
+        .from(floorsTable);
+      const [rooms] = await tenantDb
+        .select({
+          value: sql<number>`count(*)`.mapWith(Number),
+          capacity:
+            sql<number>`coalesce(sum(${roomsTable.capacity}), 0)`.mapWith(
+              Number,
+            ),
+          occupied:
+            sql<number>`coalesce(sum(${roomsTable.currentOccupancy}), 0)`.mapWith(
+              Number,
+            ),
+        })
+        .from(roomsTable);
+      const [profiles] = await tenantDb
+        .select({ value: sql<number>`count(*)`.mapWith(Number) })
+        .from(profilesTable);
+      const [inHouse] = await tenantDb
+        .select({ value: sql<number>`count(*)`.mapWith(Number) })
+        .from(assignmentsTable)
+        .where(eq(assignmentsTable.status, "ACTIVE"));
+
+      return {
+        buildings: buildings?.value ?? 0,
+        floors: floors?.value ?? 0,
+        rooms: rooms?.value ?? 0,
+        beds: rooms?.capacity ?? 0,
+        occupiedBeds: rooms?.occupied ?? 0,
+        residents: profiles?.value ?? 0,
+        inHouse: inHouse?.value ?? 0,
+      };
+    });
+
+    // Staff who can open this property. Counted from the user records, which
+    // live outside the tenant schema, so it is a separate read.
+    const [staff] = await db
+      .select({ value: sql<number>`count(*)`.mapWith(Number) })
+      .from(usersTable)
+      .where(sql`${property.id} = any(${usersTable.propertyIds})`);
+
+    res.json({
+      success: true,
+      data: {
+        property: {
+          ...property,
+          createdAt:
+            property.createdAt instanceof Date &&
+            typeof property.createdAt.toISOString === "function"
+              ? property.createdAt.toISOString()
+              : property.createdAt,
+        },
+        counts: { ...counts, staff: staff?.value ?? 0 },
+      },
+    });
   },
 );
 

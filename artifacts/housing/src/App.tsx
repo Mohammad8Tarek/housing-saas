@@ -392,6 +392,11 @@ const APP_ROUTES: AppRouteDef[] = [
   { path: "/users/:id", module: "users", component: UserDetail },
   { path: "/users", module: "users", component: Users },
   { path: "/properties", module: "properties", component: Properties },
+  {
+    path: "/properties/:id",
+    module: "properties",
+    component: lazy(() => import("@/pages/properties/property-detail")),
+  },
   { path: "/licenses", module: "properties", component: Licenses },
   // ERP · suppliers module
   {
