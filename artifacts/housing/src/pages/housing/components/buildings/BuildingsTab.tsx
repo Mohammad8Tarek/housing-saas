@@ -64,7 +64,6 @@ import {
 } from "../../utils";
 import { useLookupValues, LOOKUP_CATEGORIES } from "@/hooks/use-lookup-values";
 
-import { showApiError } from "@/lib/api-error";
 const DEFAULT_ROOM_TYPES = [
   "Standard",
   "Deluxe",
@@ -326,7 +325,12 @@ export function BuildingsTab({ propertyId, buildings, floors, rooms }: Props) {
     } catch (err: any) {
       console.error(err);
       setIsBuildingGenerating(false);
-      showApiError(err, ar ? "حدث خطأ" : "Something went wrong");
+      showApiError(
+        err,
+        ar
+          ? "تعذّر إنشاء المبنى، ولم يُحفظ أي جزء منه"
+          : "The building could not be created; nothing was saved",
+      );
     }
   };
 
