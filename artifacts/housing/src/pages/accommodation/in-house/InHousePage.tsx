@@ -77,6 +77,7 @@ import {
 } from "./components/PrintAfterTransferDialog";
 
 import { showApiError } from "@/lib/api-error";
+import { getApiBaseUrl } from "@/lib/api-origin";
 export { CHECKOUT_REASONS };
 
 export default function InHouse() {
@@ -1069,6 +1070,9 @@ export default function InHouse() {
     <div className="space-y-4">
       <InHouseToolbar
         ar={ar}
+        exportHref={`${getApiBaseUrl()}/api/assignments/export.csv?propertyId=${
+          activePropertyId ?? ""
+        }&status=ACTIVE`}
         search={search}
         onSearchChange={(v) => {
           setSearch(v);

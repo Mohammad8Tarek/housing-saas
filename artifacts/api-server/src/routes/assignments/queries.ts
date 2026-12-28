@@ -17,11 +17,195 @@ import { getTenantId, propertyScopeOf } from "../../lib/request-utils.js";
 import { findProfileAcrossAllProperties } from "../../lib/cross-property-service.js";
 import { buildAssignmentSearchConditions } from "../../lib/search-helper.js";
 import { fmtAssignment } from "./shared.js";
+import { toCsv, type CsvColumn } from "../../lib/csv.js";
 import { validate } from "../../middlewares/validate.js";
 import { CommonListQuery, InHouseListQuery } from "../../validation/schemas.js";
 import { cairoToday } from "../../lib/maintenance-daily-report.js";
 
 const router: Router = Router();
+
+/** The stay states in the words the accommodation screens use for them. */
+const ASSIGNMENT_STATUS_TO_AR: Record<string, string> = {
+  ACTIVE: "نشط",
+  CHECKED_OUT: "مغادرة",
+  TRANSFERRED: "منقول",
+  ENDED: "منتهي",
+  CANCELLED: "ملغي",
+};
+
+// ─── GET /assignments/export.csv — the residents as a sheet ───────────────────
+// Same property, same joins and same status filter as the list, so the file is
+// the list. Behind accommodation.export, which existed as a tick in the roles
+// screens and gated nothing because there was no residents export at all.
+router.get(
+  "/assignments/export.csv",
+  requirePermission("accommodation", "export"),
+  async (req, res, next): Promise<void> => {
+    try {
+      const propertyId = getTenantId(req);
+      if (!propertyId) {
+        res.status(400).json({
+          error: "معرّف الفندق مطلوب",
+          errorEn: "propertyId is required",
+        });
+        return;
+      }
+
+      const status = String(req.query.status ?? "all");
+      const conditions: SQL[] = [];
+      if (status.toLowerCase() !== "all") {
+        conditions.push(eq(assignmentsTable.status, status.toUpperCase()));
+      }
+
+      const rows = await withTenant(propertyId, async (tenantDb) => {
+        const base = tenantDb
+          .select({
+            bedNumber: assignmentsTable.bedNumber,
+            isEntireRoom: assignmentsTable.isEntireRoom,
+            checkInDate: assignmentsTable.checkInDate,
+            expectedCheckOutDate: assignmentsTable.expectedCheckOutDate,
+            checkOutDate: assignmentsTable.checkOutDate,
+            status: assignmentsTable.status,
+            notes: assignmentsTable.notes,
+            roomNumber: roomsTable.roomNumber,
+            buildingName: buildingsTable.name,
+            floorNumber: floorsTable.floorNumber,
+            profileFirstName: profilesTable.firstName,
+            profileLastName: profilesTable.lastName,
+            profileFirstNameAr: profilesTable.firstNameAr,
+            profileLastNameAr: profilesTable.lastNameAr,
+            profileCode: profilesTable.profileId,
+            profileDepartment: profilesTable.department,
+            profileDepartmentAr: profilesTable.departmentAr,
+            profileJobTitle: profilesTable.jobTitle,
+            profileJobTitleAr: profilesTable.jobTitleAr,
+            profileNationality: profilesTable.nationality,
+          })
+          .from(assignmentsTable)
+          .leftJoin(
+            profilesTable,
+            eq(assignmentsTable.profileId, profilesTable.id),
+          )
+          .leftJoin(roomsTable, eq(assignmentsTable.roomId, roomsTable.id))
+          .leftJoin(
+            buildingsTable,
+            eq(roomsTable.buildingId, buildingsTable.id),
+          )
+          .leftJoin(floorsTable, eq(roomsTable.floorId, floorsTable.id));
+
+        return conditions.length > 0
+          ? await base
+              .where(and(...conditions))
+              .orderBy(desc(assignmentsTable.id))
+          : await base.orderBy(desc(assignmentsTable.id));
+      });
+
+      const columns: CsvColumn<(typeof rows)[number]>[] = [
+        {
+          key: "profileCode",
+          headerAr: "كود النزيل",
+          headerEn: "Resident code",
+          value: (r) => r.profileCode ?? "",
+        },
+        {
+          key: "name",
+          headerAr: "الاسم",
+          headerEn: "Name",
+          value: (r) => {
+            const arName = [r.profileFirstNameAr, r.profileLastNameAr]
+              .filter(Boolean)
+              .join(" ");
+            const latin = [r.profileFirstName, r.profileLastName]
+              .filter(Boolean)
+              .join(" ");
+            return arName || latin;
+          },
+        },
+        {
+          key: "department",
+          headerAr: "القسم",
+          headerEn: "Department",
+          value: (r) => r.profileDepartmentAr ?? r.profileDepartment ?? "",
+        },
+        {
+          key: "jobTitle",
+          headerAr: "الوظيفة",
+          headerEn: "Job title",
+          value: (r) => r.profileJobTitleAr ?? r.profileJobTitle ?? "",
+        },
+        {
+          key: "nationality",
+          headerAr: "الجنسية",
+          headerEn: "Nationality",
+          value: (r) => r.profileNationality ?? "",
+        },
+        {
+          key: "building",
+          headerAr: "المبنى",
+          headerEn: "Building",
+          value: (r) => r.buildingName ?? "",
+        },
+        {
+          key: "floor",
+          headerAr: "الطابق",
+          headerEn: "Floor",
+          value: (r) => r.floorNumber ?? "",
+        },
+        {
+          key: "room",
+          headerAr: "الغرفة",
+          headerEn: "Room",
+          value: (r) => r.roomNumber ?? "",
+        },
+        {
+          key: "bed",
+          headerAr: "السرير",
+          headerEn: "Bed",
+          value: (r) => (r.isEntireRoom ? "الغرفة كاملة" : (r.bedNumber ?? "")),
+        },
+        {
+          key: "checkInDate",
+          headerAr: "تاريخ التسكين",
+          headerEn: "Check-in",
+          value: (r) => r.checkInDate ?? "",
+        },
+        {
+          key: "expectedCheckOutDate",
+          headerAr: "الخروج المتوقع",
+          headerEn: "Expected check-out",
+          value: (r) => r.expectedCheckOutDate ?? "",
+        },
+        {
+          key: "checkOutDate",
+          headerAr: "الخروج الفعلي",
+          headerEn: "Actual check-out",
+          value: (r) => r.checkOutDate ?? "",
+        },
+        {
+          key: "status",
+          headerAr: "الحالة",
+          headerEn: "Status",
+          value: (r) => ASSIGNMENT_STATUS_TO_AR[r.status] ?? r.status,
+        },
+        {
+          key: "notes",
+          headerAr: "ملاحظات",
+          headerEn: "Notes",
+          value: (r) => r.notes ?? "",
+        },
+      ];
+
+      const body = toCsv(rows, columns);
+
+      res
+        .type("text/csv; charset=utf-8")
+        .attachment(`residents-${new Date().toISOString().slice(0, 10)}.csv`)
+        .send(body);
+    } catch (err) {
+      next(err);
+    }
+  },
+);
 
 // ─── GET /assignments/in-house ────────────────────────────────────────────────
 router.get(

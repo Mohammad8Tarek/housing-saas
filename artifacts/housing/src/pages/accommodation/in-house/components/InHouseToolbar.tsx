@@ -6,11 +6,13 @@ import { ColumnChooser } from "@/components/ui/column-chooser";
 import { PermissionGate } from "@/components/ui/permission-gate";
 import { usePermission } from "@/hooks/use-permission";
 import { PageHeader } from "@/components/ui/page-header";
-import { Radio, CalendarPlus, LogOut } from "lucide-react";
+import { Radio, CalendarPlus, LogOut, Download } from "lucide-react";
 import { IH_COLS } from "../utils/constants";
 
 type Props = {
   ar: boolean;
+  /** the residents sheet, as a file, with the same property and status */
+  exportHref: string;
   search: string;
   onSearchChange: (v: string) => void;
   columns: {
@@ -31,6 +33,7 @@ type Props = {
 
 export function InHouseToolbar({
   ar,
+  exportHref,
   search,
   onSearchChange,
   columns,
@@ -67,6 +70,23 @@ export function InHouseToolbar({
               {ar ? "إرسال جماعي (واتساب)" : "Broadcast WhatsApp"}
             </Button>
           </PermissionGate>
+          {canExport && (
+            <Button variant="outline" size="sm" asChild>
+              <a
+                href={exportHref}
+                target="_blank"
+                rel="noreferrer"
+                title={
+                  ar
+                    ? "تنزيل كل الساكنين حالياً في ملف"
+                    : "Download everyone living here now as a file"
+                }
+              >
+                <Download className="me-2 h-4 w-4" />
+                {ar ? "تصدير" : "Export"}
+              </a>
+            </Button>
+          )}
           <ColumnChooser
             cols={IH_COLS}
             visible={columns.visible}
