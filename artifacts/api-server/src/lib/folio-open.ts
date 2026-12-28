@@ -18,8 +18,6 @@
  * an account that announces it charged nothing beats a silent zero.
  */
 import { sql } from "drizzle-orm";
-import { folioPostingEntry } from "./ledger-postings.js";
-import { postToLedger } from "./ledger.js";
 
 type Row = Record<string, any>;
 
@@ -55,17 +53,6 @@ export function oneMonthLater(date: string): string {
   const lastDay = new Date(Date.UTC(nextYear, nextMonth, 0)).getUTCDate();
   const day = Math.min(d, lastDay);
   return `${nextYear}-${String(nextMonth).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
-}
-
-async function currentBusinessDate(
-  tenantDb: any,
-  fallback: string,
-): Promise<string> {
-  const res = await tenantDb.execute(
-    sql`SELECT business_date FROM business_dates ORDER BY id LIMIT 1`,
-  );
-  const row = (res?.rows ?? [])[0] as Row | undefined;
-  return row?.business_date ? String(row.business_date) : fallback;
 }
 
 export async function openHousingFolio(
@@ -111,36 +98,12 @@ export async function openHousingFolio(
   const folioRow = (inserted?.rows ?? [])[0] as Row;
   const folioId = Number(folioRow.id);
 
-  let rentPosted = false;
-  if (plan && rentAmount > 0) {
-    const businessDate = await currentBusinessDate(tenantDb, input.checkInDate);
-    const description =
-      `إيجار شهر — ${String(plan.name_ar || plan.name_en || "")}`.trim();
-    const posting = await tenantDb.execute(
-      sql`INSERT INTO folio_postings
-            (folio_id, business_date, kind, code, description, quantity,
-             unit_amount, amount, source, created_by)
-          VALUES (${folioId}, ${businessDate}, 'charge', 'RENT', ${description},
-                  1, ${rentAmount}, ${rentAmount}, 'housing', 'placement')
-          RETURNING id, business_date, kind, code, amount, description`,
-    );
-    const postingRow = (posting?.rows ?? [])[0] as Row;
-    const entry = folioPostingEntry({
-      id: Number(postingRow.id),
-      folioId,
-      businessDate: String(postingRow.business_date),
-      kind: "charge",
-      source: "housing",
-      amount: rentAmount,
-      description,
-      code: "RENT",
-      currency: String(folioRow.currency ?? "EGP"),
-    });
-    if (entry) {
-      const result = await postToLedger(tenantDb, entry);
-      rentPosted = !!result.posted;
-    }
-  }
+  // The rent itself is not charged here. The night audit already prices a
+  // monthly plan as one thirtieth of the month per night, so a stay accrues
+  // exactly one month's rent over a month - and posting a month up front as
+  // well would charge the resident twice. The plan is what this account needs:
+  // without one the audit has nothing to price and says so.
+  const rentPosted = false;
 
   return {
     folioId,
@@ -154,9 +117,9 @@ export async function openHousingFolio(
       ? {}
       : {
           warningAr:
-            "تم فتح حساب للمقيم بدون إيجار: لا توجد تعريفة سكن شهرية على هذا الفندق. أضف تعريفة شهرية من الإعدادات ثم سجّل الإيجار على الحساب.",
+            "تم فتح حساب للمقيم بدون تعريفة: لا توجد تعريفة سكن شهرية على هذا الفندق، فلن يُستحق إيجار عند ترحيل الليالي. أضف تعريفة شهرية من الإعدادات.",
           warningEn:
-            "The resident's folio opened without rent: this property has no monthly housing rate plan. Add one in Settings, then post the rent on the account.",
+            "The resident's folio opened without a tariff: this property has no monthly housing rate plan, so no rent will accrue when the nights are posted. Add one in Settings.",
         }),
   };
 }
