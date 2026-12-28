@@ -140,7 +140,10 @@ export default function PurchaseRequestsPage() {
   const [detailFor, setDetailFor] = useState<number | null>(null);
   const [convertFor, setConvertFor] = useState<RequestRow | null>(null);
   const [convertSupplierId, setConvertSupplierId] = useState<string>("");
-  const [convertTax, setConvertTax] = useState<string>("0");
+  // الضريبة on the order is a rate, not a flat amount: typing 14 on a 900 line
+  // used to add 14.00 and produce 914.00 instead of 1,026.00. The field now
+  // says percentage, and the amount it works out is shown beside it.
+  const [convertTax, setConvertTax] = useState<string>("14");
 
   const [title, setTitle] = useState("");
   const [department, setDepartment] = useState("");
@@ -329,6 +332,10 @@ export default function PurchaseRequestsPage() {
       toast.error(err?.message || (ar ? "تعذر الرفض" : "Failed to reject")),
   });
 
+  const convertSubtotal = Number((convertFor as any)?.totalAmount ?? 0);
+  const convertTaxAmount =
+    Math.round(convertSubtotal * (Number(convertTax || 0) / 100) * 100) / 100;
+
   const convertMutation = useMutation({
     mutationFn: () =>
       apiSend(
@@ -336,7 +343,7 @@ export default function PurchaseRequestsPage() {
         "POST",
         {
           supplierId: Number(convertSupplierId),
-          taxAmount: Number(convertTax || 0),
+          taxAmount: convertTaxAmount,
         },
         propertyId,
       ),
@@ -930,7 +937,7 @@ export default function PurchaseRequestsPage() {
               </select>
             </div>
             <div>
-              <Label>{ar ? "الضريبة" : "Tax amount"}</Label>
+              <Label>{ar ? "الضريبة (%)" : "Tax (%)"}</Label>
               <Input
                 type="number"
                 min="0"
@@ -938,6 +945,11 @@ export default function PurchaseRequestsPage() {
                 value={convertTax}
                 onChange={(e) => setConvertTax(e.target.value)}
               />
+              <p className="text-xs text-muted-foreground mt-1">
+                {ar
+                  ? `قبل الضريبة ${money(convertSubtotal)} — الضريبة ${money(convertTaxAmount)}`
+                  : `Subtotal ${money(convertSubtotal)} - tax ${money(convertTaxAmount)}`}
+              </p>
             </div>
           </div>
           <div className="flex justify-end gap-2 mt-2">
