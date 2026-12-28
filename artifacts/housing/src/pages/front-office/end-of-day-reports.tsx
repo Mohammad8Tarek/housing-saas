@@ -404,32 +404,117 @@ export default function EndOfDayReports() {
               {open ? formatDay(open.report.businessDate, ar) : ""}
             </DialogDescription>
           </DialogHeader>
-          {open?.report.kind === "trial_balance" && open.data?.totals && (
-            <div className="space-y-1 text-xs">
-              {[
-                [ar ? "الإيراد" : "Revenue", open.data.totals.revenue],
-                [ar ? "الضريبة" : "Tax", open.data.totals.tax],
-                [ar ? "المدفوعات" : "Payments", open.data.totals.payments],
-                [ar ? "التسويات" : "Adjustments", open.data.totals.adjustments],
-              ].map(([l, v]) => (
-                <div
-                  key={String(l)}
-                  className="flex justify-between border-b py-1"
-                >
-                  <span>{l}</span>
-                  <span className="tabular-nums">{money(Number(v))}</span>
+          {open?.report.kind === "trial_balance" && open.data && (
+            <div className="space-y-3 text-xs">
+              {open.data.trialBalance ? (
+                <div>
+                  <p className="font-semibold mb-1">
+                    {ar
+                      ? "ميزان المراجعة من الدفاتر"
+                      : "Trial balance from the ledger"}
+                  </p>
+                  {(open.data.trialBalance.rows ?? []).length === 0 ? (
+                    <p className="py-2 text-muted-foreground">
+                      {ar
+                        ? "لا توجد قيود مرحّلة في هذا اليوم"
+                        : "No posted entries on this day"}
+                    </p>
+                  ) : (
+                    <div className="max-h-64 overflow-y-auto">
+                      <table className="w-full">
+                        <thead className="text-muted-foreground">
+                          <tr>
+                            <th className="text-start font-medium">
+                              {ar ? "الحساب" : "Account"}
+                            </th>
+                            <th className="text-end font-medium">
+                              {ar ? "مدين" : "Debit"}
+                            </th>
+                            <th className="text-end font-medium">
+                              {ar ? "دائن" : "Credit"}
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {(
+                            open.data.trialBalance.rows as Array<{
+                              accountCode: string;
+                              accountName: string;
+                              debit: number;
+                              credit: number;
+                            }>
+                          ).map((row) => (
+                            <tr key={row.accountCode} className="border-b">
+                              <td className="py-1">
+                                <span className="font-mono">
+                                  {row.accountCode}
+                                </span>
+                                {row.accountName ? ` · ${row.accountName}` : ""}
+                              </td>
+                              <td className="py-1 text-end tabular-nums">
+                                {row.debit ? money(row.debit) : "—"}
+                              </td>
+                              <td className="py-1 text-end tabular-nums">
+                                {row.credit ? money(row.credit) : "—"}
+                              </td>
+                            </tr>
+                          ))}
+                          <tr className="font-semibold">
+                            <td className="py-1">
+                              {ar ? "الإجمالي" : "Total"}
+                            </td>
+                            <td className="py-1 text-end tabular-nums">
+                              {money(open.data.trialBalance.totalDebit)}
+                            </td>
+                            <td className="py-1 text-end tabular-nums">
+                              {money(open.data.trialBalance.totalCredit)}
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                      {!open.data.trialBalance.balanced && (
+                        <p className="mt-1 text-amber-600">
+                          {ar
+                            ? "الميزان غير متوازن — راجع القيود"
+                            : "The balance does not balance - check the entries"}
+                        </p>
+                      )}
+                    </div>
+                  )}
                 </div>
-              ))}
-              {Object.entries(open.data.totals.byCode ?? {}).map(
-                ([code, v]) => (
-                  <div
-                    key={code}
-                    className="flex justify-between py-0.5 text-muted-foreground"
-                  >
-                    <span className="font-mono">{code}</span>
-                    <span className="tabular-nums">{money(Number(v))}</span>
-                  </div>
-                ),
+              ) : null}
+              {(open.data.folioTotals ?? open.data.totals) && (
+                <div>
+                  <p className="font-semibold mb-1">
+                    {ar ? "حركة الاستقبال" : "Front office movement"}
+                  </p>
+                  {[
+                    [
+                      ar ? "الإيراد" : "Revenue",
+                      (open.data.folioTotals ?? open.data.totals).revenue,
+                    ],
+                    [
+                      ar ? "الضريبة" : "Tax",
+                      (open.data.folioTotals ?? open.data.totals).tax,
+                    ],
+                    [
+                      ar ? "المدفوعات" : "Payments",
+                      (open.data.folioTotals ?? open.data.totals).payments,
+                    ],
+                    [
+                      ar ? "التسويات" : "Adjustments",
+                      (open.data.folioTotals ?? open.data.totals).adjustments,
+                    ],
+                  ].map(([l, v]) => (
+                    <div
+                      key={String(l)}
+                      className="flex justify-between border-b py-1"
+                    >
+                      <span>{l}</span>
+                      <span className="tabular-nums">{money(Number(v))}</span>
+                    </div>
+                  ))}
+                </div>
               )}
             </div>
           )}

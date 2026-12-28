@@ -1,4 +1,5 @@
 import { t } from "@/lib/i18n-lite";
+import { showApiError } from "@/lib/api-error";
 import { useState, useRef } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -65,8 +66,8 @@ export function GeneralSettings({
         data: { systemLogo: resized, propertyId: activePropertyId! } as any,
       });
       queryClient.invalidateQueries({ queryKey: ["/api/settings"] });
-    } catch {
-      toast.error("Failed to upload logo");
+    } catch (err) {
+      showApiError(err, ar ? "تعذّر رفع الشعار" : "Failed to upload logo");
     } finally {
       setLogoUploading(false);
     }
