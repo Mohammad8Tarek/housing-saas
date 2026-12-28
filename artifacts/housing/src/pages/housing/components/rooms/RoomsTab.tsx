@@ -202,11 +202,21 @@ export function RoomsTab({
     const buildingFloors = (floors || []).filter(
       (f: any) => Number(f.buildingId) === Number(rForm.buildingId),
     );
-    if (!rForm.buildingId || !rForm.roomNumber.trim()) {
+    // Name only what is missing: telling someone the room number is required
+    // when they filled it reads as a broken form.
+    const missing = [
+      !rForm.buildingId ? (ar ? "المبنى" : "Building") : null,
+      !String(rForm.roomNumber ?? "").trim()
+        ? ar
+          ? "رقم الغرفة"
+          : "Room number"
+        : null,
+    ].filter(Boolean) as string[];
+    if (missing.length > 0) {
       toast.error(
         ar
-          ? "المبنى ورقم الغرفة مطلوبين"
-          : "Building and room number are required",
+          ? `${missing.join(" و ")} مطلوب`
+          : `${missing.join(" and ")} required`,
       );
       return;
     }
