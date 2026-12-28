@@ -59,6 +59,7 @@ interface WizardStepRoomSelectionProps {
   setNotes: Setter<string>;
   setStep: Setter<1 | 2 | 3>;
   handleSubmit: () => void;
+  bookingError?: string | null;
   createAssignmentMutation: { isPending: boolean };
   createReservationMutation: { isPending: boolean };
 }
@@ -98,11 +99,20 @@ export function WizardStepRoomSelection({
   setNotes,
   setStep,
   handleSubmit,
+  bookingError,
   createAssignmentMutation,
   createReservationMutation,
 }: WizardStepRoomSelectionProps) {
   return (
     <div className="space-y-4 py-2">
+      {bookingError && (
+        <div
+          role="alert"
+          className="rounded-lg border border-destructive/50 bg-destructive/10 p-3 text-sm text-destructive"
+        >
+          {bookingError}
+        </div>
+      )}
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-1.5">
           <Label>
