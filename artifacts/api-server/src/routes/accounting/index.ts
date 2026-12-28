@@ -805,6 +805,163 @@ router.get(
   },
 );
 
+/**
+ * One account, opened. A balance is a number until the lines behind it are
+ * visible: this returns the account, every line that makes its balance in date
+ * order with a running balance, and the source of each line's entry, so a
+ * person can walk from the ledger to the bill, run, check or folio behind it.
+ * Only entries in the books count, so the running balance ends where the trial
+ * balance says it does.
+ */
+router.get(
+  "/accounts/:id",
+  requirePermission("accounting", "view"),
+  validate({ params: IdParams }),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+
+      const accountId = Number(req.params.id);
+      const from = String(req.query.from ?? "").trim();
+      const to = String(req.query.to ?? "").trim();
+
+      const found = await withTenant(propertyId, async (tenantDb) => {
+        const [account] = await tenantDb
+          .select({
+            id: glAccountsTable.id,
+            code: glAccountsTable.code,
+            nameAr: glAccountsTable.nameAr,
+            nameEn: glAccountsTable.nameEn,
+            accountType: glAccountsTable.accountType,
+            parentId: glAccountsTable.parentId,
+            isPostable: glAccountsTable.isPostable,
+            normalBalance: glAccountsTable.normalBalance,
+            costCenter: glAccountsTable.costCenter,
+            descriptionAr: glAccountsTable.descriptionAr,
+            descriptionEn: glAccountsTable.descriptionEn,
+            isActive: glAccountsTable.isActive,
+          })
+          .from(glAccountsTable)
+          .where(eq(glAccountsTable.id, accountId))
+          .limit(1);
+
+        if (!account) return null;
+
+        const lineRows = await tenantDb
+          .select({
+            lineId: glLinesTable.id,
+            entryId: glEntriesTable.id,
+            entryNo: glEntriesTable.entryNo,
+            entryDate: glEntriesTable.entryDate,
+            period: glEntriesTable.period,
+            status: glEntriesTable.status,
+            sourceType: glEntriesTable.sourceType,
+            sourceId: glEntriesTable.sourceId,
+            entryDescriptionAr: glEntriesTable.descriptionAr,
+            entryDescriptionEn: glEntriesTable.descriptionEn,
+            description: glLinesTable.description,
+            costCenter: glLinesTable.costCenter,
+            department: glLinesTable.department,
+            debit: glLinesTable.debit,
+            credit: glLinesTable.credit,
+          })
+          .from(glLinesTable)
+          .innerJoin(
+            glEntriesTable,
+            eq(glLinesTable.entryId, glEntriesTable.id),
+          )
+          .where(and(eq(glLinesTable.accountId, accountId), inTheBooks))
+          .orderBy(
+            asc(glEntriesTable.entryDate),
+            asc(glEntriesTable.entryNo),
+            asc(glLinesTable.id),
+          );
+
+        return { account, lineRows };
+      });
+
+      if (!found) {
+        res.status(404).json({
+          error: "Account not found",
+          errorAr: "الحساب غير موجود",
+        });
+        return;
+      }
+
+      // The running balance is computed over the whole book and only then cut
+      // to the range, so an opening balance is the real one and not a zero the
+      // range happened to start at.
+      let running = 0;
+      const all = found.lineRows.map((row) => {
+        const debit = Number(row.debit);
+        const credit = Number(row.credit);
+        running += debit - credit;
+        return { ...row, debit, credit, running };
+      });
+
+      let opening = 0;
+      if (from) {
+        for (const row of all) {
+          if (String(row.entryDate) < from) opening = row.running;
+        }
+      }
+
+      const inRange = all.filter(
+        (row) =>
+          (!from || String(row.entryDate) >= from) &&
+          (!to || String(row.entryDate) <= to),
+      );
+
+      const LIMIT = 2000;
+      const lines = inRange.slice(0, LIMIT).map((row) => ({
+        lineId: row.lineId,
+        entryId: row.entryId,
+        entryNo: row.entryNo,
+        entryDate: String(row.entryDate),
+        period: row.period,
+        status: row.status,
+        sourceType: row.sourceType,
+        sourceId: row.sourceId,
+        descriptionAr: row.entryDescriptionAr,
+        descriptionEn: row.entryDescriptionEn,
+        lineDescription: row.description,
+        costCenter: row.costCenter,
+        department: row.department,
+        debit: row.debit,
+        credit: row.credit,
+        balance: row.running - opening,
+      }));
+
+      const totals = inRange.reduce(
+        (sum, row) => ({
+          debit: sum.debit + row.debit,
+          credit: sum.credit + row.credit,
+        }),
+        { debit: 0, credit: 0 },
+      );
+
+      res.json({
+        success: true,
+        data: {
+          account: found.account,
+          opening,
+          lines,
+          totals: {
+            debit: totals.debit,
+            credit: totals.credit,
+            balance: opening + totals.debit - totals.credit,
+            lineCount: inRange.length,
+          },
+          truncated: inRange.length > LIMIT,
+        },
+      });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
 router.post(
   "/accounts",
   requirePermission("accounting", "manage_accounts"),

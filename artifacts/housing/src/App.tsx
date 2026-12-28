@@ -45,6 +45,9 @@ const AccountingEntriesPage = lazy(() => import("@/pages/accounting/index"));
 const AccountingAccountsPage = lazy(
   () => import("@/pages/accounting/accounts"),
 );
+const AccountingAccountPage = lazy(
+  () => import("@/pages/accounting/account-detail"),
+);
 const HrEmployeesPage = lazy(() => import("@/pages/hr/index"));
 const HrEmployeePage = lazy(() => import("@/pages/hr/employee-detail"));
 const HrDepartmentsPage = lazy(() => import("@/pages/hr/departments"));
@@ -469,6 +472,12 @@ const APP_ROUTES: AppRouteDef[] = [
     module: "accounting",
     action: "view",
     component: AccountingAccountsPage,
+  },
+  {
+    path: "/accounting/accounts/:id",
+    module: "accounting",
+    action: "view",
+    component: AccountingAccountPage,
   },
   // ERP · HR module
   {

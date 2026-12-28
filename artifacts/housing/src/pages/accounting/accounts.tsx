@@ -8,6 +8,7 @@
  */
 import { pageName } from "@/config/page-names";
 import { useRef, useState } from "react";
+import { Link } from "wouter";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Download, Plus, Upload, Pencil } from "lucide-react";
 import { toast } from "sonner";
@@ -293,11 +294,16 @@ export default function AccountingAccountsPage() {
                 <td className="p-3 font-mono text-[12px]">{account.code}</td>
                 {/* Both names: a rename in either language has to be visible. */}
                 <td className="p-3">
-                  <div className="font-medium">
+                  {/* The balance is the headline; the lines behind it are one
+                      click away, which is the only way to check it. */}
+                  <Link
+                    href={`/accounting/accounts/${account.id}`}
+                    className="font-medium hover:underline"
+                  >
                     {ar
                       ? account.nameAr || account.nameEn
                       : account.nameEn || account.nameAr}
-                  </div>
+                  </Link>
                   {(ar ? account.nameEn : account.nameAr) && (
                     <div className="text-[11px] text-muted-foreground">
                       {ar ? account.nameEn : account.nameAr}
