@@ -466,6 +466,134 @@ router.post(
   },
 );
 
+/**
+ * One menu item, opened. A price on a menu is only worth reading beside what the
+ * item actually sold: this returns the item with its outlet and category, the
+ * lines it appears on (each with its check, so the bill can be opened), and the
+ * quantity, revenue and margin those lines add up to.
+ */
+router.get(
+  "/menu/items/:id",
+  requirePermission("restaurant", "view"),
+  validate({ params: IdParams }),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+      const id = Number(req.params.id);
+
+      const found = await withTenant(propertyId, async (tenantDb) => {
+        const [row] = await tenantDb
+          .select({
+            item: menuItemsTable,
+            outletNameAr: restaurantOutletsTable.nameAr,
+            outletNameEn: restaurantOutletsTable.nameEn,
+            categoryNameAr: menuCategoriesTable.nameAr,
+            categoryNameEn: menuCategoriesTable.nameEn,
+          })
+          .from(menuItemsTable)
+          .innerJoin(
+            restaurantOutletsTable,
+            eq(restaurantOutletsTable.id, menuItemsTable.outletId),
+          )
+          .leftJoin(
+            menuCategoriesTable,
+            eq(menuCategoriesTable.id, menuItemsTable.categoryId),
+          )
+          .where(eq(menuItemsTable.id, id))
+          .limit(1);
+        if (!row) return null;
+
+        // Every line the item appears on, newest first, with the check it was
+        // rung on. Void lines are kept and marked: a kitchen voiding a dish is
+        // part of the item's history, not something to hide from it.
+        const sales = await tenantDb
+          .select({
+            lineId: restaurantCheckItemsTable.id,
+            checkId: restaurantCheckItemsTable.checkId,
+            checkNumber: restaurantChecksTable.checkNumber,
+            checkStatus: restaurantChecksTable.status,
+            serviceKind: restaurantChecksTable.serviceKind,
+            roomLabel: restaurantChecksTable.roomLabel,
+            openedAt: restaurantChecksTable.openedAt,
+            quantity: restaurantCheckItemsTable.quantity,
+            unitPrice: restaurantCheckItemsTable.unitPrice,
+            lineTotal: restaurantCheckItemsTable.lineTotal,
+            lineStatus: restaurantCheckItemsTable.status,
+          })
+          .from(restaurantCheckItemsTable)
+          .innerJoin(
+            restaurantChecksTable,
+            eq(restaurantChecksTable.id, restaurantCheckItemsTable.checkId),
+          )
+          .where(eq(restaurantCheckItemsTable.menuItemId, id))
+          .orderBy(desc(restaurantChecksTable.openedAt))
+          .limit(200);
+
+        return { ...row, sales };
+      });
+
+      if (!found) {
+        res.status(404).json({
+          success: false,
+          message: "الصنف غير موجود",
+          messageEn: "Menu item not found",
+        });
+        return;
+      }
+
+      // A void line and a voided check both sold nothing: they are shown, but
+      // they stay out of the totals so the revenue figure is real money.
+      const counted = found.sales.filter(
+        (line) => line.lineStatus !== "void" && line.checkStatus !== "void",
+      );
+      const quantitySold = counted.reduce(
+        (sum, line) => sum + Number(line.quantity ?? 0),
+        0,
+      );
+      const revenue = counted.reduce(
+        (sum, line) => sum + Number(line.lineTotal ?? 0),
+        0,
+      );
+      const price = Number(found.item.price ?? 0);
+      const cost = Number(found.item.cost ?? 0);
+
+      res.json({
+        success: true,
+        data: {
+          item: found.item,
+          outlet: {
+            nameAr: found.outletNameAr,
+            nameEn: found.outletNameEn,
+          },
+          category:
+            found.categoryNameAr || found.categoryNameEn
+              ? {
+                  nameAr: found.categoryNameAr,
+                  nameEn: found.categoryNameEn,
+                }
+              : null,
+          sales: found.sales,
+          totals: {
+            lines: found.sales.length,
+            countedLines: counted.length,
+            quantitySold,
+            revenue,
+            averageLine: counted.length ? revenue / counted.length : 0,
+            lastSoldAt: counted.length
+              ? String(counted[0].openedAt ?? "")
+              : null,
+            marginPerUnit: price - cost,
+            marginPercent: price > 0 ? ((price - cost) / price) * 100 : 0,
+          },
+        },
+      });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
 router.post(
   "/menu/items",
   requirePermission("restaurant", "manage_menu"),

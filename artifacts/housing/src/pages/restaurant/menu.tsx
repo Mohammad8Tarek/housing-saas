@@ -353,11 +353,16 @@ export default function RestaurantMenuPage() {
                 <td className="p-3 font-mono text-[12px]">{item.code}</td>
                 {/* Both names, so a rename in the other language shows up. */}
                 <td className="p-3">
-                  <div className="font-medium">
+                  {/* The item's page carries what it sold and the checks it was
+                      rung on; the menu is only the price list. */}
+                  <Link
+                    href={`/${propertySlug || "all"}/restaurant/menu/${item.id}`}
+                    className="font-medium hover:underline"
+                  >
                     {ar
                       ? item.nameAr || item.nameEn
                       : item.nameEn || item.nameAr}
-                  </div>
+                  </Link>
                   {(ar ? item.nameEn : item.nameAr) && (
                     <div className="text-[11px] text-muted-foreground">
                       {ar ? item.nameEn : item.nameAr}

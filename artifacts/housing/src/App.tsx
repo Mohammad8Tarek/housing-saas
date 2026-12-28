@@ -460,6 +460,12 @@ const APP_ROUTES: AppRouteDef[] = [
     component: RestaurantMenuPage,
   },
   {
+    path: "/restaurant/menu/:id",
+    module: "restaurant",
+    action: "view",
+    component: lazy(() => import("@/pages/restaurant/menu-item-detail")),
+  },
+  {
     path: "/restaurant/check/:id",
     module: "restaurant",
     action: "view",
