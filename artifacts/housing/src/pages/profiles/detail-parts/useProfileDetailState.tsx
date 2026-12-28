@@ -32,8 +32,8 @@ import {
 } from "@/lib/profile-display-utils";
 import { useAllRows } from "@/lib/use-all-rows";
 import { ensureOk, errorMessage } from "@/lib/api-response";
-import { showApiError } from "@/lib/api-error";
 
+import { showApiError } from "@/lib/api-error";
 export function useProfileDetailState() {
   const { id } = useParams();
   const profileId = Number(id);

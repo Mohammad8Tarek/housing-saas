@@ -42,7 +42,6 @@ import {
 import { WorkerDialog, Worker, WORKER_SPECIALTIES } from "./WorkerDialog";
 import { toast } from "sonner";
 import {
-import { showApiError } from "@/lib/api-error";
   Users,
   UserPlus,
   Wrench,
@@ -60,6 +59,7 @@ import { showApiError } from "@/lib/api-error";
   HardHat,
 } from "lucide-react";
 
+import { showApiError } from "@/lib/api-error";
 interface WorkersTabProps {
   propertyId: number;
   propertyName?: string;
@@ -200,7 +200,7 @@ export function WorkersTab({
       await queryClient.invalidateQueries({ queryKey: ["/api/workers"] });
       setDeleteTarget(null);
     } catch (err: any) {
-      showApiError(err, (ar ? "حدث خطأ" : "An error occurred"));
+      showApiError(err, ar ? "حدث خطأ" : "An error occurred");
     } finally {
       setDeleting(false);
     }

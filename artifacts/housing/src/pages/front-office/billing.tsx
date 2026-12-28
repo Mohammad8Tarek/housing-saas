@@ -53,8 +53,8 @@ import {
   useFrontOffice,
 } from "./shared";
 import type { Folio, FolioListItem, FolioPosting, RatePlan } from "./shared";
-import { showApiError } from "@/lib/api-error";
 
+import { showApiError } from "@/lib/api-error";
 /**
  * Cashiering › Billing — the Opera folio screen.
  *

@@ -20,8 +20,8 @@ import {
 
 import { FloorsTable } from "./FloorsTable";
 import { FloorModals } from "./FloorModals";
-import { showApiError } from "@/lib/api-error";
 
+import { showApiError } from "@/lib/api-error";
 type Props = {
   propertyId: number;
   buildings: any[];

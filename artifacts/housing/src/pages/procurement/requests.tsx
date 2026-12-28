@@ -55,7 +55,6 @@ import { usePermission } from "@/hooks/use-permission";
 import { getApiBaseUrl } from "@/lib/api-origin";
 import { formatDate } from "@/lib/date-utils";
 import {
-import { showApiError } from "@/lib/api-error";
   apiGet,
   apiSend,
   money,
@@ -65,6 +64,7 @@ import { showApiError } from "@/lib/api-error";
   useSuppliers,
 } from "./shared";
 
+import { showApiError } from "@/lib/api-error";
 type RequestRow = {
   id: number;
   requestNumber: string | null;
@@ -297,7 +297,7 @@ export default function PurchaseRequestsPage() {
       refresh();
     },
     onError: (err: any) =>
-      showApiError(err, (ar ? "فشل حفظ الطلب" : "Failed to save")),
+      showApiError(err, ar ? "فشل حفظ الطلب" : "Failed to save"),
   });
 
   const action = (id: number, path: string, body?: unknown) =>
@@ -315,7 +315,7 @@ export default function PurchaseRequestsPage() {
       refresh();
     },
     onError: (err: any) =>
-      showApiError(err, (ar ? "تعذر الإرسال" : "Failed to submit")),
+      showApiError(err, ar ? "تعذر الإرسال" : "Failed to submit"),
   });
 
   const approveMutation = useMutation({
@@ -325,7 +325,7 @@ export default function PurchaseRequestsPage() {
       refresh();
     },
     onError: (err: any) =>
-      showApiError(err, (ar ? "تعذر الاعتماد" : "Failed to approve")),
+      showApiError(err, ar ? "تعذر الاعتماد" : "Failed to approve"),
   });
 
   const rejectMutation = useMutation({
@@ -335,7 +335,7 @@ export default function PurchaseRequestsPage() {
       refresh();
     },
     onError: (err: any) =>
-      showApiError(err, (ar ? "تعذر الرفض" : "Failed to reject")),
+      showApiError(err, ar ? "تعذر الرفض" : "Failed to reject"),
   });
 
   const convertSubtotal = Number((convertFor as any)?.totalAmount ?? 0);
@@ -361,7 +361,7 @@ export default function PurchaseRequestsPage() {
       refresh();
     },
     onError: (err: any) =>
-      showApiError(err, (ar ? "تعذر إنشاء الأمر" : "Failed to create order")),
+      showApiError(err, ar ? "تعذر إنشاء الأمر" : "Failed to create order"),
   });
 
   const rows = requests.data?.data ?? [];

@@ -18,8 +18,8 @@ import { Switch } from "@/components/ui/switch";
 import { TrendingUp } from "lucide-react";
 import { toast } from "sonner";
 import { SettingsLoadError } from "./SettingsLoadError";
-import { showApiError } from "@/lib/api-error";
 
+import { showApiError } from "@/lib/api-error";
 export function MaintenanceEscalationCard({
   propertyId,
   ar,

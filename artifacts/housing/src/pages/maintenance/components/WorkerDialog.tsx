@@ -22,7 +22,6 @@ import { usePermission } from "@/hooks/use-permission";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 import {
-import { showApiError } from "@/lib/api-error";
   UserPlus,
   Edit2,
   Wrench,
@@ -40,6 +39,7 @@ import { showApiError } from "@/lib/api-error";
   Loader2,
 } from "lucide-react";
 
+import { showApiError } from "@/lib/api-error";
 export interface Worker {
   id?: number;
   name: string;
@@ -234,7 +234,10 @@ export function WorkerDialog({
       onOpenChange(false);
       onSuccess?.();
     } catch (err: any) {
-      showApiError(err, (ar ? "حدث خطأ غير متوقع" : "An unexpected error occurred"));
+      showApiError(
+        err,
+        ar ? "حدث خطأ غير متوقع" : "An unexpected error occurred",
+      );
     } finally {
       setLoading(false);
     }

@@ -29,7 +29,6 @@ import { ListSkeleton } from "@/components/ui/page-states";
 import { formatDate } from "@/lib/date-utils";
 import { toast } from "sonner";
 import {
-import { showApiError } from "@/lib/api-error";
   Megaphone,
   Send,
   Trash2,
@@ -39,6 +38,7 @@ import { showApiError } from "@/lib/api-error";
   BellRing,
 } from "lucide-react";
 
+import { showApiError } from "@/lib/api-error";
 type Announcement = {
   id: number;
   title: string;
@@ -139,8 +139,7 @@ export function AnnouncementsSection() {
       resetForm();
       queryClient.invalidateQueries({ queryKey: listKey });
     },
-    onError: (e: any) =>
-      showApiError(e, (ar ? "فشل الإرسال" : "Failed to send")),
+    onError: (e: any) => showApiError(e, ar ? "فشل الإرسال" : "Failed to send"),
   });
 
   const deleteMutation = useMutation({

@@ -40,8 +40,8 @@ import { useLanguage } from "@/context/LanguageContext";
 import { usePermission } from "@/hooks/use-permission";
 import { formatDate } from "@/lib/date-utils";
 import type { LicenseStateLite } from "@/components/layout/LicenseBanner";
-import { showApiError } from "@/lib/api-error";
 
+import { showApiError } from "@/lib/api-error";
 interface LicenseRow extends LicenseStateLite {
   name: string;
   code: string;

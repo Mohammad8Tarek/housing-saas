@@ -27,7 +27,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
 import { DataPagination } from "@/components/DataPagination";
 import {
-import { showApiError } from "@/lib/api-error";
   Shield,
   CheckCircle,
   XCircle,
@@ -38,6 +37,7 @@ import { showApiError } from "@/lib/api-error";
   UserX,
 } from "lucide-react";
 
+import { showApiError } from "@/lib/api-error";
 export function PortalAccountsSection() {
   const { activePropertyId } = useProperty();
   const { language } = useLanguage();
@@ -158,7 +158,10 @@ export function PortalAccountsSection() {
       });
     },
     onError: (e: any) =>
-      showApiError(e, (ar ? "حدث خطأ أثناء تغيير الحالة" : "Error updating status")),
+      showApiError(
+        e,
+        ar ? "حدث خطأ أثناء تغيير الحالة" : "Error updating status",
+      ),
   });
 
   // Reset Password Mutation
@@ -203,9 +206,12 @@ export function PortalAccountsSection() {
       });
     },
     onError: (e: any) =>
-      showApiError(e, (ar
-            ? "حدث خطأ أثناء إعادة تعيين كلمة المرور"
-            : "Error resetting password")),
+      showApiError(
+        e,
+        ar
+          ? "حدث خطأ أثناء إعادة تعيين كلمة المرور"
+          : "Error resetting password",
+      ),
   });
 
   return (

@@ -37,7 +37,6 @@ import { PermissionGate } from "@/components/ui/permission-gate";
 import { usePermission } from "@/hooks/use-permission";
 
 import {
-import { showApiError } from "@/lib/api-error";
   Plus,
   Trash2,
   Calendar,
@@ -49,6 +48,7 @@ import { showApiError } from "@/lib/api-error";
   CheckCircle,
 } from "lucide-react";
 
+import { showApiError } from "@/lib/api-error";
 export function ActivitiesSection({
   onViewReport,
 }: { onViewReport?: () => void } = {}) {
@@ -199,7 +199,10 @@ export function ActivitiesSection({
       setCoverPreview("");
     },
     onError: (e: any) =>
-      showApiError(e, (ar ? "تعذّر إضافة الفعالية" : "Could not add the activity")),
+      showApiError(
+        e,
+        ar ? "تعذّر إضافة الفعالية" : "Could not add the activity",
+      ),
   });
 
   const updateMutation = useMutation({
@@ -233,7 +236,7 @@ export function ActivitiesSection({
       setEditForm(null);
     },
     onError: (e: any) =>
-      showApiError(e, (ar ? "خطأ في التحديث" : "Update failed")),
+      showApiError(e, ar ? "خطأ في التحديث" : "Update failed"),
   });
 
   const deleteMutation = useMutation({
@@ -260,7 +263,10 @@ export function ActivitiesSection({
       });
     },
     onError: (e: any) =>
-      showApiError(e, (ar ? "تعذّر حذف الفعالية" : "Could not delete the activity")),
+      showApiError(
+        e,
+        ar ? "تعذّر حذف الفعالية" : "Could not delete the activity",
+      ),
   });
 
   const openEdit = (act: any) => {

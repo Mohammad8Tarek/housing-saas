@@ -41,8 +41,8 @@ import {
   type RowAction,
 } from "@/lib/job-title-importer-engine";
 import { useLookupValues, LOOKUP_CATEGORIES } from "@/hooks/use-lookup-values";
-import { showApiError } from "@/lib/api-error";
 
+import { showApiError } from "@/lib/api-error";
 interface JobTitlesImportDialogProps {
   propertyId: number;
   category?: string;

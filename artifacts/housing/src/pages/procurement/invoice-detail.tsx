@@ -35,8 +35,8 @@ import { useLanguage } from "@/context/LanguageContext";
 import { useProperty } from "@/context/PropertyContext";
 import { formatDate } from "@/lib/date-utils";
 import { apiGet, apiSend, money, useActivePropertyId } from "./shared";
-import { showApiError } from "@/lib/api-error";
 
+import { showApiError } from "@/lib/api-error";
 type InvoiceDetail = {
   invoice: {
     id: number;

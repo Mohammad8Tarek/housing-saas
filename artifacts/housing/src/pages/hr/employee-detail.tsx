@@ -30,8 +30,8 @@ import {
   useActivePropertyId,
 } from "./shared";
 import { formatDate } from "@/lib/date-utils";
-import { showApiError } from "@/lib/api-error";
 
+import { showApiError } from "@/lib/api-error";
 type Detail = {
   employee: {
     id: number;

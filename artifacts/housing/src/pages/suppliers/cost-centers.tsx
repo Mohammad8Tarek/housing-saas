@@ -27,12 +27,12 @@ import { useLanguage } from "@/context/LanguageContext";
 import { usePermission } from "@/hooks/use-permission";
 import { getApiBaseUrl } from "@/lib/api-origin";
 import {
-import { showApiError } from "@/lib/api-error";
   apiSend,
   useActivePropertyId,
   useCostCenters,
 } from "../procurement/shared";
 
+import { showApiError } from "@/lib/api-error";
 export default function CostCentersPage() {
   const { language } = useLanguage();
   const ar = language === "ar";
@@ -96,7 +96,7 @@ export default function CostCentersPage() {
       }
     },
     onError: (err: any) =>
-      showApiError(err, (ar ? "فشل الاستيراد" : "Import failed")),
+      showApiError(err, ar ? "فشل الاستيراد" : "Import failed"),
   });
 
   const [open, setOpen] = useState(false);
@@ -140,7 +140,7 @@ export default function CostCentersPage() {
       });
     },
     onError: (err: any) =>
-      showApiError(err, (ar ? "تعذر الحفظ" : "Failed to save")),
+      showApiError(err, ar ? "تعذر الحفظ" : "Failed to save"),
   });
 
   const updateMutation = useMutation({
@@ -163,7 +163,7 @@ export default function CostCentersPage() {
       });
     },
     onError: (err: any) =>
-      showApiError(err, (ar ? "تعذر الحفظ" : "Failed to save")),
+      showApiError(err, ar ? "تعذر الحفظ" : "Failed to save"),
   });
 
   const deleteMutation = useMutation({
@@ -197,7 +197,7 @@ export default function CostCentersPage() {
     // A refused delete names what is holding the centre; show that, not a
     // generic failure, so the person knows to deactivate it instead.
     onError: (err: any) => {
-      showApiError(err, (ar ? "تعذر الحذف" : "Could not delete the cost centre"));
+      showApiError(err, ar ? "تعذر الحذف" : "Could not delete the cost centre");
       setDeleteFor(null);
     },
   });

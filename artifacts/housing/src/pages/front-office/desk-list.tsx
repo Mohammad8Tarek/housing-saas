@@ -42,8 +42,8 @@ import {
   type IWantTo,
 } from "@/components/opera/OperaShell";
 import { NoPropertyCard, useFrontOffice } from "./shared";
-import { showApiError } from "@/lib/api-error";
 
+import { showApiError } from "@/lib/api-error";
 /**
  * One screen, five lists: Arrivals, Departures, In House, Room Assignment and
  * Manage Reservation are the same Opera shell with different filters, columns

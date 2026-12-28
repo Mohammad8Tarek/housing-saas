@@ -37,7 +37,6 @@ import { usePermission } from "@/hooks/use-permission";
 import { useProperty } from "@/context/PropertyContext";
 import { getApiBaseUrl } from "@/lib/api-origin";
 import {
-import { showApiError } from "@/lib/api-error";
   OUTLET_KINDS,
   apiGet,
   apiSend,
@@ -48,6 +47,7 @@ import { showApiError } from "@/lib/api-error";
   type Outlet,
 } from "./shared";
 
+import { showApiError } from "@/lib/api-error";
 const emptyOutlet = {
   code: "",
   nameAr: "",
@@ -128,7 +128,7 @@ export default function RestaurantMenuPage() {
       invalidate();
     },
     onError: (err: any) =>
-      showApiError(err, (ar ? "فشل الحفظ" : "Could not save")),
+      showApiError(err, ar ? "فشل الحفظ" : "Could not save"),
   });
 
   const saveItem = useMutation({
@@ -161,7 +161,7 @@ export default function RestaurantMenuPage() {
       invalidate();
     },
     onError: (err: any) =>
-      showApiError(err, (ar ? "فشل الحفظ" : "Could not save")),
+      showApiError(err, ar ? "فشل الحفظ" : "Could not save"),
   });
 
   const base = getApiBaseUrl();
@@ -206,7 +206,7 @@ export default function RestaurantMenuPage() {
       }
     },
     onError: (err: any) =>
-      showApiError(err, (ar ? "فشل الاستيراد" : "Import failed")),
+      showApiError(err, ar ? "فشل الاستيراد" : "Import failed"),
   });
 
   const items = menu.data?.data.items ?? [];

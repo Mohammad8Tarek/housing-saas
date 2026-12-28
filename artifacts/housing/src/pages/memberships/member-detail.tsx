@@ -46,8 +46,8 @@ import {
   type Tier,
 } from "./shared";
 import { formatDate } from "@/lib/date-utils";
-import { showApiError } from "@/lib/api-error";
 
+import { showApiError } from "@/lib/api-error";
 const today = () => new Date().toISOString().slice(0, 10);
 
 export default function MemberDetailPage() {

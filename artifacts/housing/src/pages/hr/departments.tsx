@@ -26,13 +26,13 @@ import { useLanguage } from "@/context/LanguageContext";
 import { usePermission } from "@/hooks/use-permission";
 import { getApiBaseUrl } from "@/lib/api-origin";
 import {
-import { showApiError } from "@/lib/api-error";
   apiGet,
   apiSend,
   useActivePropertyId,
   type Department,
 } from "./shared";
 
+import { showApiError } from "@/lib/api-error";
 export default function HrDepartmentsPage() {
   const { language } = useLanguage();
   const ar = language === "ar";
@@ -94,7 +94,7 @@ export default function HrDepartmentsPage() {
       }
     },
     onError: (err: any) =>
-      showApiError(err, (ar ? "فشل الاستيراد" : "Import failed")),
+      showApiError(err, ar ? "فشل الاستيراد" : "Import failed"),
   });
 
   const [open, setOpen] = useState(false);

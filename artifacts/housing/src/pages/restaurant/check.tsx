@@ -28,7 +28,6 @@ import { useLanguage } from "@/context/LanguageContext";
 import { usePermission } from "@/hooks/use-permission";
 import { useProperty } from "@/context/PropertyContext";
 import {
-import { showApiError } from "@/lib/api-error";
   CHECK_STATUS_LABELS,
   PAYMENT_METHODS,
   apiGet,
@@ -40,6 +39,7 @@ import { showApiError } from "@/lib/api-error";
   type Outlet,
 } from "./shared";
 
+import { showApiError } from "@/lib/api-error";
 type CheckDetail = {
   check: {
     id: number;
@@ -137,7 +137,7 @@ export default function RestaurantCheckPage() {
       invalidate();
     },
     onError: (err: any) =>
-      showApiError(err, (ar ? "فشل الإضافة" : "Could not add")),
+      showApiError(err, ar ? "فشل الإضافة" : "Could not add"),
   });
 
   const voidLine = useMutation({
@@ -173,7 +173,7 @@ export default function RestaurantCheckPage() {
       invalidate();
     },
     onError: (err: any) =>
-      showApiError(err, (ar ? "فشل الحساب" : "Could not settle")),
+      showApiError(err, ar ? "فشل الحساب" : "Could not settle"),
   });
 
   const voidCheck = useMutation({

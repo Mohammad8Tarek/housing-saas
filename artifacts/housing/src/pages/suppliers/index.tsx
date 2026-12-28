@@ -44,7 +44,6 @@ import { usePermission } from "@/hooks/use-permission";
 import { useDebounce } from "@/hooks/use-debounce";
 import { usePager } from "@/hooks/use-pager";
 import {
-import { showApiError } from "@/lib/api-error";
   apiGet,
   apiSend,
   useActivePropertyId,
@@ -52,6 +51,7 @@ import { showApiError } from "@/lib/api-error";
   type Supplier,
 } from "../procurement/shared";
 
+import { showApiError } from "@/lib/api-error";
 /** The category the screen shows, in words, for the code the API stores. */
 const SUPPLIER_CATEGORY_LABELS: Record<string, { ar: string; en: string }> = {
   general: { ar: "عام", en: "General" },
@@ -159,7 +159,7 @@ export default function SuppliersPage() {
       }
     },
     onError: (err: any) =>
-      showApiError(err, (ar ? "فشل الاستيراد" : "Import failed")),
+      showApiError(err, ar ? "فشل الاستيراد" : "Import failed"),
   });
 
   const suppliers = useQuery({
@@ -225,7 +225,7 @@ export default function SuppliersPage() {
       queryClient.invalidateQueries({ queryKey: ["/api/suppliers/list"] });
     },
     onError: (err: any) =>
-      showApiError(err, (ar ? "فشل الحفظ" : "Failed to save")),
+      showApiError(err, ar ? "فشل الحفظ" : "Failed to save"),
   });
 
   const openCreate = () => {

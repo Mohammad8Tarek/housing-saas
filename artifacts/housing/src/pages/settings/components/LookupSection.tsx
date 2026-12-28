@@ -52,8 +52,8 @@ import {
 import type { JobLevelPolicy } from "../hooks/useSettingsForm";
 import { DEFAULT_JOB_LEVEL_POLICIES } from "../hooks/useSettingsForm";
 import { SettingsLoadError } from "./SettingsLoadError";
-import { showApiError } from "@/lib/api-error";
 
+import { showApiError } from "@/lib/api-error";
 interface LookupSectionProps {
   propertyId: number;
   category: string;

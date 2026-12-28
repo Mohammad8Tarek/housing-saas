@@ -32,8 +32,8 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { PermissionGate } from "@/components/ui/permission-gate";
-import { showApiError } from "@/lib/api-error";
 
+import { showApiError } from "@/lib/api-error";
 type PropertyId = number | "all" | null | undefined;
 
 type GateDevice = {

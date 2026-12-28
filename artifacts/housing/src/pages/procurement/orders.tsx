@@ -39,7 +39,6 @@ import { usePermission } from "@/hooks/use-permission";
 import { getApiBaseUrl } from "@/lib/api-origin";
 import { formatDate } from "@/lib/date-utils";
 import {
-import { showApiError } from "@/lib/api-error";
   apiGet,
   apiSend,
   money,
@@ -49,6 +48,7 @@ import { showApiError } from "@/lib/api-error";
   useStoreItems,
 } from "./shared";
 
+import { showApiError } from "@/lib/api-error";
 type OrderRow = {
   id: number;
   orderNumber: string | null;
@@ -194,7 +194,7 @@ export default function PurchaseOrdersPage() {
       refresh();
     },
     onError: (err: any) =>
-      showApiError(err, (ar ? "تعذر الإصدار" : "Failed to issue")),
+      showApiError(err, ar ? "تعذر الإصدار" : "Failed to issue"),
   });
 
   const cancelMutation = useMutation({
@@ -210,7 +210,7 @@ export default function PurchaseOrdersPage() {
       refresh();
     },
     onError: (err: any) =>
-      showApiError(err, (ar ? "تعذر الإلغاء" : "Failed to cancel")),
+      showApiError(err, ar ? "تعذر الإلغاء" : "Failed to cancel"),
   });
 
   const receiveMutation = useMutation({
@@ -245,7 +245,7 @@ export default function PurchaseOrdersPage() {
       refresh();
     },
     onError: (err: any) =>
-      showApiError(err, (ar ? "تعذر الاستلام" : "Failed to receive")),
+      showApiError(err, ar ? "تعذر الاستلام" : "Failed to receive"),
   });
 
   const invoiceMutation = useMutation({
@@ -278,7 +278,7 @@ export default function PurchaseOrdersPage() {
       refresh();
     },
     onError: (err: any) =>
-      showApiError(err, (ar ? "تعذر تسجيل الفاتورة" : "Failed to record")),
+      showApiError(err, ar ? "تعذر تسجيل الفاتورة" : "Failed to record"),
   });
 
   const rows = orders.data?.data ?? [];

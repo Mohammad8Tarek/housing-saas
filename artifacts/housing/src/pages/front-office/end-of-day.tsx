@@ -14,8 +14,8 @@ import {
   formatDay,
 } from "@/components/opera/OperaShell";
 import { NoPropertyCard, useFrontOffice } from "./shared";
-import { showApiError } from "@/lib/api-error";
 
+import { showApiError } from "@/lib/api-error";
 /**
  * Manage End Of Day: the night audit console. A property selector, today's
  * date with a live clock, and one card per property with the counters that

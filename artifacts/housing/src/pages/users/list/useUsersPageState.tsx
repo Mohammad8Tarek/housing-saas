@@ -25,8 +25,8 @@ import {
 import { usePermission } from "@/hooks/use-permission";
 import { useColumnVisibility } from "@/components/ui/column-chooser";
 import { loadXlsx } from "@/lib/lazy-xlsx";
-import { showApiError } from "@/lib/api-error";
 
+import { showApiError } from "@/lib/api-error";
 export function useUsersPageState() {
   const [, setLocation] = useLocation();
   const { user: currentUser } = useAuth();

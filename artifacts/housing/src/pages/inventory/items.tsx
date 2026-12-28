@@ -38,7 +38,6 @@ import { useProperty } from "@/context/PropertyContext";
 import { usePermission } from "@/hooks/use-permission";
 import { getApiBaseUrl } from "@/lib/api-origin";
 import {
-import { showApiError } from "@/lib/api-error";
   apiGet,
   apiSend,
   CATEGORIES,
@@ -52,6 +51,7 @@ import { showApiError } from "@/lib/api-error";
   type StoreLocation,
 } from "./shared";
 
+import { showApiError } from "@/lib/api-error";
 export default function StoreItemsPage() {
   const { language } = useLanguage();
   const ar = language === "ar";
@@ -114,7 +114,7 @@ export default function StoreItemsPage() {
       }
     },
     onError: (err: any) =>
-      showApiError(err, (ar ? "فشل الاستيراد" : "Import failed")),
+      showApiError(err, ar ? "فشل الاستيراد" : "Import failed"),
   });
 
   // A link from the stock ledger or a purchase line can land here already

@@ -32,8 +32,8 @@ import { MaintenanceReportCard } from "./MaintenanceReportCard";
 import { MaintenanceEscalationCard } from "./MaintenanceEscalationCard";
 import { HousingReportCard } from "./HousingReportCard";
 import { FormSkeleton } from "@/components/ui/page-states";
-import { showApiError } from "@/lib/api-error";
 
+import { showApiError } from "@/lib/api-error";
 interface EmailSettingsSectionProps {
   propertyId: number | null;
   language: string;

@@ -60,8 +60,8 @@ import { PermissionGate } from "@/components/ui/permission-gate";
 import { usePermission } from "@/hooks/use-permission";
 import { Progress } from "@/components/ui/progress";
 import { DataPagination } from "@/components/DataPagination";
-import { showApiError } from "@/lib/api-error";
 
+import { showApiError } from "@/lib/api-error";
 export function HousingPulseSection() {
   const { activePropertyId, properties } = useProperty();
   const { language } = useLanguage();

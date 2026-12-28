@@ -22,11 +22,11 @@ import {
 } from "@/lib/permissions";
 import { usePermission } from "@/hooks/use-permission";
 import {
-import { showApiError } from "@/lib/api-error";
   PermissionMatrixCenterProps,
   SYSTEM_ROLE_PRESETS,
 } from "./PermissionMatrixCenter.constants";
 
+import { showApiError } from "@/lib/api-error";
 /** super_admin / system_admin (by role or flag) always have every permission. */
 function isSuperAdminUser(userObj: any): boolean {
   if (!userObj) return false;
@@ -143,7 +143,10 @@ export function usePermissionMatrixCenterState({
         setHasChanges(false);
       },
       onError: (e: any) =>
-        showApiError(e, (ar ? "فشل حفظ الصلاحيات" : "Failed to save permissions")),
+        showApiError(
+          e,
+          ar ? "فشل حفظ الصلاحيات" : "Failed to save permissions",
+        ),
     },
   });
 

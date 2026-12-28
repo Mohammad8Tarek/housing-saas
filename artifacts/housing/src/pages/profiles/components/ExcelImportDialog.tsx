@@ -26,8 +26,8 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { loadXlsx } from "@/lib/lazy-xlsx";
-import { showApiError } from "@/lib/api-error";
 
+import { showApiError } from "@/lib/api-error";
 const MAX_PROFILE_IMPORT_FILE_SIZE = 25 * 1024 * 1024;
 const PROFILE_IMPORT_EXTENSIONS = [".xlsx", ".xls"];
 

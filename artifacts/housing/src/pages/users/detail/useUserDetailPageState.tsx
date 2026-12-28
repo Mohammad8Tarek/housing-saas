@@ -25,8 +25,8 @@ import {
 import { evaluatePassword } from "../components/PasswordStrengthMeter";
 import { toast } from "sonner";
 import { ALL_ROLES, ActiveTab } from "./detail.constants";
-import { showApiError } from "@/lib/api-error";
 
+import { showApiError } from "@/lib/api-error";
 export function useUserDetailPageState() {
   const { id } = useParams<{ id: string }>();
   const [, setLocation] = useLocation();

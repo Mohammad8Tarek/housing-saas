@@ -7,8 +7,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useLanguage } from "@/context/LanguageContext";
 import { AnimatedConfirmModal } from "@/components/shared/AnimatedConfirmModal";
 import { toast } from "sonner";
-import { showApiError } from "@/lib/api-error";
 
+import { showApiError } from "@/lib/api-error";
 interface DeleteUserDialogProps {
   user: any;
   onClose: () => void;

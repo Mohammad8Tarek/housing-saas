@@ -35,8 +35,8 @@ import {
   formatDay,
 } from "@/components/opera/OperaShell";
 import { NoPropertyCard, money, useFrontOffice } from "./shared";
-import { showApiError } from "@/lib/api-error";
 
+import { showApiError } from "@/lib/api-error";
 /**
  * End of Day Reports: the reports each close leaves behind, with Opera's
  * lifecycle (Not Processed, Filed, Sent). Trial Balance and Guest Balance

@@ -28,7 +28,6 @@ import { useLanguage } from "@/context/LanguageContext";
 import { usePermission } from "@/hooks/use-permission";
 import { getApiBaseUrl } from "@/lib/api-origin";
 import {
-import { showApiError } from "@/lib/api-error";
   KIND_LABELS,
   PERIOD_LABELS,
   apiGet,
@@ -38,6 +37,7 @@ import { showApiError } from "@/lib/api-error";
   type Tier,
 } from "./shared";
 
+import { showApiError } from "@/lib/api-error";
 const emptyForm = {
   code: "",
   nameAr: "",
@@ -115,7 +115,7 @@ export default function MembershipTiersPage() {
       }
     },
     onError: (err: any) =>
-      showApiError(err, (ar ? "فشل الاستيراد" : "Import failed")),
+      showApiError(err, ar ? "فشل الاستيراد" : "Import failed"),
   });
 
   const [open, setOpen] = useState(false);
@@ -169,7 +169,7 @@ export default function MembershipTiersPage() {
       queryClient.invalidateQueries({ queryKey: ["/api/memberships/tiers"] });
     },
     onError: (err: any) =>
-      showApiError(err, (ar ? "فشل الحفظ" : "Failed to save")),
+      showApiError(err, ar ? "فشل الحفظ" : "Failed to save"),
   });
 
   const openCreate = () => {

@@ -26,8 +26,8 @@ import { Plus, Timer, Wrench } from "lucide-react";
 import { toast } from "sonner";
 import { PermissionGate } from "@/components/ui/permission-gate";
 import { usePermission } from "@/hooks/use-permission";
-import { showApiError } from "@/lib/api-error";
 
+import { showApiError } from "@/lib/api-error";
 type Service = {
   id: number;
   category: "maintenance" | "housekeeping" | "general";

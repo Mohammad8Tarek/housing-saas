@@ -9,8 +9,8 @@ import { Button } from "@/components/ui/button";
 import { ShieldCheck, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { SettingsLoadError } from "../SettingsLoadError";
-import { showApiError } from "@/lib/api-error";
 
+import { showApiError } from "@/lib/api-error";
 type Level = "safe" | "balanced" | "fast";
 
 const LEVELS: {

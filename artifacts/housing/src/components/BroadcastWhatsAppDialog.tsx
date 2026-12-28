@@ -38,8 +38,8 @@ import {
 import { toast } from "sonner";
 import { useListBuildings, useListFloors } from "@workspace/api-client-react";
 import { useAllRows } from "@/lib/use-all-rows";
-import { showApiError } from "@/lib/api-error";
 
+import { showApiError } from "@/lib/api-error";
 interface BroadcastWhatsAppDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;

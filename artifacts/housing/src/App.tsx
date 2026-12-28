@@ -7,7 +7,6 @@ import {
   QueryClientProvider,
 } from "@tanstack/react-query";
 import { Toaster as SonnerToaster } from "@/components/ui/sonner";
-import { showApiError } from "@/lib/api-error";
 import { PrintPreviewHost } from "@/components/PrintPreviewHost";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -26,6 +25,7 @@ const Privacy = lazy(() => import("@/pages/privacy"));
 const Dashboard = lazy(() => import("@/pages/dashboard"));
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 
+import { showApiError } from "@/lib/api-error";
 const Properties = lazy(() => import("@/pages/properties"));
 const Licenses = lazy(() => import("@/pages/licenses"));
 const SuppliersPage = lazy(() => import("@/pages/suppliers/index"));

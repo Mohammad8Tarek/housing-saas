@@ -22,7 +22,6 @@ import { useLanguage } from "@/context/LanguageContext";
 import { usePermission } from "@/hooks/use-permission";
 import { formatDate } from "@/lib/date-utils";
 import {
-import { showApiError } from "@/lib/api-error";
   apiGet,
   apiSend,
   categoryLabel,
@@ -33,6 +32,7 @@ import { showApiError } from "@/lib/api-error";
   type StoreSummary,
 } from "./shared";
 
+import { showApiError } from "@/lib/api-error";
 export default function InventoryOverviewPage() {
   const { language } = useLanguage();
   const ar = language === "ar";
@@ -99,7 +99,10 @@ export default function InventoryOverviewPage() {
       queryClient.invalidateQueries({ queryKey: ["/api/inventory/moves"] });
     },
     onError: (err: any) =>
-      showApiError(err, (ar ? "تعذر تسجيل الرصيد" : "Could not post the opening stock")),
+      showApiError(
+        err,
+        ar ? "تعذر تسجيل الرصيد" : "Could not post the opening stock",
+      ),
   });
 
   const data = summary.data?.data;
