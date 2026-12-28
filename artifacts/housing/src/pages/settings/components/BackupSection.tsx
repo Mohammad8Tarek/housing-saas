@@ -23,6 +23,12 @@ import { t } from "@/lib/i18n-lite";
  * a download; the permission is enforced on the API, this is the surface.
  */
 
+type BackupSchedule = {
+  cron: string;
+  timezone: string;
+  maxAgeHours: number;
+};
+
 type BackupRow = {
   fileName: string;
   sizeBytes: number;
@@ -41,6 +47,7 @@ function formatSize(bytes: number): string {
 
 export function BackupSection({ ar }: { ar: boolean }) {
   const [rows, setRows] = useState<BackupRow[]>([]);
+  const [schedule, setSchedule] = useState<BackupSchedule | null>(null);
   const [loading, setLoading] = useState(true);
   const [running, setRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -54,8 +61,12 @@ export function BackupSection({ ar }: { ar: boolean }) {
         headers: { accept: "application/json" },
       });
       if (!res.ok) throw new Error(`${res.status}`);
-      const body = (await res.json()) as { backups?: BackupRow[] };
+      const body = (await res.json()) as {
+        backups?: BackupRow[];
+        schedule?: BackupSchedule;
+      };
       setRows(body.backups ?? []);
+      setSchedule(body.schedule ?? null);
     } catch (err: any) {
       setError(String(err?.message ?? err));
     } finally {
@@ -105,6 +116,17 @@ export function BackupSection({ ar }: { ar: boolean }) {
     }
   };
 
+  // The newest copy's age is the fact that matters: a container that slept
+  // through 03:00 still catches up on the next start, and this is where a
+  // person sees whether the newest copy is older than the schedule allows.
+  const newest = rows[0];
+  const newestAgeHours = newest
+    ? (Date.now() - new Date(newest.modifiedAt).getTime()) / 3_600_000
+    : null;
+  const maxAgeHours = schedule?.maxAgeHours ?? 24;
+  const stale = newestAgeHours === null || newestAgeHours > maxAgeHours;
+  const nightly = (schedule?.cron ?? "0 3 * * *").split(" ")[1] ?? "3";
+
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between gap-3">
@@ -153,6 +175,35 @@ export function BackupSection({ ar }: { ar: boolean }) {
             ? "تُؤخذ نسخة كل ليلة الساعة 3 صباحاً، وتُختبر باستعادتها في قاعدة مؤقتة قبل اعتمادها. تُحفظ آخر سبع نسخ."
             : "A dump is taken every night at 03:00 and checked by restoring it into a scratch database before it counts. The newest seven are kept."}
         </p>
+
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <Badge
+            variant="outline"
+            className={
+              stale
+                ? "gap-1 border-amber-300 text-amber-700"
+                : "gap-1 border-emerald-300 text-emerald-700"
+            }
+          >
+            {stale ? (
+              <ShieldAlert className="h-3 w-3" />
+            ) : (
+              <ShieldCheck className="h-3 w-3" />
+            )}
+            {newestAgeHours === null
+              ? ar
+                ? "لا توجد نسخة بعد"
+                : "No copy yet"
+              : ar
+                ? `عمر آخر نسخة ${Math.round(newestAgeHours)} ساعة`
+                : `Newest copy is ${Math.round(newestAgeHours)}h old`}
+          </Badge>
+          <span className="text-muted-foreground">
+            {ar
+              ? `الموعد اليومي ${nightly}:00 (${schedule?.timezone ?? "Africa/Cairo"})، ويُعاد تلقائياً عند أي تشغيل إذا تجاوزت النسخة ${maxAgeHours} ساعة`
+              : `Daily at ${nightly}:00 (${schedule?.timezone ?? "Africa/Cairo"}); taken again on any start once the newest copy passes ${maxAgeHours}h`}
+          </span>
+        </div>
 
         {error && (
           <p className="text-sm text-destructive">
