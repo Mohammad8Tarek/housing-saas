@@ -32,6 +32,7 @@ import {
   reverseSource,
 } from "../lib/ledger.js";
 import { folioPostingEntry } from "../lib/ledger-postings.js";
+import { ESTIMATED_CHECKOUT_MARK } from "../lib/folio-open.js";
 
 /**
  * A folio line and its journal entry are two records of one event, so the line
