@@ -360,8 +360,16 @@ router.post(
           const entries = await booked("procurement");
 
           // An invoice and the payments against it share the invoice as their
-          // source. The bill comes first, then whatever was paid and is not in
-          // the books, drawer and bank apart.
+          // source, so one repost has to settle everything that record is still
+          // missing: the bill first, then whatever was paid and is not in the
+          // books, drawer and bank apart.
+          //
+          // It used to return after the bill, which made a refused payment the
+          // worst case: pressing repost on the payment posted the invoice and
+          // marked the payment settled, so the payment row claimed the invoice's
+          // entry number while the books still showed the money unpaid.
+          const written: Array<{ entryNo?: string; entryId?: number }> = [];
+
           if (
             missing(
               Number(invoice.totalAmount),
@@ -373,23 +381,23 @@ router.post(
             // place, so it stays unrepostable with a plain reason.
             if (!invoice.expenseAccountCode)
               return { error: "account_unknown" as const };
-            return {
-              ledger: await postToLedger(
-                tenantDb,
-                supplierInvoicePosting({
-                  id: invoice.id,
-                  invoiceNumber: invoice.invoiceNumber,
-                  entryDate: invoice.invoiceDate || today(),
-                  expenseAccountCode: invoice.expenseAccountCode,
-                  allocations: invoice.allocations,
-                  department: invoice.department ?? "",
-                  subtotal: Number(invoice.subtotal),
-                  taxAmount: Number(invoice.taxAmount),
-                  total: Number(invoice.totalAmount),
-                  currency: invoice.currency,
-                }),
-              ),
-            };
+            const bill = await postToLedger(
+              tenantDb,
+              supplierInvoicePosting({
+                id: invoice.id,
+                invoiceNumber: invoice.invoiceNumber,
+                entryDate: invoice.invoiceDate || today(),
+                expenseAccountCode: invoice.expenseAccountCode,
+                allocations: invoice.allocations,
+                department: invoice.department ?? "",
+                subtotal: Number(invoice.subtotal),
+                taxAmount: Number(invoice.taxAmount),
+                total: Number(invoice.totalAmount),
+                currency: invoice.currency,
+              }),
+            );
+            if (!bill.posted) return { ledger: bill };
+            written.push({ entryNo: bill.entryNo, entryId: bill.entryId });
           }
 
           const payments = await tenantDb
@@ -402,18 +410,37 @@ router.post(
               .reduce((total, payment) => total + Number(payment.amount), 0);
             const amount = missing(paid, entries.sum(paidFrom, "credit"));
             if (amount <= 0) continue;
+            const settled = await postToLedger(
+              tenantDb,
+              supplierPaymentPosting({
+                invoiceId: invoice.id,
+                invoiceNumber: invoice.invoiceNumber,
+                entryDate: today(),
+                method: paidFrom === "1010" ? "cash" : "bank_transfer",
+                amount,
+                currency: invoice.currency,
+              }),
+            );
+            if (!settled.posted) return { ledger: settled };
+            written.push({
+              entryNo: settled.entryNo,
+              entryId: settled.entryId,
+            });
+          }
+
+          if (written.length > 0) {
+            const last = written[written.length - 1]!;
             return {
-              ledger: await postToLedger(
-                tenantDb,
-                supplierPaymentPosting({
-                  invoiceId: invoice.id,
-                  invoiceNumber: invoice.invoiceNumber,
-                  entryDate: today(),
-                  method: paidFrom === "1010" ? "cash" : "bank_transfer",
-                  amount,
-                  currency: invoice.currency,
-                }),
-              ),
+              ledger: {
+                posted: true,
+                entryId: last.entryId ?? 0,
+                // Every entry this repost wrote, so the refusal's log names
+                // them all rather than pretending one covered the money.
+                entryNo: written
+                  .map((w) => w.entryNo)
+                  .filter(Boolean)
+                  .join(", "),
+              },
             };
           }
           return entries.last
