@@ -27,6 +27,7 @@ import { useLanguage } from "@/context/LanguageContext";
 import { useProperty } from "@/context/PropertyContext";
 import { usePermission } from "@/hooks/use-permission";
 import { getApiBaseUrl } from "@/lib/api-origin";
+import { apiErrorMessage } from "@/lib/api-error";
 import {
   ATTENDANCE_STATUS,
   apiGet,
@@ -134,7 +135,10 @@ export default function HrAttendancePage() {
     enabled: Boolean(propertyId),
   });
 
-  const rows = attendanceQuery.data?.data.rows ?? [];
+  // The answer is not always shaped the way the success case is: a property
+  // with no attendance module, or a body without `data`, made this line throw
+  // and took the whole screen to the React error page. Read it defensively.
+  const rows = attendanceQuery.data?.data?.rows ?? [];
 
   useEffect(() => {
     const next: Draft = {};
@@ -236,6 +240,14 @@ export default function HrAttendancePage() {
           </div>
         }
       />
+
+      {attendanceQuery.isError && (
+        <div className="rounded-xl border border-destructive/40 bg-destructive/5 p-4 text-sm">
+          {ar ? "تعذّر تحميل كشف الحضور: " : "Could not load attendance: "}
+          {apiErrorMessage(attendanceQuery.error) ||
+            (ar ? "أعد المحاولة" : "try again")}
+        </div>
+      )}
 
       <TableShell
         loading={attendanceQuery.isLoading}
