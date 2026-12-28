@@ -348,11 +348,26 @@ router.get(
       const id = Number(req.params.id);
 
       const payload = await withTenant(propertyId, async (tenantDb) => {
-        const [header] = await tenantDb
-          .select()
+        // The centre is shown by name; read it with the header so the request
+        // page never prints an empty box where the cost centre belongs.
+        const [headerRow] = await tenantDb
+          .select({
+            request: purchaseRequestsTable,
+            costCenterName: costCentersTable.name,
+            costCenterNameAr: costCentersTable.nameAr,
+          })
           .from(purchaseRequestsTable)
+          .leftJoin(
+            costCentersTable,
+            eq(purchaseRequestsTable.costCenterId, costCentersTable.id),
+          )
           .where(eq(purchaseRequestsTable.id, id));
-        if (!header) return null;
+        if (!headerRow) return null;
+        const header = {
+          ...headerRow.request,
+          costCenterName: headerRow.costCenterName ?? null,
+          costCenterNameAr: headerRow.costCenterNameAr ?? null,
+        };
 
         const items = await tenantDb
           .select()
