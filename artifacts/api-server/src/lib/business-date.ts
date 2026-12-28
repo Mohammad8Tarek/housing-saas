@@ -50,7 +50,10 @@ export type ExceptionSeverity = "error" | "warning";
 
 export interface CloseException {
   code: string;
+  /** Arabic: this is what the screen shows. */
   message: string;
+  /** English, for logs and reports. */
+  messageEn?: string;
   severity: ExceptionSeverity;
   folioId?: number;
 }
@@ -78,7 +81,13 @@ export function collectCloseExceptions(input: CloseInput): CloseException[] {
     if (balance !== 0) {
       out.push({
         code: balance > 0 ? "OPEN_BALANCE" : "NEGATIVE_BALANCE",
+        // The screen is Arabic, so the sentence is Arabic and the code above
+        // stays the machine-readable one for logs and reports.
         message:
+          balance > 0
+            ? `الحساب ${f.id} (${f.guestName}) عليه مديونية ${balance.toFixed(2)}`
+            : `الحساب ${f.id} (${f.guestName}) له رصيد دائن ${Math.abs(balance).toFixed(2)}`,
+        messageEn:
           balance > 0
             ? `Folio ${f.id} (${f.guestName}) still owes ${balance.toFixed(2)}`
             : `Folio ${f.id} (${f.guestName}) has a credit of ${Math.abs(balance).toFixed(2)}`,
@@ -91,7 +100,8 @@ export function collectCloseExceptions(input: CloseInput): CloseException[] {
   for (const s of input.staysWithoutRate) {
     out.push({
       code: "NO_RATE_PLAN",
-      message: `Folio ${s.id} (${s.guestName}) is in house with no rate plan`,
+      message: `الحساب ${s.id} (${s.guestName}) مقيم بلا خطة أسعار`,
+      messageEn: `Folio ${s.id} (${s.guestName}) is in house with no rate plan`,
       severity: "error",
       folioId: s.id,
     });
@@ -100,7 +110,8 @@ export function collectCloseExceptions(input: CloseInput): CloseException[] {
   for (const n of input.unpostedNights) {
     out.push({
       code: "UNPOSTED_NIGHTS",
-      message: `Folio ${n.id} (${n.guestName}) has ${n.nights} night(s) not yet posted`,
+      message: `الحساب ${n.id} (${n.guestName}) لديه ${n.nights} ليلة لم تُرحَّل بعد`,
+      messageEn: `Folio ${n.id} (${n.guestName}) has ${n.nights} night(s) not yet posted`,
       severity: "warning",
       folioId: n.id,
     });
@@ -109,7 +120,8 @@ export function collectCloseExceptions(input: CloseInput): CloseException[] {
   for (const z of input.zeroPostings) {
     out.push({
       code: "ZERO_POSTING",
-      message: `Folio ${z.folioId} has a zero-amount posting (${z.id})`,
+      message: `الحساب ${z.folioId} به حركة بقيمة صفر (${z.id})`,
+      messageEn: `Folio ${z.folioId} has a zero-amount posting (${z.id})`,
       severity: "warning",
       folioId: z.folioId,
     });

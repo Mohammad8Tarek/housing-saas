@@ -32,6 +32,7 @@ import {
   reverseSource,
 } from "../lib/ledger.js";
 import { folioPostingEntry } from "../lib/ledger-postings.js";
+import { ESTIMATED_CHECKOUT_MARK } from "../lib/folio-open.js";
 
 /**
  * A folio line and its journal entry are two records of one event, so the line
@@ -262,6 +263,10 @@ function shapeFolio(folio: Row, postings: Row[]) {
     ratePlanId: folio.rate_plan_id ? Number(folio.rate_plan_id) : null,
     checkInDate: folio.check_in_date,
     checkOutDate: folio.check_out_date,
+    // A departure the system guessed is not the same as one the desk set.
+    checkOutEstimated: String(folio.notes ?? "").includes(
+      ESTIMATED_CHECKOUT_MARK,
+    ),
     status: folio.status,
     currency: folio.currency,
     openedAt: folio.opened_at,
@@ -2038,15 +2043,19 @@ async function auditGuests(tenantDb: any, businessDate: string) {
         pending.filter((n) => !n.taxPosted).reduce((sum, n) => sum + n.tax, 0),
       ),
       alreadyPosted: plan.nights.length > 0 && pending.length === 0,
-      blocker: plan.rateMissing
-        ? {
-            code: "no_rate_plan",
-            messageAr:
-              "لا توجد خطة أسعار لهذا الحساب أو لا سعر لها لنوع الغرفة، فلا يمكن تسعير الليلة",
-            messageEn:
-              "This folio has no rate plan, or its plan prices nothing for this room type, so the night cannot be priced",
-          }
-        : null,
+      // A folio whose departure is its arrival has no night to price. That is
+      // an odd account, not a broken hotel: it must not be an exception that
+      // holds the whole day open.
+      blocker:
+        plan.rateMissing && plan.nights.length > 0
+          ? {
+              code: "no_rate_plan",
+              messageAr:
+                "لا توجد خطة أسعار لهذا الحساب أو لا سعر لها لنوع الغرفة، فلا يمكن تسعير الليلة",
+              messageEn:
+                "This folio has no rate plan, or its plan prices nothing for this room type, so the night cannot be priced",
+            }
+          : null,
     });
   }
 
@@ -2327,14 +2336,10 @@ router.post(
         const priceable = audit.guests.filter((g) => !g.blocker);
         // An empty house has nothing to charge, but its day still has to close:
         // the run is recorded with nothing in it.
-        if (audit.guests.length && !priceable.length) {
-          return {
-            error: 409 as const,
-            message: `لم يتم ترحيل أي شيء: كل الحسابات المقيمة (${audit.guests.length}) بلا خطة أسعار أو بلا سعر لنوع الغرفة`,
-            messageEn: `Nothing was posted: every in-house folio (${audit.guests.length}) has no rate plan or no price for its room type`,
-            exceptions: audit.blockers,
-          };
-        }
+        // Nothing priceable is not a reason to leave the day unclosable: the run
+        // is recorded with nothing in it, and the folios that could not be
+        // priced are its exceptions, listed in Arabic for whoever reads it.
+        const nothingPriceable = audit.guests.length > 0 && !priceable.length;
 
         let linesPosted = 0;
         let foliosCharged = 0;
@@ -2409,7 +2414,10 @@ router.post(
           taxes: taxTotal,
           exceptions,
           exceptionCount: exceptions.length,
-          canClose: exceptions.length === 0,
+          nothingPriceable,
+          // A folio that could not be priced is a warning on the run, not a
+          // lock on the day: the hotel must always be able to close.
+          canClose: true,
           rerun: Boolean(existingRow),
         };
       });
@@ -2478,23 +2486,20 @@ router.post(
         const runExceptions = Array.isArray(auditRun.exceptions)
           ? (auditRun.exceptions as Record<string, unknown>[])
           : [];
-        if (runExceptions.length) {
-          const names = runExceptions
-            .map((e) => String(e.guestName ?? ""))
-            .filter(Boolean)
-            .join("، ");
-          return {
-            error: 409 as const,
-            message: `لا يمكن إغلاق ${businessDate}: ${runExceptions.length} حساب لم يتم تسعيره (${names})، افتح الحساب من الاستقبال وأسند له خطة أسعار ثم أعد الترحيل`,
-            messageEn: `Cannot close ${businessDate}: ${runExceptions.length} folio(s) could not be priced (${runExceptions
-              .map((e) => String(e.guestName ?? ""))
-              .filter(Boolean)
-              .join(
-                ", ",
-              )}). Open the folio at the front desk, assign a rate plan, and run the audit again`,
-            exceptions: runExceptions,
-          };
-        }
+        // A folio the audit could not price is reported with the close, not
+        // used to refuse it: one odd account must never stop a hotel closing
+        // its day. The exceptions stay on the run and in the close record, so
+        // the desk can fix them the next morning.
+        const closeWarnings = runExceptions.map((e) => ({
+          code: String(e.code ?? "AUDIT_EXCEPTION"),
+          folioId: Number(e.folioId ?? 0),
+          guestName: String(e.guestName ?? ""),
+          roomNumber: e.roomNumber ? String(e.roomNumber) : null,
+          messageAr: String(
+            e.messageAr ?? "حساب لم يتم تسعيره في ترحيل الليلة",
+          ),
+        }));
+
         const state = await gatherCloseState(tenantDb, businessDate);
 
         // A day that was reopened can be closed again: the row is the record of
@@ -2625,6 +2630,7 @@ router.post(
           businessDate: next,
           totals: state.totals,
           exceptions: state.exceptions,
+          auditWarnings: closeWarnings,
           nightsPosted,
         };
       });
