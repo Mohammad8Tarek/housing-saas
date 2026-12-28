@@ -413,6 +413,11 @@ const APP_ROUTES: AppRouteDef[] = [
     component: MembershipTiersPage,
   },
   {
+    path: "/memberships/tiers/:id",
+    module: "memberships",
+    component: lazy(() => import("@/pages/memberships/tier-detail")),
+  },
+  {
     path: "/memberships/subscriptions/:id",
     module: "memberships",
     action: "view",

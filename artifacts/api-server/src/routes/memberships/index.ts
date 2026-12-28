@@ -221,6 +221,94 @@ router.get(
   },
 );
 
+/**
+ * One tier, opened. A price list row is only half the answer: a tier's page
+ * also carries the members who are on it, what each paid, and what is still
+ * owed, so "is this tier worth keeping" is a question with numbers behind it.
+ */
+router.get(
+  "/tiers/:id",
+  requirePermission("memberships", "view"),
+  validate({ params: IdParams }),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+      const id = Number(req.params.id);
+
+      const found = await withTenant(propertyId, async (tenantDb) => {
+        const [tier] = await tenantDb
+          .select()
+          .from(membershipTiersTable)
+          .where(eq(membershipTiersTable.id, id))
+          .limit(1);
+        if (!tier) return null;
+
+        const subscriptions = await tenantDb
+          .select({
+            id: memberSubscriptionsTable.id,
+            subscriptionNumber: memberSubscriptionsTable.subscriptionNumber,
+            memberId: memberSubscriptionsTable.memberId,
+            memberNumber: membersTable.memberNumber,
+            memberNameAr: membersTable.fullNameAr,
+            memberNameEn: membersTable.fullNameEn,
+            startDate: memberSubscriptionsTable.startDate,
+            endDate: memberSubscriptionsTable.endDate,
+            price: memberSubscriptionsTable.price,
+            paidAmount: memberSubscriptionsTable.paidAmount,
+            status: memberSubscriptionsTable.status,
+            frozenDaysUsed: memberSubscriptionsTable.frozenDaysUsed,
+          })
+          .from(memberSubscriptionsTable)
+          .innerJoin(
+            membersTable,
+            eq(membersTable.id, memberSubscriptionsTable.memberId),
+          )
+          .where(eq(memberSubscriptionsTable.tierId, id))
+          .orderBy(desc(memberSubscriptionsTable.startDate));
+
+        return { tier, subscriptions };
+      });
+
+      if (!found) {
+        res.status(404).json({
+          success: false,
+          message: "الفئة غير موجودة",
+          messageEn: "Tier not found",
+        });
+        return;
+      }
+
+      const rows = found.subscriptions;
+      const collected = rows.reduce(
+        (sum, row) => sum + Number(row.paidAmount ?? 0),
+        0,
+      );
+      const billed = rows.reduce((sum, row) => sum + Number(row.price ?? 0), 0);
+
+      res.json({
+        success: true,
+        data: {
+          tier: found.tier,
+          subscriptions: rows,
+          totals: {
+            total: rows.length,
+            active: rows.filter((row) => row.status === "active").length,
+            frozen: rows.filter((row) => row.status === "frozen").length,
+            expired: rows.filter((row) => row.status === "expired").length,
+            cancelled: rows.filter((row) => row.status === "cancelled").length,
+            billed,
+            collected,
+            outstanding: billed - collected,
+          },
+        },
+      });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
 router.post(
   "/tiers",
   requirePermission("memberships", "manage_tiers"),

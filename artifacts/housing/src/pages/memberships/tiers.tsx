@@ -8,6 +8,7 @@
  */
 import { pageName } from "@/config/page-names";
 import { useState } from "react";
+import { Link } from "wouter";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Download, Pencil, Plus, RefreshCw, Upload } from "lucide-react";
 import { toast } from "sonner";
@@ -25,6 +26,7 @@ import { EmptyState, TableShell } from "@/components/ui/data-table";
 import { PageHeader } from "@/components/ui/page-header";
 import { StatusChip } from "@/components/ui/status-chip";
 import { useLanguage } from "@/context/LanguageContext";
+import { useProperty } from "@/context/PropertyContext";
 import { usePermission } from "@/hooks/use-permission";
 import { getApiBaseUrl } from "@/lib/api-origin";
 import {
@@ -59,6 +61,7 @@ export default function MembershipTiersPage() {
   const { language } = useLanguage();
   const ar = language === "ar";
   const propertyId = useActivePropertyId();
+  const { propertySlug } = useProperty() as { propertySlug?: string };
   const { can } = usePermission();
   const queryClient = useQueryClient();
 
@@ -307,9 +310,14 @@ export default function MembershipTiersPage() {
               >
                 <td className="p-3 font-mono text-[12px]">{tier.code}</td>
                 <td className="p-3">
-                  <div className="font-medium">
+                  {/* The tier's own page carries the members on it and what is
+                      still owed; the list is only the price list. */}
+                  <Link
+                    href={`/${propertySlug || "all"}/memberships/tiers/${tier.id}`}
+                    className="font-medium hover:underline"
+                  >
                     {ar ? tier.nameAr : tier.nameEn || tier.nameAr}
-                  </div>
+                  </Link>
                   {(ar ? tier.descriptionAr : tier.descriptionEn) && (
                     <div className="text-xs text-muted-foreground">
                       {ar ? tier.descriptionAr : tier.descriptionEn}
