@@ -166,10 +166,13 @@ const queryClient = new QueryClient({
       }
       if (mutationRefreshTimer) clearTimeout(mutationRefreshTimer);
       mutationRefreshTimer = setTimeout(() => {
-        queryClient.invalidateQueries({
-          type: "active",
-          refetchType: "active",
-        });
+        // Every query, not only the ones on screen at this instant. The
+        // "active" filter left a list that was not being observed - a tab you
+        // are about to open, a query that was momentarily disabled - holding
+        // yesterday's rows until a reload, which is the stale-list bug reported
+        // on several screens. Screens that invalidate their own key still do;
+        // this is the floor under them.
+        queryClient.invalidateQueries();
       }, 120);
     },
   }),
