@@ -210,7 +210,19 @@ export function ProfilesPage() {
 
   // handleSave reports the failure itself; the app-level handler steps aside
   // for a mutation that carries its own, so one failed save is one toast.
-  const createMutation = useCreateProfile({ mutation: { onError: () => {} } });
+  const createMutation = useCreateProfile({
+    mutation: {
+      // Creating a profile used to close the dialog silently, so the only sign
+      // it worked was a new row somewhere in the list. Say it.
+      onSuccess: () => {
+        toast.success(
+          ar ? "تم إنشاء الملف بنجاح" : "Profile created successfully",
+        );
+      },
+      onError: (err: unknown) =>
+        showApiError(err, ar ? "تعذر إنشاء الملف" : "Failed to create profile"),
+    },
+  });
 
   const deleteMutation = useDeleteProfile({
     mutation: {
