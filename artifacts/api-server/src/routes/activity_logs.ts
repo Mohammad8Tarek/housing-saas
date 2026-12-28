@@ -271,6 +271,7 @@ router.get(
       logger.error({ err }, "[ActivityLogs] Error fetching logs");
       res.status(500).json({
         error: "Failed to fetch activity logs",
+        errorAr: "تعذّر تحميل سجل النشاط",
         details: err?.message,
       });
     }
@@ -331,7 +332,12 @@ router.get(
       res.json(facets);
     } catch (err: any) {
       logger.error({ err }, "[ActivityLogs] facets error");
-      res.status(500).json({ error: "Failed to load facets" });
+      res
+        .status(500)
+        .json({
+          error: "Failed to load facets",
+          errorAr: "تعذّر تحميل الفلاتر",
+        });
     }
   },
 );

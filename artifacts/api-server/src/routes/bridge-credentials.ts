@@ -52,7 +52,12 @@ router.get(
       });
     } catch (err: any) {
       logger.error({ err }, "[bridge-credentials/list] Error");
-      res.status(500).json({ error: "Failed to list bridge credentials" });
+      res
+        .status(500)
+        .json({
+          error: "Failed to list bridge credentials",
+          errorAr: "تعذّر عرض بيانات اعتماد الجسر",
+        });
     }
   },
 );
@@ -92,7 +97,12 @@ router.post(
       });
     } catch (err: any) {
       logger.error({ err }, "[bridge-credentials/issue] Error");
-      res.status(500).json({ error: "Failed to issue bridge credential" });
+      res
+        .status(500)
+        .json({
+          error: "Failed to issue bridge credential",
+          errorAr: "تعذّر إصدار بيانات اعتماد الجسر",
+        });
     }
   },
 );
@@ -104,14 +114,22 @@ router.delete(
     try {
       const id = Number(req.params.id);
       if (!(id > 0)) {
-        res.status(400).json({ error: "Invalid credential id" });
+        res
+          .status(400)
+          .json({
+            error: "Invalid credential id",
+            errorAr: "معرّف بيانات الاعتماد غير صالح",
+          });
         return;
       }
       const revoked = await revokeBridgeCredential(id);
       if (!revoked) {
         res
           .status(404)
-          .json({ error: "Credential not found or already revoked" });
+          .json({
+            error: "Credential not found or already revoked",
+            errorAr: "بيانات الاعتماد غير موجودة أو ملغاة",
+          });
         return;
       }
       const actor = su(req);
@@ -129,7 +147,12 @@ router.delete(
       res.json({ ok: true, id, revoked: true });
     } catch (err: any) {
       logger.error({ err }, "[bridge-credentials/revoke] Error");
-      res.status(500).json({ error: "Failed to revoke bridge credential" });
+      res
+        .status(500)
+        .json({
+          error: "Failed to revoke bridge credential",
+          errorAr: "تعذّر إلغاء بيانات الاعتماد",
+        });
     }
   },
 );

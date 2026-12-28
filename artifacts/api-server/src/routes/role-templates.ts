@@ -241,7 +241,9 @@ router.put(
         };
       });
       if (!result) {
-        res.status(404).json({ error: "Template not found" });
+        res
+          .status(404)
+          .json({ error: "Template not found", errorAr: "القالب غير موجود" });
         return;
       }
       // Permissions are cached per user (memory and Redis, up to 5 minutes);
@@ -293,7 +295,9 @@ router.post(
         .where(eq(usersTable.id, Number(req.params.id)))
         .limit(1);
       if (!target || !canActOnUser(actor, target, "manage")) {
-        res.status(404).json({ error: "User not found" });
+        res
+          .status(404)
+          .json({ error: "User not found", errorAr: "المستخدم غير موجود" });
         return;
       }
       const { templateId, preview } = req.body;
@@ -316,7 +320,9 @@ router.post(
         .where(eq(roleTemplatesTable.id, templateId))
         .limit(1);
       if (!tpl) {
-        res.status(404).json({ error: "Template not found" });
+        res
+          .status(404)
+          .json({ error: "Template not found", errorAr: "القالب غير موجود" });
         return;
       }
       // No privilege escalation: a non-root actor can only hand out

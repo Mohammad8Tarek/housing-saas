@@ -886,7 +886,9 @@ router.patch(
       });
 
       if (!updated) {
-        res.status(404).json({ error: "Building not found" });
+        res
+          .status(404)
+          .json({ error: "Building not found", errorAr: "المبنى غير موجود" });
         return;
       }
 
@@ -972,7 +974,9 @@ router.delete(
       });
 
       if (result.notFound) {
-        res.status(404).json({ error: "Building not found" });
+        res
+          .status(404)
+          .json({ error: "Building not found", errorAr: "المبنى غير موجود" });
         return;
       }
 

@@ -1409,6 +1409,7 @@ router.post(
       logger.error({ err }, "Bulk users operation failed");
       res.status(500).json({
         error: "Failed to perform bulk operation",
+        errorAr: "تعذّر تنفيذ العملية الجماعية",
         details: err.message,
       });
     }

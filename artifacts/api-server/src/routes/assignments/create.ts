@@ -197,7 +197,12 @@ router.post(
         .where(eq(roomsTable.id, parsed.data.roomId))
         .for("update");
       if (!room)
-        return { error: "Room not found", code: "ROOM_NOT_FOUND", status: 404 };
+        return {
+          error: "Room not found",
+          errorAr: "الغرفة غير موجودة",
+          code: "ROOM_NOT_FOUND",
+          status: 404,
+        };
 
       // ── 0. Person and bed must be valid ────────────────────────────────────
       const [person] = await tenantDb
@@ -828,7 +833,12 @@ router.post(
     }
     const id = parseInt(String(req.params.id));
     if (isNaN(id)) {
-      res.status(400).json({ error: "Invalid assignment id" });
+      res
+        .status(400)
+        .json({
+          error: "Invalid assignment id",
+          errorAr: "معرّف التسكين غير صالح",
+        });
       return;
     }
     const phoneOverride =

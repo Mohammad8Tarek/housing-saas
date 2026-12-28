@@ -33,7 +33,7 @@ router.post(
     let propertyId = getTenantId(req);
     const id = Number(req.params.id);
     if (!id) {
-      res.status(400).json({ error: "Invalid id" });
+      res.status(400).json({ error: "Invalid id", errorAr: "معرّف غير صالح" });
       return;
     }
 
@@ -165,7 +165,7 @@ router.post(
     let propertyId = getTenantId(req);
     const id = Number(req.params.id);
     if (!id) {
-      res.status(400).json({ error: "Invalid id" });
+      res.status(400).json({ error: "Invalid id", errorAr: "معرّف غير صالح" });
       return;
     }
 

@@ -209,7 +209,9 @@ router.patch(
     });
 
     if (!updated) {
-      res.status(404).json({ error: "Floor not found" });
+      res
+        .status(404)
+        .json({ error: "Floor not found", errorAr: "الطابق غير موجود" });
       return;
     }
 
@@ -276,7 +278,9 @@ router.delete(
     });
 
     if (result.notFound) {
-      res.status(404).json({ error: "Floor not found" });
+      res
+        .status(404)
+        .json({ error: "Floor not found", errorAr: "الطابق غير موجود" });
       return;
     }
 

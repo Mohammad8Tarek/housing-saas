@@ -295,7 +295,9 @@ async function managed(req: Request, res: Response) {
     .where(eq(usersTable.id, Number(req.params.id)))
     .limit(1);
   if (!target || !canActOnUser(actor, target, "manage")) {
-    res.status(404).json({ error: "User not found" });
+    res
+      .status(404)
+      .json({ error: "User not found", errorAr: "المستخدم غير موجود" });
     return null;
   }
   return { actor, target };
@@ -315,7 +317,9 @@ router.get(
         .where(eq(usersTable.id, Number(req.params.id)))
         .limit(1);
       if (!target || !canActOnUser(actor, target, "view")) {
-        res.status(404).json({ error: "User not found" });
+        res
+          .status(404)
+          .json({ error: "User not found", errorAr: "المستخدم غير موجود" });
         return;
       }
       const [mfa] = await db

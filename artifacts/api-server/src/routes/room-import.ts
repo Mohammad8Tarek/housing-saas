@@ -69,7 +69,12 @@ router.post(
       } = req.body;
 
       if (!Array.isArray(rooms) || rooms.length === 0) {
-        res.status(400).json({ error: "No rooms data provided in request" });
+        res
+          .status(400)
+          .json({
+            error: "No rooms data provided in request",
+            errorAr: "لا توجد بيانات غرف في الطلب",
+          });
         return;
       }
 
@@ -185,6 +190,7 @@ router.post(
                 rowNumber: rowNum,
                 column: "Room Number",
                 error: "Room number is empty or missing",
+                errorAr: "رقم الغرفة فارغ أو ناقص",
                 suggestedFix: "Provide a valid room number",
               });
               continue;

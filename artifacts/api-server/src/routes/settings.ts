@@ -44,7 +44,9 @@ router.get("/settings", requireAuth, async (req, res): Promise<void> => {
       }));
 
     if (!settings) {
-      res.status(404).json({ error: "Settings not found" });
+      res
+        .status(404)
+        .json({ error: "Settings not found", errorAr: "الإعدادات غير موجودة" });
       return;
     }
     const hasSmtpPass = Boolean((settings as any).smtpPass);
@@ -69,7 +71,12 @@ router.get("/settings", requireAuth, async (req, res): Promise<void> => {
     });
   } catch (err: any) {
     logger.error({ err }, "[settings/get] Error");
-    res.status(500).json({ error: "Failed to fetch settings" });
+    res
+      .status(500)
+      .json({
+        error: "Failed to fetch settings",
+        errorAr: "تعذّر تحميل الإعدادات",
+      });
   }
 });
 
@@ -212,7 +219,12 @@ router.patch(
       }
 
       if (Object.keys(updateData).length === 0) {
-        res.status(400).json({ error: "No valid fields provided" });
+        res
+          .status(400)
+          .json({
+            error: "No valid fields provided",
+            errorAr: "لا توجد حقول صالحة",
+          });
         return;
       }
 
@@ -222,7 +234,12 @@ router.patch(
       );
 
       if (!updated) {
-        res.status(500).json({ error: "Failed to save settings" });
+        res
+          .status(500)
+          .json({
+            error: "Failed to save settings",
+            errorAr: "تعذّر حفظ الإعدادات",
+          });
         return;
       }
 
@@ -254,7 +271,12 @@ router.patch(
       });
     } catch (err: any) {
       logger.error({ err }, "[settings/patch] Error");
-      res.status(500).json({ error: "Failed to update settings" });
+      res
+        .status(500)
+        .json({
+          error: "Failed to update settings",
+          errorAr: "تعذّر تحديث الإعدادات",
+        });
     }
   },
 );
@@ -377,7 +399,12 @@ router.get(
       });
     } catch (err: any) {
       logger.error({ err }, "[settings/portal-contacts] Error");
-      res.status(500).json({ error: "Failed to fetch portal contacts" });
+      res
+        .status(500)
+        .json({
+          error: "Failed to fetch portal contacts",
+          errorAr: "تعذّر تحميل جهات اتصال البوابة",
+        });
     }
   },
 );
