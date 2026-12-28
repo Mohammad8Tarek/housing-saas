@@ -21,6 +21,15 @@ import { sql } from "drizzle-orm";
 
 type Row = Record<string, any>;
 
+/**
+ * The departure date on this folio is a guess, not something the desk set.
+ *
+ * It lives in the folio's notes today because adding a column means a migration
+ * on every property's schema; the API exposes it as `checkOutEstimated` so a
+ * screen or a report can tell an estimate from a real date.
+ */
+export const ESTIMATED_CHECKOUT_MARK = "تاريخ المغادرة تقديري";
+
 export interface HousingFolioInput {
   profileId: number;
   roomId: number | null;
@@ -78,7 +87,7 @@ export async function openHousingFolio(
 
   const notes = [
     input.notes ?? "",
-    estimated ? "تاريخ المغادرة تقديري (شهر من تاريخ الدخول)" : "",
+    estimated ? `${ESTIMATED_CHECKOUT_MARK} (شهر من تاريخ الدخول)` : "",
     plan ? "" : "لم يُسجَّل إيجار: لا توجد تعريفة سكن شهرية على هذا الفندق",
   ]
     .filter((part) => part.trim() !== "")

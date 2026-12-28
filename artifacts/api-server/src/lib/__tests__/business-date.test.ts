@@ -71,7 +71,7 @@ describe("close exceptions", () => {
       "UNPOSTED_NIGHTS",
       "ZERO_POSTING",
     ]);
-    expect(out[1].message).toContain("2 night");
+    expect(out[1].messageEn).toContain("2 night");
   });
 
   it("ignores a folio whose balance is exactly zero", () => {
