@@ -230,6 +230,22 @@ function NotificationIcon({ type }: { type: string }) {
   return <Bell className="w-4 h-4 text-sidebar-foreground/70 flex-shrink-0" />;
 }
 
+/**
+ * The screens that are not about one hotel: they read across properties, so
+ * "you are viewing all properties" is not a warning on them, it is the truth.
+ * On a property-scoped screen the panel itself says which property to pick, so
+ * the banner is not repeated there either.
+ */
+const GLOBAL_SCREEN_PATHS = [
+  "/dashboard",
+  "/properties",
+  "/users",
+  "/settings",
+  "/activity-log",
+  "/reports",
+  "/licenses",
+];
+
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const { user, logout } = useAuth();
   const {
@@ -1709,9 +1725,8 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             <div className="flex-1 flex flex-col p-4 sm:p-6">
               <LicenseBanner />
               {activePropertyId === "all" &&
-                !location.includes("dashboard") &&
                 location !== "/" &&
-                !location.includes("reports") && (
+                !GLOBAL_SCREEN_PATHS.some((p) => location.includes(p)) && (
                   <div className="mb-4 rounded-lg border border-primary/30 dark:border-primary/40 bg-primary/10 dark:bg-primary/15 px-4 py-3 flex items-center gap-3 text-sm shadow-sm">
                     <LayoutGrid className="w-5 h-5 text-primary flex-shrink-0" />
                     <p className="text-primary dark:text-primary flex-1">

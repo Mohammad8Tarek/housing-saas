@@ -1,6 +1,12 @@
-import { Suspense, lazy } from "react";
+import { Suspense, lazy, useEffect } from "react";
 import { AppShellSkeleton } from "@/components/ui/app-shell-skeleton";
-import { Switch, Route, Router as WouterRouter, Redirect } from "wouter";
+import {
+  Switch,
+  Route,
+  Router as WouterRouter,
+  Redirect,
+  useLocation,
+} from "wouter";
 import {
   MutationCache,
   QueryClient,
@@ -692,6 +698,33 @@ const APP_ROUTES: AppRouteDef[] = [
 ];
 
 /** Redirects unprefixed paths (e.g. /dashboard) to /:currentProperty/dashboard */
+/**
+ * The URL follows the property the user is actually on.
+ *
+ * A user whose account allows one hotel can still arrive on a URL that names
+ * another - a stored property from the last session, or a shared link. The
+ * context corrects the active property, and the switcher shows the right one,
+ * but the address bar kept the old slug, so the screen and the URL disagreed
+ * about which hotel the person was looking at. This rewrites the path to match.
+ */
+function PropertySlugSync() {
+  const { propertySlug } = useProperty();
+  const [location, setLocation] = useLocation();
+
+  const match = /^\/([^/?#]+)(.*)$/.exec(location);
+  const segment = match ? match[1] : "";
+  const rest = match ? match[2] : "";
+  const isReserved =
+    !segment || RESERVED_FIRST_SEGMENTS.has(segment.toLowerCase());
+
+  useEffect(() => {
+    if (!propertySlug || isReserved || segment === propertySlug) return;
+    setLocation(`/${propertySlug}${rest}`, { replace: true });
+  }, [propertySlug, isReserved, segment, rest, setLocation]);
+
+  return null;
+}
+
 function UnprefixedRedirect({ targetPath }: { targetPath: string }) {
   const { propertySlug } = useProperty();
   const slug = propertySlug || "all";
@@ -748,6 +781,7 @@ function RootRedirect() {
 function Router() {
   return (
     <Suspense fallback={<AppShellSkeleton />}>
+      <PropertySlugSync />
       <Switch>
         {/* 1. Login is always non-prefixed */}
         <Route path="/login">
