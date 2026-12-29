@@ -91,6 +91,8 @@ export type FolioPosting = {
 export type Folio = {
   id: number;
   guestName: string;
+  /** The guest this folio belongs to, when the folio was opened for one. */
+  profileId?: number | null;
   roomType: string;
   ratePlanId: number | null;
   checkInDate: string;
@@ -109,6 +111,8 @@ export type Folio = {
 };
 
 export type FolioListItem = {
+  /** The guest this folio belongs to, when it was opened for one. */
+  profileId?: number | null;
   id: number;
   guestName: string;
   roomType: string;

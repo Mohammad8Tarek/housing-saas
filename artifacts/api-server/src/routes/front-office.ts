@@ -1040,13 +1040,13 @@ router.get(
     try {
       const rows = await withTenant(propertyId, async (tenantDb) => {
         const folios = await tenantDb.execute(
-          sql`SELECT f.id, f.guest_name, f.room_id, f.room_type, f.check_in_date,
-                     f.check_out_date, f.status, f.currency,
+          sql`SELECT f.id, f.guest_name, f.profile_id, f.room_id, f.room_type,
+                     f.check_in_date, f.check_out_date, f.status, f.currency,
                      COALESCE(SUM(p.amount) FILTER (WHERE p.voided_at IS NULL), 0) AS balance
                 FROM folios f
                 LEFT JOIN folio_postings p ON p.folio_id = f.id
                WHERE f.status = ${status}
-               GROUP BY f.id, f.guest_name, f.room_id, f.room_type,
+               GROUP BY f.id, f.guest_name, f.profile_id, f.room_id, f.room_type,
                         f.check_in_date, f.check_out_date, f.status, f.currency
                ORDER BY f.id DESC`,
         );
@@ -1056,6 +1056,8 @@ router.get(
         folios: rows.map((r: Row) => ({
           id: Number(r.id),
           guestName: r.guest_name,
+          // The guest the folio belongs to, so the screen can lead there.
+          profileId: r.profile_id ? Number(r.profile_id) : null,
           roomId: r.room_id ? Number(r.room_id) : null,
           roomType: r.room_type ?? "",
           checkInDate: r.check_in_date,

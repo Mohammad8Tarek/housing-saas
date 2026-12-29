@@ -1,4 +1,6 @@
 import { pageName } from "@/config/page-names";
+import { Link } from "wouter";
+import { useProperty } from "@/context/PropertyContext";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Card,
@@ -184,6 +186,7 @@ function PostingTable({
 }
 
 export default function Billing() {
+  const { propertySlug } = useProperty();
   const { ar, propertyId, api } = useFrontOffice();
   const { can } = usePermission();
   const canEdit = can("front_office", "edit");
@@ -872,7 +875,19 @@ export default function Billing() {
                         {f.id}
                       </TableCell>
                       <TableCell className="font-medium">
-                        {f.guestName}
+                        {f.profileId && can("profiles", "view") ? (
+                          <Link
+                            href={`/${propertySlug || "all"}/profiles/${f.profileId}`}
+                            className="underline decoration-dotted underline-offset-4 hover:text-primary"
+                            onClick={(e: React.MouseEvent) =>
+                              e.stopPropagation()
+                            }
+                          >
+                            {f.guestName}
+                          </Link>
+                        ) : (
+                          f.guestName
+                        )}
                       </TableCell>
                       <TableCell>{f.roomType || "—"}</TableCell>
                       <TableCell className="tabular-nums">
@@ -902,11 +917,25 @@ export default function Billing() {
         <CardHeader className="pb-3 flex flex-row items-start justify-between gap-3">
           <div>
             <CardTitle className="text-base">
-              {folio
-                ? `${ar ? "حساب" : "Folio"} #${folio.id} · ${folio.guestName}`
-                : ar
-                  ? "نافذة الحساب"
-                  : "Folio window"}
+              {folio ? (
+                <>
+                  {ar ? `حساب #${folio.id} · ` : `Folio #${folio.id} · `}
+                  {folio.profileId && can("profiles", "view") ? (
+                    <Link
+                      href={`/${propertySlug || "all"}/profiles/${folio.profileId}`}
+                      className="underline decoration-dotted underline-offset-4 hover:text-primary"
+                    >
+                      {folio.guestName}
+                    </Link>
+                  ) : (
+                    folio.guestName
+                  )}
+                </>
+              ) : ar ? (
+                "نافذة الحساب"
+              ) : (
+                "Folio window"
+              )}
             </CardTitle>
             <CardDescription className="text-xs">
               {folio
