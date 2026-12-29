@@ -1006,8 +1006,20 @@ router.patch(
 
     // Permissions edited by hand: the user is no longer managed by a role
     // template, so a later template change won't overwrite this edit.
+    //
+    // Only a real edit counts. The permissions tab sends the whole matrix on
+    // every save, so a save with nothing changed used to unlink the template -
+    // and the user silently stopped following it. Comparing first keeps the
+    // link where nothing moved.
     if (Array.isArray(updateData.permissions)) {
-      extraData.roleTemplateId = null;
+      const next = [...updateData.permissions].map(String).sort();
+      const current = [...((targetUser as any).permissions ?? [])]
+        .map(String)
+        .sort();
+      const changed =
+        next.length !== current.length ||
+        next.some((permission, index) => permission !== current[index]);
+      if (changed) extraData.roleTemplateId = null;
     }
 
     let updated: any;
