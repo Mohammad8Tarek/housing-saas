@@ -866,7 +866,12 @@ export default function Billing() {
                   visible.map((f) => (
                     <TableRow
                       key={f.id}
-                      onClick={() => void openFolio(f.id)}
+                      onClick={(event) => {
+                        // A link inside the row (the guest) goes where it says;
+                        // anything else opens the folio.
+                        if ((event.target as HTMLElement).closest("a")) return;
+                        void openFolio(f.id);
+                      }}
                       className={`cursor-pointer ${
                         folio?.id === f.id ? "bg-primary/5" : ""
                       }`}
@@ -879,9 +884,6 @@ export default function Billing() {
                           <Link
                             href={`/${propertySlug || "all"}/profiles/${f.profileId}`}
                             className="underline decoration-dotted underline-offset-4 hover:text-primary"
-                            onClick={(e: React.MouseEvent) =>
-                              e.stopPropagation()
-                            }
                           >
                             {f.guestName}
                           </Link>
