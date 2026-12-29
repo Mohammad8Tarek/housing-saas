@@ -119,18 +119,14 @@ export default function MaintenanceDetails() {
   const [comment, setComment] = useState("");
   const [lightboxSrc, setLightboxSrc] = useState<string | null>(null);
 
-  const canEditMnt =
-    isSuperAdmin ||
-    isAdmin ||
-    can("maintenance", "edit") ||
-    can("maintenance", "view") ||
-    can("maintenance", "view_maintenance");
+  // The ticket routes accept edit (and housekeeping.assign); a viewer reads the
+  // ticket and may comment, which POST /maintenance/:id/comments does allow.
+  const canEditMnt = isSuperAdmin || isAdmin || can("maintenance", "edit");
   const canEditHsk =
     isSuperAdmin ||
     isAdmin ||
     can("housekeeping", "edit") ||
-    can("housekeeping", "view") ||
-    can("maintenance", "view_housekeeping");
+    can("housekeeping", "assign");
   // Housekeeping-category requests live inside the maintenance queue, so anyone
   // who can act on maintenance tickets can also act on them (and vice-versa for
   // dedicated housekeeping staff). Keeps the per-ticket gate consistent with the
