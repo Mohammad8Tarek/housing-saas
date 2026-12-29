@@ -51,6 +51,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { customFetch } from "@workspace/api-client-react";
 import { showApiError } from "@/lib/api-error";
+import { CsvTransfer } from "@/components/shared/csv-transfer";
 import {
   useCreateBuilding,
   useUpdateBuilding,
@@ -369,12 +370,28 @@ export function BuildingsTab({ propertyId, buildings, floors, rooms }: Props) {
             {paginationMeta.total} {ar ? "مبنى" : "buildings"}
           </p>
         </div>
-        <PermissionGate module="housing" action="create">
-          <Button onClick={openCreateBuilding} size="sm">
-            <Plus className="w-4 h-4 me-1" />{" "}
-            {ar ? "إضافة مبنى" : "Add Building"}
-          </Button>
-        </PermissionGate>
+        <div className="flex items-center gap-2">
+          <CsvTransfer
+            ar={ar}
+            propertyId={propertyId}
+            module="housing"
+            importAction="create"
+            exportPath="/api/buildings/export.csv"
+            exportFileName="buildings"
+            templatePath="/api/buildings/import-template.csv"
+            templateFileName="buildings-template.csv"
+            importPath="/api/buildings/import"
+            entityAr="المباني والغرف"
+            entityEn="buildings"
+            onImported={invalidateAllHousingQueries}
+          />
+          <PermissionGate module="housing" action="create">
+            <Button onClick={openCreateBuilding} size="sm">
+              <Plus className="w-4 h-4 me-1" />{" "}
+              {ar ? "إضافة مبنى" : "Add Building"}
+            </Button>
+          </PermissionGate>
+        </div>
       </div>
       {bLoading ? (
         <div className="space-y-3">

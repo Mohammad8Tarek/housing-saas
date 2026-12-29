@@ -33,6 +33,7 @@ type ImportIssue = {
   column?: string;
   reason?: string;
   message?: string;
+  messageAr?: string;
 };
 
 type ImportPlan = {
@@ -45,18 +46,20 @@ type ImportPlan = {
 
 export type CsvTransferProps = {
   ar: boolean;
-  propertyId: number | null;
+  /** "all" means the screen is not on one hotel, and these routes need one. */
+  propertyId: number | "all" | null;
   /** The permission module this screen belongs to. */
   module: Module;
   /** Action the import route checks; export uses `export`. */
   importAction?: Action;
   exportPath: string;
   exportFileName: string;
-  templatePath: string;
-  templateFileName: string;
-  importPath: string;
-  entityAr: string;
-  entityEn: string;
+  /** Omit these three to render the export button alone. */
+  templatePath?: string;
+  templateFileName?: string;
+  importPath?: string;
+  entityAr?: string;
+  entityEn?: string;
   onImported?: () => void;
 };
 
@@ -70,10 +73,11 @@ export function CsvTransfer({
   templatePath,
   templateFileName,
   importPath,
-  entityAr,
-  entityEn,
+  entityAr = "",
+  entityEn = "",
   onImported,
 }: CsvTransferProps) {
+  const canImport = !!importPath && !!templatePath && !!templateFileName;
   const [open, setOpen] = useState(false);
   const [csv, setCsv] = useState("");
   const [fileName, setFileName] = useState("");
@@ -81,8 +85,9 @@ export function CsvTransfer({
   const [busy, setBusy] = useState(false);
   const [downloading, setDownloading] = useState(false);
 
+  const hasProperty = typeof propertyId === "number";
   const withProperty = (path: string) =>
-    propertyId
+    hasProperty
       ? `${path}${path.includes("?") ? "&" : "?"}propertyId=${propertyId}`
       : path;
 
@@ -115,13 +120,18 @@ export function CsvTransfer({
   };
 
   const runImport = async (dryRun: boolean) => {
+    if (!importPath) return;
     setBusy(true);
     try {
-      const result = await customFetch<{ success: boolean; data: ImportPlan }>(
-        withProperty(importPath),
-        { method: "POST", body: JSON.stringify({ csv, dryRun }) },
-      );
-      const next = result?.data ?? {};
+      const result = await customFetch<
+        ImportPlan & { success?: boolean; data?: ImportPlan }
+      >(withProperty(importPath), {
+        method: "POST",
+        body: JSON.stringify({ csv, dryRun }),
+      });
+      // Some routes answer {success, data}, others the plan itself; take
+      // whichever carries the plan rather than showing zeros for a good file.
+      const next: ImportPlan = result?.data ?? result ?? {};
       if (dryRun) {
         setPlan(next);
         if (!(next.total ?? 0)) {
@@ -133,10 +143,10 @@ export function CsvTransfer({
         }
         return;
       }
+      const written =
+        next.written ?? (next.toCreate ?? 0) + (next.toUpdate ?? 0);
       toast.success(
-        ar
-          ? `تم الاستيراد: ${next.written ?? 0} صف`
-          : `Imported: ${next.written ?? 0} rows`,
+        ar ? `تم الاستيراد: ${written} صف` : `Imported: ${written} rows`,
         { duration: 8000 },
       );
       setOpen(false);
@@ -165,7 +175,7 @@ export function CsvTransfer({
           variant="outline"
           size="sm"
           className="gap-2"
-          disabled={downloading || !propertyId}
+          disabled={downloading || !hasProperty}
           onClick={() =>
             void download(exportPath, `${exportFileName}-${today}.csv`)
           }
@@ -179,146 +189,152 @@ export function CsvTransfer({
         </Button>
       </PermissionGate>
 
-      <PermissionGate module={module} action={importAction}>
-        <Button
-          variant="outline"
-          size="sm"
-          className="gap-2"
-          disabled={!propertyId}
-          onClick={() => setOpen(true)}
+      {canImport && (
+        <PermissionGate module={module} action={importAction}>
+          <Button
+            variant="outline"
+            size="sm"
+            className="gap-2"
+            disabled={!hasProperty}
+            onClick={() => setOpen(true)}
+          >
+            <FileSpreadsheet className="w-4 h-4" />
+            {ar ? "استيراد" : "Import"}
+          </Button>
+        </PermissionGate>
+      )}
+
+      {canImport && (
+        <Dialog
+          open={open}
+          onOpenChange={(next) => {
+            setOpen(next);
+            if (!next) setPlan(null);
+          }}
         >
-          <FileSpreadsheet className="w-4 h-4" />
-          {ar ? "استيراد" : "Import"}
-        </Button>
-      </PermissionGate>
+          <DialogContent className="max-w-2xl">
+            <DialogHeader>
+              <DialogTitle>
+                {ar ? `استيراد ${entityAr}` : `Import ${entityEn}`}
+              </DialogTitle>
+              <DialogDescription>
+                {ar
+                  ? "نزّل القالب، املأه، ثم ارفعه. المعاينة تعرض كل صف فيه مشكلة قبل أي حفظ."
+                  : "Download the template, fill it in, then upload it. The preview lists every bad row before anything is written."}
+              </DialogDescription>
+            </DialogHeader>
 
-      <Dialog
-        open={open}
-        onOpenChange={(next) => {
-          setOpen(next);
-          if (!next) setPlan(null);
-        }}
-      >
-        <DialogContent className="max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>
-              {ar ? `استيراد ${entityAr}` : `Import ${entityEn}`}
-            </DialogTitle>
-            <DialogDescription>
-              {ar
-                ? "نزّل القالب، املأه، ثم ارفعه. المعاينة تعرض كل صف فيه مشكلة قبل أي حفظ."
-                : "Download the template, fill it in, then upload it. The preview lists every bad row before anything is written."}
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="space-y-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                className="gap-2"
-                disabled={downloading}
-                onClick={() => void download(templatePath, templateFileName)}
-              >
-                <Download className="w-4 h-4" />
-                {ar ? "تنزيل القالب" : "Download template"}
-              </Button>
-              <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-border px-3 py-2 text-[12.5px]">
-                <Upload className="w-4 h-4" />
-                {fileName || (ar ? "اختر ملف CSV" : "Choose a CSV file")}
-                <input
-                  type="file"
-                  accept=".csv,text/csv"
-                  className="hidden"
-                  onChange={async (event) => {
-                    const file = event.target.files?.[0];
-                    if (!file) return;
-                    setFileName(file.name);
-                    setCsv(await file.text());
-                    setPlan(null);
-                  }}
-                />
-              </label>
-            </div>
-
-            {plan && (
-              <div className="rounded-md border border-border p-3 text-[12.5px]">
-                <div className="flex flex-wrap gap-4">
-                  <span>
-                    {ar ? "صفوف الملف" : "Rows"}: <b>{plan.total ?? 0}</b>
-                  </span>
-                  <span>
-                    {ar ? "جديد" : "New"}: <b>{plan.toCreate ?? 0}</b>
-                  </span>
-                  <span>
-                    {ar ? "تحديث" : "Update"}: <b>{plan.toUpdate ?? 0}</b>
-                  </span>
-                  <span>
-                    {ar ? "أخطاء" : "Errors"}: <b>{issueCount}</b>
-                  </span>
-                </div>
-                {issueCount > 0 && (
-                  <div className="mt-2 max-h-48 overflow-y-auto">
-                    <table className="w-full text-[12px]">
-                      <thead className="text-muted-foreground">
-                        <tr>
-                          <th className="w-12 p-1 text-start">
-                            {ar ? "سطر" : "Line"}
-                          </th>
-                          <th className="w-32 p-1 text-start">
-                            {ar ? "العمود" : "Column"}
-                          </th>
-                          <th className="p-1 text-start">
-                            {ar ? "السبب" : "Reason"}
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {(plan.issues ?? []).map((row, index) => (
-                          <tr key={index} className="border-t border-border">
-                            <td className="p-1 tabular-nums">
-                              {row.line ?? ""}
-                            </td>
-                            <td className="p-1">{row.column ?? ""}</td>
-                            <td className="p-1">
-                              {row.reason ?? row.message ?? ""}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                )}
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="gap-2"
+                  disabled={downloading}
+                  onClick={() =>
+                    void download(templatePath ?? "", templateFileName ?? "")
+                  }
+                >
+                  <Download className="w-4 h-4" />
+                  {ar ? "تنزيل القالب" : "Download template"}
+                </Button>
+                <label className="inline-flex cursor-pointer items-center gap-2 rounded-md border border-border px-3 py-2 text-[12.5px]">
+                  <Upload className="w-4 h-4" />
+                  {fileName || (ar ? "اختر ملف CSV" : "Choose a CSV file")}
+                  <input
+                    type="file"
+                    accept=".csv,text/csv"
+                    className="hidden"
+                    onChange={async (event) => {
+                      const file = event.target.files?.[0];
+                      if (!file) return;
+                      setFileName(file.name);
+                      setCsv(await file.text());
+                      setPlan(null);
+                    }}
+                  />
+                </label>
               </div>
-            )}
 
-            <div className="flex flex-wrap justify-end gap-2">
-              <Button variant="outline" onClick={() => setOpen(false)}>
-                {ar ? "إلغاء" : "Cancel"}
-              </Button>
-              <Button
-                variant="secondary"
-                disabled={!csv || busy}
-                onClick={() => void runImport(true)}
-              >
-                {busy && !plan ? (
-                  <Loader2 className="w-4 h-4 me-2 animate-spin" />
-                ) : null}
-                {ar ? "معاينة" : "Preview"}
-              </Button>
-              <Button
-                disabled={!canWrite || busy}
-                onClick={() => void runImport(false)}
-              >
-                {busy && plan ? (
-                  <Loader2 className="w-4 h-4 me-2 animate-spin" />
-                ) : null}
-                {ar ? "استيراد" : "Import"}
-              </Button>
+              {plan && (
+                <div className="rounded-md border border-border p-3 text-[12.5px]">
+                  <div className="flex flex-wrap gap-4">
+                    <span>
+                      {ar ? "صفوف الملف" : "Rows"}: <b>{plan.total ?? 0}</b>
+                    </span>
+                    <span>
+                      {ar ? "جديد" : "New"}: <b>{plan.toCreate ?? 0}</b>
+                    </span>
+                    <span>
+                      {ar ? "تحديث" : "Update"}: <b>{plan.toUpdate ?? 0}</b>
+                    </span>
+                    <span>
+                      {ar ? "أخطاء" : "Errors"}: <b>{issueCount}</b>
+                    </span>
+                  </div>
+                  {issueCount > 0 && (
+                    <div className="mt-2 max-h-48 overflow-y-auto">
+                      <table className="w-full text-[12px]">
+                        <thead className="text-muted-foreground">
+                          <tr>
+                            <th className="w-12 p-1 text-start">
+                              {ar ? "سطر" : "Line"}
+                            </th>
+                            <th className="w-32 p-1 text-start">
+                              {ar ? "العمود" : "Column"}
+                            </th>
+                            <th className="p-1 text-start">
+                              {ar ? "السبب" : "Reason"}
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {(plan.issues ?? []).map((row, index) => (
+                            <tr key={index} className="border-t border-border">
+                              <td className="p-1 tabular-nums">
+                                {row.line ?? ""}
+                              </td>
+                              <td className="p-1">{row.column ?? ""}</td>
+                              <td className="p-1">
+                                {row.reason ?? row.message ?? ""}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              <div className="flex flex-wrap justify-end gap-2">
+                <Button variant="outline" onClick={() => setOpen(false)}>
+                  {ar ? "إلغاء" : "Cancel"}
+                </Button>
+                <Button
+                  variant="secondary"
+                  disabled={!csv || busy}
+                  onClick={() => void runImport(true)}
+                >
+                  {busy && !plan ? (
+                    <Loader2 className="w-4 h-4 me-2 animate-spin" />
+                  ) : null}
+                  {ar ? "معاينة" : "Preview"}
+                </Button>
+                <Button
+                  disabled={!canWrite || busy}
+                  onClick={() => void runImport(false)}
+                >
+                  {busy && plan ? (
+                    <Loader2 className="w-4 h-4 me-2 animate-spin" />
+                  ) : null}
+                  {ar ? "استيراد" : "Import"}
+                </Button>
+              </div>
             </div>
-          </div>
-        </DialogContent>
-      </Dialog>
+          </DialogContent>
+        </Dialog>
+      )}
     </>
   );
 }

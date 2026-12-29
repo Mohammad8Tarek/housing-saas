@@ -5,6 +5,7 @@ import { formatDate as formatSystemDate } from "@/lib/date-utils";
 import { useToast } from "@/hooks/use-toast";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
+import { CsvTransfer } from "@/components/shared/csv-transfer";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -196,10 +197,19 @@ export default function PortalDocuments() {
             {ar ? "إدارة مستندات البوابة" : "Manage portal documents"}
           </p>
         </div>
-        <Button size="sm" onClick={() => setIsOpen(true)}>
-          <Upload className="w-4 h-4 me-2" />
-          {ar ? "رفع مستند" : "Upload Document"}
-        </Button>
+        <div className="flex items-center gap-2">
+          <CsvTransfer
+            ar={ar}
+            propertyId={activePropertyId ?? null}
+            module="documents"
+            exportPath="/api/documents/export.csv"
+            exportFileName="documents"
+          />
+          <Button size="sm" onClick={() => setIsOpen(true)}>
+            <Upload className="w-4 h-4 me-2" />
+            {ar ? "رفع مستند" : "Upload Document"}
+          </Button>
+        </div>
       </div>
 
       {/* Table */}
