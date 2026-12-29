@@ -833,9 +833,17 @@ export function CreateUserDialog({ properties }: CreateUserDialogProps) {
                           ? ar
                             ? "مسؤول الاستقبال: تسجيل الوصول والمغادرة والنزلاء."
                             : "Front desk: Check-in, check-out, and guest hosting."
-                          : ar
-                            ? "فني الصيانة: إدارة واستلام بلاغات وتذاكر الصيانة."
-                            : "Maintenance staff: Tickets and work orders."}
+                          : form.role === "housekeeping_staff"
+                            ? ar
+                              ? "عامل التدبير المنزلي: مهام النظافة والغرف."
+                              : "Housekeeping: cleaning tasks and rooms."
+                            : form.role === "user"
+                              ? ar
+                                ? "مستخدم عادي: وصول أساسي بلا صلاحيات إدارية."
+                                : "Standard user: basic access without administrative rights."
+                              : ar
+                                ? "فني الصيانة: إدارة واستلام بلاغات وتذاكر الصيانة."
+                                : "Maintenance staff: Tickets and work orders."}
                 </p>
               </div>
 

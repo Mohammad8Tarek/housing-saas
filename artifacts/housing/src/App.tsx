@@ -16,6 +16,7 @@ import { LanguageProvider, useLanguage } from "@/context/LanguageContext";
 import { PropertyProvider, useProperty } from "@/context/PropertyContext";
 import { RESERVED_FIRST_SEGMENTS } from "@/lib/property-slug";
 import { AppLayout } from "@/components/layout/AppLayout";
+import { PropertyRequired } from "@/components/ui/property-required";
 import { useWebSocket } from "@/hooks/use-websocket";
 import { usePermission } from "@/hooks/use-permission";
 import type { Module, Action } from "@/lib/permissions";
@@ -214,6 +215,23 @@ function ProtectedLayout({ children }: { children: React.ReactNode }) {
 }
 
 /** Renders `children` if user has permission, else redirects to /dashboard */
+/**
+ * The modules whose screens are not about one hotel: they either read across
+ * properties or hold no property data at all. Every other screen is scoped to
+ * one property, and with the switcher on "all properties" the API answers 400 -
+ * which used to render an empty chart of accounts with live create and import
+ * buttons, or "this room was not found". Those screens now ask for a property
+ * first, the same panel the front office already used.
+ */
+const GLOBAL_MODULES = new Set<Module>([
+  "dashboard",
+  "properties",
+  "users",
+  "settings",
+  "activity_log",
+  "reports",
+]);
+
 function PermissionLayout({
   module,
   modules,
@@ -228,6 +246,7 @@ function PermissionLayout({
   const { isAuthenticated, isLoading } = useAuth();
   const { can } = usePermission();
   const { language } = useLanguage();
+  const { activePropertyId } = useProperty();
   const ar = language === "ar";
 
   if (isLoading) return <AppShellSkeleton />;
@@ -236,6 +255,17 @@ function PermissionLayout({
   // Strictly check permission (single module or any module from modules list)
   const targetModules = modules || (module ? [module] : []);
   const hasAccess = targetModules.some((m) => can(m, action));
+
+  const needsProperty = (modules || (module ? [module] : [])).some(
+    (m) => !GLOBAL_MODULES.has(m),
+  );
+  if (hasAccess && needsProperty && activePropertyId === "all") {
+    return (
+      <AppLayout>
+        <PropertyRequired />
+      </AppLayout>
+    );
+  }
 
   if (!hasAccess) {
     return (
