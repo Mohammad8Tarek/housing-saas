@@ -87,16 +87,12 @@ export default function Tickets() {
     isSuperAdmin ||
     (hasExplicitFilter ? canViewHskExplicit : can("housekeeping", "view"));
 
-  const canEditMnt =
-    isSuperAdmin ||
-    can("maintenance", "edit") ||
-    can("maintenance", "view") ||
-    can("maintenance", "view_maintenance");
+  // PATCH /maintenance/:id accepts maintenance.edit only; a view holder may
+  // read the queue and comment, but not move a ticket.
+  const canEditMnt = isSuperAdmin || can("maintenance", "edit");
+  // POST /maintenance accepts create or edit; view alone is refused.
   const canCreateMnt =
-    isSuperAdmin ||
-    can("maintenance", "create") ||
-    can("maintenance", "view") ||
-    can("maintenance", "view_maintenance");
+    isSuperAdmin || can("maintenance", "create") || can("maintenance", "edit");
   const canDeleteMnt =
     isSuperAdmin || can("maintenance", "delete") || can("maintenance", "edit");
   // Assigning is its own permission now, on both sides: the API refuses a
@@ -107,13 +103,11 @@ export default function Tickets() {
   const canEditHsk =
     isSuperAdmin ||
     can("housekeeping", "edit") ||
-    can("housekeeping", "view") ||
-    can("maintenance", "view_housekeeping");
+    can("housekeeping", "assign");
   const canCreateHsk =
     isSuperAdmin ||
     can("housekeeping", "create") ||
-    can("housekeeping", "view") ||
-    can("maintenance", "view_housekeeping");
+    can("housekeeping", "edit");
   const canDeleteHsk =
     isSuperAdmin ||
     can("housekeeping", "delete") ||
