@@ -468,8 +468,10 @@ router.get(
           .orderBy(asc(profilesTable.id)); // deterministic order for the Excel import duplicate check
       });
 
-      res.json({
-        profiles: rows.map((r) => ({
+      // An address is on the same list of fields the screens mask behind
+      // profiles.view_sensitive, and this response is a whole roster at once.
+      const masked = filterSensitive(
+        rows.map((r) => ({
           id: r.id,
           profileId: r.profileId?.trim() || "",
           nationalIdHash: identifierHash(r.nationalId),
@@ -494,7 +496,10 @@ router.get(
           status: r.status || "UNASSIGNED",
           name: [r.firstName, r.lastName].filter(Boolean).join(" ").trim(),
         })),
-      });
+        req,
+      ) as Record<string, any>[];
+
+      res.json({ profiles: masked });
     } catch (err: any) {
       res.status(500).json({
         error: err?.message || "Failed to fetch existing identifiers",

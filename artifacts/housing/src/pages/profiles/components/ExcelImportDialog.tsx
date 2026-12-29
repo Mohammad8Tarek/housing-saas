@@ -865,6 +865,9 @@ export function ExcelImportDialog({
             extVal !== undefined && extVal !== null
               ? String(extVal).trim()
               : "";
+          // A masked field (the roster hides an address from anyone without
+          // profiles.view_sensitive) cannot be compared, so it is not a change.
+          if (ext === "***") return;
           if (inc && inc !== "—" && inc !== ext) {
             diffs.push({
               field,

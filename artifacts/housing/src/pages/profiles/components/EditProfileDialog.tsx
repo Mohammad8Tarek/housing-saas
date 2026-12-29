@@ -401,7 +401,7 @@ export function EditProfileDialog({
       return;
     }
     if (!form.nationalId?.trim()) {
-      toast.error(ar ? "رقم الهوية مطلوب" : "National ID is required");
+      toast.error(ar ? "الرقم القومي مطلوب" : "National ID is required");
       return;
     }
     const { status: _omittedStatus, ...cleanData } = form;
@@ -784,7 +784,7 @@ export function EditProfileDialog({
                 <FormRow
                   label={
                     ar
-                      ? "رقم الهوية / جواز السفر *"
+                      ? "الرقم القومي / جواز السفر *"
                       : "National ID / Passport *"
                   }
                 >
@@ -808,7 +808,7 @@ export function EditProfileDialog({
                       <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                       <span>
                         {ar
-                          ? `رقم الهوية مسجل مسبقاً للساكن: ${duplicates.nationalId.name} (كود: ${duplicates.nationalId.profileId})`
+                          ? `الرقم القومي مسجل مسبقاً للساكن: ${duplicates.nationalId.name} (كود: ${duplicates.nationalId.profileId})`
                           : `ID already registered to: ${duplicates.nationalId.name} (Code: ${duplicates.nationalId.profileId})`}
                       </span>
                     </div>

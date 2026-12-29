@@ -127,7 +127,7 @@ router.post(
       if (existing.profileId === parsed.data.profileId)
         reason = `كود الملف ${parsed.data.profileId} مسجل مسبقاً (Profile ID already exists)`;
       else if (existing.nationalId === parsed.data.nationalId)
-        reason = `رقم الهوية ${parsed.data.nationalId} مسجل مسبقاً (National ID already exists)`;
+        reason = `الرقم القومي ${parsed.data.nationalId} مسجل مسبقاً (National ID already exists)`;
       else if (
         parsed.data.phone &&
         parsed.data.phone.trim() &&

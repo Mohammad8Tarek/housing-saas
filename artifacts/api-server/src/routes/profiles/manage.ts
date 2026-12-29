@@ -155,7 +155,7 @@ router.patch(
         if (conflict.profileId === body.profileId)
           reason = `كود الملف ${body.profileId} مسجل مسبقاً (Profile ID already exists)`;
         else if (conflict.nationalId === body.nationalId)
-          reason = `رقم الهوية ${body.nationalId} مسجل مسبقاً (National ID already exists)`;
+          reason = `الرقم القومي ${body.nationalId} مسجل مسبقاً (National ID already exists)`;
         else if (body.phone && conflict.phone === body.phone.trim())
           reason = `رقم الهاتف ${body.phone} مسجل مسبقاً (Phone number already exists)`;
         res.status(409).json({ error: reason, code: "PROFILE_DUPLICATE" });
