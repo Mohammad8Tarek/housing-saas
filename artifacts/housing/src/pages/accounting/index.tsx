@@ -8,7 +8,7 @@
  * while typing, because an entry that does not balance cannot be posted.
  */
 import { pageName } from "@/config/page-names";
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import { getApiBaseUrl } from "@/lib/api-origin";
 import {
   keepPreviousData,
@@ -17,6 +17,7 @@ import {
   useQueryClient,
 } from "@tanstack/react-query";
 import {
+  ChevronDown,
   Download,
   BadgeCheck,
   BookOpen,
@@ -27,7 +28,8 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { toast } from "sonner";
-import { useLocation } from "wouter";
+import { Link, useLocation } from "wouter";
+import { useProperty } from "@/context/PropertyContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -126,6 +128,7 @@ export default function AccountingEntriesPage() {
   const { language } = useLanguage();
   const ar = language === "ar";
   const propertyId = useActivePropertyId();
+  const { propertySlug } = useProperty();
   const [, navigate] = useLocation();
   const queryClient = useQueryClient();
   const { can } = usePermission();
@@ -173,6 +176,10 @@ export default function AccountingEntriesPage() {
     enabled: Boolean(propertyId),
   });
 
+  // A journal entry is a header and its lines; the list shows the header, so a
+  // row opens the lines it is made of instead of leaving them in an export.
+  const [openEntryId, setOpenEntryId] = useState<number | null>(null);
+
   const entriesQuery = useQuery({
     queryKey: [
       "accounting",
@@ -194,6 +201,29 @@ export default function AccountingEntriesPage() {
       ),
     enabled: Boolean(propertyId),
     placeholderData: keepPreviousData,
+  });
+
+  const entryDetailQuery = useQuery({
+    queryKey: ["accounting", "entry", propertyId, openEntryId],
+    queryFn: () =>
+      apiGet<{
+        success: boolean;
+        data: {
+          entry: Entry;
+          lines: {
+            id: number;
+            accountId: number;
+            accountCode: string;
+            accountNameAr: string;
+            description: string;
+            costCenter: string;
+            department: string;
+            debit: string;
+            credit: string;
+          }[];
+        };
+      }>(`/api/accounting/entries/${openEntryId}`, propertyId),
+    enabled: Boolean(propertyId) && openEntryId !== null,
   });
 
   const trialQuery = useQuery({
@@ -646,110 +676,198 @@ export default function AccountingEntriesPage() {
             </thead>
             <tbody>
               {entries.map((entry) => (
-                <tr
-                  key={entry.id}
-                  className="border-t border-border hover:bg-muted/40"
-                >
-                  <td className="p-3 font-mono text-[12px]">{entry.entryNo}</td>
-                  <td className="p-3 tabular-nums">
-                    {formatDate(entry.entryDate)}
-                  </td>
-                  <td className="p-3">
-                    {ar
-                      ? entry.descriptionAr
-                      : entry.descriptionEn || entry.descriptionAr}
-                  </td>
-                  <td className="p-3 text-sm">
-                    {sourceHref(entry) ? (
+                <Fragment key={entry.id}>
+                  <tr className="border-t border-border hover:bg-muted/40">
+                    <td className="p-3 font-mono text-[12px]">
                       <button
                         type="button"
-                        className="underline decoration-dotted underline-offset-4 hover:text-primary"
-                        onClick={() => {
-                          const href = sourceHref(entry)!;
-                          // The router drops a query string on in-app
-                          // navigation, so the folio number is handed over
-                          // directly and the link still works from outside.
-                          const folio = /[?&]folio=(\d+)/.exec(href);
-                          if (folio)
-                            sessionStorage.setItem("openFolioId", folio[1]);
-                          navigate(href.split("?")[0]);
-                        }}
+                        className="inline-flex items-center gap-1 hover:text-primary"
+                        title={ar ? "عرض سطور القيد" : "Show the entry's lines"}
+                        onClick={() =>
+                          setOpenEntryId(
+                            openEntryId === entry.id ? null : entry.id,
+                          )
+                        }
                       >
-                        {ar
-                          ? (SOURCE_TYPES[entry.sourceType]?.ar ??
-                            entry.sourceType)
-                          : (SOURCE_TYPES[entry.sourceType]?.en ??
-                            entry.sourceType)}
+                        <ChevronDown
+                          className={`h-3.5 w-3.5 transition-transform ${openEntryId === entry.id ? "rotate-180" : ""}`}
+                        />
+                        {entry.entryNo}
                       </button>
-                    ) : ar ? (
-                      (SOURCE_TYPES[entry.sourceType]?.ar ?? entry.sourceType)
-                    ) : (
-                      (SOURCE_TYPES[entry.sourceType]?.en ?? entry.sourceType)
-                    )}
-                  </td>
-                  <td className="p-3 tabular-nums">
-                    {money(entry.totalDebit)}
-                  </td>
-                  <td className="p-3 tabular-nums">
-                    {money(entry.totalCredit)}
-                  </td>
-                  <td className="p-3">
-                    <StatusChip
-                      status={entry.status}
-                      label={
-                        ar
-                          ? (ENTRY_STATUS[entry.status]?.ar ?? entry.status)
-                          : (ENTRY_STATUS[entry.status]?.en ?? entry.status)
-                      }
-                    />
-                  </td>
-                  <td className="p-3 text-end">
-                    <div className="flex justify-end gap-1">
-                      {can("accounting", "delete") &&
-                        entry.status === "draft" && (
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            className="text-destructive"
-                            disabled={deleteMutation.isPending}
-                            onClick={() => {
-                              if (
-                                window.confirm(
-                                  ar
-                                    ? `حذف القيد المسودة ${entry.entryNo}؟`
-                                    : `Delete draft entry ${entry.entryNo}?`,
+                    </td>
+                    <td className="p-3 tabular-nums">
+                      {formatDate(entry.entryDate)}
+                    </td>
+                    <td className="p-3">
+                      {ar
+                        ? entry.descriptionAr
+                        : entry.descriptionEn || entry.descriptionAr}
+                    </td>
+                    <td className="p-3 text-sm">
+                      {sourceHref(entry) ? (
+                        <button
+                          type="button"
+                          className="underline decoration-dotted underline-offset-4 hover:text-primary"
+                          onClick={() => {
+                            const href = sourceHref(entry)!;
+                            // The router drops a query string on in-app
+                            // navigation, so the folio number is handed over
+                            // directly and the link still works from outside.
+                            const folio = /[?&]folio=(\d+)/.exec(href);
+                            if (folio)
+                              sessionStorage.setItem("openFolioId", folio[1]);
+                            navigate(href.split("?")[0]);
+                          }}
+                        >
+                          {ar
+                            ? (SOURCE_TYPES[entry.sourceType]?.ar ??
+                              entry.sourceType)
+                            : (SOURCE_TYPES[entry.sourceType]?.en ??
+                              entry.sourceType)}
+                        </button>
+                      ) : ar ? (
+                        (SOURCE_TYPES[entry.sourceType]?.ar ?? entry.sourceType)
+                      ) : (
+                        (SOURCE_TYPES[entry.sourceType]?.en ?? entry.sourceType)
+                      )}
+                    </td>
+                    <td className="p-3 tabular-nums">
+                      {money(entry.totalDebit)}
+                    </td>
+                    <td className="p-3 tabular-nums">
+                      {money(entry.totalCredit)}
+                    </td>
+                    <td className="p-3">
+                      <StatusChip
+                        status={entry.status}
+                        label={
+                          ar
+                            ? (ENTRY_STATUS[entry.status]?.ar ?? entry.status)
+                            : (ENTRY_STATUS[entry.status]?.en ?? entry.status)
+                        }
+                      />
+                    </td>
+                    <td className="p-3 text-end">
+                      <div className="flex justify-end gap-1">
+                        {can("accounting", "delete") &&
+                          entry.status === "draft" && (
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              className="text-destructive"
+                              disabled={deleteMutation.isPending}
+                              onClick={() => {
+                                if (
+                                  window.confirm(
+                                    ar
+                                      ? `حذف القيد المسودة ${entry.entryNo}؟`
+                                      : `Delete draft entry ${entry.entryNo}?`,
+                                  )
                                 )
-                              )
-                                deleteMutation.mutate(entry.id);
-                            }}
-                          >
-                            {ar ? "حذف" : "Delete"}
-                          </Button>
+                                  deleteMutation.mutate(entry.id);
+                              }}
+                            >
+                              {ar ? "حذف" : "Delete"}
+                            </Button>
+                          )}
+                        {can("accounting", "post") &&
+                          entry.status === "draft" && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => postMutation.mutate(entry.id)}
+                            >
+                              {ar ? "ترحيل" : "Post"}
+                            </Button>
+                          )}
+                        {can("accounting", "reverse") &&
+                          entry.status === "posted" && (
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => reverseMutation.mutate(entry.id)}
+                            >
+                              <RotateCcw className="me-1 h-4 w-4" />
+                              {ar ? "عكس" : "Reverse"}
+                            </Button>
+                          )}
+                      </div>
+                    </td>
+                  </tr>
+                  {openEntryId === entry.id && (
+                    <tr className="border-t border-border/60 bg-muted/20">
+                      <td colSpan={8} className="p-0">
+                        {entryDetailQuery.isLoading ? (
+                          <div className="px-6 py-3 text-xs text-muted-foreground">
+                            {ar
+                              ? "جاري تحميل السطور..."
+                              : "Loading the lines..."}
+                          </div>
+                        ) : entryDetailQuery.isError ? (
+                          <div className="px-6 py-3 text-xs text-destructive">
+                            {ar
+                              ? "تعذّر تحميل سطور القيد."
+                              : "Could not load the entry's lines."}
+                          </div>
+                        ) : (
+                          <table className="w-full text-[12px]">
+                            <thead className="text-muted-foreground">
+                              <tr>
+                                <th className="p-2 ps-6 text-start w-24">
+                                  {ar ? "الحساب" : "Account"}
+                                </th>
+                                <th className="p-2 text-start">
+                                  {ar ? "البيان" : "Description"}
+                                </th>
+                                <th className="p-2 text-start w-32">
+                                  {ar ? "مركز التكلفة" : "Cost centre"}
+                                </th>
+                                <th className="p-2 text-end w-28">
+                                  {ar ? "مدين" : "Debit"}
+                                </th>
+                                <th className="p-2 text-end w-28">
+                                  {ar ? "دائن" : "Credit"}
+                                </th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {(entryDetailQuery.data?.data?.lines ?? []).map(
+                                (line) => (
+                                  <tr
+                                    key={line.id}
+                                    className="border-t border-border/40"
+                                  >
+                                    <td className="p-2 ps-6 font-mono">
+                                      <Link
+                                        href={`/${propertySlug || "all"}/accounting/accounts/${line.accountId}`}
+                                        className="underline decoration-dotted underline-offset-4 hover:text-primary"
+                                      >
+                                        {line.accountCode}
+                                      </Link>
+                                    </td>
+                                    <td className="p-2">
+                                      {line.description ||
+                                        (ar ? line.accountNameAr : "")}
+                                    </td>
+                                    <td className="p-2 text-muted-foreground">
+                                      {line.costCenter || "—"}
+                                    </td>
+                                    <td className="p-2 text-end tabular-nums">
+                                      {money(line.debit)}
+                                    </td>
+                                    <td className="p-2 text-end tabular-nums">
+                                      {money(line.credit)}
+                                    </td>
+                                  </tr>
+                                ),
+                              )}
+                            </tbody>
+                          </table>
                         )}
-                      {can("accounting", "post") &&
-                        entry.status === "draft" && (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => postMutation.mutate(entry.id)}
-                          >
-                            {ar ? "ترحيل" : "Post"}
-                          </Button>
-                        )}
-                      {can("accounting", "reverse") &&
-                        entry.status === "posted" && (
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            onClick={() => reverseMutation.mutate(entry.id)}
-                          >
-                            <RotateCcw className="me-1 h-4 w-4" />
-                            {ar ? "عكس" : "Reverse"}
-                          </Button>
-                        )}
-                    </div>
-                  </td>
-                </tr>
+                      </td>
+                    </tr>
+                  )}
+                </Fragment>
               ))}
             </tbody>
           </table>
