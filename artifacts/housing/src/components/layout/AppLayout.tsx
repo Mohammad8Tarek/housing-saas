@@ -1264,8 +1264,11 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                         )}
                       </div>
                       <DropdownMenuSeparator />
-                      {/* ONLY SUPER ADMIN can see and select All Properties */}
-                      {isSuperAdmin && (
+                      {/* Offered to anyone who may see every property: a user
+                          holding properties.view could reach /all/ by URL and
+                          get the right screens, but had no control to choose
+                          it - so the choice existed and could not be made. */}
+                      {canSeeAllProperties && (
                         <DropdownMenuItem
                           data-testid="property-item-all"
                           onClick={() => handleSwitchProperty("all")}
@@ -1286,7 +1289,13 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                                 variant="outline"
                                 className="text-xs px-1 py-0 bg-primary/15 text-primary dark:text-primary border-primary/30"
                               >
-                                {ar ? "مسؤول النظام" : "Super Admin"}
+                                {isSuperAdmin
+                                  ? ar
+                                    ? "مسؤول النظام"
+                                    : "Super Admin"
+                                  : ar
+                                    ? "كل الفنادق"
+                                    : "Every property"}
                               </Badge>
                             </div>
                             <p className="text-xs text-muted-foreground line-clamp-1">

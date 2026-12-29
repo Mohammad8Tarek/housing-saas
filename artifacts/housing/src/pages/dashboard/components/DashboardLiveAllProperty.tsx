@@ -47,6 +47,10 @@ import { getPropertySlug } from "@/lib/property-slug";
 
 interface DashboardLiveAllPropertyProps {
   ar: boolean;
+  /** true when this viewer is a system admin, not merely able to see all hotels */
+  isSuperAdmin?: boolean;
+  /** true when the aggregate figures failed to load */
+  statsError?: boolean;
   totals: any;
   perProperty: any[];
   analytics: any;
@@ -59,6 +63,8 @@ interface DashboardLiveAllPropertyProps {
 
 export function DashboardLiveAllProperty({
   ar,
+  isSuperAdmin = false,
+  statsError = false,
   totals,
   perProperty = [],
   analytics,
@@ -194,16 +200,20 @@ export function DashboardLiveAllProperty({
                   : "LIVE ALL-PROPERTIES COMMAND CENTER"}
               </Badge>
               <Badge variant="secondary" className="text-xs">
-                {perProperty.length}{" "}
+                {statsError ? "—" : perProperty.length}{" "}
                 {ar ? "فنادق تحت الإشراف" : "Properties Under Management"}
               </Badge>
               <Badge
                 variant="outline"
                 className="text-xs font-mono text-muted-foreground"
               >
-                {ar
-                  ? "صلاحيات Super Admin كاملة"
-                  : "Super Admin Full Authority"}
+                {isSuperAdmin
+                  ? ar
+                    ? "صلاحيات Super Admin كاملة"
+                    : "Super Admin Full Authority"
+                  : ar
+                    ? "الفنادق التي تشرف عليها"
+                    : "Properties you oversee"}
               </Badge>
             </div>
             <h2 className="text-xl font-bold tracking-tight text-foreground">
@@ -751,8 +761,8 @@ export function DashboardLiveAllProperty({
           </CardTitle>
           <CardDescription className="text-xs">
             {ar
-              ? "وصول فوري ومباشر لكافة تقارير وإحصائيات النظام الشاملة لمدير النظام العام (Super Admin)"
-              : "Instant one-click access to consolidated system reports and audit manifests"}
+              ? "وصول مباشر إلى التقارير الموحدة وسجلات التدقيق للفنادق التي تشرف عليها"
+              : "Direct access to consolidated reports and audit manifests for the properties you oversee"}
           </CardDescription>
         </CardHeader>
         <CardContent className="p-4">

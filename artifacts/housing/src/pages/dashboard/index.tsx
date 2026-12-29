@@ -312,9 +312,13 @@ export default function Dashboard() {
               >
                 <span></span>
                 <span>
-                  {ar
-                    ? "إجمالي كل الفنادق (سوبر أدمن)"
-                    : "ALL PROPERTIES (SUPER ADMIN)"}
+                  {isSuperAdmin
+                    ? ar
+                      ? "إجمالي كل الفنادق (سوبر أدمن)"
+                      : "ALL PROPERTIES (SUPER ADMIN)"
+                    : ar
+                      ? "إجمالي الفنادق التي تشرف عليها"
+                      : "ALL PROPERTIES YOU OVERSEE"}
                 </span>
               </Badge>
             ) : activeProperty ? (
@@ -494,8 +498,8 @@ export default function Dashboard() {
           <AlertCircle className="w-5 h-5 flex-shrink-0" />
           <p>
             {ar
-              ? "حدث خطأ أثناء تحميل بعض بيانات لوحة القيادة. يرجى إعادة المحاولة."
-              : "Failed to load some dashboard data. Please try again."}
+              ? "تعذر تحميل مؤشرات كل الفنادق (الإشغال والتشغيل والمؤشرات المجمعة). الأرقام التي تعتمد عليها غير متاحة الآن، وأي صفر يظهر أسفل هذه الرسالة ليس قراءة."
+              : "The all-properties figures (occupancy, operations and the aggregate indicators) did not load. Anything showing as zero below is not a reading."}
           </p>
         </div>
       )}
@@ -509,11 +513,13 @@ export default function Dashboard() {
       {isAll ? (
         <DashboardLiveAllProperty
           ar={ar}
+          isSuperAdmin={isSuperAdmin}
           totals={totals}
           perProperty={perProperty}
           analytics={allStats?.analytics}
           operations={allStats?.operations}
           allStatsLoading={allLoading}
+          statsError={Boolean(allStatsError)}
           refetchAllStats={refetchAllStats}
           setActivePropertyId={setActivePropertyId}
           properties={properties}
