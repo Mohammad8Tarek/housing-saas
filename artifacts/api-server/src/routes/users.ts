@@ -814,6 +814,29 @@ router.post(
       return;
     }
 
+    // A username is unique across the whole system, so a taken one used to come
+    // back as the database's generic "duplicate code or number" - which does not
+    // say which value collided, and sent an admin hunting through a list that
+    // may not even show the row (it can sit in a property they cannot see). Say
+    // which field is taken and who holds it, before the insert tries.
+    const takenUsername = await db
+      .select({ id: usersTable.id, username: usersTable.username })
+      .from(usersTable)
+      .where(eq(usersTable.username, String(userData.username ?? "").trim()))
+      .limit(1);
+    if (takenUsername.length > 0) {
+      res.status(409).json({
+        success: false,
+        field: "username",
+        error: `اسم المستخدم ${userData.username} مستخدم بالفعل (المستخدم رقم ${takenUsername[0].id})`,
+        errorAr: `اسم المستخدم ${userData.username} مستخدم بالفعل (المستخدم رقم ${takenUsername[0].id})`,
+        errorEn: `The username ${userData.username} is already taken (user ${takenUsername[0].id})`,
+        message: `اسم المستخدم ${userData.username} مستخدم بالفعل`,
+        messageEn: `The username ${userData.username} is already taken`,
+      });
+      return;
+    }
+
     const passwordHash = await bcrypt.hash(password, BCRYPT_ROUNDS);
 
     const [user] = await db.transaction(async (tx) => {
