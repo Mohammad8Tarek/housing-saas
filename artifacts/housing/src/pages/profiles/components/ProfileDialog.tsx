@@ -514,7 +514,7 @@ export function ProfileDialog({
       errs.lastName = ar ? "الاسم الثاني مطلوب" : "Second name required";
     }
     if (!form.nationalId?.trim()) {
-      errs.nationalId = ar ? "رقم الهوية مطلوب" : "National ID required";
+      errs.nationalId = ar ? "الرقم القومي مطلوب" : "National ID required";
     }
     // The database requires it and the API answers 400 with its own Arabic
     // message, which the dialog never showed: the save looked dead. It is
@@ -781,7 +781,7 @@ export function ProfileDialog({
                 <FormRow
                   label={
                     ar
-                      ? "رقم الهوية / جواز السفر *"
+                      ? "الرقم القومي / جواز السفر *"
                       : "National ID / Passport *"
                   }
                 >
@@ -806,7 +806,7 @@ export function ProfileDialog({
                       <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                       <span>
                         {ar
-                          ? `رقم الهوية مسجل مسبقاً للساكن: ${duplicates.nationalId.name} (كود: ${duplicates.nationalId.profileId})`
+                          ? `الرقم القومي مسجل مسبقاً للساكن: ${duplicates.nationalId.name} (كود: ${duplicates.nationalId.profileId})`
                           : `ID already registered to: ${duplicates.nationalId.name} (Code: ${duplicates.nationalId.profileId})`}
                       </span>
                     </div>
