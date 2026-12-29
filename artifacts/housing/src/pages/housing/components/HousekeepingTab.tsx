@@ -101,6 +101,11 @@ export function HousekeepingTab({
     isSuperAdmin ||
     can("housekeeping", "export") ||
     can("housekeeping", "view");
+  // The board file answers to its own routes, not to the room cards: the export
+  // route checks housekeeping.export and the import route housekeeping.edit, so
+  // a view-only user is not offered a button the API would refuse.
+  const canExportBoard = isSuperAdmin || can("housekeeping", "export");
+  const canImportBoard = isSuperAdmin || can("housekeeping", "edit");
 
   // Room types are stored as their lookup value; the board shows the Arabic
   // name the property gave that value, and falls back to the stored one.
@@ -961,8 +966,8 @@ export function HousekeepingTab({
         <div className="w-full pt-1">
           <HousekeepingBoardFile
             propertyId={propertyId}
-            canExport={canExportHsk}
-            canImport={canEditHsk}
+            canExport={canExportBoard}
+            canImport={canImportBoard}
             ar={ar}
             onImported={() => {
               queryClient.invalidateQueries({ queryKey: ["/api/rooms"] });

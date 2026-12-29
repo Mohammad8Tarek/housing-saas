@@ -2,6 +2,9 @@ import { useState, useMemo } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { customFetch } from "@workspace/api-client-react";
 import { resolveApiUrl } from "@/lib/api-origin";
+import { Link } from "wouter";
+import { useProperty } from "@/context/PropertyContext";
+import { usePermission } from "@/hooks/use-permission";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -184,6 +187,14 @@ export default function TicketDetailModal({
   subTickets = [],
   loadingSubTickets = false,
 }: TicketDetailModalProps) {
+  const { propertySlug } = useProperty();
+  const { can } = usePermission();
+  // The ticket knows which room it is about, so the room is a way through to
+  // that record rather than a number to retype into another screen.
+  const roomHref =
+    ticket.roomId && can("housing", "view")
+      ? `/${propertySlug || "all"}/housing/rooms/${ticket.roomId}`
+      : null;
   const [activeTab, setActiveTab] = useState<
     "master" | "tasks" | "comments" | "attachments"
   >("master");
@@ -529,10 +540,21 @@ export default function TicketDetailModal({
                           </p>
                           <p className="font-bold text-foreground text-sm flex items-center gap-1.5">
                             <DoorClosed className="w-4 h-4 text-primary shrink-0" />
-                            <span>
-                              {ar ? "الغرفة" : "Room"}{" "}
-                              {ticket.roomNumber || ticket.roomId || "—"}
-                            </span>
+                            {roomHref ? (
+                              <Link
+                                href={roomHref}
+                                onClick={onClose}
+                                className="text-primary underline decoration-primary/40 underline-offset-2 hover:decoration-primary"
+                              >
+                                {ar ? "الغرفة" : "Room"}{" "}
+                                {ticket.roomNumber || ticket.roomId}
+                              </Link>
+                            ) : (
+                              <span>
+                                {ar ? "الغرفة" : "Room"}{" "}
+                                {ticket.roomNumber || ticket.roomId || "—"}
+                              </span>
+                            )}
                           </p>
                           {(ticket.buildingName || ticket.floorNumber) && (
                             <div className="flex items-center gap-1.5 mt-1 text-xs flex-wrap">

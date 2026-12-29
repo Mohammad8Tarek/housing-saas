@@ -37,6 +37,9 @@ export function TicketsToolbar({
 }: TicketsToolbarProps) {
   const { can } = usePermission();
   const canImport = !!onImport && can("maintenance", "create");
+  // The registry treats export as a permission of its own, and the API's own
+  // tickets CSV is behind maintenance.export; a view-only user sees neither.
+  const canExport = can("maintenance", "export");
 
   return (
     <div className="px-4 sm:px-6">
@@ -83,17 +86,21 @@ export function TicketsToolbar({
           </div>
 
           {/* Export Excel */}
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={onExportExcel}
-            disabled={isExporting}
-            className="h-8 text-xs gap-1.5 font-medium bg-background"
-            title={ar ? "تصدير إلى Excel" : "Export Excel"}
-          >
-            <FileText className="w-3.5 h-3.5" />
-            <span className="hidden md:inline">{ar ? "تصدير" : "Export"}</span>
-          </Button>
+          {canExport && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={onExportExcel}
+              disabled={isExporting}
+              className="h-8 text-xs gap-1.5 font-medium bg-background"
+              title={ar ? "تصدير إلى Excel" : "Export Excel"}
+            >
+              <FileText className="w-3.5 h-3.5" />
+              <span className="hidden md:inline">
+                {ar ? "تصدير" : "Export"}
+              </span>
+            </Button>
+          )}
 
           {/* Import CSV */}
           {canImport && (
