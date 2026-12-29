@@ -258,8 +258,12 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     setActivePropertyId,
   } = useProperty();
   const { canView, can } = usePermission();
+  // The switcher is the control that reaches "all properties", so it appears
+  // for anyone who may see every property - not only for someone assigned more
+  // than one hotel. A properties.view holder with a single hotel had no control
+  // at all and could only reach the all-properties view by typing the URL.
   const canSwitchOrViewProperties =
-    isSuperAdmin || (properties && properties.length > 1);
+    canSeeAllProperties || (properties && properties.length > 1);
   const [location, setLocation] = useLocation();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const queryClient = useQueryClient();
