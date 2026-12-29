@@ -11,6 +11,7 @@ import { Input } from "@/components/ui/input";
 import { DateInput } from "@/components/ui/date-input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { CsvTransfer } from "@/components/shared/csv-transfer";
 import {
   Select,
   SelectContent,
@@ -293,12 +294,32 @@ export function EvaluationsSection({
                   : "Create custom department surveys and evaluations for profiles to rate"}
               </p>
             </div>
-            <PermissionGate module="evaluations" action="create">
-              <Button size="sm" onClick={() => setIsOpen(true)}>
-                <Plus className="w-4 h-4 me-2" />{" "}
-                {ar ? "استبيان جديد" : "New Survey"}
-              </Button>
-            </PermissionGate>
+            <div className="flex items-center gap-2">
+              <CsvTransfer
+                ar={ar}
+                propertyId={activePropertyId ?? null}
+                module="evaluations"
+                importAction="create"
+                exportPath="/api/evaluations/export.csv"
+                exportFileName="evaluations"
+                templatePath="/api/evaluations/import-template.csv"
+                templateFileName="evaluations-template.csv"
+                importPath="/api/evaluations/import"
+                entityAr="الاستبيانات"
+                entityEn="evaluations"
+                onImported={() =>
+                  queryClient.invalidateQueries({
+                    queryKey: ["evaluations", activePropertyId],
+                  })
+                }
+              />
+              <PermissionGate module="evaluations" action="create">
+                <Button size="sm" onClick={() => setIsOpen(true)}>
+                  <Plus className="w-4 h-4 me-2" />{" "}
+                  {ar ? "استبيان جديد" : "New Survey"}
+                </Button>
+              </PermissionGate>
+            </div>
           </div>
 
           {/* Summary Stats */}
