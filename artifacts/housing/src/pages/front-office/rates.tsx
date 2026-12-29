@@ -54,6 +54,7 @@ import type { RatePlan } from "./shared";
 import { formatDate } from "@/lib/date-utils";
 
 import { showApiError } from "@/lib/api-error";
+import { CsvTransfer } from "@/components/shared/csv-transfer";
 /**
  * Rates & Packages — the Opera rate screen.
  *
@@ -299,6 +300,20 @@ export default function Rates() {
               />
               {ar ? "تحديث" : "Refresh"}
             </Button>
+            <CsvTransfer
+              ar={ar}
+              propertyId={propertyId}
+              module="front_office"
+              importAction="manage_rates"
+              exportPath="/api/front-office/rate-plans/export.csv"
+              exportFileName="rate-plans"
+              templatePath="/api/front-office/rate-plans/import-template.csv"
+              templateFileName="rate-plans-template.csv"
+              importPath="/api/front-office/rate-plans/import"
+              entityAr="خطط الأسعار"
+              entityEn="rate plans"
+              onImported={() => void loadPlans()}
+            />
             <PermissionGate anyPermission={[["front_office", "manage_rates"]]}>
               <Button
                 size="sm"
