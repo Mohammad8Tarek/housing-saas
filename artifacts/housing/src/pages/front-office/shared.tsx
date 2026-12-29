@@ -111,6 +111,8 @@ export type Folio = {
 };
 
 export type FolioListItem = {
+  /** The guest this folio belongs to, when it was opened for one. */
+  profileId?: number | null;
   id: number;
   guestName: string;
   roomType: string;

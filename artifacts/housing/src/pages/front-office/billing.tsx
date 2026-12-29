@@ -1,4 +1,6 @@
 import { pageName } from "@/config/page-names";
+import { Link } from "wouter";
+import { useProperty } from "@/context/PropertyContext";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Card,
