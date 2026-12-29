@@ -92,15 +92,15 @@ export function HousekeepingTab({
     can("housekeeping", "edit") ||
     can("housekeeping", "view") ||
     can("maintenance", "view_housekeeping");
+  // Taking a room out of service opens a maintenance ticket, and POST
+  // /maintenance accepts create or edit, not view. Offering it to a viewer would
+  // half-finish the action: the room status would change and the ticket would be
+  // refused.
   const canCreateHsk =
     isSuperAdmin ||
     can("housekeeping", "create") ||
-    can("housekeeping", "view") ||
-    can("maintenance", "view_housekeeping");
-  const canExportHsk =
-    isSuperAdmin ||
-    can("housekeeping", "export") ||
-    can("housekeeping", "view");
+    can("housekeeping", "edit");
+  const canExportHsk = isSuperAdmin || can("housekeeping", "export");
   // The board file answers to its own routes, not to the room cards: the export
   // route checks housekeeping.export and the import route housekeeping.edit, so
   // a view-only user is not offered a button the API would refuse.
