@@ -828,11 +828,11 @@ router.post(
       res.status(409).json({
         success: false,
         field: "username",
-        error: `اسم المستخدم ${userData.username} مستخدم بالفعل (المستخدم رقم ${takenUsername[0].id})`,
-        errorAr: `اسم المستخدم ${userData.username} مستخدم بالفعل (المستخدم رقم ${takenUsername[0].id})`,
-        errorEn: `The username ${userData.username} is already taken (user ${takenUsername[0].id})`,
-        message: `اسم المستخدم ${userData.username} مستخدم بالفعل`,
-        messageEn: `The username ${userData.username} is already taken`,
+        error: `اسم المستخدم ${userData.username} مستخدم بالفعل (${takenUsername[0].username} - رقم ${takenUsername[0].id})`,
+        errorAr: `اسم المستخدم ${userData.username} مستخدم بالفعل (${takenUsername[0].username} - رقم ${takenUsername[0].id})`,
+        errorEn: `The username ${userData.username} is already taken by ${takenUsername[0].username} (user ${takenUsername[0].id})`,
+        message: `اسم المستخدم ${userData.username} مستخدم بالفعل (${takenUsername[0].username} - رقم ${takenUsername[0].id})`,
+        messageEn: `The username ${userData.username} is already taken by ${takenUsername[0].username} (user ${takenUsername[0].id})`,
       });
       return;
     }
