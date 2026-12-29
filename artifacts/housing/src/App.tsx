@@ -20,7 +20,10 @@ import { ThemeProvider } from "next-themes";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
 import { LanguageProvider, useLanguage } from "@/context/LanguageContext";
 import { PropertyProvider, useProperty } from "@/context/PropertyContext";
-import { RESERVED_FIRST_SEGMENTS } from "@/lib/property-slug";
+import {
+  RESERVED_FIRST_SEGMENTS,
+  findPropertyBySlug,
+} from "@/lib/property-slug";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { PropertyRequired } from "@/components/ui/property-required";
 import { useWebSocket } from "@/hooks/use-websocket";
@@ -708,7 +711,7 @@ const APP_ROUTES: AppRouteDef[] = [
  * about which hotel the person was looking at. This rewrites the path to match.
  */
 function PropertySlugSync() {
-  const { propertySlug } = useProperty();
+  const { propertySlug, properties } = useProperty();
   const [location, setLocation] = useLocation();
 
   const match = /^\/([^/?#]+)(.*)$/.exec(location);
@@ -717,10 +720,28 @@ function PropertySlugSync() {
   const isReserved =
     !segment || RESERVED_FIRST_SEGMENTS.has(segment.toLowerCase());
 
+  // Only a segment that names no property the user can open is rewritten. A
+  // deep link that names a real property - /test_demo/profiles - must survive a
+  // hard load: rewriting it before the property list has loaded is how a tab
+  // ended up in the wrong hotel, offering to import into it.
+  const segmentIsAProperty = Boolean(
+    findPropertyBySlug(properties, segment.toLowerCase()),
+  );
+  const loaded = properties.length > 0;
+
   useEffect(() => {
-    if (!propertySlug || isReserved || segment === propertySlug) return;
+    if (!loaded || !propertySlug || isReserved) return;
+    if (segment === propertySlug || segmentIsAProperty) return;
     setLocation(`/${propertySlug}${rest}`, { replace: true });
-  }, [propertySlug, isReserved, segment, rest, setLocation]);
+  }, [
+    loaded,
+    propertySlug,
+    isReserved,
+    segment,
+    segmentIsAProperty,
+    rest,
+    setLocation,
+  ]);
 
   return null;
 }

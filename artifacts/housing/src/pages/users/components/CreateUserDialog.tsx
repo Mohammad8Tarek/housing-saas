@@ -88,14 +88,11 @@ export function CreateUserDialog({ properties }: CreateUserDialogProps) {
     role: "manager",
     jobTitle: "none",
     status: "ACTIVE" as "ACTIVE" | "INACTIVE",
-    propertyId:
-      activePropertyId && typeof activePropertyId === "number"
-        ? activePropertyId
-        : 0,
-    propertyIds:
-      activePropertyId && typeof activePropertyId === "number"
-        ? [activePropertyId]
-        : ([] as number[]),
+    // Nothing preselected: the admin picks the hotel. A default taken from the
+    // session silently scoped a new account to whatever hotel the admin
+    // happened to be looking at.
+    propertyId: 0,
+    propertyIds: [] as number[],
   });
 
   // Client-side validation errors
@@ -185,6 +182,20 @@ export function CreateUserDialog({ properties }: CreateUserDialogProps) {
         resetForm();
       },
       onError: (e: any) => {
+        // A taken username belongs under the username field, not only in a
+        // toast: the person is looking at that field, and the answer says which
+        // account holds it.
+        const body = (e && (e.body ?? e.data ?? e.response)) || {};
+        if (body.field === "username" || e?.field === "username") {
+          const message =
+            body.messageAr ??
+            body.message ??
+            e?.message ??
+            (ar ? "اسم المستخدم مستخدم بالفعل" : "That username is taken");
+          setErrors((prev) => ({ ...prev, username: message }));
+          toast.error(message);
+          return;
+        }
         showApiError(e, ar ? "خطأ في إنشاء المستخدم" : "Error creating user");
       },
     },
@@ -348,12 +359,10 @@ export function CreateUserDialog({ properties }: CreateUserDialogProps) {
         : form.propertyId
           ? [form.propertyId]
           : [];
-    const primaryPid =
-      form.propertyId ||
-      pids[0] ||
-      (activePropertyId && typeof activePropertyId === "number"
-        ? activePropertyId
-        : 1);
+    // The property is a choice the admin makes, never the one their own session
+    // happens to sit on: a user created while the session was on another hotel
+    // used to be scoped to it silently.
+    const primaryPid = form.propertyId || pids[0] || 0;
 
     if (needsProperty && pids.length === 0) {
       newErrors.properties = ar
