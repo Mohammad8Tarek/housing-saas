@@ -974,7 +974,22 @@ export function ExcelImportDialog({
             newValue: profile.gender,
           });
         }
-        checkDiff("phone", "الهاتف", "Phone", profile.phone, existing.phone);
+        // The roster carries hashes, not numbers: compare the hash, and when
+        // the row really changes the number say the old one is on file rather
+        // than printing "—" as if the resident never had one.
+        {
+          const phoneHash = rowHashes.get(index)?.phone;
+          const incPhone = profile.phone ? String(profile.phone).trim() : "";
+          if (incPhone && phoneHash && phoneHash !== existing.phoneHash) {
+            diffs.push({
+              field: "phone",
+              labelAr: "الهاتف",
+              labelEn: "Phone",
+              oldValue: existing.phoneHash ? "قيمة سابقة محفوظة" : "—",
+              newValue: incPhone,
+            });
+          }
+        }
         checkDiff(
           "email",
           "البريد الإلكتروني",
@@ -1032,14 +1047,17 @@ export function ExcelImportDialog({
           existing.address,
         );
 
-        if (nid && nid !== existing.nationalId) {
-          diffs.push({
-            field: "nationalId",
-            labelAr: "الرقم القومي",
-            labelEn: "National ID",
-            oldValue: existing.nationalId || "—",
-            newValue: nid,
-          });
+        {
+          const nidHash = rowHashes.get(index)?.nationalId;
+          if (nid && nidHash && nidHash !== existing.nationalIdHash) {
+            diffs.push({
+              field: "nationalId",
+              labelAr: "الرقم القومي",
+              labelEn: "National ID",
+              oldValue: existing.nationalIdHash ? "قيمة سابقة محفوظة" : "—",
+              newValue: nid,
+            });
+          }
         }
 
         if (diffs.length > 0) {
