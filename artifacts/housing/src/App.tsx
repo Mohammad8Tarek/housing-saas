@@ -711,7 +711,7 @@ const APP_ROUTES: AppRouteDef[] = [
  * about which hotel the person was looking at. This rewrites the path to match.
  */
 function PropertySlugSync() {
-  const { propertySlug, properties } = useProperty();
+  const { propertySlug, properties, canSeeAllProperties } = useProperty();
   const [location, setLocation] = useLocation();
 
   const match = /^\/([^/?#]+)(.*)$/.exec(location);
@@ -728,10 +728,15 @@ function PropertySlugSync() {
     findPropertyBySlug(properties, segment.toLowerCase()),
   );
   const loaded = properties.length > 0;
+  // "all" is a real choice for whoever the switcher offers it to, not a slug to
+  // be corrected. Before this, opening /all/... on a cold load was rewritten to
+  // the first hotel the moment the page mounted.
+  const segmentIsAll =
+    segment.toLowerCase() === "all" && Boolean(canSeeAllProperties);
 
   useEffect(() => {
     if (!loaded || !propertySlug || isReserved) return;
-    if (segment === propertySlug || segmentIsAProperty) return;
+    if (segment === propertySlug || segmentIsAProperty || segmentIsAll) return;
     setLocation(`/${propertySlug}${rest}`, { replace: true });
   }, [
     loaded,
@@ -739,6 +744,7 @@ function PropertySlugSync() {
     isReserved,
     segment,
     segmentIsAProperty,
+    segmentIsAll,
     rest,
     setLocation,
   ]);
