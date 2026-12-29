@@ -92,7 +92,7 @@ export function PropertyProvider({ children }: { children: React.ReactNode }) {
       const pathSlug = extractPropertySlugFromPath();
       const initialFromSlug = resolveInitialPropertyId(pathSlug);
       if (initialFromSlug !== undefined) {
-        if (initialFromSlug === "all" && !isSuperAdmin) {
+        if (initialFromSlug === "all" && !canSelectAllProperties) {
           return undefined; // Rejected for non-super admin
         }
         return initialFromSlug;
@@ -101,11 +101,11 @@ export function PropertyProvider({ children }: { children: React.ReactNode }) {
       const urlProp = new URLSearchParams(window.location.search).get(
         "property",
       );
-      if (urlProp === "all") return isSuperAdmin ? "all" : undefined;
+      if (urlProp === "all") return canSelectAllProperties ? "all" : undefined;
       if (urlProp && !isNaN(Number(urlProp))) return Number(urlProp);
     }
     const stored = localStorage.getItem("activePropertyId");
-    if (stored === "all") return isSuperAdmin ? "all" : undefined;
+    if (stored === "all") return canSelectAllProperties ? "all" : undefined;
     if (stored) return Number(stored);
     return undefined;
   });
@@ -124,7 +124,12 @@ export function PropertyProvider({ children }: { children: React.ReactNode }) {
     if (targetSlug) {
       const clean = targetSlug.trim().toLowerCase();
       if (clean === "all") {
-        if (isSuperAdmin) {
+        // The switcher offers "all properties" to anyone who may see them, so
+        // the URL must be honoured for the same people: a user with
+        // properties.view who opened /all/... used to be pinned to one hotel
+        // while the address still said all, and the page showed that hotel's
+        // data under a URL that named none.
+        if (canSelectAllProperties) {
           if (activePropertyId !== "all") {
             setActivePropertyIdState("all");
             localStorage.setItem("activePropertyId", "all");
@@ -145,7 +150,10 @@ export function PropertyProvider({ children }: { children: React.ReactNode }) {
         }
       }
       const matched = findPropertyBySlug(allProperties as Property[], clean);
-      if (matched && (isSuperAdmin || userPropertyIds.includes(matched.id))) {
+      if (
+        matched &&
+        (canSelectAllProperties || userPropertyIds.includes(matched.id))
+      ) {
         if (activePropertyId !== matched.id) {
           setActivePropertyIdState(matched.id);
           localStorage.setItem("activePropertyId", String(matched.id));
@@ -205,7 +213,7 @@ export function PropertyProvider({ children }: { children: React.ReactNode }) {
           localStorage.setItem("activePropertyId", String(fallback));
         }
       } else if (
-        !isSuperAdmin &&
+        !canSelectAllProperties &&
         (activePropertyId === "all" ||
           !userPropertyIds.includes(activePropertyId as number))
       ) {
@@ -228,13 +236,13 @@ export function PropertyProvider({ children }: { children: React.ReactNode }) {
 
   const setActivePropertyId = (id: number | "all") => {
     if (id === "all") {
-      if (!isSuperAdmin) return;
+      if (!canSelectAllProperties) return;
       setActivePropertyIdState("all");
       localStorage.setItem("activePropertyId", "all");
       saveLastPropertyId("all");
       return;
     }
-    if (!isSuperAdmin && !userPropertyIds.includes(id)) return;
+    if (!canSelectAllProperties && !userPropertyIds.includes(id)) return;
     setActivePropertyIdState(id);
     localStorage.setItem("activePropertyId", String(id));
     saveLastPropertyId(id);
@@ -242,7 +250,7 @@ export function PropertyProvider({ children }: { children: React.ReactNode }) {
 
   const effectiveId =
     activePropertyId === "all"
-      ? isSuperAdmin
+      ? canSelectAllProperties
         ? "all"
         : userPropertyIds[0] || properties[0]?.id
       : activePropertyId ||
