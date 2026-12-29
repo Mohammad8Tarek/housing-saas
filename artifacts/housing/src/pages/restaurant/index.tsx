@@ -25,6 +25,7 @@ import {
 } from "@/components/ui/dialog";
 import { EmptyState, TableShell } from "@/components/ui/data-table";
 import { PageHeader } from "@/components/ui/page-header";
+import { CsvTransfer } from "@/components/shared/csv-transfer";
 import { KpiCard } from "@/components/ui/kpi-card";
 import { StatusChip } from "@/components/ui/status-chip";
 import { useLanguage } from "@/context/LanguageContext";
@@ -185,6 +186,13 @@ export default function RestaurantBoardPage() {
               <RefreshCw className="h-4 w-4 me-2" />
               {ar ? "تحديث" : "Refresh"}
             </Button>
+            <CsvTransfer
+              ar={ar}
+              propertyId={propertyId ?? null}
+              module="restaurant"
+              exportPath="/api/restaurant/checks/export.csv"
+              exportFileName="restaurant-checks"
+            />
             {can("restaurant", "create") && (
               <Button size="sm" onClick={() => setOpenDialog(true)}>
                 <Plus className="h-4 w-4 me-2" />
