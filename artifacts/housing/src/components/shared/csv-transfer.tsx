@@ -46,7 +46,8 @@ type ImportPlan = {
 
 export type CsvTransferProps = {
   ar: boolean;
-  propertyId: number | null;
+  /** "all" means the screen is not on one hotel, and these routes need one. */
+  propertyId: number | "all" | null;
   /** The permission module this screen belongs to. */
   module: Module;
   /** Action the import route checks; export uses `export`. */
@@ -57,8 +58,8 @@ export type CsvTransferProps = {
   templatePath?: string;
   templateFileName?: string;
   importPath?: string;
-  entityAr: string;
-  entityEn: string;
+  entityAr?: string;
+  entityEn?: string;
   onImported?: () => void;
 };
 
@@ -72,8 +73,8 @@ export function CsvTransfer({
   templatePath,
   templateFileName,
   importPath,
-  entityAr,
-  entityEn,
+  entityAr = "",
+  entityEn = "",
   onImported,
 }: CsvTransferProps) {
   const canImport = !!importPath && !!templatePath && !!templateFileName;
@@ -84,8 +85,9 @@ export function CsvTransfer({
   const [busy, setBusy] = useState(false);
   const [downloading, setDownloading] = useState(false);
 
+  const hasProperty = typeof propertyId === "number";
   const withProperty = (path: string) =>
-    propertyId
+    hasProperty
       ? `${path}${path.includes("?") ? "&" : "?"}propertyId=${propertyId}`
       : path;
 
@@ -173,7 +175,7 @@ export function CsvTransfer({
           variant="outline"
           size="sm"
           className="gap-2"
-          disabled={downloading || !propertyId}
+          disabled={downloading || !hasProperty}
           onClick={() =>
             void download(exportPath, `${exportFileName}-${today}.csv`)
           }
@@ -193,7 +195,7 @@ export function CsvTransfer({
             variant="outline"
             size="sm"
             className="gap-2"
-            disabled={!propertyId}
+            disabled={!hasProperty}
             onClick={() => setOpen(true)}
           >
             <FileSpreadsheet className="w-4 h-4" />
