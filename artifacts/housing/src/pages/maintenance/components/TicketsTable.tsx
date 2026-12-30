@@ -373,11 +373,21 @@ export function TicketsTable({
                     }
                   >
                     <DoorClosed className="w-3.5 h-3.5 text-primary shrink-0" />
-                    <span className="truncate">
-                      {req.roomNumber ||
-                        roomMap[req.roomId] ||
-                        (req.roomId ? `#${req.roomId}` : "—")}
-                    </span>
+                    {req.roomId ? (
+                      // The ticket is about a room, so the room opens; the
+                      // anchor stops the row click that opens the quick view.
+                      <Link
+                        href={`/${propertySlug || "all"}/housing/rooms/${req.roomId}`}
+                        onClick={(e) => e.stopPropagation()}
+                        className="truncate hover:underline"
+                      >
+                        {req.roomNumber ||
+                          roomMap[req.roomId] ||
+                          `#${req.roomId}`}
+                      </Link>
+                    ) : (
+                      <span className="truncate">—</span>
+                    )}
                   </span>
                 </TableCell>
               )}
