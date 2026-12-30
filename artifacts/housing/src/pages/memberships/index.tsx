@@ -508,11 +508,29 @@ export default function MembersPage() {
                 </td>
                 <td className="p-3 tabular-nums">{m.phone || "—"}</td>
                 <td className="p-3">
-                  {m.subscription
-                    ? ar
-                      ? m.subscription.tierNameAr
-                      : m.subscription.tierNameEn
-                    : "—"}
+                  {m.subscription ? (
+                    ar ? (
+                      m.subscription.tierNameAr
+                    ) : (
+                      m.subscription.tierNameEn
+                    )
+                  ) : m.lastSubscription ? (
+                    // The tier they held is still worth naming, but only as
+                    // history: a lapsed subscription is not a tier they hold.
+                    <span className="text-muted-foreground">
+                      {ar
+                        ? m.lastSubscription.tierNameAr
+                        : m.lastSubscription.tierNameEn}{" "}
+                      (
+                      {
+                        (MEMBER_STATUS_LABELS[m.lastSubscription.status] ??
+                          MEMBER_STATUS_LABELS.expired)[ar ? "ar" : "en"]
+                      }
+                      )
+                    </span>
+                  ) : (
+                    "—"
+                  )}
                 </td>
                 <td className="p-3 tabular-nums">
                   {m.subscription?.endDate
