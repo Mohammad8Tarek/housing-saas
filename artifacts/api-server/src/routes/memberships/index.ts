@@ -153,11 +153,11 @@ router.get(
               sql<number>`count(*) filter (where ${memberSubscriptionsTable.status} = 'active' and ${memberSubscriptionsTable.endDate} <= (current_date + interval '30 days'))`.mapWith(
                 Number,
               ),
-            // A cancelled subscription is void: it bills nothing and collects
-            // nothing. Counting it left the register reading "0 of 2,500" for
-            // money nobody owes.
+            // Money received is money received: a cancelled subscription that
+            // was paid and not refunded still counts here. Only the billed side
+            // skips cancelled rows, so the ratio reads against what is owed.
             collected:
-              sql<number>`coalesce(sum(${memberSubscriptionsTable.paidAmount}) filter (where ${memberSubscriptionsTable.status} <> 'cancelled'), 0)`.mapWith(
+              sql<number>`coalesce(sum(${memberSubscriptionsTable.paidAmount}), 0)`.mapWith(
                 Number,
               ),
             billed:
@@ -283,10 +283,10 @@ router.get(
       }
 
       const rows = found.subscriptions;
-      // Cancelled rows are void: they are listed, but they bill and collect
-      // nothing, so a tier's money numbers stay the money of live business.
+      // Cancelled rows bill nothing, but cash that was actually received stays
+      // received: only the billed side skips them.
       const liveRows = rows.filter((row) => row.status !== "cancelled");
-      const collected = liveRows.reduce(
+      const collected = rows.reduce(
         (sum, row) => sum + Number(row.paidAmount ?? 0),
         0,
       );
