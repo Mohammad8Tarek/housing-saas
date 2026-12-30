@@ -113,9 +113,13 @@ export default function Rates() {
     checkOut: isoInDays(1),
   });
 
+  // A refused load is not an empty list of rate plans: say so.
+  const [plansError, setPlansError] = useState(false);
+
   const loadPlans = useCallback(async () => {
     if (!propertyId) return;
     setLoading(true);
+    setPlansError(false);
     try {
       const res = await api("/api/front-office/rate-plans");
       if (!res.ok) throw new Error("Failed to load rate plans");
@@ -123,6 +127,7 @@ export default function Rates() {
       setPlans(data.ratePlans ?? []);
     } catch {
       setPlans([]);
+      setPlansError(true);
     } finally {
       setLoading(false);
     }
@@ -368,6 +373,19 @@ export default function Rates() {
         <CardContent>
           {loading ? (
             <TableSkeleton rows={5} columns={6} />
+          ) : plansError ? (
+            <div className="flex flex-wrap items-center gap-2 rounded-md border border-destructive/40 p-3 text-sm text-destructive">
+              {ar
+                ? "تعذّر تحميل خطط الأسعار. القائمة الفارغة ليست قراءة."
+                : "Could not load the rate plans. An empty list here is not a reading."}
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => void loadPlans()}
+              >
+                {ar ? "إعادة المحاولة" : "Try again"}
+              </Button>
+            </div>
           ) : (
             <Table>
               <TableHeader>

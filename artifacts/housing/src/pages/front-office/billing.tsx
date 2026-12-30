@@ -241,9 +241,14 @@ export default function Billing() {
     discountOn: "room",
   });
 
+  // A failed load must not look like "no folios": an empty cashier screen reads
+  // as a quiet day, and that is the one thing it must never pretend.
+  const [foliosError, setFoliosError] = useState<string | null>(null);
+
   const loadFolios = useCallback(async () => {
     if (!propertyId) return;
     setFoliosLoading(true);
+    setFoliosError(null);
     try {
       const res = await api(`/api/front-office/folios?status=${statusFilter}`);
       if (!res.ok) throw new Error("Failed to load folios");
@@ -251,10 +256,15 @@ export default function Billing() {
       setFolios(data.folios ?? []);
     } catch {
       setFolios([]);
+      setFoliosError(
+        ar
+          ? "تعذّر تحميل الحسابات. القائمة أدناه ليست قراءة، وليست صفراً."
+          : "Could not load the folios. The list below is not a reading, and not a zero.",
+      );
     } finally {
       setFoliosLoading(false);
     }
-  }, [api, propertyId, statusFilter]);
+  }, [api, propertyId, statusFilter, ar]);
 
   const loadUnposted = useCallback(async () => {
     const res = await api("/api/front-office/unposted-lines");
@@ -857,9 +867,28 @@ export default function Billing() {
                   <TableRow>
                     <TableCell
                       colSpan={7}
-                      className="py-8 text-center text-sm text-muted-foreground"
+                      className={
+                        foliosError
+                          ? "py-8 text-center text-sm text-destructive"
+                          : "py-8 text-center text-sm text-muted-foreground"
+                      }
                     >
-                      {ar ? "لا توجد حسابات مطابقة" : "No matching folios"}
+                      {foliosError ? (
+                        <span className="inline-flex flex-wrap items-center justify-center gap-2">
+                          {foliosError}
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => void loadFolios()}
+                          >
+                            {ar ? "إعادة المحاولة" : "Try again"}
+                          </Button>
+                        </span>
+                      ) : ar ? (
+                        "لا توجد حسابات مطابقة"
+                      ) : (
+                        "No matching folios"
+                      )}
                     </TableCell>
                   </TableRow>
                 ) : (
