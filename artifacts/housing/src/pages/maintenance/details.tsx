@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useParams, useLocation } from "wouter";
+import { Link, useParams, useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import {
   useListMaintenance,
@@ -110,7 +110,10 @@ export default function MaintenanceDetails() {
       setLocation("/maintenance");
     }
   };
-  const { activePropertyId } = useProperty();
+  const { activePropertyId, propertySlug } = useProperty() as {
+    activePropertyId?: number | string;
+    propertySlug?: string;
+  };
   const { language } = useLanguage();
   const ar = language === "ar";
   const { can, isSuperAdmin, isAdmin } = usePermission();
@@ -368,10 +371,20 @@ export default function MaintenanceDetails() {
                   </p>
                   <p className="text-sm font-bold text-foreground flex items-center gap-1.5">
                     <DoorClosed className="w-4 h-4 text-primary shrink-0" />
-                    <span>
-                      {ar ? "غرفة" : "Room"}{" "}
-                      {ticket.roomNumber || ticket.roomId || "—"}
-                    </span>
+                    {ticket.roomId ? (
+                      // The ticket belongs to a room, so the room opens.
+                      <Link
+                        href={`/${propertySlug || "all"}/housing/rooms/${ticket.roomId}`}
+                        className="text-primary hover:underline"
+                      >
+                        {ar ? "غرفة" : "Room"}{" "}
+                        {ticket.roomNumber || ticket.roomId}
+                      </Link>
+                    ) : (
+                      <span>
+                        {ar ? "غرفة" : "Room"} {ticket.roomNumber || "—"}
+                      </span>
+                    )}
                   </p>
                   {(ticket.buildingName || ticket.floorNumber) && (
                     <div className="flex items-center gap-1.5 mt-1 text-xs flex-wrap">
