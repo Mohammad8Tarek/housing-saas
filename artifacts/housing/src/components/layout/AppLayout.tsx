@@ -697,6 +697,10 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           label: pageName("attendance", ar),
         },
         {
+          href: "/hr/leave",
+          label: ar ? "الإجازات" : "Leave",
+        },
+        {
           href: "/hr/payroll",
           needs: "view_salary",
           label: pageName("payroll", ar),
