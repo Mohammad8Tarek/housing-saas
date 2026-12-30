@@ -1752,7 +1752,10 @@ export const HrAttendanceImportBody = erpCsvImportBody;
 // ─── memberships ───────────────────────────────────────────────────────────
 export const FamilyMemberParams = z.object({ id: zId, familyId: zId });
 
-export const MembershipsListQuery = erpListQuery();
+export const MembershipsListQuery = erpListQuery({
+  /** Members whose live subscription ends within this many days. */
+  expiringWithin: optInt(1, 365),
+});
 
 export const CreateMembershipTierBody = z
   .object({
