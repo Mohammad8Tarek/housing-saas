@@ -153,12 +153,15 @@ router.get(
               sql<number>`count(*) filter (where ${memberSubscriptionsTable.status} = 'active' and ${memberSubscriptionsTable.endDate} <= (current_date + interval '30 days'))`.mapWith(
                 Number,
               ),
+            // A cancelled subscription is void: it bills nothing and collects
+            // nothing. Counting it left the register reading "0 of 2,500" for
+            // money nobody owes.
             collected:
-              sql<number>`coalesce(sum(${memberSubscriptionsTable.paidAmount}), 0)`.mapWith(
+              sql<number>`coalesce(sum(${memberSubscriptionsTable.paidAmount}) filter (where ${memberSubscriptionsTable.status} <> 'cancelled'), 0)`.mapWith(
                 Number,
               ),
             billed:
-              sql<number>`coalesce(sum(${memberSubscriptionsTable.price}), 0)`.mapWith(
+              sql<number>`coalesce(sum(${memberSubscriptionsTable.price}) filter (where ${memberSubscriptionsTable.status} <> 'cancelled'), 0)`.mapWith(
                 Number,
               ),
           })
@@ -280,11 +283,17 @@ router.get(
       }
 
       const rows = found.subscriptions;
-      const collected = rows.reduce(
+      // Cancelled rows are void: they are listed, but they bill and collect
+      // nothing, so a tier's money numbers stay the money of live business.
+      const liveRows = rows.filter((row) => row.status !== "cancelled");
+      const collected = liveRows.reduce(
         (sum, row) => sum + Number(row.paidAmount ?? 0),
         0,
       );
-      const billed = rows.reduce((sum, row) => sum + Number(row.price ?? 0), 0);
+      const billed = liveRows.reduce(
+        (sum, row) => sum + Number(row.price ?? 0),
+        0,
+      );
 
       res.json({
         success: true,
@@ -531,14 +540,24 @@ router.get(
           )
           .orderBy(desc(memberSubscriptionsTable.startDate));
 
+        // Two picks per member: the live subscription, which is the one whose
+        // tier and end date the register may print, and the newest of any
+        // status, so a cancelled or expired subscription is not mistaken for
+        // the member's current one. A cancelled subscription used to print its
+        // end date beside an active member.
         const latest = new Map<number, (typeof subs)[number]>();
-        for (const s of subs)
-          if (!latest.has(s.memberId)) latest.set(s.memberId, s);
+        const latestAny = new Map<number, (typeof subs)[number]>();
+        for (const s of subs) {
+          if (!latestAny.has(s.memberId)) latestAny.set(s.memberId, s);
+          if (s.status === "active" && !latest.has(s.memberId))
+            latest.set(s.memberId, s);
+        }
 
         return {
           rows: members.map((m) => ({
             ...m,
             subscription: latest.get(m.id) ?? null,
+            lastSubscription: latestAny.get(m.id) ?? null,
           })),
           total: Number(counted?.total ?? 0),
         };

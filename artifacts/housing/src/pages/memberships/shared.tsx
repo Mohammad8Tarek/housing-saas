@@ -104,7 +104,10 @@ export type Member = {
   joinDate: string;
   status: string;
   notes: string;
+  /** The live subscription, the only one whose tier and end date may show. */
   subscription: Subscription | null;
+  /** The newest subscription of any status, so a lapsed one is not lost. */
+  lastSubscription?: Subscription | null;
 };
 
 export type FamilyMember = {
