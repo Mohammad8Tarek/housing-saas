@@ -1226,16 +1226,35 @@ router.patch(
           .returning();
 
         if (row) {
-          const memberStatus =
-            row.status === "frozen"
-              ? "frozen"
-              : row.status === "cancelled"
-                ? "cancelled"
-                : "active";
-          await tenantDb
-            .update(membersTable)
-            .set({ status: memberStatus })
-            .where(eq(membersTable.id, row.memberId));
+          if (row.status === "cancelled") {
+            // Cancelling a subscription ends the subscription, not the person:
+            // the member stays on the register, and reads active unless they
+            // still hold another live subscription of their own.
+            const [other] = await tenantDb
+              .select({ id: memberSubscriptionsTable.id })
+              .from(memberSubscriptionsTable)
+              .where(
+                and(
+                  eq(memberSubscriptionsTable.memberId, row.memberId),
+                  inArray(memberSubscriptionsTable.status, [
+                    "active",
+                    "frozen",
+                  ]),
+                ),
+              )
+              .limit(1);
+            if (!other) {
+              await tenantDb
+                .update(membersTable)
+                .set({ status: "active" })
+                .where(eq(membersTable.id, row.memberId));
+            }
+          } else {
+            await tenantDb
+              .update(membersTable)
+              .set({ status: row.status === "frozen" ? "frozen" : "active" })
+              .where(eq(membersTable.id, row.memberId));
+          }
         }
 
         // What was collected since the last save is today's money. Lowering the
