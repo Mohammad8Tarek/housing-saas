@@ -86,11 +86,14 @@ export default function RestaurantBoardPage() {
     retry: false,
   });
 
+  // The board is the open checks by default; a settled or voided check is a
+  // record too, and the API already filters by status.
+  const [checkStatus, setCheckStatus] = useState<string>("open");
   const checks = useQuery({
-    queryKey: ["/api/restaurant/checks", propertyId, activeOutlet],
+    queryKey: ["/api/restaurant/checks", propertyId, activeOutlet, checkStatus],
     queryFn: () =>
       apiGet<{ success: boolean; data: CheckRow[] }>(
-        `/api/restaurant/checks?status=open&outletId=${activeOutlet}`,
+        `/api/restaurant/checks?status=${checkStatus}&outletId=${activeOutlet}`,
         propertyId,
       ),
     enabled: !!propertyId && !!activeOutlet,
@@ -186,6 +189,24 @@ export default function RestaurantBoardPage() {
               <RefreshCw className="h-4 w-4 me-2" />
               {ar ? "تحديث" : "Refresh"}
             </Button>
+            <div className="flex items-center gap-1 rounded-md border border-border p-0.5">
+              {[
+                { key: "open", ar: "مفتوحة", en: "Open" },
+                { key: "settled", ar: "مغلقة", en: "Settled" },
+                { key: "void", ar: "ملغاة", en: "Void" },
+                { key: "all", ar: "الكل", en: "All" },
+              ].map((option) => (
+                <Button
+                  key={option.key}
+                  size="sm"
+                  variant={checkStatus === option.key ? "secondary" : "ghost"}
+                  className="h-7 px-2 text-xs"
+                  onClick={() => setCheckStatus(option.key)}
+                >
+                  {ar ? option.ar : option.en}
+                </Button>
+              ))}
+            </div>
             <CsvTransfer
               ar={ar}
               propertyId={propertyId ?? null}
@@ -310,11 +331,31 @@ export default function RestaurantBoardPage() {
             skeletonRows={4}
             empty={
               <EmptyState
-                title={ar ? "لا فواتير مفتوحة" : "No open checks"}
+                title={
+                  checkStatus === "open"
+                    ? ar
+                      ? "لا فواتير مفتوحة"
+                      : "No open checks"
+                    : checkStatus === "settled"
+                      ? ar
+                        ? "لا فواتير مغلقة"
+                        : "No settled checks"
+                      : checkStatus === "void"
+                        ? ar
+                          ? "لا فواتير ملغاة"
+                          : "No voided checks"
+                        : ar
+                          ? "لا فواتير"
+                          : "No checks"
+                }
                 description={
-                  ar
-                    ? "افتح فاتورة من تربيزة أو من الزر بالأعلى."
-                    : "Open a check from a table, or from the button above."
+                  checkStatus === "open"
+                    ? ar
+                      ? "افتح فاتورة من تربيزة أو من الزر بالأعلى."
+                      : "Open a check from a table, or from the button above."
+                    : ar
+                      ? "غيّر التصفية أعلاه لعرض الفواتير المفتوحة."
+                      : "Change the filter above to see the open checks."
                 }
               />
             }
