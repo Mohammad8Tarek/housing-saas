@@ -459,8 +459,23 @@ router.get(
       const limit = Math.min(500, Math.max(1, Number(req.query.limit) || 200));
       const offset = (page - 1) * limit;
 
+      const expiringWithin = req.query.expiringWithin
+        ? Number(req.query.expiringWithin)
+        : null;
+
       const filters: SQL[] = [];
       if (status !== "all") filters.push(eq(membersTable.status, status));
+      // The KPI on the register says how many subscriptions end within 30 days;
+      // this is the list behind that number, counted the same way the summary
+      // counts it: an active subscription whose end date is inside the window.
+      if (expiringWithin) {
+        filters.push(sql`${membersTable.id} IN (
+          SELECT ms.member_id
+            FROM member_subscriptions ms
+           WHERE ms.status = 'active'
+             AND ms.end_date <= (current_date + (${expiringWithin} * interval '1 day'))
+        )`);
+      }
       if (search) {
         const like = `%${search}%`;
         filters.push(

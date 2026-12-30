@@ -98,6 +98,9 @@ export default function MembersPage() {
 
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("all");
+  // The KPI "expire in 30 days" is a number the register can open: this is the
+  // window it asks the API for.
+  const [expiringWithin, setExpiringWithin] = useState<number | null>(null);
   const [open, setOpen] = useState(false);
   // null = new member, an id = correcting that member.
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -130,6 +133,7 @@ export default function MembersPage() {
       propertyId,
       debouncedSearch,
       status,
+      expiringWithin,
       page,
       pageSize,
     ],
@@ -139,7 +143,9 @@ export default function MembersPage() {
         data: Member[];
         pagination?: { total: number };
       }>(
-        `/api/memberships/members?status=${status}&search=${encodeURIComponent(debouncedSearch)}&page=${page}&limit=${pageSize}`,
+        `/api/memberships/members?status=${status}&search=${encodeURIComponent(debouncedSearch)}&page=${page}&limit=${pageSize}${
+          expiringWithin ? `&expiringWithin=${expiringWithin}` : ""
+        }`,
         propertyId,
       ),
     enabled: !!propertyId,
@@ -333,16 +339,30 @@ export default function MembersPage() {
             ar ? `من ${s?.members.total ?? 0}` : `of ${s?.members.total ?? 0}`
           }
         />
-        <KpiCard
-          label={ar ? "اشتراكات سارية" : "Live subscriptions"}
-          value={String(s?.subscriptions.active ?? 0)}
-          icon={Users}
-          hint={
+        <button
+          type="button"
+          className="text-start"
+          title={
             ar
-              ? `${s?.subscriptions.expiringSoon ?? 0} تنتهي خلال 30 يومًا`
-              : `${s?.subscriptions.expiringSoon ?? 0} expire in 30 days`
+              ? "اعرض الاشتراكات التي تنتهي خلال 30 يومًا"
+              : "Show the subscriptions that end within 30 days"
           }
-        />
+          onClick={() => {
+            setStatus("active");
+            setExpiringWithin(30);
+          }}
+        >
+          <KpiCard
+            label={ar ? "اشتراكات سارية" : "Live subscriptions"}
+            value={String(s?.subscriptions.active ?? 0)}
+            icon={Users}
+            hint={
+              ar
+                ? `${s?.subscriptions.expiringSoon ?? 0} تنتهي خلال 30 يومًا — اضغط للعرض`
+                : `${s?.subscriptions.expiringSoon ?? 0} expire in 30 days — click to list`
+            }
+          />
+        </button>
         <KpiCard
           label={ar ? "مجمّد" : "Frozen"}
           value={String(s?.members.frozen ?? 0)}
@@ -377,12 +397,24 @@ export default function MembersPage() {
               />
             </div>
             <select
-              value={status}
-              onChange={(e) => setStatus(e.target.value)}
+              value={expiringWithin ? "expiring" : status}
+              onChange={(e) => {
+                const next = e.target.value;
+                if (next === "expiring") {
+                  setStatus("active");
+                  setExpiringWithin(30);
+                } else {
+                  setExpiringWithin(null);
+                  setStatus(next);
+                }
+              }}
               className="h-9 rounded-md border bg-card px-3 text-[12.5px] text-muted-foreground"
             >
               <option value="all">{ar ? "الكل" : "All"}</option>
               <option value="active">{ar ? "نشط" : "Active"}</option>
+              <option value="expiring">
+                {ar ? "تنتهي خلال 30 يومًا" : "Expiring in 30 days"}
+              </option>
               <option value="frozen">{ar ? "مجمّد" : "Frozen"}</option>
               <option value="expired">{ar ? "منتهي" : "Expired"}</option>
               <option value="cancelled">{ar ? "ملغي" : "Cancelled"}</option>
