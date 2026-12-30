@@ -17,6 +17,8 @@ import {
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 import { DataPagination } from "@/components/DataPagination";
+import { Link } from "wouter";
+import { useProperty } from "@/context/PropertyContext";
 import { format } from "date-fns";
 import {
   Trash,
@@ -176,6 +178,7 @@ export function TicketsTable({
   currentPage,
   onPageChange,
 }: TicketsTableProps) {
+  const { propertySlug } = useProperty() as { propertySlug?: string };
   return (
     <div className="border rounded-xl bg-card overflow-hidden shadow-xs w-full">
       <Table className="w-full table-fixed">
@@ -301,12 +304,16 @@ export function TicketsTable({
 
               {isVisible("id") && (
                 <TableCell className="font-mono text-xs font-bold text-muted-foreground px-2 text-center">
-                  <div
-                    className="truncate"
+                  {/* The number opens the ticket's own page, the row still
+                      opens the quick view; the anchor stops the row click. */}
+                  <Link
+                    href={`/${propertySlug || "all"}/maintenance/${req.id}`}
+                    onClick={(e) => e.stopPropagation()}
+                    className="truncate text-primary hover:underline"
                     title={req.ticketNo ?? `#${req.id}`}
                   >
                     {req.ticketNo ?? `#${req.id}`}
-                  </div>
+                  </Link>
                   {req.isOverdue && (
                     <span
                       className="mt-0.5 inline-block rounded-full bg-status-rejected-text/10 text-status-rejected-text border border-status-rejected-text/30 px-1.5 text-xs font-sans font-semibold"
