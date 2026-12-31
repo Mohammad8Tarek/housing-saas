@@ -3,6 +3,7 @@ import { DebouncedSearchInput } from "@/components/ui/debounced-search-input";
 import { ColumnChooser } from "@/components/ui/column-chooser";
 import { List, LayoutGrid, FileText, Upload } from "lucide-react";
 import { usePermission } from "@/hooks/use-permission";
+import { PermissionGate } from "@/components/ui/permission-gate";
 
 interface TicketsToolbarProps {
   ar: boolean;
@@ -87,19 +88,21 @@ export function TicketsToolbar({
 
           {/* Export Excel */}
           {canExport && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={onExportExcel}
-              disabled={isExporting}
-              className="h-8 text-xs gap-1.5 font-medium bg-background"
-              title={ar ? "تصدير إلى Excel" : "Export Excel"}
-            >
-              <FileText className="w-3.5 h-3.5" />
-              <span className="hidden md:inline">
-                {ar ? "تصدير" : "Export"}
-              </span>
-            </Button>
+            <PermissionGate module="maintenance" action="export">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={onExportExcel}
+                disabled={isExporting}
+                className="h-8 text-xs gap-1.5 font-medium bg-background"
+                title={ar ? "تصدير إلى Excel" : "Export Excel"}
+              >
+                <FileText className="w-3.5 h-3.5" />
+                <span className="hidden md:inline">
+                  {ar ? "تصدير" : "Export"}
+                </span>
+              </Button>
+            </PermissionGate>
           )}
 
           {/* Import CSV */}

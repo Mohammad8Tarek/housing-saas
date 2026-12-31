@@ -39,6 +39,7 @@ import {
 
 import { showApiError } from "@/lib/api-error";
 import { useScopedPath } from "@/lib/scoped-path";
+import { PermissionGate } from "@/components/ui/permission-gate";
 type Plan = {
   dryRun: boolean;
   total: number;
@@ -184,16 +185,18 @@ export default function AccountingAccountsPage() {
         }
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <Button variant="outline" size="sm" asChild>
-              <a
-                href={`${getApiBaseUrl()}/api/accounting/accounts/export.csv?propertyId=${propertyId ?? ""}`}
-                target="_blank"
-                rel="noreferrer"
-              >
-                <Download className="me-2 h-4 w-4" />
-                {ar ? "تصدير" : "Export"}
-              </a>
-            </Button>
+            <PermissionGate module="accounting" action="export">
+              <Button variant="outline" size="sm" asChild>
+                <a
+                  href={`${getApiBaseUrl()}/api/accounting/accounts/export.csv?propertyId=${propertyId ?? ""}`}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <Download className="me-2 h-4 w-4" />
+                  {ar ? "تصدير" : "Export"}
+                </a>
+              </Button>
+            </PermissionGate>
             {can("accounting", "manage_accounts") && (
               <Button
                 variant="outline"

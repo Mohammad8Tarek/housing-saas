@@ -10,6 +10,7 @@ import {
 import { ColumnChooser } from "@/components/ui/column-chooser";
 
 import { RES_COLS } from "../utils";
+import { PermissionGate } from "@/components/ui/permission-gate";
 
 interface ReservationsToolbarProps {
   ar: boolean;
@@ -73,14 +74,16 @@ export function ReservationsToolbar({
         onHideAll={resHideAll}
         ar={ar}
       />
-      <Button
-        variant="outline"
-        size="sm"
-        onClick={exportResExcel}
-        className="h-10"
-      >
-        {ar ? "تصدير" : "Export"}
-      </Button>
+      <PermissionGate module="reservations" action="export">
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={exportResExcel}
+          className="h-10"
+        >
+          {ar ? "تصدير" : "Export"}
+        </Button>
+      </PermissionGate>
     </div>
   );
 }

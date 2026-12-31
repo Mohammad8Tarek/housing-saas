@@ -18,6 +18,7 @@ import { Label } from "@/components/ui/label";
 import { PageHeader } from "@/components/ui/page-header";
 import { useLanguage } from "@/context/LanguageContext";
 import { apiGet, money, useActivePropertyId } from "./shared";
+import { PermissionGate } from "@/components/ui/permission-gate";
 
 type SupplierRow = {
   supplierId: number | null;
@@ -172,15 +173,17 @@ export default function ProcurementSpendPage() {
                 className={`h-4 w-4 ${query.isFetching ? "animate-spin" : ""}`}
               />
             </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={exportCsv}
-              className="gap-1.5"
-            >
-              <Download className="h-4 w-4" />
-              {ar ? "تصدير" : "Export"}
-            </Button>
+            <PermissionGate module="procurement" action="export">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={exportCsv}
+                className="gap-1.5"
+              >
+                <Download className="h-4 w-4" />
+                {ar ? "تصدير" : "Export"}
+              </Button>
+            </PermissionGate>
           </div>
         }
       />
