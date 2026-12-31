@@ -7,16 +7,22 @@ const { MODULE_ACTIONS, ROLE_DEFAULT_PERMISSIONS } =
 
 const readOnly: string[] = ROLE_DEFAULT_PERMISSIONS.read_only ?? [];
 
-const everyViewPermission = Object.entries(MODULE_ACTIONS).flatMap(
+const HELD_BACK = new Set(["view_sensitive", "view_salary"]);
+
+const everyReadPermission = Object.entries(MODULE_ACTIONS).flatMap(
   ([module, actions]) =>
     (actions as string[])
-      .filter((action) => action === "view")
+      .filter((action) => action.startsWith("view") && !HELD_BACK.has(action))
       .map((action) => `${module}.${action}`),
 );
 
 describe("the read-only role", () => {
-  it("grants every read permission the system has", () => {
-    expect([...readOnly].sort()).toEqual([...everyViewPermission].sort());
+  it("grants every ordinary read permission the system has", () => {
+    expect([...readOnly].sort()).toEqual([...everyReadPermission].sort());
+  });
+
+  it("leaves salary and sensitive personal reads to a separate grant", () => {
+    expect(readOnly.filter((p) => HELD_BACK.has(p.split(".")[1]))).toEqual([]);
   });
 
   it("grants nothing that writes, approves or deletes", () => {

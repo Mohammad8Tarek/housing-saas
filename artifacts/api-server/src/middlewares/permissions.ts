@@ -337,12 +337,18 @@ function resolveInheritedRoles(roles: string[]): string[] {
 }
 
 export const ROLE_DEFAULT_PERMISSIONS: Record<string, string[]> = {
-  // A look-only account. Every read permission the system has, and nothing
-  // that writes, approves, deletes or takes personal data out of the system:
-  // a hotel can hand someone the screens without handing them the records.
+  // A look-only account: every ordinary read the system has, and nothing that
+  // writes, approves, deletes or exports. Salary and sensitive personal fields
+  // are left out on purpose, the same way exports are: a hotel grants those
+  // separately when it means to.
   read_only: PERMISSION_MODULES.flatMap((module) =>
     (MODULE_ACTIONS[module] ?? [])
-      .filter((action) => action === "view")
+      .filter(
+        (action) =>
+          action.startsWith("view") &&
+          action !== "view_sensitive" &&
+          action !== "view_salary",
+      )
       .map((action) => `${module}.${action}`),
   ),
   super_admin: PERMISSION_MODULES.flatMap((module) => allModulePerms(module)),
