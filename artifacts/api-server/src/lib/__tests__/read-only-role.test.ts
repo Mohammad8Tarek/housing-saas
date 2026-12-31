@@ -26,8 +26,10 @@ describe("the read-only role", () => {
   });
 
   it("grants nothing that writes, approves or deletes", () => {
+    // "view" is the read verb; the module may name the thing being viewed
+    // (maintenance.view_housekeeping), so test the action, not the suffix.
     const writes = readOnly.filter(
-      (permission) => !permission.endsWith(".view"),
+      (permission) => !(permission.split(".")[1] ?? "").startsWith("view"),
     );
     expect(writes).toEqual([]);
   });
