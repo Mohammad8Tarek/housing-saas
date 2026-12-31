@@ -42,6 +42,7 @@ import { formatDate } from "@/lib/date-utils";
 import type { LicenseStateLite } from "@/components/layout/LicenseBanner";
 
 import { showApiError } from "@/lib/api-error";
+import { PermissionGate } from "@/components/ui/permission-gate";
 interface LicenseRow extends LicenseStateLite {
   name: string;
   code: string;
@@ -259,15 +260,17 @@ export default function LicensesPage() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            onClick={exportLicenses}
-            disabled={!rows.length}
-            title={ar ? "تصدير سجل التراخيص" : "Export the license register"}
-          >
-            <Download className="w-4 h-4 me-2" />
-            {ar ? "تصدير" : "Export"}
-          </Button>
+          <PermissionGate module="properties" action="export">
+            <Button
+              variant="outline"
+              onClick={exportLicenses}
+              disabled={!rows.length}
+              title={ar ? "تصدير سجل التراخيص" : "Export the license register"}
+            >
+              <Download className="w-4 h-4 me-2" />
+              {ar ? "تصدير" : "Export"}
+            </Button>
+          </PermissionGate>
           <Button
             variant="outline"
             onClick={refresh}
