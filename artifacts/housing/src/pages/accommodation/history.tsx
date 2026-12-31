@@ -713,15 +713,17 @@ export default function HistoryPage() {
             onShowAll={histShowAll}
             onHideAll={histHideAll}
           />
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={exportExcel}
-            className="gap-2 text-status-approved-text border-status-approved-text/40 hover:bg-status-approved-bg"
-          >
-            <FileSpreadsheet className="w-4 h-4" />
-            {ar ? "تصدير إكسيل" : "Export Excel"}
-          </Button>
+          <PermissionGate module="accommodation" action="export">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={exportExcel}
+              className="gap-2 text-status-approved-text border-status-approved-text/40 hover:bg-status-approved-bg"
+            >
+              <FileSpreadsheet className="w-4 h-4" />
+              {ar ? "تصدير إكسيل" : "Export Excel"}
+            </Button>
+          </PermissionGate>
           <Button
             variant="outline"
             size="sm"
