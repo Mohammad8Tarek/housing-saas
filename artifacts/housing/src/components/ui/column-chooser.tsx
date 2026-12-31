@@ -9,6 +9,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Columns3 } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
 
 export type ColDef = {
   key: string;
@@ -61,6 +62,10 @@ export function ColumnChooser({
   onHideAll,
   ar,
 }: ColumnChooserProps) {
+  // Callers that do not pass `ar` used to fall back to English even when the
+  // app was in Arabic; take the language from the app instead.
+  const { language } = useLanguage();
+  const isAr = ar ?? language === "ar";
   const actualCols = cols || columns || [];
   const visibleCount = actualCols.filter((col) => visible?.has(col.key)).length;
 
@@ -69,7 +74,7 @@ export function ColumnChooser({
       <DropdownMenuTrigger asChild>
         <Button variant="outline" size="sm" className="gap-1.5">
           <Columns3 className="w-4 h-4" />
-          <span>{ar ? "الأعمدة" : "Columns"}</span>
+          <span>{isAr ? "الأعمدة" : "Columns"}</span>
           <span className="text-muted-foreground text-xs">
             ({visibleCount}/{actualCols.length})
           </span>
@@ -77,7 +82,7 @@ export function ColumnChooser({
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-52">
         <DropdownMenuLabel className="flex items-center justify-between">
-          <span>{ar ? "إظهار / إخفاء الأعمدة" : "Toggle Columns"}</span>
+          <span>{isAr ? "إظهار / إخفاء الأعمدة" : "Toggle Columns"}</span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
 
@@ -89,7 +94,7 @@ export function ColumnChooser({
                   className="text-xs text-blue-600 hover:underline"
                   onClick={onShowAll}
                 >
-                  {ar ? "الكل" : "All"}
+                  {isAr ? "الكل" : "All"}
                 </button>
               )}
               {onShowAll && onHideAll && (
@@ -100,7 +105,7 @@ export function ColumnChooser({
                   className="text-xs text-muted-foreground hover:underline"
                   onClick={onHideAll}
                 >
-                  {ar ? "إخفاء الكل" : "None"}
+                  {isAr ? "إخفاء الكل" : "None"}
                 </button>
               )}
             </div>
