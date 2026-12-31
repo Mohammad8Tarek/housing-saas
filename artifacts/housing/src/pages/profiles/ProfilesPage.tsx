@@ -950,10 +950,12 @@ export function ProfilesPage() {
               {ar ? "تصدير Excel" : "Export Excel"}
             </Button>
           </PermissionGate>
-          <Button variant="outline" onClick={() => setImportOpen(true)}>
-            <FileSpreadsheet className="w-4 h-4 mr-2 text-status-approved-text" />
-            {ar ? "استيراد Excel" : "Import Excel"}
-          </Button>
+          <PermissionGate module="profiles" action="create">
+            <Button variant="outline" onClick={() => setImportOpen(true)}>
+              <FileSpreadsheet className="w-4 h-4 mr-2 text-status-approved-text" />
+              {ar ? "استيراد Excel" : "Import Excel"}
+            </Button>
+          </PermissionGate>
           <PermissionGate module="profiles" action="create">
             <Button onClick={() => setIsOpen(true)}>
               <Plus className="w-4 h-4 mr-2" />
