@@ -337,6 +337,14 @@ function resolveInheritedRoles(roles: string[]): string[] {
 }
 
 export const ROLE_DEFAULT_PERMISSIONS: Record<string, string[]> = {
+  // A look-only account. Every read permission the system has, and nothing
+  // that writes, approves, deletes or takes personal data out of the system:
+  // a hotel can hand someone the screens without handing them the records.
+  read_only: PERMISSION_MODULES.flatMap((module) =>
+    (MODULE_ACTIONS[module] ?? [])
+      .filter((action) => action === "view")
+      .map((action) => `${module}.${action}`),
+  ),
   super_admin: PERMISSION_MODULES.flatMap((module) => allModulePerms(module)),
   system_admin: PERMISSION_MODULES.flatMap((module) => allModulePerms(module)),
   admin: [
