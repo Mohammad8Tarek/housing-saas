@@ -48,6 +48,7 @@ import {
 } from "./shared";
 
 import { showApiError } from "@/lib/api-error";
+import { PermissionGate } from "@/components/ui/permission-gate";
 const emptyOutlet = {
   code: "",
   nameAr: "",
@@ -244,20 +245,22 @@ export default function RestaurantMenuPage() {
                   <Plus className="h-4 w-4 me-2" />
                   {ar ? "منفذ جديد" : "New outlet"}
                 </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() =>
-                    download(
-                      `/api/restaurant/menu/items/export.csv?outletId=${activeOutlet}`,
-                      `menu-${new Date().toISOString().slice(0, 10)}.csv`,
-                    )
-                  }
-                  disabled={!activeOutlet}
-                >
-                  <Download className="h-4 w-4 me-2" />
-                  {ar ? "تصدير" : "Export"}
-                </Button>
+                <PermissionGate module="restaurant" action="export">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() =>
+                      download(
+                        `/api/restaurant/menu/items/export.csv?outletId=${activeOutlet}`,
+                        `menu-${new Date().toISOString().slice(0, 10)}.csv`,
+                      )
+                    }
+                    disabled={!activeOutlet}
+                  >
+                    <Download className="h-4 w-4 me-2" />
+                    {ar ? "تصدير" : "Export"}
+                  </Button>
+                </PermissionGate>
                 <Button
                   variant="outline"
                   size="sm"

@@ -62,6 +62,7 @@ import {
 } from "./shared";
 
 import { showApiError } from "@/lib/api-error";
+import { PermissionGate } from "@/components/ui/permission-gate";
 type ImportPlan = {
   dryRun: boolean;
   total: number;
@@ -412,12 +413,14 @@ export default function HrEmployeesPage() {
         }
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <Button variant="outline" size="sm" asChild>
-              <a href={exportHref} target="_blank" rel="noreferrer">
-                <Download className="me-2 h-4 w-4" />
-                {ar ? "تصدير" : "Export"}
-              </a>
-            </Button>
+            <PermissionGate module="hr" action="export">
+              <Button variant="outline" size="sm" asChild>
+                <a href={exportHref} target="_blank" rel="noreferrer">
+                  <Download className="me-2 h-4 w-4" />
+                  {ar ? "تصدير" : "Export"}
+                </a>
+              </Button>
+            </PermissionGate>
             {can("hr", "create") && (
               <Button
                 variant="outline"
