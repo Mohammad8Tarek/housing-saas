@@ -260,7 +260,7 @@ export default function LicensesPage() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <PermissionGate module="properties" action="export">
+          <PermissionGate module="settings" action="export">
             <Button
               variant="outline"
               onClick={exportLicenses}
