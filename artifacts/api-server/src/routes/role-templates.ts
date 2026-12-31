@@ -77,6 +77,7 @@ const SYSTEM_TEMPLATES: Array<{ key: string; nameAr: string; nameEn: string }> =
     },
     { key: "night_auditor", nameAr: "مراجع ليلي", nameEn: "Night Auditor" },
     { key: "club_desk", nameAr: "مسؤول مكتب النادي", nameEn: "Club Desk" },
+    { key: "read_only", nameAr: "قراءة فقط", nameEn: "Read Only" },
   ];
 
 /** Every permission key the system knows ("module.action"). */
