@@ -431,6 +431,20 @@ export const effectivePermissionKeys = (
 };
 
 export const ROLE_DEFAULT_PERMISSIONS: Record<string, string[]> = {
+  // A look-only account: every ordinary read the system has, and nothing that
+  // writes, approves, deletes or exports. Salary and sensitive personal fields
+  // are left out on purpose, the same way exports are: a hotel grants those
+  // separately when it means to. Mirrors the API's list exactly.
+  read_only: MODULES.flatMap((module) =>
+    (MODULE_ACTIONS[module] ?? [])
+      .filter(
+        (action) =>
+          action.startsWith("view") &&
+          action !== "view_sensitive" &&
+          action !== "view_salary",
+      )
+      .map((action) => permKey(module, action)),
+  ),
   super_admin: MODULES.flatMap((module) => allModulePerms(module)),
   system_admin: MODULES.flatMap((module) => allModulePerms(module)),
   admin: MODULES.filter((module) => module !== "properties").flatMap((module) =>
