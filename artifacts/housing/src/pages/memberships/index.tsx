@@ -330,15 +330,29 @@ export default function MembersPage() {
       />
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <KpiCard
-          label={ar ? "أعضاء نشطون" : "Active members"}
-          value={String(s?.members.active ?? 0)}
-          icon={UserCheck}
-          tone="gold"
-          hint={
-            ar ? `من ${s?.members.total ?? 0}` : `of ${s?.members.total ?? 0}`
+        <button
+          type="button"
+          className="text-start"
+          title={
+            ar
+              ? "اعرض الأعضاء النشطين في السجل"
+              : "Show the active members in the register"
           }
-        />
+          onClick={() => {
+            setStatus("active");
+            setExpiringWithin(null);
+          }}
+        >
+          <KpiCard
+            label={ar ? "أعضاء نشطون" : "Active members"}
+            value={String(s?.members.active ?? 0)}
+            icon={UserCheck}
+            tone="gold"
+            hint={
+              ar ? `من ${s?.members.total ?? 0}` : `of ${s?.members.total ?? 0}`
+            }
+          />
+        </button>
         <button
           type="button"
           className="text-start"
@@ -363,11 +377,25 @@ export default function MembersPage() {
             }
           />
         </button>
-        <KpiCard
-          label={ar ? "مجمّد" : "Frozen"}
-          value={String(s?.members.frozen ?? 0)}
-          icon={Snowflake}
-        />
+        <button
+          type="button"
+          className="text-start"
+          title={
+            ar
+              ? "اعرض الأعضاء المجمّدين في السجل"
+              : "Show the frozen members in the register"
+          }
+          onClick={() => {
+            setStatus("frozen");
+            setExpiringWithin(null);
+          }}
+        >
+          <KpiCard
+            label={ar ? "مجمّد" : "Frozen"}
+            value={String(s?.members.frozen ?? 0)}
+            icon={Snowflake}
+          />
+        </button>
         <KpiCard
           label={ar ? "محصّل من الاشتراكات" : "Collected"}
           value={money(s?.subscriptions.collected ?? 0)}
