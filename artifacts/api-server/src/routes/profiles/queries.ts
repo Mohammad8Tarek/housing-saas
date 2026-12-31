@@ -184,7 +184,7 @@ router.get(
               .where(
                 and(
                   inArray(assignmentsTable.profileId, ids),
-                  eq(assignmentsTable.status, "active"),
+                  eq(assignmentsTable.status, "ACTIVE"),
                 ),
               )
           : [];
