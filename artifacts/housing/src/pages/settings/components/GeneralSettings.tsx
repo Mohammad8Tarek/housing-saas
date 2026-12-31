@@ -25,6 +25,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useUpdateSettings } from "@workspace/api-client-react";
 import { resizeImage } from "../utils/resizeImage";
 import type { SettingsFormData } from "../hooks/useSettingsForm";
+import { PermissionGate } from "@/components/ui/permission-gate";
 
 interface GeneralSettingsProps {
   activePropertyId: number | null;
@@ -126,22 +127,24 @@ export function GeneralSettings({
                 className="hidden"
                 onChange={handleLogoChange}
               />
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => logoInputRef.current?.click()}
-                disabled={logoUploading}
-              >
-                <Upload className="w-3.5 h-3.5 mr-2" />
-                {logoUploading
-                  ? ar
-                    ? "جارٍ الرفع..."
-                    : "Uploading..."
-                  : ar
-                    ? "رفع الشعار"
-                    : "Upload Logo"}
-              </Button>
+              <PermissionGate module="settings" action="edit">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => logoInputRef.current?.click()}
+                  disabled={logoUploading}
+                >
+                  <Upload className="w-3.5 h-3.5 mr-2" />
+                  {logoUploading
+                    ? ar
+                      ? "جارٍ الرفع..."
+                      : "Uploading..."
+                    : ar
+                      ? "رفع الشعار"
+                      : "Upload Logo"}
+                </Button>
+              </PermissionGate>
             </div>
           </div>
         </CardContent>
