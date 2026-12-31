@@ -9,6 +9,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { PermissionGate } from "@/components/ui/permission-gate";
+import { Link } from "wouter";
+import { useProperty } from "@/context/PropertyContext";
 import {
   LogOut,
   ArrowRightLeft,
@@ -70,6 +72,7 @@ export function InHouseTableRow({
   actions,
 }: Props) {
   const emp = empMap[a.profileId];
+  const { propertySlug } = useProperty() as { propertySlug?: string };
   const room = roomMap[a.roomId];
   const building =
     a.buildingName || (room ? buildingMap[room.buildingId] : null);
@@ -189,9 +192,19 @@ export function InHouseTableRow({
         <TableCell className="py-3">
           <div className="flex flex-col gap-0.5">
             <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="font-mono font-bold text-primary text-base">
-                {roomNum}
-              </span>
+              {a.roomId ? (
+                // The resident is in a room, so the room opens.
+                <Link
+                  href={`/${propertySlug || "all"}/housing/rooms/${a.roomId}`}
+                  className="font-mono font-bold text-primary text-base hover:underline"
+                >
+                  {roomNum}
+                </Link>
+              ) : (
+                <span className="font-mono font-bold text-primary text-base">
+                  {roomNum}
+                </span>
+              )}
               {displayBed ? (
                 <Badge
                   variant="secondary"
