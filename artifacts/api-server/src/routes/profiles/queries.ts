@@ -12,7 +12,7 @@ import {
   floorsTable,
   propertiesTable,
 } from "@workspace/db";
-import { eq, and, or, sql, SQL, asc, desc } from "drizzle-orm";
+import { eq, and, or, sql, SQL, asc, desc, inArray } from "drizzle-orm";
 import {
   GetProfileParams,
   ListProfilesQueryParams,
@@ -168,7 +168,44 @@ router.get(
         }
 
         const rows = await baseQuery;
-        return { profiles: rows, total: totalCount };
+
+        // Where each resident lives. The profile row carries no room, so the
+        // residents list could not say; one query covers the page.
+        const ids = rows.map((r: any) => r.id);
+        const rooms = ids.length
+          ? await tenantDb
+              .select({
+                profileId: assignmentsTable.profileId,
+                roomId: roomsTable.id,
+                roomNumber: roomsTable.roomNumber,
+              })
+              .from(assignmentsTable)
+              .innerJoin(roomsTable, eq(roomsTable.id, assignmentsTable.roomId))
+              .where(
+                and(
+                  inArray(assignmentsTable.profileId, ids),
+                  eq(assignmentsTable.status, "active"),
+                ),
+              )
+          : [];
+        const roomOf = new Map<
+          number,
+          { roomId: number; roomNumber: string }
+        >();
+        for (const r of rooms)
+          if (!roomOf.has(r.profileId))
+            roomOf.set(r.profileId, {
+              roomId: r.roomId,
+              roomNumber: r.roomNumber ?? "",
+            });
+
+        return {
+          profiles: rows.map((r: any) => ({
+            ...r,
+            room: roomOf.get(r.id) ?? null,
+          })),
+          total: totalCount,
+        };
       },
     );
 

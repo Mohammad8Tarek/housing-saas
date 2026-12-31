@@ -1674,6 +1674,17 @@ export function ProfilesPage() {
                     {isColVisible("status") && (
                       <TableCell className="py-2.5 whitespace-nowrap">
                         <StatusBadge status={emp.status} />
+                        {emp.room?.roomId ? (
+                          // Where the resident lives, and the room opens.
+                          <Link
+                            href={scoped(`/housing/rooms/${emp.room.roomId}`)}
+                            className="mt-1 block text-[11px] font-medium text-primary hover:underline"
+                          >
+                            {ar
+                              ? `غرفة ${emp.room.roomNumber}`
+                              : `Room ${emp.room.roomNumber}`}
+                          </Link>
+                        ) : null}
                       </TableCell>
                     )}
 
