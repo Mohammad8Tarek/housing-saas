@@ -56,6 +56,7 @@ import {
 import { useAllRows } from "@/lib/use-all-rows";
 
 import { showApiError } from "@/lib/api-error";
+import { sameStatus } from "@/lib/status";
 // Newest report first, then highest id (same order as the API).
 function newestTicketFirst(a: any, b: any) {
   const time = (t: any) =>
@@ -763,10 +764,8 @@ export default function Tickets() {
     (rooms || []).map((r: any) => [r.id, r.roomNumber]),
   );
 
-  // The API stores profile status in upper case ("ACTIVE"); compare loosely so
-  // the assignee list is not empty on a property whose profiles are all active.
-  const empOptions = profiles.filter(
-    (e: any) => String(e.status || "").toLowerCase() === "active",
+  const empOptions = profiles.filter((e: any) =>
+    sameStatus(e.status, "active"),
   );
 
   const filtered = useMemo(

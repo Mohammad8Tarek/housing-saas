@@ -37,6 +37,7 @@ import { formatDateTime } from "@/lib/date-utils";
 import { ImageLightbox } from "@/components/ui/image-lightbox";
 import { PageHeader } from "@/components/ui/page-header";
 import { useAllRows } from "@/lib/use-all-rows";
+import { sameStatus } from "@/lib/status";
 
 const PROBLEM_TYPES_AR = {
   Plumbing: "سباكة",
@@ -270,10 +271,10 @@ export default function MaintenanceDetails() {
     );
   }
 
-  // The API stores profile status in upper case ("ACTIVE"); compare loosely so
-  // the assignee list is not empty on a property whose profiles are all active.
-  const empOptions = profiles.filter(
-    (e: any) => String(e.status || "").toLowerCase() === "active",
+  // The API stores profile status in upper case ("ACTIVE"); sameStatus keeps the
+  // assignee list from coming out empty.
+  const empOptions = profiles.filter((e: any) =>
+    sameStatus(e.status, "active"),
   );
   const priorityColor = (p: any) => {
     switch ((p || "").toLowerCase()) {
