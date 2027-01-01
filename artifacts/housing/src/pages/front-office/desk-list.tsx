@@ -1,6 +1,7 @@
 import { pageName } from "@/config/page-names";
 import { useCallback, useMemo, useState } from "react";
 import type { ReactNode } from "react";
+import { Link } from "wouter";
 import { useProperty } from "@/context/PropertyContext";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -89,7 +90,11 @@ export type DeskColumn = {
   align?: "end";
   render: (
     it: DeskItem,
-    ctx: { ar: boolean; assign?: (it: DeskItem) => void },
+    ctx: {
+      ar: boolean;
+      propertySlug?: string;
+      assign?: (it: DeskItem) => void;
+    },
   ) => ReactNode;
 };
 
@@ -213,7 +218,18 @@ export const COMMON_COLUMNS: Record<string, DeskColumn> = {
     key: "room",
     en: "Room",
     ar: "الغرفة",
-    render: (it) => it.roomNumber || "—",
+    // The room the guest is in opens the room, the same as every other list.
+    render: (it, { propertySlug }) =>
+      it.roomId && it.roomNumber ? (
+        <Link
+          href={`/${propertySlug || "all"}/housing/rooms/${it.roomId}`}
+          className="underline decoration-dotted underline-offset-4 hover:text-primary tabular-nums"
+        >
+          {it.roomNumber}
+        </Link>
+      ) : (
+        (it.roomNumber ?? "—")
+      ),
   },
   status: {
     key: "status",
@@ -709,7 +725,7 @@ export default function DeskListScreen({
                           key={c.key}
                           className={c.align === "end" ? "text-end" : ""}
                         >
-                          {c.render(it, { ar })}
+                          {c.render(it, { ar, propertySlug })}
                         </TableCell>
                       ))}
                     </TableRow>
