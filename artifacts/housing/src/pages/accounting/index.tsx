@@ -278,6 +278,8 @@ export default function AccountingEntriesPage() {
           status: string;
           closedBy: string;
           closedAt: string | null;
+          // the later closed month that has to open before this one
+          reopenFirst?: string | null;
         }[];
       }>("/api/accounting/periods", propertyId),
     enabled: Boolean(propertyId) && tab === "periods",
@@ -362,6 +364,8 @@ export default function AccountingEntriesPage() {
             status: string;
             closedBy: string;
             closedAt: string | null;
+            // the later closed month that has to open before this one
+            reopenFirst?: string | null;
           }[];
         }
       | undefined
@@ -1115,6 +1119,12 @@ export default function AccountingEntriesPage() {
             />
           </div>
 
+          <p className="text-xs text-muted-foreground">
+            {ar
+              ? "إغلاق شهر يقفل معه كل الشهور التي قبله، وإعادة الفتح تبدأ من آخر شهر مغلق."
+              : "Closing a month closes every month before it, and reopening starts from the last closed month."}
+          </p>
+
           <TableShell
             loading={periodsQuery.isLoading}
             isEmpty={(periodsQuery.data?.data ?? []).length === 0}
@@ -1180,7 +1190,13 @@ export default function AccountingEntriesPage() {
                           ? "reopen_period"
                           : "close_period",
                       ) &&
-                        (row.status === "closed" ? (
+                        (row.reopenFirst ? (
+                          <span className="text-xs text-muted-foreground">
+                            {ar
+                              ? `افتح ${row.reopenFirst} أولاً`
+                              : `Reopen ${row.reopenFirst} first`}
+                          </span>
+                        ) : row.status === "closed" ? (
                           <Button
                             size="sm"
                             variant="ghost"

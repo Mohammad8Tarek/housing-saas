@@ -2,9 +2,10 @@
  * Accounting · periods and the VAT return.
  *
  * A period is open until someone closes it. A closed month refuses new entries
- * and refuses to post a draft, so "November is final" is enforced rather than
- * remembered. Closing is refused while the month still holds drafts, because a
- * draft left behind is a bill someone forgot to post.
+ * and refuses to post a draft, and so does every month before it, so "final up
+ * to November" is enforced rather than remembered. Closing is refused while
+ * those months still hold drafts, because a draft left behind is a bill someone
+ * forgot to post. Months reopen from the end, one at a time.
  *
  * The VAT return reads the same posted lines the trial balance does: output VAT
  * collected on sales against input VAT paid on purchases, with the difference
@@ -23,12 +24,18 @@ import {
   glLinesTable,
   glAccountsTable,
 } from "@workspace/db";
-import { and, asc, count, eq, sql } from "drizzle-orm";
+import { and, asc, count, eq, lte, sql } from "drizzle-orm";
 import { getTenantId } from "../../lib/request-utils.js";
 import { requirePermission } from "../../middlewares/permissions.js";
 import { logActivity } from "../../lib/activity-logger.js";
 import { actorOf } from "../procurement/shared.js";
-import { inTheBooks, lockLedger } from "../../lib/ledger.js";
+import { hotelToday } from "../../lib/business-date.js";
+import {
+  closedPeriods,
+  closedUpTo,
+  inTheBooks,
+  lockLedger,
+} from "../../lib/ledger.js";
 import { vatReturnFrom } from "../../lib/vat-return.js";
 import { validate } from "../../middlewares/validate.js";
 import {
@@ -39,6 +46,12 @@ import {
 } from "../../validation/schemas.js";
 
 const router: Router = Router();
+
+/** The month before one: "2027-01" -> "2026-12". */
+function monthBefore(period: string): string {
+  const [year, month] = period.split("-").map(Number);
+  return new Date(Date.UTC(year!, month! - 2, 1)).toISOString().slice(0, 7);
+}
 
 function requireProperty(req: Request, res: Response): number | null {
   const propertyId = getTenantId(req);
@@ -84,15 +97,34 @@ router.get(
           .orderBy(asc(glEntriesTable.period));
 
         const byPeriod = new Map(periods.map((p) => [p.period, p]));
-        return fromEntries.map((row) => {
-          const period = byPeriod.get(row.period);
+        const withEntries = new Set(fromEntries.map((row) => row.period));
+        // A closed month with nothing in it is listed too: it is the one that
+        // has to be reopened before any month behind it.
+        const months = [
+          ...fromEntries,
+          ...periods
+            .filter((p) => p.status === "closed" && !withEntries.has(p.period))
+            .map((p) => ({ period: p.period, entries: 0, drafts: 0 })),
+        ].sort((a, b) => a.period.localeCompare(b.period));
+
+        const upTo = closedUpTo(
+          periods.filter((p) => p.status === "closed").map((p) => p.period),
+        );
+        const last = upTo === null ? undefined : byPeriod.get(upTo);
+        return months.map((row) => {
+          const own = byPeriod.get(row.period);
+          const behind = last !== undefined && row.period < last.period;
+          const closed =
+            own?.status === "closed" ? own : behind ? last : undefined;
           return {
             period: row.period,
             entries: row.entries,
             drafts: row.drafts,
-            status: period?.status ?? "open",
-            closedBy: period?.closedBy ?? "",
-            closedAt: period?.closedAt ?? null,
+            status: closed ? "closed" : "open",
+            closedBy: (closed ?? own)?.closedBy ?? "",
+            closedAt: (closed ?? own)?.closedAt ?? null,
+            // the month that has to be reopened before this one can be
+            reopenFirst: behind ? last.period : null,
           };
         });
       });
@@ -117,17 +149,27 @@ router.post(
 
       const result = await withTenant(propertyId, async (tenantDb) => {
         await lockLedger(tenantDb);
-        const [drafts] = await tenantDb
-          .select({ total: count() })
+        // Closing this month closes the ones before it, so their drafts count
+        // too. A month ahead closes only itself.
+        const ahead = period > hotelToday().slice(0, 7);
+        const drafts = await tenantDb
+          .select({ period: glEntriesTable.period, total: count() })
           .from(glEntriesTable)
           .where(
             and(
-              eq(glEntriesTable.period, period),
+              ahead
+                ? eq(glEntriesTable.period, period)
+                : lte(glEntriesTable.period, period),
               eq(glEntriesTable.status, "draft"),
             ),
-          );
-        if ((drafts?.total ?? 0) > 0) {
-          return { drafts: drafts?.total ?? 0 };
+          )
+          .groupBy(glEntriesTable.period)
+          .orderBy(asc(glEntriesTable.period));
+        if (drafts.length > 0) {
+          return {
+            drafts: drafts.reduce((sum, row) => sum + row.total, 0),
+            months: drafts.map((row) => row.period).join(", "),
+          };
         }
 
         const [existing] = await tenantDb
@@ -166,7 +208,7 @@ router.post(
       if ("drafts" in result) {
         res.status(409).json({
           success: false,
-          message: `${result.drafts} draft entr${result.drafts === 1 ? "y" : "ies"} still open in ${period}; post or delete them before closing`,
+          message: `${result.drafts} draft entr${result.drafts === 1 ? "y" : "ies"} still open in ${result.months}; post or delete them before closing`,
         });
         return;
       }
@@ -210,12 +252,35 @@ router.post(
       }
 
       const updated = await withTenant(propertyId, async (tenantDb) => {
+        await lockLedger(tenantDb);
+        const last = closedUpTo(await closedPeriods(tenantDb));
+        if (last && period < last) return { reopenFirst: last };
+
         const [existing] = await tenantDb
           .select()
           .from(glPeriodsTable)
           .where(eq(glPeriodsTable.period, period))
           .limit(1);
         if (!existing) return null;
+
+        // Only this month opens. The ones before it were closed by it, so the
+        // month before takes over, closed by whoever closed this one.
+        if (period === last) {
+          const handed = {
+            status: "closed",
+            closedBy: existing.closedBy,
+            closedAt: existing.closedAt,
+          };
+          await tenantDb
+            .insert(glPeriodsTable)
+            .values({ period: monthBefore(period), ...handed })
+            .onConflictDoUpdate({
+              target: glPeriodsTable.period,
+              set: handed,
+              setWhere: sql`${glPeriodsTable.status} <> 'closed'`,
+            });
+        }
+
         const [row] = await tenantDb
           .update(glPeriodsTable)
           .set({
@@ -229,6 +294,14 @@ router.post(
         return row;
       });
 
+      if (updated && "reopenFirst" in updated) {
+        res.status(409).json({
+          success: false,
+          message: `the books are closed up to ${updated.reopenFirst}; reopen ${updated.reopenFirst} first`,
+          messageAr: `الدفاتر مقفولة حتى شهر ${updated.reopenFirst}؛ أعد فتح ${updated.reopenFirst} أولاً`,
+        });
+        return;
+      }
       if (!updated) {
         res.status(404).json({
           success: false,
