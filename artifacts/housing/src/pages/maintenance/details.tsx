@@ -312,6 +312,15 @@ export default function MaintenanceDetails() {
   const isSystemAdmin = /^(admin|super_admin|supervisor|مشرف|مدير)/i.test(
     cleanReportedBy,
   );
+  // Only link the requester when the name on the ticket is the resident the
+  // room resolves to. Two people share a room, so the room's latest assignment
+  // can easily be the roommate, and a link to the wrong person is worse than
+  // no link.
+  const reporterIsThatResident =
+    !!ticket?.residentName &&
+    cleanReportedBy.replace(/\s+/g, " ").trim() ===
+      String(ticket.residentName).replace(/\s+/g, " ").trim();
+
   const requesterDisplay = isSystemAdmin
     ? ar
       ? "إدارة السكن"
@@ -418,7 +427,9 @@ export default function MaintenanceDetails() {
                   </p>
                   <p className="text-sm font-medium text-foreground flex items-center gap-1.5">
                     <User className="w-4 h-4 text-slate-500 shrink-0" />
-                    {ticket?.residentProfileId && !isSystemAdmin ? (
+                    {ticket?.residentProfileId &&
+                    reporterIsThatResident &&
+                    !isSystemAdmin ? (
                       <Link
                         href={`/${propertySlug || "all"}/profiles/${ticket.residentProfileId}`}
                         className="underline decoration-dotted underline-offset-4 hover:text-primary"
