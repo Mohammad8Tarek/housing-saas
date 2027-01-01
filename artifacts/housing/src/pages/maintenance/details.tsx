@@ -29,6 +29,7 @@ import {
   Building2,
   Layers,
   User,
+  Trash2,
 } from "lucide-react";
 import { usePermission } from "@/hooks/use-permission";
 import { DetailSkeleton } from "@/components/ui/page-states";
@@ -38,6 +39,7 @@ import { ImageLightbox } from "@/components/ui/image-lightbox";
 import { PageHeader } from "@/components/ui/page-header";
 import { useAllRows } from "@/lib/use-all-rows";
 import { sameStatus } from "@/lib/status";
+import { AnimatedConfirmModal } from "@/components/shared/AnimatedConfirmModal";
 
 const PROBLEM_TYPES_AR = {
   Plumbing: "سباكة",
@@ -141,6 +143,43 @@ export default function MaintenanceDetails() {
     (ticket?.category === "housekeeping"
       ? canEditHsk || canEditMnt
       : canEditMnt);
+
+  // The API lets a ticket be deleted by maintenance delete or edit, and by the
+  // housekeeping equivalents for a housekeeping order; the button follows it.
+  const canDeleteTicket =
+    isSuperAdmin ||
+    isAdmin ||
+    can("maintenance", "delete") ||
+    can("maintenance", "edit") ||
+    can("housekeeping", "delete") ||
+    can("housekeeping", "edit");
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
+  const deleteTicket = async () => {
+    if (!ticket) return;
+    setDeleting(true);
+    try {
+      const pId = ticket.propertyId || activePropertyId || "";
+      const res = await fetch(
+        `/api/maintenance/${ticket.id}?propertyId=${pId}`,
+        { method: "DELETE" },
+      );
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        throw new Error(body.errorAr || body.error || `HTTP ${res.status}`);
+      }
+      toast.success(ar ? "تم حذف الطلب" : "Request deleted");
+      setShowDeleteConfirm(false);
+      setLocation(`/${propertySlug || "all"}/maintenance`);
+    } catch (e: any) {
+      toast.error(ar ? "تعذر الحذف" : "Could not delete", {
+        description: e?.message,
+      });
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   // Direct fetch for single ticket by ID to guarantee resolution regardless of pagination
   const {
@@ -346,7 +385,33 @@ export default function MaintenanceDetails() {
               }`}
             />
           </div>
+          {canDeleteTicket && (
+            <Button
+              variant="outline"
+              className="text-destructive border-destructive/40 hover:bg-destructive/10"
+              onClick={() => setShowDeleteConfirm(true)}
+            >
+              <Trash2 className="w-4 h-4 me-2" />
+              {ar ? "حذف الطلب" : "Delete request"}
+            </Button>
+          )}
         </div>
+
+        <AnimatedConfirmModal
+          open={showDeleteConfirm}
+          onOpenChange={setShowDeleteConfirm}
+          title={ar ? "حذف الطلب؟" : "Delete this request?"}
+          description={
+            ar
+              ? "سيُحذف الطلب وملاحظاته نهائياً. لا يمكن التراجع."
+              : "The request and its notes are removed for good. This cannot be undone."
+          }
+          confirmLabel={ar ? "حذف نهائي" : "Delete permanently"}
+          cancelLabel={ar ? "إلغاء" : "Cancel"}
+          variant="destructive"
+          onConfirm={deleteTicket}
+          isLoading={deleting}
+        />
 
         {/* Main Content */}
         <div className="grid grid-cols-3 gap-6">
