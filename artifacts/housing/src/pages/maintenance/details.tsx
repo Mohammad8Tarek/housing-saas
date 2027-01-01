@@ -414,7 +414,16 @@ export default function MaintenanceDetails() {
                   </p>
                   <p className="text-sm font-medium text-foreground flex items-center gap-1.5">
                     <User className="w-4 h-4 text-slate-500 shrink-0" />
-                    <span>{requesterDisplay}</span>
+                    {ticket?.residentProfileId && !isSystemAdmin ? (
+                      <Link
+                        href={`/${propertySlug || "all"}/profiles/${ticket.residentProfileId}`}
+                        className="underline decoration-dotted underline-offset-4 hover:text-primary"
+                      >
+                        {requesterDisplay}
+                      </Link>
+                    ) : (
+                      <span>{requesterDisplay}</span>
+                    )}
                   </p>
                 </div>
 
@@ -436,9 +445,20 @@ export default function MaintenanceDetails() {
                     {ar ? "المسند إليه" : "Assigned To"}
                   </p>
                   <p className="text-sm font-medium text-foreground">
-                    {ticket.assignedToName ||
+                    {ticket.assignedToProfileId ? (
+                      <Link
+                        href={`/${propertySlug || "all"}/profiles/${ticket.assignedToProfileId}`}
+                        className="underline decoration-dotted underline-offset-4 hover:text-primary"
+                      >
+                        {ticket.assignedToName ||
+                          ticket.workerName ||
+                          (ar ? "غير مسند" : "Unassigned")}
+                      </Link>
+                    ) : (
+                      ticket.assignedToName ||
                       ticket.workerName ||
-                      (ar ? "غير مسند" : "Unassigned")}
+                      (ar ? "غير مسند" : "Unassigned")
+                    )}
                   </p>
                 </div>
 

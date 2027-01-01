@@ -500,6 +500,7 @@ function fmt(r: any) {
     assignedToName: r.assignedToName ?? null,
     assignedToProfileId: r.assignedToProfileId ?? null,
     residentName: r.residentName ?? null,
+    residentProfileId: r.residentProfileId ?? null,
     source: r.source ?? null,
     assignedAt: safeISO(r.assignedAt),
     // Ticket system: readable number and target (SLA) time
@@ -732,6 +733,14 @@ router.get(
                       ORDER BY a.id DESC
                       LIMIT 1
                     )`,
+                    residentProfileId: sql<number | null>`(
+                      SELECT p.id
+                      FROM assignments a
+                      JOIN profiles p ON p.id = a.profile_id
+                      WHERE a.room_id = ${maintenanceTable.roomId} AND a.status = 'ACTIVE'
+                      ORDER BY a.id DESC
+                      LIMIT 1
+                    )`,
                     workerId: maintenanceTable.workerId,
                     workerName: workersTable.name,
                     workerPhone: workersTable.phone,
@@ -905,6 +914,14 @@ router.get(
             assignedToProfileId: assignedProfile.profileId,
             residentName: sql<string | null>`(
               SELECT TRIM(CONCAT(COALESCE(p.first_name, ''), ' ', COALESCE(p.last_name, '')))
+              FROM assignments a
+              JOIN profiles p ON p.id = a.profile_id
+              WHERE a.room_id = ${maintenanceTable.roomId} AND a.status = 'ACTIVE'
+              ORDER BY a.id DESC
+              LIMIT 1
+            )`,
+            residentProfileId: sql<number | null>`(
+              SELECT p.id
               FROM assignments a
               JOIN profiles p ON p.id = a.profile_id
               WHERE a.room_id = ${maintenanceTable.roomId} AND a.status = 'ACTIVE'
@@ -1370,6 +1387,14 @@ router.get(
                 assignedToProfileId: assignedProfile.profileId,
                 residentName: sql<string | null>`(
                   SELECT TRIM(CONCAT(COALESCE(p.first_name, ''), ' ', COALESCE(p.last_name, '')))
+                  FROM assignments a
+                  JOIN profiles p ON p.id = a.profile_id
+                  WHERE a.room_id = ${maintenanceTable.roomId} AND a.status = 'ACTIVE'
+                  ORDER BY a.id DESC
+                  LIMIT 1
+                )`,
+                residentProfileId: sql<number | null>`(
+                  SELECT p.id
                   FROM assignments a
                   JOIN profiles p ON p.id = a.profile_id
                   WHERE a.room_id = ${maintenanceTable.roomId} AND a.status = 'ACTIVE'
