@@ -699,6 +699,108 @@ router.patch(
   },
 );
 
+// ─── Deleting a menu row ──────────────────────────────────────────────────
+//
+// A menu you can add to but never remove from fills up with typos and dead
+// items, and the POS keeps offering them. A row that a past check already
+// used stays: deleting it would leave the check pointing at nothing, so the
+// answer is "deactivate it instead".
+
+function referencedByCheck(err: unknown): boolean {
+  return (err as { code?: string })?.code === "23503";
+}
+
+router.delete(
+  "/menu/items/:id",
+  requirePermission("restaurant", "manage_menu"),
+  validate({ params: IdParams }),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+      const id = Number(req.params.id);
+      try {
+        const deleted = await withTenant(propertyId, async (tenantDb) => {
+          const [row] = await tenantDb
+            .delete(menuItemsTable)
+            .where(eq(menuItemsTable.id, id))
+            .returning();
+          return row;
+        });
+        if (!deleted) {
+          res.status(404).json({
+            success: false,
+            message: "الصنف غير موجود",
+            messageEn: "item not found",
+          });
+          return;
+        }
+      } catch (err) {
+        if (referencedByCheck(err)) {
+          res.status(409).json({
+            success: false,
+            message:
+              "الصنف مستخدم في فاتورة سابقة، لا يمكن حذفه. اجعله غير متاح بدلًا من ذلك.",
+            messageEn:
+              "This item is on an existing check, so it cannot be deleted. Mark it unavailable instead.",
+          });
+          return;
+        }
+        throw err;
+      }
+      res.json({ success: true });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+router.delete(
+  "/menu/categories/:id",
+  requirePermission("restaurant", "manage_menu"),
+  validate({ params: IdParams }),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+      const id = Number(req.params.id);
+      const result = await withTenant(propertyId, async (tenantDb) => {
+        const used = await tenantDb
+          .select({ id: menuItemsTable.id })
+          .from(menuItemsTable)
+          .where(eq(menuItemsTable.categoryId, id))
+          .limit(1);
+        if (used.length) return "has-items" as const;
+        const [row] = await tenantDb
+          .delete(menuCategoriesTable)
+          .where(eq(menuCategoriesTable.id, id))
+          .returning();
+        return row ? ("deleted" as const) : ("missing" as const);
+      });
+      if (result === "has-items") {
+        res.status(409).json({
+          success: false,
+          message: "التصنيف يحتوي على أصناف، انقلها أو احذفها أولًا",
+          messageEn:
+            "This category still has items. Move or delete them first.",
+        });
+        return;
+      }
+      if (result === "missing") {
+        res.status(404).json({
+          success: false,
+          message: "التصنيف غير موجود",
+          messageEn: "category not found",
+        });
+        return;
+      }
+      res.json({ success: true });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
 // ─── Tables ───────────────────────────────────────────────────────────────
 
 router.get(
