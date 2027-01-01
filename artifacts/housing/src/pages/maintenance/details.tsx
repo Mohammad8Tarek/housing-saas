@@ -270,7 +270,11 @@ export default function MaintenanceDetails() {
     );
   }
 
-  const empOptions = profiles.filter((e: any) => e.status === "active");
+  // The API stores profile status in upper case ("ACTIVE"); compare loosely so
+  // the assignee list is not empty on a property whose profiles are all active.
+  const empOptions = profiles.filter(
+    (e: any) => String(e.status || "").toLowerCase() === "active",
+  );
   const priorityColor = (p: any) => {
     switch ((p || "").toLowerCase()) {
       case "urgent":
