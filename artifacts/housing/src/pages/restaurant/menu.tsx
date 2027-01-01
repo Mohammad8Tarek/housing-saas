@@ -17,6 +17,7 @@ import {
   RefreshCw,
   Trash2,
   Upload,
+  X,
   UtensilsCrossed,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -182,6 +183,22 @@ export default function RestaurantMenuPage() {
       showApiError(err, ar ? "تعذر الحذف" : "Could not delete"),
   });
 
+  const deleteCategory = useMutation({
+    mutationFn: (id: number) =>
+      apiSend(
+        `/api/restaurant/menu/categories/${id}`,
+        "DELETE",
+        undefined,
+        propertyId,
+      ),
+    onSuccess: () => {
+      toast.success(ar ? "تم حذف التصنيف" : "Category deleted");
+      invalidate();
+    },
+    onError: (err: any) =>
+      showApiError(err, ar ? "تعذر حذف التصنيف" : "Could not delete category"),
+  });
+
   const base = getApiBaseUrl();
   const download = async (path: string, filename: string) => {
     const url = propertyId
@@ -328,6 +345,51 @@ export default function RestaurantMenuPage() {
           </span>
         )}
       </div>
+
+      {categories.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-[12.5px] text-muted-foreground">
+            {ar ? "التصنيفات:" : "Categories:"}
+          </span>
+          {categories.map((category) => {
+            const used = items.filter(
+              (item) => item.categoryId === category.id,
+            ).length;
+            return (
+              <span
+                key={category.id}
+                className="inline-flex items-center gap-1 rounded-full border border-border bg-muted/40 py-1 pe-1 ps-3 text-[12.5px]"
+              >
+                {ar ? category.nameAr : category.nameEn}
+                <span className="text-muted-foreground">({used})</span>
+                {can("restaurant", "manage_menu") && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="h-6 w-6 p-0"
+                    aria-label={
+                      ar
+                        ? `حذف التصنيف ${category.nameAr}`
+                        : `Delete category ${category.nameEn}`
+                    }
+                    onClick={() => {
+                      const label = ar ? category.nameAr : category.nameEn;
+                      const ok = window.confirm(
+                        ar
+                          ? `حذف تصنيف «${label}»؟`
+                          : `Delete the category "${label}"?`,
+                      );
+                      if (ok) deleteCategory.mutate(category.id);
+                    }}
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </Button>
+                )}
+              </span>
+            );
+          })}
+        </div>
+      )}
 
       <TableShell
         loading={menu.isLoading}
