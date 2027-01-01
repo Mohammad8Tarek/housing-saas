@@ -15,6 +15,7 @@ import {
   Pencil,
   Plus,
   RefreshCw,
+  Trash2,
   Upload,
   UtensilsCrossed,
 } from "lucide-react";
@@ -163,6 +164,22 @@ export default function RestaurantMenuPage() {
     },
     onError: (err: any) =>
       showApiError(err, ar ? "فشل الحفظ" : "Could not save"),
+  });
+
+  const deleteItem = useMutation({
+    mutationFn: (id: number) =>
+      apiSend(
+        `/api/restaurant/menu/items/${id}`,
+        "DELETE",
+        undefined,
+        propertyId,
+      ),
+    onSuccess: () => {
+      toast.success(ar ? "تم حذف الصنف" : "Item deleted");
+      invalidate();
+    },
+    onError: (err: any) =>
+      showApiError(err, ar ? "تعذر الحذف" : "Could not delete"),
   });
 
   const base = getApiBaseUrl();
@@ -418,6 +435,22 @@ export default function RestaurantMenuPage() {
                       }}
                     >
                       <Pencil className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      aria-label={ar ? "حذف" : "Delete"}
+                      onClick={() => {
+                        const label = ar ? item.nameAr : item.nameEn;
+                        const ok = window.confirm(
+                          ar
+                            ? `حذف «${label}» من القائمة؟`
+                            : `Delete "${label}" from the menu?`,
+                        );
+                        if (ok) deleteItem.mutate(item.id);
+                      }}
+                    >
+                      <Trash2 className="h-4 w-4" />
                     </Button>
                   </td>
                 )}
