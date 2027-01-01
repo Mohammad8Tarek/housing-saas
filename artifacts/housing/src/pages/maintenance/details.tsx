@@ -449,9 +449,9 @@ export default function MaintenanceDetails() {
                     {ar ? "المسند إليه" : "Assigned To"}
                   </p>
                   <p className="text-sm font-medium text-foreground">
-                    {ticket.assignedToProfileId ? (
+                    {ticket.assignedTo ? (
                       <Link
-                        href={`/${propertySlug || "all"}/profiles/${ticket.assignedToProfileId}`}
+                        href={`/${propertySlug || "all"}/profiles/${ticket.assignedTo}`}
                         className="underline decoration-dotted underline-offset-4 hover:text-primary"
                       >
                         {ticket.assignedToName ||
