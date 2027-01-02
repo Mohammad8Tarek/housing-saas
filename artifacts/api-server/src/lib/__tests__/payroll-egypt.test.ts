@@ -71,9 +71,10 @@ describe("monthly tax on the year to date", () => {
       taxWithheldYearToDate: 0,
     });
     expect(r.taxableYearToDate).toBe(88_600);
-    // 1,500 on the first 15,000 over 40,000, then 18,600 at 15%
-    expect(r.taxYearToDate).toBe(4_290);
-    expect(r.taxThisMonth).toBe(4_290);
+    // 1,500 at 10% on 40,000-55,000, 2,250 at 15% on 55,000-70,000,
+    // then 18,600 at 20% above 70,000
+    expect(r.taxYearToDate).toBe(7_470);
+    expect(r.taxThisMonth).toBe(7_470);
   });
 
   it("charges nothing while the year to date is under the exemption", () => {
@@ -109,8 +110,8 @@ describe("monthly tax on the year to date", () => {
       insuranceYearToDate: 9_500,
       taxWithheldYearToDate: 3_000,
     });
-    expect(r.taxYearToDate).toBe(4_290);
-    expect(r.taxThisMonth).toBe(1_290);
+    expect(r.taxYearToDate).toBe(7_470);
+    expect(r.taxThisMonth).toBe(4_470);
   });
 
   it("corrects a mid-year raise in the month it happens", () => {
