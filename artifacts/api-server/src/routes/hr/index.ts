@@ -1790,8 +1790,28 @@ router.post(
           });
         }
 
+        // The employee row carries a department id, not its name; the journal
+        // splits by the name people read in the reports.
+        const departmentRows = await tenantDb
+          .select({
+            id: hrDepartmentsTable.id,
+            nameAr: hrDepartmentsTable.nameAr,
+            nameEn: hrDepartmentsTable.nameEn,
+          })
+          .from(hrDepartmentsTable);
+        const departmentName = new Map(
+          departmentRows.map((d: any) => [
+            d.id,
+            String(d.nameAr || d.nameEn || ""),
+          ]),
+        );
         const departmentOf = new Map(
-          employees.map((e: any) => [e.id, String(e.department ?? "")]),
+          employees.map((e: any) => [
+            e.id,
+            e.departmentId
+              ? (departmentName.get(e.departmentId) ?? "")
+              : String(e.department ?? ""),
+          ]),
         );
 
         let totalGross = 0;
