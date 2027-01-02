@@ -282,7 +282,7 @@ export function WizardStepNewProfile({
           </div>
           <div className="space-y-1.5">
             <Label className="text-xs">
-              {ar ? "تاريخ الميلاد" : "Date of Birth"}
+              {ar ? "تاريخ الميلاد *" : "Date of Birth *"}
             </Label>
             <DateInput
               value={newForm.dateOfBirth}
@@ -446,7 +446,8 @@ export function WizardStepNewProfile({
             !newForm.nationalId?.trim() ||
             !newForm.phone?.trim() ||
             !newForm.companyName?.trim() ||
-            !newForm.jobTitle?.trim()
+            !newForm.jobTitle?.trim() ||
+            !newForm.dateOfBirth?.trim()
           }
           className="font-semibold"
         >
