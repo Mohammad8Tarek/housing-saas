@@ -302,7 +302,7 @@ describe("the payroll journal entry", () => {
         id: 7,
         period: "2027-01",
         totalGross: "20000.00",
-        totalNet: "15000.00",
+        totalNet: "15600.00",
         totalIncomeTax: "2500.00",
         totalEmployeeInsurance: "1900.00",
         totalEmployerInsurance: "2500.00",
@@ -320,7 +320,7 @@ describe("the payroll journal entry", () => {
     const debit = entry.lines.reduce((s, l) => s + Number(l.debit ?? 0), 0);
     const credit = entry.lines.reduce((s, l) => s + Number(l.credit ?? 0), 0);
     expect(debit).toBeCloseTo(credit, 2);
-    // 20,000 gross + 2,500 employer share = 15,000 net + 2,500 tax + 1,900
+    // 20,000 gross + 2,500 employer share = 15,600 net + 2,500 tax + 1,900
     // employee insurance + 2,500 employer insurance
     expect(debit).toBeCloseTo(22500, 2);
 
@@ -332,7 +332,7 @@ describe("the payroll journal entry", () => {
       "2071",
     ]);
     expect(credits.find((l) => l.accountCode === "2030")!.credit).toBe(
-      "15000.00",
+      "15600.00",
     );
     expect(credits.find((l) => l.accountCode === "2060")!.credit).toBe(
       "2500.00",
@@ -345,7 +345,7 @@ describe("the payroll journal entry", () => {
         id: 8,
         period: "2027-02",
         totalGross: "20000.00",
-        totalNet: "15000.00",
+        totalNet: "15600.00",
         totalIncomeTax: "2500.00",
         totalEmployeeInsurance: "1900.00",
         totalEmployerInsurance: "2500.00",
