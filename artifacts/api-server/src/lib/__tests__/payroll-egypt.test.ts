@@ -368,6 +368,25 @@ describe("the payroll journal entry", () => {
     expect(employerNi).toHaveLength(2);
   });
 
+  it("keeps a loan or a penalty owed beside the net, and still balances", () => {
+    const entry = payrollPosting({
+      id: 10,
+      period: "2027-01",
+      totalGross: "6000.00",
+      totalNet: "5230.00",
+      totalIncomeTax: "0.00",
+      totalEmployeeInsurance: "570.00",
+      totalEmployerInsurance: "750.00",
+    });
+    const sum = (side: "debit" | "credit") =>
+      entry.lines.reduce((s, l) => s + Number(l[side] ?? 0), 0);
+    expect(sum("debit")).toBeCloseTo(sum("credit"), 2);
+    // 5,230 net and the 200 deducted for somebody else
+    expect(entry.lines.find((l) => l.accountCode === "2030")!.credit).toBe(
+      "5430.00",
+    );
+  });
+
   it("keeps the plain two-line entry when nothing is withheld", () => {
     const entry = payrollPosting({
       id: 9,

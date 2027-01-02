@@ -148,12 +148,14 @@ export function payrollPosting(
     }
   }
 
-  // What is owed onwards: the net to the people, the rest to the tax office and
-  // the insurance, each on its own account so each can be paid and reconciled.
+  // What is owed onwards: the tax office and the insurance, each on its own
+  // account so each can be paid and reconciled, and the rest on 2030. That is
+  // the net, and whatever else was deducted (a loan, a penalty): paying the net
+  // leaves it there, still owed to whoever it was deducted for.
   ledgerLines.push({
     accountCode: "2030",
-    credit: money(Number(run.totalNet)),
-    description: `Payroll ${run.period} accrued (net)`,
+    credit: money(Number(run.totalGross) - tax - employeeInsurance),
+    description: `Payroll ${run.period} accrued (net ${run.totalNet})`,
   });
   if (tax > 0) {
     ledgerLines.push({

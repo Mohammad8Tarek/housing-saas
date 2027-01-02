@@ -617,17 +617,45 @@ it("paying a payroll clears what its approval accrued", async () => {
   const { data } = await ok(api("GET", `/hr/payroll/${run.id}`), 200);
   assert.ok(!data.lines.some((line) => line.employeeName === "موظف سابق"));
 
-  const { delta } = await moved(["2030", "1020", "5020"], async () => {
-    await ok(api("POST", `/hr/payroll/${run.id}/approve`, {}), 200);
+  // Overtime is pay, so insurance follows it; a deduction only lowers the net.
+  const [line] = data.lines;
+  const { data: edited } = await ok(
+    api("PATCH", `/hr/payroll/${run.id}/lines/${line.id}`, {
+      overtime: 1000,
+      deductions: 200,
+    }),
+    200,
+  );
+  const insurance = Number(edited.line.employeeInsurance);
+  assert.ok(insurance > Number(line.employeeInsurance));
+  assert.equal(
+    Number(edited.line.net),
+    6000 - 200 - insurance - Number(edited.line.incomeTax),
+  );
+  Object.assign(run, edited.run);
+
+  const books = ["2030", "1020", "5020", "2060", "2070", "2071", "5100"];
+  const { delta } = await moved(books, async () => {
+    const approved = await ok(
+      api("POST", `/hr/payroll/${run.id}/approve`, {}),
+      200,
+    );
+    assert.equal(approved.ledger.posted, true, approved.ledger.reason);
     const paid = await Promise.all(
       [1, 2].map(() => api("POST", `/hr/payroll/${run.id}/pay`, {})),
     );
     assert.deepEqual(paid.map((r) => r.status).sort(), [200, 409]);
   });
+  const employer = Number(run.totalEmployerInsurance);
   assert.deepEqual(delta, {
-    2030: 0,
+    // what was deducted for someone else is still owed
+    2030: -200,
     1020: -Number(run.totalNet),
-    5020: Number(run.totalNet),
+    5020: Number(run.totalGross),
+    2060: 0 - Number(run.totalIncomeTax),
+    2070: -Number(run.totalEmployeeInsurance),
+    2071: -employer,
+    5100: employer,
   });
   assert.equal((await api("DELETE", `/hr/payroll/${run.id}`)).status, 409);
 });
