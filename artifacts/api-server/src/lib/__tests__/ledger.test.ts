@@ -19,7 +19,7 @@ vi.mock("@workspace/db", () => ({
 }));
 
 import { glAccountsTable, glEntriesTable, glPeriodsTable } from "@workspace/db";
-import { postToLedger, type LedgerRequest } from "../ledger.js";
+import { closedUpTo, postToLedger, type LedgerRequest } from "../ledger.js";
 
 /**
  * postToLedger is the one door every module posts through, so its refusals
@@ -54,7 +54,7 @@ const CHART: Account[] = [
 function fakeLedgerDb(
   accounts: Account[] = CHART,
   lastNumber = 0,
-  periods: { status: string }[] = [],
+  closed: string[] = [],
 ) {
   const calls = {
     locks: 0,
@@ -72,12 +72,10 @@ function fakeLedgerDb(
         if (table === glAccountsTable) return Promise.resolve(accounts);
         if (table === glPeriodsTable) {
           return {
-            where: () => ({
-              limit: () => {
-                calls.periodReads += 1;
-                return Promise.resolve(periods);
-              },
-            }),
+            where: () => {
+              calls.periodReads += 1;
+              return Promise.resolve(closed.map((period) => ({ period })));
+            },
           };
         }
         return {
@@ -415,7 +413,7 @@ describe("postToLedger - closed months", () => {
   ]);
 
   it("refuses to post into a closed period and says which", async () => {
-    const { db, calls } = fakeLedgerDb(CHART, 0, [{ status: "closed" }]);
+    const { db, calls } = fakeLedgerDb(CHART, 0, ["2026-12"]);
     const result = await postToLedger(db, balanced);
     expect(result).toEqual({
       posted: false,
@@ -429,10 +427,32 @@ describe("postToLedger - closed months", () => {
   });
 
   it("posts into a reopened period", async () => {
-    const { db, calls } = fakeLedgerDb(CHART, 0, [{ status: "open" }]);
+    const { db, calls } = fakeLedgerDb(CHART, 0, ["2026-11"]);
     const result = await postToLedger(db, balanced);
     expect(result.posted).toBe(true);
     expect(calls.entry).not.toBeNull();
+  });
+
+  it("refuses a month behind a closed one, closed by name or not", async () => {
+    const { db, calls } = fakeLedgerDb(CHART, 0, ["2026-12"]);
+    for (const entryDate of ["2026-11-30", "2019-01-01"]) {
+      const result = await postToLedger(db, { ...balanced, entryDate });
+      expect(result).toMatchObject({
+        posted: false,
+        reason: `the period ${entryDate.slice(0, 7)} is closed; reopen it before posting into it`,
+      });
+    }
+    expect(calls.entry).toBeNull();
+  });
+
+  it("lets a month closed ahead of time close only itself", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-15T10:00:00Z"));
+    const { db } = fakeLedgerDb(CHART, 0, ["2031-05"]);
+    expect((await postToLedger(db, balanced)).posted).toBe(true);
+    expect(
+      (await postToLedger(db, { ...balanced, entryDate: "2031-05-01" })).posted,
+    ).toBe(false);
   });
 
   it("posts into a month that has never been closed", async () => {
@@ -443,9 +463,19 @@ describe("postToLedger - closed months", () => {
   it("checks the month of the request's own date, not today's", async () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2027-01-15T10:00:00Z"));
-    const { db, calls } = fakeLedgerDb(CHART, 0, [{ status: "closed" }]);
+    const { db, calls } = fakeLedgerDb(CHART, 0, ["2026-12"]);
     const result = await postToLedger(db, balanced);
     if (!result.posted) expect(result.reason).toContain("2026-12");
     expect(calls.periodReads).toBe(1);
+  });
+});
+
+describe("closedUpTo", () => {
+  it("is the latest closed month that has begun", () => {
+    expect(closedUpTo([], "2026-12")).toBeNull();
+    expect(closedUpTo(["2026-12", "2026-09", "2031-05"], "2026-12")).toBe(
+      "2026-12",
+    );
+    expect(closedUpTo(["2031-05"], "2026-12")).toBeNull();
   });
 });

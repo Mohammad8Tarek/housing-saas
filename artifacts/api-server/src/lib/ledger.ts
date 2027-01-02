@@ -109,17 +109,42 @@ export async function nextEntryNo(
   return `${prefix}${String((row?.last ?? 0) + 1).padStart(4, "0")}`;
 }
 
-/** A closed month refuses new entries and refuses to post a draft. */
+/**
+ * The month the books are closed up to, out of the months someone closed, or
+ * null while nothing is. A month ahead can be closed too, but it only closes
+ * itself: otherwise closing next year by mistake would stop today's work in
+ * every module.
+ */
+export function closedUpTo(
+  closed: readonly string[],
+  thisMonth = hotelToday().slice(0, 7),
+): string | null {
+  const begun = closed.filter((period) => period <= thisMonth);
+  return begun.sort().at(-1) ?? null;
+}
+
+/** The months someone closed by name. */
+export async function closedPeriods(tenantDb: TenantDb): Promise<string[]> {
+  const rows = await tenantDb
+    .select({ period: glPeriodsTable.period })
+    .from(glPeriodsTable)
+    .where(eq(glPeriodsTable.status, "closed"));
+  return rows.map((row) => row.period);
+}
+
+/**
+ * A closed month refuses new entries and refuses to post a draft, and so does
+ * every month before it, closed by name or not. "The books are final up to
+ * December" has to hold for November, and for a month nobody ever posted in:
+ * an entry slipped in behind a closed month changes every balance after it.
+ */
 export async function periodIsClosed(
   tenantDb: TenantDb,
   period: string,
 ): Promise<boolean> {
-  const [row] = await tenantDb
-    .select({ status: glPeriodsTable.status })
-    .from(glPeriodsTable)
-    .where(eq(glPeriodsTable.period, period))
-    .limit(1);
-  return row?.status === "closed";
+  const closed = await closedPeriods(tenantDb);
+  const last = closedUpTo(closed);
+  return closed.includes(period) || (last !== null && period <= last);
 }
 
 const cents = (value: string | number | undefined): number =>
