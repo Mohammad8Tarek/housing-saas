@@ -30,6 +30,7 @@ import {
 import { and, count, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
 import { getTenantId } from "../../lib/request-utils.js";
 import { hotelToday } from "../../lib/business-date.js";
+import { inTheBooks } from "../../lib/ledger.js";
 import {
   requireAnyPermission,
   requirePermission,
@@ -543,7 +544,7 @@ router.get(
               eq(glLinesTable.accountCode, controlAccount),
               // a reversed pair cancels itself in the balance; it stays in the
               // statement because a supplier is entitled to see it
-              eq(glEntriesTable.status, "posted"),
+              inTheBooks,
             ),
           )
           .orderBy(glEntriesTable.entryDate, glEntriesTable.entryNo);
@@ -633,7 +634,7 @@ router.get(
           .where(
             and(
               eq(glEntriesTable.sourceType, "procurement"),
-              eq(glEntriesTable.status, "posted"),
+              inTheBooks,
               eq(glLinesTable.partnerType, "supplier"),
               eq(glLinesTable.accountCode, controlAccount),
             ),

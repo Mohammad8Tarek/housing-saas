@@ -1772,6 +1772,10 @@ router.delete(
  * directly - a purchase that carried a cost centre all the way from the
  * request shows up here, and one that did not lands in the empty row rather
  * than disappearing.
+ *
+ * Only expense accounts are a cost: the same bill also names its department on
+ * the tax and on the payable, and paying it names it again. The cost is debit
+ * less credit, so an entry that was reversed comes to nothing.
  */
 router.get(
   "/by-dimension",
@@ -1803,42 +1807,42 @@ router.get(
             glEntriesTable,
             eq(glLinesTable.entryId, glEntriesTable.id),
           )
+          .innerJoin(
+            glAccountsTable,
+            eq(glLinesTable.accountId, glAccountsTable.id),
+          )
           .where(
             and(
-              eq(glEntriesTable.status, "posted"),
+              inTheBooks,
+              eq(glAccountsTable.accountType, "expense"),
               period ? eq(glEntriesTable.period, period) : undefined,
             ),
           )
           .groupBy(glLinesTable.costCenter, glLinesTable.department);
 
-        const byCostCenter = new Map<
-          string,
-          { debit: number; lines: number }
-        >();
-        const byDepartment = new Map<
-          string,
-          { debit: number; lines: number }
-        >();
-        for (const r of rows) {
-          const cc = r.costCenter || "";
-          const dep = r.department || "";
-          const c = byCostCenter.get(cc) ?? { debit: 0, lines: 0 };
-          c.debit += r.debit;
-          c.lines += Number(r.lines ?? 0);
-          byCostCenter.set(cc, c);
-          const d = byDepartment.get(dep) ?? { debit: 0, lines: 0 };
-          d.debit += r.debit;
-          d.lines += Number(r.lines ?? 0);
-          byDepartment.set(dep, d);
-        }
-        const toRows = (m: Map<string, { debit: number; lines: number }>) =>
-          [...m.entries()]
-            .map(([key, v]) => ({ key, debit: v.debit, lines: v.lines }))
-            .sort((a, b) => b.debit - a.debit);
+        type Totals = { debit: number; credit: number; lines: number };
+        const totalsBy = (keyOf: (row: (typeof rows)[number]) => string) => {
+          const totals = new Map<string, Totals>();
+          for (const row of rows) {
+            const key = keyOf(row) || "";
+            const sum = totals.get(key) ?? { debit: 0, credit: 0, lines: 0 };
+            sum.debit += row.debit;
+            sum.credit += row.credit;
+            sum.lines += Number(row.lines ?? 0);
+            totals.set(key, sum);
+          }
+          return [...totals.entries()]
+            .map(([key, sum]) => ({
+              key,
+              ...sum,
+              cost: Math.round((sum.debit - sum.credit) * 100) / 100,
+            }))
+            .sort((a, b) => b.cost - a.cost);
+        };
         return {
           period: period || "all",
-          costCenters: toRows(byCostCenter),
-          departments: toRows(byDepartment),
+          costCenters: totalsBy((row) => row.costCenter),
+          departments: totalsBy((row) => row.department),
         };
       });
 
