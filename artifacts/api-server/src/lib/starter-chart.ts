@@ -126,6 +126,31 @@ export const STARTER_CHART: SeedAccount[] = [
     accountType: "liability",
     isPostable: true,
   },
+  {
+    // What payroll withheld from people and now owes the tax office. Its own
+    // account, because it is a debt with a filing date, not part of net pay.
+    code: "2060",
+    nameAr: "ضريبة كسب العمل المستحقة",
+    nameEn: "Payroll income tax payable",
+    accountType: "liability",
+    isPostable: true,
+  },
+  {
+    // The employee's share of social insurance, withheld and owed onwards.
+    code: "2070",
+    nameAr: "تأمينات اجتماعية - حصة العامل",
+    nameEn: "Social insurance - employee share",
+    accountType: "liability",
+    isPostable: true,
+  },
+  {
+    // The employer's share: never withheld from anyone, but owed all the same.
+    code: "2071",
+    nameAr: "تأمينات اجتماعية - حصة صاحب العمل",
+    nameEn: "Social insurance - employer share",
+    accountType: "liability",
+    isPostable: true,
+  },
 
   {
     code: "3000",
@@ -259,6 +284,15 @@ export const STARTER_CHART: SeedAccount[] = [
     code: "5080",
     nameAr: "تسويق وبيع",
     nameEn: "Marketing and sales",
+    accountType: "expense",
+    isPostable: true,
+  },
+  {
+    // The employer's insurance is a cost of employing somebody, so it sits in
+    // the expenses beside salaries rather than inside them.
+    code: "5100",
+    nameAr: "اشتراكات التأمينات - حصة صاحب العمل",
+    nameEn: "Employer social insurance",
     accountType: "expense",
     isPostable: true,
   },

@@ -130,7 +130,14 @@ export function adjustPayrollLine(
 
 /** A run's totals, recomputed from its lines. */
 export function payrollRunTotals(
-  lines: Array<PayrollLineAmounts & { net: Amount }>,
+  lines: Array<
+    PayrollLineAmounts & {
+      net: Amount;
+      incomeTax?: Amount;
+      employeeInsurance?: Amount;
+      employerInsurance?: Amount;
+    }
+  >,
 ) {
   const gross = lines.reduce(
     (sum, row) =>
@@ -144,11 +151,26 @@ export function payrollRunTotals(
     (sum, row) => sum + Number(row.deductions),
     0,
   );
+  const taxTotal = lines.reduce(
+    (sum, row) => sum + Number(row.incomeTax ?? 0),
+    0,
+  );
+  const employeeInsuranceTotal = lines.reduce(
+    (sum, row) => sum + Number(row.employeeInsurance ?? 0),
+    0,
+  );
+  const employerInsuranceTotal = lines.reduce(
+    (sum, row) => sum + Number(row.employerInsurance ?? 0),
+    0,
+  );
   const netTotal = lines.reduce((sum, row) => sum + Number(row.net), 0);
   return {
     employeeCount: lines.length,
     totalGross: gross.toFixed(2),
     totalDeductions: deductionTotal.toFixed(2),
+    totalIncomeTax: taxTotal.toFixed(2),
+    totalEmployeeInsurance: employeeInsuranceTotal.toFixed(2),
+    totalEmployerInsurance: employerInsuranceTotal.toFixed(2),
     totalNet: netTotal.toFixed(2),
   };
 }
@@ -158,16 +180,34 @@ export function payrollRunTotals(
  * lines (to the piastre) and gross - deductions = net.
  */
 export function payrollRunBalances(
-  run: { totalGross: Amount; totalNet: Amount; totalDeductions: Amount },
-  sums: { gross?: number; net?: number; deductions?: number } | undefined,
+  run: {
+    totalGross: Amount;
+    totalNet: Amount;
+    totalDeductions: Amount;
+    totalIncomeTax?: Amount;
+    totalEmployeeInsurance?: Amount;
+  },
+  sums:
+    | {
+        gross?: number;
+        net?: number;
+        deductions?: number;
+        incomeTax?: number;
+        employeeInsurance?: number;
+      }
+    | undefined,
 ): boolean {
   const gross = Number(run.totalGross);
   const net = Number(run.totalNet);
   const deductions = Number(run.totalDeductions);
+  const tax = Number(run.totalIncomeTax ?? 0);
+  const insurance = Number(run.totalEmployeeInsurance ?? 0);
   return (
     Math.abs((sums?.gross ?? 0) - gross) < 0.01 &&
     Math.abs((sums?.net ?? 0) - net) < 0.01 &&
     Math.abs((sums?.deductions ?? 0) - deductions) < 0.01 &&
-    Math.abs(gross - deductions - net) < 0.01
+    Math.abs((sums?.incomeTax ?? 0) - tax) < 0.01 &&
+    Math.abs((sums?.employeeInsurance ?? 0) - insurance) < 0.01 &&
+    Math.abs(gross - deductions - tax - insurance - net) < 0.01
   );
 }

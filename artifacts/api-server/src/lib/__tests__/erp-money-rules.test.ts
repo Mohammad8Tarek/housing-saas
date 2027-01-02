@@ -436,6 +436,9 @@ describe("payroll", () => {
       employeeCount: 2,
       totalGross: "11050.00",
       totalDeductions: "200.00",
+      totalIncomeTax: "0.00",
+      totalEmployeeInsurance: "0.00",
+      totalEmployerInsurance: "0.00",
       totalNet: "10850.00",
     });
     const sums = { gross: 11050, deductions: 200, net: 10850 };
