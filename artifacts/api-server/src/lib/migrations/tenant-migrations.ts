@@ -6,6 +6,37 @@ import type { Migration } from "./public-migrations.js";
 
 export const TENANT_MIGRATIONS: Migration[] = [
   {
+    // Taxes as rows: a rate and the account it posts to. The VAT return reads
+    // these accounts instead of naming two of them in the code, and a document
+    // points at a tax rather than copying a percentage.
+    //
+    // 14% is the general Egyptian VAT rate: Law 67/2016 Article 3 (13% for
+    // FY2016/2017, 14% from FY2017/2018), restated by Law 149/2026.
+    name: "tenant.taxes",
+    q: `CREATE TABLE IF NOT EXISTS taxes (
+          id SERIAL PRIMARY KEY,
+          code TEXT NOT NULL,
+          name_ar TEXT NOT NULL,
+          name_en TEXT NOT NULL DEFAULT '',
+          rate NUMERIC(6,3) NOT NULL DEFAULT 0,
+          scope TEXT NOT NULL DEFAULT 'sales',
+          account_code TEXT NOT NULL,
+          is_active BOOLEAN NOT NULL DEFAULT true,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+        );
+        CREATE UNIQUE INDEX IF NOT EXISTS uq_taxes_code_scope ON taxes (code, scope);
+        CREATE INDEX IF NOT EXISTS idx_taxes_scope ON taxes (scope);
+        INSERT INTO taxes (code, name_ar, name_en, rate, scope, account_code)
+        SELECT v.code, v.name_ar, v.name_en, v.rate, v.scope, v.account_code
+          FROM (VALUES
+            ('VAT14', 'ضريبة قيمة مضافة 14% - مبيعات', 'VAT 14% - sales', 14.000, 'sales', '2020'),
+            ('VAT14-IN', 'ضريبة قيمة مضافة 14% - مشتريات', 'VAT 14% - purchases', 14.000, 'purchase', '1070')
+          ) AS v(code, name_ar, name_en, rate, scope, account_code)
+         WHERE NOT EXISTS (
+           SELECT 1 FROM taxes t WHERE t.code = v.code AND t.scope = v.scope
+         );`,
+  },
+  {
     // The payroll accounts. Tax withheld, the employee's insurance and the
     // employer's share each get their own liability so the journal owes each
     // of them separately, and the employer's share gets an expense account of
