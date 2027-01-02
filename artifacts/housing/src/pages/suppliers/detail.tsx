@@ -79,6 +79,7 @@ type StatementLine = {
 
 type Statement = {
   supplier: { id: number; name: string; nameAr: string; code: string };
+  account: string;
   from: string | null;
   to: string | null;
   opening: number;
@@ -410,6 +411,13 @@ export default function SupplierDetailPage() {
       <section className="space-y-2">
         <h2 className="text-sm font-semibold">
           {ar ? "كشف حساب المورد" : "Statement of account"}
+          {statement?.account && (
+            <span className="ms-2 text-xs font-normal text-muted-foreground">
+              {ar
+                ? `حساب ${statement.account}`
+                : `account ${statement.account}`}
+            </span>
+          )}
         </h2>
         {!statement || statement.lines.length === 0 ? (
           <p className="text-[13px] text-muted-foreground">
