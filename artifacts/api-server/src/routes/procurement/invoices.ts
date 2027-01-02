@@ -573,6 +573,7 @@ export async function recordSupplierInvoice(
       currency: invoice.currency,
       costCenter: input.costCenterName ?? "",
       department: input.department ?? "",
+      supplierId: invoice.supplierId,
     }),
   );
 
@@ -961,6 +962,7 @@ router.post(
             currency: updated.currency,
             costCenter: paymentCostCenter,
             department: invoice.department ?? "",
+            supplierId: updated.supplierId,
           }),
         );
 

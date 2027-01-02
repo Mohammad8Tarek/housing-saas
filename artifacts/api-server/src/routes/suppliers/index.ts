@@ -23,9 +23,13 @@ import {
   purchaseOrdersTable,
   storeItemsTable,
   stockMovesTable,
+  supplierInvoicesTable,
+  glLinesTable,
+  glEntriesTable,
 } from "@workspace/db";
 import { and, count, desc, eq, ilike, or, sql, type SQL } from "drizzle-orm";
 import { getTenantId } from "../../lib/request-utils.js";
+import { hotelToday } from "../../lib/business-date.js";
 import {
   requireAnyPermission,
   requirePermission,
@@ -40,6 +44,11 @@ import {
 } from "../../validation/schemas.js";
 import { logActivity } from "../../lib/activity-logger.js";
 import { actorOf } from "../procurement/shared.js";
+import {
+  ageingOf,
+  statementFrom,
+  type StatementLine,
+} from "../../lib/statement-of-account.js";
 import dataRouter from "./data.js";
 
 const router: Router = Router();
@@ -474,6 +483,203 @@ router.get(
           totalPages: Math.max(1, Math.ceil(total / limit)),
         },
       });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+/**
+ * The supplier's account, line by line, with the balance carried down.
+ *
+ * Every line that names this supplier in the ledger, in date order, so the
+ * supplier can be shown the same figures the hotel reads. A `from` date turns
+ * everything before it into the opening balance, which is what a statement for
+ * a period means.
+ */
+router.get(
+  "/suppliers/:id/statement",
+  requirePermission("suppliers", "view"),
+  validate({ params: IdParams }),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+      const id = Number(req.params.id);
+      const from = String(req.query.from ?? "").slice(0, 10);
+      const to = String(req.query.to ?? "").slice(0, 10);
+
+      const result = await withTenant(propertyId, async (tenantDb) => {
+        const [supplier] = await tenantDb
+          .select()
+          .from(suppliersTable)
+          .where(eq(suppliersTable.id, id));
+        if (!supplier) return null;
+
+        const rows = await tenantDb
+          .select({
+            entryDate: glEntriesTable.entryDate,
+            entryNo: glEntriesTable.entryNo,
+            description: glLinesTable.description,
+            debit: glLinesTable.debit,
+            credit: glLinesTable.credit,
+          })
+          .from(glLinesTable)
+          .innerJoin(
+            glEntriesTable,
+            eq(glLinesTable.entryId, glEntriesTable.id),
+          )
+          .where(
+            and(
+              eq(glLinesTable.partnerType, "supplier"),
+              eq(glLinesTable.partnerId, id),
+              // a reversed pair cancels itself in the balance; it stays in the
+              // statement because a supplier is entitled to see it
+              eq(glEntriesTable.status, "posted"),
+            ),
+          )
+          .orderBy(glEntriesTable.entryDate, glEntriesTable.entryNo);
+
+        const all: StatementLine[] = rows.map((row) => ({
+          entryDate: String(row.entryDate),
+          entryNo: row.entryNo,
+          description: row.description,
+          debit: Number(row.debit),
+          credit: Number(row.credit),
+        }));
+        const opening = from
+          ? statementFrom(all.filter((line) => line.entryDate < from)).closing
+          : 0;
+        const inRange = all.filter(
+          (line) =>
+            (!from || line.entryDate >= from) && (!to || line.entryDate <= to),
+        );
+        return {
+          supplier: {
+            id: supplier.id,
+            name: supplier.name,
+            nameAr: supplier.nameAr,
+            code: supplier.code,
+            currency: supplier.currency,
+          },
+          from: from || null,
+          to: to || null,
+          ...statementFrom(inRange, opening),
+        };
+      });
+
+      if (!result) {
+        res.status(404).json({
+          success: false,
+          message: "المورد غير موجود",
+          messageEn: "Supplier not found",
+        });
+        return;
+      }
+      res.json({ success: true, data: result });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
+/**
+ * How old the money owed to suppliers is, per supplier and in total.
+ *
+ * Reads what is still unpaid on each supplier invoice and sorts it by how far
+ * past its due date it is. An invoice with no due date ages from its invoice
+ * date rather than sitting in "current" for ever.
+ */
+router.get(
+  "/ageing",
+  requirePermission("suppliers", "view"),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+      const asOf = String(req.query.asOf ?? "").slice(0, 10) || hotelToday();
+      // one supplier's ageing is the same report narrowed, so the supplier page
+      // and the suppliers list read the same figures
+      const onlySupplier = Number(req.query.supplierId ?? 0);
+
+      const result = await withTenant(propertyId, async (tenantDb) => {
+        const rows = await tenantDb
+          .select({
+            supplierId: supplierInvoicesTable.supplierId,
+            supplierName: suppliersTable.name,
+            supplierNameAr: suppliersTable.nameAr,
+            invoiceDate: supplierInvoicesTable.invoiceDate,
+            dueDate: supplierInvoicesTable.dueDate,
+            totalAmount: supplierInvoicesTable.totalAmount,
+            paidAmount: supplierInvoicesTable.paidAmount,
+            status: supplierInvoicesTable.status,
+          })
+          .from(supplierInvoicesTable)
+          .innerJoin(
+            suppliersTable,
+            eq(supplierInvoicesTable.supplierId, suppliersTable.id),
+          )
+          .where(
+            onlySupplier > 0
+              ? eq(supplierInvoicesTable.supplierId, onlySupplier)
+              : undefined,
+          );
+
+        type Open = {
+          dueDate: string;
+          invoiceDate: string;
+          outstanding: number;
+        };
+        const bySupplier = new Map<
+          number,
+          { name: string; nameAr: string; open: Open[] }
+        >();
+
+        for (const row of rows) {
+          if (row.status === "void") continue;
+          const outstanding =
+            Math.round(
+              (Number(row.totalAmount) - Number(row.paidAmount)) * 100,
+            ) / 100;
+          if (outstanding <= 0) continue;
+          const entry = bySupplier.get(row.supplierId) ?? {
+            name: row.supplierName,
+            nameAr: row.supplierNameAr,
+            open: [],
+          };
+          entry.open.push({
+            dueDate: row.dueDate,
+            invoiceDate: row.invoiceDate,
+            outstanding,
+          });
+          bySupplier.set(row.supplierId, entry);
+        }
+
+        // an invoice with no due date ages from the day it was raised
+        const fallbackDueDate = (invoice: { dueDate: string }) =>
+          invoice.dueDate || asOf;
+
+        const suppliers = [...bySupplier.entries()]
+          .map(([supplierId, entry]) => ({
+            supplierId,
+            name: entry.name,
+            nameAr: entry.nameAr,
+            invoices: entry.open.length,
+            ...ageingOf(entry.open, asOf, { fallbackDueDate }),
+          }))
+          .sort((a, b) => b.total - a.total);
+
+        const everything = [...bySupplier.values()].flatMap(
+          (entry) => entry.open,
+        );
+        return {
+          asOf,
+          suppliers,
+          total: ageingOf(everything, asOf, { fallbackDueDate }),
+        };
+      });
+
+      res.json({ success: true, data: result });
     } catch (err) {
       next(err);
     }
