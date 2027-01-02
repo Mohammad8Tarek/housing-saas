@@ -260,6 +260,10 @@ router.get(
       return;
     }
 
+    // This search exists to pick somebody to house or assign. An archived
+    // resident is kept for their records, not offered here.
+    conditions.push(sql`${profilesTable.archivedAt} IS NULL`);
+
     const authUser = (req.session as any)?.user;
     const sessionPid = (req.session as any)?.propertyId || authUser?.propertyId;
     const userPropertyIds: number[] =
