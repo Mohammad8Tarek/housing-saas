@@ -30,6 +30,9 @@ export type LedgerLine = {
   costCenter?: string;
   /** the department the cost belongs to, beside the cost centre */
   department?: string;
+  /** who the line is with: "supplier" and their id, so statements can read it */
+  partnerType?: string;
+  partnerId?: number;
   description?: string;
 };
 
@@ -197,6 +200,8 @@ export async function postToLedger(
       accountNameAr: account.nameAr,
       costCenter: line.costCenter ?? account.costCenter ?? "",
       department: line.department ?? "",
+      partnerType: line.partnerType ?? "",
+      partnerId: line.partnerId ?? null,
       description: line.description ?? "",
       debit: fixed(debit / 100),
       credit: fixed(credit / 100),
@@ -331,6 +336,8 @@ export async function reverseEntry(
       accountNameAr: line.accountNameAr,
       costCenter: line.costCenter,
       department: line.department,
+      partnerType: line.partnerType,
+      partnerId: line.partnerId,
       description: options.lineText || `Reversal of ${entry.entryNo}`,
       debit: line.credit,
       credit: line.debit,
