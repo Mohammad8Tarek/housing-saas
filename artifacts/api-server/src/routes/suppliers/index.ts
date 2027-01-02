@@ -508,6 +508,13 @@ router.get(
       const id = Number(req.params.id);
       const from = String(req.query.from ?? "").slice(0, 10);
       const to = String(req.query.to ?? "").slice(0, 10);
+      // A supplier statement is the balance on the suppliers' control account,
+      // not every line the supplier is named on: the expense and the VAT of the
+      // same bill cancel the payable out and would always close at zero. 2010
+      // is the control account in this chart; a property that keeps its
+      // payables elsewhere passes ?account=.
+      const controlAccount =
+        String(req.query.account ?? "2010").trim() || "2010";
 
       const result = await withTenant(propertyId, async (tenantDb) => {
         const [supplier] = await tenantDb
@@ -533,6 +540,7 @@ router.get(
             and(
               eq(glLinesTable.partnerType, "supplier"),
               eq(glLinesTable.partnerId, id),
+              eq(glLinesTable.accountCode, controlAccount),
               // a reversed pair cancels itself in the balance; it stays in the
               // statement because a supplier is entitled to see it
               eq(glEntriesTable.status, "posted"),
@@ -562,6 +570,7 @@ router.get(
             code: supplier.code,
             currency: supplier.currency,
           },
+          account: controlAccount,
           from: from || null,
           to: to || null,
           ...statementFrom(inRange, opening),
