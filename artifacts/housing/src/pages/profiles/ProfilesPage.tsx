@@ -1374,7 +1374,7 @@ export function ProfilesPage() {
                     key={emp.id}
                     className={`group ${
                       emp.archivedAt
-                        ? "bg-muted/30 opacity-70"
+                        ? "border-s-2 border-amber-400 bg-amber-50/40 dark:bg-amber-950/20"
                         : isSelected
                           ? "bg-primary/5"
                           : "hover:bg-muted/20"
@@ -1403,6 +1403,11 @@ export function ProfilesPage() {
                             <span className="font-mono text-xs text-primary font-medium tracking-wide">
                               {emp.profileId}
                             </span>
+                            {emp.archivedAt && (
+                              <span className="mt-0.5 w-fit rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800">
+                                {ar ? "مؤرشف" : "Archived"}
+                              </span>
+                            )}
                           </div>
                         </div>
                       </TableCell>
@@ -1569,11 +1574,6 @@ export function ProfilesPage() {
                     {isColVisible("code") && (
                       <TableCell className="font-mono text-sm font-medium text-primary">
                         {emp.profileId}
-                        {emp.archivedAt && (
-                          <span className="ms-2 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-800">
-                            {ar ? "مؤرشف" : "Archived"}
-                          </span>
-                        )}
                       </TableCell>
                     )}
                     {isColVisible("firstName") && (
