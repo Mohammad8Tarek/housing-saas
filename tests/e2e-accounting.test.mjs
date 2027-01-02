@@ -266,6 +266,62 @@ it("a new hotel gets the whole chart, and payroll accounts alone do not block it
   );
 });
 
+/** The month `n` months after `period` ("2026-12", 1 -> "2027-01"). */
+const monthAfter = (period, n) => {
+  const [year, month] = period.split("-").map(Number);
+  return new Date(Date.UTC(year, month - 1 + n, 1)).toISOString().slice(0, 7);
+};
+
+it("closing a month closes every month before it", async () => {
+  const list = async () =>
+    (await api("GET", "/accounting/periods")).json.data.filter(
+      (row) => row.period <= THIS_MONTH,
+    );
+  const press = (month, what, body = {}) =>
+    api("POST", `/accounting/periods/${month}/${what}`, body);
+  // Months that are really over, after whatever an earlier run left closed.
+  const last = (await list())
+    .filter((row) => row.status === "closed")
+    .map((row) => row.period)
+    .sort()
+    .at(-1);
+  const [first, quiet, closing, next] = [1, 2, 3, 4].map((n) =>
+    monthAfter(last ?? "1990-01", n),
+  );
+  await posted(`${first}-05`, 5);
+  await posted(`${closing}-05`, 5);
+
+  const closed = await press(closing, "close");
+  assert.equal(closed.status, 200, JSON.stringify(closed.json));
+  for (const month of [first, quiet, closing])
+    assert.equal((await draft(`${month}-07`, 5)).status, 409, month);
+  assert.equal((await draft(`${next}-07`, 5)).status, 201);
+  const rows = await list();
+  const row = (month) => rows.find((r) => r.period === month);
+  assert.equal(row(first).status, "closed");
+  assert.equal(row(first).reopenFirst, closing);
+  assert.equal(row(closing).reopenFirst, null);
+
+  // The books open from the end: the last closed month, and only that one.
+  const reason = { reason: "test" };
+  assert.equal((await press(first, "reopen", reason)).status, 409);
+  assert.equal((await press(closing, "reopen", reason)).status, 200);
+  assert.equal((await draft(`${closing}-08`, 5)).status, 201);
+  for (const month of [first, quiet])
+    assert.equal((await draft(`${month}-08`, 5)).status, 409, month);
+
+  // That draft would be shut in, with no way to post it.
+  const early = await press(next, "close");
+  assert.equal(early.status, 409);
+  assert.match(early.json.message, new RegExp(closing));
+
+  // leave no draft behind for the next run to trip over
+  const drafts = (await api("GET", "/accounting/entries?status=draft")).json
+    .data;
+  for (const entry of drafts.filter((e) => e.period <= THIS_MONTH))
+    await api("DELETE", `/accounting/entries/${entry.id}`);
+});
+
 // ─── what each module puts in the books ─────────────────────────────────────
 
 const TAG = Date.now().toString(36).toUpperCase();
