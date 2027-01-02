@@ -1670,6 +1670,40 @@ router.get(
   },
 );
 
+/**
+ * What each person has already been paid and withheld this calendar year,
+ * from runs that actually went through. The income tax is on the year to date,
+ * so without this the first month of a year would be taxed as if the year
+ * started in July.
+ */
+async function paidThisYear(
+  tenantDb: any,
+  period: string,
+): Promise<Map<number, { gross: number; insurance: number; tax: number }>> {
+  const { rows } = await tenantDb.execute(sql`
+    SELECT l.employee_id,
+           SUM(l.basic_salary + l.allowances + l.overtime) AS gross,
+           SUM(l.employee_insurance) AS insurance,
+           SUM(l.income_tax) AS tax
+      FROM hr_payroll_lines l
+      JOIN hr_payroll_runs r ON r.id = l.run_id
+     WHERE r.period >= ${`${period.slice(0, 4)}-01`}
+       AND r.period < ${period}
+       AND r.status IN ('approved', 'paid')
+     GROUP BY l.employee_id
+  `);
+  return new Map(
+    (rows ?? []).map((row: any) => [
+      Number(row.employee_id),
+      {
+        gross: Number(row.gross ?? 0),
+        insurance: Number(row.insurance ?? 0),
+        tax: Number(row.tax ?? 0),
+      },
+    ]),
+  );
+}
+
 router.get(
   "/payroll",
   requirePermission("hr", "view_salary"),
@@ -1761,34 +1795,7 @@ router.post(
           contractsInForce(contracts, range),
         );
 
-        // What each person has already been paid and withheld this calendar
-        // year, from runs that actually went through. The income tax is on the
-        // year to date, so without this the first month of a year would be
-        // taxed as if the year started in July.
-        const year = period.slice(0, 4);
-        const ytdRows = await tenantDb.execute(sql`
-          SELECT l.employee_id,
-                 SUM(l.basic_salary + l.allowances + l.overtime) AS gross,
-                 SUM(l.employee_insurance) AS insurance,
-                 SUM(l.income_tax) AS tax
-            FROM hr_payroll_lines l
-            JOIN hr_payroll_runs r ON r.id = l.run_id
-           WHERE r.period >= ${`${year}-01`}
-             AND r.period < ${period}
-             AND r.status IN ('approved', 'paid')
-           GROUP BY l.employee_id
-        `);
-        const ytd = new Map<
-          number,
-          { gross: number; insurance: number; tax: number }
-        >();
-        for (const row of ((ytdRows as any).rows ?? []) as any[]) {
-          ytd.set(Number(row.employee_id), {
-            gross: Number(row.gross ?? 0),
-            insurance: Number(row.insurance ?? 0),
-            tax: Number(row.tax ?? 0),
-          });
-        }
+        const ytd = await paidThisYear(tenantDb, period);
 
         // The employee row carries a department id, not its name; the journal
         // splits by the name people read in the reports.
@@ -1988,14 +1995,42 @@ router.patch(
 
         const adjusted = adjustPayrollLine(line, body);
         if (adjusted.tooMuch) return { tooMuch: true as const };
-        const { overtime, deductions, net } = adjusted;
+        const { overtime, deductions } = adjusted;
+
+        // Overtime is pay, so the insurance and the tax follow it, and the net
+        // is what is left after them. A draft made before payslips carried
+        // either has no insurance on its lines, and keeps its own arithmetic.
+        let priced: Record<string, string> = { net: adjusted.net };
+        if (Number(line.employeeInsurance) > 0) {
+          const before = (await paidThisYear(tenantDb, run.period)).get(
+            line.employeeId,
+          );
+          const slip = payslip({
+            gross:
+              Number(line.basicSalary) +
+              Number(line.allowances) +
+              Number(overtime),
+            otherDeductions: Number(deductions),
+            grossYearToDate: before?.gross ?? 0,
+            insuranceYearToDate: before?.insurance ?? 0,
+            taxWithheldYearToDate: before?.tax ?? 0,
+          });
+          if (Number(deductions) > 0 && Number(slip.net) < 0)
+            return { tooMuch: true as const };
+          priced = {
+            net: slip.net,
+            incomeTax: slip.incomeTax,
+            employeeInsurance: slip.employeeInsurance,
+            employerInsurance: slip.employerInsurance,
+          };
+        }
 
         const [updatedLine] = await tenantDb
           .update(hrPayrollLinesTable)
           .set({
             overtime,
             deductions,
-            net,
+            ...priced,
             notes: body.notes === undefined ? line.notes : String(body.notes),
           })
           .where(eq(hrPayrollLinesTable.id, lineId))
@@ -2099,6 +2134,14 @@ router.post(
               ),
             deductions:
               sql<number>`coalesce(sum(${hrPayrollLinesTable.deductions}), 0)`.mapWith(
+                Number,
+              ),
+            incomeTax:
+              sql<number>`coalesce(sum(${hrPayrollLinesTable.incomeTax}), 0)`.mapWith(
+                Number,
+              ),
+            employeeInsurance:
+              sql<number>`coalesce(sum(${hrPayrollLinesTable.employeeInsurance}), 0)`.mapWith(
                 Number,
               ),
             net: sql<number>`coalesce(sum(${hrPayrollLinesTable.net}), 0)`.mapWith(
