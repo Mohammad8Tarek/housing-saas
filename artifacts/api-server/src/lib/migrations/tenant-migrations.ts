@@ -5,6 +5,16 @@
 import type { Migration } from "./public-migrations.js";
 
 export const TENANT_MIGRATIONS: Migration[] = [
+  {
+    // A resident who leaves for good keeps their assignments, hostings,
+    // documents and ledger lines, so the row can never be deleted once any of
+    // those exist. Archiving hides them from the working lists without losing
+    // any of it, and restoring is just clearing these two columns.
+    name: "tenant.profiles.archived",
+    q: `ALTER TABLE IF EXISTS profiles
+          ADD COLUMN IF NOT EXISTS archived_at TIMESTAMPTZ,
+          ADD COLUMN IF NOT EXISTS archived_by TEXT;`,
+  },
   // === Assignments: Check-out reason ===
   {
     // assignments.employee_id is a leftover from when a stay belonged to an

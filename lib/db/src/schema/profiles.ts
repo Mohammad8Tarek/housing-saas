@@ -49,6 +49,12 @@ export const profilesTable = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
+    // An archived resident is hidden from the working lists but kept whole:
+    // the assignment, hosting, document and ledger records it already has stay
+    // where they are. Nothing is deleted, so nothing has to be rebuilt to
+    // bring the person back.
+    archivedAt: timestamp("archived_at", { withTimezone: true }),
+    archivedBy: text("archived_by"),
   },
   (table) => [
     index("idx_profiles_profile_id").on(table.profileId),
