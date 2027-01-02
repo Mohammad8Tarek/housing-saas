@@ -607,13 +607,48 @@ router.get(
       const propertyId = requireProperty(req, res);
       if (!propertyId) return;
       const asOf = String(req.query.asOf ?? "").slice(0, 10) || hotelToday();
+      // the same control account the statement reads: what is settled is
+      // decided by the ledger, so the two views cannot disagree
+      const controlAccount =
+        String(req.query.account ?? "2010").trim() || "2010";
       // one supplier's ageing is the same report narrowed, so the supplier page
       // and the suppliers list read the same figures
       const onlySupplier = Number(req.query.supplierId ?? 0);
 
       const result = await withTenant(propertyId, async (tenantDb) => {
+        // What each invoice still owes, read off the control account: the
+        // invoice posting credits it and every payment against the invoice
+        // debits it, so the net is the debt. A payment that was never posted
+        // does not reduce it, whatever the invoice row says.
+        const ledgerRows = await tenantDb
+          .select({
+            invoiceId: glEntriesTable.sourceId,
+            net: sql<string>`sum(${glLinesTable.debit} - ${glLinesTable.credit})`,
+          })
+          .from(glLinesTable)
+          .innerJoin(
+            glEntriesTable,
+            eq(glLinesTable.entryId, glEntriesTable.id),
+          )
+          .where(
+            and(
+              eq(glEntriesTable.sourceType, "procurement"),
+              eq(glEntriesTable.status, "posted"),
+              eq(glLinesTable.partnerType, "supplier"),
+              eq(glLinesTable.accountCode, controlAccount),
+            ),
+          )
+          .groupBy(glEntriesTable.sourceId);
+        const netByInvoice = new Map<number, number>(
+          ledgerRows.map((row) => [
+            Number(row.invoiceId),
+            Number(row.net ?? 0),
+          ]),
+        );
+
         const rows = await tenantDb
           .select({
+            id: supplierInvoicesTable.id,
             supplierId: supplierInvoicesTable.supplierId,
             supplierName: suppliersTable.name,
             supplierNameAr: suppliersTable.nameAr,
@@ -646,10 +681,15 @@ router.get(
 
         for (const row of rows) {
           if (row.status === "void") continue;
+          // the ledger decides; an invoice that never reached the books falls
+          // back to its own figures rather than disappearing
+          const fromLedger = netByInvoice.get(row.id);
           const outstanding =
-            Math.round(
-              (Number(row.totalAmount) - Number(row.paidAmount)) * 100,
-            ) / 100;
+            fromLedger === undefined
+              ? Math.round(
+                  (Number(row.totalAmount) - Number(row.paidAmount)) * 100,
+                ) / 100
+              : Math.round(-fromLedger * 100) / 100;
           if (outstanding <= 0) continue;
           const entry = bySupplier.get(row.supplierId) ?? {
             name: row.supplierName,
