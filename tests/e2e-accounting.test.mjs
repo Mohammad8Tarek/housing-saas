@@ -36,7 +36,8 @@ let accounts = [];
 
 async function api(method, path, body) {
   const url = new URL(`${API_URL}/api${path}`);
-  url.searchParams.set("propertyId", String(PROPERTY_ID));
+  if (!url.searchParams.has("propertyId"))
+    url.searchParams.set("propertyId", String(PROPERTY_ID));
   const res = await fetch(url, {
     method,
     headers: {
@@ -222,6 +223,47 @@ it("a closed month refuses entries", async () => {
   const closed = await api("POST", `/accounting/periods/${YEAR}-03/close`, {});
   assert.equal(closed.status, 200, JSON.stringify(closed.json));
   assert.equal((await draft(`${YEAR}-03-06`, 5)).status, 409);
+});
+
+it("a new hotel gets the whole chart, and payroll accounts alone do not block it", async () => {
+  const code = `C${Date.now().toString(36)}`.toUpperCase();
+  const made = await api("POST", "/properties", {
+    name: code,
+    code,
+    displayName: code,
+    primaryColor: "#0F2A44",
+    defaultLanguage: "ar",
+  });
+  assert.equal(made.status, 201, JSON.stringify(made.json));
+  const at = (path) => `${path}?propertyId=${made.json.id}`;
+  const chart = async () =>
+    (await api("GET", at("/accounting/accounts"))).json.data;
+  const whole = await chart();
+  for (const code of ["1010", "2010", "2060", "4010", "5020", "5100"])
+    assert.ok(
+      whole.some((a) => a.code === code),
+      code,
+    );
+
+  // A hotel left with nothing but the payroll accounts can still load the rest.
+  const payroll = ["2060", "2070", "2071", "5100"];
+  for (const account of whole.filter((a) => !payroll.includes(a.code)))
+    await api("DELETE", at(`/accounting/accounts/${account.id}`));
+  assert.deepEqual((await chart()).map((a) => a.code).sort(), payroll);
+  const loaded = await api("POST", at("/accounting/accounts/seed"), {});
+  assert.equal(loaded.status, 201, JSON.stringify(loaded.json));
+  const again = await chart();
+  assert.deepEqual(
+    again.map((a) => a.code),
+    whole.map((a) => a.code),
+  );
+  const heading = (code) => again.find((a) => a.code === code).id;
+  assert.equal(again.find((a) => a.code === "2060").parentId, heading("2000"));
+  // and a chart with anything else in it is left alone
+  assert.equal(
+    (await api("POST", at("/accounting/accounts/seed"), {})).status,
+    409,
+  );
 });
 
 /** The month `n` months after `period` ("2026-12", 1 -> "2027-01"). */

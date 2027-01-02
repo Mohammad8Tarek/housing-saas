@@ -1,4 +1,4 @@
-import { count } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { glAccountsTable } from "@workspace/db";
 
 /**
@@ -321,11 +321,19 @@ export function normalBalanceOf(
 }
 
 /**
+ * The accounts an upgrade added by itself to hotels that had no chart yet
+ * (migration tenant.gl_accounts.payroll_egypt). Nobody set them up, so on their
+ * own they are not a chart, and they must not stop the real one from loading.
+ */
+export const UPGRADE_ADDED_CODES = ["2060", "2070", "2071", "5100"];
+
+/**
  * Write the starter chart into a property's ledger.
  *
  * Refuses to touch a chart that already has anything in it, so it can never
  * overwrite real books; a property is seeded once, either when it is created or
- * from the chart screen's own button.
+ * from the chart screen's own button. Accounts an upgrade left behind are kept
+ * and hung under their heading.
  */
 /** The tenant-scoped database the seeding writes through. */
 type TenantDb = any;
@@ -333,10 +341,12 @@ type TenantDb = any;
 export async function seedStarterChart(
   tenantDb: TenantDb,
 ): Promise<{ created: number } | { alreadyHas: number }> {
-  const [existing] = await tenantDb
-    .select({ total: count() })
+  const existing: { id: number; code: string }[] = await tenantDb
+    .select({ id: glAccountsTable.id, code: glAccountsTable.code })
     .from(glAccountsTable);
-  if ((existing?.total ?? 0) > 0) return { alreadyHas: existing?.total ?? 0 };
+  if (existing.some((row) => !UPGRADE_ADDED_CODES.includes(row.code)))
+    return { alreadyHas: existing.length };
+  const kept = new Map(existing.map((row) => [row.code, row.id]));
 
   const parents = new Map<string, number>();
   let created = 0;
@@ -344,6 +354,14 @@ export async function seedStarterChart(
     const parentCode = parentCodeOf(account);
     const parentId =
       parentCode === null ? null : (parents.get(parentCode) ?? null);
+    const keptId = kept.get(account.code);
+    if (keptId !== undefined) {
+      await tenantDb
+        .update(glAccountsTable)
+        .set({ parentId })
+        .where(eq(glAccountsTable.id, keptId));
+      continue;
+    }
     const [row] = await tenantDb
       .insert(glAccountsTable)
       .values({
