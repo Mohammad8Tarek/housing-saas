@@ -19,7 +19,7 @@ import {
 } from "../payroll-math.js";
 import { checkTotals, isEmptyCheck } from "../restaurant-check.js";
 import { classifyMatch, invoiceCap } from "../procurement-match.js";
-import { vatReturnFrom } from "../vat-return.js";
+import { vatReturnFrom, type TaxDefinition } from "../vat-return.js";
 import {
   STARTER_CHART,
   normalBalanceOf,
@@ -497,26 +497,109 @@ describe("three-way match", () => {
 });
 
 describe("VAT return", () => {
-  it("nets output VAT (2020 credit balance) against input VAT (1070 debit balance)", () => {
+  const vat: TaxDefinition[] = [
+    {
+      code: "VAT14",
+      nameAr: "ضريبة قيمة مضافة 14% - مبيعات",
+      rate: "14.000",
+      scope: "sales",
+      accountCode: "2020",
+    },
+    {
+      code: "VAT14-IN",
+      nameAr: "ضريبة قيمة مضافة 14% - مشتريات",
+      rate: "14.000",
+      scope: "purchase",
+      accountCode: "1070",
+    },
+  ];
+
+  it("nets output VAT against input VAT through the tax model", () => {
     const due = vatReturnFrom(
+      vat,
       [
         { code: "2020", debit: 10, credit: 1410 },
         { code: "1070", debit: 560, credit: 0 },
       ],
       "2026-12",
     );
-    expect(due).toEqual({
+    expect(due).toMatchObject({
       period: "2026-12",
       outputVat: 1400,
       inputVat: 560,
       net: 840,
       due: true,
     });
+    // the return can be read back to the rate and the account behind it
+    expect(due.taxes).toEqual([
+      {
+        code: "VAT14",
+        nameAr: "ضريبة قيمة مضافة 14% - مبيعات",
+        nameEn: "",
+        rate: 14,
+        scope: "sales",
+        accountCode: "2020",
+        amount: 1400,
+      },
+      {
+        code: "VAT14-IN",
+        nameAr: "ضريبة قيمة مضافة 14% - مشتريات",
+        nameEn: "",
+        rate: 14,
+        scope: "purchase",
+        accountCode: "1070",
+        amount: 560,
+      },
+    ]);
+  });
 
+  it("follows whatever accounts a property maps its taxes to", () => {
+    const mapped: TaxDefinition[] = [
+      {
+        code: "VAT14",
+        nameAr: "ضريبة مبيعات",
+        rate: 14,
+        scope: "sales",
+        accountCode: "2100",
+      },
+      {
+        code: "VAT14-IN",
+        nameAr: "ضريبة مشتريات",
+        rate: 14,
+        scope: "purchase",
+        accountCode: "1085",
+      },
+    ];
+    const result = vatReturnFrom(
+      mapped,
+      [
+        { code: "2100", debit: 0, credit: 700 },
+        { code: "1085", debit: 200, credit: 0 },
+        // an unrelated account must not leak into the return
+        { code: "2020", debit: 0, credit: 9999 },
+      ],
+      "2027-01",
+    );
+    expect(result).toMatchObject({ outputVat: 700, inputVat: 200, net: 500 });
+  });
+
+  it("is reclaimable when input VAT is the larger figure", () => {
     const reclaim = vatReturnFrom(
+      vat,
       [{ code: "1070", debit: 300, credit: 0 }],
       "",
     );
     expect(reclaim).toMatchObject({ period: "all", net: -300, due: false });
+  });
+
+  it("returns zeros and names no tax when the property has none", () => {
+    const empty = vatReturnFrom([], [], "2027-02");
+    expect(empty).toMatchObject({
+      outputVat: 0,
+      inputVat: 0,
+      net: 0,
+      due: false,
+      taxes: [],
+    });
   });
 });

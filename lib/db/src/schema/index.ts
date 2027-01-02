@@ -53,3 +53,4 @@ export * from "./inventory";
 
 export * from "./app-config";
 export * from "./licenses";
+export * from "./tax";
