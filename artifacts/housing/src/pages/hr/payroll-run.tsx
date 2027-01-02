@@ -31,6 +31,10 @@ type Run = {
   totalGross: string;
   totalDeductions: string;
   totalNet: string;
+  totalIncomeTax?: string;
+  totalEmployeeInsurance?: string;
+  totalEmployerInsurance?: string;
+  isPartial?: boolean;
   approvedBy: string;
 };
 
@@ -42,6 +46,20 @@ type Line = {
   overtime: string;
   deductions: string;
   net: string;
+  incomeTax?: string;
+  employeeInsurance?: string;
+  employerInsurance?: string;
+  department?: string;
+};
+
+type Branch = {
+  key: string;
+  nameAr: string;
+  nameEn: string;
+  status: "grounded" | "not_configured";
+  employeeRate: number;
+  employerRate: number;
+  source: string;
 };
 
 type RunDetail = { run: Run; lines: Line[]; ledger?: JournalEntry[] };
@@ -54,6 +72,15 @@ export default function PayrollRunPage() {
   const propertyId = useActivePropertyId();
   const { propertySlug } = useProperty() as { propertySlug?: string };
   const { can } = usePermission();
+
+  const branchesQuery = useQuery({
+    queryKey: ["hr", "payroll", "branches", propertyId],
+    queryFn: () =>
+      apiGet<{
+        data: { branches: Branch[]; partial: boolean; taxSource: string };
+      }>("/api/hr/payroll/insurance-branches", propertyId),
+    enabled: !!propertyId,
+  });
 
   const query = useQuery({
     queryKey: ["hr", "payroll", "run", propertyId, runId],
@@ -91,6 +118,11 @@ export default function PayrollRunPage() {
 
   const { run, lines } = data;
   const ledger = data.ledger ?? [];
+  const branches = branchesQuery.data?.data.branches ?? [];
+  const missingBranches = branches.filter((b) => b.status !== "grounded");
+  // The printed payslip carries the branch state, so the paper says the net is
+  // partial in the same words the screen does.
+  const runForPrint = { ...run, branches };
   const statusLabel = ar
     ? (PAYROLL_STATUS[run.status]?.ar ?? run.status)
     : (PAYROLL_STATUS[run.status]?.en ?? run.status);
@@ -127,7 +159,9 @@ export default function PayrollRunPage() {
             {can("hr", "export") && (
               <Button
                 size="sm"
-                onClick={() => showPrintPreview(payslipsHtml(run, lines))}
+                onClick={() =>
+                  showPrintPreview(payslipsHtml(runForPrint, lines))
+                }
               >
                 <Printer className="h-4 w-4 me-2" />
                 {ar ? "طباعة الكشوف" : "Print payslips"}
@@ -136,6 +170,25 @@ export default function PayrollRunPage() {
           </>
         }
       />
+
+      {run.isPartial && (
+        <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-[12.5px] leading-relaxed text-amber-900 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
+          <strong>{ar ? "كشف غير مكتمل:" : "Partial run:"}</strong>{" "}
+          {ar
+            ? "الصافي محسوب على فروع التأمينات المفعّلة فقط، وليس قيمة نهائية للصرف."
+            : "The net is computed on the insurance branches that are configured, and is not a final payable figure."}
+          {missingBranches.length > 0 && (
+            <>
+              {" "}
+              {ar ? "غير مفعّل بعد: " : "Not configured yet: "}
+              {missingBranches
+                .map((b) => (ar ? b.nameAr : b.nameEn))
+                .join("، ")}
+              {"."}
+            </>
+          )}
+        </div>
+      )}
 
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="rounded-xl border border-border bg-card p-4">
@@ -164,8 +217,37 @@ export default function PayrollRunPage() {
               </dt>
               <dd className="tabular-nums">{money(run.totalDeductions)}</dd>
             </div>
+            <div className="flex justify-between">
+              <dt className="text-muted-foreground">
+                {ar ? "تأمينات - حصة العامل" : "Employee NI"}
+              </dt>
+              <dd className="tabular-nums">
+                {money(run.totalEmployeeInsurance ?? 0)}
+              </dd>
+            </div>
+            <div className="flex justify-between">
+              <dt className="text-muted-foreground">
+                {ar ? "ضريبة كسب العمل" : "Income tax"}
+              </dt>
+              <dd className="tabular-nums">{money(run.totalIncomeTax ?? 0)}</dd>
+            </div>
+            <div className="flex justify-between">
+              <dt className="text-muted-foreground">
+                {ar ? "تأمينات - حصة الشركة" : "Employer NI"}
+              </dt>
+              <dd className="tabular-nums">
+                {money(run.totalEmployerInsurance ?? 0)}
+              </dd>
+            </div>
             <div className="mt-2 flex justify-between border-t border-border pt-2 text-[15px] font-semibold">
-              <dt>{ar ? "الصافي" : "Net"}</dt>
+              <dt>
+                {ar ? "الصافي" : "Net"}
+                {run.isPartial && (
+                  <span className="ms-2 rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-800">
+                    {ar ? "غير نهائي" : "not final"}
+                  </span>
+                )}
+              </dt>
               <dd className="tabular-nums">{money(run.totalNet)}</dd>
             </div>
           </dl>
@@ -198,9 +280,18 @@ export default function PayrollRunPage() {
                     {ar ? "إضافي" : "Overtime"}
                   </th>
                   <th className="p-3 text-end w-24">
-                    {ar ? "استقطاعات" : "Deductions"}
+                    {ar ? "استقطاعات أخرى" : "Other deductions"}
+                  </th>
+                  <th className="p-3 text-end w-24">
+                    {ar ? "تأمينات العامل" : "Employee NI"}
+                  </th>
+                  <th className="p-3 text-end w-24">
+                    {ar ? "ضريبة كسب العمل" : "Income tax"}
                   </th>
                   <th className="p-3 text-end w-28">{ar ? "الصافي" : "Net"}</th>
+                  <th className="p-3 text-end w-28">
+                    {ar ? "حصة الشركة من التأمينات" : "Employer NI"}
+                  </th>
                   <th className="p-3 w-10" />
                 </tr>
               </thead>
@@ -208,7 +299,7 @@ export default function PayrollRunPage() {
                 {lines.length === 0 && (
                   <tr>
                     <td
-                      colSpan={7}
+                      colSpan={9}
                       className="p-4 text-[12.5px] text-muted-foreground"
                     >
                       {ar
@@ -232,8 +323,17 @@ export default function PayrollRunPage() {
                     <td className="p-3 text-end tabular-nums">
                       {money(line.deductions)}
                     </td>
+                    <td className="p-3 text-end tabular-nums">
+                      {money(line.employeeInsurance ?? 0)}
+                    </td>
+                    <td className="p-3 text-end tabular-nums">
+                      {money(line.incomeTax ?? 0)}
+                    </td>
                     <td className="p-3 text-end tabular-nums font-medium">
                       {money(line.net)}
+                    </td>
+                    <td className="p-3 text-end tabular-nums text-muted-foreground">
+                      {money(line.employerInsurance ?? 0)}
                     </td>
                     <td className="p-3">
                       {can("hr", "export") && (
@@ -243,7 +343,7 @@ export default function PayrollRunPage() {
                           className="h-7 w-7"
                           title={ar ? "طباعة القسيمة" : "Print payslip"}
                           onClick={() =>
-                            showPrintPreview(payslipHtml(run, line))
+                            showPrintPreview(payslipHtml(runForPrint, line))
                           }
                         >
                           <Printer className="h-3.5 w-3.5" />
