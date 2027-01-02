@@ -1,6 +1,6 @@
 import { pageName } from "@/config/page-names";
 import { useState, useEffect, useMemo } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   useListProfiles,
   useCreateProfile,
@@ -47,6 +47,7 @@ import { Link } from "wouter";
 import {
   Eye,
   Trash2,
+  Archive,
   Plus,
   Users,
   AlertCircle,
@@ -115,6 +116,9 @@ export function ProfilesPage() {
   const [importOpen, setImportOpen] = useState(false);
   const [editingProfile, setEditingProfile] = useState<any | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<number | null>(null);
+  // Archived residents are out of the working list by default: they are kept
+  // whole for their records, not shown as people to house or assign.
+  const [showArchived, setShowArchived] = useState(false);
   const [search, setSearch] = useState("");
   const [filterDept, setFilterDept] = useState("ALL");
   const [filterStatus, setFilterStatus] = useState("ALL");
@@ -160,6 +164,7 @@ export function ProfilesPage() {
     ...(filterStatus !== "ALL" ? { status: filterStatus } : {}),
     ...(filterDept !== "ALL" ? { department: filterDept } : {}),
     ...(sort ? { sortBy: sort.key, sortDir: sort.dir } : {}),
+    ...(showArchived ? { includeArchived: "true" } : {}),
   };
 
   const { data: _eData, isLoading } = useListProfiles(queryParams as any, {
@@ -189,6 +194,38 @@ export function ProfilesPage() {
     queryClient.invalidateQueries({ queryKey: ["/api/profiles"] });
     queryClient.invalidateQueries({ queryKey: ["/api/dashboard"] });
   };
+
+  const archiveProfile = useMutation({
+    mutationFn: async ({ id, archived }: { id: number; archived: boolean }) => {
+      const path = archived ? "restore" : "archive";
+      const res = await fetch(
+        `/api/profiles/${id}/${path}?propertyId=${numericPropertyId ?? ""}`,
+        { method: "POST", credentials: "include" },
+      );
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        throw new Error(body.error || `HTTP ${res.status}`);
+      }
+      return res.json();
+    },
+    onSuccess: (_data, vars) => {
+      toast.success(
+        vars.archived
+          ? ar
+            ? "تمت استعادة الساكن"
+            : "Resident restored"
+          : ar
+            ? "تمت أرشفة الساكن"
+            : "Resident archived",
+      );
+      invalidate();
+    },
+    onError: (err: any) =>
+      toast.error(
+        err?.message ||
+          (ar ? "تعذر تنفيذ العملية" : "Could not complete the change"),
+      ),
+  });
 
   const targetProfile = useMemo(() => {
     if (!deleteTarget) return null;
@@ -1042,6 +1079,17 @@ export function ProfilesPage() {
                 </SelectItem>
               </SelectContent>
             </Select>
+            <Button
+              variant={showArchived ? "default" : "outline"}
+              size="sm"
+              onClick={() => {
+                setShowArchived((v) => !v);
+                setCurrentPage(1);
+              }}
+            >
+              <Archive className="w-4 h-4 mr-1.5 rtl:ml-1.5 rtl:mr-0" />
+              {ar ? "المؤرشفون" : "Archived"}
+            </Button>
           </div>
         </CardContent>
       </Card>
@@ -1324,7 +1372,13 @@ export function ProfilesPage() {
                 return (
                   <TableRow
                     key={emp.id}
-                    className={`group ${isSelected ? "bg-primary/5" : "hover:bg-muted/20"}`}
+                    className={`group ${
+                      emp.archivedAt
+                        ? "border-s-2 border-amber-400 bg-amber-50/40 dark:bg-amber-950/20"
+                        : isSelected
+                          ? "bg-primary/5"
+                          : "hover:bg-muted/20"
+                    }`}
                   >
                     <TableCell className="px-3 sticky rtl:right-0 ltr:left-0 z-10 bg-card group-hover:bg-accent/40">
                       <Checkbox
@@ -1349,6 +1403,11 @@ export function ProfilesPage() {
                             <span className="font-mono text-xs text-primary font-medium tracking-wide">
                               {emp.profileId}
                             </span>
+                            {emp.archivedAt && (
+                              <span className="mt-0.5 w-fit rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-semibold text-amber-800">
+                                {ar ? "مؤرشف" : "Archived"}
+                              </span>
+                            )}
                           </div>
                         </div>
                       </TableCell>
@@ -1761,6 +1820,26 @@ export function ProfilesPage() {
                                 {ar
                                   ? "إعادة تعيين كلمة المرور"
                                   : "Reset Password"}
+                              </DropdownMenuItem>
+                            </PermissionGate>
+                            <PermissionGate module="profiles" action="edit">
+                              <DropdownMenuItem
+                                onClick={() =>
+                                  archiveProfile.mutate({
+                                    id: emp.id,
+                                    archived: Boolean(emp.archivedAt),
+                                  })
+                                }
+                                className="cursor-pointer"
+                              >
+                                <Archive className="w-4 h-4 mr-2 rtl:ml-2 rtl:mr-0 text-amber-600" />
+                                {emp.archivedAt
+                                  ? ar
+                                    ? "استعادة من الأرشيف"
+                                    : "Restore from archive"
+                                  : ar
+                                    ? "أرشفة"
+                                    : "Archive"}
                               </DropdownMenuItem>
                             </PermissionGate>
                             <PermissionGate module="profiles" action="delete">

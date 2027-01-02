@@ -295,6 +295,15 @@ export default function AccountingEntriesPage() {
           inputVat: number;
           net: number;
           due: boolean;
+          taxes?: Array<{
+            code: string;
+            nameAr: string;
+            nameEn: string;
+            rate: number;
+            scope: string;
+            accountCode: string;
+            amount: number;
+          }>;
         };
       }>(`/api/accounting/vat-return?period=${period}`, propertyId),
     enabled: Boolean(propertyId) && tab === "periods",
@@ -1118,6 +1127,58 @@ export default function AccountingEntriesPage() {
               tone={vatQuery.data?.data.due ? "alert" : "default"}
             />
           </div>
+
+          {/* Which taxes the return was built from, with the account each one
+              posts to: the figure can be read back to its rate and account
+              instead of being a number nobody can trace. */}
+          {(vatQuery.data?.data.taxes ?? []).length > 0 && (
+            <div className="rounded-xl border border-border bg-card">
+              <div className="border-b border-border p-3 text-[13.5px] font-semibold">
+                {ar
+                  ? "الضرائب المستخدمة في الإقرار"
+                  : "Taxes behind the return"}
+              </div>
+              <table className="w-full text-[12.5px]">
+                <thead className="bg-muted/50 text-xs text-muted-foreground">
+                  <tr>
+                    <th className="p-2 text-start">{ar ? "الضريبة" : "Tax"}</th>
+                    <th className="p-2 text-start">{ar ? "النوع" : "Scope"}</th>
+                    <th className="p-2 text-start">{ar ? "النسبة" : "Rate"}</th>
+                    <th className="p-2 text-start">
+                      {ar ? "الحساب" : "Account"}
+                    </th>
+                    <th className="p-2 text-end">{ar ? "المبلغ" : "Amount"}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {(vatQuery.data?.data.taxes ?? []).map((tax) => (
+                    <tr
+                      key={`${tax.code}-${tax.scope}`}
+                      className="border-t border-border/70"
+                    >
+                      <td className="p-2">
+                        {ar ? tax.nameAr : tax.nameEn || tax.nameAr}
+                      </td>
+                      <td className="p-2">
+                        {tax.scope === "purchase"
+                          ? ar
+                            ? "مشتريات"
+                            : "Purchases"
+                          : ar
+                            ? "مبيعات"
+                            : "Sales"}
+                      </td>
+                      <td className="p-2 tabular-nums">{tax.rate}%</td>
+                      <td className="p-2 font-mono">{tax.accountCode}</td>
+                      <td className="p-2 text-end tabular-nums">
+                        {money(tax.amount)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
 
           <p className="text-xs text-muted-foreground">
             {ar

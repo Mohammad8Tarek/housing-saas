@@ -23,8 +23,9 @@ import {
   glEntriesTable,
   glLinesTable,
   glAccountsTable,
+  taxesTable,
 } from "@workspace/db";
-import { and, asc, count, eq, lte, sql } from "drizzle-orm";
+import { and, asc, count, eq, inArray, lte, sql } from "drizzle-orm";
 import { getTenantId } from "../../lib/request-utils.js";
 import { requirePermission } from "../../middlewares/permissions.js";
 import { logActivity } from "../../lib/activity-logger.js";
@@ -329,6 +330,31 @@ router.post(
   },
 );
 
+/**
+ * The taxes this property uses, with the account each posts to. The VAT return
+ * and the documents both read this list rather than carrying a percentage.
+ */
+router.get(
+  "/taxes",
+  requirePermission("accounting", "view"),
+  async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const propertyId = requireProperty(req, res);
+      if (!propertyId) return;
+      const data = await withTenant(propertyId, async (tenantDb) => {
+        const rows = await tenantDb
+          .select()
+          .from(taxesTable)
+          .orderBy(asc(taxesTable.scope), asc(taxesTable.code));
+        return rows;
+      });
+      res.json({ success: true, data });
+    } catch (err) {
+      next(err);
+    }
+  },
+);
+
 router.get(
   "/vat-return",
   requirePermission("accounting", "view"),
@@ -341,6 +367,34 @@ router.get(
       const period = String(req.query.period ?? "").trim();
 
       const data = await withTenant(propertyId, async (tenantDb) => {
+        // The accounts come from the tax model, not from this file: whatever a
+        // property maps its VAT to is what the return sums.
+        const taxes = await tenantDb
+          .select({
+            code: taxesTable.code,
+            nameAr: taxesTable.nameAr,
+            nameEn: taxesTable.nameEn,
+            rate: taxesTable.rate,
+            scope: taxesTable.scope,
+            accountCode: taxesTable.accountCode,
+          })
+          .from(taxesTable)
+          .where(eq(taxesTable.isActive, true));
+
+        if (taxes.length === 0) {
+          return {
+            period: period || "all",
+            outputVat: 0,
+            inputVat: 0,
+            net: 0,
+            due: false,
+            taxes: [],
+            note: "no tax rows are configured for this property",
+          };
+        }
+
+        const accountCodes = [...new Set(taxes.map((t) => t.accountCode))];
+
         const rows = await tenantDb
           .select({
             code: glAccountsTable.code,
@@ -365,13 +419,13 @@ router.get(
           .where(
             and(
               inTheBooks,
-              sql`${glAccountsTable.code} in ('2020', '1070')`,
+              inArray(glAccountsTable.code, accountCodes),
               period ? eq(glEntriesTable.period, period) : undefined,
             ),
           )
           .groupBy(glAccountsTable.code, glAccountsTable.nameAr);
 
-        return vatReturnFrom(rows, period);
+        return vatReturnFrom(taxes, rows, period);
       });
 
       res.json({ success: true, data });

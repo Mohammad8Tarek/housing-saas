@@ -121,11 +121,19 @@ router.get(
       } else {
         conditions.push(sql`upper(${profilesTable.status}) != 'TRANSFERRED'`);
       }
+      // Archived residents are out of the working lists unless the caller asks
+      // for them; the filter is what the "show archived" toggle turns on.
+      if (String(req.query.includeArchived || "") !== "true") {
+        conditions.push(sql`${profilesTable.archivedAt} IS NULL`);
+      }
       if (query.data.department && query.data.department !== "ALL") {
         conditions.push(eq(profilesTable.department, query.data.department));
       }
     } else {
       conditions.push(sql`upper(${profilesTable.status}) != 'TRANSFERRED'`);
+      if (String(req.query.includeArchived || "") !== "true") {
+        conditions.push(sql`${profilesTable.archivedAt} IS NULL`);
+      }
     }
 
     const { profiles, total } = await withTenant(
@@ -251,6 +259,10 @@ router.get(
       res.json([]);
       return;
     }
+
+    // This search exists to pick somebody to house or assign. An archived
+    // resident is kept for their records, not offered here.
+    conditions.push(sql`${profilesTable.archivedAt} IS NULL`);
 
     const authUser = (req.session as any)?.user;
     const sessionPid = (req.session as any)?.propertyId || authUser?.propertyId;

@@ -430,6 +430,160 @@ router.patch(
   },
 );
 
+/**
+ * Archiving a resident.
+ *
+ * A resident who leaves for good usually has assignments, hostings, documents
+ * or ledger lines behind them, and none of that may be erased - so the row
+ * cannot be deleted. Archiving keeps every record and takes the person out of
+ * the working lists; restoring puts them back exactly as they were. Somebody
+ * still living in a room is not archivable: check them out first.
+ */
+router.post(
+  "/profiles/:id/archive",
+  requirePermission("profiles", "edit"),
+  validate({ params: IdParams }),
+  async (req, res): Promise<void> => {
+    const params = DeleteProfileParams.safeParse(req.params);
+    if (!params.success) {
+      res.status(400).json(badInput(params.error));
+      return;
+    }
+    let propertyId = getTenantId(req);
+    const resolved = await resolveProfileTenant(
+      params.data.id,
+      propertyId,
+      propertyScopeOf(req),
+    );
+    if (!resolved) {
+      res
+        .status(404)
+        .json({ error: "الملف غير موجود", errorEn: "Profile not found" });
+      return;
+    }
+    propertyId = resolved.propertyId;
+    if (!assertPropertyAccess(req, res, propertyId)) return;
+
+    const s = su(req);
+    const result = await withTenant(propertyId, async (tenantDb) => {
+      const [emp] = await tenantDb
+        .select()
+        .from(profilesTable)
+        .where(eq(profilesTable.id, params.data.id));
+      if (!emp) return { notFound: true as const };
+      if (emp.archivedAt) return { already: true as const, emp };
+
+      const [housed] = await tenantDb
+        .select({ id: assignmentsTable.id })
+        .from(assignmentsTable)
+        .where(
+          and(
+            eq(assignmentsTable.profileId, params.data.id),
+            sql`upper(${assignmentsTable.status}) = 'ACTIVE'`,
+          ),
+        )
+        .limit(1);
+      if (housed) return { housed: true as const, emp };
+
+      const [row] = await tenantDb
+        .update(profilesTable)
+        .set({ archivedAt: new Date(), archivedBy: s.username ?? "" })
+        .where(eq(profilesTable.id, params.data.id))
+        .returning();
+      return { row };
+    });
+
+    if (result.notFound) {
+      res
+        .status(404)
+        .json({ error: "الملف غير موجود", errorEn: "Profile not found" });
+      return;
+    }
+    if ((result as any).housed) {
+      res.status(400).json({
+        error:
+          "لا يمكن أرشفة ساكن ما زال في غرفة. اعمل له تسكين خروج أولًا ثم أرشفه.",
+        errorEn:
+          "This resident is still in a room. Check them out before archiving.",
+        code: "PROFILE_CURRENTLY_HOUSED",
+      });
+      return;
+    }
+    const row = (result as any).row ?? (result as any).emp;
+    if (!(result as any).already) {
+      await logActivity({
+        req,
+        propertyId,
+        username: s.username,
+        userId: s.userId,
+        userRole: s.userRole,
+        action: `أرشفة الساكن: ${row.firstName} ${row.lastName}`,
+        actionType: "UPDATE",
+        module: "profiles",
+        entityType: "profile",
+        entityId: row.id,
+      });
+    }
+    res.json({ ...row, propertyId });
+  },
+);
+
+router.post(
+  "/profiles/:id/restore",
+  requirePermission("profiles", "edit"),
+  validate({ params: IdParams }),
+  async (req, res): Promise<void> => {
+    const params = DeleteProfileParams.safeParse(req.params);
+    if (!params.success) {
+      res.status(400).json(badInput(params.error));
+      return;
+    }
+    let propertyId = getTenantId(req);
+    const resolved = await resolveProfileTenant(
+      params.data.id,
+      propertyId,
+      propertyScopeOf(req),
+    );
+    if (!resolved) {
+      res
+        .status(404)
+        .json({ error: "الملف غير موجود", errorEn: "Profile not found" });
+      return;
+    }
+    propertyId = resolved.propertyId;
+    if (!assertPropertyAccess(req, res, propertyId)) return;
+
+    const s = su(req);
+    const row = await withTenant(propertyId, async (tenantDb) => {
+      const [updated] = await tenantDb
+        .update(profilesTable)
+        .set({ archivedAt: null, archivedBy: null })
+        .where(eq(profilesTable.id, params.data.id))
+        .returning();
+      return updated;
+    });
+    if (!row) {
+      res
+        .status(404)
+        .json({ error: "الملف غير موجود", errorEn: "Profile not found" });
+      return;
+    }
+    await logActivity({
+      req,
+      propertyId,
+      username: s.username,
+      userId: s.userId,
+      userRole: s.userRole,
+      action: `استعادة الساكن من الأرشيف: ${row.firstName} ${row.lastName}`,
+      actionType: "UPDATE",
+      module: "profiles",
+      entityType: "profile",
+      entityId: row.id,
+    });
+    res.json({ ...row, propertyId });
+  },
+);
+
 router.delete(
   "/profiles/:id",
   requirePermission("profiles", "delete"),
@@ -534,7 +688,7 @@ router.delete(
 
     if ((result as any).hasHistory) {
       res.status(409).json({
-        error: `لا يمكن حذف الملف الشخصي لأن له سجلاً: ${historyPartsAr((result as any).history)}. أرشفة الملف بدلاً من حذفه.`,
+        error: `لا يمكن حذف الملف الشخصي لأن له سجلاً: ${historyPartsAr((result as any).history)}. استخدم زر «أرشفة» في صفحة الساكن: يخفيه من القوائم ويحتفظ بكل سجلاته.`,
         errorEn: `this resident has ${historyPartsEn((result as any).history)} on record; archive the profile instead of deleting it`,
         code: "PROFILE_HAS_HISTORY",
         history: (result as any).history,

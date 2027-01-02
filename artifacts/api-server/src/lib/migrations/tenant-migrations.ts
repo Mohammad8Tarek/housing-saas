@@ -5,6 +5,78 @@
 import type { Migration } from "./public-migrations.js";
 
 export const TENANT_MIGRATIONS: Migration[] = [
+  {
+    // Taxes as rows: a rate and the account it posts to. The VAT return reads
+    // these accounts instead of naming two of them in the code, and a document
+    // points at a tax rather than copying a percentage.
+    //
+    // 14% is the general Egyptian VAT rate: Law 67/2016 Article 3 (13% for
+    // FY2016/2017, 14% from FY2017/2018), restated by Law 149/2026.
+    name: "tenant.taxes",
+    q: `CREATE TABLE IF NOT EXISTS taxes (
+          id SERIAL PRIMARY KEY,
+          code TEXT NOT NULL,
+          name_ar TEXT NOT NULL,
+          name_en TEXT NOT NULL DEFAULT '',
+          rate NUMERIC(6,3) NOT NULL DEFAULT 0,
+          scope TEXT NOT NULL DEFAULT 'sales',
+          account_code TEXT NOT NULL,
+          is_active BOOLEAN NOT NULL DEFAULT true,
+          created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+        );
+        CREATE UNIQUE INDEX IF NOT EXISTS uq_taxes_code_scope ON taxes (code, scope);
+        CREATE INDEX IF NOT EXISTS idx_taxes_scope ON taxes (scope);
+        INSERT INTO taxes (code, name_ar, name_en, rate, scope, account_code)
+        SELECT v.code, v.name_ar, v.name_en, v.rate, v.scope, v.account_code
+          FROM (VALUES
+            ('VAT14', 'ضريبة قيمة مضافة 14% - مبيعات', 'VAT 14% - sales', 14.000, 'sales', '2020'),
+            ('VAT14-IN', 'ضريبة قيمة مضافة 14% - مشتريات', 'VAT 14% - purchases', 14.000, 'purchase', '1070')
+          ) AS v(code, name_ar, name_en, rate, scope, account_code)
+         WHERE NOT EXISTS (
+           SELECT 1 FROM taxes t WHERE t.code = v.code AND t.scope = v.scope
+         );`,
+  },
+  {
+    // The payroll accounts. Tax withheld, the employee's insurance and the
+    // employer's share each get their own liability so the journal owes each
+    // of them separately, and the employer's share gets an expense account of
+    // its own beside salaries.
+    name: "tenant.gl_accounts.payroll_egypt",
+    q: `INSERT INTO gl_accounts (code, name_ar, name_en, account_type, is_postable, normal_balance)
+        SELECT v.code, v.name_ar, v.name_en, v.account_type, true, v.normal_balance
+          FROM (VALUES
+            ('2060', 'ضريبة كسب العمل المستحقة', 'Payroll income tax payable', 'liability', 'credit'),
+            ('2070', 'تأمينات اجتماعية - حصة العامل', 'Social insurance - employee share', 'liability', 'credit'),
+            ('2071', 'تأمينات اجتماعية - حصة صاحب العمل', 'Social insurance - employer share', 'liability', 'credit'),
+            ('5100', 'اشتراكات التأمينات - حصة صاحب العمل', 'Employer social insurance', 'expense', 'debit')
+          ) AS v(code, name_ar, name_en, account_type, normal_balance)
+         WHERE NOT EXISTS (SELECT 1 FROM gl_accounts a WHERE a.code = v.code);`,
+  },
+  {
+    // What payroll withheld and what the hotel pays on top, on the line and on
+    // the run, plus the department snapshot the journal splits by.
+    name: "tenant.hr_payroll.egypt_columns",
+    q: `ALTER TABLE IF EXISTS hr_payroll_lines
+          ADD COLUMN IF NOT EXISTS income_tax NUMERIC(12,2) NOT NULL DEFAULT 0,
+          ADD COLUMN IF NOT EXISTS employee_insurance NUMERIC(12,2) NOT NULL DEFAULT 0,
+          ADD COLUMN IF NOT EXISTS employer_insurance NUMERIC(12,2) NOT NULL DEFAULT 0,
+          ADD COLUMN IF NOT EXISTS department TEXT NOT NULL DEFAULT '';
+        ALTER TABLE IF EXISTS hr_payroll_runs
+          ADD COLUMN IF NOT EXISTS total_income_tax NUMERIC(14,2) NOT NULL DEFAULT 0,
+          ADD COLUMN IF NOT EXISTS total_employee_insurance NUMERIC(14,2) NOT NULL DEFAULT 0,
+          ADD COLUMN IF NOT EXISTS total_employer_insurance NUMERIC(14,2) NOT NULL DEFAULT 0,
+          ADD COLUMN IF NOT EXISTS is_partial BOOLEAN NOT NULL DEFAULT false;`,
+  },
+  {
+    // A resident who leaves for good keeps their assignments, hostings,
+    // documents and ledger lines, so the row can never be deleted once any of
+    // those exist. Archiving hides them from the working lists without losing
+    // any of it, and restoring is just clearing these two columns.
+    name: "tenant.profiles.archived",
+    q: `ALTER TABLE IF EXISTS profiles
+          ADD COLUMN IF NOT EXISTS archived_at TIMESTAMPTZ,
+          ADD COLUMN IF NOT EXISTS archived_by TEXT;`,
+  },
   // === Assignments: Check-out reason ===
   {
     // assignments.employee_id is a leftover from when a stay belonged to an
