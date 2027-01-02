@@ -16,6 +16,34 @@ export const TENANT_MIGRATIONS: Migration[] = [
           ON gl_lines (partner_type, partner_id);`,
   },
   {
+    // Lines posted before the partner column existed: a supplier invoice and
+    // its payment both post with source_type 'procurement' and the invoice's
+    // id, so the supplier can be recovered from the invoice itself. Without
+    // this the statement starts empty on a database with history and the
+    // column only helps from today.
+    //
+    // Only empty partners are filled, so it is idempotent and never overwrites
+    // a partner a posting named itself.
+    name: "tenant.gl_lines.partner_backfill",
+    q: `DO $$
+        BEGIN
+          IF to_regclass('gl_lines') IS NULL
+             OR to_regclass('gl_entries') IS NULL
+             OR to_regclass('supplier_invoices') IS NULL THEN
+            RETURN;
+          END IF;
+          UPDATE gl_lines l
+             SET partner_type = 'supplier',
+                 partner_id = si.supplier_id
+            FROM gl_entries e
+            JOIN supplier_invoices si ON si.id = e.source_id
+           WHERE l.entry_id = e.id
+             AND e.source_type = 'procurement'
+             AND l.partner_type = ''
+             AND l.partner_id IS NULL;
+        END $$;`,
+  },
+  {
     // Taxes as rows: a rate and the account it posts to. The VAT return reads
     // these accounts instead of naming two of them in the code, and a document
     // points at a tax rather than copying a percentage.
