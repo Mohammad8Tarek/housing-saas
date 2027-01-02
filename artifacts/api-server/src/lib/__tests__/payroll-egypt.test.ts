@@ -9,12 +9,15 @@
  */
 import { describe, expect, it } from "vitest";
 import {
+  EGYPT_INSURANCE_BRANCHES_2027,
   annualIncomeTax,
   departmentSplit,
   monthlyIncomeTax,
+  payrollIsPartial,
   payslip,
   roundDownToTen,
   socialInsurance,
+  unconfiguredBranches,
 } from "../payroll-egypt.js";
 
 describe("income tax brackets (Law 7/2024, Article 8)", () => {
@@ -254,5 +257,39 @@ describe("the department split", () => {
     expect(split).toHaveLength(1);
     expect(split[0].department).toBe("غير محدد");
     expect(split[0].gross).toBe(5_000);
+  });
+});
+
+describe("the insurance branches a payslip carries", () => {
+  it("carries the old-age branch at the grounded 12.5% / 9.5%", () => {
+    const old = EGYPT_INSURANCE_BRANCHES_2027.find((b) => b.key === "old_age")!;
+    expect(old.status).toBe("grounded");
+    expect(old.employerRate).toBe(0.125);
+    expect(old.employeeRate).toBe(0.095);
+    expect(old.source).toMatch(/148\/2019/);
+  });
+
+  it("names the branches it does not yet carry, with a zero and a reason", () => {
+    const missing = unconfiguredBranches();
+    expect(missing.map((b) => b.key).sort()).toEqual([
+      "sickness",
+      "unemployment",
+      "work_injury",
+    ]);
+    for (const branch of missing) {
+      expect(branch.employeeRate).toBe(0);
+      expect(branch.employerRate).toBe(0);
+      expect(branch.nameAr.length).toBeGreaterThan(0);
+      expect(branch.source.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("marks a run partial while any branch is missing", () => {
+    expect(payrollIsPartial()).toBe(true);
+    const complete = EGYPT_INSURANCE_BRANCHES_2027.map((b) => ({
+      ...b,
+      status: "grounded" as const,
+    }));
+    expect(payrollIsPartial(complete)).toBe(false);
   });
 });

@@ -80,6 +80,84 @@ export const EGYPT_INSURANCE_RATES_2027 = {
   employer: 0.125,
 };
 
+/**
+ * Every social-insurance branch a payroll would carry, with its state.
+ *
+ * A branch is either grounded - its rate was read from the law or from the
+ * authority's own announcement, and the source is named - or it is not
+ * configured, in which case its rates are zero AND it says so. The zeros are
+ * there so the shape of a complete payroll is visible, not so a payslip can
+ * quietly leave a contribution out: the screen prints the unconfigured ones by
+ * name, and a run carrying any of them is marked partial.
+ */
+export type InsuranceBranch = {
+  key: "old_age" | "work_injury" | "sickness" | "unemployment";
+  nameAr: string;
+  nameEn: string;
+  employeeRate: number;
+  employerRate: number;
+  status: "grounded" | "not_configured";
+  /** Where the rate came from, or why there is no rate. */
+  source: string;
+};
+
+export const EGYPT_INSURANCE_BRANCHES_2027: readonly InsuranceBranch[] = [
+  {
+    key: "old_age",
+    nameAr: "تأمين الشيخوخة والعجز والوفاة",
+    nameEn: "Old-age, disability and death",
+    employeeRate: EGYPT_INSURANCE_RATES_2027.employee,
+    employerRate: EGYPT_INSURANCE_RATES_2027.employer,
+    status: "grounded",
+    source:
+      "Law 148/2019 art. 19 (12% / 9%) and the NOSI announcement of 1 Jan 2027 (22% at 12.5% employer / 9.5% insured)",
+  },
+  {
+    key: "work_injury",
+    nameAr: "تأمين إصابات العمل",
+    nameEn: "Work injury",
+    employeeRate: 0,
+    employerRate: 0,
+    status: "not_configured",
+    source:
+      "no official rate table read yet; the authority's page only mentions the optional one-third reduction (0.5%)",
+  },
+  {
+    key: "sickness",
+    nameAr: "تأمين المرض",
+    nameEn: "Sickness",
+    employeeRate: 0,
+    employerRate: 0,
+    status: "not_configured",
+    source:
+      "no official rate table read yet (the executive regulations carry it)",
+  },
+  {
+    key: "unemployment",
+    nameAr: "تأمين البطالة",
+    nameEn: "Unemployment",
+    employeeRate: 0,
+    employerRate: 0,
+    status: "not_configured",
+    source:
+      "no official rate table read yet (the executive regulations carry it)",
+  },
+];
+
+/** The branches a payslip is still missing, by name - empty when all are in. */
+export function unconfiguredBranches(
+  branches: readonly InsuranceBranch[] = EGYPT_INSURANCE_BRANCHES_2027,
+): InsuranceBranch[] {
+  return branches.filter((b) => b.status !== "grounded");
+}
+
+/** True while any branch is missing, which makes a run a partial calculation. */
+export function payrollIsPartial(
+  branches: readonly InsuranceBranch[] = EGYPT_INSURANCE_BRANCHES_2027,
+): boolean {
+  return unconfiguredBranches(branches).length > 0;
+}
+
 export type InsuranceResult = {
   /** The wage the contribution was computed on, after the floor and ceiling. */
   insuredWage: number;
