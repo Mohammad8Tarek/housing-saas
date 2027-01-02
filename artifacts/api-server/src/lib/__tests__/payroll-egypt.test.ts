@@ -19,6 +19,7 @@ import {
   socialInsurance,
   unconfiguredBranches,
 } from "../payroll-egypt.js";
+import { payrollPosting } from "../ledger-postings.js";
 
 describe("income tax brackets (Law 7/2024, Article 8)", () => {
   it("charges nothing up to the first 40,000", () => {
@@ -291,5 +292,97 @@ describe("the insurance branches a payslip carries", () => {
       status: "grounded" as const,
     }));
     expect(payrollIsPartial(complete)).toBe(false);
+  });
+});
+
+describe("the payroll journal entry", () => {
+  it("owes the tax office and the insurance on their own accounts, and balances", () => {
+    const entry = payrollPosting(
+      {
+        id: 7,
+        period: "2027-01",
+        totalGross: "20000.00",
+        totalNet: "15000.00",
+        totalIncomeTax: "2500.00",
+        totalEmployeeInsurance: "1900.00",
+        totalEmployerInsurance: "2500.00",
+      },
+      [
+        {
+          department: "Housekeeping",
+          gross: 12000,
+          employerInsurance: 1500,
+        },
+        { department: "Front office", gross: 8000, employerInsurance: 1000 },
+      ],
+    );
+
+    const debit = entry.lines.reduce((s, l) => s + Number(l.debit ?? 0), 0);
+    const credit = entry.lines.reduce((s, l) => s + Number(l.credit ?? 0), 0);
+    expect(debit).toBeCloseTo(credit, 2);
+    // 20,000 gross + 2,500 employer share = 15,000 net + 2,500 tax + 1,900
+    // employee insurance + 2,500 employer insurance
+    expect(debit).toBeCloseTo(22500, 2);
+
+    const credits = entry.lines.filter((l) => Number(l.credit ?? 0) > 0);
+    expect(credits.map((l) => l.accountCode).sort()).toEqual([
+      "2030",
+      "2060",
+      "2070",
+      "2071",
+    ]);
+    expect(credits.find((l) => l.accountCode === "2030")!.credit).toBe(
+      "15000.00",
+    );
+    expect(credits.find((l) => l.accountCode === "2060")!.credit).toBe(
+      "2500.00",
+    );
+  });
+
+  it("splits the salary cost by department so a department report shows its own", () => {
+    const entry = payrollPosting(
+      {
+        id: 8,
+        period: "2027-02",
+        totalGross: "20000.00",
+        totalNet: "15000.00",
+        totalIncomeTax: "2500.00",
+        totalEmployeeInsurance: "1900.00",
+        totalEmployerInsurance: "2500.00",
+      },
+      [
+        { department: "Housekeeping", gross: 12000, employerInsurance: 1500 },
+        { department: "Front office", gross: 8000, employerInsurance: 1000 },
+      ],
+    );
+    const salaries = entry.lines.filter((l) => l.accountCode === "5020");
+    expect(salaries).toHaveLength(2);
+    expect(salaries.map((l) => l.department).sort()).toEqual([
+      "Front office",
+      "Housekeeping",
+    ]);
+    expect(salaries.find((l) => l.department === "Housekeeping")!.debit).toBe(
+      "12000.00",
+    );
+    const employerNi = entry.lines.filter((l) => l.accountCode === "5100");
+    expect(employerNi).toHaveLength(2);
+  });
+
+  it("keeps the plain two-line entry when nothing is withheld", () => {
+    const entry = payrollPosting({
+      id: 9,
+      period: "2027-03",
+      totalGross: "10000.00",
+      totalNet: "10000.00",
+    });
+    expect(entry.lines).toHaveLength(2);
+    expect(entry.lines[0]).toMatchObject({
+      accountCode: "5020",
+      debit: "10000.00",
+    });
+    expect(entry.lines[1]).toMatchObject({
+      accountCode: "2030",
+      credit: "10000.00",
+    });
   });
 });

@@ -65,6 +65,11 @@ import {
   payrollRunBalances,
   payrollRunTotals,
 } from "../../lib/payroll-math.js";
+import {
+  EGYPT_INSURANCE_BRANCHES_2027,
+  payslip,
+  payrollIsPartial,
+} from "../../lib/payroll-egypt.js";
 import { salaryPrivacy } from "../../lib/salary-privacy.js";
 import dataRouter from "./data.js";
 import documentsRouter from "./documents.js";
@@ -1642,6 +1647,29 @@ router.post(
 
 // ─── Payroll ──────────────────────────────────────────────────────────────
 
+/**
+ * What the payroll calculation currently includes. The screen prints this
+ * beside the run, because a net figure with a missing insurance branch is a
+ * partial number and the person reading it has to know that.
+ */
+router.get(
+  "/payroll/insurance-branches",
+  requirePermission("hr", "view"),
+  async (_req: Request, res: Response): Promise<void> => {
+    res.json({
+      success: true,
+      data: {
+        branches: EGYPT_INSURANCE_BRANCHES_2027,
+        partial: payrollIsPartial(),
+        taxSource:
+          "Law 91/2005 art. 8 and 13(1) as amended by Law 7/2024 (Official Gazette 7 bis (a), 21 Feb 2024)",
+        insuranceSource:
+          "Law 148/2019 art. 19 with the NOSI announcement of 1 Jan 2027",
+      },
+    });
+  },
+);
+
 router.get(
   "/payroll",
   requirePermission("hr", "view_salary"),
@@ -1728,26 +1756,97 @@ router.post(
             ),
           );
 
-        const { lines, gross, net } = draftPayroll(
+        const { lines } = draftPayroll(
           employees,
           contractsInForce(contracts, range),
         );
+
+        // What each person has already been paid and withheld this calendar
+        // year, from runs that actually went through. The income tax is on the
+        // year to date, so without this the first month of a year would be
+        // taxed as if the year started in July.
+        const year = period.slice(0, 4);
+        const ytdRows = await tenantDb.execute(sql`
+          SELECT l.employee_id,
+                 SUM(l.basic_salary + l.allowances + l.overtime) AS gross,
+                 SUM(l.employee_insurance) AS insurance,
+                 SUM(l.income_tax) AS tax
+            FROM hr_payroll_lines l
+            JOIN hr_payroll_runs r ON r.id = l.run_id
+           WHERE r.period >= ${`${year}-01`}
+             AND r.period < ${period}
+             AND r.status IN ('approved', 'paid')
+           GROUP BY l.employee_id
+        `);
+        const ytd = new Map<
+          number,
+          { gross: number; insurance: number; tax: number }
+        >();
+        for (const row of ((ytdRows as any).rows ?? []) as any[]) {
+          ytd.set(Number(row.employee_id), {
+            gross: Number(row.gross ?? 0),
+            insurance: Number(row.insurance ?? 0),
+            tax: Number(row.tax ?? 0),
+          });
+        }
+
+        const departmentOf = new Map(
+          employees.map((e: any) => [e.id, String(e.department ?? "")]),
+        );
+
+        let totalGross = 0;
+        let totalNet = 0;
+        let totalIncomeTax = 0;
+        let totalEmployeeInsurance = 0;
+        let totalEmployerInsurance = 0;
+
+        const priced = lines.map((line) => {
+          const gross =
+            Number(line.basicSalary) +
+            Number(line.allowances) +
+            Number(line.overtime);
+          const before = ytd.get(line.employeeId);
+          const slip = payslip({
+            gross,
+            otherDeductions: Number(line.deductions),
+            grossYearToDate: before?.gross ?? 0,
+            insuranceYearToDate: before?.insurance ?? 0,
+            taxWithheldYearToDate: before?.tax ?? 0,
+          });
+          totalGross += gross;
+          totalNet += Number(slip.net);
+          totalIncomeTax += Number(slip.incomeTax);
+          totalEmployeeInsurance += Number(slip.employeeInsurance);
+          totalEmployerInsurance += Number(slip.employerInsurance);
+          return {
+            ...line,
+            net: slip.net,
+            incomeTax: slip.incomeTax,
+            employeeInsurance: slip.employeeInsurance,
+            employerInsurance: slip.employerInsurance,
+            department: departmentOf.get(line.employeeId) ?? "",
+          };
+        });
 
         const [run] = await tenantDb
           .insert(hrPayrollRunsTable)
           .values({
             period,
             status: "draft",
-            employeeCount: lines.length,
-            totalGross: gross.toFixed(2),
+            employeeCount: priced.length,
+            totalGross: totalGross.toFixed(2),
             totalDeductions: "0.00",
-            totalNet: net.toFixed(2),
+            totalNet: totalNet.toFixed(2),
+            totalIncomeTax: totalIncomeTax.toFixed(2),
+            totalEmployeeInsurance: totalEmployeeInsurance.toFixed(2),
+            totalEmployerInsurance: totalEmployerInsurance.toFixed(2),
+            isPartial: payrollIsPartial(),
           })
           .returning();
 
         await tenantDb
           .insert(hrPayrollLinesTable)
-          .values(lines.map((line) => ({ ...line, runId: run.id })));
+          .values(priced.map((line) => ({ ...line, runId: run.id })));
 
         return { run };
       });
@@ -2006,7 +2105,18 @@ router.post(
         // posts to the ledger in the same breath. If the chart has no salary
         // account the run stays approved but the response says why nothing
         // posted, rather than pretending the books moved.
-        const ledger = await postToLedger(tenantDb, payrollPosting(updated));
+        const payrollLines = await tenantDb
+          .select({
+            department: hrPayrollLinesTable.department,
+            gross: sql<string>`(${hrPayrollLinesTable.basicSalary} + ${hrPayrollLinesTable.allowances} + ${hrPayrollLinesTable.overtime})`,
+            employerInsurance: hrPayrollLinesTable.employerInsurance,
+          })
+          .from(hrPayrollLinesTable)
+          .where(eq(hrPayrollLinesTable.runId, updated.id));
+        const ledger = await postToLedger(
+          tenantDb,
+          payrollPosting(updated, payrollLines),
+        );
 
         return { run: updated, ledger };
       });

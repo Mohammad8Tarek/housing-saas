@@ -264,6 +264,24 @@ export const hrPayrollRunsTable = pgTable(
     totalNet: numeric("total_net", { precision: 14, scale: 2 })
       .notNull()
       .default("0"),
+    totalIncomeTax: numeric("total_income_tax", { precision: 14, scale: 2 })
+      .notNull()
+      .default("0"),
+    totalEmployeeInsurance: numeric("total_employee_insurance", {
+      precision: 14,
+      scale: 2,
+    })
+      .notNull()
+      .default("0"),
+    totalEmployerInsurance: numeric("total_employer_insurance", {
+      precision: 14,
+      scale: 2,
+    })
+      .notNull()
+      .default("0"),
+    // true while an insurance branch is missing, which makes the net a partial
+    // figure rather than a final payable one
+    isPartial: boolean("is_partial").notNull().default(false),
     approvedBy: text("approved_by").notNull().default(""),
     approvedAt: timestamp("approved_at", { withTimezone: true }),
     paidAt: timestamp("paid_at", { withTimezone: true }),
@@ -305,6 +323,26 @@ export const hrPayrollLinesTable = pgTable(
       .notNull()
       .default("0"),
     net: numeric("net", { precision: 12, scale: 2 }).notNull().default("0"),
+    // withheld from the person this month, each on its own line so the journal
+    // can owe the tax office and the insurance separately
+    incomeTax: numeric("income_tax", { precision: 12, scale: 2 })
+      .notNull()
+      .default("0"),
+    employeeInsurance: numeric("employee_insurance", {
+      precision: 12,
+      scale: 2,
+    })
+      .notNull()
+      .default("0"),
+    // what the hotel pays on top, and never takes off the person's pay
+    employerInsurance: numeric("employer_insurance", {
+      precision: 12,
+      scale: 2,
+    })
+      .notNull()
+      .default("0"),
+    // the department at the time of the run, so the journal can split the cost
+    department: text("department").notNull().default(""),
     notes: text("notes").notNull().default(""),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()

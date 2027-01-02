@@ -7,6 +7,8 @@
  * the rules can be read - and tested - without a database:
  *
  *   payroll approved      Dr 5020 salaries       Cr 2030 accrued payroll
+ *                         Dr 5100 employer NI    Cr 2060 income tax withheld
+ *                                               Cr 2070/2071 insurance
  *   payroll paid          Dr 2030 accrued        Cr 1020 bank / 1010 cash (net)
  *   restaurant check      Dr 1010/1020 / 1030    Cr 4020 revenue, Cr 2020 VAT
  *   supplier invoice      Dr expense, Dr 1070    Cr 2010 supplier payables
@@ -38,31 +40,144 @@ export function moneyAccount(method?: string | null): "1010" | "1020" {
  * approve - otherwise a January run approved on 16 December lands in
  * December's books.
  */
-export function payrollPosting(run: {
-  id: number;
-  period: string;
-  totalGross: Money;
-  totalNet: Money;
-}): LedgerRequest {
-  return {
+export function payrollPosting(
+  run: {
+    id: number;
+    period: string;
+    totalGross: Money;
+    totalNet: Money;
+    /** Withheld from the people this month, owed onwards. */
+    totalIncomeTax?: Money;
+    totalEmployeeInsurance?: Money;
+    /** The hotel's own share: a cost, never a deduction from anybody's pay. */
+    totalEmployerInsurance?: Money;
+  },
+  /** One entry per employee, for the department split. */
+  lines: Array<{
+    department?: string | null;
+    gross?: Money;
+    employerInsurance?: Money;
+  }> = [],
+): LedgerRequest {
+  const tax = Number(run.totalIncomeTax ?? 0);
+  const employeeInsurance = Number(run.totalEmployeeInsurance ?? 0);
+  const employerInsurance = Number(run.totalEmployerInsurance ?? 0);
+
+  const base: LedgerRequest = {
     entryDate: `${run.period}-01`,
     descriptionAr: `رواتب ${run.period}`,
     descriptionEn: `Payroll ${run.period}`,
     sourceType: "payroll",
     sourceId: run.id,
-    lines: [
-      {
-        accountCode: "5020",
-        debit: run.totalGross,
-        description: `Payroll ${run.period}`,
-      },
-      {
-        accountCode: "2030",
-        credit: run.totalGross,
-        description: `Payroll ${run.period} accrued (net ${run.totalNet})`,
-      },
-    ],
+    lines: [],
   };
+
+  // A payroll with no tax and no insurance is the old, one-line payroll: the
+  // hotel owes the people everything it recorded as gross.
+  if (tax === 0 && employeeInsurance === 0 && employerInsurance === 0) {
+    return {
+      ...base,
+      lines: [
+        {
+          accountCode: "5020",
+          debit: run.totalGross,
+          description: `Payroll ${run.period}`,
+        },
+        {
+          accountCode: "2030",
+          credit: run.totalGross,
+          description: `Payroll ${run.period} accrued (net ${run.totalNet})`,
+        },
+      ],
+    };
+  }
+
+  const ledgerLines: LedgerLine[] = [];
+
+  // The salary cost, split by department when the run carries departments, so
+  // a department report shows what its own people cost rather than a hotel-wide
+  // number repeated on every line.
+  const byDepartment = new Map<
+    string,
+    { gross: number; employerInsurance: number }
+  >();
+  for (const line of lines) {
+    const key = (line.department ?? "").trim();
+    const current = byDepartment.get(key) ?? {
+      gross: 0,
+      employerInsurance: 0,
+    };
+    current.gross += Number(line.gross ?? 0);
+    current.employerInsurance += Number(line.employerInsurance ?? 0);
+    byDepartment.set(key, current);
+  }
+
+  if (byDepartment.size > 0) {
+    for (const [department, sums] of byDepartment) {
+      if (sums.gross > 0) {
+        ledgerLines.push({
+          accountCode: "5020",
+          debit: money(sums.gross),
+          department: department || undefined,
+          costCenter: department || undefined,
+          description: `Payroll ${run.period}${department ? ` - ${department}` : ""}`,
+        });
+      }
+      if (sums.employerInsurance > 0) {
+        ledgerLines.push({
+          accountCode: "5100",
+          debit: money(sums.employerInsurance),
+          department: department || undefined,
+          costCenter: department || undefined,
+          description: `Employer social insurance ${run.period}${department ? ` - ${department}` : ""}`,
+        });
+      }
+    }
+  } else {
+    ledgerLines.push({
+      accountCode: "5020",
+      debit: run.totalGross,
+      description: `Payroll ${run.period}`,
+    });
+    if (employerInsurance > 0) {
+      ledgerLines.push({
+        accountCode: "5100",
+        debit: money(employerInsurance),
+        description: `Employer social insurance ${run.period}`,
+      });
+    }
+  }
+
+  // What is owed onwards: the net to the people, the rest to the tax office and
+  // the insurance, each on its own account so each can be paid and reconciled.
+  ledgerLines.push({
+    accountCode: "2030",
+    credit: money(Number(run.totalNet)),
+    description: `Payroll ${run.period} accrued (net)`,
+  });
+  if (tax > 0) {
+    ledgerLines.push({
+      accountCode: "2060",
+      credit: money(tax),
+      description: `Income tax withheld ${run.period}`,
+    });
+  }
+  if (employeeInsurance > 0) {
+    ledgerLines.push({
+      accountCode: "2070",
+      credit: money(employeeInsurance),
+      description: `Social insurance withheld ${run.period}`,
+    });
+  }
+  if (employerInsurance > 0) {
+    ledgerLines.push({
+      accountCode: "2071",
+      credit: money(employerInsurance),
+      description: `Employer social insurance ${run.period}`,
+    });
+  }
+
+  return { ...base, lines: ledgerLines };
 }
 
 /**

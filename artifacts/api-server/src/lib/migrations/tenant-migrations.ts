@@ -6,6 +6,37 @@ import type { Migration } from "./public-migrations.js";
 
 export const TENANT_MIGRATIONS: Migration[] = [
   {
+    // The payroll accounts. Tax withheld, the employee's insurance and the
+    // employer's share each get their own liability so the journal owes each
+    // of them separately, and the employer's share gets an expense account of
+    // its own beside salaries.
+    name: "tenant.gl_accounts.payroll_egypt",
+    q: `INSERT INTO gl_accounts (code, name_ar, name_en, account_type, is_postable, normal_balance)
+        SELECT v.code, v.name_ar, v.name_en, v.account_type, true, v.normal_balance
+          FROM (VALUES
+            ('2060', 'ضريبة كسب العمل المستحقة', 'Payroll income tax payable', 'liability', 'credit'),
+            ('2070', 'تأمينات اجتماعية - حصة العامل', 'Social insurance - employee share', 'liability', 'credit'),
+            ('2071', 'تأمينات اجتماعية - حصة صاحب العمل', 'Social insurance - employer share', 'liability', 'credit'),
+            ('5100', 'اشتراكات التأمينات - حصة صاحب العمل', 'Employer social insurance', 'expense', 'debit')
+          ) AS v(code, name_ar, name_en, account_type, normal_balance)
+         WHERE NOT EXISTS (SELECT 1 FROM gl_accounts a WHERE a.code = v.code);`,
+  },
+  {
+    // What payroll withheld and what the hotel pays on top, on the line and on
+    // the run, plus the department snapshot the journal splits by.
+    name: "tenant.hr_payroll.egypt_columns",
+    q: `ALTER TABLE IF EXISTS hr_payroll_lines
+          ADD COLUMN IF NOT EXISTS income_tax NUMERIC(12,2) NOT NULL DEFAULT 0,
+          ADD COLUMN IF NOT EXISTS employee_insurance NUMERIC(12,2) NOT NULL DEFAULT 0,
+          ADD COLUMN IF NOT EXISTS employer_insurance NUMERIC(12,2) NOT NULL DEFAULT 0,
+          ADD COLUMN IF NOT EXISTS department TEXT NOT NULL DEFAULT '';
+        ALTER TABLE IF EXISTS hr_payroll_runs
+          ADD COLUMN IF NOT EXISTS total_income_tax NUMERIC(14,2) NOT NULL DEFAULT 0,
+          ADD COLUMN IF NOT EXISTS total_employee_insurance NUMERIC(14,2) NOT NULL DEFAULT 0,
+          ADD COLUMN IF NOT EXISTS total_employer_insurance NUMERIC(14,2) NOT NULL DEFAULT 0,
+          ADD COLUMN IF NOT EXISTS is_partial BOOLEAN NOT NULL DEFAULT false;`,
+  },
+  {
     // A resident who leaves for good keeps their assignments, hostings,
     // documents and ledger lines, so the row can never be deleted once any of
     // those exist. Archiving hides them from the working lists without losing
