@@ -755,6 +755,68 @@ it("a supplier bill is recorded once, dated right, and can be voided", async () 
   );
 });
 
+it("a cancelled bill leaves nothing in the supplier's account or the cost report", async () => {
+  const supplier = await ok(
+    api("POST", "/suppliers/suppliers", { code: code("V"), name: code("Sup") }),
+  );
+  const id = supplier.data.id;
+  const department = code("Dep");
+  const bill = async () =>
+    (
+      await ok(
+        api("POST", "/procurement/invoices", {
+          invoiceNumber: code("INV"),
+          supplierId: id,
+          invoiceDate: TODAY,
+          subtotal: 100,
+          taxAmount: 14,
+          department,
+        }),
+      )
+    ).data;
+  const statement = async () =>
+    (await ok(api("GET", `/suppliers/suppliers/${id}/statement`), 200)).data;
+  const owed = async () =>
+    (await ok(api("GET", `/suppliers/ageing?supplierId=${id}`), 200)).data.total
+      .total;
+  const cost = async () =>
+    (await ok(api("GET", "/accounting/by-dimension"), 200)).departments.find(
+      (row) => row.key === department,
+    )?.cost;
+
+  const wrong = await bill();
+  await ok(
+    api("POST", `/procurement/invoices/${wrong.id}/void`, {
+      reason: "wrong supplier",
+    }),
+    200,
+  );
+  // both sides of the correction are there to read, and they cancel out
+  let account = await statement();
+  assert.equal(account.lines.length, 2);
+  assert.equal(account.closing, 0);
+  assert.equal(await owed(), 0);
+  assert.equal(await cost(), 0);
+
+  const right = await bill();
+  account = await statement();
+  assert.equal(account.closing, -114);
+  assert.equal(await owed(), 114);
+  // what the department cost is the bill before tax, once
+  assert.equal(await cost(), 100);
+
+  // paying it settles the supplier and costs nothing more
+  await ok(
+    api("POST", `/procurement/invoices/${right.id}/payments`, {
+      amount: 114,
+      method: "cash",
+    }),
+  );
+  assert.equal((await statement()).closing, 0);
+  assert.equal(await owed(), 0);
+  assert.equal(await cost(), 100);
+});
+
 it("money the books refused can be posted once they open again", async () => {
   const supplier = await ok(
     api("POST", "/suppliers/suppliers", { code: code("V"), name: code("Sup") }),
