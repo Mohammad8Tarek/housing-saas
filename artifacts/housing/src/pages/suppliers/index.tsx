@@ -46,12 +46,23 @@ import { usePager } from "@/hooks/use-pager";
 import {
   apiGet,
   apiSend,
+  money,
   useActivePropertyId,
   useCostCenters,
   type Supplier,
 } from "../procurement/shared";
 
 import { showApiError } from "@/lib/api-error";
+/** What is owed to suppliers, sorted by how far past due it is. */
+type AgeingTotals = {
+  current: number;
+  days1to30: number;
+  days31to60: number;
+  days61to90: number;
+  over90: number;
+  total: number;
+};
+
 /** The category the screen shows, in words, for the code the API stores. */
 const SUPPLIER_CATEGORY_LABELS: Record<string, { ar: string; en: string }> = {
   general: { ar: "عام", en: "General" },
@@ -190,6 +201,20 @@ export default function SuppliersPage() {
 
   const costCenters = useCostCenters(propertyId);
 
+  // What the whole list of suppliers is owed, by how late it is: the same
+  // ageing each supplier's own page shows, summed.
+  const ageing = useQuery({
+    queryKey: ["/api/suppliers/ageing", propertyId],
+    queryFn: () =>
+      apiGet<{ data: { asOf: string; total: AgeingTotals } }>(
+        "/api/suppliers/ageing",
+        propertyId,
+      ),
+    enabled: !!propertyId,
+    staleTime: 60_000,
+    retry: false,
+  });
+
   const saveMutation = useMutation({
     mutationFn: () => {
       const body = {
@@ -316,6 +341,40 @@ export default function SuppliersPage() {
           </>
         }
       />
+
+      {(ageing.data?.data.total.total ?? 0) > 0 && (
+        <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
+          {[
+            { key: "total", ar: "إجمالي المستحق", en: "Outstanding" },
+            { key: "current", ar: "غير مستحق", en: "Not due" },
+            { key: "days1to30", ar: "1-30 يوم", en: "1-30 days" },
+            { key: "days31to60", ar: "31-60 يوم", en: "31-60 days" },
+            { key: "days61to90", ar: "61-90 يوم", en: "61-90 days" },
+            { key: "over90", ar: "أكثر من 90 يوم", en: "Over 90 days" },
+          ].map((bucket) => (
+            <div
+              key={bucket.key}
+              className="rounded-xl border border-border/70 bg-card p-3"
+            >
+              <p className="text-xs text-muted-foreground">
+                {ar ? bucket.ar : bucket.en}
+              </p>
+              <p
+                className={`text-sm font-semibold ${
+                  bucket.key !== "total" && bucket.key !== "current"
+                    ? "text-amber-600"
+                    : ""
+                }`}
+              >
+                {money(
+                  ageing.data?.data.total[bucket.key as keyof AgeingTotals],
+                  "EGP",
+                )}
+              </p>
+            </div>
+          ))}
+        </div>
+      )}
 
       <TableShell
         toolbar={

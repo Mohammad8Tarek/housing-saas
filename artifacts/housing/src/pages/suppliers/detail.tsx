@@ -68,6 +68,35 @@ type InvoiceRow = {
   status: string;
 };
 
+type StatementLine = {
+  entryDate: string;
+  entryNo?: string;
+  description: string;
+  debit: number;
+  credit: number;
+  balance: number;
+};
+
+type Statement = {
+  supplier: { id: number; name: string; nameAr: string; code: string };
+  from: string | null;
+  to: string | null;
+  opening: number;
+  closing: number;
+  totalDebit: number;
+  totalCredit: number;
+  lines: StatementLine[];
+};
+
+type Ageing = {
+  current: number;
+  days1to30: number;
+  days31to60: number;
+  days61to90: number;
+  over90: number;
+  total: number;
+};
+
 const CATEGORY_AR: Record<string, string> = {
   food: "أغذية",
   beverage: "مشروبات",
@@ -131,6 +160,26 @@ export default function SupplierDetailPage() {
     enabled: Number.isFinite(supplierId) && supplierId > 0,
   });
 
+  const statementQuery = useQuery({
+    queryKey: ["supplier-statement", supplierId, propertyId],
+    queryFn: () =>
+      apiGet<{ data: Statement }>(
+        `/api/suppliers/suppliers/${supplierId}/statement`,
+        propertyId,
+      ),
+    enabled: Number.isFinite(supplierId) && supplierId > 0,
+  });
+
+  const ageingQuery = useQuery({
+    queryKey: ["supplier-ageing", supplierId, propertyId],
+    queryFn: () =>
+      apiGet<{ data: { asOf: string; total: Ageing } }>(
+        `/api/suppliers/ageing?supplierId=${supplierId}`,
+        propertyId,
+      ),
+    enabled: Number.isFinite(supplierId) && supplierId > 0,
+  });
+
   if (supplierQuery.isLoading) {
     return (
       <div className="p-6 text-[13px] text-muted-foreground">
@@ -179,7 +228,13 @@ export default function SupplierDetailPage() {
   );
   const outstanding = Math.max(0, invoicedTotal - paidTotal);
   const currency = supplier.currency || "EGP";
-  const refreshing = ordersQuery.isFetching || invoicesQuery.isFetching;
+  const statement = statementQuery.data?.data;
+  const ageing = ageingQuery.data?.data.total;
+  const refreshing =
+    ordersQuery.isFetching ||
+    invoicesQuery.isFetching ||
+    statementQuery.isFetching ||
+    ageingQuery.isFetching;
 
   return (
     <div className="p-4 md:p-6 space-y-5">
@@ -214,6 +269,8 @@ export default function SupplierDetailPage() {
                 void supplierQuery.refetch();
                 void ordersQuery.refetch();
                 void invoicesQuery.refetch();
+                void statementQuery.refetch();
+                void ageingQuery.refetch();
               }}
               disabled={refreshing}
             >
@@ -302,6 +359,136 @@ export default function SupplierDetailPage() {
           </p>
         </Card>
       </div>
+
+      <section className="space-y-2">
+        <h2 className="text-sm font-semibold">
+          {ar ? "أعمار الدين" : "Ageing"}
+        </h2>
+        {!ageing || ageing.total === 0 ? (
+          <p className="text-[13px] text-muted-foreground">
+            {ar
+              ? "لا يوجد رصيد مستحق على هذا المورد."
+              : "Nothing outstanding to this supplier."}
+          </p>
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            {[
+              { key: "total", labelAr: "الإجمالي", labelEn: "Total" },
+              { key: "current", labelAr: "غير مستحق", labelEn: "Not due" },
+              { key: "days1to30", labelAr: "1-30 يوم", labelEn: "1-30 days" },
+              {
+                key: "days31to60",
+                labelAr: "31-60 يوم",
+                labelEn: "31-60 days",
+              },
+              {
+                key: "days61to90",
+                labelAr: "61-90 يوم",
+                labelEn: "61-90 days",
+              },
+              { key: "over90", labelAr: "أكثر من 90", labelEn: "Over 90" },
+            ].map((bucket) => (
+              <Card
+                key={bucket.key}
+                title={ar ? bucket.labelAr : bucket.labelEn}
+              >
+                <p
+                  className={`text-sm font-semibold ${
+                    bucket.key !== "total" && bucket.key !== "current"
+                      ? "text-amber-600"
+                      : ""
+                  }`}
+                >
+                  {money(ageing[bucket.key as keyof Ageing], currency)}
+                </p>
+              </Card>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section className="space-y-2">
+        <h2 className="text-sm font-semibold">
+          {ar ? "كشف حساب المورد" : "Statement of account"}
+        </h2>
+        {!statement || statement.lines.length === 0 ? (
+          <p className="text-[13px] text-muted-foreground">
+            {ar
+              ? "لا توجد حركات مسجلة على حساب هذا المورد بعد."
+              : "No ledger lines for this supplier yet."}
+          </p>
+        ) : (
+          <div className="overflow-x-auto rounded-xl border border-border/70">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="bg-muted/40 text-xs text-muted-foreground">
+                  <th className="p-3 text-start">{ar ? "التاريخ" : "Date"}</th>
+                  <th className="p-3 text-start">{ar ? "القيد" : "Entry"}</th>
+                  <th className="p-3 text-start">
+                    {ar ? "البيان" : "Description"}
+                  </th>
+                  <th className="p-3 text-start">{ar ? "مدين" : "Debit"}</th>
+                  <th className="p-3 text-start">{ar ? "دائن" : "Credit"}</th>
+                  <th className="p-3 text-start">
+                    {ar ? "الرصيد" : "Balance"}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {statement.opening !== 0 && (
+                  <tr className="border-t border-border/70 bg-muted/20">
+                    <td className="p-3 text-xs" colSpan={5}>
+                      {ar ? "رصيد افتتاحي" : "Opening balance"}
+                    </td>
+                    <td className="p-3 text-xs font-medium">
+                      {money(statement.opening, currency)}
+                    </td>
+                  </tr>
+                )}
+                {statement.lines.map((line, index) => (
+                  <tr
+                    key={`${line.entryNo ?? index}-${index}`}
+                    className="border-t border-border/70"
+                  >
+                    <td className="p-3 text-xs">
+                      {formatDate(line.entryDate)}
+                    </td>
+                    <td className="p-3 text-xs" dir="ltr">
+                      {line.entryNo || "—"}
+                    </td>
+                    <td className="p-3 text-xs">{line.description || "—"}</td>
+                    <td className="p-3 text-xs">
+                      {line.debit ? money(line.debit, currency) : "—"}
+                    </td>
+                    <td className="p-3 text-xs">
+                      {line.credit ? money(line.credit, currency) : "—"}
+                    </td>
+                    <td className="p-3 text-xs font-medium">
+                      {money(line.balance, currency)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot>
+                <tr className="border-t border-border/70 bg-muted/30">
+                  <td className="p-3 text-xs font-semibold" colSpan={3}>
+                    {ar ? "الإجمالي" : "Totals"}
+                  </td>
+                  <td className="p-3 text-xs font-semibold">
+                    {money(statement.totalDebit, currency)}
+                  </td>
+                  <td className="p-3 text-xs font-semibold">
+                    {money(statement.totalCredit, currency)}
+                  </td>
+                  <td className="p-3 text-xs font-semibold">
+                    {money(statement.closing, currency)}
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        )}
+      </section>
 
       <section className="space-y-2">
         <h2 className="text-sm font-semibold">

@@ -350,12 +350,18 @@ export function supplierInvoicePosting(invoice: {
   /** the cost centre name and department the purchase belongs to */
   costCenter?: string;
   department?: string;
+  /** the supplier we owe, so the statement and ageing can find these lines */
+  supplierId?: number | null;
   /**
    * How the net splits across expense accounts, when the order's lines named
    * their own. Empty means the whole net goes to expenseAccountCode.
    */
   allocations?: Array<{ accountCode: string; amount: number }>;
 }): LedgerRequest {
+  const partner = {
+    partnerType: invoice.supplierId ? "supplier" : "",
+    partnerId: invoice.supplierId ?? undefined,
+  };
   const debitLines: LedgerLine[] =
     invoice.allocations && invoice.allocations.length > 0
       ? invoice.allocations.map((allocation) => ({
@@ -363,6 +369,7 @@ export function supplierInvoicePosting(invoice: {
           debit: money(allocation.amount),
           costCenter: invoice.costCenter,
           department: invoice.department,
+          ...partner,
           description: `Invoice ${invoice.invoiceNumber}`,
         }))
       : [
@@ -371,6 +378,7 @@ export function supplierInvoicePosting(invoice: {
             debit: money(invoice.subtotal),
             costCenter: invoice.costCenter,
             department: invoice.department,
+            ...partner,
             description: `Invoice ${invoice.invoiceNumber}`,
           },
         ];
@@ -381,6 +389,7 @@ export function supplierInvoicePosting(invoice: {
       credit: money(invoice.total),
       costCenter: invoice.costCenter,
       department: invoice.department,
+      ...partner,
       description: `Invoice ${invoice.invoiceNumber} payable`,
     },
   ];
@@ -390,6 +399,7 @@ export function supplierInvoicePosting(invoice: {
       debit: money(invoice.taxAmount),
       costCenter: invoice.costCenter,
       department: invoice.department,
+      ...partner,
       description: `Invoice ${invoice.invoiceNumber} input VAT`,
     });
   }
@@ -417,8 +427,14 @@ export function supplierPaymentPosting(payment: {
   currency?: string | null;
   costCenter?: string;
   department?: string;
+  /** the supplier being paid, so the statement shows the settlement */
+  supplierId?: number | null;
 }): LedgerRequest {
   const creditCode = moneyAccount(payment.method);
+  const partner = {
+    partnerType: payment.supplierId ? "supplier" : "",
+    partnerId: payment.supplierId ?? undefined,
+  };
   return {
     entryDate: payment.entryDate,
     currency: payment.currency,
@@ -432,6 +448,7 @@ export function supplierPaymentPosting(payment: {
         debit: money(payment.amount),
         costCenter: payment.costCenter,
         department: payment.department,
+        ...partner,
         description: `Payment on ${payment.invoiceNumber}`,
       },
       {
@@ -439,6 +456,7 @@ export function supplierPaymentPosting(payment: {
         credit: money(payment.amount),
         costCenter: payment.costCenter,
         department: payment.department,
+        ...partner,
         description: `Payment on ${payment.invoiceNumber}`,
       },
     ],

@@ -122,6 +122,10 @@ export const glLinesTable = pgTable(
     accountNameAr: text("account_name_ar").notNull().default(""),
     costCenter: text("cost_center").notNull().default(""),
     department: text("department").notNull().default(""),
+    // who the line is with: the supplier we owe. Without it the books balance
+    // but cannot answer "who to".
+    partnerType: text("partner_type").notNull().default(""),
+    partnerId: integer("partner_id"),
     description: text("description").notNull().default(""),
     debit: numeric("debit", { precision: 14, scale: 2 }).notNull().default("0"),
     credit: numeric("credit", { precision: 14, scale: 2 })
@@ -136,6 +140,7 @@ export const glLinesTable = pgTable(
     index("idx_gl_lines_account").on(table.accountId),
     index("idx_gl_lines_cost_center").on(table.costCenter),
     index("idx_gl_lines_department").on(table.department),
+    index("idx_gl_lines_partner").on(table.partnerType, table.partnerId),
   ],
 );
 

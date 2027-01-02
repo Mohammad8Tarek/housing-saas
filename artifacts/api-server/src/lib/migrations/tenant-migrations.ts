@@ -6,6 +6,16 @@ import type { Migration } from "./public-migrations.js";
 
 export const TENANT_MIGRATIONS: Migration[] = [
   {
+    // A partner on the ledger line: the supplier a payable belongs to. The
+    // supplier statement and the ageing read these columns.
+    name: "tenant.gl_lines.partner",
+    q: `ALTER TABLE IF EXISTS gl_lines
+          ADD COLUMN IF NOT EXISTS partner_type TEXT NOT NULL DEFAULT '',
+          ADD COLUMN IF NOT EXISTS partner_id INTEGER;
+        CREATE INDEX IF NOT EXISTS idx_gl_lines_partner
+          ON gl_lines (partner_type, partner_id);`,
+  },
+  {
     // Taxes as rows: a rate and the account it posts to. The VAT return reads
     // these accounts instead of naming two of them in the code, and a document
     // points at a tax rather than copying a percentage.

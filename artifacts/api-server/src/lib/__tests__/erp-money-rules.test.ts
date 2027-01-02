@@ -196,6 +196,48 @@ describe("ledger postings", () => {
     expect(accounts(bank, "credit")).toEqual(["1020"]);
   });
 
+  it("the supplier is named on every line of its invoice and its payment", () => {
+    const invoice = supplierInvoicePosting({
+      id: 7,
+      invoiceNumber: "INV-77",
+      entryDate: "2026-12-01",
+      expenseAccountCode: "5010",
+      subtotal: 1000,
+      taxAmount: 140,
+      total: 1140,
+      supplierId: 42,
+    });
+    expect(invoice.lines.map((line) => line.partnerType)).toEqual([
+      "supplier",
+      "supplier",
+      "supplier",
+    ]);
+    expect(invoice.lines.map((line) => line.partnerId)).toEqual([42, 42, 42]);
+
+    const payment = supplierPaymentPosting({
+      invoiceId: 7,
+      invoiceNumber: "INV-77",
+      entryDate: "2026-12-16",
+      method: "bank_transfer",
+      amount: 1140,
+      supplierId: 42,
+    });
+    expect(payment.lines.every((line) => line.partnerId === 42)).toBe(true);
+
+    // an invoice with no supplier named posts exactly as it did before: no
+    // partner rather than a wrong one
+    const anonymous = supplierInvoicePosting({
+      id: 8,
+      invoiceNumber: "INV-78",
+      entryDate: "2026-12-01",
+      expenseAccountCode: "5010",
+      subtotal: 100,
+      taxAmount: 0,
+      total: 100,
+    });
+    expect(anonymous.lines.every((line) => !line.partnerType)).toBe(true);
+  });
+
   it("membership dues post Dr 1010 / Cr 4030 only when money was taken", () => {
     const paid = membershipDuesPosting(
       { id: 5, subscriptionNumber: "S-5", paidAmount: "750.00" },
