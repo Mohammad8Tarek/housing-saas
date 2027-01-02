@@ -51,16 +51,22 @@ export const TENANT_MIGRATIONS: Migration[] = [
     // employer's share each get their own liability so the journal owes each
     // of them separately, and the employer's share gets an expense account of
     // its own beside salaries.
+    //
+    // Only for a hotel that has a chart: in an empty one these four would be
+    // taken for a chart, and the standard one, which carries them, refused.
     name: "tenant.gl_accounts.payroll_egypt",
-    q: `INSERT INTO gl_accounts (code, name_ar, name_en, account_type, is_postable, normal_balance)
-        SELECT v.code, v.name_ar, v.name_en, v.account_type, true, v.normal_balance
+    q: `INSERT INTO gl_accounts (code, name_ar, name_en, account_type, parent_id, is_postable, normal_balance)
+        SELECT v.code, v.name_ar, v.name_en, v.account_type, p.id, true, v.normal_balance
           FROM (VALUES
-            ('2060', 'ضريبة كسب العمل المستحقة', 'Payroll income tax payable', 'liability', 'credit'),
-            ('2070', 'تأمينات اجتماعية - حصة العامل', 'Social insurance - employee share', 'liability', 'credit'),
-            ('2071', 'تأمينات اجتماعية - حصة صاحب العمل', 'Social insurance - employer share', 'liability', 'credit'),
-            ('5100', 'اشتراكات التأمينات - حصة صاحب العمل', 'Employer social insurance', 'expense', 'debit')
-          ) AS v(code, name_ar, name_en, account_type, normal_balance)
-         WHERE NOT EXISTS (SELECT 1 FROM gl_accounts a WHERE a.code = v.code);`,
+            ('2060', 'ضريبة كسب العمل المستحقة', 'Payroll income tax payable', 'liability', 'credit', '2000'),
+            ('2070', 'تأمينات اجتماعية - حصة العامل', 'Social insurance - employee share', 'liability', 'credit', '2000'),
+            ('2071', 'تأمينات اجتماعية - حصة صاحب العمل', 'Social insurance - employer share', 'liability', 'credit', '2000'),
+            ('5100', 'اشتراكات التأمينات - حصة صاحب العمل', 'Employer social insurance', 'expense', 'debit', '5000')
+          ) AS v(code, name_ar, name_en, account_type, normal_balance, parent)
+          LEFT JOIN gl_accounts p ON p.code = v.parent
+         WHERE NOT EXISTS (SELECT 1 FROM gl_accounts a WHERE a.code = v.code)
+           AND EXISTS (SELECT 1 FROM gl_accounts a
+                        WHERE a.code NOT IN ('2060', '2070', '2071', '5100'));`,
   },
   {
     // What payroll withheld and what the hotel pays on top, on the line and on
